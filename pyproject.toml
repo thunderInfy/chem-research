@@ -1,0 +1,23 @@
+[project]
+name = "chemcert"
+version = "0.1.0"
+description = "Certified checks of NASA-7 thermo data: continuity within rounding, and bounds on cp"
+authors = [
+    { name = "Aditya Rastogi", email = "24010529+thunderInfy@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "python-flint>=0.9.0",
+    "ruamel-yaml>=0.19.1",
+    "scipy>=1.18.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "cantera>=3.2.0",
+    "pytest>=9.2.0",
+]
