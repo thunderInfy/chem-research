@@ -1,0 +1,101 @@
+"""python -m chemcert THERMO [--reactions FILE] [--out FILE]: print the table and write certificates."""
+import argparse
+import json
+from fractions import Fraction
+from pathlib import Path
+
+from chemcert import check, search
+from chemcert.reader import read_reactions, read_thermo
+
+
+def middle(entry):
+    return float(sum(map(Fraction, entry["enclosure"])) / 2)
+
+
+def cell(certificate):
+    """Verdict of a cp claim, with the depth below the bound if refuted."""
+    if certificate is None:
+        return "-"
+    if certificate["verdict"] != "REFUTED":
+        return certificate["verdict"]
+    witness = certificate["witness"]
+    flips = certificate.get("wide_zeros", {}).get("verdict") == "NOT REFUTED"
+    return (f"REFUTED by {float(Fraction(witness['below_bound_by'])):.2e} at {float(Fraction(witness['T'])):.6g} K"
+            + (" (flips with wide zeros)" if flips else ""))
+
+
+def print_report(thermo, reactions, certificates, threshold):
+    table = {(c["species"], c["claim"]): c for c in certificates}
+    print("continuity: REFUTED = no coefficients that round to the printed digits make cp, h and s continuous at Tmid.")
+    print("box: how many times wider the rounding intervals must be before such coefficients exist (informational).")
+    print("jump: g/RT just above Tmid minus just below, with the printed coefficients.\n")
+    rows = [("species", "Tmid", "continuity", "box", "jump g/RT", "cp/R>0", "cp/R>=5/2 as printed",
+             "cp/R>=5/2 within rounding")]
+    for name, species in thermo.species.items():
+        joint = table[name, check.CONTINUITY]
+        growth = joint["informational"]["box_growth_needed"]
+        flips = joint.get("wide_zeros", {}).get("verdict") == "NOT REFUTED"
+        rows.append((name, f"{float(species.tmid.value):g}",
+                     joint["verdict"] + (" (flips with wide zeros)" if flips else ""),
+                     "inf" if growth is None else f"{growth:.3g}",
+                     f"{middle(table[name, check.G_JUMP]['witness']):.2e}", cell(table[name, check.CP_POSITIVE]),
+                     cell(table.get((name, check.CP_PRINTED))), cell(table.get((name, check.CP_ROUNDING)))))
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    for row in rows:
+        print("  ".join(text.ljust(width) for text, width in zip(row, widths)).rstrip())
+    print()
+    for claim in dict.fromkeys(c["claim"] for c in certificates):
+        verdicts = [c["verdict"] for c in certificates if c["claim"] == claim]
+        print(f"{claim:<27}" + "  ".join(f"{v} {verdicts.count(v)}" for v in ("VERIFIED", "REFUTED", "UNKNOWN")))
+    for c in certificates:
+        if c["verdict"] == "UNKNOWN":
+            print(f"UNKNOWN {c['species']}, {c['claim']}: {c['reason']}")
+
+    sized = [(c["species"], c["witness"]) for c in certificates if c["claim"] == check.G_JUMP]
+    if reactions is not None:
+        used = sum(r.reversible and not r.explicit_reverse for r in reactions)
+        jumps = table[None, check.LN_KC]["witness"]["jumps"]
+        print(f"\nln Kc: {used} of {len(reactions)} reactions are reversible without REV; {len(jumps)} jumps. Largest:")
+        for entry in sorted(jumps, key=lambda e: -abs(middle(e)))[:10]:
+            print(f"  {middle(entry):>10.2e} at {float(Fraction(entry['Tmid'])):.6g} K  line {entry['line']}: "
+                  f"{entry['equation']}")
+        sized += [(f"{e['equation']} (line {e['line']}, {e['Tmid']} K)", e) for e in jumps]
+    if threshold is not None:
+        large = [f"{label} {middle(e):.2e}" for label, e in sized if e["exceeds_threshold"] != "NO"]
+        print(f"\nLarger than your threshold {float(threshold):g}, or undecided: {len(large)} of {len(sized)}")
+        for item in large:
+            print("  " + item)
+    print("\nAssumptions, by claim:")
+    for claim in dict.fromkeys(c["claim"] for c in certificates):
+        print(f"  {claim}:")
+        for item in next(c for c in certificates if c["claim"] == claim)["assumptions"]:
+            print(f"    - {item}")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="chemcert", description="Certify NASA-7 thermo data.")
+    parser.add_argument("thermo", help="CHEMKIN thermo file, or Cantera .yaml (precision unreliable)")
+    parser.add_argument("--reactions", help="CHEMKIN reaction file, to report jumps in ln Kc")
+    parser.add_argument("--out", type=Path, help="write the certificates here as JSON")
+    parser.add_argument("--rounding", choices=("nearest", "truncate"), default="nearest")
+    parser.add_argument("--threshold", type=Fraction, help="size of jump in g/RT and ln Kc that matters to you")
+    args = parser.parse_args()
+    thermo = read_thermo(args.thermo)
+    reactions = None
+    if args.reactions:
+        with open(args.reactions, encoding="latin-1") as handle:
+            reactions = read_reactions(handle.read())
+    certificates = search.certify(thermo, reactions, args.rounding, args.threshold)
+    for certificate in certificates:
+        certificate["input_sha256"] = check.sha256(args.thermo)
+        if certificate["claim"] == check.LN_KC:
+            certificate["reactions_sha256"] = check.sha256(args.reactions)
+    print_report(thermo, reactions, certificates, args.threshold)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(certificates, indent=1) + "\n", encoding="utf-8")
+        print(f"\n{len(certificates)} certificates written to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

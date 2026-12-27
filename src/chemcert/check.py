@@ -1,0 +1,351 @@
+"""Certificate checker. Re-reads the input files and re-verifies every witness; it never imports the search code.
+
+Usage: python -m chemcert.check CERTIFICATES.json THERMO [--reactions FILE]
+
+Trusted base: this file, chemcert.reader (and yaml_reader for YAML input), Python integers and fractions, and
+python-flint's ball arithmetic, which is used only for ln(Tmid).
+
+Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps at Tmid are J = A c with rows cp/R,
+h/R, s/R. Only the a1 entries of the s row are irrational (ln Tmid), so every quantity below has the form p + q*ln(Tmid)
+with p and q rational."""
+import argparse
+import hashlib
+import json
+import sys
+from fractions import Fraction
+from math import comb
+
+from flint import arb, ctx, fmpq
+
+from chemcert.reader import ReadError, read_reactions, read_thermo
+
+ctx.prec = 256
+CONTINUITY, G_JUMP, LN_KC = "continuity-within-rounding", "g/RT-jump", "ln-Kc-jumps"
+CP_POSITIVE, CP_PRINTED, CP_ROUNDING = "cp/R>0", "cp/R>=5/2 as printed", "cp/R>=5/2 within rounding"
+CP_BOUND = {CP_POSITIVE: Fraction(0), CP_PRINTED: Fraction(5, 2), CP_ROUNDING: Fraction(5, 2)}
+
+
+class Rejected(Exception):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise Rejected(message)
+
+
+# --- Definitions shared with the search ---
+
+def claims_for(species):
+    """The per-species claims that apply. The 5/2 bound is for gases only."""
+    return [CONTINUITY, G_JUMP, CP_POSITIVE] + ([CP_PRINTED, CP_ROUNDING] if species.phase == "G" else [])
+
+
+def assumptions(claim, source, rounding):
+    items = ["Tmid and the range limits are exact as printed."]
+    if claim in (CONTINUITY, CP_ROUNDING):
+        items.append({"nearest": "Coefficients were rounded to nearest: each lies within half a unit in its last "
+                                 "printed digit (ties allowed).",
+                      "truncate": "Coefficients were truncated towards zero: each lies less than one unit in its last "
+                                  "printed digit further from zero."}[rounding])
+        items.append("A zero printed with an exponent is exactly zero; a zero printed without one keeps its rounding "
+                     "interval.")
+        if source == "yaml":
+            items.append("UNRELIABLE PRECISION: digits come from a YAML conversion that drops trailing zeros, so the "
+                         "rounding intervals may be too wide and a VERIFIED verdict may be wrong.")
+    else:
+        items.append("Coefficients are exact as printed.")
+    if claim == CONTINUITY:
+        items.append("The file intends cp, h and s to be continuous at Tmid.")
+    if claim in (CP_PRINTED, CP_ROUNDING):
+        items.append("Ideal gas with classical translation, so cp/R >= 5/2 is a physical bound.")
+    if claim == LN_KC:
+        items.append("Ideal gas; Kc follows from the thermo data. Reactions with explicit REV parameters are left out.")
+    return items
+
+
+def interval(number, rounding, wide_zeros):
+    """The closed interval of values that print as this number. For truncation the far end is not attained."""
+    value, unit = number.value, number.unit
+    if value == 0:
+        if number.has_exponent and not wide_zeros:
+            return value, value
+        width = unit / 2 if rounding == "nearest" else unit
+        return -width, width
+    if rounding == "nearest":
+        return value - unit / 2, value + unit / 2
+    return (value, value + unit) if value > 0 else (value - unit, value)
+
+
+def jump_rows(tmid):
+    """A as rows cp, h, s of 14 rationals, without the ln(Tmid) in the two a1 entries of the s row."""
+    t = tmid
+    cp = [1, t, t**2, t**3, t**4, 0, 0]
+    h = [t, t**2 / 2, t**3 / 3, t**4 / 4, t**5 / 5, 1, 0]
+    s = [0, t, t**2 / 2, t**3 / 3, t**4 / 4, 0, 1]
+    return [[Fraction(x) for x in row] + [-Fraction(x) for x in row] for row in (cp, h, s)]
+
+
+def ball(rational, log_factor=0, tmid=1):
+    """Enclosure of rational + log_factor * ln(tmid)."""
+    result = arb(fmpq(rational.numerator, rational.denominator))
+    if log_factor:
+        result += (arb(fmpq(log_factor.numerator, log_factor.denominator))
+                   * arb(fmpq(tmid.numerator, tmid.denominator)).log())
+    return result
+
+
+def dot(row, values):
+    return sum((a * b for a, b in zip(row, values)), Fraction(0))
+
+
+def g_jump(species):
+    """Jump (high minus low) of g/(RT) = h/(RT) - s/R at Tmid, as (p, q) in p + q*ln(Tmid)."""
+    tmid = species.tmid.value
+    values = [a.value for a in species.high + species.low]
+    _, h, s = jump_rows(tmid)
+    return dot(h, values) / tmid - dot(s, values), -(values[0] - values[7])
+
+
+def ln_kc_jumps(reaction, thermo):
+    """{Tmid: (p, q)}: the jump of ln Kc at each Tmid among the species, -sum nu_k * jump_k."""
+    result = {}
+    for name, nu in reaction.nu.items():
+        if name not in thermo.species:
+            raise ReadError(reaction.line, name, "equation", f"no thermo data for a species of {reaction.equation}")
+        species = thermo.species[name]
+        p, q = g_jump(species)
+        old_p, old_q = result.get(species.tmid.value, (0, 0))
+        result[species.tmid.value] = (old_p - nu * p, old_q - nu * q)
+    return result
+
+
+def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
+    """Coefficients of cp/R minus the bound. 'Within rounding' uses the largest admissible value of each coefficient,
+    which dominates every other choice because T > 0."""
+    printed = getattr(species, side)[:5]
+    if claim == CP_ROUNDING:
+        coefficients = [interval(a, rounding, wide_zeros)[1] for a in printed]
+    else:
+        coefficients = [a.value for a in printed]
+    coefficients[0] -= CP_BOUND[claim]
+    return coefficients
+
+
+def is_strict(claim, rounding):
+    """Whether the polynomial must be > 0, not just >= 0. Truncation excludes the upper end of each interval, so there
+    a value of exactly 5/2 at the upper corner would not be attained."""
+    return claim == CP_POSITIVE or (claim == CP_ROUNDING and rounding == "truncate")
+
+
+def side_range(species, side):
+    return (species.tlow.value, species.tmid.value) if side == "low" else (species.tmid.value, species.thigh.value)
+
+
+def evaluate(coefficients, t):
+    result = Fraction(0)
+    for c in reversed(coefficients):
+        result = result * t + c
+    return result
+
+
+def bernstein(coefficients, a, b):
+    """Bernstein coefficients on [a, b]. The polynomial lies between their minimum and maximum there."""
+    n = len(coefficients) - 1
+    # power basis in x, where t = a + (b - a) x
+    power = [(b - a)**j * sum(comb(i, j) * coefficients[i] * a**(i - j) for i in range(j, n + 1))
+             for j in range(n + 1)]
+    return [sum(Fraction(comb(k, j), comb(n, j)) * power[j] for j in range(k + 1)) for k in range(n + 1)]
+
+
+def separates(species, y, rounding, wide_zeros):
+    """True if the plane y separates the box from zero jump: |y.J| exceeds what rounding can account for."""
+    tmid = species.tmid.value
+    rows = jump_rows(tmid)
+    box = [interval(a, rounding, wide_zeros) for a in species.high + species.low]
+    middle = [(lo + hi) / 2 for lo, hi in box]
+    radius = [(hi - lo) / 2 for lo, hi in box]
+    column = [sum(y[k] * rows[k][i] for k in range(3)) for i in range(14)]
+    jump = ball(dot(column, middle), y[2] * (middle[0] - middle[7]), tmid)
+    budget = ball(sum(radius[i] * abs(column[i]) for i in range(14) if i not in (0, 7)))
+    budget += abs(ball(column[0], y[2], tmid)) * ball(radius[0] + radius[7])
+    return bool(abs(jump) > budget)  # certain for the whole ball, or False
+
+
+def exceeds(enclosure, threshold):
+    if threshold is None:
+        return None
+    limit = ball(threshold)
+    return "YES" if abs(enclosure) > limit else "NO" if abs(enclosure) <= limit else "UNKNOWN"
+
+
+# --- Verification: each function raises Rejected unless the witness proves the verdict ---
+
+def check_enclosure(entry, enclosure, threshold):
+    low, high = (ball(Fraction(x)) for x in entry["enclosure"])
+    require(low <= enclosure and enclosure <= high, "the stated interval does not contain the jump")
+    require(entry["exceeds_threshold"] == exceeds(enclosure, threshold), "wrong comparison with the threshold")
+
+
+def check_continuity(cert, species, rounding):
+    witness = cert["witness"]
+    if cert["verdict"] == "REFUTED":
+        require(separates(species, rationals(witness["y"], 3), rounding, False), "y does not separate")
+        wide = cert["wide_zeros"]
+        require(wide["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
+        if wide["verdict"] == "REFUTED":
+            require(separates(species, rationals(wide["y"], 3), rounding, True), "wide-zero y does not separate")
+        return
+    tmid = species.tmid.value
+    free = {"a7 high": 6, "a7 low": 13}[witness["free"]]
+    point = rationals([x for i, x in enumerate(witness["coefficients"]) if i != free], 13)
+    require(witness["coefficients"][free] is None, "the free a7 must be null")
+    point.insert(free, Fraction(0))
+    box = [interval(a, rounding, False) for a in species.high + species.low]
+
+    def inside(i, value):
+        number = (species.high + species.low)[i]
+        return box[i][0] <= value <= box[i][1] and (rounding == "nearest" or abs(value - number.value) < number.unit)
+
+    for i in range(14):
+        require(i == free or inside(i, point[i]), f"coefficient {i} is outside its rounding interval")
+    cp, h, s = jump_rows(tmid)
+    require(dot(cp, point) == 0, "cp/R is not continuous at the witness")
+    require(dot(h, point) == 0, "h/R is not continuous at the witness")
+    # With the free a7 set to zero the s jump is r; the a7 that cancels it is -r (high) or r (low).
+    sign = -1 if free == 6 else 1
+    rational, log_factor = sign * dot(s, point), sign * (point[0] - point[7])
+    if log_factor == 0:  # a7 is rational, so it can also be compared with an exact zero
+        fits = inside(free, rational)
+    else:
+        a7 = ball(rational, log_factor, tmid)
+        fits = a7 > ball(box[free][0]) and a7 < ball(box[free][1])
+    require(fits, "the free a7 is not certainly inside its rounding interval")
+
+
+def check_cp(cert, species, claim, rounding):
+    witness = cert["witness"]
+    if cert["verdict"] == "REFUTED":
+        def value(entry, wide):
+            t, side = Fraction(entry["T"]), entry["range"]
+            low, high = side_range(species, side)
+            require(low <= t <= high, "T is outside the range")
+            return evaluate(cp_polynomial(species, side, claim, rounding, wide), t)
+        found = value(witness, False)
+        require(found <= 0 if claim == CP_POSITIVE else found < 0, "the bound holds at T")
+        require(Fraction(witness["below_bound_by"]) == -found, "wrong depth")
+        if claim == CP_ROUNDING:
+            require(cert["wide_zeros"]["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
+            if cert["wide_zeros"]["verdict"] == "REFUTED":
+                require(value(cert["wide_zeros"], True) < 0, "with wide zeros the bound holds at T")
+        return
+    strict = is_strict(claim, rounding)
+    for side in ("low", "high"):
+        points = rationals(witness[side])
+        require((points[0], points[-1]) == side_range(species, side), "the subdivision misses part of the range")
+        polynomial = cp_polynomial(species, side, claim, rounding)
+        for a, b in zip(points, points[1:]):
+            require(a < b, "the subdivision is not increasing")
+            smallest = min(bernstein(polynomial, a, b))
+            require(smallest > 0 if strict else smallest >= 0, f"Bernstein coefficients on [{a}, {b}] do not prove it")
+
+
+def check_ln_kc(cert, thermo, reactions, threshold):
+    expected = {(r.line, r.equation, t): value for r in reactions if r.reversible and not r.explicit_reverse
+                for t, value in ln_kc_jumps(r, thermo).items()}
+    for entry in cert["witness"]["jumps"]:
+        key = (entry["line"], entry["equation"], Fraction(entry["Tmid"]))
+        require(key in expected, f"no such reaction and Tmid: {key}")
+        check_enclosure(entry, ball(*expected.pop(key), key[2]), threshold)
+    require(not expected, f"{len(expected)} reaction jumps are missing")
+
+
+def rationals(items, length=None):
+    require(isinstance(items, list) and len(items) == (length or len(items)) and len(items) > 1, "bad witness shape")
+    require(all(isinstance(x, str) for x in items), "rationals must be strings")
+    return [Fraction(x) for x in items]
+
+
+def verify(cert, thermo, reactions=None):
+    """Raise Rejected unless cert proves its verdict. UNKNOWN claims nothing and needs only a reason."""
+    claim, verdict = cert["claim"], cert["verdict"]
+    rounding = cert["rounding"]
+    require(rounding in ("nearest", "truncate"), "unknown rounding rule")
+    require(cert["assumptions"] == assumptions(claim, thermo.source, rounding), "the assumptions are not the ones used")
+    threshold = Fraction(cert["threshold"]) if cert.get("threshold") is not None else None
+    species = thermo.species.get(cert["species"])
+    require(claim == LN_KC or (species is not None and claim in claims_for(species)), "claim does not apply")
+    if verdict == "UNKNOWN":
+        require(cert.get("reason"), "UNKNOWN without a reason")
+        return
+    require(verdict in ("VERIFIED", "REFUTED"), "unknown verdict")
+    if claim == CONTINUITY:
+        check_continuity(cert, species, rounding)
+    elif claim in (G_JUMP, LN_KC):
+        require(verdict == "VERIFIED", "an enclosure can only be VERIFIED")
+        if claim == G_JUMP:
+            check_enclosure(cert["witness"], ball(*g_jump(species), species.tmid.value), threshold)
+        else:
+            require(reactions is not None, "needs the reaction file")
+            check_ln_kc(cert, thermo, reactions, threshold)
+    else:
+        check_cp(cert, species, claim, rounding)
+
+
+def sha256(path):
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+def check_file(certificates_path, thermo_path, reactions_path=None):
+    """Return (list of (label, verdict), list of problems)."""
+    with open(certificates_path, encoding="utf-8") as handle:
+        certificates = json.load(handle)
+    thermo = read_thermo(thermo_path)
+    thermo_hash = sha256(thermo_path)
+    reactions = reactions_hash = None
+    if reactions_path:
+        with open(reactions_path, encoding="latin-1") as handle:
+            reactions = read_reactions(handle.read())
+        reactions_hash = sha256(reactions_path)
+    accepted, problems = [], []
+    missing = {(name, claim) for name, species in thermo.species.items() for claim in claims_for(species)}
+    if reactions is not None:
+        missing.add((None, LN_KC))
+    for cert in certificates:
+        label = f"{cert.get('species') or 'reactions'}: {cert.get('claim')}"
+        try:
+            require(cert["input_sha256"] == thermo_hash, "the thermo file has a different sha256")
+            if cert["claim"] == LN_KC:
+                require(cert["reactions_sha256"] == reactions_hash, "the reaction file has a different sha256")
+            require((cert["species"], cert["claim"]) in missing, "duplicate, or not a claim about this input")
+            verify(cert, thermo, reactions)
+        except Rejected as err:
+            problems.append(f"{label}: {err}")
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
+            problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
+        else:
+            missing.discard((cert["species"], cert["claim"]))
+            accepted.append((label, cert["verdict"]))
+    problems += [f"{name or 'reactions'}: {claim}: no accepted certificate" for name, claim in sorted(missing, key=str)]
+    return accepted, problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check chemcert certificates against their input files.")
+    parser.add_argument("certificates")
+    parser.add_argument("thermo")
+    parser.add_argument("--reactions")
+    args = parser.parse_args()
+    accepted, problems = check_file(args.certificates, args.thermo, args.reactions)
+    for problem in problems:
+        print("REJECTED", problem)
+    for verdict in ("VERIFIED", "REFUTED", "UNKNOWN"):
+        count = sum(v == verdict for _, v in accepted)
+        print(f"{count:5d} {verdict}" + (" (no claim made)" if verdict == "UNKNOWN" else " certificates accepted"))
+    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
