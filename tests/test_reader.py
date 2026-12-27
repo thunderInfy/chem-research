@@ -1,0 +1,118 @@
+from fractions import Fraction as F
+from pathlib import Path
+
+import pytest
+
+from chemcert.reader import ReadError, parse_number, read_chemkin, read_reactions
+
+TEXT = (Path(__file__).parent / "data" / "synthetic.inp").read_text()
+LINES = TEXT.splitlines()
+JOINT = next(i for i, line in enumerate(LINES) if line.startswith("JOINT "))  # 0-based, so its line number is JOINT + 1
+
+
+def put(offset, start, text):
+    """The file with `text` written at 1-based column `start` of the line `offset` below the JOINT card."""
+    lines = list(LINES)
+    line = lines[JOINT + offset]
+    lines[JOINT + offset] = line[:start - 1] + text + line[start - 1 + len(text):]
+    return "\n".join(lines)
+
+
+@pytest.mark.parametrize("text, value, unit", [
+    (" 0.24159429E+01", F("2.4159429"), F(1, 10**7)),
+    ("-1.5D-03", F("-0.0015"), F(1, 10**4)),
+    ("1.0E 04", F(10000), F(1000)),
+    ("1.0E- 4", F(1, 10**4), F(1, 10**5)),
+    ("1000.", F(1000), F(1)),
+    ("0.000", F(0), F(1, 1000)),
+    ("0.00000000E+00", F(0), F(1, 10**8)),
+])
+def test_number(text, value, unit):
+    number = parse_number(text)
+    assert (number.value, number.unit, number.text) == (value, unit, text.strip())
+
+
+@pytest.mark.parametrize("text", ["", ".", "1.0 5E+01", "1.0E", "1.0E+1 0", "1.0+03", "nan", "1,0", "1.0E+01x"])
+def test_not_a_number(text):
+    with pytest.raises(ValueError):
+        parse_number(text)
+
+
+def test_record():
+    species = read_chemkin(TEXT).species
+    assert list(species) == ["CLEAN", "INSIDE", "OUTSIDE", "JOINT", "DIP", "COND", "OTHER"]
+    joint = species["JOINT"]
+    assert (joint.line, joint.phase, joint.composition) == (JOINT + 1, "G", {"H": 1})
+    assert (joint.tlow.value, joint.tmid.value, joint.thigh.value) == (300, 1000, 3000)
+    assert [a.value for a in joint.high] == [F("2.5"), 0, 0, 0, 0, F("-745.374995"), F("4.37967491")]
+    assert [a.value for a in joint.low] == [F("2.5"), 0, 0, 0, 0, F("-745.375"), F("4.37967491")]
+
+
+@pytest.mark.parametrize("offset, column, text, field", [
+    (1, 16, " 1.0000x000E+00", "a2 high"),
+    (1, 16, "               ", "a2 high"),  # blank is not zero
+    (1, 16, " 0.0000 000E+00", "a2 high"),  # Fortran may read a blank inside the digits as a zero
+    (2, 46, " 1.00000000+100", "a2 low"),
+    (2, 80, "4", "card number"),
+    (0, 80, " ", "card number"),
+    (0, 66, "  100x.0", "Tmid"),
+    (0, 66, "  200.00", "temperatures"),
+    (0, 66, " 1000.0050", "Tmid"),  # runs past column 73, and that changes the value
+    (0, 25, "H   x", "element"),
+    (0, 25, "     ", "elements"),
+    (0, 1, "CLEAN", "name"),  # defined twice
+])
+def test_malformed_record_is_reported(offset, column, text, field):
+    with pytest.raises(ReadError) as error:
+        read_chemkin(put(offset, column, text))
+    assert error.value.line == JOINT + 1 + offset
+    assert error.value.species == (text if text == "CLEAN" else "JOINT")
+    assert error.value.field.startswith(field)
+
+
+def test_tmid_from_header_default():
+    text = put(0, 66, "        ").replace("  1000.000  3000.000\n", "  1100.000  3000.000\n")
+    species = read_chemkin(text).species
+    assert (species["JOINT"].tmid.value, species["CLEAN"].tmid.value) == (1100, 1000)
+    with pytest.raises(ReadError, match="no default"):
+        read_chemkin(text.replace("   300.000  1100.000  3000.000\n", ""))
+
+
+def test_tmid_running_past_its_columns():
+    assert read_chemkin(put(0, 66, "  1000.000")).species["JOINT"].tmid.value == 1000  # as in GRI-Mech 3.0
+
+
+def test_truncated_file():
+    with pytest.raises(ReadError, match="ends inside the record"):
+        read_chemkin("\n".join(LINES[:JOINT + 3]))
+
+
+@pytest.mark.parametrize("extension", ["&\nC 2 &\nO 1", "C   2O   1"])
+def test_element_continuation(extension):
+    text = "\n".join(LINES[:JOINT] + [LINES[JOINT] + extension] + LINES[JOINT + 1:])
+    assert read_chemkin(text).species["JOINT"].composition == {"H": 1, "C": 2, "O": 1}
+
+
+def test_reactions():
+    reactions = read_reactions(TEXT)
+    assert [(r.reversible, r.explicit_reverse) for r in reactions] == [
+        (True, False), (True, False), (False, False), (True, True)]
+    assert reactions[0].nu == {"JOINT": -2, "CLEAN": 1}
+    assert reactions[1].nu == {"JOINT": -1, "OTHER": 1}
+
+
+@pytest.mark.parametrize("equation, nu", [
+    ("H++E=>H", {"H+": -1, "E": -1, "H": 1}),  # '+' inside a name
+    ("2.5H=>E+H", {"H": F("-1.5"), "E": 1}),
+    ("H+E(+H)=>H+H(+H)", {"E": -1, "H": 1}),
+])
+def test_equation(equation, nu):
+    text = f"SPECIES\nH H+ E\nEND\nREACTIONS\n{equation} 1.0 0 0\nEND\n"
+    assert read_reactions(text)[0].nu == nu
+
+
+@pytest.mark.parametrize("equation", ["H+X=>H", "H+M=>H", "H(+M)=>H", "H+=>E+"])
+def test_bad_equation(equation):
+    with pytest.raises(ReadError) as error:
+        read_reactions(f"SPECIES\nH E\nEND\nREACTIONS\n{equation} 1.0 0 0\nEND\n")
+    assert (error.value.line, error.value.field) == (5, "equation")

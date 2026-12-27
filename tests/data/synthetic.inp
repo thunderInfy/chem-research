@@ -1,0 +1,66 @@
+! Made-up species for the tests, written by us. T = Tmid = 1000 unless noted, so ln T = 6.907755278982137.
+! Every coefficient has 8 decimals: half-unit = 5E-9 * 10^exponent. E-format zeros are exact (half-unit 0).
+ELEMENTS
+H
+END
+SPECIES
+CLEAN INSIDE OUTSIDE JOINT DIP COND OTHER
+END
+THERMO ALL
+   300.000  1000.000  3000.000
+! CLEAN: cp 4 = 3 + 0.001 T. h: 4000 - 500 = 3000 + 500. s: 4 ln T + a7 = 3 ln T + 1 + 10 needs
+! a7 = 11 - ln T = 4.092244721017863; printed 4.09224472 is off by 1.018E-9 < 5E-9. So: compatible.
+! g/RT jump = h/T jump - s jump = 0 - (4.09224472 - 4.092244721017863) = +1.017863E-9.
+CLEAN             handmdH   1               G   300.000  3000.000 1000.00      1
+ 4.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+-5.00000000E+02 4.09224472E+00 3.00000000E+00 1.00000000E-03 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00 0.00000000E+00 1.00000000E+01                   4
+! INSIDE: cp jump = 1E-8 - T*1E-12 = 0.9E-8; rounding of the two a1 can absorb 5E-9 + 5E-9 = 1E-8. With a1 high =
+! 2.500000005 and a1 low = 2.500000004 cp fits, h is left with 5E-7 (two a6 absorb 1E-6), s with 6.9E-9 - 1E-9 =
+! 5.9E-9 (two a7 absorb 1E-8). So: compatible.
+INSIDE            handmdH   1               G   300.000  3000.000 1000.00      1
+ 2.50000001E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+-7.45375000E+02 4.37967491E+00 2.50000000E+00 1.00000000E-12 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00-7.45375000E+02 4.37967491E+00                   4
+! OUTSIDE: one sign differs from INSIDE: cp jump = 1E-8 + 1E-9 = 1.1E-8 > 1E-8. So: refuted by cp alone. If its
+! zeros had half-unit 5E-9, a2 high alone could absorb T*5E-9 = 5E-6, so this verdict flips with wide zeros.
+OUTSIDE           handmdH   1               G   300.000  3000.000 1000.00      1
+ 2.50000001E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+-7.45375000E+02 4.37967491E+00 2.50000000E+00-1.00000000E-12 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00-7.45375000E+02 4.37967491E+00                   4
+! JOINT: jumps are cp 0, h 5E-6, s 0. Alone, h fits: the a1 absorb T*1E-8 = 1E-5. But cp continuous forces the two a1
+! to be equal, which leaves only the two a6, 1E-6 in total. So: refuted jointly, y = (-T, 1, 0), and the box must grow
+! 5-fold. g/RT jump = 5E-6/T = 5E-9.
+JOINT             handmdH   1               G   300.000  3000.000 1000.00      1
+ 2.50000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+-7.45374995E+02 4.37967491E+00 2.50000000E+00 0.00000000E+00 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00-7.45375000E+02 4.37967491E+00                   4
+! DIP: low range cp = 1E-4 (T - 512.5)^2 - 1E-4: negative only for 511.5 < T < 513.5, lowest -1E-4 at 512.5. A 10 K
+! grid sees at least 1E-4 * 2.5^2 - 1E-4 = 5.25E-4 > 0.
+DIP               handmdH   1               G   300.000  3000.000 1000.00      1
+ 3.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+ 0.00000000E+00 0.00000000E+00 2.62655250E+01-1.02500000E-01 1.00000000E-04    3
+ 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00                   4
+! COND: a solid with cp/R = 1: no 5/2 claim. Its a7 are exact zeros and nothing jumps.
+COND              handmdH   1               S   300.000  3000.000 1000.00      1
+ 1.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+ 0.00000000E+00 0.00000000E+00 1.00000000E+00 0.00000000E+00 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00                   4
+! OTHER: Tmid = 1400, no jumps, cp exactly 5/2 everywhere.
+OTHER             handmdH   1               G   300.000  3000.000 1400.00      1
+ 2.50000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00 0.00000000E+00    2
+-7.45375000E+02 4.37967491E+00 2.50000000E+00 0.00000000E+00 0.00000000E+00    3
+ 0.00000000E+00 0.00000000E+00-7.45375000E+02 4.37967491E+00                   4
+END
+REACTIONS
+! ln Kc jump = -(sum nu_k * g/RT jump of k).
+! at 1000: -(1.017863E-9 - 2*5E-9) = 8.982137E-9
+2JOINT(+M)<=>CLEAN(+M)   1.0E+10  0.0  0.0
+ LOW / 1.0E+10 0.0 0.0 /
+! at 1000: -(-5E-9) = 5E-9; at 1400: 0
+JOINT+M=OTHER+M          1.0E+10  0.0  0.0
+! irreversible, and with its own reverse rate: no Kc
+JOINT=>OTHER             1.0E+10  0.0  0.0
+JOINT<=>CLEAN            1.0E+10  0.0  0.0
+ REV / 1.0E+10 0.0 0.0 /
+END
