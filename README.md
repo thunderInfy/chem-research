@@ -71,4 +71,6 @@ uv run python -m chemcert.check out/gri30.json cache/thermo30.dat --reactions ca
 Results: [notes/gri30-thermo.md](notes/gri30-thermo.md).
 
 `python3 -I tools/check.py` is the merge check, run locally and on CI. It runs the tests with the locked dependencies.
-Tests that need the downloaded files are reported as skipped when `cache/` is empty, as it is on CI.
+CI runs `tools/fetch.py` first. Tests whose downloaded file is missing are skipped and listed with the reason, so a
+download failure does not fail the build. A file with the wrong sha256 is never used: it is set aside as
+`NAME.unverified`.

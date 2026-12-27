@@ -19,7 +19,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 def cached(name):
     path = ROOT / "cache" / name
     if not path.exists():
-        pytest.skip(f"cache/{name} is not there; run tools/fetch.py")
+        mismatch = path.with_name(name + ".unverified").exists()
+        pytest.skip(f"cache/{name} is not there; "
+                    + ("a copy with the wrong sha256 was set aside" if mismatch else "run tools/fetch.py"))
     assert hashlib.sha256(path.read_bytes()).hexdigest() == PINNED[name]
     return path
 
@@ -36,11 +38,15 @@ def test_gri30_stoichiometry_equals_cantera():
     compare_stoichiometry(reactions, ct.Solution(str(GRI30)).reactions())
 
 
-@pytest.mark.parametrize("thermo, reactions, verified, refuted", [
-    ("thermo30.dat", "grimech30.dat", 33, 20), ("h2o2.inp", "h2o2.inp", 9, 0)])
-def test_recorded_verdicts(thermo, reactions, verified, refuted):
+@pytest.mark.parametrize("thermo, reactions, total, continuity, printed, compatible", [
+    ("thermo30.dat", "grimech30.dat", 266, (33, 20), (51, 2), (52, 1)),
+    ("h2o2.inp", "h2o2.inp", 46, (9, 0), (8, 1), (9, 0))])
+def test_recorded_verdicts(thermo, reactions, total, continuity, printed, compatible):
     """The counts in notes/gri30-thermo.md. certify() only returns a verdict that check.verify accepted."""
     data = read_thermo(cached(thermo))
     certificates = search.certify(data, read_reactions(cached(reactions).read_text("latin-1")))
-    verdicts = [c["verdict"] for c in certificates if c["claim"] == check.CONTINUITY]
-    assert [verdicts.count(v) for v in ("VERIFIED", "REFUTED", "UNKNOWN")] == [verified, refuted, 0]
+    assert len(certificates) == total
+    for claim, expected in ((check.CONTINUITY, continuity), (check.CP_POSITIVE, (len(data.species), 0)),
+                            (check.CP_PRINTED, printed), (check.CP_COMPATIBLE, compatible)):
+        verdicts = [c["verdict"] for c in certificates if c["claim"] == claim]
+        assert [verdicts.count(v) for v in ("VERIFIED", "REFUTED", "UNKNOWN")] == [*expected, 0], claim

@@ -13,7 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def main():
     try:
-        code = subprocess.run(["uv", "run", "--locked", "pytest", "-q", "-rs", "tests"], cwd=ROOT).returncode
+        code = subprocess.run(["uv", "run", "--locked", "pytest", "-q", "-rs", "--no-fold-skipped", "tests"],
+                              cwd=ROOT).returncode
     except FileNotFoundError:
         print("check FAILED: uv is not installed")
         return 1
