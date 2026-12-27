@@ -15,3 +15,23 @@ sha256 = "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763"
 name = "h2o2.inp"
 url = "https://raw.githubusercontent.com/Cantera/cantera/v2.4.0/data/inputs/h2o2.inp"
 sha256 = "5bfb5182ae08490991e0c4980a0b29f6e32daa672986b972e821d05b33c12843"
+
+[[file]]  # LLNL hydrogen v1b (Ó Conaire et al. 2004), reactions with explicit REV rates. No licence stated.
+name = "h2_v1b_mech.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1b_mech.txt"
+sha256 = "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b"
+
+[[file]]  # LLNL hydrogen, thermo v1a (the version the v1b page links). No licence stated.
+name = "h2_v1a_therm.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1a_therm.txt"
+sha256 = "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
+
+[[file]]  # LLNL n-heptane 3.1 (Mehl et al. 2011), reactions. No licence stated.
+name = "nc7_ver3.1_mech.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/nc7_ver3.1_mech.txt"
+sha256 = "ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089"
+
+[[file]]  # LLNL n-heptane 3.1, thermo. No licence stated.
+name = "n_heptane_v3.1_therm.dat.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_therm.dat.txt"
+sha256 = "8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a"
