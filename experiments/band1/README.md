@@ -5,7 +5,7 @@ coefficients `V_G`, on the full infinite-dimensional space. The proof, results a
 limits are in [notes/dft-scoping.md](../../notes/dft-scoping.md).
 
 ```
-uv run experiments/band1/make.py                                    # produce (about 90 s)
+uv run experiments/band1/make.py                                    # produce (under 2 min)
 uv run experiments/band1/check.py experiments/band1/certificates/*.json   # check (about 2 min)
 uv run experiments/band1/test_band1.py                              # test (about 30 s)
 uv run experiments/band1/compare.py                                 # independent float comparison
