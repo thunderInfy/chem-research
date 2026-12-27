@@ -1,0 +1,260 @@
+"""Reader for CHEMKIN reaction rates, and the choice of reactions whose kf/kr the file itself fixes. Trusted base.
+
+Format: R. J. Kee, F. M. Rupley and J. A. Miller, "Chemkin-II", Sandia report SAND89-8009 (1989), and the Ansys Chemkin
+Input Manual, sections 3.4 and 3.5. Keywords and the third body M are read in either case, species names exactly.
+Rate numbers may leave out the exponent letter ("4.8749+04"), as Fortran allows. Numbers keep their printed text and an
+exact value. Anything not understood is an error; what is ignored is listed in Mechanism.remarks.
+
+Every line gives one-way channels: the printed kf, and kr if there is a REV line. Channels with the same reactants,
+products and third-body efficiencies follow the same rate law, so only their sum is observable; such lines (DUPLICATE)
+become one entry. An entry is testable if the file fixes both sums. classify() gives a reason for every other line."""
+import re
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from chemcert.reader import RATE, Number, ReadError, _keyword, _lines, _side, parse_number
+
+ENERGY_UNITS = {"CAL/MOLE": "cal/mol", "CAL/MOL": "cal/mol", "KCAL/MOLE": "kcal/mol", "KCAL/MOL": "kcal/mol",
+                "JOULES/MOLE": "J/mol", "JOULES/MOL": "J/mol", "KJOULES/MOLE": "kJ/mol", "KJOULES/MOL": "kJ/mol",
+                "KELVINS": "K"}
+PRESSURE_KEYWORDS = {"LOW", "HIGH", "TROE", "SRI", "PLOG", "CHEB", "TCHEB", "PCHEB"}
+OTHER_RATE_FORMS = {"LT", "RLT", "JAN", "FIT1", "HV", "TDEP", "EXCI", "MOME", "XSMI"}
+
+PRESSURE = "pressure-dependent rate (falloff, PLOG, Chebyshev)"
+RATE_FORM = "rate form other than Arrhenius"
+FROM_THERMO = "reversible without REV: its reverse rate comes from the thermo data"
+SHARED = "same rate law as a line whose reverse rate comes from the thermo data"
+NO_REVERSE = "one direction only: no reverse rate in the file"
+ZERO_REVERSE = "one direction only: REV with A = 0"
+ZERO_FORWARD = "one direction only: forward A = 0"
+COLLIDERS = "the two directions are separate lines with different third-body efficiencies"
+ORDERS = "FORD/RORD orders differ from mass action"
+UNBALANCED = "elements or charge do not balance exactly"
+
+
+@dataclass(frozen=True)
+class Arrhenius:
+    """k = A T^n exp(-E/RT), with E in the file's unit."""
+    a: Number
+    n: Number
+    e: Number
+
+
+@dataclass(frozen=True)
+class RateLine:
+    line: int
+    equation: str
+    arrow: str
+    left: dict  # species, and M, -> coefficient
+    right: dict
+    falloff: bool  # written with (+M) or (+species)
+    forward: Arrhenius
+    reverse: Arrhenius | None = None
+    duplicate: bool = False
+    efficiencies: dict = field(default_factory=dict)
+    keywords: tuple = ()
+    orders: dict = field(default_factory=dict)  # (keyword, species) -> order
+
+    @property
+    def nu(self):
+        """Net stoichiometry, products positive, zeros and M dropped."""
+        net = {n: self.right.get(n, 0) - self.left.get(n, 0) for n in {**self.left, **self.right} if n != "M"}
+        return {n: v for n, v in net.items() if v}
+
+
+@dataclass(frozen=True)
+class Mechanism:
+    energy_unit: str
+    species: tuple
+    reactions: tuple
+    remarks: tuple
+
+
+@dataclass(frozen=True)
+class Entry:
+    """A reaction for which the file fixes both rate constants. Each direction is a sum of Arrhenius terms."""
+    name: str  # "LINE+LINE: equation"
+    nu: dict
+    forward: tuple
+    reverse: tuple
+    members: int  # lines of the file that it combines
+    fractional: bool  # has a non-integer coefficient, so it is a lumped or global step
+
+
+def parse_rate_number(text):
+    if re.fullmatch(r"[+-]?(\d+\.?\d*|\.\d+)[+-]\d{1,3}", text):
+        k = max(text.rfind("+"), text.rfind("-"))
+        shifted = parse_number(text[:k] + "E" + text[k:])
+        return Number(text, shifted.value, shifted.unit, True)
+    return parse_number(text)
+
+
+def _numbers(tokens, line, name, count=None):
+    if count is not None and len(tokens) != count:
+        raise ReadError(line, None, name, f"expected {count} numbers, found {len(tokens)}")
+    try:
+        return [parse_rate_number(t) for t in tokens]
+    except ValueError as err:
+        raise ReadError(line, None, name, str(err)) from None
+
+
+def _units(content, line):
+    energy = "cal/mol"
+    for token in content.upper().split()[1:]:
+        if token in ENERGY_UNITS:
+            energy = ENERGY_UNITS[token]
+        elif token != "MOLES":
+            raise ReadError(line, None, "REACTIONS", f"unit {token} is not supported")
+    return energy
+
+
+def _auxiliary(entry, content, names, line):
+    """Apply one auxiliary line, which holds 'KEYWORD / numbers /' items and bare DUPLICATE."""
+    position = 0
+    content = content.strip()
+    while position < len(content):
+        match = re.compile(r"([^\s/]+)\s*(?:/([^/]*)/)?\s*").match(content, position)
+        if not match:
+            raise ReadError(line, None, "auxiliary line", f"cannot read {content[position:]!r}")
+        position = match.end()
+        word, data = match[1], match[2]
+        key = word.upper()
+        if data is None:
+            if key not in ("DUP", "DUPLICATE"):
+                raise ReadError(line, None, "auxiliary line", f"{word!r} is not a keyword or has no data")
+            entry["duplicate"] = True
+        elif word in names and key not in ("LOW", "REV"):
+            if word in entry["efficiencies"]:
+                raise ReadError(line, word, "efficiency", "given twice for one reaction")
+            entry["efficiencies"][word] = _numbers(data.split(), line, "efficiency", 1)[0].value
+        elif key == "REV":
+            if entry["arrow"] == "=>" or entry["reverse"]:
+                raise ReadError(line, None, "REV", "given twice, or for an irreversible reaction")
+            entry["reverse"] = Arrhenius(*_numbers(data.split(), line, "REV", 3))
+        elif key in ("FORD", "RORD"):
+            name, *order = data.split()
+            if name not in names or (key, name) in entry["orders"]:
+                raise ReadError(line, name, key, "unknown species, or given twice")
+            entry["orders"][key, name] = _numbers(order, line, key, 1)[0].value
+        elif key in PRESSURE_KEYWORDS | OTHER_RATE_FORMS:
+            entry["keywords"] += (key,)
+        else:
+            raise ReadError(line, None, "auxiliary line", f"unknown keyword or species {word!r}")
+
+
+def read_mechanism(text):
+    names, twice, reactions, section, energy = {}, [], [], None, None
+    for line, content in _lines(text):
+        word = _keyword(content)
+        if word in ("SPECIES", "SPEC"):
+            section, content = "species", " ".join(content.split()[1:])
+        elif word in ("REACTIONS", "REAC"):
+            if energy:
+                raise ReadError(line, None, "REACTIONS", "a second REACTIONS section")
+            section, energy = "reactions", _units(content, line)
+            continue
+        elif word in ("ELEMENTS", "ELEM") or word.startswith("THER"):
+            section = None
+        if word == "END":
+            section = None
+        elif section == "species":
+            for token in content.split():
+                if token.upper() == "END":
+                    section = None
+                    break
+                if token in names:
+                    twice.append(token)
+                names[token] = line
+        elif section == "reactions" and "=" in content:
+            match = RATE.fullmatch(content.strip())
+            if not match:
+                raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
+            equation = "".join(match[1].split())
+            arrow = next(a for a in ("<=>", "=>", "=") if a in equation)
+            sides = [_side(side, set(names), line, equation) for side in equation.split(arrow, 1)]
+            (left, falloff), (right, falloff_right) = sides
+            if falloff != falloff_right or left.get("M", 0) != right.get("M", 0):
+                raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
+            reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, falloff=falloff,
+                                  forward=Arrhenius(*_numbers(match.groups()[1:], line, "rate parameters")),
+                                  reverse=None, duplicate=False, efficiencies={}, keywords=(), orders={}))
+        elif section == "reactions":
+            if not reactions:
+                raise ReadError(line, None, "auxiliary line", "no reaction before it")
+            _auxiliary(reactions[-1], content, names, line)
+    if not reactions:
+        raise ReadError(0, None, "REACTIONS", "no reactions found")
+    if "M" in names:
+        raise ReadError(names["M"], "M", "SPECIES", "a species named M cannot be told from the third body")
+    for r in reactions:
+        if r["efficiencies"] and "M" not in r["left"] and not r["falloff"]:
+            raise ReadError(r["line"], None, "efficiency", f"no third body in {r['equation']}")
+    remarks = (f"listed twice under SPECIES, counted once: {', '.join(twice)}",) if twice else ()
+    return Mechanism(energy, tuple(names), tuple(RateLine(**r) for r in reactions), remarks)
+
+
+def imbalance(reaction, thermo):
+    """{element: products minus reactants}, non-zero ones. The electron E carries the charge."""
+    total = {}
+    for name, nu in reaction.nu.items():
+        if name not in thermo.species:
+            raise ReadError(reaction.line, name, "equation", f"no thermo data for a species of {reaction.equation}")
+        for element, count in thermo.species[name].composition.items():
+            total[element] = total.get(element, 0) + nu * count
+    return {element: value for element, value in total.items() if value}
+
+
+def _mass_action(reaction):
+    sides = {"FORD": reaction.left, "RORD": reaction.right}
+    return all(order == sides[key].get(name, 0) for (key, name), order in reaction.orders.items())
+
+
+def classify(mechanism, thermo):
+    """(entries, excluded): the testable entries, and (line, equation, reason) for every line that is in none."""
+    excluded, groups = [], {}
+    for r in mechanism.reactions:
+        reason = (PRESSURE if r.falloff or PRESSURE_KEYWORDS & set(r.keywords)
+                  else RATE_FORM if r.keywords
+                  else ORDERS if not _mass_action(r)
+                  else UNBALANCED if imbalance(r, thermo) else None)
+        if reason:
+            excluded.append((r.line, r.equation, reason))
+            continue
+        left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
+        efficiencies = tuple(sorted((n, v) for n, v in r.efficiencies.items() if v != 1))
+        groups.setdefault((min(left, right), max(left, right), efficiencies), []).append((r, left))
+
+    one_way, entries = {}, []
+    for key, members in groups.items():
+        first, start = members[0]
+        directions = {True: [], False: []}  # keyed by "runs like the first line's forward direction"
+        for r, left in members:
+            directions[left == start].append(r.forward)
+            if r.reverse:
+                directions[left != start].append(r.reverse)
+        forward, reverse = (tuple(k for k in directions[d] if k.a.value) for d in (True, False))
+        thermal = [r.arrow != "=>" and not r.reverse for r, _ in members]
+        if any(thermal):
+            excluded += [(r.line, r.equation, FROM_THERMO if t else SHARED) for (r, _), t in zip(members, thermal)]
+        elif forward and reverse:
+            lines = "+".join(str(r.line) for r, _ in members)
+            fractional = any(v.denominator != 1 for side in (first.left, first.right) for v in side.values())
+            entries.append(Entry(f"{lines}: {first.equation}", first.nu, forward, reverse, len(members), fractional))
+        else:
+            one_way.setdefault(key[:2], []).append((members, forward or reverse, bool(forward)))
+    for (low, _), found in one_way.items():
+        # Two groups that differ only in efficiencies and run in opposite directions
+        ways = {(members[0][1] == low) == is_forward for members, channels, is_forward in found if channels}
+        for members, _, _ in found:
+            for r, _ in members:
+                reason = (COLLIDERS if len(ways) == 2 else ZERO_FORWARD if not r.forward.a.value
+                          else ZERO_REVERSE if r.reverse else NO_REVERSE)
+                excluded.append((r.line, r.equation, reason))
+    return entries, sorted(excluded)
+
+
+def undeclared(mechanism, entries):
+    """Entries that combine several lines although not all of those are marked DUPLICATE."""
+    marked = {r.line for r in mechanism.reactions if r.duplicate}
+    return [e.name for e in entries if e.members > 1
+            and not {int(line) for line in e.name.split(":")[0].split("+")} <= marked]

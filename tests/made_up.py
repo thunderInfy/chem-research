@@ -1,0 +1,65 @@
+"""Made-up mechanisms for the rate reader and the detailed-balance tests, and the comparison of rates with Cantera."""
+from fractions import Fraction as F
+from math import log
+
+import cantera as ct
+from ruamel.yaml import YAML
+
+from chemcert.balance_check import Problem
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import read_chemkin
+
+# name: (composition, a6, a7). cp/R = 5/2 for all, so ln Kc of A=B is a7(B) - a7(A) - (a6(B) - a6(A))/T.
+SPECIES = {"A": ("H   1", 0, 0), "B": ("H   1", 0, 0), "C": ("H   1", 0, 0), "D2": ("H   2", 0, 0),
+           "P+": ("H   1E  -1", 0, 0), "E": ("E   1", 0, 0)}
+
+
+def thermo_text(**changes):
+    lines = ["THERMO", "   300.000  1000.000  5000.000"]
+    for name, (composition, a6, a7) in {**SPECIES, **changes}.items():
+        lines.append(f"{name:<24}{composition:<20}G   300.000  5000.000 1000.00".ljust(79) + "1")
+        a = [2.5, 0, 0, 0, 0, a6, a7] * 2
+        for k in range(3):
+            lines.append("".join(f"{x:15.8E}" for x in a[5 * k:5 * k + 5]).ljust(79) + str(k + 2))
+    return "\n".join(lines + ["END", ""])
+
+
+def mechanism_text(reactions, units="KELVINS"):
+    return (f"ELEMENTS\nH E\nEND\nSPECIES\n{' '.join(SPECIES)}\nEND\nREACTIONS {units}\n"
+            + "\n".join(line.strip() for line in reactions.strip().splitlines()) + "\nEND\n")
+
+
+def problem(reactions, units="KELVINS", **changes):
+    return Problem(read_mechanism(mechanism_text(reactions, units)), read_chemkin(thermo_text(**changes)))
+
+
+def compare_rates(mechanism, path):
+    """Species, stoichiometry, efficiencies and A, n, E of every line against a file written by ck2yaml, which turns
+    a reaction with REV into two irreversible ones."""
+    data, gas = YAML(typ="safe").load(path), ct.Solution(str(path))
+    assert list(mechanism.species) == gas.species_names
+    theirs = iter(zip(data["reactions"], gas.reactions(), strict=True))
+    for ours in mechanism.reactions:
+        channels = [(ours.forward, ours.left, ours.right)]
+        if ours.reverse:
+            channels.append((ours.reverse, ours.right, ours.left))
+        for rate, left, right in channels:
+            entry, reaction = next(theirs)
+            for side, reference in ((left, reaction.reactants), (right, reaction.products)):
+                assert {n: float(v) for n, v in side.items() if n != "M"} == reference, ours.equation
+            constant = entry.get("rate-constant") or entry["high-P-rate-constant"]
+            assert [float(x.value) for x in (rate.a, rate.n, rate.e)] == [constant[k] for k in ("A", "b", "Ea")]
+            given = {n: float(v) for n, v in ours.efficiencies.items()}
+            assert given == entry.get("efficiencies", {}), ours.equation
+    assert next(theirs, None) is None
+
+
+def ln_kc_differences(balance_problem, path, t):
+    """Our ln Kc from the thermo file minus Cantera's, for every tested entry; Cantera counts in kmol/m3."""
+    gas = ct.Solution(str(path))
+    gas.TP = float(t), ct.one_atm
+    potential = dict(zip(gas.species_names, gas.standard_gibbs_RT))
+    log_concentration = log(ct.one_atm / (ct.gas_constant * float(t)) * 1e-3)  # in mol/cm3
+    return [float(balance_problem.own_ln_kc(entry, F(t)))
+            - sum(float(nu) * (log_concentration - potential[name]) for name, nu in entry.nu.items())
+            for entry in balance_problem.entries]

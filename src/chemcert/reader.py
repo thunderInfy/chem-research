@@ -11,7 +11,8 @@ SAND89-8009 (1989), as reproduced at https://shepherd.caltech.edu/EDL/PublicReso
 Two later extensions of the element list are read as described in the Ansys Chemkin Input Manual, section 2.2:
 more elements as 4(2A1,I3) in 81-100, and "&" at the end of the card, followed by lines of "symbol count" pairs.
 
-Anything else is an error that names the line, the species and the field.
+The table assigns no meaning to column 79. A digit there (the THERM program writes a rotor count) is ignored, and
+Thermo.remarks says for which species. Anything else is an error that names the line, the species and the field.
 """
 import re
 from dataclasses import dataclass
@@ -49,6 +50,7 @@ class Species:
 class Thermo:
     source: str  # "chemkin" or "yaml"
     species: dict
+    remarks: tuple = ()  # what the reader ignored or repaired
 
 
 @dataclass(frozen=True)
@@ -112,8 +114,8 @@ def _species_card(line, card, continuation, default_tmid):
         raise ReadError(line, name, "name (columns 1-18)", "the name must start in column 1")
     if card[79:80] != "1":
         raise ReadError(line, name, "card number (column 80)", f"expected '1', found {card[79:80]!r}")
-    if card[78] != " ":
-        raise ReadError(line, name, "column 79", f"expected a blank, found {card[78]!r}")
+    if card[78] not in " 0123456789":
+        raise ReadError(line, name, "column 79", f"expected a blank or a digit, found {card[78]!r}")
     composition = {}
     slots = [(24 + 5 * i, card) for i in range(4)] + [(80 + 5 * i, card) for i in range(4)]
     for start, source in slots:
@@ -173,7 +175,7 @@ def read_chemkin(text: str) -> Thermo:
         default_tmid = temperatures[1]
         position += 1
 
-    species = {}
+    species, column_79 = {}, []
     while position < len(lines) and _keyword(lines[position][1]) not in ("END", "REACTIONS", "REAC"):
         number, card = lines[position]
         name = (card[:18].split() or [""])[0]
@@ -189,6 +191,8 @@ def read_chemkin(text: str) -> Thermo:
             continuation.append((follow_number, follow.removesuffix("&")))
             position += 1
         header = _species_card(number, card, continuation, default_tmid)
+        if card[78] != " ":
+            column_79.append(name)
         if name in species:
             raise ReadError(number, name, "name (columns 1-18)", f"already defined on line {species[name].line}")
         coefficients = []
@@ -208,7 +212,10 @@ def read_chemkin(text: str) -> Thermo:
                 coefficients.append(_number(data[15 * k:15 * k + 15], data_number, name, field))
             position += 1
         species[name] = Species(name, number, *header[1:], tuple(coefficients[:7]), tuple(coefficients[7:]))
-    return Thermo("chemkin", species)
+    remarks = ()
+    if column_79:
+        remarks = (f"ignored a digit in column 79, which the format does not define: {', '.join(column_79)}",)
+    return Thermo("chemkin", species, remarks)
 
 
 def read_thermo(path) -> Thermo:
@@ -226,10 +233,12 @@ RATE = re.compile(r"(.*?\S)\s+(\S+)\s+(\S+)\s+(\S+)")
 
 
 def _side(text, names, line, equation):
-    """Net counts of one side of an equation. Species names may contain '+', so we match known names."""
+    """Net counts of one side of an equation. Species names may contain '+', so we match known names. The third body
+    is M, or m unless a species has that name."""
+    bodies = {"M", "m"} - names
     collider = re.search(r"\(\+([^()]*(?:\([^()]*\))?[^()]*)\)$", text)
     if collider:
-        if collider[1] != "M" and collider[1] not in names:
+        if collider[1] not in names | bodies:
             raise ReadError(line, None, "equation", f"unknown collider {collider[1]!r} in {equation}")
         text = text[:collider.start()]
     readings = []
@@ -240,7 +249,7 @@ def _side(text, names, line, equation):
             return
         count = re.match(r"\d+\.?\d*|\.\d+", rest)
         tail = rest[count.end():] if count else rest
-        for name in names | {"M"}:
+        for name in names | bodies:
             if tail == name or tail.startswith(name + "+"):
                 following = tail[len(name) + 1:]
                 if tail != name and not following:
@@ -252,6 +261,7 @@ def _side(text, names, line, equation):
     for reading in readings:
         total = {}
         for name, count in reading:
+            name = "M" if name in bodies else name
             total[name] = total.get(name, 0) + count
         if total not in totals:
             totals.append(total)
