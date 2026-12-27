@@ -80,14 +80,14 @@ def test_cp_dip_between_grid_points(certificates):
 
 
 def test_five_halves(certificates):
-    for claim in (check.CP_PRINTED, check.CP_ROUNDING):
+    for claim in (check.CP_PRINTED, check.CP_COMPATIBLE):
         assert find(certificates, "OTHER", claim)["verdict"] == "VERIFIED"  # equality everywhere
         assert find(certificates, "DIP", claim)["verdict"] == "REFUTED"
         assert not any((c["species"], c["claim"]) == ("COND", claim) for c in certificates)
     # OUTSIDE: cp/R - 5/2 = -T*1E-12, lowest at Tmid; the half-unit of a1 (5E-9) covers it.
     printed = find(certificates, "OUTSIDE", check.CP_PRINTED)
     assert printed["verdict"] == "REFUTED" and F(printed["witness"]["below_bound_by"]) == F(1, 10**9)
-    assert find(certificates, "OUTSIDE", check.CP_ROUNDING)["verdict"] == "VERIFIED"
+    assert find(certificates, "OUTSIDE", check.CP_COMPATIBLE)["verdict"] == "VERIFIED"
 
 
 def test_jump_sizes(certificates):
@@ -201,6 +201,15 @@ def test_checker_command_line(certificates, tmp_path):
     assert good.returncode == 0 and "OK: every certificate checks" in good.stdout
     path.write_text(json.dumps(certificates[1:]))
     assert run("chemcert.check", path, FILE, "--reactions", FILE).returncode == 1
+
+
+def test_report_names_the_compatible_claims():
+    result = run("chemcert", FILE)
+    assert result.returncode == 0, result.stderr
+    header = next(line for line in result.stdout.splitlines() if line.startswith("species"))
+    assert "compatible with continuity" in header and "compatible with cp/R>=5/2" in header
+    assert "\ncompatible with continuity  VERIFIED " in result.stdout
+    assert "\ncompatible with cp/R>=5/2   VERIFIED " in result.stdout
 
 
 def test_checker_does_not_import_the_search():

@@ -20,9 +20,9 @@ from flint import arb, ctx, fmpq
 from chemcert.reader import ReadError, read_reactions, read_thermo
 
 ctx.prec = 256
-CONTINUITY, G_JUMP, LN_KC = "continuity-within-rounding", "g/RT-jump", "ln-Kc-jumps"
-CP_POSITIVE, CP_PRINTED, CP_ROUNDING = "cp/R>0", "cp/R>=5/2 as printed", "cp/R>=5/2 within rounding"
-CP_BOUND = {CP_POSITIVE: Fraction(0), CP_PRINTED: Fraction(5, 2), CP_ROUNDING: Fraction(5, 2)}
+CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
+CP_POSITIVE, CP_PRINTED, CP_COMPATIBLE = "cp/R>0", "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
+CP_BOUND = {CP_POSITIVE: Fraction(0), CP_PRINTED: Fraction(5, 2), CP_COMPATIBLE: Fraction(5, 2)}
 
 
 class Rejected(Exception):
@@ -38,12 +38,12 @@ def require(condition, message):
 
 def claims_for(species):
     """The per-species claims that apply. The 5/2 bound is for gases only."""
-    return [CONTINUITY, G_JUMP, CP_POSITIVE] + ([CP_PRINTED, CP_ROUNDING] if species.phase == "G" else [])
+    return [CONTINUITY, G_JUMP, CP_POSITIVE] + ([CP_PRINTED, CP_COMPATIBLE] if species.phase == "G" else [])
 
 
 def assumptions(claim, source, rounding):
     items = ["Tmid and the range limits are exact as printed."]
-    if claim in (CONTINUITY, CP_ROUNDING):
+    if claim in (CONTINUITY, CP_COMPATIBLE):
         items.append({"nearest": "Coefficients were rounded to nearest: each lies within half a unit in its last "
                                  "printed digit (ties allowed).",
                       "truncate": "Coefficients were truncated towards zero: each lies less than one unit in its last "
@@ -57,7 +57,7 @@ def assumptions(claim, source, rounding):
         items.append("Coefficients are exact as printed.")
     if claim == CONTINUITY:
         items.append("The file intends cp, h and s to be continuous at Tmid.")
-    if claim in (CP_PRINTED, CP_ROUNDING):
+    if claim in (CP_PRINTED, CP_COMPATIBLE):
         items.append("Ideal gas with classical translation, so cp/R >= 5/2 is a physical bound.")
     if claim == LN_KC:
         items.append("Ideal gas; Kc follows from the thermo data. Reactions with explicit REV parameters are left out.")
@@ -121,10 +121,10 @@ def ln_kc_jumps(reaction, thermo):
 
 
 def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
-    """Coefficients of cp/R minus the bound. 'Within rounding' uses the largest admissible value of each coefficient,
-    which dominates every other choice because T > 0."""
+    """Coefficients of cp/R minus the bound. The 'compatible' claim uses the largest admissible value of each
+    coefficient, which dominates every other choice because T > 0."""
     printed = getattr(species, side)[:5]
-    if claim == CP_ROUNDING:
+    if claim == CP_COMPATIBLE:
         coefficients = [interval(a, rounding, wide_zeros)[1] for a in printed]
     else:
         coefficients = [a.value for a in printed]
@@ -135,7 +135,7 @@ def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
 def is_strict(claim, rounding):
     """Whether the polynomial must be > 0, not just >= 0. Truncation excludes the upper end of each interval, so there
     a value of exactly 5/2 at the upper corner would not be attained."""
-    return claim == CP_POSITIVE or (claim == CP_ROUNDING and rounding == "truncate")
+    return claim == CP_POSITIVE or (claim == CP_COMPATIBLE and rounding == "truncate")
 
 
 def side_range(species, side):
@@ -234,7 +234,7 @@ def check_cp(cert, species, claim, rounding):
         found = value(witness, False)
         require(found <= 0 if claim == CP_POSITIVE else found < 0, "the bound holds at T")
         require(Fraction(witness["below_bound_by"]) == -found, "wrong depth")
-        if claim == CP_ROUNDING:
+        if claim == CP_COMPATIBLE:
             require(cert["wide_zeros"]["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
             if cert["wide_zeros"]["verdict"] == "REFUTED":
                 require(value(cert["wide_zeros"], True) < 0, "with wide zeros the bound holds at T")

@@ -183,7 +183,7 @@ def cp_bound(species, claim, thermo, rounding):
     value, t, side = _lowest(species, claim, rounding, False)
     if fails(value):
         certificate.update(verdict="REFUTED", witness={"T": str(t), "range": side, "below_bound_by": str(-value)})
-        if claim == check.CP_ROUNDING:
+        if claim == check.CP_COMPATIBLE:
             wide, wide_t, wide_side = _lowest(species, claim, rounding, True)
             certificate["wide_zeros"] = ({"verdict": "REFUTED", "T": str(wide_t), "range": wide_side}
                                          if fails(wide) else {"verdict": "NOT REFUTED"})

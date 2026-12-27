@@ -9,15 +9,16 @@ Assuming rounding to nearest, with zeros printed as `0.00000000E+00` exact:
 
 | Claim | GRI-Mech 3.0 (53 species) | h2o2 (9 species) |
 |---|---|---|
-| continuity within rounding | 33 VERIFIED, 20 REFUTED | 9 VERIFIED |
+| compatible with continuity | 33 VERIFIED, 20 REFUTED | 9 VERIFIED |
 | cp/R > 0 on the whole range | 53 VERIFIED | 9 VERIFIED |
 | cp/R >= 5/2 as printed | 51 VERIFIED, 2 REFUTED (H, N) | 8 VERIFIED, 1 REFUTED (H) |
-| cp/R >= 5/2 within rounding | 52 VERIFIED, 1 REFUTED (N) | 9 VERIFIED |
+| compatible with cp/R >= 5/2 | 52 VERIFIED, 1 REFUTED (N) | 9 VERIFIED |
 | largest jump of g/RT | 5.51e-6 (C3H8) | 9.28e-8 (H2O2) |
 | largest jump of ln Kc | -7.26e-6 (HO2+C3H7<=>O2+C3H8) | 1.69e-7 (H+H2O2<=>OH+H2O) |
 
-There were no UNKNOWN verdicts. Jumps are the value just above Tmid minus the value just below, with the printed
-coefficients.
+"Compatible" means that some coefficients that round to the printed digits have the property, not that the printed
+polynomial has it. There were no UNKNOWN verdicts. Jumps are the value just above Tmid minus the value just below,
+with the printed coefficients.
 
 **Continuity.** For 20 species of GRI-Mech 3.0, no coefficients that round to the printed digits make cp, h and s all
 continuous at Tmid. "Box" is how many times wider the rounding intervals would have to be; it is informational and the
@@ -47,10 +48,10 @@ explain. N is below by about 1.36e-3 near 2115.17 K, which rounding cannot expla
 ## How the verdicts depend on the assumptions
 
 - **Zeros.** N is the only continuity refutation that flips if the zeros are treated as rounded values.
-- **Truncation instead of rounding.** 32 VERIFIED and 21 REFUTED: NO, which passes narrowly with rounding (box 0.957),
-  becomes REFUTED. The checker accepted these certificates too.
-- **Digits taken from Cantera's YAML file.** 35 VERIFIED and 18 REFUTED: the YAML drops trailing zeros, which widens
-  the intervals, and N and H2CN then pass. We did not run the checker's command on this variant.
+- **Truncation instead of rounding.** Compatible with continuity: 32 VERIFIED and 21 REFUTED. NO, which passes narrowly
+  with rounding (box 0.957), becomes REFUTED. The checker accepted these certificates too.
+- **Digits taken from Cantera's YAML file.** Compatible with continuity: 35 VERIFIED and 18 REFUTED. The YAML drops
+  trailing zeros, which widens the intervals, and N and H2CN then pass. We did not run the checker's command on this variant.
 
 ## Comparison with an earlier float prototype
 

@@ -10,11 +10,11 @@ a certificate that a separate, shorter program re-checks against the input file.
 
 | Claim | Question |
 |---|---|
-| `continuity-within-rounding` | Do any coefficients that round to the printed digits make cp, h and s all continuous at Tmid? |
+| `compatible with continuity` | Do any coefficients that round to the printed digits make cp, h and s all continuous at Tmid? |
 | `g/RT-jump` | How large is the jump of g/RT at Tmid with the printed coefficients? (an interval that contains it) |
 | `cp/R>0` | Is cp/R positive on the whole stated temperature range? |
 | `cp/R>=5/2 as printed` | Gas species only: is cp/R at least 5/2 on the whole range? |
-| `cp/R>=5/2 within rounding` | The same, for at least one choice of coefficients that round to the printed digits. |
+| `compatible with cp/R>=5/2` | The same, but do any coefficients that round to the printed digits satisfy it? |
 | `ln-Kc-jumps` | With a reaction file: the jump of ln Kc at Tmid for each reversible reaction without its own `REV` rate. |
 
 ### What a verdict means
@@ -23,9 +23,12 @@ a certificate that a separate, shorter program re-checks against the input file.
 - `REFUTED`: the claim is false under the same assumptions, and the checker accepted the certificate.
 - `UNKNOWN`: neither was proved. A reason is given.
 
-No tolerance decides a verdict. `REFUTED` for continuity means that the file is inconsistent with its own digits. It
-does not mean that the jump is large enough to matter: for that, give your own limit with `--threshold`, which is
-compared with the g/RT and ln Kc jumps. There is no default limit.
+The two `compatible with ...` claims are about the rounding intervals, not the printed numbers. `VERIFIED` there means
+that some coefficients that round to the printed digits have the property; the printed polynomial itself may not.
+
+No tolerance decides a verdict. `REFUTED` for `compatible with continuity` means that the file is inconsistent with
+its own digits. It does not mean that the jump is large enough to matter: for that, give your own limit with
+`--threshold`, which is compared with the g/RT and ln Kc jumps. There is no default limit.
 
 ### Assumptions
 

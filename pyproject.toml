@@ -1,7 +1,7 @@
 [project]
 name = "chemcert"
 version = "0.1.0"
-description = "Certified checks of NASA-7 thermo data: continuity within rounding, and bounds on cp"
+description = "Certified checks of NASA-7 thermo data: compatibility with continuity, and bounds on cp"
 authors = [
     { name = "Aditya Rastogi", email = "24010529+thunderInfy@users.noreply.github.com" }
 ]

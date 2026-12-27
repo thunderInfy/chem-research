@@ -26,11 +26,12 @@ def cell(certificate):
 
 def print_report(thermo, reactions, certificates, threshold):
     table = {(c["species"], c["claim"]): c for c in certificates}
-    print("continuity: REFUTED = no coefficients that round to the printed digits make cp, h and s continuous at Tmid.")
-    print("box: how many times wider the rounding intervals must be before such coefficients exist (informational).")
+    print("compatible with ...: VERIFIED = some coefficients that round to the printed digits have the property; "
+          "REFUTED = none do.")
+    print("box: how many times wider the rounding intervals must be to allow continuity (informational).")
     print("jump: g/RT just above Tmid minus just below, with the printed coefficients.\n")
-    rows = [("species", "Tmid", "continuity", "box", "jump g/RT", "cp/R>0", "cp/R>=5/2 as printed",
-             "cp/R>=5/2 within rounding")]
+    rows = [("species", "Tmid", check.CONTINUITY, "box", "jump g/RT", check.CP_POSITIVE, check.CP_PRINTED,
+             check.CP_COMPATIBLE)]
     for name, species in thermo.species.items():
         joint = table[name, check.CONTINUITY]
         growth = joint["informational"]["box_growth_needed"]
@@ -39,14 +40,14 @@ def print_report(thermo, reactions, certificates, threshold):
                      joint["verdict"] + (" (flips with wide zeros)" if flips else ""),
                      "inf" if growth is None else f"{growth:.3g}",
                      f"{middle(table[name, check.G_JUMP]['witness']):.2e}", cell(table[name, check.CP_POSITIVE]),
-                     cell(table.get((name, check.CP_PRINTED))), cell(table.get((name, check.CP_ROUNDING)))))
+                     cell(table.get((name, check.CP_PRINTED))), cell(table.get((name, check.CP_COMPATIBLE)))))
     widths = [max(map(len, column)) for column in zip(*rows)]
     for row in rows:
         print("  ".join(text.ljust(width) for text, width in zip(row, widths)).rstrip())
     print()
     for claim in dict.fromkeys(c["claim"] for c in certificates):
         verdicts = [c["verdict"] for c in certificates if c["claim"] == claim]
-        print(f"{claim:<27}" + "  ".join(f"{v} {verdicts.count(v)}" for v in ("VERIFIED", "REFUTED", "UNKNOWN")))
+        print(f"{claim:<28}" + "  ".join(f"{v} {verdicts.count(v)}" for v in ("VERIFIED", "REFUTED", "UNKNOWN")))
     for c in certificates:
         if c["verdict"] == "UNKNOWN":
             print(f"UNKNOWN {c['species']}, {c['claim']}: {c['reason']}")
