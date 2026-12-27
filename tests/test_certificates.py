@@ -1,5 +1,6 @@
 """Verdicts on the made-up species in data/synthetic.inp (expected values are worked out there), and tampering."""
 import copy
+import dataclasses
 import json
 import subprocess
 import sys
@@ -155,6 +156,25 @@ def test_tampering_is_rejected(certificates, tmp_path, name):
     change(find(changed, species, claim))
     found = problems(changed, tmp_path)
     assert complaint in found[0]
+
+
+@pytest.mark.parametrize("name, a7, coefficients", [
+    # The other 13 values are inside their intervals and make cp and h continuous, so only the free a7 can fail.
+    # a1 high = 4 - 1E-9 and a2 low = 1E-3 - 1E-12: cp fits, a6 high takes up 5E-7 (its half-unit), and s needs
+    # a7 high = 11 - 1E-9 - (1 - 1E-9) ln T = 4.09224472 + 6.926E-9, more than the half-unit 5E-9 away.
+    ("CLEAN", None, ["3.999999999", "0", "0", "0", "0", "-499.9999995", None,
+                     "3", "0.000999999999", "0", "0", "0", "0", "10"]),
+    # Nothing jumps and ln T cancels, so s needs a7 high = 0, but 0.001 is printed.
+    ("COND", "1.00000000E-03", ["1", "0", "0", "0", "0", "0", None, "1", "0", "0", "0", "0", "0", "0"]),
+])
+def test_free_a7_outside_its_interval_is_rejected(name, a7, coefficients):
+    species = copy.deepcopy(read_thermo(FILE).species[name])
+    if a7:
+        high = [*species.high[:6], parse_number(a7)]
+        species = dataclasses.replace(species, high=type(species.high)(high))
+    certificate = {"verdict": "VERIFIED", "witness": {"free": "a7 high", "coefficients": coefficients}}
+    with pytest.raises(check.Rejected, match="free a7 is not certainly inside"):
+        check.check_continuity(certificate, species, "nearest")
 
 
 def test_missing_and_repeated_certificates_are_rejected(certificates, tmp_path):
