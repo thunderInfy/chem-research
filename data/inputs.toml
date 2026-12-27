@@ -1,0 +1,17 @@
+# Third-party input files, fetched by tools/fetch.py into cache/ (not committed: we found no licence statement for the
+# GRI-Mech files). All retrieved 2026-12-27.
+
+[[file]]  # GRI-Mech 3.0 thermo, the original CHEMKIN file served by the GRI-Mech site at Berkeley
+name = "thermo30.dat"
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/thermo30.dat"
+sha256 = "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+
+[[file]]  # GRI-Mech 3.0 reactions, same source
+name = "grimech30.dat"
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/grimech30.dat"
+sha256 = "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763"
+
+[[file]]  # Hydrogen mechanism with thermo and reactions in one file, from Cantera 2.4.0 (the last tag we found it in)
+name = "h2o2.inp"
+url = "https://raw.githubusercontent.com/Cantera/cantera/v2.4.0/data/inputs/h2o2.inp"
+sha256 = "5bfb5182ae08490991e0c4980a0b29f6e32daa672986b972e821d05b33c12843"
