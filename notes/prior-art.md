@@ -245,7 +245,8 @@ a given size.
   contradict a cycle relation. No size, no norm.
 - **Venot et al. (2012)**, arXiv 1208.0560. *Read in part, pp. 4-5.* Keeps separately measured forward and reverse rates
   for CH4 = CH3 + H, C2H6 = 2 CH3 and H2O2 = 2 OH, so their ratio departs from Keq(T). The steady state then differs from
-  equilibrium "below 1% for most species, and always below 5%".
+  equilibrium "below 1% for most species, and always below 5%". They also say that in combustion it is common to use
+  measured rates in both directions for small species such as CH4, CH3 and OH.
 - **VULCAN, Tsai et al. (2017)**, arXiv 1607.00409. *Read in part, §4.* Tried measured reverse rates and found that the
   network "does not always reproduce chemical equilibrium", then computed all reverse rates from thermo. No numbers per
   reaction.
