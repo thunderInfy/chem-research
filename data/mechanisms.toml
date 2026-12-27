@@ -1,0 +1,500 @@
+# Public gas-phase mechanisms we can check. The mechanism files are not in this repository.
+# sha256 and bytes: computed from the bytes received on the date in `retrieved`.
+# n_species: distinct names in the SPECIES block. n_reactions: reaction lines in the REACTIONS block (each DUPLICATE
+# entry counts; a REV line does not). Both counted from the file.
+# explicit_reverse: true if the file has REV lines, or a reaction and its reverse both written with =>.
+# n_rev_lines, n_rev_zero (REV lines with A = 0) and n_reverse_pairs (forward/reverse => pairs) say how many.
+# n_no_transport: species without an entry in the transport file (compared ignoring case).
+# redistributable is "unclear" wherever no licence grants it.
+
+[[mechanism]]
+name = "GRI-Mech 3.0"
+version = "3.0 (7/30/99)"
+fuel = "natural gas (CH4, C2H6, C3H8) with NOx"
+citation = "G. P. Smith, D. M. Golden, M. Frenklach, N. W. Moriarty, B. Eiteneer, M. Goldenberg, C. T. Bowman, R. K. Hanson, S. Song, W. C. Gardiner Jr., V. V. Lissianski, Z. Qin, GRI-Mech 3.0, http://www.me.berkeley.edu/gri_mech/"
+source_url = "http://combustion.berkeley.edu/gri-mech/version30/text30.html"
+format = "CHEMKIN"
+n_species = 53
+n_reactions = 325
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "No licence. The documentation says: \"You are welcome to make whatever use you like of this information and have our permission to cite this Web documentation if you so desire.\" A legal notice disclaims warranty."
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "The quoted permission is on the project overview page and may cover only the documentation. 16 reactions are one-way (=>), none with its reverse listed."
+
+[[mechanism.files]]
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/grimech30.dat"
+sha256 = "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763"
+bytes = 29134
+role = "reactions"
+
+[[mechanism.files]]
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/thermo30.dat"
+sha256 = "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+bytes = 17346
+role = "thermo"
+
+[[mechanism.files]]
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/transport.dat"
+sha256 = "e2ef4437568311ad0ba6c2311a564966c9accb2b43ea3157b764c1e8febc5825"
+bytes = 8118
+role = "transport"
+
+[[mechanism]]
+name = "LLNL hydrogen (Ó Conaire et al.)"
+version = "1b (3 December 2004); thermo and transport 1a"
+fuel = "H2"
+citation = "M. Ó Conaire, H. J. Curran, J. M. Simmie, W. J. Pitz, C. K. Westbrook, A comprehensive modeling study of hydrogen oxidation, Int. J. Chem. Kinet. 36 (2004) 603-622"
+source_url = "https://combustion.llnl.gov/archived-mechanisms/hydrogen"
+format = "CHEMKIN"
+n_species = 10
+n_reactions = 21
+explicit_reverse = true
+n_rev_lines = 19
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "19 of 21 reactions carry a REV line with a nonzero A factor; the other two are the pressure-dependent ones, where the file has the REV line commented out for H+O2(+M). The Galway site hosts its own copy (v1a, also 21 reactions and 19 REV lines), not listed separately."
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1b_mech.txt"
+sha256 = "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b"
+bytes = 3241
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1a_therm.txt"
+sha256 = "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
+bytes = 3633
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1a_tran.txt"
+sha256 = "cff4bd92fe559e507f6636fd20d2508e57e299eec683ee12a08b9524b199d081"
+bytes = 1007
+role = "transport"
+
+[[mechanism]]
+name = "Galway hydrogen/syngas 2013 (Kéromnès et al.)"
+version = "2013"
+fuel = "H2, CO"
+citation = "A. Kéromnès et al., An experimental and detailed chemical kinetic modeling study of hydrogen and syngas mixtures at elevated pressures, Combust. Flame 160 (2013) 995-1011, doi 10.1016/j.combustflame.2013.01.001"
+source_url = "https://www.universityofgalway.ie/combustionchemistrycentre/mechanismdownloads/"
+format = "CHEMKIN"
+n_species = 15
+n_reactions = 48
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Parser traps: two activation energies are printed as \"4.8749+04\" (Fortran exponent without E), and OH*<=>OH+HV names a photon that is not in the species list. Counted from the file: 48 reactions including both. OH* chemiluminescence is included."
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_chem.inp"
+sha256 = "508fc2c22b64426ea8e4424059074be989b3898098276b776a668075a7e675de"
+bytes = 9577
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_therm.dat"
+sha256 = "b86908d5c6a42ebb0e96cdcc38bbaae753619f8c4f0efdb81fd61e7f1c3752d3"
+bytes = 6090
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_tran.dat"
+sha256 = "7596cf662b3b09e003772d709fbc3f3a8d3350be6f90ace98a38365b9a2bf2c8"
+bytes = 2427
+role = "transport"
+
+[[mechanism]]
+name = "Galway syngas/NOx 2017 (Zhang et al.)"
+version = "2017"
+fuel = "H2, CO, NOx chemistry"
+citation = "Y. Zhang, O. Mathieu, E. L. Petersen, G. Bourque, H. J. Curran, Assessing the predictions of a NOx kinetic mechanism using recent hydrogen and syngas experimental data, Combust. Flame 182 (2017) 122-141"
+source_url = "https://www.universityofgalway.ie/combustionchemistrycentre/mechanismdownloads/"
+format = "CHEMKIN"
+n_species = 44
+n_reactions = 251
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Has PLOG rates. 9 one-way reactions, none with its reverse listed."
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.MECH"
+sha256 = "6d49de8dbce5e9704be9c3fe88fef546e446cfc7afb18645245a4451b3442610"
+bytes = 89136
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.THERM"
+sha256 = "509538b3b1acb2d336c5a3a48d1084b591279686d39a84b5075acb7aed1e5274"
+bytes = 14602
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.TRAN"
+sha256 = "6f87142f53cbe2095505c1ff18839f8bc100076a7c56b6940c9cb80428ba1e7d"
+bytes = 3842
+role = "transport"
+
+[[mechanism]]
+name = "FFCM-1"
+version = "1.0 (31 May 2016)"
+fuel = "H2, CO, CH2O, CH4"
+citation = "G. P. Smith, Y. Tao, H. Wang, Foundational Fuel Chemistry Model Version 1.0 (FFCM-1), http://nanoenergy.stanford.edu/ffcm1, 2016"
+source_url = "https://web.stanford.edu/group/haiwanglab/FFCM1/pages/download.html"
+format = "CHEMKIN"
+n_species = 38
+n_reactions = 291
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "No licence. The website footer reads \"Copyright © 2016 · Stanford-SRI Foundational Fuel Chemistry Model Initiative\"."
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "The file header calls itself \"Draft v1.0c\". The site says the transport file has updated binary diffusion coefficients that CHEMKIN does not yet accept. 13 one-way reactions."
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/mech-FFCM1"
+sha256 = "a0ec06a8ed857a4eb5e4a844100515e5e113f6e45ebb88119f18b7794656a7cb"
+bytes = 31342
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/thermdat"
+sha256 = "b346582aba5a59776f33e0c6188d271832278a89b55d9a6e2d62bf379ffc799e"
+bytes = 24301
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/trandat-d"
+sha256 = "aaa4fd0f7f7af89be1f1a83b08fc6f58fe4d7fc550096ae384469d9f62460455"
+bytes = 17443
+role = "transport"
+
+[[mechanism]]
+name = "San Diego mechanism"
+version = "2016-12-14 (thermo and transport 2016-08-15)"
+fuel = "H2, CO, C1-C4 hydrocarbons, methanol, ethanol"
+citation = "Chemical-Kinetic Mechanisms for Combustion Applications, San Diego Mechanism web page, Mechanical and Aerospace Engineering (Combustion Research), University of California at San Diego (http://combustion.ucsd.edu)"
+source_url = "https://web.eng.ucsd.edu/mae/groups/combustion/mechanism.html"
+format = "CHEMKIN"
+n_species = 59
+n_reactions = 271
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "No licence. The website footer reads \"Copyright ©2012 Regents of the University of California. All rights reserved.\""
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Base mechanism only; the nitrogen, JP-10, heptane and DME add-ons are separate files. No one-way reactions."
+
+[[mechanism.files]]
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20161214_mechCK.txt"
+sha256 = "728aa95e372aa71c59528850ac35511bf4c5f457954b9803c6ef823996163c73"
+bytes = 24206
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20160815_therm.txt"
+sha256 = "ba9518b7007d007353ca6ac927f881b05d6b302bbb56bc32c9e1ee80d3333d92"
+bytes = 34813
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20160815_trans.txt"
+sha256 = "dc8134f2c62cd54c7999d2428ac1de22743e2e331caef2da8286763bedd5ce94"
+bytes = 75848
+role = "transport"
+
+[[mechanism]]
+name = "LLNL ethanol (Marinov)"
+version = "v1b thermo; release date 19 May 2004"
+fuel = "ethanol"
+citation = "N. M. Marinov, A detailed chemical kinetic model for high temperature ethanol oxidation, Int. J. Chem. Kinet. 31 (1999) 183-220"
+source_url = "https://combustion.llnl.gov/archived-mechanisms/ethanol"
+format = "CHEMKIN"
+n_species = 57
+n_reactions = 383
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "All reactions reversible through the equilibrium constant. Four of its species have more than one entry in the thermo file, so a checker must say which one it used."
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/2020-10/ethanol_mech.txt"
+sha256 = "31bbc35ad36f9762e1e1af50180e026346766ebaad051a58c70e862bb2d7edc2"
+bytes = 29908
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/ethanol_v1b_therm.txt"
+sha256 = "60e961a3517ecc3fb9615a9feb26474714bde083779042d91ee1b3f5213e3e9d"
+bytes = 363190
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/ethanol_trandat.txt"
+sha256 = "beceaac1cc385c1aa1fb9035eb73c63e2d699ba2f9a53b9f84e259d02f6eb08b"
+bytes = 31959
+role = "transport"
+
+[[mechanism]]
+name = "DLR C1-C4 with chemiluminescence (Kathrotia et al.)"
+version = "2012"
+fuel = "C1-C4 hydrocarbons, OH*/CH*/C2* chemiluminescence"
+citation = "T. Kathrotia et al., Experimental and numerical study of chemiluminescent species in low-pressure flames, Appl. Phys. B 107 (2012) 571-584"
+source_url = "https://www.dlr.de/en/vt/about-us/departments/department-of-chemical-kinetics-and-analytics/reaction-mechanisms/chemiluminescence-kathrotia-2012"
+format = "CHEMKIN"
+n_species = 70
+n_reactions = 505
+explicit_reverse = true
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 26
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "One file holds reactions, thermo and transport. 26 reactions are given as separate forward and reverse => lines; 63 => lines in all. Activation energies are in kJ/mol."
+
+[[mechanism.files]]
+url = "https://www.dlr.de/en/vt/about-us/departments/department-of-chemical-kinetics-and-analytics/reaction-mechanisms/mech-thermo-tran_kathrotiaetal2012_c1-c4-plus-chemlum-chemkinformat.txt/@@download/file"
+sha256 = "437a684b93cc6344cea779c12b93bb63186f28db9614ab058b4d0301249a7bda"
+bytes = 95210
+role = "reactions"
+
+[[mechanism]]
+name = "JetSurF 2.0"
+version = "2.0 (September 2010)"
+fuel = "n-alkanes to n-dodecane, cyclohexane and alkylated cyclohexanes"
+citation = "H. Wang, E. Dames, B. Sirjean, D. A. Sheen, R. Tango, A. Violi, J. Y. W. Lai, F. N. Egolfopoulos, D. F. Davidson, R. K. Hanson, C. T. Bowman, C. K. Law, W. Tsang, N. P. Cernansky, D. L. Miller, R. P. Lindstedt, A high-temperature chemical kinetic model of n-alkane (up to n-dodecane), cyclohexane, and methyl-, ethyl-, n-propyl and n-butyl-cyclohexane oxidation at high temperatures, JetSurF version 2.0, September 19, 2010 (http://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/index.html)"
+source_url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/index.html"
+format = "CHEMKIN"
+n_species = 348
+n_reactions = 2163
+explicit_reverse = true
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 1
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Only one forward/reverse => pair (PC12H25O2 and P12OOHX2), so it is a weak test for detailed balance. 76 => lines in all. References follow END in the reactions file. 9 of its species have more than one thermo entry."
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Mech_JetSurF2.0.txt"
+sha256 = "5dbb5e87bd7baa68fd0b8aa332868012c4ff91cd4f03cde6bdcde1873480ae66"
+bytes = 342826
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Thermdat.txt"
+sha256 = "d82af906dca690df033e6a3cf925dc249ccd584a99c74868b79499a9a838d66b"
+bytes = 157514
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Trandat.txt"
+sha256 = "97ef81c2011efabfe7f83a8f32cd0c3cc20aa0ea476588bdcc33016dbdc12fea"
+bytes = 38365
+role = "transport"
+
+[[mechanism]]
+name = "LLNL n-heptane 3.1"
+version = "3.1 (March 2012 correction)"
+fuel = "n-heptane"
+citation = "M. Mehl, W. J. Pitz, C. K. Westbrook, H. J. Curran, Kinetic modeling of gasoline surrogate components and mixtures under engine conditions, Proc. Combust. Inst. 33 (2011) 193-200"
+source_url = "https://combustion.llnl.gov/mechanisms/alkanes/n-heptane-detailed-mechanism-version-3"
+format = "CHEMKIN"
+n_species = 654
+n_reactions = 2827
+explicit_reverse = true
+n_rev_lines = 2431
+n_rev_zero = 412
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Of the REV lines, 412 have A = 0 (reverse switched off), leaving 2019 with an independent reverse rate. The species list names 4 species twice and 80 of its species have more than one thermo entry. Killingsworth et al. (2020), Combust. Flame 221:170-179, sec. 3.2.3, ran an n-heptane model of the same size (654 species, 2827 reactions) through their Jacobian test on one ignition case and saw no excessive terms; that is not a collision-limit test."
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/nc7_ver3.1_mech.txt"
+sha256 = "ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089"
+bytes = 264935
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_therm.dat.txt"
+sha256 = "8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a"
+bytes = 504167
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_transport.txt"
+sha256 = "5af79e31c8b993ae9b0825cd930184de38a541fc9a14f8a02b55935a90b272e7"
+bytes = 144411
+role = "transport"
+
+[[mechanism]]
+name = "LLNL iso-octane 3"
+version = "3 (16 December 2009)"
+fuel = "iso-octane (with n-heptane chemistry)"
+citation = "M. Mehl, H. J. Curran, W. J. Pitz, C. K. Westbrook, Chemical kinetic modeling of component mixtures relevant to gasoline, European Combustion Meeting, Vienna, Austria, 2009 (first reference on the page; file LLNL-MI-421507)"
+source_url = "https://combustion.llnl.gov/mechanisms/alkanes/iso-octane-version-3"
+format = "CHEMKIN"
+n_species = 874
+n_reactions = 3796
+explicit_reverse = true
+n_rev_lines = 3726
+n_rev_zero = 658
+n_reverse_pairs = 0
+n_no_transport = 28
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "Of the REV lines, 658 have A = 0 (reverse switched off), leaving 3068 with an independent reverse rate. The species list names 4 species twice and 77 of its species have more than one thermo entry. 28 species have no entry in the transport file linked from the same page, so collision limits need a fallback for them."
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/ic8_ver3_mech.txt"
+sha256 = "2fc57d65d8dd7b4e9793f09639f41aca114aa878624f4b93b726ba2f39a68d5f"
+bytes = 357350
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/prf_v3_therm_dat.txt"
+sha256 = "acb98b7574d9568714b928444ebea8aae86e794168d1d597297dc2c00ff5ae4e"
+bytes = 488769
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://combustion.llnl.gov/sites/combustion/files/prf_tran_dat_v1b.txt"
+sha256 = "db1bbaa374153de3806e3e1dc8bb5325ddf7d2e3d981ced4218201678b629629"
+bytes = 132922
+role = "transport"
+
+[[mechanism]]
+name = "AramcoMech 3.0"
+version = "3.0 (2018)"
+fuel = "C0-C4 hydrocarbons and oxygenates, 1,3-butadiene"
+citation = "C.-W. Zhou et al., An experimental and chemical kinetic modeling study of 1,3-butadiene combustion: Ignition delay time and laminar flame speed measurements, Combust. Flame 197 (2018) 423-438"
+source_url = "https://www.universityofgalway.ie/combustionchemistrycentre/mechanismdownloads/"
+format = "CHEMKIN"
+n_species = 581
+n_reactions = 3037
+explicit_reverse = false
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 0
+n_no_transport = 0
+licence = "none stated"
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "334 one-way reactions, none with its reverse listed; 504 PLOG reactions. 14 of its species have more than one thermo entry. Yalamanchi et al. (2020), Int. J. Chem. Kinet. 52:599-610, say in the abstract that they analysed three AramcoMech versions with their collision-limit tool; we could not read which versions or what was found."
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/AramcoMech3.0.MECH"
+sha256 = "4c1bbcc0e9b7e5ef813628cc76f291acd202e7ed2976326090cf7a6292fadbd6"
+bytes = 712601
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/ARAMCOMECH30.THERM"
+sha256 = "9782155c1d08213155e7278fac5c63258553c8836ca9ab4d78bd341b0f0c3187"
+bytes = 517253
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/AramcoMech3.0.TRAN"
+sha256 = "c3085f7e0ca6f830763aa2195888e63a897b76c16006074e8720d919a672b87a"
+bytes = 153424
+role = "transport"
+
+[[mechanism]]
+name = "CRECK C1-C16 high temperature"
+version = "2003 (March 2020), CRECK_2003_TOT_HT"
+fuel = "C1-C16 hydrocarbons, oxygenates, biomass and jet-fuel surrogates"
+citation = "E. Ranzi, A. Frassoldati, A. Stagni, M. Pelucchi, A. Cuoci, T. Faravelli, Reduced kinetic schemes of complex reaction systems: Fossil and biomass-derived transportation fuels, Int. J. Chem. Kinet. 46 (2014) 512-542 (first of the papers the site asks to cite)"
+source_url = "https://www.creckmodeling.polimi.it/menu-kinetics/107-category-kinetic-mechanisms/402-mechanisms-1911-tot-ht"
+format = "CHEMKIN"
+n_species = 368
+n_reactions = 14462
+explicit_reverse = true
+n_rev_lines = 0
+n_rev_zero = 0
+n_reverse_pairs = 540
+n_no_transport = 0
+licence = "No licence with these files. The website footer reads \"Copyright © 2023 CRECK Modeling. All Rights Reserved.\""
+redistributable = "unclear"
+retrieved = 2026-12-27
+notes = "540 reactions are given as separate forward and reverse => lines; most of the 13007 => lines are lumped one-way steps. The group also publishes newer mechanisms at github.com/CRECKMODELING/Kinetic-Mechanisms, whose README calls them \"freely available\"; that repository had a GPL-3.0 LICENSE file until it was deleted on 2026-06-17 (commit 640d5b4)."
+
+[[mechanism.files]]
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.CKI"
+sha256 = "7671a248d8771179cc80c7c68fdc4c5f3fcce8fedf64eeb65a4542ab0b74b370"
+bytes = 1487516
+role = "reactions"
+
+[[mechanism.files]]
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.CKT"
+sha256 = "38e5867a1837a343a73715c472f40b7d4307ab685dcac7216cbfef76ba7c5fc7"
+bytes = 121212
+role = "thermo"
+
+[[mechanism.files]]
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.TRC"
+sha256 = "afcaa2c0bae54d7eab52c82a2da89c10b061cd2ccd4568412d545ccb2443c372"
+bytes = 185859
+role = "transport"
+
+[[mechanism]]
+name = "USC Mech II"
+version = "II (May 2007)"
+fuel = "H2, CO, C1-C4 hydrocarbons"
+citation = "H. Wang, X. You, A. V. Joshi, S. G. Davis, A. Laskin, F. Egolfopoulos, C. K. Law, USC Mech Version II. High-temperature combustion reaction model of H2/CO/C1-C4 compounds, http://ignis.usc.edu/USC_Mech_II.htm, May 2007"
+source_url = "https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/USC%20Mech%20II.html"
+format = "CHEMKIN"
+licence = "none stated"
+redistributable = "unclear"
+notes = "NOT OBTAINED. The three file links on the official page point to ignis.usc.edu, which answered HTTP 400 on 2026-12-27, so hashes, sizes and counts from the file are left out, and explicit_reverse too. The page itself states 111 species and 784 reactions."
+
+[[mechanism.files]]
+url = "http://ignis.usc.edu/Mechanisms/USC-Mech%20II/USC_Mech_ver_II.txt"
+role = "reactions"
+
+[[mechanism.files]]
+url = "http://ignis.usc.edu/Mechanisms/USC-Mech%20II/thermdat.txt"
+role = "thermo"
+
+[[mechanism.files]]
+url = "http://ignis.usc.edu/Mechanisms/USC-Mech%20II/trandat.txt"
+role = "transport"
