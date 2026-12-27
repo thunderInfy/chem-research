@@ -4,6 +4,9 @@ Searched and read on 2026-12-27. "None found" below means none in the sources an
 mean nobody has done it. The two closest papers on collision limits (Chen et al. 2017, Yalamanchi et al. 2020) are
 paywalled and we have not read them.
 
+A second search the same day covered thermodynamic consistency in biochemistry, surface catalysis, ion channels and
+atmospheric chemistry. It changed the answer to (c).
+
 ## Answers
 
 **One of the four is already done in part: (d).** A public project, FormalChemLab, issues chemistry certificates with
@@ -11,17 +14,24 @@ exact rational numbers and Lean proofs. We cannot claim that re-checkable certif
 We found none for the checks we plan (continuity at Tmid, cp > 0, collision limits, explicit reverse rates) on a
 published mechanism.
 
+**Outside combustion, (c) has been done too.** Biochemists have tested published models against the cycle conditions,
+found failures, and computed the smallest least-squares change to the rate constants that repairs them (Jenkinson &
+Goutsias 2011). Catalysis has a tool that computes minimal corrections (DETCHEM ADJUST). We cannot claim the check, the
+cycle conditions or the idea of a smallest correction as new. See
+[Thermodynamic consistency outside combustion](#thermodynamic-consistency-outside-combustion).
+
 | Question | Answer | Evidence |
 |---|---|---|
 | (a) Continuity at Tmid tested against the rounding of the printed coefficients, or with interval arithmetic | **No**, none found | Where we could see the test, it compares floats with a fixed tolerance: Cantera 0.01 and 0.001 (relative), ChemCheck 0.1 (absolute), LLNL 0.1, Arrhenius.jl 1e-6 (relative), SDToolbox 1e-5 (absolute). Ansys lets the user set it. OpenSMOKE++ states none in the part we read. KAUST tool: could not determine. |
 | (b) cp > 0, or a reverse rate below the collision limit, established over a whole T (and P) range | **No**, none found | Collision checks use sample points: one user-chosen (T, P) in ChemCheck, a list of temperatures in the LLNL checker. RMG tests only the ends of the range and assumes the rate is monotonic between them. We saw no cp > 0 check in any tool. Arrhenius.jl samples every 300 K, forward only. KAUST tool, Ansys and Chen et al.: could not determine. Related: FormalChemLab proves a bound over a whole T interval for a plain Arrhenius rate (A > 0, E > 0). |
-| (c) Detailed balance or Wegscheider cycles checked for explicit reverse rates | **No**, none found on a published mechanism's own reverse rates | FormalChemLab closes cycles exactly on 18 H2/O2 reactions, but all are forward-only, so closure holds by definition and its violations are synthetic. Symbolic conditions have been derived for a syngas mechanism (arXiv 1304.7964), without a test of its rates in the part we read. Theory: Gorban & Yablonsky (arXiv 1101.5280). |
-| (d) A result that a separate program can re-check | **Yes, in part** | FormalChemLab: JSON certificates with exact numerator/denominator pairs, some proved in Lean. Its report counts 20 of 1,676 certificates as Lean-verified. Every other tool here gives plots, logs, tables or warnings. |
+| (c) Detailed balance or Wegscheider cycles checked for explicit reverse rates | **Yes in biochemistry, in part in catalysis. None found** on the REV rates of a published combustion mechanism | A published EGF signalling model meets 10 of its 18 cycle conditions (Jenkinson & Goutsias 2011). In combustion, Schmitz (2000) derives a cycle relation for a published ethanol mechanism but does not test its rates. FormalChemLab closes cycles exactly on 18 H2/O2 reactions, but all are forward-only, so closure holds by definition and its violations are synthetic. Symbolic conditions have been derived for a syngas mechanism (arXiv 1304.7964), without a test of its rates in the part we read. Theory: Gorban & Yablonsky (arXiv 1101.5280). |
+| (d) A result that a separate program can re-check | **Yes, in part** | FormalChemLab: JSON certificates with exact numerator/denominator pairs, some proved in Lean. Its report counts 20 of 1,676 certificates as Lean-verified. Every other tool here gives plots, logs, tables or warnings. The second search found no certificate or interval arithmetic for detailed balance on given rate constants. |
 
 What this leaves open, as far as we can tell: a continuity test whose tolerance comes from the printed digits; cp > 0
-and collision-limit verdicts that hold over the whole range; and detailed balance on the REV rates of real mechanisms,
-such as the LLNL ones. Before claiming (b) as new, someone should get the full text of Yalamanchi et al. (2020) and
-Chen et al. (2017).
+and collision-limit verdicts that hold over the whole range; and, for (c), the narrower points under
+[What can still be new](#what-can-still-be-new). Before claiming (b) as new, someone should get the full text of
+Yalamanchi et al. (2020) and Chen et al. (2017). Before claiming the size of a violation as new, someone should get
+Tischer & Deutschmann (2026) and Mhadeshwar et al. (2003).
 
 ## Tools
 
@@ -161,11 +171,120 @@ Accepts explicit reverse rates; we found no detailed-balance test.
 | JCZS2i thermo database report (OSTI 1096480) | Search snippet only | The authors met negative cp at high temperature and checked their extrapolations by plotting to 20,000 K. |
 | `irrev_mech` (github.com/kyleniemeyer/mech_util) | Search snippet only | Fits reverse Arrhenius rates to make a mechanism irreversible. A converter, not a checker. |
 
+## Thermodynamic consistency outside combustion
+
+The check we plan: at a temperature T, let L_r = ln(kf_r/kr_r) for each reaction r with its own reverse rate. Whatever
+the thermo data, the ln Kc_r of the reactions in a cycle must cancel. So the smallest possible worst error, over all
+thermo data, equals the largest |sum c_r L_r| / sum |c_r| over cycles c. One cycle is then enough to prove a violation of
+a given size.
+
+### Five questions
+
+| Question | Answer | Closest evidence |
+|---|---|---|
+| 1. Has a thermo-independent smallest violation or correction been published? | **Yes, in the least-squares norm.** None found in the max norm, or with one cycle as proof | Jenkinson et al. (2010) and Jenkinson & Goutsias (2011) project published log rate constants onto the consistent set. DETCHEM ADJUST minimises corrections; its norm is not stated in what we read. We found no paper that reports the size as one number for a model. |
+| 2. Has anyone scanned published models for violations? | **Yes, for single models and small sets.** None found for a whole repository | One EGF model fails 8 of 18 conditions (Jenkinson & Goutsias 2011). Two of three EGF models fail (Ederer & Gilles 2007). Mhadeshwar et al. (2003) assess literature mechanisms for three surface systems (abstract only). |
+| 3. With exact or interval arithmetic, or a re-checkable certificate? | **None found**, apart from FormalChemLab | Ederer & Gilles computed the cycles of an *E. coli* network "using exact arithmetics", from stoichiometry alone. No rate constants were tested. |
+| 4. Do methods that impose consistency make a check unnecessary? | **No**, for models already published with independent constants. Yes, for models built with those methods and not edited later | Ederer & Gilles: the parameters of a model that violates detailed balance "cannot be converted" to their form. |
+| 5. Combustion or atmospheric chemistry: given reverse rates compared with equilibrium? | **Yes in part, for exoplanet atmospheres. None found** for the REV lines of a combustion mechanism | Venot et al. (2012) and VULCAN (2017) compare whole networks with equilibrium. |
+
+### Biochemistry
+
+- **Jenkinson & Goutsias (2011)**, BMC Syst. Biol. 5:64. *Read in part; additional files not read.* The closest work to
+  our plan. They take the EGF/ERK model of Schoeberl et al. (2002) from BioModels. Its closed part has 93 species, 83
+  reversible reactions, rank 65 and so 18 independent cycles. "It turns out that the published Schoeberl model satisfies
+  only 10 of these conditions". They then find the parameters "closest, in the least-squares sense" to the published
+  logs that meet the 18 conditions and 167 other equalities, as the start of a new fit. They say "many published models
+  violate these constraints"; we saw no list or count.
+- **Jenkinson et al. (2010)**, BMC Bioinformatics 11:547. *Read in part, by keyword.* Same projection, by linear least
+  squares. They call failure of the Wegscheider conditions "a common problem in systems biology".
+- **Ederer & Gilles (2007)**, Biophys. J., PMC1861785. *Read in part.* Of three EGF models, Kholodenko's respects detailed
+  balance; those of Schoeberl et al. (2002) and Liu et al. are "thermodynamically infeasible". No size is given. Their
+  own thermodynamic-kinetic form cannot violate detailed balance.
+- **multibind**, PMC10104237. *Preprint read in part. MIT, github.com/Becksteinlab/multibind.* Moves inconsistent rates to
+  consistent ones by maximum likelihood, so weighted by the stated errors. The examples are its own models.
+- **Haldane checks, one enzyme at a time.** arXiv 2607.02784 (*in part*) compares 21 enzyme records with Keq: 18 agree
+  within a factor of two and 3 are flagged. MASSef (PMC11070925, *in part*, §2.11) finds Keq 5.3 against 1.4 for one
+  enzyme. Both need a known Keq; neither uses cycles.
+- **arXiv 2610.17155** (*in part*) reports log-Wegscheider residuals (eq. 25), on synthetic data only.
+- **Methods that impose consistency:** Colquhoun et al. (2004), Biophys. J. 86:3510-3518 (*in part*); Yang et al. (2006),
+  Biophys. J. 91:1136-1141 (*abstract and introduction*); Stanford et al. (2013), PLOS ONE 0079195 (*in part*); parameter
+  balancing by Liebermeister, Klipp, Lubitz and co-workers (*search results only*); Vlad & Ross (2009),
+  doi 10.1002/wsbm.50 (*abstract only*).
+- **Ion channels:** arXiv 2608.27252 (*in part*, §3) says reversibility "has not always been enforced" and names one model.
+  We found no survey.
+- **A caution:** in a reduced or open model a failed condition can stand for an energy source that was left out (see arXiv
+  2502.04754, *in part*). The same care is needed with lumped steps in a combustion mechanism.
+
+### Surface catalysis
+
+- **DETCHEM ADJUST.** Finds "minimal correction terms" to forward and reverse rates, of the form a + b ln T + c/T, such
+  that thermodynamic functions exist for the surface species. Gas-phase thermo is taken as known.
+  - *Herrera Delgado, thesis, KIT 2014, read in part (§2.5, pp. 16-17; §4.1.3; p. 143).* Prints a 12-reaction H2/Ni
+    mechanism before and after (Tables 4.1 and 4.2, 373-1273 K). In R7, A goes from 5.000e22 to 3.951e23 and Ea from 97.90
+    to 104.35 kJ/mol. No single number is given for the violation. Page 143 says that a later mechanism in the thesis
+    (Table 5.2) "is not thermodynamically consistent".
+  - *Tischer & Deutschmann (2026), Combust. Theory Model. 30(5), doi 10.1080/13647830.2026.2625145, abstract only,
+    paywalled.* Presents the algorithm "in full detail". **We have not seen which norm it uses.** A search summary called
+    it weighted least squares; we did not find that wording in any text we opened.
+- **Mhadeshwar, Wang & Vlachos (2003)**, J. Phys. Chem. B 107:12721-12733, doi 10.1021/jp034954y. *Abstract only.*
+  Assesses the thermodynamic validity of literature mechanisms for ethylene hydrogenation, ammonia synthesis and hydrogen
+  oxidation. We have not seen the results.
+- **The same group's report**, OSTI 840267. *Read in part, pp. 19-21.* "Most previous work on surface reaction mechanism
+  has violated thermodynamic consistency". We saw no list. It tests five cycles of the group's own H2/Pt mechanism against
+  gas-phase values, so it needs thermo data.
+- **Salciccioli et al. (2011)**, Chem. Eng. Sci., §4.1. *Read in part.* A review. Shows how a cycle error moves the
+  equilibrium constant of the water-gas shift: a 2 kcal/mol change to one barrier turns 109,100 into 3,800 at 300 K.
+
+### Combustion, atmospheres and network theory
+
+- **Schmitz (2000)**, "Thermodynamic consistency of reaction mechanisms and null cycles", J. Chem. Phys. 112:10714-10717,
+  doi 10.1063/1.481715. *Read in full.* The closest precedent for the argument itself: relations between kf/kr around a
+  cycle that hold for any thermo data. One of its examples is the ethanol mechanism of Dagaut, Boettner & Cathonnet
+  (1992), for which it derives such a relation without testing the rates. Two others show published conclusions that
+  contradict a cycle relation. No size, no norm.
+- **Venot et al. (2012)**, arXiv 1208.0560. *Read in part, pp. 4-5.* Keeps separately measured forward and reverse rates
+  for CH4 = CH3 + H, C2H6 = 2 CH3 and H2O2 = 2 OH, so their ratio departs from Keq(T). The steady state then differs from
+  equilibrium "below 1% for most species, and always below 5%".
+- **VULCAN, Tsai et al. (2017)**, arXiv 1607.00409. *Read in part, §4.* Tried measured reverse rates and found that the
+  network "does not always reproduce chemical equilibrium", then computed all reverse rates from thermo. No numbers per
+  reaction.
+- **Kanwar et al. (2025)**, arXiv 2505.13705. *Read in part, §3.3.* Merges two astrochemical networks (5,539 reactions,
+  2,466 pairs), throws away the given endothermic rates and recomputes them. Does not say how far off they were.
+- **Theory:** Schuster & Schuster (1989), J. Math. Chem. 3:25-42, doi 10.1007/BF01171883 (*abstract, through search only*),
+  a generalised Wegscheider condition. Feinberg (1989), Chem. Eng. Sci., circuit and spanning-forest conditions
+  (*second-hand, from Nagy & Tóth, arXiv 1109.4262*).
+
+### Tools for biochemistry and catalysis
+
+We found no built-in check of given forward and reverse constants in COPASI, SBML/BioModels, CATKINAS, CatMAP, Zacros or
+Cantera surface mechanisms. This rests on searches; we did not read their documentation.
+
+### What can still be new
+
+We must not claim as new:
+
+- testing detailed balance on a published model, or finding one that fails;
+- cycle conditions that need no thermo data, including for a combustion mechanism (Schmitz 2000);
+- the smallest correction in the least-squares norm.
+
+We found no precedent for these, and can say only that:
+
+- the smallest worst-case factor (max norm), with one cycle that proves it;
+- guaranteed error bounds that allow for the printed digits, and a certificate a separate program can re-check, for given
+  forward and reverse rate constants;
+- a numerical test of the REV rates of a published combustion mechanism;
+- a scan of many mechanisms that gives a size for each.
+
+Going from least squares to the max norm is standard linear programming, so in our view it is a small novelty on its own.
+
 ## What we could not get
 
 - Full text of Chen et al. (2017), Yalamanchi et al. (2020) and the silane paper (2020).
 - The LLNL and KAUST web tools in use. The LLNL one needs an account, and we do not sign up for sites.
 - The default tolerances of the Ansys inspector.
+- Full text of Mhadeshwar et al. (2003), Tischer & Deutschmann (2026) and Feinberg (1989), the body of Yang et al. (2006),
+  the additional files of Jenkinson et al. (2010) and Jenkinson & Goutsias (2011), and the DETCHEM manual.
 - USC Mech II: the official links answer HTTP 400. It is in `data/mechanisms.toml` without hashes or counts.
 
 We found no open text that names a collision-limit violation in any version listed in `data/mechanisms.toml`, so no
@@ -194,5 +313,40 @@ Web search, 2026-12-27:
 17. `OpenSMOKE++ kinetic preprocessor thermodynamics consistency check polynomial coefficients discontinuity cp intermediate temperature reaction reverse rate check report`
 18. `github CHEMKIN mechanism checker thermo discontinuity collision rate limit reverse rate tool python "mechanism" validation "collision limit"`
 
-Not searched: non-English literature, theses, and biochemical network tools beyond one search hit. Thermodynamic
-consistency is a developed subject in biochemistry, so (c) and (d) may have precedents there.
+Second search, thermodynamic consistency, same day:
+
+19. `Colquhoun Dowsland Beato Plested 2004 "How to impose microscopic reversibility in complex reaction mechanisms" Biophysical Journal`
+20. `Yang Bruno Hlavacek Pearson 2006 "On imposing detailed balance in complex reaction mechanisms" Biophysical Journal least squares correction rate constants`
+21. `violations of detailed balance in published kinetic models survey BioModels database thermodynamically infeasible rate constants Wegscheider conditions checked models`
+22. `linear programming minimal adjustment rate constants thermodynamic feasibility kinetic model Wegscheider detailed balance "thermodynamically" closest consistent parameters biochemical reaction systems Jenkinson Goutsias`
+23. `thermodynamic consistency microkinetic models published surface mechanisms violate survey forward reverse rate constants entropic enthalpic inconsistency Mhadeshwar Wang Vlachos`
+24. `combustion mechanism reverse rate coefficients explicitly specified inconsistent with equilibrium constant "thermodynamically inconsistent" CHEMKIN REV keyword n-heptane LLNL equilibrium composition error`
+25. `atmospheric chemistry mechanism forward and reverse rate constants thermodynamic consistency detailed balance violation cycles stratospheric OR tropospheric OR planetary atmospheres kinetics network`
+26. `Mhadeshwar thermodynamic consistency literature mechanisms ethylene hydrogenation ammonia synthesis hydrogen oxidation assess "thermodynamic" consistency microkinetic`
+27. `"thermodynamic consistency" published kinetic models checked "Haldane" OR "Wegscheider" violated many models repository SBML audit thermodynamically inconsistent models fraction`
+28. `ion channel Markov models published violate microscopic reversibility survey of models checked detailed balance loops ModelDB`
+29. `reconciling inconsistent kinetic and thermodynamic rate constants set biochemical network closest thermodynamically consistent rate constants least squares log`
+30. `explicit reverse Arrhenius parameters in published combustion mechanism do not satisfy equilibrium, forward and reverse rate parameters thermodynamic inconsistency found hydrogen OR methane OR DME mechanism "reverse rate" "not consistent with" thermochemistry`
+31. `Kooij astrochemical kinetic database KIDA UMIST forward reverse reactions detailed balance check thermodynamic inconsistency endothermic reactions many reactions flagged`
+32. `Mhadeshwar Wang Vlachos 2003 thermodynamic consistency surface reaction mechanisms full text pdf literature mechanisms "thermodynamic inconsistency" H2 oxidation Pt enthalpic entropic consistency violated by published mechanisms citing`
+33. `surface reaction mechanism platinum Deutschmann thermodynamically inconsistent rate constants forward backward adjust "thermodynamic consistency" procedure least squares DETCHEM adjustment detailed balance published mechanisms compared`
+34. `Chebyshev OR minimax OR "infinity norm" OR "maximum cycle" detailed balance violation rate constants "cycle affinity" linear programming duality minimal perturbation Kolmogorov criterion reversible Markov chain`
+35. `detailed balance check forward reverse rates mechanism tropospheric chemistry JPL IUPAC PAN N2O5 HO2NO2 equilibrium constant ratio of kf/kr inconsistent evaluation thermodynamic cycle test`
+36. `Tischer Deutschmann "Thermodynamic consistency of surface reaction mechanisms and its consequences for steady-state solutions" Combustion Theory and Modelling least squares adjustment rate coefficients`
+37. `Schoeberl EGF model BIOMD thermodynamically infeasible detailed balance violated other published signaling models checked cycles "detailed balance" parameters rule-based models survey`
+38. `Vlad Ross "Thermodynamically based constraints for rate coefficients of large biochemical networks" OR Schuster Schuster "generalization of Wegscheider's condition" detailed balance test kinetic parameters`
+39. `combustion mechanism forward and reverse rate constants independently specified detailed reaction mechanism equilibrium constants consistency check hydrogen oxygen mechanism "reverse" rate expressions error thermodynamic equilibrium adiabatic flame temperature wrong`
+40. `CATKINAS OR CatMAP OR Zacros OR "Cantera" surface mechanism check thermodynamic consistency reaction loops tool detects inconsistent forward reverse rate constants microkinetic`
+41. `COPASI OR SBML OR BioModels automated check "Wegscheider" OR "detailed balance" kinetic model thermodynamic feasibility tool software parameters test`
+42. `thermodynamic feasibility kinetic model rational arithmetic exact certificate detailed balance conditions reaction network algorithm interval arithmetic rate constants uncertainty verified`
+43. `"null cycles" thermodynamic consistency of reaction mechanisms Journal of Chemical Physics combustion mechanism reverse rate constants`
+44. `DETCHEM manual ADJUST tool thermodynamic consistency surface mechanism minimize sum of squares corrections rate coefficients weights`
+45. `"thermodynamic consistency" review published surface microkinetic mechanisms "only few" OR "most" mechanisms thermodynamically consistent nickel methane steam reforming checked equilibrium`
+46. `Schuster Schuster 1989 "A generalization of Wegscheider's condition" Journal of Mathematical Chemistry detailed balance quasi-steady-state`
+47. `Feinberg 1989 "Necessary and sufficient conditions for detailed balancing in mass action systems of arbitrary complexity" Chemical Engineering Science`
+48. `duplicate reverse reactions "both forward and reverse" rate coefficients mechanism "violate" thermodynamic equilibrium combustion mechanisms compared irreversible explicit reverse "PLOG" OR "REV" equilibrium composition deviation Cantera long time`
+49. `DETCHEM ADJUST "thermodynamically consistent" least squares minimize deviation original rate coefficients surface mechanism Mhadeshwar comparison ammonia decomposition nickel mechanism adjustment`
+50. `papers citing Jenkinson Goutsias "thermodynamically consistent model calibration" thermodynamic infeasibility of published kinetic models BioModels cycles tested number of models infeasible`
+
+Not searched: non-English literature, and theses beyond the one listed. In the second search we did not go through the
+full lists of papers that cite the closest sources.
