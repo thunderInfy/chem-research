@@ -208,6 +208,7 @@ def test_report_names_the_compatible_claims():
     assert result.returncode == 0, result.stderr
     header = next(line for line in result.stdout.splitlines() if line.startswith("species"))
     assert "compatible with continuity" in header and "compatible with cp/R>=5/2" in header
+    assert "The checker does not verify that none exists." in result.stdout
     assert "\ncompatible with continuity  VERIFIED " in result.stdout
     assert "\ncompatible with cp/R>=5/2   VERIFIED " in result.stdout
 

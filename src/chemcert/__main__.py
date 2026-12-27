@@ -44,7 +44,8 @@ def print_report(thermo, reactions, certificates, threshold):
     widths = [max(map(len, column)) for column in zip(*rows)]
     for row in rows:
         print("  ".join(text.ljust(width) for text, width in zip(row, widths)).rstrip())
-    print()
+    print("\nflips with wide zeros: the search found no refutation when zeros printed with an exponent are treated as "
+          "rounded.\nThe checker does not verify that none exists.\n")
     for claim in dict.fromkeys(c["claim"] for c in certificates):
         verdicts = [c["verdict"] for c in certificates if c["claim"] == claim]
         print(f"{claim:<28}" + "  ".join(f"{v} {verdicts.count(v)}" for v in ("VERIFIED", "REFUTED", "UNKNOWN")))

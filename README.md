@@ -6,7 +6,7 @@ Work in progress; nothing here is peer reviewed.
 ## chemcert
 
 `chemcert` reads a CHEMKIN NASA-7 thermo file and decides, for each species, the claims below. Each verdict comes with
-a certificate that a separate, shorter program re-checks against the input file.
+a certificate that a separate program re-checks against the input file.
 
 | Claim | Question |
 |---|---|
@@ -25,6 +25,8 @@ a certificate that a separate, shorter program re-checks against the input file.
 
 The two `compatible with ...` claims are about the rounding intervals, not the printed numbers. `VERIFIED` there means
 that some coefficients that round to the printed digits have the property; the printed polynomial itself may not.
+The two do not combine: for a species compatible with continuity and compatible with cp/R >= 5/2, we have not shown that
+one set of coefficients does both.
 
 No tolerance decides a verdict. `REFUTED` for `compatible with continuity` means that the file is inconsistent with
 its own digits. It does not mean that the jump is large enough to matter: for that, give your own limit with
@@ -36,8 +38,10 @@ Each certificate lists its own. The main ones:
 
 - Tmid and the range limits are exact as printed.
 - Coefficients were rounded to nearest (`--rounding truncate` assumes truncation instead).
-- A zero printed with an exponent (`0.00000000E+00`) is exactly zero. Refutations are repeated with such zeros treated
-  as rounded, and the table marks the verdicts that flip.
+- A zero printed with an exponent (`0.00000000E+00`) is exactly zero. Refutations of the two `compatible with ...`
+  claims are repeated with such zeros treated as rounded ("wide zeros"). The table marks a verdict "flips with wide
+  zeros" when the search then finds no refutation. **The checker does not verify that none exists.** If the certificate
+  does contain a wide-zeros refutation, the checker verifies it.
 - Cantera YAML files can be read, but they drop trailing zeros, so the number of printed digits is unreliable. The
   certificates say so. Use the original CHEMKIN file for the continuity claim.
 

@@ -47,7 +47,9 @@ explain. N is below by about 1.36e-3 near 2115.17 K, which rounding cannot expla
 
 ## How the verdicts depend on the assumptions
 
-- **Zeros.** N is the only continuity refutation that flips if the zeros are treated as rounded values.
+- **Zeros.** N is the only continuity refutation that flips if the zeros are treated as rounded values: the search
+  then finds no refutation. The checker does not verify that none exists. It did verify the wide-zeros refutations of
+  the other 19.
 - **Truncation instead of rounding.** Compatible with continuity: 32 VERIFIED and 21 REFUTED. NO, which passes narrowly
   with rounding (box 0.957), becomes REFUTED. The checker accepted these certificates too.
 - **Digits taken from Cantera's YAML file.** Compatible with continuity: 35 VERIFIED and 18 REFUTED. The YAML drops
