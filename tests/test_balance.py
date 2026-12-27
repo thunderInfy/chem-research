@@ -140,6 +140,13 @@ def test_upper_bounds_hold_for_both_signs(rates):
         check.check_own(p, PRINTED, own, F(0), F("0.69"), t)
 
 
+@pytest.mark.parametrize("lower, upper, expected", [("0.5", "0.6", "VERIFIED"), ("0.70", "0.8", "REFUTED"),
+                                                    ("0.6", "0.8", "UNKNOWN"), ("0", "0.70", "UNKNOWN"),
+                                                    ("0.6", None, "UNKNOWN"), ("0.70", None, "REFUTED")])
+def test_verdict(lower, upper, expected):
+    assert check.verdict(F(lower), None if upper is None else F(upper), F(2)) == expected  # ln 2 = 0.693...
+
+
 def test_energy_unit():
     text = "A=B 1E0 0E0 1000E0\nREV/1E0 0E0 0E0/"
     for unit, expected in (("KELVINS", 1000), ("CAL/MOLE", 1000 * 4.184 / 8.31446261815324),

@@ -83,6 +83,7 @@ def test_species_listed_twice_is_reported():
 
 @pytest.mark.parametrize("reactions, reasons", [
     ("A+B(+M)=D2(+M) 1 0 0\nREV/1 0 0/\nLOW/1 0 0/", [m.PRESSURE]),
+    ("A(+M)=B(+M) 1 0 0\nREV/1 0 0/", [m.PRESSURE]),
     ("A=B 1 0 0\nREV/1 0 0/\nPLOG/1 1 0 0/", [m.PRESSURE]),
     ("A=B 1 0 0\nREV/1 0 0/\nLT/1 1/", [m.RATE_FORM]),
     ("A=B 1 0 0\nREV/1 0 0/\nFORD/A 0.5/", [m.ORDERS]),
