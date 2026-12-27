@@ -113,6 +113,33 @@ def test_rounding_of_n_and_e():
     assert float(high.at(F(t))) == pytest.approx(log(1.5 / 0.5) + (0.05 - 0.95) * log(t) - 9.5 / t, abs=1e-12)
 
 
+def test_rounding_of_a_negative_term():
+    low, high = problem("A=B 1.0E6 0E0 0E0\nREV/1E0 0E0 0E0/\nDUP\nA=B -2E0 1.0 10.\nREV/1E0 0E0 0E0/\nDUP"
+                        ).ends[COMPATIBLE][0]
+    t = 1000  # the negative term is largest in size at the low end; each reverse A is in 0.5 to 1.5
+    assert float(low.at(F(t))) == pytest.approx(log((0.95e6 - 2.5 * t**1.05 * exp(-9.5 / t)) / 3), abs=1e-12)
+    assert float(high.at(F(t))) == pytest.approx(log((1.05e6 - 1.5 * t**0.95 * exp(-10.5 / t)) / 1), abs=1e-12)
+
+
+def test_a_maximum_inside_a_piece_is_found():
+    form = check.Form(q=F(-1), r=F(-500))  # -ln T - 500/T is largest at 500 K
+    peak = F(-log(500) - 1)
+    assert not form.at_most(peak - F(1, 1000), F(300), F(900))
+    assert form.at_most(peak + F(1, 1000), F(300), F(900))
+
+
+@pytest.mark.parametrize("rates", ["A=B 2E0 0E0 0E0\nREV/1E0 0E0 0E0/", "A=B 1E0 0E0 0E0\nREV/2E0 0E0 0E0/"])
+def test_upper_bounds_hold_for_both_signs(rates):
+    p, t = problem(rates), F(1000)  # L is ln 2 or -ln 2, and 0.69 < ln 2 < 0.70
+    own, zero = Search(p).own(PRINTED, t)[0], [F(0)] * len(p.species)
+    check.check_potentials(p, PRINTED, [(t, zero)], F("0.70"))
+    check.check_own(p, PRINTED, own, F(0), F("0.70"), t)
+    with pytest.raises(check.Rejected, match="by more than the upper bound"):
+        check.check_potentials(p, PRINTED, [(t, zero)], F("0.69"))
+    with pytest.raises(check.Rejected, match="exceeds the upper bound"):
+        check.check_own(p, PRINTED, own, F(0), F("0.69"), t)
+
+
 def test_energy_unit():
     text = "A=B 1E0 0E0 1000E0\nREV/1E0 0E0 0E0/"
     for unit, expected in (("KELVINS", 1000), ("CAL/MOLE", 1000 * 4.184 / 8.31446261815324),
