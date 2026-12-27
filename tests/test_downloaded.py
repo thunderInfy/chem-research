@@ -2,12 +2,20 @@
 import hashlib
 import sys
 import tomllib
+from fractions import Fraction as F
+from math import log
 from pathlib import Path
 
 import cantera as ct
 import pytest
+from cantera import ck2yaml
+from flint import fmpq, fmpq_mat
+from made_up import compare_rates, ln_kc_differences
 
-from chemcert import check, search
+from chemcert import balance_check, check, search
+from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
+from chemcert.balance_search import certify
+from chemcert.mechanism import PRESSURE, imbalance
 from chemcert.reader import read_reactions, read_thermo
 from test_cantera import GRI30, compare_stoichiometry, compare_thermo
 
@@ -50,3 +58,59 @@ def test_recorded_verdicts(thermo, reactions, total, continuity, printed, compat
                             (check.CP_PRINTED, printed), (check.CP_COMPATIBLE, compatible)):
         verdicts = [c["verdict"] for c in certificates if c["claim"] == claim]
         assert [verdicts.count(v) for v in ("VERIFIED", "REFUTED", "UNKNOWN")] == [*expected, 0], claim
+
+
+@pytest.fixture(scope="module")
+def hydrogen():
+    return balance_check.load(cached("h2_v1b_mech.txt"), cached("h2_v1a_therm.txt"))
+
+
+def test_llnl_hydrogen_equals_cantera(hydrogen, tmp_path):
+    out = tmp_path / "h2.yaml"
+    ck2yaml.convert(cached("h2_v1b_mech.txt"), cached("h2_v1a_therm.txt"), out_name=out, quiet=True)
+    compare_rates(hydrogen.mechanism, out)
+    for t in (300, 1000, 1710, 3500):  # 1710 K is Tmid of oh
+        assert ln_kc_differences(hydrogen, out, t) == pytest.approx([0] * 17, abs=1e-10)
+
+
+def test_llnl_hydrogen_reactions(hydrogen):
+    lines = hydrogen.mechanism.reactions
+    assert len(lines) == 21 and sum(r.reverse is not None for r in lines) == 19
+    assert not any(imbalance(r, hydrogen.thermo) for r in lines)
+    assert [(line, reason) for line, _, reason in hydrogen.excluded] == [(40, PRESSURE), (59, PRESSURE)]
+    assert [e.name.split(":")[0] for e in hydrogen.entries if e.members > 1] == ["53+56", "70+73"]
+    # 8 species take part and 2 elements balance, so the rank is at most 6: at least 13 cycles among the 19 lines.
+    assert hydrogen.species == ["h", "h2", "h2o", "h2o2", "ho2", "o", "o2", "oh"]
+    matrix = fmpq_mat([[fmpq(int(e.nu.get(n, 0))) for n in hydrogen.species] for e in hydrogen.entries])
+    assert matrix.rank() == 6
+
+
+def test_llnl_hydrogen_sizes(hydrogen):
+    """The numbers in notes/detailed-balance.md."""
+    found = {}
+    for c in certify(hydrogen, F(300), F(3500), F(2), 24):
+        found.setdefault(balance_check.CLAIMS[c["claim"]], []).append(c)
+    assert [len(found[kind, mode]) for kind in (AT, OWN, EVERY, SOME) for mode in (PRINTED, COMPATIBLE)] == [
+        24, 24, 24, 24, 1, 1, 1, 1]
+    assert {c["verdict"] for certificates in found.values() for c in certificates} == {"VERIFIED"}
+    first, last = found[AT, PRINTED][0], found[AT, PRINTED][-1]
+    assert [float(F(c["lower"])) for c in (first, last)] == pytest.approx([0.056445, 0.030376], abs=1e-6)
+    assert all(F(c["upper"]) == 0 for kind in (AT, EVERY, SOME) for c in found[kind, COMPATIBLE])
+    for mode in (PRINTED, COMPATIBLE):
+        for best, own in zip(found[AT, mode], found[OWN, mode], strict=True):
+            assert best["T"] == own["T"] and F(own["upper"]) >= F(best["lower"])
+    largest = [max(float(F(c["lower"])) for c in found[OWN, mode]) for mode in (PRINTED, COMPATIBLE)]
+    assert largest == pytest.approx([0.144244, 0.039000], abs=1e-6)
+
+    # The cycle at 300 K again, from numbers copied out of the file by hand (cal/mol).
+    def ln_k(a, n, e, t=300):
+        return log(a) + n * log(t) - e * 4.184 / (8.31446261815324 * t)
+
+    by_hand = {
+        "31: o2+m=o+o+m": (-1, ln_k(4.515e17, -0.64, 118900) - ln_k(6.165e15, -0.5, 0)),
+        "34: oh+m=o+h+m": (2, ln_k(9.88e17, -0.74, 102100) - ln_k(4.714e18, -1, 0)),
+        "37: h2o+m=h+oh+m": (-1, ln_k(1.912e23, -1.83, 118500) - ln_k(4.5e22, -2, 0)),
+        "47: ho2+h=oh+oh": (1, ln_k(7.079e13, 0, 295) - ln_k(2.027e10, 0.72, 36840)),
+        "51: ho2+oh=h2o+o2": (-1, ln_k(2.89e13, 0, -497) - ln_k(5.861e13, 0.24, 69080))}
+    assert {name: int(c) for name, c in first["witness"]["cycle"].items()} == {n: c for n, (c, _) in by_hand.items()}
+    assert abs(sum(c * x for c, x in by_hand.values())) / 6 == pytest.approx(float(F(first["lower"])), abs=1e-10)
