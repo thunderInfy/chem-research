@@ -63,6 +63,7 @@ def step(ecut, *grids):
               f"{levels[:, 0].min():.5f} to {levels[:, 0].max():.5f} at {np.array(ks[levels[:, 0].argmax()]).round(4)}, second from "
               f"{levels[:, 1].min():.5f} at {np.array(ks[levels[:, 1].argmin()]).round(4)}; {time.process_time() - start:.0f} CPU s", flush=True)
         old = new
+    return d, new
 
 
 if __name__ == "__main__":
