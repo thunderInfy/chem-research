@@ -251,3 +251,17 @@ def test_negative_efficiency():
     with pytest.raises(ReadError, match="efficiency: negative"):
         read("A+M=B+M 1.0E10 0 0\nC/-3/")
     assert read("A+M=B+M 1.0E10 0 0\nC/0/").reactions[0].efficiencies == {"C": 0}
+
+
+def test_named_colliders():
+    """In A(+C)=B(+C) only C is the third body, so it must be the same on both sides and has no efficiencies."""
+    for wrong in ("A(+M)=B(+D2)", "A(+C)=B(+D2)"):
+        with pytest.raises(ReadError, match="one side only"):
+            read(f"{wrong} 1.0E10 0 0\nLOW/1 0 0/")
+    with pytest.raises(ReadError, match="no third body"):
+        read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nD2/2/")
+    different = read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nA(+D2)=B(+D2) 1.0E10 0 0\nLOW/1 0 0/\n"
+                     "A(+M)=B(+m) 1.0E10 0 0\nLOW/1 0 0/")
+    assert [r.collider for r in different.reactions] == ["C", "D2", "M"] and all(r.falloff for r in different.reactions)
+    assert m.undeclared_repeats(different) == []
+    assert m.undeclared_repeats(read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nB(+C)=A(+C) 1.0E10 0 0\nLOW/1 0 0/")) == [(8, 10)]

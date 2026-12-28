@@ -51,7 +51,7 @@ class RateLine:
     arrow: str
     left: dict  # species, and M, -> coefficient
     right: dict
-    falloff: bool  # written with (+M) or (+species)
+    collider: str | None  # M or a species, if written with (+M) or (+species)
     forward: Arrhenius
     reverse: Arrhenius | None = None
     duplicate: bool = False
@@ -59,6 +59,10 @@ class RateLine:
     keywords: tuple = ()
     orders: dict = field(default_factory=dict)  # (keyword, species) -> order
     data: tuple = ()  # the text between the slashes, for each of the keywords
+
+    @property
+    def falloff(self):
+        return self.collider is not None
 
     @property
     def nu(self):
@@ -204,11 +208,11 @@ def read_mechanism(text):
             equation = "".join(match[1].split())
             arrow = next(a for a in ("<=>", "=>", "=") if a in equation)
             sides = [_side(side, {*names, "HV"}, line, equation) for side in equation.split(arrow, 1)]
-            (left, falloff), (right, falloff_right) = sides
-            if falloff != falloff_right or left.get("M", 0) != right.get("M", 0):
+            (left, collider), (right, collider_right) = sides
+            if collider != collider_right or left.get("M", 0) != right.get("M", 0):
                 raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
             photon = "HV" not in names and "HV" in {**left, **right}
-            reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, falloff=falloff,
+            reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, collider=collider,
                                   forward=Arrhenius(*_numbers(match.groups()[1:], line, "rate parameters")),
                                   reverse=None, duplicate=False, efficiencies={}, orders={},
                                   keywords=("HV",) * photon, data=("",) * photon))
@@ -221,7 +225,7 @@ def read_mechanism(text):
     if "M" in names:
         raise ReadError(names["M"], "M", "SPECIES", "a species named M cannot be told from the third body")
     for r in reactions:
-        if r["efficiencies"] and "M" not in r["left"] and not r["falloff"]:
+        if r["efficiencies"] and "M" not in r["left"] and r["collider"] != "M":
             raise ReadError(r["line"], None, "efficiency", f"no third body in {r['equation']}")
     remarks = [f"listed twice under SPECIES, counted once: {', '.join(twice)}"] if twice else []
     if thermo:
@@ -323,14 +327,14 @@ def undeclared(mechanism, entries):
 
 
 def undeclared_repeats(mechanism):
-    """Pairs of lines with the same reaction that are not both marked DUPLICATE, whatever their rate laws. A line with M or
-    (+M) is another reaction than one without, and so is the backward one if both lines are irreversible."""
+    """Pairs of lines with the same reaction that are not both marked DUPLICATE, whatever their rate laws. A line with M, (+M)
+    or (+species) is another reaction than one without, and so is the backward one if both lines are irreversible."""
     seen, found = {}, []
     for r in mechanism.reactions:
         left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
-        for other in seen.get((r.falloff, frozenset((left, right))), []):
+        for other in seen.get((r.collider, frozenset((left, right))), []):
             backwards = tuple(sorted(other.left.items())) != left
             if not (backwards and r.arrow == other.arrow == "=>") and not (r.duplicate and other.duplicate):
                 found.append((other.line, r.line))
-        seen.setdefault((r.falloff, frozenset((left, right))), []).append(r)
+        seen.setdefault((r.collider, frozenset((left, right))), []).append(r)
     return found

@@ -323,7 +323,7 @@ RATE = re.compile(r"(.*?\S)\s+(\S+)\s+(\S+)\s+(\S+)")
 
 
 def _side(text, names, line, equation):
-    """Net counts of one side of an equation. Species names may contain '+', so we match known names. The third body
+    """Net counts of one side of an equation, and the X of a (+X) or None. Species names may contain '+', so we match known names. The third body
     is M, or m unless a species has that name."""
     bodies = {"M", "m"} - names
     text = re.sub(r"^(.+)(\(\+[Mm]\))(\+.+)$", r"\1\3\2", text)  # A(+M)+B, as JetSurF 2.0 has it once, is A+B(+M)
@@ -358,7 +358,7 @@ def _side(text, names, line, equation):
             totals.append(total)
     if len(totals) != 1:
         raise ReadError(line, None, "equation", f"{len(totals)} ways to read {text!r} in {equation}")
-    return totals[0], bool(collider)
+    return totals[0], ("M" if collider[1] in bodies else collider[1]) if collider else None
 
 
 def read_reactions(text: str) -> list:
