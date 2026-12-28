@@ -90,6 +90,8 @@ def main():
     parser.add_argument("--rounding", choices=("nearest", "truncate"), default="nearest")
     parser.add_argument("--threshold", type=Fraction, help="size of jump in g/RT and ln Kc that matters to you")
     args = parser.parse_args()
+    if args.threshold is not None and args.threshold < 0:
+        parser.error("--threshold must not be negative")
     thermo = read_thermo(args.thermo)
     reactions = None
     if args.reactions:

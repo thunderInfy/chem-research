@@ -239,3 +239,26 @@ def test_checker_does_not_import_the_search():
             "print([m for m in ('chemcert.search', 'scipy', 'numpy', 'cantera', 'ruamel.yaml') if m in sys.modules])")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.stdout.strip() == "[]", result.stderr
+
+
+@pytest.mark.parametrize("end, value", [(0, "-1e9"), (1, "1e9"), (0, "-1"), (1, "1e-19")])
+@pytest.mark.parametrize("species, claim", [("JOINT", check.G_JUMP), (None, check.LN_KC)])
+def test_wide_enclosures_are_rejected(certificates, tmp_path, species, claim, end, value):
+    """[-1e9, 1e9] contains every jump, so it would be VERIFIED and say nothing."""
+    changed = copy.deepcopy(certificates)
+    witness = find(changed, species, claim)["witness"]
+    entry = witness["jumps"][0] if claim == check.LN_KC else witness
+    entry["enclosure"][end] = str(F(entry["enclosure"][end]) + F(value))
+    assert any("too wide" in text for text in problems(changed, tmp_path))
+
+
+def test_negative_threshold_is_rejected(certificates, tmp_path):
+    changed = copy.deepcopy(certificates)
+    for species, claim in {(c["species"], c["claim"]) for c in changed} & {("CLEAN", check.G_JUMP), (None, check.LN_KC)}:
+        cert = find(changed, species, claim)
+        cert["threshold"] = "-1"
+        for entry in cert["witness"].get("jumps", [cert["witness"]]):
+            entry["exceeds_threshold"] = "YES"
+    assert sum("the threshold is negative" in text for text in problems(changed, tmp_path)) == 2
+    assert run("chemcert", FILE, "--threshold=-1").returncode == 2
+

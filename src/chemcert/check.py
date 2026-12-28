@@ -23,6 +23,7 @@ from chemcert.reader import ReadError, read_reactions, read_thermo
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
 CP_POSITIVE, CP_PRINTED, CP_COMPATIBLE = "cp/R>0", "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
+WIDTH = Fraction(1, 10**20)  # how far the ends of a printed enclosure may lie outside the jump
 CP_BOUND = {CP_POSITIVE: Fraction(0), CP_PRINTED: Fraction(5, 2), CP_COMPATIBLE: Fraction(5, 2)}
 
 
@@ -192,6 +193,7 @@ def exceeds(enclosure, threshold):
 def check_enclosure(entry, enclosure, threshold):
     low, high = (ball(exact(x, "an end of the enclosure")) for x in entry["enclosure"])
     require(low <= enclosure and enclosure <= high, "the stated interval does not contain the jump")
+    require(enclosure - low <= ball(WIDTH) and high - enclosure <= ball(WIDTH), "the stated interval is too wide")
     require(entry["exceeds_threshold"] == exceeds(enclosure, threshold), "wrong comparison with the threshold")
 
 
@@ -281,6 +283,7 @@ def verify(cert, thermo, reactions=None):
     require(rounding in ("nearest", "truncate"), "unknown rounding rule")
     require(cert["assumptions"] == assumptions(claim, thermo.source, rounding), "the assumptions are not the ones used")
     threshold = exact(cert["threshold"], "the threshold") if cert.get("threshold") is not None else None
+    require(threshold is None or threshold >= 0, "the threshold is negative")
     species = thermo.species.get(cert["species"])
     require(claim == LN_KC or (species is not None and claim in claims_for(species)), "claim does not apply")
     if verdict == "UNKNOWN":
