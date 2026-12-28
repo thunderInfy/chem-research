@@ -24,7 +24,6 @@ An item proves low <= max k/k_lim <= high on the range: low at one T, high on a 
 is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
 count."""
 import argparse
-import json
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -34,7 +33,7 @@ from flint import arb
 
 from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                     log_ball, temperature)
-from chemcert.check import Rejected, exact, interval, require, sha256
+from chemcert.check import Rejected, exact, interval, read_json, require, sha256
 from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                 _mass_action, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
@@ -561,8 +560,8 @@ MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, Attr
 
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
-    cert = read_certificate(certificate_path)
     try:
+        cert = read_certificate(certificate_path)
         problem, factors = check_header(cert, paths, CLAIM, assumptions)
         items = by_channels(cert["items"])
     except (Rejected, *MALFORMED) as err:
@@ -571,8 +570,10 @@ def check_file(certificate_path, *paths):
 
 
 def read_certificate(path):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    """The certificate in a file. Rejected unless it is a JSON object."""
+    cert = read_json(path)
+    require(type(cert) is dict, "not an object")
+    return cert
 
 
 def check_header(cert, paths, claim, assumed):

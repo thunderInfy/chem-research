@@ -7,7 +7,7 @@ from fractions import Fraction as F
 from math import exp
 
 import pytest
-from made_up import get_at, mechanism_text, misspelt, set_at, thermo_text
+from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text
 from test_collision import TRANSPORT, k_lim, problem, run
 
 from chemcert import collision_check, mechanism
@@ -252,6 +252,14 @@ def test_command_and_checker(files, written):
         ("B + B", check.INCOMPLETE)]
     other = run("chemcert.collision_check", written, *files)  # the checker for single directions refuses it
     assert other.returncode == 1 and "unknown claim" in other.stdout
+
+
+@pytest.mark.parametrize("data, complaint", NOT_A_CERTIFICATE)
+def test_a_file_that_is_no_certificate_is_rejected(data, complaint, files, tmp_path):
+    (tmp_path / "broken.json").write_bytes(data)
+    checked = run("chemcert.collision_total_check", tmp_path / "broken.json", *files)
+    assert checked.returncode == 1 and not checked.stderr, checked.stderr
+    assert "REJECTED" in checked.stdout and complaint in checked.stdout and "FAILED: 1 problems" in checked.stdout
 
 
 def pair(cert, k=0):

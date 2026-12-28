@@ -310,14 +310,19 @@ def sha256(path):
         return hashlib.sha256(handle.read()).hexdigest()
 
 
-def read_certificates(path):
-    """The certificates in a file. Rejected unless it is a JSON list of objects."""
+def read_json(path):
+    """The content of a certificate file. Rejected unless it is JSON."""
     with open(path, "rb") as handle:
         data = handle.read()
     try:
-        certificates = json.loads(data.decode("utf-8"))
+        return json.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as err:
         raise Rejected(f"not JSON ({err})") from None
+
+
+def read_certificates(path):
+    """The certificates in a file. Rejected unless it is a JSON list of objects."""
+    certificates = read_json(path)
     require(type(certificates) is list and all(type(cert) is dict for cert in certificates), "not a list of objects")
     return certificates
 

@@ -290,8 +290,8 @@ def verify(item, pair, problem, factors):
 
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Totals or None). paths: reactions, thermo, transport."""
-    cert = single.read_certificate(certificate_path)
     try:
+        cert = single.read_certificate(certificate_path)
         problem, factors = single.check_header(cert, paths, CLAIM, assumptions)
         require(cert["meaning"] == MEANING, "the meaning of the classes is not the one used")
         totals, items = Totals(problem), single.by_channels(cert["items"])

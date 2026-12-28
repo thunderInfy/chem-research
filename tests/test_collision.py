@@ -10,7 +10,7 @@ from math import exp, log, pi, sqrt
 
 import cantera as ct
 import pytest
-from made_up import get_at, mechanism_text, misspelt, set_at, thermo_text
+from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text
 
 from chemcert import collision_check as check
 from chemcert.collision import missed
@@ -397,6 +397,14 @@ def test_checker_exit_code(files, written, tmp_path):
     path.write_text(json.dumps(cert))
     checked = run("chemcert.collision_check", path, *files)
     assert checked.returncode == 1 and "FAILED: 1 problems" in checked.stdout
+
+
+@pytest.mark.parametrize("data, complaint", NOT_A_CERTIFICATE)
+def test_a_file_that_is_no_certificate_is_rejected(data, complaint, files, tmp_path):
+    (tmp_path / "broken.json").write_bytes(data)
+    checked = run("chemcert.collision_check", tmp_path / "broken.json", *files)
+    assert checked.returncode == 1 and not checked.stderr, checked.stderr
+    assert "REJECTED" in checked.stdout and complaint in checked.stdout and "FAILED: 1 problems" in checked.stdout
 
 
 def test_certificate_holds_every_tested_direction():
