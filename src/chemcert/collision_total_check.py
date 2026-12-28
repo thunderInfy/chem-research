@@ -15,7 +15,8 @@ A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M
   Lindemann   Fc = 1
   TROE        Fc -> Fcent^(1/(1 + 1/0.14^2)), if Fcent(T) > 0
   SRI         Fc -> d T^e, if a exp(-b/T) + exp(-T/c) > 0, because its power 1/(1 + log10(Pr)^2) goes to zero
-The conditions on T are proved on the whole range for each line; a line that fails counts as "anything else"."""
+The conditions on T are proved on the whole range for each line. A line for which that fails counts as "anything else".
+So does a line with an auxiliary number that we cannot read, but with a reason of its own."""
 import argparse
 import sys
 from collections import Counter
@@ -47,14 +48,16 @@ MEANING = {
                       "true of the rates as printed; its cause is ambiguous."}
 FALLOFF = "falloff, vanishes as [M] -> 0"
 COLLIDER = "third body, vanishes as [M] -> 0"
-FALLOFF_UNKNOWN = "falloff that we cannot show to vanish as [M] -> 0"
+FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
+UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by the keyword and what is wrong
+COUNTS = {"LOW": (3,), "HIGH": (3,), "PLOG": (4,), "TROE": (3, 4), "SRI": (3, 5)}  # how many numbers a keyword takes
 
 
 def assumptions(definition, energy_unit):
     return [*single.assumptions(definition, energy_unit),
             "A REFUTED sum extends to a total with more channels only if every left-out rate constant is >= 0. "
             "refuted_extends is true if no printed A of a left-out direction is negative (nor d of SRI) and all are of a "
-            "kind that we read.",
+            "kind that we read, without an unreadable number.",
             "A + M and A (+M) are not counted as reactions of A + B, although B can be the third body M.",
             "within_digits takes all rate, thermo and transport numbers of the sum at their worst together, so it is "
             "conservative."]
@@ -62,8 +65,21 @@ def assumptions(definition, energy_unit):
 
 # --- What a left-out direction does ---
 
-def _values(text):
-    return [parse_rate_number(token).value for token in text.split()]
+class Unreadable(ValueError):
+    """The numbers of an auxiliary line cannot be read. The text names the keyword and the token."""
+
+
+def _values(key, text):
+    """The numbers between the slashes after this keyword, separated by blanks and by nothing else."""
+    values = []
+    for token in text.split():
+        try:
+            values.append(parse_rate_number(token).value)
+        except ValueError as err:
+            raise Unreadable(f"{key}, {err}") from None
+    if key in COUNTS and len(values) not in COUNTS[key]:
+        raise Unreadable(f"{key}, expected {' or '.join(map(str, COUNTS[key]))} numbers, found {len(values)}")
+    return values
 
 
 def _positive(function, a, b, depth=30):
@@ -76,42 +92,52 @@ def _positive(function, a, b, depth=30):
 
 
 def vanishes(r, first, last):
-    """True only if the falloff rate constant of this line certainly goes to zero with [M] at every T in the range."""
-    data = dict(zip(r.keywords, r.data))
+    """True only if the falloff rate constant of this line certainly goes to zero with [M] at every T in the range.
+    Raises Unreadable if a number of its auxiliary lines cannot be read."""
+    data = {key: _values(key, text) for key, text in zip(r.keywords, r.data)}
     if len(data) != len(r.keywords) or "LOW" not in data or len(data) > 2 or not set(data) <= {"LOW", "TROE", "SRI"}:
         return False
+    if data["LOW"][0] * r.forward.a.value <= 0:
+        return False
     try:
-        low = _values(data["LOW"])
-        if len(low) != 3 or low[0] * r.forward.a.value <= 0:
-            return False
         if "TROE" in data:
-            a, t3, t1, *t2 = _values(data["TROE"])
-            if len(t2) > 1:
-                return False
+            a, t3, t1, *t2 = data["TROE"]
             left, middle, rates = ball(1 - a), ball(a), (ball(1 / t3), ball(1 / t1))
             return _positive(lambda t: left * (-t * rates[0]).exp() + middle * (-t * rates[1]).exp()
                              + sum(((-ball(x) / t).exp() for x in t2), arb(0)), first, last)
         if "SRI" in data:
-            a, b, c, *rest = _values(data["SRI"])
-            if len(rest) not in (0, 2):
-                return False
+            a, b, c, *_ = data["SRI"]
             a, b, rate = ball(a), ball(b), ball(1 / c)
             return _positive(lambda t: a * (-b / t).exp() + (-t * rate).exp(), first, last)
-    except (ValueError, ZeroDivisionError):
+    except ZeroDivisionError:  # T3, T1 or c is 0: the numbers are read, but the form is not defined
         return False
     return True
 
 
+def unreadable(mechanism):
+    """What is wrong with the pressure-dependent data of each reaction that has some we cannot read."""
+    found = []
+    for r in mechanism.reactions:
+        for key, text in zip(r.keywords, r.data):
+            try:
+                if key in PRESSURE_KEYWORDS:
+                    _values(key, text)
+            except Unreadable as err:
+                found.append(f"cannot read the auxiliary data of line {r.line}, {r.equation}: {err}")
+    return found
+
+
 def not_negative(r, rate):
-    """True only if every number that sets the sign of this rate constant is read and none is negative."""
+    """True only if every auxiliary number is read and none that sets the sign of this rate constant is negative."""
     if set(r.keywords) & OTHER_RATE_FORMS or rate.a.value < 0:
         return False
     try:
-        for key, data in zip(r.keywords, r.data):
+        for key, text in zip(r.keywords, r.data):
+            values = _values(key, text)
             place = {"LOW": 0, "HIGH": 0, "PLOG": 1, "SRI": 3}.get(key)  # of A, or of d in SRI
-            if place is not None and any(value < 0 for value in _values(data)[place:place + 1]):
+            if place is not None and any(value < 0 for value in values[place:place + 1]):
                 return False
-    except ValueError:
+    except Unreadable:
         return False
     return True
 
@@ -199,7 +225,11 @@ class Totals:
         if collider and not r.falloff and not keywords & PRESSURE_KEYWORDS:
             return COLLIDER
         if not collider and r.falloff and not keywords - {"LOW", "TROE", "SRI"}:
-            return FALLOFF if kind != EXPLICIT and vanishes(r, self.problem.first, self.problem.last) else FALLOFF_UNKNOWN
+            try:
+                shown = vanishes(r, self.problem.first, self.problem.last)
+            except Unreadable as err:
+                return f"{UNREADABLE}{err}"
+            return FALLOFF if shown and kind != EXPLICIT else FALLOFF_UNKNOWN
         return reason or HIGH_PRESSURE
 
     def _no_limit(self, pair):
@@ -252,6 +282,7 @@ def input_lines(totals):
     """What was read, how the pairs divide into classes, and what is in no sum."""
     parts = totals.problem.mechanism, totals.problem.thermo, totals.problem.transport
     lines = [f"Reader: {remark}" for part in parts for remark in part.remarks]
+    lines += [f"Reader: {text}" for text in unreadable(totals.problem.mechanism)]
     main = [pair for pair in totals.sums.values() if pair.kind != AT_HIGH_PRESSURE]
     kinds = Counter(pair.kind for pair in main)
     lines.append(f"{len(main)} pairs of reactants with a sum:")
