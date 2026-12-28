@@ -57,17 +57,18 @@ def main():
             first = f"{percent(r['first_stage'], base['first_stage']):+.4f}" if r["first_stage"] else "-"
             print(f"  {label} {v} {t:g} K {p:g} atm: {percent(r['delay'], base['delay']):+.4f}  {first}")
 
-    print("\nB10 restricted to (swap) or without (keep) some entries: change of the delay against A in %, and that of B10")
+    print("\nB10 (B10f if the name has an f) restricted to (swap) or without (keep) some entries: change of the delay "
+          "against A in %, and that of B10 (B10f)")
     for name in sorted({key[0] for key in of if ":" in key[0]}):
         found = [(percent(r["delay"], of["A", t, p, ""]["delay"]), t, p) for (v, t, p, label), r in of.items()
                  if v == name and not label]
-        high = max(found)
+        whole, high = "B10f" if name.split(":")[0].endswith("f") else "B10", max(found, key=lambda x: abs(x[0]))
         print(f"  {name}: largest {high[0]:+.2f} ({high[1]:g} K, {high[2]:g} atm) of {len(found)}, above 5 % in size at "
               f"{sum(abs(x[0]) > 5 for x in found)}")
         for change, t, p in found:
             if (t, p) in run.RANKED:
-                b10 = percent(of["B10", t, p, ""]["delay"], of["A", t, p, ""]["delay"])
-                print(f"    {t:g} K {p:g} atm: {change:+.2f}, B10 {b10:+.2f}")
+                b10 = percent(of[whole, t, p, ""]["delay"], of["A", t, p, ""]["delay"])
+                print(f"    {t:g} K {p:g} atm: {change:+.2f}, {whole} {b10:+.2f}")
 
     print("\nend states against the equilibrium at the same U, V and elements")
     for r in runs:

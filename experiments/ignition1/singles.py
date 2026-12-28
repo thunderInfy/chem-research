@@ -1,12 +1,14 @@
 """Which entries move the delay: swap each entry of a variant alone and record the change of the delay against A.
 
     uv run experiments/ignition1/singles.py run B10 825 13.5       # 301 runs, about 3 minutes with 2 processes
+    uv run experiments/ignition1/singles.py run B10f 825 13.5      # the same entries, with kf replaced instead of kr
     uv run experiments/ignition1/singles.py show                   # the largest ones of every finished or partial list
     uv run experiments/ignition1/singles.py rates 4132 3586        # printed and swapped rates of the entries with these lines
 
 All swaps use one Solution. It holds the published reactions and, for each entry of the variant, a reversible copy of
-the forward ones; multipliers of 0 and 1 choose between them, so the mechanism is built once per process. Results go to
-out/ignition1-singles/, one line per swap; finished ones are skipped. rtol 1e-6, atol 1e-18."""
+the forward ones (of the reverse ones if kf is replaced); multipliers of 0 and 1 choose between them, so the mechanism is
+built once per process. Results go to out/ignition1-singles/, one line per swap; finished ones are skipped. rtol 1e-6,
+atol 1e-18."""
 import csv
 import json
 import sys
@@ -29,9 +31,9 @@ class Switched:
         self.entries = sorted(m.swapped(variant, self.worst))
         published = ct.Solution(m.path).reactions()
         reactions, copies = list(published), ct.Solution(m.path).reactions()
-        self.copy = {}
+        self.copy, kept = {}, m.ways(variant in variants.FORWARD)[0]
         for e in self.entries:
-            for i in m.forward[e]:
+            for i in kept[e]:
                 copies[i].reversible = True
                 self.copy.setdefault(e, []).append(len(reactions))
                 reactions.append(copies[i])
@@ -97,7 +99,11 @@ def run_list(variant, t, atm):
 
 
 def show(count=12):
-    rows = []
+    """Prints the lists that were run here and puts them in singles.csv, where the rows of other lists stay."""
+    here = {tuple(path.stem.replace("K", "").replace("atm", "").split("-")) for path in OUT.glob("*.jsonl")}
+    with TABLE.open() as handle:
+        rows = [tuple(row) for row in csv.reader(handle)][1:]
+    rows = [row for row in rows if row[:3] not in here]
     for path in sorted(OUT.glob("*.jsonl")):
         found = {r["which"]: r for r in map(json.loads, path.read_text().splitlines())}
         base = found.pop("none")["delay"]
@@ -115,7 +121,7 @@ def show(count=12):
     with TABLE.open("w", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(["variant", "T", "atm", "lines", "reaction", "largest_residual_factor", "change_percent"])
-        writer.writerows(rows)
+        writer.writerows(sorted(rows, key=lambda row: row[:3]))  # stable: by size within a list
 
 
 def to_mol_cm3(reaction):
@@ -140,10 +146,11 @@ def rates(lines, temperatures=(500.0, 825.0, 1225.0, 2000.0)):
                     print(f"  {way}: A {r.rate.pre_exponential_factor * unit:.4g} (mol, cm3, s), n "
                           f"{r.rate.temperature_exponent:g}, E {r.rate.activation_energy / 4.184e6:.5g} kcal/mol")
             unit = to_mol_cm3(m.gas.reaction(m.reverse[e][0]))
+            unit_f = to_mol_cm3(m.gas.reaction(m.forward[e][0]))
             for j, t in enumerate(temperatures):
-                printed = k[j][m.reverse[e]].sum() * unit
-                print(f"  {t:g} K: kf/kr = {np.exp(rows[j][e]):.3g} Kc; printed kr {printed:.3g}, kf/Kc "
-                      f"{printed * np.exp(rows[j][e]):.3g}")
+                kr, kf, factor = k[j][m.reverse[e]].sum() * unit, k[j][m.forward[e]].sum() * unit_f, np.exp(rows[j][e])
+                print(f"  {t:g} K: kf/kr = {factor:.3g} Kc; printed kr {kr:.3g}, kf/Kc {kr * factor:.3g}; "
+                      f"printed kf {kf:.3g}, kr*Kc {kf / factor:.3g}")
 
 
 if __name__ == "__main__":

@@ -1,13 +1,15 @@
 """Ignition delays of n-heptane/air, one JSON file per run in out/ignition1/. Finished runs are skipped.
 
     uv run experiments/ignition1/run.py grid                          # A, B10, B2, C, D (E with "extra")
+    uv run experiments/ignition1/run.py forward                       # B10f and Cf, which replace kf instead of kr
     uv run experiments/ignition1/run.py groups                        # B10 with and without the entries that matter
     uv run experiments/ignition1/run.py one --variant B10 --T 860 --atm 13.5
     uv run experiments/ignition1/run.py list "swap:1323,1841 860 13.5" ...
 
 Homogeneous adiabatic constant-volume reactor, ideal gas, phi = 1, air = O2 + 3.76 N2. The delay is the time of the
 largest dT/dt. A variant is a name from variants.py, or swap:LINES or keep:LINES: B10 restricted to, or without, the
-entries that contain these lines of the CHEMKIN file."""
+entries that contain these lines of the CHEMKIN file. swapf: and keepf: do the same with B10f, and swapf:fast and
+keepf:fast take the entries whose kr*Kc is above the limits in variants.py."""
 import argparse
 import json
 import sys
@@ -133,11 +135,15 @@ def solution(name):
         mechanism, worst = _state["mechanism"], _state["worst"]
         kind, _, lines = name.partition(":")
         if lines:
-            entries = mechanism.swapped("B10", worst)
+            entries, forward = mechanism.swapped("B10", worst), kind.endswith("f")
+            if lines == "fast":
+                assert forward
+                lines = ",".join(mechanism.names[e].split(":")[0].replace("+", ",")
+                                 for e in variants.fast_forward(mechanism) if e in entries)
             listed = {e for e, entry in enumerate(mechanism.names)
                       if set(entry.split(":")[0].split("+")) & set(lines.split(","))}
             assert listed and listed <= entries, f"not all of these are entries of B10: {lines}"
-            gas = mechanism.build({"swap": listed, "keep": entries - listed}[kind])[0]
+            gas = mechanism.build({"swap": listed, "keep": entries - listed}[kind.removesuffix("f")], forward=forward)[0]
         else:
             gas = mechanism.variant(name, worst)
         _state.update(name=name, gas=gas)
@@ -182,7 +188,7 @@ def run_all(jobs, processes=2):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["grid", "extra", "groups", "checks", "one", "list"])
+    parser.add_argument("what", choices=["grid", "extra", "forward", "groups", "checks", "one", "list"])
     parser.add_argument("jobs", nargs="*", help='for list: "VARIANT T ATM"')
     parser.add_argument("--variant", default="A")
     parser.add_argument("--T", type=float, default=860)
@@ -199,17 +205,20 @@ def main():
         jobs = [("keep:" + g, t, p, "") for g in (KETONES, f"{KETONES},{ALKENES}") for t, p in conditions]
         jobs += [("swap:" + g, t, p, "") for g in (KETONES, ALKENES, FAST) for t, p in RANKED]
         jobs += [("keep:" + BARELY, t, p, "") for t, p in RANKED[:2]]
+        jobs += [("keepf:fast", t, p, "") for t, p in conditions] + [("swapf:fast", t, p, "") for t, p in RANKED]
     elif args.what == "checks":
-        jobs = [(v, t, p, "tight") for v in ("A", "B10") for t, p in CHECKED]
+        jobs = [(v, t, p, "tight") for v in ("A", "B10", "B10f") for t, p in CHECKED]
+        jobs += [(v, t, p, "tight") for v in ("A", "C", "Cf") for t, p in CONTROL]
         jobs += [(v, t, p, "dense") for v in ("A", "B10") for t, p in CHECKED[1:3]]
         jobs += [(v, t, p, "end") for v in ("A", "D", "E") for t, p in CHECKED[2:]]
     else:
-        jobs = [(v, t, p, "") for v in (("E",) if args.what == "extra" else variants.VARIANTS[:-1])
-                for t, p in conditions]
+        names = {"grid": variants.VARIANTS[:-1], "extra": ("E",), "forward": variants.FORWARD}[args.what]
+        jobs = [(v, t, p, "") for v in names for t, p in conditions]
     return run_all(jobs, args.processes) > 0
 
 
 CHECKED = ((700, 13.5), (825, 13.5), (1200, 13.5), (850, 41))  # low, NTC, high T, high pressure
+CONTROL = ((975, 13.5), (1025, 41))  # where C changes the delay most
 RANKED = ((825, 13.5), (875, 41), (1100, 13.5), (1225, 41))  # where singles.py ranks the entries of B10
 KETONES = "4132,4140,5314,5324"  # methyl ketones + HO2 or CH3O2
 BARELY = "4132,5314"  # the two of these with HO2; their largest factors are 10.2 and 10.4
