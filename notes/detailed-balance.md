@@ -13,6 +13,8 @@ A lower bound on size(T) is a cycle of reactions whose net reaction is empty: ln
 thermo data. An upper bound is a set of free energies, one number per species. These are free numbers, or free
 functions of T for a whole range. They are not a NASA fit, and their cp, h and s need not be realistic.
 
+**Limit.** We do not know whether any of this changes a computed ignition delay. We have not tested it.
+
 A size is a maximum, so a single bad line sets it. For n-heptane the more useful number is how many entries are off:
 see [How many entries are off](#how-many-entries-are-off).
 
