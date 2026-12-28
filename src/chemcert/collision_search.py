@@ -6,7 +6,7 @@ from fractions import Fraction
 
 import numpy as np
 
-from chemcert.collision_check import CLAIM, PLOG, Ratio, assumptions, sum_of_rates, verdict
+from chemcert.collision_check import CLAIM, Ratio, assumptions, sum_of_rates, verdict
 
 TOLERANCE = Fraction(1, 100)  # high/low - 1, for a ratio that is not far below every F
 COARSE = Fraction(1, 2)  # the same for one that is
@@ -113,7 +113,7 @@ def signs(doubtful, problem):
 
 def certify(direction, problem, factors):
     """The item for one direction."""
-    at, doubtful = direction.slices(), direction.doubtful() if direction.kind == PLOG else {}
+    at, doubtful = direction.slices(), direction.doubtful()
     positive, not_positive = signs(doubtful, problem)
     bounded = set(positive) == set(doubtful)
     ratios = {text: Ratio(d, problem) for text, (d, _) in at.items()}
@@ -154,7 +154,7 @@ def certify(direction, problem, factors):
             "T": str(t), "low": low, "high": high,
             "verdicts": {str(f): verdict(Fraction(low), high and Fraction(high), f) for f in factors},
             "within_digits": digits}
-    if direction.kind == PLOG:
+    if direction.plog():
         return {**item, "P": pressure, "nodes": nodes, "positive": positive, "not_positive": not_positive}
     return {**item, "nodes": nodes[None]}
 

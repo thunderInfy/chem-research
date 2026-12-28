@@ -8,6 +8,10 @@ A pair is two reactant molecules {A, B}, in any order. Its sum has every directi
 chemcert.collision_check tests, whatever the products, once per line and direction, but no high-pressure limits. What the
 sum leaves out decides its class; see MEANING. A second sum, for pairs with A + B (+M), adds the high-pressure limits.
 
+The first sum is bounded at every pressure, by the argument of chemcert.collision_check applied to all pressures printed
+in any of its PLOG lines. At the lowest of these it has its value for P -> 0. The second sum is for P -> infinity: each
+PLOG line has the rate of its highest printed pressure there, and no other pressure counts.
+
 Left out without a trace: directions without a rate (irreversible, or A = 0). Listed apart: directions that return
 their reactants, which are no reactions; pairs without k_lim; and pairs of which every direction is left out.
 
@@ -28,28 +32,34 @@ from flint import arb
 from chemcert import collision_check as single
 from chemcert.balance_check import ball
 from chemcert.check import Rejected, require
-from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_REVERSE, NO_THERMO, NO_WEIGHT, OTHER_PRESSURE,
-                                      TRANSPORT, ZERO, Direction, channel, is_plog, ways)
-from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, _mass_action, parse_rate_number
+from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_REVERSE, NO_THERMO, NO_WEIGHT,
+                                      TRANSPORT, ZERO, Direction, channel, ways)
+from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, parse_rate_number
 
-CLAIM = "the sum of k over the listed channels of A + B is <= F k_lim at every T in the range"
+CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure, or for "
+         "P -> infinity if it has high-pressure limits")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
 MEANING = {
-    COMPLETE: "No direction with reactants A + B is left out, so the verdict is about their total in this file.",
+    COMPLETE: "No direction with reactants A + B is left out, so the verdict is about their total in this file. "
+              "VERIFIED holds at every pressure. REFUTED holds at P if the item has a P, otherwise at every pressure.",
     LOW_DENSITY: "Only A + B (+M) with a falloff form and A + B + M (or a named collider) are left out. Both vanish as "
-                 "[M] -> 0, so the verdict is about the total in the limit [M] -> 0. VERIFIED says nothing about the total "
-                 "at any other pressure. REFUTED holds for the total at every pressure if refuted_extends is true.",
+                 "[M] -> 0. In that limit the total is the sum of the listed channels, with PLOG lines at their lowest "
+                 "printed pressure. VERIFIED holds for the total in that limit and says nothing about the total at any "
+                 "other pressure. REFUTED without a P holds for the total in that limit, and at every pressure if "
+                 "refuted_extends is true. REFUTED with a P holds for the listed channels at P, and for the total at P if "
+                 "refuted_extends is true. It says nothing about the limit unless P is the lowest pressure printed in "
+                 "these channels; then it holds in the limit.",
     INCOMPLETE: "Something else is left out. VERIFIED holds for the listed channels only, not for the total. REFUTED holds "
-                "for the total if refuted_extends is true.",
-    AT_HIGH_PRESSURE: "The sum with k of A + B (+M) for P -> infinity added. In a chemically activated system the "
+                "for the total if refuted_extends is true, at P if the item has a P, otherwise at every pressure.",
+    AT_HIGH_PRESSURE: "The sum with k of A + B (+M) for P -> infinity added, and PLOG lines at their "
+                      "highest printed pressure (P is the highest of all). In a chemically activated system the "
                       "two-product channels vanish in that limit, so this can count the same collisions twice. REFUTED is "
                       "true of the rates as printed; its cause is ambiguous."}
 FALLOFF = "falloff, vanishes as [M] -> 0"
 COLLIDER = "third body, vanishes as [M] -> 0"
 FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
-NOT_IN_SUMS = "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit"
 UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by the keyword and what is wrong
 COUNTS = {"LOW": (3,), "HIGH": (3,), "PLOG": (4,), "TROE": (3, 4), "SRI": (3, 5)}  # how many numbers a keyword takes
 
@@ -151,6 +161,15 @@ class Pair(Direction):
     left_out: tuple  # (line and f or r, equation, reason)
     extends: bool  # whether no left-out rate constant can be negative
 
+    def pressures(self):
+        """With high-pressure limits only the highest one, where every PLOG line has its rate for P -> infinity."""
+        found = super().pressures()
+        return dict(list(found.items())[-1:]) if self.kind == AT_HIGH_PRESSURE else found
+
+    def doubtful(self):
+        """At one pressure nothing is interpolated, so no printed rate has to be positive."""
+        return {} if self.kind == AT_HIGH_PRESSURE else super().doubtful()
+
 
 def _pairs_of(left, right):
     """[(pair, whether a third body takes part)] for a direction with these reactants."""
@@ -179,8 +198,6 @@ class Totals:
         for r in problem.mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
-                if reason == OTHER_PRESSURE or is_plog(r) and reason not in (NO_REVERSE, RATE_FORM):
-                    reason = NOT_IN_SUMS
                 if reason in (NO_REVERSE, ZERO) or rate.a.value == 0 and not r.keywords:
                     continue
                 pairs = _pairs_of(left, right)

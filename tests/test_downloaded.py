@@ -341,6 +341,29 @@ def test_llnl_heptane_against_the_collision_limit(heptane):
         assert item["T"] == str(t) and float(item["low"]) == pytest.approx(low, rel=2e-3), name
 
 
+def test_aramcomech_plog_total_against_the_collision_limit():
+    """C4H71-3+CH3O2 has four channels, all PLOG (lines 4786, 4795, 4813, 4822). All numbers here are copied from the
+    files: the rates printed for 0.1 atm, and sigma and eps from lines 25 and 300 of the transport file."""
+    paths = [cached(name) for name in ("AramcoMech3.0.MECH", "ARAMCOMECH30.THERM", "AramcoMech3.0.TRAN")]
+    p = collision_check.load(*paths, F(500), F(2000), duplicates="first")
+    total = collision_total_check.Totals(p).sums["4786f+4795f+4813f+4822f"]
+    item = collision_total.certify_total(total, p, FACTORS)
+    collision_total_check.verify(item, total, p, FACTORS)
+    assert (item["class"], item["T"], F(item["P"])) == ("complete", "500", F(1, 10))
+
+    rates = (1.85e6, 0.08, -18331), (2.25e22, -3.18, 1760), (5.75e10, -1.16, -14831), (1.13e22, -3.10, 1516)
+    k = [a * 500**n * exp(-e / (1.987204258640832 * 500)) for a, n, e in rates]
+    kb, na = 1.380649e-23, 6.02214076e23
+    x, mu = 500 / (357.1 * 481.8)**0.5, 55.100 * 47.033 / (55.100 + 47.033) * 1e-3 / na
+    omega = 1.16145 * x**-0.14874 + 0.52487 * exp(-0.7732 * x) + 2.16178 * exp(-2.43787 * x)
+    limit = na * ((4.72 + 3.626) / 2 * 1e-10)**2 * (8 * 3.141592653589793 * kb * 500 / mu)**0.5 * omega * 1e6
+    assert float(item["low"]) == pytest.approx(sum(k) / limit, rel=1e-3)
+    assert item["verdicts"] == {"1": "REFUTED", "2": "VERIFIED", "10": "VERIFIED", "100": "VERIFIED"}
+    single = certify_ratio(p.directions["4786f"], p, FACTORS)  # the largest channel, just above k_lim by itself
+    assert float(single["low"]) == pytest.approx(k[0] / limit, rel=1e-3) and k[0] > limit
+    assert not collision_total.only_in_total([item], p, FACTORS)["1"]
+
+
 def test_jetsurf_2_pentyl():
     """HO2+SXC5H11=>NC5H12+O2 is far above the limit because of a6 of SXC5H11. All numbers here are copied from the
     files: line 2187 of the mechanism, and lines 27, 47, 627 and 635 of the thermo file."""

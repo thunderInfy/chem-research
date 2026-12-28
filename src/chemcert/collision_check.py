@@ -82,7 +82,7 @@ def assumptions(definition, energy_unit):
             "PLOG: ln k is linear in ln P between the printed pressures (atm) and constant beyond the first and the last; "
             "entries of one line at one pressure are summed first; DUPLICATE lines are summed at each P. CHEMKIN also "
             "uses a printed rate unchanged within 1% of its pressure; that is left out here, and matters only for "
-            "DUPLICATE lines with different pressures. The claim is then for every pressure.",
+            "sums over lines with different pressures. The claim is then for every pressure.",
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
             "a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact.",
@@ -118,10 +118,14 @@ class Direction:
     def name(self):
         return "+".join(channel.name for channel in self.channels)
 
+    def plog(self):
+        """The channels with a PLOG table. The others have one rate at every pressure."""
+        return [channel for channel in self.channels if isinstance(channel.rate, tuple)]
+
     def pressures(self):
-        """For PLOG lines: {pressure as first printed: value in atm}, of all lines, in ascending order."""
+        """{pressure as first printed: value in atm}, of all PLOG lines, in ascending order."""
         found = {}
-        for channel in self.channels:
+        for channel in self.plog():
             for pressure, _ in channel.rate:
                 found.setdefault(pressure.value, pressure.text)
         return {found[value]: value for value in sorted(found)}
@@ -130,20 +134,22 @@ class Direction:
         """(direction, exact) with plain rates in place of the PLOG tables. If exact is False, its k is an upper bound."""
         channels, exact = [], True
         for c in self.channels:
-            rates, is_exact = rates_at(c.rate, pressure)
+            rates, is_exact = rates_at(c.rate, pressure) if isinstance(c.rate, tuple) else ((c.rate,), True)
             exact = exact and is_exact
             channels += [Channel(c.name, c.kind, rate, c.nu) for rate in rates]
         return Direction(self.label, self.reactants, self.kind, tuple(channels)), exact
 
     def slices(self):
-        """{printed pressure: at_pressure(...)} for PLOG lines, {None: (itself, True)} for others."""
-        if self.kind != PLOG:
+        """{printed pressure: at_pressure(...)} if there are PLOG lines, otherwise {None: (itself, True)}. Between
+        neighbouring pressures ln k of a PLOG line is linear in ln P, so its k is convex; other rates are constant,
+        whatever their sign. So the sum is largest at one of these pressures if every printed PLOG rate is positive."""
+        if not self.plog():
             return {None: (self, True)}
         return {text: self.at_pressure(pressure) for text, pressure in self.pressures().items()}
 
     def doubtful(self):
         """{line and pressure: rates} of the PLOG entries whose sum may not be positive, because an A is not."""
-        return {f"{c.name} {pressure.text}": rates for c in self.channels for pressure, rates in c.rate
+        return {f"{c.name} {pressure.text}": rates for c in self.plog() for pressure, rates in c.rate
                 if any(rate.a.value <= 0 for rate in rates)}
 
 
@@ -358,7 +364,8 @@ def is_plog(r):
 
 
 def channel(r, way, kind, rate):
-    """rate: a printed rate, or the table of a PLOG line."""
+    """rate: the printed one. A PLOG line gets its table instead."""
+    rate = plog_table(r)[0] if is_plog(r) else rate
     return Channel(f"{r.line}{way}", kind, rate, {name: -v for name, v in r.nu.items()} if kind == THERMAL else None)
 
 
@@ -380,7 +387,7 @@ class Problem:
                     continue
                 form = PLOG if is_plog(r) else r.falloff
                 key = tuple(sorted(left.items())), tuple(sorted(right.items())), form
-                groups.setdefault(key, []).append(channel(r, way, kind, plog_table(r)[0] if is_plog(r) else rate))
+                groups.setdefault(key, []).append(channel(r, way, kind, rate))
         self.directions = {}
         for (left, right, form), channels in groups.items():
             kinds, falloff = {c.kind for c in channels}, form is True
@@ -478,7 +485,7 @@ def verify(item, direction, problem, factors):
     require(low >= 0 and (high is None or high >= low and high > 0), "the bounds are not in order")
     t = temperature(item["T"])
     require(problem.first <= t <= problem.last, "T is outside the range")
-    if direction.kind == PLOG:
+    if direction.plog():
         ratio = verify_pressures(item, direction, problem, high)
     else:
         ratio = Ratio(direction, problem)

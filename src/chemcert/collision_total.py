@@ -24,17 +24,20 @@ def certificate(totals, factors):
             "items": [certify_total(pair, problem, factors) for pair in totals.sums.values()]}
 
 
-def shares(pair, problem, t):
-    """[(channel name, its k/k_lim at t)], the largest first."""
-    ratio, point, log_t = Ratio(pair, problem), ball(t), log_ball(t)
+def shares(pair, problem, t, pressure=None):
+    """[(channel name, its k/k_lim at t)], the largest first. pressure: a printed one, if there are PLOG lines."""
+    at, _ = pair.slices()[pressure]
+    ratio, point, log_t, found = Ratio(at, problem), ball(t), log_ball(t), {}
     limit = ratio.limit.log(point, log_t)
-    return sorted(((c.name, float(term.a * (term.exponent(point, log_t) - limit).exp()))
-                   for c, term in zip(pair.channels, ratio.terms(t, t))), key=lambda x: -x[1])
+    for c, term in zip(at.channels, ratio.terms(t, t)):  # a PLOG line can have several rates at one pressure
+        found[c.name] = found.get(c.name, 0) + float(term.a * (term.exponent(point, log_t) - limit).exp())
+    return sorted(found.items(), key=lambda x: -x[1])
 
 
 def only_in_total(items, problem, factors):
     """{F: [(item, [items of its single directions])]} for the REFUTED sums none of whose directions is REFUTED at that F.
-    A direction is the sum of the lines with the same products, as without --total."""
+    A direction is the sum of the lines with the same products, as without --total. One with PLOG lines counts at every
+    pressure, also if the sum is for P -> infinity."""
     where = {c.name: direction for direction in problem.directions.values() for c in direction.channels}
     found, known = {str(f): [] for f in factors}, {}
     for item in items:
@@ -60,13 +63,15 @@ def print_only_in_total(found, totals, top):
                            key=lambda p: -Fraction(p[0]["low"]))
             print(f"  F = {f}: {len(pairs)}")
             for item, singles in pairs[:top]:
-                largest = max(Fraction(s["high"]) for s in singles)
+                largest = None if any(s["high"] is None for s in singles) else max(Fraction(s["high"]) for s in singles)
+                where = f"{float(Fraction(item['T'])):g} K" + (f", {item['P']} atm" if "P" in item else "")
                 unknown = sum(s["verdicts"][f] == "UNKNOWN" for s in singles)
                 print(f"    {item['direction']} [{item['class']}]: at least {below(item['low'], '.5g')} at "
-                      f"{float(Fraction(item['T'])):g} K, within digits {below(item['within_digits']['low'], '.4g')}; no "
-                      f"single direction above {above(largest, '.4g')}" + (f", {unknown} UNKNOWN" if unknown else ""))
+                      f"{where}, within digits {below(item['within_digits']['low'], '.4g')}; "
+                      + (f"no single direction above {above(largest, '.4g')}" if largest else
+                         "a single direction has no upper bound") + (f", {unknown} UNKNOWN" if unknown else ""))
                 pair = totals.sums["+".join(item["channels"])]
-                for name, value in shares(pair, totals.problem, Fraction(item["T"])):
+                for name, value in shares(pair, totals.problem, Fraction(item["T"]), item.get("P")):
                     print(f"      {value:9.4g}  {name}: {equations[int(name[:-1])]}")
                 for name, equation, reason in item["left_out"]:
                     print(f"       left out  {name}: {equation} ({reason})")
@@ -80,8 +85,9 @@ def print_report(items, totals, factors, top, print_missed):
     for item in items:
         for f, v in item["verdicts"].items():
             if v == "UNKNOWN":
-                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: the largest ratio lies between "
-                      f"{item['low']} and {item['high']}")
+                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
+                      + (f"the largest ratio lies between {item['low']} and {item['high']}" if item["high"] else
+                         "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
     fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]
     print(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate can be negative or is not "
@@ -89,9 +95,9 @@ def print_report(items, totals, factors, top, print_missed):
     if main:
         print_missed(main, totals.problem, totals.sums)  # names a sum by its channels
     print(f"\nLargest main sums over k_lim ({min(top, len(main))} of {len(main)}):")
-    rows = [("at least", "at most", "T/K", "channels", "class", "pair")]
+    rows = [("at least", "at most", "T/K", "P/atm", "channels", "class", "pair")]
     for i in sorted(main, key=lambda i: -Fraction(i["low"]))[:top]:
-        rows.append((below(i["low"], ".5g"), above(i["high"], ".5g"), f"{float(Fraction(i['T'])):g}",
-                     str(len(i["channels"])), i["class"], i["direction"]))
+        rows.append((below(i["low"], ".5g"), above(i["high"], ".5g") if i["high"] else "-",
+                     f"{float(Fraction(i['T'])):g}", i.get("P", "-"), str(len(i["channels"])), i["class"], i["direction"]))
     print("\n".join("  " + line for line in columns(rows)))
     print_only_in_total(only_in_total(items, totals.problem, factors), totals, top)

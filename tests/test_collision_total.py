@@ -10,7 +10,7 @@ import pytest
 from made_up import mechanism_text, thermo_text
 from test_collision import TRANSPORT, k_lim, problem, run
 
-from chemcert import collision_check
+from chemcert import collision_check, mechanism
 from chemcert import collision_total_check as check
 from chemcert.collision import missed
 from chemcert.collision_total import certify_total, only_in_total, shares
@@ -115,9 +115,11 @@ MAIN = f"A+B=>C+C {flat(0.7)}\n"
     ("A+B+M=>D2+M 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
     ("A+B+C=>D2+C 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
     ("A+B+A=>D2+A 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
-    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", check.INCOMPLETE,
-     [check.NOT_IN_SUMS]),
-    ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [check.NOT_IN_SUMS]),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", check.INCOMPLETE, [mechanism.PLOG_ONE]),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/2E0 1E13 0E0 0E0/\nPLOG/1E0 1E13 0E0 0E0/", check.INCOMPLETE, [mechanism.PLOG_ORDER]),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/", check.INCOMPLETE,
+     [collision_check.THIRD_BODY]),
+    ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [collision_check.OTHER_PRESSURE]),
     ("A+B=>D2 1E13 0E0 0E0\nFORD/A 0.5/", check.INCOMPLETE, None),
     ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", check.INCOMPLETE, None),
     (FALLOFF.format(1e14) + "\nTROE/2E0 1E30 1E-30/", check.INCOMPLETE, [check.FALLOFF_UNKNOWN])])
@@ -189,8 +191,9 @@ def test_falloff_counts_only_in_the_second_sum():
 @pytest.mark.parametrize("line, extends", [
     ("A+B+M=>D2+M 1E16 0E0 0E0", True), ("A+B+M=>D2+M -1E16 0E0 0E0", False),
     (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
-    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 -1E13 0E0 0E0/", False),
-    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", True),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 -1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", True),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 -1E16 0E0 0E0/", False),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/", True),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0, 1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0/", False),
     (FALLOFF.format(1e14).replace("0E0/", "0E0,/"), False), (FALLOFF.format(1e14) + "\nTROE/0.9, 700 400/", False),
     ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False)])
@@ -217,9 +220,9 @@ def test_which_falloff_forms_vanish(form, expected):
 def files(tmp_path_factory):
     """One pair of each kind: A + B is complete for [M] -> 0, A + A complete, and B + B incomplete."""
     folder = tmp_path_factory.mktemp("total")
-    mechanism = (f"A+B=>C+C {flat(0.7)}\nB+A=>D2 {flat(0.7)}\n{FALLOFF.format(1e14)}\nA+A=>D2 {flat(0.1)}\n"
-                 f"B+B=>D2 {flat(0.1)}\nB+B=>C+C 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/")
-    contents = {"mech.txt": mechanism_text(mechanism), "therm.txt": thermo_text(), "tran.txt": TRANSPORT}
+    lines = (f"A+B=>C+C {flat(0.7)}\nB+A=>D2 {flat(0.7)}\n{FALLOFF.format(1e14)}\nA+A=>D2 {flat(0.1)}\n"
+             f"B+B=>D2 {flat(0.1)}\nB+B=>C+C 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/")
+    contents = {"mech.txt": mechanism_text(lines), "therm.txt": thermo_text(), "tran.txt": TRANSPORT}
     for name, text in contents.items():
         (folder / name).write_text(text)
     return [folder / name for name in contents]
@@ -232,7 +235,7 @@ def written(files):
     assert done.returncode == 0, done.stderr
     for text in ("F = 1: 1\n    A + B [complete for [M] -> 0]: at least 1.4", "8f: A+B=>C+C", "9f: B+A=>D2",
                  "left out  10f: A+B(+M)=>D2(+M) (falloff, vanishes as [M] -> 0)",
-                 "the verdict is about the total in the limit [M] -> 0",
+                 "VERIFIED holds for the total in that limit",
                  "VERIFIED holds for the listed channels only, not for the total"):
         assert text in done.stdout, text
     return out
