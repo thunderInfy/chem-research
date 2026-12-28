@@ -7,6 +7,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from chemcert import check, search
+from chemcert.outward import below
 from chemcert.reader import read_reactions, read_thermo
 
 
@@ -22,7 +23,7 @@ def cell(certificate):
         return certificate["verdict"]
     witness = certificate["witness"]
     flips = certificate.get("wide_zeros", {}).get("verdict") == "NOT REFUTED"
-    return (f"REFUTED by {float(Fraction(witness['below_bound_by'])):.2e} at {float(Fraction(witness['T'])):.6g} K"
+    return (f"REFUTED by {below(witness['below_bound_by'], '.2e')} at {float(Fraction(witness['T'])):.6g} K"
             + (" (flips with wide zeros)" if flips else ""))
 
 
@@ -31,7 +32,7 @@ def print_report(thermo, reactions, certificates, threshold):
     print("compatible with ...: VERIFIED = some coefficients that round to the printed digits have the property; "
           "REFUTED = none do.")
     print("box: how many times wider the rounding intervals must be to allow continuity (informational).")
-    print("jump: g/RT just above Tmid minus just below, with the printed coefficients.\n")
+    print("jump: g/RT just above Tmid minus just below, with the printed coefficients (middle of the proven interval).\n")
     rows = [("species", "Tmid", check.CONTINUITY, "box", "jump g/RT", check.CP_POSITIVE, check.CP_PRINTED,
              check.CP_COMPATIBLE)]
     for name, species in thermo.species.items():
@@ -59,14 +60,16 @@ def print_report(thermo, reactions, certificates, threshold):
     if reactions is not None:
         used = sum(r.reversible and not r.explicit_reverse for r in reactions)
         jumps = table[None, check.LN_KC]["witness"]["jumps"]
-        print(f"\nln Kc: {used} of {len(reactions)} reactions are reversible without REV; {len(jumps)} jumps. Largest:")
+        print(f"\nln Kc: {used} of {len(reactions)} reactions are reversible without REV; {len(jumps)} jumps. "
+              "Largest (middle of the interval):")
         for entry in sorted(jumps, key=lambda e: -abs(middle(e)))[:10]:
             print(f"  {middle(entry):>10.2e} at {float(Fraction(entry['Tmid'])):.6g} K  line {entry['line']}: "
                   f"{entry['equation']}")
         sized += [(f"{e['equation']} (line {e['line']}, {e['Tmid']} K)", e) for e in jumps]
     if threshold is not None:
         large = [f"{label} {middle(e):.2e}" for label, e in sized if e["exceeds_threshold"] != "NO"]
-        print(f"\nLarger than your threshold {float(threshold):g}, or undecided: {len(large)} of {len(sized)}")
+        print(f"\nLarger than your threshold {float(threshold):g}, or undecided (middle of the interval): "
+              f"{len(large)} of {len(sized)}")
         for item in large:
             print("  " + item)
     print("\nAssumptions, by claim:")

@@ -16,6 +16,7 @@ from chemcert.balance_check import log_ball
 from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, Ratio, columns, count_lines, hashes, input_lines,
                                       load)
 from chemcert.collision_search import certificate
+from chemcert.outward import above, below
 
 
 def missed(items, problem, temperatures, directions=None):
@@ -75,8 +76,8 @@ def print_report(items, problem, top):
         rows = [("at least", "at most", "T/K", "P/atm", "within digits", "class", "lines", "direction")]
         for item in found[:top]:
             digits = item["within_digits"]
-            rows.append((f"{float(item['low']):.5g}", f"{float(item['high']):.5g}" if item["high"] else "-",
-                         f"{float(Fraction(item['T'])):g}", item.get("P", "-"), f"{float(digits['low']):.5g}" if digits else "-", item["class"], "+".join(item["channels"]),
+            rows.append((below(item["low"], ".5g"), above(item["high"], ".5g") if item["high"] else "-",
+                         f"{float(Fraction(item['T'])):g}", item.get("P", "-"), below(digits["low"], ".5g") if digits else "-", item["class"], "+".join(item["channels"]),
                          item["direction"]))
         print("\n".join("  " + line for line in columns(rows)))
         for item in found[:top]:

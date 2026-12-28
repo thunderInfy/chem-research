@@ -8,6 +8,7 @@ from chemcert import collision_total_check as check
 from chemcert.balance_check import ball, log_ball
 from chemcert.collision_check import Ratio, columns, count_lines
 from chemcert.collision_search import certify
+from chemcert.outward import above, below
 
 
 def certify_total(pair, problem, factors):
@@ -53,17 +54,17 @@ def only_in_total(items, problem, factors):
 def print_only_in_total(found, totals, top):
     equations = {r.line: r.equation for r in totals.problem.mechanism.reactions}
     for high, title in ((False, "main sums"), (True, f"second sums {check.AT_HIGH_PRESSURE}")):
-        print(f"\nREFUTED as a sum although no single direction is, {title}:")
+        print(f"\nREFUTED as a sum although no single direction is, {title} (k/k_lim of each line to 4 digits):")
         for f, pairs in found.items():
             pairs = sorted((p for p in pairs if (p[0]["class"] == check.AT_HIGH_PRESSURE) == high),
                            key=lambda p: -Fraction(p[0]["low"]))
             print(f"  F = {f}: {len(pairs)}")
             for item, singles in pairs[:top]:
-                largest = max(float(Fraction(s["high"])) for s in singles)
+                largest = max(Fraction(s["high"]) for s in singles)
                 unknown = sum(s["verdicts"][f] == "UNKNOWN" for s in singles)
-                print(f"    {item['direction']} [{item['class']}]: at least {float(item['low']):.5g} at "
-                      f"{float(Fraction(item['T'])):g} K, within digits {float(item['within_digits']['low']):.4g}; no "
-                      f"single direction above {largest:.4g}" + (f", {unknown} UNKNOWN" if unknown else ""))
+                print(f"    {item['direction']} [{item['class']}]: at least {below(item['low'], '.5g')} at "
+                      f"{float(Fraction(item['T'])):g} K, within digits {below(item['within_digits']['low'], '.4g')}; no "
+                      f"single direction above {above(largest, '.4g')}" + (f", {unknown} UNKNOWN" if unknown else ""))
                 pair = totals.sums["+".join(item["channels"])]
                 for name, value in shares(pair, totals.problem, Fraction(item["T"])):
                     print(f"      {value:9.4g}  {name}: {equations[int(name[:-1])]}")
@@ -90,7 +91,7 @@ def print_report(items, totals, factors, top, print_missed):
     print(f"\nLargest main sums over k_lim ({min(top, len(main))} of {len(main)}):")
     rows = [("at least", "at most", "T/K", "channels", "class", "pair")]
     for i in sorted(main, key=lambda i: -Fraction(i["low"]))[:top]:
-        rows.append((f"{float(i['low']):.5g}", f"{float(i['high']):.5g}", f"{float(Fraction(i['T'])):g}",
+        rows.append((below(i["low"], ".5g"), above(i["high"], ".5g"), f"{float(Fraction(i['T'])):g}",
                      str(len(i["channels"])), i["class"], i["direction"]))
     print("\n".join("  " + line for line in columns(rows)))
     print_only_in_total(only_in_total(items, totals.problem, factors), totals, top)

@@ -7,7 +7,7 @@ import json
 import sys
 from collections import Counter
 from fractions import Fraction
-from math import exp, log
+from math import log
 from pathlib import Path
 
 from chemcert import balance_check as check
@@ -15,6 +15,7 @@ from chemcert.balance_check import AT, CLAIMS, COMPATIBLE, EVERY, OWN, PRINTED, 
 from chemcert.balance_search import NAMES, certify
 from chemcert.check import sha256
 from chemcert.mechanism import undeclared
+from chemcert.outward import above, below, exp
 
 
 def number(text):
@@ -22,14 +23,14 @@ def number(text):
 
 
 def bracket(certificate):
-    """'[lower, upper]' in ln units, and as factors."""
+    """'[lower, upper]' in ln units, and as factors, rounded outward."""
     lower, upper = certificate["lower"], certificate["upper"]
     if upper is None:
-        return f"at least {number(lower):.6g} (factor {exp(number(lower)):.6g}), no upper bound"
+        return f"at least {below(lower, '.6g')} (factor {below(exp(lower), '.6g')}), no upper bound"
     if Fraction(upper) == 0:
         return "0"
-    return (f"between {number(lower):.6g} and {number(upper):.6g} (factor {exp(number(lower)):.6g} to "
-            f"{exp(number(upper)):.6g})")
+    return (f"between {below(lower, '.6g')} and {above(upper, '.6g')} (factor {below(exp(lower), '.6g')} to "
+            f"{above(exp(upper), '.6g')})")
 
 
 def table(rows):
@@ -73,10 +74,11 @@ def print_cycle(problem, certificate, mode):
         return
     t = Fraction(certificate["witness"]["T"])
     lumped = {e.name for e in problem.entries if e.fractional}
-    print(f"  Cycle that proves the lower bound, at {float(t):g} K (line: reaction, taken c times):")
+    digits = "; ln(kf/kr) to 6 digits" if mode == PRINTED else ""
+    print(f"  Cycle that proves the lower bound, at {float(t):g} K (line: reaction, taken c times{digits}):")
     for name, c in cycle.items():
-        ends = [float(form.at(t)) for form in problem.ends[mode][problem.index[name]]]
-        value = f"{ends[0]:.6g}" if mode == PRINTED else f"{ends[0]:.6g} to {ends[1]:.6g}"
+        ends = [form.at(t) for form in problem.ends[mode][problem.index[name]]]
+        value = f"{float(ends[0]):.6g}" if mode == PRINTED else f"{below(ends[0], '.6g')} to {above(ends[1], '.6g')}"
         mark = "   (non-integer coefficients)" if name in lumped else ""
         print(f"    {c:>5} x  {name}   ln(kf/kr) = {value}{mark}")
     print("  Its net reaction is empty, so the ln Kc of any thermo data add up to 0 around it.")
@@ -96,9 +98,9 @@ def print_report(problem, certificates, factor, top):
     rows = [("T/K", "size as printed", "gap", "resolution", "own as printed", "size within digits", "own within digits",
              "least squares")]
     for a, b in zip(found[AT, PRINTED], found[AT, COMPATIBLE]):
-        def shown(c, key="lower"):
-            return "-" if c is None or c[key] is None else f"{number(c[key]):.6f}"
-        gap = "-" if a["upper"] is None else f"{float(Fraction(a['upper']) - Fraction(a['lower'])):.0e}"
+        def shown(c):
+            return "-" if c is None or c["lower"] is None else below(c["lower"], ".6f")
+        gap = "-" if a["upper"] is None else above(Fraction(a["upper"]) - Fraction(a["lower"]), ".0e")
         resolution = a["informational"]["resolution"]
         rows.append((f"{number(a['T']):g}", shown(a), gap, "-" if resolution is None else f"{resolution:.6f}",
                      shown(own.get((PRINTED, a["T"]))),
@@ -134,8 +136,10 @@ def print_report(problem, certificates, factor, top):
                 if ends is None:
                     undefined.add(name)
                     continue
-                low, high = map(number, ends)
-                value = low if mode == PRINTED else max(low, -high, 0)
+                low, high = map(Fraction, ends)
+                value = max(low, 0) or min(high, 0)  # the end nearer to 0
+                if mode == COMPATIBLE:
+                    value = abs(value)
                 if name not in best or abs(value) > abs(best[name][0]):
                     best[name] = value, c["T"]
     for name in sorted(undefined):
@@ -146,12 +150,13 @@ def print_report(problem, certificates, factor, top):
     rows = [("as printed", "T/K", "within digits", "T/K", "reaction")]
     for name, (value, t) in sorted(largest.items(), key=lambda item: -abs(item[1][0]))[:top]:
         left, at = within.get(name, (None, None))
-        rows.append((f"{value:.6f}", f"{number(t):g}", *(("-", "-") if at is None else
-                     (f"{left:.6f}", f"{number(at):g}" if left else "all")), name))
+        toward_zero = above if value < 0 else below
+        rows.append((toward_zero(value, ".6f"), f"{number(t):g}", *(("-", "-") if at is None else
+                     (below(left, ".6f"), f"{number(at):g}" if left else "all")), name))
     table(rows)
     if any(value for value, _ in within.values()):
         name, (value, t) = max(within.items(), key=lambda item: item[1][0])
-        print(f"Largest within digits: {value:.6f} at {number(t):g} K, {name}")
+        print(f"Largest within digits: {below(value, '.6f')} at {number(t):g} K, {name}")
     print("\nA refuted claim says that no thermodynamic data can reproduce these kf/kr. It does not say that the "
           "mechanism is wrong:\nsome authors choose measured rates for both directions on purpose.\n\nAssumptions, by "
           "claim:")
