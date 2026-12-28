@@ -198,6 +198,10 @@ REFUSED = {
     "T** = 0": ("Cantera leaves it out", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000 0/"),
     "T*** = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 0 1000/"),
     "T* = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 0/"),
+    "not marked": ("DUPLICATE", "A+B=>B+B 1.0E13 0 3000\nA+B=>B+B 2.0E13 0 3000"),
+    "one of two marked": ("DUPLICATE", "A+B=>B+B 1.0E13 0 3000\nDUP\nB+A=>2B 2.0E13 0 3000"),
+    "backwards": ("DUPLICATE", "A+B=>B+B 1.0E13 0 3000\nB+B=A+B 2.0E13 0 3000"),
+    "other efficiencies": ("DUPLICATE", "A+M=>B+M 1.0E13 0 3000\nD2/2/\nA+M=>B+M 2.0E13 0 3000"),
 }
 ACCEPTED = {
     "both marked": "A+B=>B+B 1.0E13 0 3000\nDUP\nA+B=>B+B 2.0E13 0 3000\nDUPLICATE",

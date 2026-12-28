@@ -24,7 +24,7 @@ from fractions import Fraction
 from flint import arb_series
 
 from chemcert.balance_check import ENERGY_IN_KELVIN, GAS_CONSTANT, STANDARD_PRESSURE
-from chemcert.mechanism import parse_rate_number
+from chemcert.mechanism import parse_rate_number, undeclared_repeats
 
 R = GAS_CONSTANT
 
@@ -164,6 +164,9 @@ class Reactor:
         self.amount[last], self.share[last] = Fraction(0), {}
         self.formation = {**{b: -self.share[b][last] for b in first}, last: Fraction(1)}  # N
 
+        repeated = undeclared_repeats(mechanism)
+        if repeated:
+            raise ValueError(f"the same reaction on lines {repeated[0]}, not all marked DUPLICATE")
         self.reactions = [self._reaction(r, ENERGY_IN_KELVIN[mechanism.energy_unit]) for r in mechanism.reactions]
 
     def _reaction(self, r, kelvin):

@@ -290,3 +290,17 @@ def undeclared(mechanism, entries):
     marked = {r.line for r in mechanism.reactions if r.duplicate}
     return [e.name for e in entries if e.members > 1
             and not {int(line) for line in e.name.split(":")[0].split("+")} <= marked]
+
+
+def undeclared_repeats(mechanism):
+    """Pairs of lines with the same reaction that are not both marked DUPLICATE, whatever their rate laws. A line with M or
+    (+M) is another reaction than one without, and so is the backward one if both lines are irreversible."""
+    seen, found = {}, []
+    for r in mechanism.reactions:
+        left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
+        for other in seen.get((r.falloff, frozenset((left, right))), []):
+            backwards = tuple(sorted(other.left.items())) != left
+            if not (backwards and r.arrow == other.arrow == "=>") and not (r.duplicate and other.duplicate):
+                found.append((other.line, r.line))
+        seen.setdefault((r.falloff, frozenset((left, right))), []).append(r)
+    return found
