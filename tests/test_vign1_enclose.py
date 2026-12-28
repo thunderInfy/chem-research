@@ -1,5 +1,7 @@
 """The enclosure of the moving-frame bound contains what it should: a turning frame with a known answer, and a small reactor."""
 import sys
+from fractions import Fraction
+from math import comb
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -123,6 +125,37 @@ def test_splitting_keeps_the_enclosure():
     whole = enclose.sampled(turn, x, p, half, size, np.linspace(-1, 1, 41)).max(0)
     parts = [enclose.enclose(turn, a, b, half / 4, size, floor, widths=(0,))[0][0] for a, b in enclose.split(x, p, 4)]
     assert excess(np.max(parts, axis=0), whole) > -1e-12
+
+
+def test_the_parts_cover_the_subinterval_and_its_tube(reactor):
+    """Points of the tube around the unsplit x(t), at random times and at the ends of the parts, are inside the largest over the parts."""
+    rng = np.random.default_rng(6)
+    for balls, floats, (x, p, half, size, floor) in cases(reactor):
+        parts = enclose.split(x, p, 4)
+        found = np.max([enclose.enclose(balls, a, b, half / 4, size, floor, widths=(1e-4,))[0][0] for a, b in parts], axis=0)
+        for i, (a, b) in enumerate(parts):
+            for s in (*np.linspace(-1, 1, 3), *rng.uniform(-1, 1, 40)):
+                whole = (2 * i + 1 + s) / 4 - 1
+                # the tube of a part is measured by |x| on the part, so take the same reach around the unsplit x(t)
+                reach = 1e-4 * np.maximum(np.abs(a @ np.vander(np.linspace(-1, 1, 201), a.shape[1], increasing=True).T).max(1), floor)
+                moved = x.copy()
+                moved[:, 0] += reach * rng.choice([-1.0, 1.0], len(x))
+                assert excess(found, enclose.sampled(floats, moved, p, half, size, [whole])[0]) > -1e-12
+        for (a, b), (c, d) in zip(parts, parts[1:]):  # the join is only as good as the rounding, but not worse
+            sign = (-1.0) ** np.arange(max(c.shape[1], len(d)))
+            assert np.allclose(a.sum(1), c @ sign[:c.shape[1]], rtol=1e-14, atol=1e-14 * np.abs(x).max())
+            assert np.allclose(b.sum(0), np.tensordot(sign[:len(d)], d, 1), rtol=0, atol=1e-14)
+
+
+def test_the_chebyshev_weights_are_exact():
+    """Up to the degree of V (J~ P - P') and beyond: s^k = 2^(1 - k) sum of C(k, j) T_(k - 2j), with half of the term of T_0."""
+    top = enclose.INVERSE + enclose.ORDER - 1 + 4
+    for k in range(1, top + 5):
+        weights = np.polynomial.chebyshev.poly2cheb([0] * k + [1])
+        exact = [Fraction(0)] * (k + 1)
+        for j in range(k // 2 + 1):
+            exact[k - 2 * j] = Fraction(comb(k, j), 2 ** (k - 1)) / (2 if 2 * j == k else 1)
+        assert [Fraction(float(w)) for w in weights] == exact
 
 
 def test_the_shares_add_up_to_the_change_of_the_growth():
