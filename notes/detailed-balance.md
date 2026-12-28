@@ -15,6 +15,12 @@ functions of T for a whole range. They are not a NASA fit, and their cp, h and s
 
 **Limit.** We do not know whether any of this changes a computed ignition delay. We have not tested it.
 
+**Resolution.** A small size means little if the printed digits are too coarse to show a larger one. So the tables give
+the resolution beside the size as printed. For the worst cycle c found at T it is sum |c_r| u_r / sum |c_r|, where u_r is
+how far rounding of the printed rate parameters can move ln(kf_r/kr_r) in the direction that shrinks |sum c ln(kf/kr)|.
+An as-printed size below the resolution can be explained by rounding along that cycle. The resolution belongs to that one
+cycle and is not a bound over all cycles, so it can jump where the worst cycle changes. It is informational.
+
 A size is a maximum, so a single bad line sets it. For n-heptane the more useful number is how many entries are off:
 see [How many entries are off](#how-many-entries-are-off).
 
@@ -49,17 +55,19 @@ data of all tested species are defined.
 | smallest size(T) | 0.03027 to 0.03038 (factor 1.031) | 0 |
 
 So the printed kf/kr are not exactly consistent with any thermo data, at any T in the range: at least one is off by a
-factor of 1.030 or more. The printed digits explain all of it. At every T, some rate parameters that round to the
-printed ones are consistent. These values may differ from one T to the next; we have not shown that one set works at
-every T.
+factor of 1.030 or more. But they are compatible with zero inconsistency within the printed digits: at every T, some
+rate parameters that round to the printed ones are consistent. This is a weak statement, because the digits are coarse.
+Along the worst cycle the resolution is 0.085 to 0.116, more than the size at every T listed, so the check could not
+have seen an inconsistency along that cycle smaller than about a factor of 1.09 to 1.12. The consistent parameters may
+differ from one T to the next; we have not shown that one set works at every T.
 
-| T/K | size as printed | own thermo as printed | own thermo within digits | least squares (17 entries) |
-|---|---|---|---|---|
-| 300 | 0.056445 | 0.144244 | 0.002964 | 0.130059 |
-| 512 | 0.042708 | 0.112966 | 0.001283 | 0.088650 |
-| 1081 | 0.033645 | 0.055392 | 0 | 0.064676 |
-| 2052 | 0.030862 | 0.042789 | 0 | 0.059984 |
-| 3500 | 0.030376 | 0.128167 | 0.039000 | 0.060564 |
+| T/K | size as printed | resolution | own thermo as printed | own thermo within digits | least squares (17 entries) |
+|---|---|---|---|---|---|
+| 300 | 0.056445 | 0.116017 | 0.144244 | 0.002964 | 0.130059 |
+| 512 | 0.042708 | 0.097033 | 0.112966 | 0.001283 | 0.088650 |
+| 1081 | 0.033645 | 0.086391 | 0.055392 | 0 | 0.064676 |
+| 2052 | 0.030862 | 0.085087 | 0.042789 | 0 | 0.059984 |
+| 3500 | 0.030376 | 0.086873 | 0.128167 | 0.039000 | 0.060564 |
 
 Lower and upper bounds on size(T) differ by about 1e-12 at each of the 24 temperatures. The size within the digits is 0
 at all of them. Least squares is the Euclidean distance from ln(kf/kr) to the consistent set, as printed. It is computed
@@ -155,22 +163,24 @@ number. The main result is the count, where nothing is left out by a rule.
 The certified lower and upper bounds agree in all the digits shown. The largest values are at 500 K and the smallest at
 2000 K. Without the 19 lines:
 
-| T/K | size as printed | size within digits | own thermo as printed | least squares (1995 entries) |
-|---|---|---|---|---|
-| 500 | 24.4191 | 24.4011 | 82.288 | 193.41 |
-| 762 | 16.7174 | 16.6761 | 59.394 | 132.64 |
-| 1031 | 13.4840 | 13.4421 | 48.201 | 104.90 |
-| 1480 | 10.7252 | 10.6823 | 38.926 | 84.06 |
-| 2000 | 9.1390 | 9.1087 | 33.727 | 73.99 |
+| T/K | size as printed | resolution | size within digits | own thermo as printed | least squares (1995 entries) |
+|---|---|---|---|---|---|
+| 500 | 24.4191 | 0.0192 | 24.4011 | 82.288 | 193.41 |
+| 762 | 16.7174 | 0.0413 | 16.6761 | 59.394 | 132.64 |
+| 1031 | 13.4840 | 0.0419 | 13.4421 | 48.201 | 104.90 |
+| 1480 | 10.7252 | 0.0429 | 10.6823 | 38.926 | 84.06 |
+| 2000 | 9.1390 | 0.0303 | 9.1087 | 33.727 | 73.99 |
 
 With all entries:
 
-| T/K | size as printed | size within digits | own thermo as printed | least squares (2014 entries) |
-|---|---|---|---|---|
-| 500 | 30.0213 | 29.9800 | 98.156 | 216.26 |
-| 1031 | 25.480 | 25.438 | 69.500 | 131.60 |
-| 1480 | 24.2152 | 24.1722 | 69.376 | 113.98 |
-| 2000 | 23.4776 | 23.4336 | 69.273 | 106.18 |
+| T/K | size as printed | resolution | size within digits | own thermo as printed | least squares (2014 entries) |
+|---|---|---|---|---|---|
+| 500 | 30.0213 | 0.0413 | 29.9800 | 98.156 | 216.26 |
+| 1031 | 25.480 | 0.0419 | 25.438 | 69.500 | 131.60 |
+| 1480 | 24.2152 | 0.0429 | 24.1722 | 69.376 | 113.98 |
+| 2000 | 23.4776 | 0.0440 | 23.4336 | 69.273 | 106.18 |
+
+At all 24 temperatures of both runs the size is more than 200 times the resolution, so rounding cannot explain it.
 
 **Worst cycle, all entries**, at 500 K, as printed. |sum c ln(kf/kr)| / sum |c| = 30.021:
 
@@ -393,12 +403,11 @@ residuals.
 ## What is certified and what is only sampled
 
 - Certified at each listed T and F, but not between them: the bounds on N.
-
 - Certified over the whole range, not only at samples: the numbers in the tables of largest and smallest sizes, and the
   verdicts for F.
 - Certified at each listed T, but not between them: size(T), and the comparison with the own thermo.
-- Not certified: the least-squares sizes, which cycle is worst for hydrogen above 332 K, and our choice of the 19
-  n-heptane lines.
+- Not certified: the resolution, the least-squares sizes, which cycle is worst for hydrogen above 332 K, and our choice
+  of the 19 n-heptane lines.
 - The checker re-reads both files with the same reader as the search. As a cross-check, the species, stoichiometry,
   third-body efficiencies and rate parameters of both mechanisms equal those that Cantera's `ck2yaml` reads. Our ln Kc
   agrees with Cantera's within 1e-10, at 300, 1000, 1710 and 3500 K for hydrogen and at 500, 1391 and 2000 K for
