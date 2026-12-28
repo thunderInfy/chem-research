@@ -4,8 +4,8 @@
 certificate here.
 
 Labels: **[proven]** on paper here, **[tested]** in floats on random draws, **[estimate]** float numbers that nothing certifies,
-**[conjectured]** neither. The float script is [`estimate3d.py`](../experiments/rhf1k/estimate3d.py). No proof below has been checked
-by a second reader.
+**[conjectured]** neither. The float script is [`estimate3d.py`](../experiments/rhf1k/estimate3d.py). A second reader has read
+sections 1 to 3, without the additions at the end of section 3, and found no error.
 
 ## 1. The problem
 
@@ -59,8 +59,8 @@ For every w with (1),
 *Proof.* The matrix element between K and K' is w_{K−K'} / sqrt(T_K T_K'). So the squared Hilbert–Schmidt (HS) norm is
 sum_G |w_G|² L_k(G) ≤ c_w² sum_G |G|² |w_G|² / kappa. The sum L converges in 3D, like sum 1/|K|⁴. ∎
 
-By Cauchy–Schwarz L_k(G) ≤ L_k(0), so only finitely many G can attain the supremum, and c_w is computable with an explicit tail. A
-checker needs it at the grid points only; the supremum over all k is used just for finiteness in (2). For a_0 = 8 bohr **[estimate]**:
+By Cauchy–Schwarz L_k(G) ≤ L_k(0), so only finitely many G can attain the supremum. The computable bound is (13) below. A checker
+needs it at the grid points only; the supremum over all k is used just for finiteness in (2). For a_0 = 8 bohr **[estimate]**:
 
 | t (Ry) | 0.25 | 0.5 | 1 | 2 | 4 | 8 |
 |---|---|---|---|---|---|---|
@@ -144,10 +144,63 @@ takes some work to assemble.
 
     width = 4A_f (k-grid) + ½(…)² (density) + 2<u − l> (linear).      (11)
 
-**What a checker needs:** the counts of the 1D note at every grid point, one count for (3) for each a in use, c_w with its tail, and the
-arithmetic of (5)–(11).
+**What a checker needs:** the counts at every grid point, one count for (3) for each a in use, c_w with its tail, and the arithmetic of
+(5)–(11).
 
 **No step fails.** The price is a gap that must be large against the grid spacing, as in 1D.
+
+### Additions for the checker
+
+Written after the second reading, so nobody else has read them. Vectors of Λ* and k are now in units of 2π/a_0 and unit = (2π/a_0)², so
+the kinetic energy is unit |K|². Λ* is the set of integer triples that are all even or all odd: volume 4 per point, covering radius
+c = √5/2.
+
+**Tail of L [proven].** Let k be a real vector, G ∈ Λ*, r > 0 and s = r − 2c − |G| > 0. Then
+
+    sum_{K ∈ k+Λ*, |K| > r} 1 / ((unit |K|² + t)(unit |K+G|² + t))  ≤  (π / unit²) (1/s + c'/s² + c'²/(3 s³)),    c' = c + |G|.      (12)
+
+*Proof.* Drop t. For y in the Voronoi cell of K, |K| ≥ |y| − c and |K+G| ≥ |y| − c − |G| = |y| − c', and |y| > r − c > c'. So the term is
+at most 1/(unit² (|y| − c')⁴) at every y of the cell. The cells are disjoint, have volume 4 and lie in |y| > r − c. So the sum is at
+most (1/4) ∫_{|y| > r−c} dy / (unit² (|y| − c')⁴) = (π / unit²) ∫_s^∞ (x + c')² / x⁴ dx, with x = |y| − c'. ∎
+
+**A computable c_w [proven].** Let U_k(G) be the finite sum over |K| ≤ r plus the right side of (12), and let 𝒢 ∪ −𝒢 be all the G ∈ Λ*
+with 0 < |G|² < 8 (8 vectors with |G|² = 3 and 6 with |G|² = 4). For one k from each symmetry orbit of the grid let
+
+    c_k² = kappa max( max_{G ∈ 𝒢} U_k(G)/|G|²,  U_k(0)/8 ).      (13)
+
+Then sqrt(kappa L_k(G))/|G| ≤ max_k c_k for **every** grid point k and **every** G ≠ 0.
+
+*Proof.* Fix k first. |G|² takes the values 0, 3, 4, 8, ... on Λ*: odd triples have |G|² ≡ 3 mod 8, even ones |G|² ≡ 0 mod 4. If
+|G|² ≥ 8, then L_k(G)/|G|² ≤ L_k(0)/8 ≤ U_k(0)/8. Otherwise G or −G is in 𝒢, and L_k(−G) = L_k(G) by the substitution K → K + G. This
+covers all G for that k. Now let k' be another grid point, k' = σk + G' with a symmetry σ and G' ∈ Λ*. L_{k+G'} = L_k, because the sum
+runs over k + Λ*, and L_{σk}(G) = L_k(σ⁻¹G), because σ is orthogonal and maps Λ* to itself. Since all G were covered for k, they are
+for k'. ∎
+
+The quantity that enters Lemmas 1 and 2 and (9) is the supremum over G at the grid point in question, so the maximum over the grid is
+enough.
+
+**Tail of the sum over R [proven].** Λ is a_0/2 times the integer triples n with even sum: volume 2 per point, covering radius 1. For
+σ > 0 and r > 1
+
+    sum_{|n| > r} e^{−σ|n|}  ≤  2π e^{−σ(r−2)} ((r−1)²/σ + 2(r−1)/σ² + 2/σ³).      (14)
+
+*Proof.* For y in the Voronoi cell of n, |n| ≥ |y| − 1, and |y| > r − 1. So the sum is at most (1/2) ∫_{|y| > r−1} e^{−σ(|y|−1)} dy
+= 2π e^σ ∫_{r−1}^∞ x² e^{−σx} dx. ∎
+
+In (7) and (8) σ = η m a_0/2.
+
+**The gap from the trial vectors [proven].** At a grid point let λ_1 ≤ λ_2 ≤ ... be the levels of H(k), l_j ≤ λ_j proven for j ≤ N,
+λ_{N+1} ≥ mu + g proven, and u = Tr(H(k) P~). Then λ_N ≤ u − sum_{j<N} l_j, by the variational principle for the sum of the N lowest
+levels. If the right side is ≤ mu − g, exactly N levels lie below mu and none in (mu − g, mu + g). So the checker needs no count from
+above, unlike in 1D. For N = 1 this is λ_1 ≤ u.
+
+**One k per orbit in (9) and (11) [proven].** Only the 12 symmetries of V and rho are used. The trial state at σk is the image of the one
+at k. H(σk) is the image of H(k), so e, u and l are the same at both and (9) holds at each. The means < > are then sums over orbits with
+their sizes as weights, and rho~ is the average of the densities over the symmetries. If σk = k + G' for some σ ≠ 1, the images of P~
+differ, and we take their average: the bound on |Tr(w(P~ − P))| holds for each image, hence for the average.
+
+**(3) as a count [proven].** (3) is the same as D_0² + W/(1 − a) ≥ −b/(1 − a). So the Schur complement of rhf-3d.md, step 3, for the
+coefficients W_G/(1 − a) and the number −b/(1 − a) must have no negative eigenvalue. That step is about the full space.
 
 ## 4. Float test of the lemmas [tested]
 
@@ -280,8 +333,7 @@ that is worth a checker is a separate decision.
 
 **Least certain:**
 
-1. Nobody else has read the proofs. Check first: b at k = 0 is enough, the use of (4) with S on one side in Lemma 1, and that (9) needs no
-   factor N.
+1. The additions at the end of section 3 have had no second reader. One has read the rest of sections 1 to 3 and found no error.
 2. The linear part comes from the 2×2×2 grid and is assumed equal on finer ones. For the two no-go crystals it decides Ecut.
 3. g comes from the 6×6×6 grid. The gap over a finer grid can only be smaller. *ionic* has room for this, the others do not.
 4. c_P is computed with 0 < |G|² ≤ 20 and Ecut 40, and c_w with four short G and three k. Both can be slightly low.
