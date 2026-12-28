@@ -1,29 +1,33 @@
-"""python -m chemcert collision REACTIONS THERMO TRANSPORT --range LOW HIGH --factor F [F ...] [--out FILE]
+"""python -m chemcert collision REACTIONS THERMO TRANSPORT --range LOW HIGH --factor F [F ...] [--total] [--out FILE]
 
 Which two-molecule rate constants exceed F times the Lennard-Jones collision rate somewhere in a temperature range.
-Prints a report and writes a certificate for chemcert.collision_check."""
+Prints a report and writes a certificate for chemcert.collision_check.
+
+With --total, all reactions of the same two reactants count together, whatever the products, and the certificate is for
+chemcert.collision_total_check."""
 import argparse
 import json
 import sys
 from fractions import Fraction
 from pathlib import Path
 
+from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
 from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, Ratio, columns, count_lines, hashes, input_lines,
                                       load)
 from chemcert.collision_search import certificate
 
 
-def missed(items, problem, temperatures):
+def missed(items, problem, temperatures, directions=None):
     """{F: names of the REFUTED directions for which k > F k_lim is not certain at any of these temperatures}. A
-    temperature equal to Tmid is taken with the data below it."""
+    temperature equal to Tmid is taken with the data below it. directions: by name, if not those of the problem."""
     found = {}
     for item in items:
         refuted = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
         if not refuted:
             continue
         name = "+".join(item["channels"])
-        ratio = Ratio(problem.directions[name], problem)
+        ratio = Ratio((directions or problem.directions)[name], problem)
         values = [value for value in map(ratio.at, temperatures) if value is not None]
         for f in refuted:
             if not any(value > log_ball(Fraction(f)) for value in values):
@@ -31,13 +35,13 @@ def missed(items, problem, temperatures):
     return found
 
 
-def print_missed(items, problem):
+def print_missed(items, problem, sums=None):
     first, last = problem.first, problem.last
     grid = [Fraction(t) for t in range(300, int(last) + 1, 300) if t >= first]
     for label, temperatures in (("the two ends of the range", [first, last]),
                                 (f"{', '.join(map(str, grid))} K", grid)):
-        found = missed(items, problem, temperatures)
-        print(f"\nREFUTED directions that a test at {label} would miss:")
+        found = missed(items, problem, temperatures, sums)
+        print(f"\nREFUTED {'sums' if sums else 'directions'} that a test at {label} would miss:")
         for f in items[0]["verdicts"]:
             names = found.get(f, [])
             print(f"  F = {f}: {len(names)}" + (f"  ({', '.join(names[:12])}{', ...' if len(names) > 12 else ''})"
@@ -79,6 +83,8 @@ def main(argv=None):
     parser.add_argument("transport", help="CHEMKIN transport file")
     parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
     parser.add_argument("--factor", nargs="+", type=Fraction, required=True, help="F, one or several")
+    parser.add_argument("--total", action="store_true",
+                        help="test the sum over all reactions of the same two reactants")
     parser.add_argument("--duplicates", choices=("first", "last"),
                         help="which entry counts for a species with several in the thermo file (default: an error)")
     parser.add_argument("--repair-columns", action="store_true",
@@ -96,12 +102,18 @@ def main(argv=None):
     reading = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
                "skip_unreadable": args.skip_unreadable}
     problem = load(*paths, *args.range, {"integral": args.integral, "half_for_identical": not args.no_half}, **reading)
-    print("\n".join(input_lines(problem)))
-    if not problem.directions:
+    totals = collision_total_check.Totals(problem) if args.total else None
+    print("\n".join(collision_total_check.input_lines(totals) if totals else input_lines(problem)))
+    if not (totals.sums if totals else problem.directions):
         print("\nUNKNOWN: there is no direction to test.")
         return 1
-    result = certificate(problem, sorted(set(args.factor)))
-    print_report(result["items"], problem, args.top)
+    factors = sorted(set(args.factor))
+    if totals:
+        result = collision_total.certificate(totals, factors)
+        collision_total.print_report(result["items"], totals, factors, args.top, print_missed)
+    else:
+        result = certificate(problem, factors)
+        print_report(result["items"], problem, args.top)
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data."
           "\n\nAssumptions:")
@@ -111,7 +123,7 @@ def main(argv=None):
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({**result, **hashes(*paths), "reading": reading}, separators=(",", ":")) + "\n",
                             encoding="utf-8")
-        print(f"\nCertificate for {len(result['items'])} directions written to {args.out}")
+        print(f"\nCertificate for {len(result['items'])} {'sums' if totals else 'directions'} written to {args.out}")
     return 0
 
 

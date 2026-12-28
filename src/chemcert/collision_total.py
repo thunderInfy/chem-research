@@ -1,0 +1,96 @@
+"""The --total mode of python -m chemcert collision: all reactions of A + B together against the collision limit.
+
+Builds the certificate for chemcert.collision_total_check and prints which pairs exceed F k_lim only as a sum. Not part of
+the trusted base."""
+from fractions import Fraction
+
+from chemcert import collision_total_check as check
+from chemcert.balance_check import ball, log_ball
+from chemcert.collision_check import Ratio, columns, count_lines
+from chemcert.collision_search import certify
+
+
+def certify_total(pair, problem, factors):
+    return {**certify(pair, problem, factors), "left_out": check.left_out(pair), "refuted_extends": pair.extends}
+
+
+def certificate(totals, factors):
+    """The certificate for all pairs, without the hashes of the input files."""
+    problem = totals.problem
+    return {"claim": check.CLAIM, "range": [str(problem.first), str(problem.last)], "factors": [str(f) for f in factors],
+            "definition": problem.definition, "meaning": check.MEANING,
+            "assumptions": check.assumptions(problem.definition, problem.mechanism.energy_unit), "apart": totals.apart(),
+            "items": [certify_total(pair, problem, factors) for pair in totals.sums.values()]}
+
+
+def shares(pair, problem, t):
+    """[(channel name, its k/k_lim at t)], the largest first."""
+    ratio, point, log_t = Ratio(pair, problem), ball(t), log_ball(t)
+    limit = ratio.limit.log(point, log_t)
+    return sorted(((c.name, float(term.a * (term.exponent(point, log_t) - limit).exp()))
+                   for c, term in zip(pair.channels, ratio.terms(t, t))), key=lambda x: -x[1])
+
+
+def only_in_total(items, problem, factors):
+    """{F: [(item, [items of its single directions])]} for the REFUTED sums none of whose directions is REFUTED at that F.
+    A direction is the sum of the lines with the same products, as without --total."""
+    where = {c.name: direction for direction in problem.directions.values() for c in direction.channels}
+    found, known = {str(f): [] for f in factors}, {}
+    for item in items:
+        refuted = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
+        directions = {where[name].name: where[name] for name in item["channels"]}
+        if not refuted or len(directions) == 1:
+            continue
+        for name, direction in directions.items():
+            if name not in known:
+                known[name] = certify(direction, problem, factors)
+        for f in refuted:
+            if not any(known[name]["verdicts"][f] == "REFUTED" for name in directions):
+                found[f].append((item, [known[name] for name in directions]))
+    return found
+
+
+def print_only_in_total(found, totals, top):
+    equations = {r.line: r.equation for r in totals.problem.mechanism.reactions}
+    for high, title in ((False, "main sums"), (True, f"second sums {check.AT_HIGH_PRESSURE}")):
+        print(f"\nREFUTED as a sum although no single direction is, {title}:")
+        for f, pairs in found.items():
+            pairs = sorted((p for p in pairs if (p[0]["class"] == check.AT_HIGH_PRESSURE) == high),
+                           key=lambda p: -Fraction(p[0]["low"]))
+            print(f"  F = {f}: {len(pairs)}")
+            for item, singles in pairs[:top]:
+                largest = max(float(Fraction(s["high"])) for s in singles)
+                unknown = sum(s["verdicts"][f] == "UNKNOWN" for s in singles)
+                print(f"    {item['direction']} [{item['class']}]: at least {float(item['low']):.5g} at "
+                      f"{float(Fraction(item['T'])):g} K, within digits {float(item['within_digits']['low']):.4g}; no "
+                      f"single direction above {largest:.4g}" + (f", {unknown} UNKNOWN" if unknown else ""))
+                pair = totals.sums["+".join(item["channels"])]
+                for name, value in shares(pair, totals.problem, Fraction(item["T"])):
+                    print(f"      {value:9.4g}  {name}: {equations[int(name[:-1])]}")
+                for name, equation, reason in item["left_out"]:
+                    print(f"       left out  {name}: {equation} ({reason})")
+            if len(pairs) > top:
+                print(f"    and {len(pairs) - top} more; --top lists more")
+
+
+def print_report(items, totals, factors, top, print_missed):
+    print("\n" + "\n".join(count_lines(items, check.CLASSES)))
+    print("\n" + "\n".join(check.meaning_lines()) + "\n")
+    for item in items:
+        for f, v in item["verdicts"].items():
+            if v == "UNKNOWN":
+                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: the largest ratio lies between "
+                      f"{item['low']} and {item['high']}")
+    main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
+    fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]
+    print(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate can be negative or is not "
+          "read" + (f": {', '.join(fixed)}" if fixed else ""))
+    if main:
+        print_missed(main, totals.problem, totals.sums)  # names a sum by its channels
+    print(f"\nLargest main sums over k_lim ({min(top, len(main))} of {len(main)}):")
+    rows = [("at least", "at most", "T/K", "channels", "class", "pair")]
+    for i in sorted(main, key=lambda i: -Fraction(i["low"]))[:top]:
+        rows.append((f"{float(i['low']):.5g}", f"{float(i['high']):.5g}", f"{float(Fraction(i['T'])):g}",
+                     str(len(i["channels"])), i["class"], i["direction"]))
+    print("\n".join("  " + line for line in columns(rows)))
+    print_only_in_total(only_in_total(items, totals.problem, factors), totals, top)
