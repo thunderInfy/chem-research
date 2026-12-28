@@ -7,7 +7,7 @@ from fractions import Fraction as F
 from math import exp
 
 import pytest
-from made_up import mechanism_text, thermo_text
+from made_up import get_at, mechanism_text, misspelt, set_at, thermo_text
 from test_collision import TRANSPORT, k_lim, problem, run
 
 from chemcert import collision_check, mechanism
@@ -278,6 +278,23 @@ TAMPERING = {
     "assumptions": (lambda c: c["assumptions"].pop(), "assumptions"),
     "claim": (lambda c: c.update(claim=collision_check.CLAIM), "unknown claim"),
     "hash": (lambda c: c.update(reactions_sha256="0" * 64), "different reactions_sha256")}
+
+
+@pytest.mark.parametrize("path", [
+    ("range", 1), ("factors", 0), ("items", 0, "low"), ("items", 0, "high"), ("items", 0, "T"), ("items", 0, "nodes", 0),
+    ("items", 0, "within_digits", "low"), ("items", 0, "within_digits", "T")])
+def test_numbers_in_an_unusual_form_are_rejected(path, files, written, tmp_path):
+    cert = json.loads(written.read_text())
+    place = next(i for i, item in enumerate(cert["items"]) if item["within_digits"] and isinstance(item["nodes"], list))
+    path = tuple(place if key == 0 and path[k - 1] == "items" else key for k, key in enumerate(path))
+    for value in misspelt(get_at(cert, path)):
+        if path[-1] == "high" and value is None:
+            continue  # no upper bound
+        changed = json.loads(written.read_text())
+        set_at(changed, path, value)
+        (tmp_path / "changed.json").write_text(json.dumps(changed))
+        _, found, _ = check.check_file(tmp_path / "changed.json", *files)
+        assert any("is not a string" in text or "must be strings" in text for text in found), (value, found)
 
 
 @pytest.mark.parametrize("name", TAMPERING)

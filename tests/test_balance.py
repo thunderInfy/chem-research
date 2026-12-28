@@ -10,7 +10,7 @@ from fractions import Fraction as F
 from math import exp, log
 
 import pytest
-from made_up import mechanism_text, problem, thermo_text
+from made_up import get_at, mechanism_text, misspelt, problem, set_at, thermo_text
 
 from chemcert import balance_check as check
 from chemcert.balance import is_placeholder
@@ -519,6 +519,21 @@ def test_tampering_is_rejected(files, tmp_path, name):
     assert problems(files, changed, tmp_path) == []
     change(next(c for c in changed if c["claim"] == NAMES[kind, PRINTED]))
     assert any(complaint in text for text in problems(files, changed, tmp_path))
+
+
+@pytest.mark.parametrize("kind, path", [
+    (AT, ("lower",)), (AT, ("upper",)), (AT, ("factor",)), (AT, ("T",)), (AT, ("range", 0)), (AT, ("witness", "g", 0)),
+    (AT, ("witness", "cycle", "8: A=B")), (EVERY, ("witness", "T")), (EVERY, ("witness", "nodes", 0, "T")),
+    (EVERY, ("witness", "nodes", 0, "g", 0)), (SOME, ("witness", "pieces", 0, "to")),
+    (OWN, ("witness", "ln(kf/kr) - ln Kc", "8: A=B", 1))])
+def test_numbers_in_an_unusual_form_are_rejected(files, tmp_path, kind, path):
+    for value in misspelt(get_at(next(c for c in files[2] if c["claim"] == NAMES[kind, PRINTED]), path)):
+        if path == ("upper",) and value is None:
+            continue  # no upper bound
+        changed = copy.deepcopy(files[2])
+        set_at(next(c for c in changed if c["claim"] == NAMES[kind, PRINTED]), path, value)
+        found = problems(files, changed, tmp_path)
+        assert any("is not a string" in text or "must be strings" in text for text in found), (value, found)
 
 
 def test_scaling_a_cycle_changes_nothing(files, tmp_path):

@@ -10,7 +10,7 @@ from math import exp, log, pi, sqrt
 
 import cantera as ct
 import pytest
-from made_up import mechanism_text, thermo_text
+from made_up import get_at, mechanism_text, misspelt, set_at, thermo_text
 
 from chemcert import collision_check as check
 from chemcert.collision import missed
@@ -357,6 +357,23 @@ TAMPERING = {
     "integral": (lambda c: c["definition"].update(integral="(3,3)*"), "unknown definition"),
     **{f"{name} hash": (lambda c, k=f"{name}_sha256": c.update({k: "0" * 64}), f"different {name}_sha256")
        for name in ("reactions", "input", "transport")}}
+
+
+@pytest.mark.parametrize("path", [
+    ("range", 1), ("factors", 0), ("items", 0, "low"), ("items", 0, "high"), ("items", 0, "T"), ("items", 0, "nodes", 0),
+    ("items", 0, "within_digits", "low"), ("items", 0, "within_digits", "T")])
+def test_numbers_in_an_unusual_form_are_rejected(path, files, written, tmp_path):
+    cert = json.loads(written.read_text())
+    place = next(i for i, item in enumerate(cert["items"]) if item["within_digits"] and isinstance(item["nodes"], list))
+    path = tuple(place if key == 0 and path[k - 1] == "items" else key for k, key in enumerate(path))
+    for value in misspelt(get_at(cert, path)):
+        if path[-1] == "high" and value is None:
+            continue  # no upper bound
+        changed = json.loads(written.read_text())
+        set_at(changed, path, value)
+        (tmp_path / "changed.json").write_text(json.dumps(changed))
+        _, found, _ = check.check_file(tmp_path / "changed.json", *files)
+        assert any("is not a string" in text or "must be strings" in text for text in found), (value, found)
 
 
 @pytest.mark.parametrize("name", TAMPERING)

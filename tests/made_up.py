@@ -68,3 +68,23 @@ def ln_kc_differences(balance_problem, path, t):
     return [float(balance_problem.own_ln_kc(entry, F(t)))
             - sum(float(nu) * (log_concentration - potential[name]) for name, nu in entry.nu.items())
             for entry in balance_problem.entries]
+
+
+def misspelt(value):
+    """The same number in the forms that Fraction() takes and a certificate may not have. A printed claim would show them
+    as they are, and a float is not the decimal it looks like."""
+    text = str(value)
+    return [text + "\n", " " + text, "0_" + text, float(F(text)), int(F(text)), True, "nan", "inf", None]
+
+
+def set_at(tree, path, value):
+    """tree[path[0]][path[1]]... = value"""
+    for key in path[:-1]:
+        tree = tree[key]
+    tree[path[-1]] = value
+
+
+def get_at(tree, path):
+    for key in path:
+        tree = tree[key]
+    return tree

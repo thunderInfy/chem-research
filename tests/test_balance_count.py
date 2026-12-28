@@ -8,7 +8,7 @@ from fractions import Fraction as F
 from math import exp, log
 
 import pytest
-from made_up import mechanism_text, problem, thermo_text
+from made_up import get_at, mechanism_text, misspelt, problem, set_at, thermo_text
 
 from chemcert import balance_count_check as check
 from chemcert.balance_check import COMPATIBLE, PRINTED
@@ -169,6 +169,16 @@ def test_tampering_is_rejected(good, name):
     change(changed)
     with pytest.raises(check.Rejected, match=complaint):
         check.verify(changed, p)
+
+
+@pytest.mark.parametrize("path", [("T",), ("factor",), ("witness", "g", 0), ("witness", "cycles", 0, "weight")])
+def test_numbers_in_an_unusual_form_are_rejected(good, path):
+    p, certificate = good
+    for value in misspelt(get_at(certificate, path)):
+        changed = copy.deepcopy(certificate)
+        set_at(changed, path, value)
+        with pytest.raises(check.Rejected, match="is not a string|must be strings"):
+            check.verify(changed, p)
 
 
 def test_command_and_checker(tmp_path):

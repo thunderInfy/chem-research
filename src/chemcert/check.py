@@ -11,6 +11,7 @@ with p and q rational."""
 import argparse
 import hashlib
 import json
+import re
 import sys
 from fractions import Fraction
 from math import comb
@@ -32,6 +33,13 @@ class Rejected(Exception):
 def require(condition, message):
     if not condition:
         raise Rejected(message)
+
+
+def exact(text, name):
+    """The exact value of a decimal or a fraction n/d. Only plain strings, so that what a checker prints is what it checked."""
+    require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]+)?)", text),
+            f"{name} is not a string with a decimal or a fraction")
+    return Fraction(text)
 
 
 # --- Definitions shared with the search ---
@@ -182,7 +190,7 @@ def exceeds(enclosure, threshold):
 # --- Verification: each function raises Rejected unless the witness proves the verdict ---
 
 def check_enclosure(entry, enclosure, threshold):
-    low, high = (ball(Fraction(x)) for x in entry["enclosure"])
+    low, high = (ball(exact(x, "an end of the enclosure")) for x in entry["enclosure"])
     require(low <= enclosure and enclosure <= high, "the stated interval does not contain the jump")
     require(entry["exceeds_threshold"] == exceeds(enclosure, threshold), "wrong comparison with the threshold")
 
@@ -227,13 +235,13 @@ def check_cp(cert, species, claim, rounding):
     witness = cert["witness"]
     if cert["verdict"] == "REFUTED":
         def value(entry, wide):
-            t, side = Fraction(entry["T"]), entry["range"]
+            t, side = exact(entry["T"], "T"), entry["range"]
             low, high = side_range(species, side)
             require(low <= t <= high, "T is outside the range")
             return evaluate(cp_polynomial(species, side, claim, rounding, wide), t)
         found = value(witness, False)
         require(found <= 0 if claim == CP_POSITIVE else found < 0, "the bound holds at T")
-        require(Fraction(witness["below_bound_by"]) == -found, "wrong depth")
+        require(exact(witness["below_bound_by"], "below_bound_by") == -found, "wrong depth")
         if claim == CP_COMPATIBLE:
             require(cert["wide_zeros"]["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
             if cert["wide_zeros"]["verdict"] == "REFUTED":
@@ -254,7 +262,7 @@ def check_ln_kc(cert, thermo, reactions, threshold):
     expected = {(r.line, r.equation, t): value for r in reactions if r.reversible and not r.explicit_reverse
                 for t, value in ln_kc_jumps(r, thermo).items()}
     for entry in cert["witness"]["jumps"]:
-        key = (entry["line"], entry["equation"], Fraction(entry["Tmid"]))
+        key = (entry["line"], entry["equation"], exact(entry["Tmid"], "Tmid"))
         require(key in expected, f"no such reaction and Tmid: {key}")
         check_enclosure(entry, ball(*expected.pop(key), key[2]), threshold)
     require(not expected, f"{len(expected)} reaction jumps are missing")
@@ -263,7 +271,7 @@ def check_ln_kc(cert, thermo, reactions, threshold):
 def rationals(items, length=None):
     require(isinstance(items, list) and len(items) == (length or len(items)) and len(items) > 1, "bad witness shape")
     require(all(isinstance(x, str) for x in items), "rationals must be strings")
-    return [Fraction(x) for x in items]
+    return [exact(x, "a rational") for x in items]
 
 
 def verify(cert, thermo, reactions=None):
@@ -272,7 +280,7 @@ def verify(cert, thermo, reactions=None):
     rounding = cert["rounding"]
     require(rounding in ("nearest", "truncate"), "unknown rounding rule")
     require(cert["assumptions"] == assumptions(claim, thermo.source, rounding), "the assumptions are not the ones used")
-    threshold = Fraction(cert["threshold"]) if cert.get("threshold") is not None else None
+    threshold = exact(cert["threshold"], "the threshold") if cert.get("threshold") is not None else None
     species = thermo.species.get(cert["species"])
     require(claim == LN_KC or (species is not None and claim in claims_for(species)), "claim does not apply")
     if verdict == "UNKNOWN":

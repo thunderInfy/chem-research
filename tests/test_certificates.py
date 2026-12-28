@@ -11,6 +11,7 @@ import pytest
 
 from chemcert import check, search
 from chemcert.reader import parse_number, read_reactions, read_thermo
+from made_up import get_at, misspelt, set_at
 
 FILE = Path(__file__).parent / "data" / "synthetic.inp"
 
@@ -156,6 +157,26 @@ def test_tampering_is_rejected(certificates, tmp_path, name):
     change(find(changed, species, claim))
     found = problems(changed, tmp_path)
     assert complaint in found[0]
+
+
+@pytest.mark.parametrize("species, claim, path", [
+    ("JOINT", check.CONTINUITY, ("witness", "y", 1)),
+    ("CLEAN", check.CONTINUITY, ("witness", "coefficients", 0)),
+    ("CLEAN", check.G_JUMP, ("witness", "enclosure", 1)),
+    ("CLEAN", check.G_JUMP, ("threshold",)),
+    ("DIP", check.CP_POSITIVE, ("witness", "T")),
+    ("DIP", check.CP_POSITIVE, ("witness", "below_bound_by")),
+    ("CLEAN", check.CP_POSITIVE, ("witness", "low", 0)),
+    (None, check.LN_KC, ("witness", "jumps", 0, "Tmid")),
+    (None, check.LN_KC, ("witness", "jumps", 0, "enclosure", 0))])
+def test_numbers_in_an_unusual_form_are_rejected(certificates, tmp_path, species, claim, path):
+    for value in misspelt(get_at(find(certificates, species, claim), path)):
+        if path == ("threshold",) and value is None:
+            continue  # no threshold
+        changed = copy.deepcopy(certificates)
+        set_at(find(changed, species, claim), path, value)
+        found = problems(changed, tmp_path)
+        assert found and ("is not a string" in found[0] or "must be strings" in found[0]), (value, found)
 
 
 @pytest.mark.parametrize("name, a7, coefficients", [

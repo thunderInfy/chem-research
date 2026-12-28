@@ -23,7 +23,7 @@ from functools import lru_cache
 
 from flint import arb, ctx, fmpq
 
-from chemcert.check import Rejected, interval, require, sha256
+from chemcert.check import Rejected, exact, interval, require, sha256
 from chemcert.mechanism import classify, read_mechanism
 from chemcert.reader import ReadError, read_thermo
 
@@ -210,7 +210,7 @@ class Problem:
 
 def temperature(text):
     require(isinstance(text, str), "temperatures must be strings")
-    t = Fraction(text)
+    t = exact(text, "a temperature")
     require(t >= 1, "temperatures below 1 K are not supported")
     return t
 
@@ -221,7 +221,7 @@ def read_cycle(problem, items):
     for name, text in items.items():
         require(name in problem.index, f"no such tested reaction: {name}")
         require(isinstance(text, str), "cycle coefficients must be strings")
-        c = cycle[problem.index[name]] = Fraction(text)
+        c = cycle[problem.index[name]] = exact(text, "a cycle coefficient")
         for species, nu in problem.entries[problem.index[name]].nu.items():
             total[species] = total.get(species, 0) + c * nu
     require(not any(total.values()), "the cycle does not close: some species is left over")
@@ -271,7 +271,7 @@ def check_own(problem, mode, table, lower, upper, t):
         if table[entry.name] is None:
             require(None in values, f"the enclosure for {entry.name} is missing")
             continue
-        low, high = (Fraction(x) for x in table[entry.name])
+        low, high = (exact(x, "an end of an enclosure") for x in table[entry.name])
         ln_kc = problem.own_ln_kc(entry, t)
         require(None not in values, f"a sum of rate constants may not be positive in {entry.name}")
         below, above = values[0] - ln_kc, values[1] - ln_kc
@@ -301,14 +301,14 @@ def verify(cert, problem):
     require(cert["assumptions"] == assumptions(cert["claim"], problem.mechanism.energy_unit),
             "the assumptions are not the ones used")
     require(problem.entries, "there is no reaction to test")
-    lower, factor = Fraction(cert["lower"]), Fraction(cert["factor"])
-    upper = None if cert["upper"] is None else Fraction(cert["upper"])
+    lower, factor = exact(cert["lower"], "lower"), exact(cert["factor"], "the factor")
+    upper = None if cert["upper"] is None else exact(cert["upper"], "upper")
     require(factor >= 1, "the factor must be at least 1")
     require(lower >= 0 and (upper is None or lower <= upper), "the bounds are not in order")
     witness = cert["witness"]
 
     def potentials(nodes):
-        return [(temperature(node["T"]), [Fraction(x) for x in node["g"]]) for node in nodes]
+        return [(temperature(node["T"]), [exact(x, "g") for x in node["g"]]) for node in nodes]
 
     first, last = map(temperature, cert["range"])
     require(first < last, "the range is empty")
@@ -320,7 +320,7 @@ def verify(cert, problem):
         else:
             check_cycle(problem, mode, witness["cycle"], lower, t, t)
             if upper is not None:
-                check_potentials(problem, mode, [(t, [Fraction(x) for x in witness["g"]])], upper)
+                check_potentials(problem, mode, [(t, [exact(x, "g") for x in witness["g"]])], upper)
     else:
         if kind == EVERY:  # a lower bound at one T, and potentials for all of them
             t = temperature(witness["T"])

@@ -19,7 +19,6 @@ Trusted: this file, reactor.py, chemcert.mechanism and chemcert.reader, Python i
 import argparse
 import hashlib
 import json
-import re
 import sys
 import time
 from fractions import Fraction
@@ -29,7 +28,7 @@ from flint import arb, arb_poly, arb_series, ctx, fmpq
 
 sys.path.insert(0, str(Path(__file__).parent))
 from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE  # noqa: E402
-from chemcert.check import Rejected, require  # noqa: E402
+from chemcert.check import Rejected, exact, require  # noqa: E402
 from chemcert.mechanism import read_mechanism  # noqa: E402
 from chemcert.outward import above, below  # noqa: E402
 from chemcert.reader import read_thermo  # noqa: E402
@@ -52,13 +51,6 @@ def dyadic(integer, exponent):
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def exact(text, name):
-    """The exact value of a decimal or a fraction n/d. Only plain strings, so that what `main` prints is what was checked."""
-    require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]+)?)", text),
-            f"{name} is not a string with a decimal or a fraction")
-    return Fraction(text)
 
 
 def mechanism_of(path):

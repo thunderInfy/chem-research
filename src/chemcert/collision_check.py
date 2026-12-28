@@ -34,7 +34,7 @@ from flint import arb
 
 from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                     log_ball, temperature)
-from chemcert.check import Rejected, interval, require, sha256
+from chemcert.check import Rejected, exact, interval, require, sha256
 from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                 _mass_action, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
@@ -481,7 +481,7 @@ def check_pieces(texts, problem, holds, claim):
 def verify(item, direction, problem, factors):
     """Raise Rejected unless the item proves its bounds and its verdicts follow from them."""
     require(item["direction"] == direction.label and item["class"] == direction.kind, "wrong direction or class")
-    low, high = Fraction(item["low"]), None if item["high"] is None else Fraction(item["high"])
+    low, high = exact(item["low"], "low"), None if item["high"] is None else exact(item["high"], "high")
     require(low >= 0 and (high is None or high >= low and high > 0), "the bounds are not in order")
     t = temperature(item["T"])
     require(problem.first <= t <= problem.last, "T is outside the range")
@@ -499,7 +499,7 @@ def verify(item, direction, problem, factors):
     digits = item["within_digits"]
     require(digits is not None or "REFUTED" not in verdicts.values(), "within_digits is missing")
     if digits is not None:
-        t, low = temperature(digits["T"]), Fraction(digits["low"])
+        t, low = temperature(digits["T"]), exact(digits["low"], "low within the digits")
         require(problem.first <= t <= problem.last and low >= 0, "bad within_digits")
         if low > 0:
             value = ratio.within_digits(t)
@@ -570,7 +570,7 @@ def check_header(cert, paths, claim, assumed):
         require(cert[field] == value, f"different {field}")
     first, last = map(temperature, cert["range"])
     require(first < last, "the range is empty")
-    factors = [Fraction(x) for x in cert["factors"]]
+    factors = [exact(x, "a factor") for x in cert["factors"]]
     require(factors and min(factors) > 0, "the factors must be positive")
     problem = load(*paths, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")

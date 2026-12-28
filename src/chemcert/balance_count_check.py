@@ -21,7 +21,7 @@ from math import ceil
 
 from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, load, log_ball,
                                     read_cycle, temperature)
-from chemcert.check import Rejected, require, sha256
+from chemcert.check import Rejected, exact, require, sha256
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
@@ -56,13 +56,13 @@ def verify(cert, problem):
     require(cert["assumptions"] == count_assumptions(cert["claim"], problem.mechanism.energy_unit),
             "the assumptions are not the ones used")
     require(problem.entries, "there is no reaction to test")
-    t, factor, witness = temperature(cert["T"]), Fraction(cert["factor"]), cert["witness"]
+    t, factor, witness = temperature(cert["T"]), exact(cert["factor"], "the factor"), cert["witness"]
     require(factor >= 1, "the factor must be at least 1")
 
     total, used = Fraction(0), {}
     for item in witness["cycles"]:
         require(isinstance(item["weight"], str), "weights must be strings")
-        weight, cycle = Fraction(item["weight"]), read_cycle(problem, item["cycle"])
+        weight, cycle = exact(item["weight"], "a weight"), read_cycle(problem, item["cycle"])
         require(weight >= 0, "a weight is negative")
         require(all(cycle.values()), "a coefficient is zero")
         require(violates(problem, mode, cycle, factor, t), "a cycle does not violate the factor")
@@ -72,7 +72,7 @@ def verify(cert, problem):
     require(all(weight <= 1 for weight in used.values()), "the weights on one entry add up to more than 1")
     require(type(cert["lower"]) is int and cert["lower"] == ceil(total), "the lower bound is not the sum of the weights")
 
-    names, g = witness["left_out"], [Fraction(x) for x in witness["g"]]
+    names, g = witness["left_out"], [exact(x, "g") for x in witness["g"]]
     require(all(name in problem.index for name in names), "the list names an entry that is not tested")
     require(len(set(names)) == len(names), "the list names an entry twice")
     require(type(cert["upper"]) is int and cert["upper"] == len(names), "the upper bound is not the length of the list")
