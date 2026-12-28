@@ -6,7 +6,7 @@ forms for N bands, for trial vectors that need not be orthonormal, and a checker
 
 Labels: **[proven]** the proof is complete in this note, given what it cites; **[checked]** proven by the checker in a run; **[tested]** in floats or by a
 test; **[estimate]** a float number that nothing certifies. A primed number is an equation of [rhf-kgrid-3d.md](rhf-kgrid-3d.md).
-No second reader has gone through this note yet.
+A second reader, a language model, has gone through it (section 9, item 1); what changed is listed at the end.
 
 **Result.** The block form of (6) that we expected is correct, and it holds for any independent trial vectors with their Gram matrix in it (section 4). At three k-points of the four-atom cell the checker proves that exactly 4 levels lie below the gap and encloses their
 sum to 2.3e-6 to 2.7e-6 Ry [checked, given (3)' and FLINT], 1.00 to 1.18 times the summed widths of four one-band calculations. It takes about 100 CPU seconds per k-point. The six controls with a criterion came out as required.
@@ -47,12 +47,12 @@ Here Γ > 0 is needed: with dependent columns the dimension is smaller and the "
 
     β*(M + c Γ² − nu Γ)β ≥ 0   for all β.
 
-If Γ has a small eigenvalue γ, then c γ has to be at least about nu minus a Ritz value, and with c of order one that fails. So nearly dependent columns are refused, unless c is made large, and a large c makes λ below large. For Γ = 1 and
-helium, c > (0.625 + 0.330)/0.7209 = 1.33 in units of u is necessary; we use 3.
+For an eigenvector β of Γ with eigenvalue γ it reads c γ ≥ nu − β*Mβ/(β*Γβ), and the right side is at least nu − θ_N. With c fixed that fails once γ is small enough. So nearly dependent columns are refused, unless c is made large, and a large c makes λ below large if
+the trial vectors have a part in Q_2. For Γ = 1 the test with the lowest Ritz vector gives c ≥ nu − θ_1. For helium with nu = 0.625 that is c ≥ (0.625 + 0.3306)/0.7209 = 1.326 in units of u at k = 0, and 1.24 and 1.06 at the other two points of section 8 [estimate]; we use 3.
 
 ## 3. The hypothesis of (7N) in the full space: block form of (8) [proven]
 
-P is the set T_K ≤ E, with n elements, Q_1 the set E < T_K ≤ F, Q_2 the rest, Q = Q_1 ∪ Q_2, and aE − b − nu > 0. X_P is the block of the rows in P, and so on. Put D = aT − b − nu on Q, a positive diagonal, and
+P is the set T_K ≤ E, with n elements, Q_1 the set E < T_K ≤ F, Q_2 the rest, Q = Q_1 ∪ Q_2, with F ≥ E and aE − b − nu > 0. X_P is the block of the rows in P, and so on. Put D = aT − b − nu on Q, a positive diagonal, and
 B_1 = W_{P,Q_1} + c X_P X_{Q_1}*, D_1 = D on Q_1.
 
 **Statement.** H + c XX* − nu ≥ 0 holds if S_1 − λ ≥ 0, with
@@ -66,12 +66,15 @@ where ‖·‖ is the spectral norm. Both norms may be replaced by upper bounds,
 
 *Proof.* Let x ∈ 𝒬, with parts p and q. In c|X*x|² + ⟨x, (H − nu)x⟩ the Q–Q part is ⟨q, (H − nu)q⟩ + c|X_Q* q|² ≥ ⟨q, Dq⟩ by (3)' applied to the vector q alone, which is in 𝒬. The mixed part is
 2 Re⟨p, Bq⟩ with B = W_PQ + c X_P X_Q*, a bounded operator. Completing the square, the whole is at least ⟨p, S p⟩ with S = (H − nu)_PP + c X_P X_P* − B D⁻¹ B*.
-D is diagonal, so B D⁻¹B* = B_1 D_1⁻¹B_1* + B_2 D_2⁻¹B_2*, and D ≥ aF − b − nu > 0 on Q_2. Hence S ≥ S_1 − ‖B_2‖²/(aF − b − nu). Finally
+D is diagonal, so B D⁻¹B* = B_1 D_1⁻¹B_1* + B_2 D_2⁻¹B_2*, and D ≥ aF − b − nu ≥ aE − b − nu > 0 on Q_2. The middle step is F ≥ E; it makes the denominator of λ positive. Hence S ≥ S_1 − ‖B_2‖²/(aF − b − nu). Finally
 ‖B_2‖ ≤ ‖W_{P,Q_2}‖_F + c‖X_P X_{Q_2}*‖ ≤ w_2 + c‖X_P‖‖X_{Q_2}‖; every row of W over the full lattice has squared norm sum_G |W_G|², which gives w_2.
 
 The norms: X_P*X_P ≤ X*X = Γ, so ‖X_P‖² = ‖X_P*X_P‖ ≤ ‖Γ‖, which for a Hermitian matrix is at most the largest row sum of moduli. The rest is the Frobenius norm. ∎
 
-For orthonormal columns ‖X_P‖ ≤ 1 for every N, so N enters λ only through the high part of the trial vectors, by the root of a sum of N squares.
+*F ≥ E cannot be dropped.* Take W = 0, k = 0, u = 1, a = 1/2, b = 0, nu = 1/4, E = 3/4, F = 0, c = 1 and one column with entries 1/4 at K = 0 and 1 at (1,0,0). Then aE − b − nu = 1/8, but λ = −1/4 and S_1 − λ = 1/16 > 0, while the form is −3/16 at K = 0.
+The checker refuses F < E, and separately aF − b − nu ≤ 0.
+
+For orthonormal columns ‖X_P‖ ≤ 1 for every N, so N enters λ only through the high part of the trial vectors; in the bound the checker uses, by the root of a sum of N squares.
 
 **Rounding.** As in section 7 of the helium note: P-rows of B = W + c XX* are rounded, the change of the full operator has norm at most ε = (|E_1|_F² + 2|E_2|_F²)^{1/2}, and ε is added to nu before the Schur complement. The bound on one entry
 is that of the old checker (half a unit of 2^−44 for c XX*, half a unit of 2^−28 for B), since the sum of the N products is formed exactly before it is rounded. This needs |sum_i c x_{Ki} x_{K'i}| < 2^63; by Cauchy–Schwarz each partial sum is at most
@@ -137,7 +140,7 @@ The columns of X are integer vectors (float vectors times 2^30, rounded). **The 
 | R | HX − XΛ', exact, with Λ' the exact Γ⁻¹M rounded to rationals. (6N) allows any Λ', so this rounding needs no error term |
 | Tr Γ⁻¹M | an exact rational number, the upper end |
 | A_K > 0 for all K | at the smallest \|K\|² of the lattice, as in the helium note, and on the support of R |
-| the c of (8N) | c' = c 2^−60, so that c' XX* is about c times a projection. (7N) and (8N) hold for any positive number |
+| the c of (8N) | c' = c 2^−60, so that c' XX* is about c times a projection if the scaled columns X/2^30 are nearly orthonormal, as ours are; this is not assumed. (7N) and (8N) hold for any positive number |
 
 *Why this suffices.* (7N), (8N), the gap condition and (6N) were stated and proven for independent columns with their own Γ. Apply them to H_rat, the operator with rational coefficients of the helium note. ∎
 
@@ -156,8 +159,8 @@ If Γ is close to singular, the statements stay true but the proof attempt is li
 | numerator | \|r_K\|²/\|v\|² | R_K Γ⁻¹R_K*, a sum over N bands |
 | δ | δ on each side | Nδ on each side |
 | w_2² | a sum over n rows | the same formula; no N. But n, and so w_2², grows with the volume of the cell, and so does N in most comparisons |
-| ‖X_P‖ | ≤ \|v\| | ≤ ‖Γ‖^{1/2}, near 1 for every N |
-| ‖X_{Q_2}‖ | \|v_{Q_2}\| | the root of the sum of N squares |
+| ‖X_P‖ | ≤ \|v\| | ≤ ‖Γ‖^{1/2}; for scaled columns X/2^30 that are nearly orthonormal, near 1 for every N |
+| ‖X_{Q_2}‖ | \|v_{Q_2}\| | at most the root of the sum of N squares, which is what the checker uses |
 | ε | n and the number of waves | the same; no N |
 | nu | below lambda_2 | below lambda_{N+1} |
 | overflow | c x² ≤ 2^62 | c sum_i x_{Ki}² ≤ 2^62 |
@@ -177,7 +180,7 @@ is, modulo (2ℤ)³ ⊂ Λ*, one of (0,0,0), (1,0,0), (0,1,0), (1,1,0), and (1,1
 So the levels at k are those of the four fcc points together. For k = j/40 the four points are j + 40d, over 40: since 40 is even, d·40 ∈ Λ* and the parity of j does not change, so they are points of the 40³ grid of the fcc run if j is. At k = 0 they are Γ and the three X points.
 
 **(3)' in the sc cell [proven].** (3)' for a and b holds at every k of the fcc cell, for this W [checked, helium note, section 8]. It is an inequality between forms, so it holds for the direct sum. This is a proof *about the hypothesis*. The checker does not use the splitting: it treats the full
-matrix, and its trial vectors are mixed by a 4×4 rotation without zeros, so that X, M, R and XX* couple all four cosets.
+matrix, and its trial vectors are mixed by a 4×4 rotation without zeros, so that each column has parts in all four cosets. The rotation does not couple the cosets: it leaves XX* unchanged, so in exact arithmetic XX* stays block diagonal like W, and only the rounding of X adds entries between them.
 
 **The imported functions, and why they are valid here.** The frozen [`rhfpsp/kpoint.py`](../experiments/rhfpsp/kpoint.py) is written for Λ*.
 
@@ -204,7 +207,7 @@ The [plan](../experiments/rhfblock/PLAN.md) was committed before the first run (
 
 The output of the two runs is in [`results.txt`](../experiments/rhfblock/results.txt).
 
-Pairs (a, b) = (0.35, 1.48) in (6) and (0.65, 5.0) in (8), nu = 0.625, U = −0.082 (mu = 0.2715, g = 0.3535), c = 3, E = 42, F = 416. Energies in Ry. All rows are **[checked]**, *given* (3)', except the times and the ratio of the widths.
+Pairs (a, b) = (0.35, 1.48) in (6) and (0.65, 5.0) in (8), nu = 0.625, U = −0.082 (mu = 0.2715, g = 0.3535), c = 3, E = 42, F = 416. Energies are in Ry, except that E and F bound |K|² (K in units of 2π/a_lat) and c is in units of u, for columns scaled by 2^−30. Lower bounds are rounded down and upper bounds up. All rows are **[checked]**, *given* (3)', except the times and the ratio of the widths.
 
 | k = j/40 | (0,0,0) | (13,7,3) | (20,20,20) |
 |---|---|---|---|
@@ -219,25 +222,25 @@ Pairs (a, b) = (0.35, 1.48) in (6) and (0.65, 5.0) in (8), nu = 0.625, U = −0.
 | ratio of the widths (allowed: 1.5) | 1.175 | 1.125 | 1.000 |
 | enclosures overlap | yes | yes | yes |
 | n, elements of Q_1 | 1189, 34396 | 1146, 34408 | 1088, 34312 |
-| margin of S − λ, in units of u | 0.173 | 0.131 | 0.0081 |
-| λ in Ry | 0.0025 | 0.0023 | 0.0021 |
-| rounding of B; Cholesky residual, Ry | 1.2e-5; 2.7e-7 | 1.2e-5; 2.5e-7 | 1.2e-5; 2.5e-7 |
+| margin (lowest eigenvalue of S_1 − λ) in Ry ≥ | 0.173 | 0.131 | 0.00809 |
+| λ in Ry ≤ | 0.00247 | 0.00230 | 0.00211 |
+| rounding of B; Cholesky residual, in Ry ≤ | 1.23e-5; 2.69e-7 | 1.21e-5; 2.54e-7 | 1.17e-5; 2.45e-7 |
 | σ in (6) | 21/64 | 11/32 | 25/64 |
 | CPU s: (6), (8), both | 40, 63, 103 | 41, 62, 103 | 40, 55, 94 |
 
 The CPU times are for the block calculation, one BLAS thread, on a machine that was overloaded (load 9 to 13 on 4 CPUs), so they are not a benchmark. With the four reference calculations a point took 4 to 6 minutes on the clock. Peak memory of the process 1.2 GB.
 
-**Against the plan.** All three points pass all three criteria. The width at k = 0, 2.68e-6, is above the range of 1.5e-6 to 2.5e-6 Ry we had written down as expected; the criterion was the ratio, and that is inside its expected range at all three points. At (20,20,20) the four levels are equal, so s is each band's own Ritz value, and
-the two lower ends agree to 1e-10 Ry, as the formulas say they should.
+**Against the plan.** All three points pass all three criteria. The width at k = 0, 2.68e-6, is above the range of 1.5e-6 to 2.5e-6 Ry we had written down as expected; the criterion was the ratio, and that is inside its expected range at all three points. At (20,20,20) the four levels are equal by symmetry, so s is approximately each band's own Ritz value, and
+the formulas give approximately the same lower end. The printed lower ends differ by one unit in the last digit, 1e-10 Ry.
 
-**The upper ends agree by construction**, not as evidence: both calculations start from the same float vectors, and a rotation does not change the trace. What the comparison tests is the lower end and the count: the wave list, the full matrix, the residual, (6N) and (8N) are new code.
+**The upper ends agree almost by construction**, and are not evidence: both calculations start from the same float vectors, and an exact rotation does not change the trace. Ours are renormalised and rounded again, so the agreement is approximate; it is seen in all ten printed digits. What the comparison tests is the lower end and the count: the wave list, the full matrix, the residual, (6N) and (8N) are new code.
 
 ### Controls, at k = 0
 
 | | what was changed | required | outcome |
 |---|---|---|---|
 | 1 | N = 3, the third X level left out | refused | refused: matrix not positive, lowest eigenvalue about −1.10 u |
-| 2 | nu = 0.801827, 0.002 above the float value of the fifth level | refused | refused: matrix not positive, about −0.0065 u |
+| 2 | nu = 0.803827, 0.002 above the float value of the fifth level, 0.801827 | refused | refused: matrix not positive, about −0.0065 u |
 | 3 | fourth column = the first | refused | refused: Gram matrix not positive definite |
 | 4 | fourth column = the first + noise of size 1e-6 | refused | refused: largest Ritz value about 359 Ry, above U |
 | 5 | fourth column = the first + 1e-6 times the fourth | refused | refused: largest Ritz value about −0.068 Ry, above U |
@@ -246,17 +249,21 @@ the two lower ends agree to 1e-10 Ry, as the formulas say they should.
 
 Control 4: the noise is the direction that the fourth column adds to the span, and its kinetic energy is large. Control 5 refuses a statement that is true before rounding: the rounding of the vectors to 2^−30 spoils a direction that is only 1e-6 long. It shows that nearly parallel vectors cost strength, not correctness.
 
-**What the comparison can see.** An error that shifts the whole enclosure is visible from about 2.7e-6 Ry (upwards) or 2.3e-6 Ry (downwards) in the sum. An error that raises the lower end alone by less than the width is **not** visible in the overlap. The agreement of the lower ends at (20,20,20), the comparison with N = 1
-and the tests on small matrices with known eigenvalues speak against one, but they are tests.
+**What the comparison can see.** An error in the lower end is visible in the overlap only once it raises that end by more than (upper end of the reference − lower end of the block): 2.68e-6, 2.48e-6 and 2.26e-6 Ry at the three points. These are the widths, because the upper ends coincide. A smaller one is **not** visible, nor is one that lowers the end; that only costs width.
+An error that shifts the whole enclosure is visible from the same sizes upwards, and from 2.28e-6, 2.20e-6 and 2.26e-6 Ry downwards. The agreement of the lower ends at (20,20,20), the comparison with N = 1
+and the tests on small matrices with known eigenvalues speak against an unseen error, but they are tests.
 
-**Tests** ([`test_rhfblock_kpoint.py`](../tests/test_rhfblock_kpoint.py), 21, about 22 s): (6N) and (8N) on small matrices with known spectra, also with degenerate levels and columns that are far from orthonormal; N = 1 against the frozen checker; the folding; the refusals; one k-point with a small cutoff from end to end.
+**Tests** ([`test_rhfblock_kpoint.py`](../tests/test_rhfblock_kpoint.py), 22, about 22 s): (6N) and (8N) on small matrices with known spectra, also with degenerate levels and columns that are far from orthonormal; N = 1 against the frozen checker; the folding; the refusals; one k-point with a small cutoff from end to end.
 
 ## 9. Least certain
 
-1. **The ordering step of section 4** is the one we would read first: that the N lowest eigenvalues of the comparison form are the κ_j. It needs M − R*A⁻¹R ≤ sΓ and nothing on the size of R, and it compares min-max values over 𝒬 with those over all of ℓ². We believe it is complete; no second person has read it.
-2. **(3)' is inherited, not proven here.** The checker prints it as an assumption. It rests on the fcc run of the helium note and on the direct sum of section 7. For a crystal that is not a smaller cell in disguise it would need its own proof, at the k = 0 of the large cell, with a matrix N times as large.
+1. **The ordering step of section 4** is the one we would read first: that the N lowest eigenvalues of the comparison form are the κ_j. It needs M − R*A⁻¹R ≤ sΓ and nothing on the size of R, and it compares min-max values over 𝒬 with those over all of ℓ². We believe it is complete. A second reader, a language model from another family, rederived sections 2 to 4: it found that (8N) was stated without F ≥ E, and no error in the results. It could not run the checker, as the packages and the density were missing. No human outside the team has read this note.
+2. **(3)' is inherited, not proven here.** The checker prints it as an assumption. It rests on the fcc run of the helium note and on the direct sum of section 7. For a crystal that is not a smaller cell in disguise it would need its own proof, at the k = 0 of the large cell, and we expect the matrix to be about N times as large at the same cutoffs.
 3. **Shared parts.** `Potential`, `square_sum`, `cholesky_margin` and FLINT are common to both calculations. An error in them would not show in the comparison. (The potential of the helium note was compared with a separate code there.)
-4. **This is an easy case for several bands.** The four bands come from four uncoupled blocks. The rotation hides that from the checker, and the matrices are full, but the *trial vectors* came from the small cells, so nothing is shown about finding good vectors in a cell with strong coupling, and nothing about a small gap.
-5. **λ.** At (20,20,20) nu is 0.0104 Ry below the next level [estimate], and λ takes 0.0021 of it. w_2 is a Frobenius norm over n rows, so it grows with the volume at fixed cutoffs. A larger cell will need a larger F or a better bound for ‖W_{P,Q_2}‖.
+4. **This is an easy case for several bands.** The four bands come from four uncoupled blocks. The checker does not use that, and each column has parts in all four cosets, but up to rounding its matrices are still block diagonal: a real coupling between the blocks was not tested. The *trial vectors* came from the small cells, so nothing is shown about finding good vectors in a cell with strong coupling, and nothing about a small gap.
+5. **λ.** At (20,20,20) nu is 0.0104 Ry below the next level [estimate], and λ takes up to 0.00211 of it. w_2 is a Frobenius norm over n rows, so we expect it to grow with the volume at fixed cutoffs, and a larger cell to need a larger F or a better bound for ‖W_{P,Q_2}‖. We have not tested this.
 
 **Not done:** any other k-point, a Brillouin-zone integral, an energy, the density of the trial state for N > 1, an optimisation of the time. The enclosures of the single levels (κ_j) are proven above but not computed.
+
+**Corrected on 28 December 2026**, after the second reading. No result, parameter or line of the checker's code changed. The earlier version stated (8N) without F ≥ E, which is false; the checker always required it. It gave the margins in Ry as if in units of u, and rounded some bounds the wrong way.
+For control 2 it gave the estimate of the fifth level as the nu that was passed. It said that the rotation couples the four cosets, which it does not, and called equalities exact that hold up to rounding. It called c > 1.33 necessary without saying at which k, and took bounds on norms, and expectations about larger cells, for facts.
