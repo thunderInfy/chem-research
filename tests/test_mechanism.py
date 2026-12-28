@@ -263,5 +263,13 @@ def test_named_colliders():
     different = read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nA(+D2)=B(+D2) 1.0E10 0 0\nLOW/1 0 0/\n"
                      "A(+M)=B(+m) 1.0E10 0 0\nLOW/1 0 0/")
     assert [r.collider for r in different.reactions] == ["C", "D2", "M"] and all(r.falloff for r in different.reactions)
-    assert m.undeclared_repeats(different) == []
-    assert m.undeclared_repeats(read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nB(+C)=A(+C) 1.0E10 0 0\nLOW/1 0 0/")) == [(8, 10)]
+    assert m.undeclared_repeats(different.reactions) == []
+    assert m.undeclared_repeats(read("A(+C)=B(+C) 1.0E10 0 0\nLOW/1 0 0/\nB(+C)=A(+C) 1.0E10 0 0\nLOW/1 0 0/").reactions) == [(8, 10)]
+
+
+def test_repeated_reactions_without_a_mark_are_listed():
+    """Every checker prints the remarks. A sum of two lines that the author may not have meant is not a silent one."""
+    twice = "A=B 1.0E10 0 0\n{0}B=A 2.0E10 0 0\n{0}"
+    (remark,) = read(twice.format("")).remarks
+    assert "not all marked DUPLICATE" in remark and "8 and 9" in remark
+    assert read(twice.format("DUP\n")).remarks == ()

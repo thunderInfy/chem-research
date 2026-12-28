@@ -232,7 +232,12 @@ def read_mechanism(text):
         remarks.append(f"IGNORED the THERMO section of the mechanism file, lines {thermo[0]} to {thermo[-1]}: thermo data come "
                        "from the thermo file alone")
     remarks += _outside(outside, "of the mechanism file outside every section")
-    return Mechanism(energy, tuple(names), tuple(RateLine(**r) for r in reactions), tuple(remarks))
+    lines = tuple(RateLine(**r) for r in reactions)
+    repeats = undeclared_repeats(lines)
+    if repeats:
+        remarks.append("the same reaction on lines that are not all marked DUPLICATE, each counted: "
+                       + ", ".join(f"{a} and {b}" for a, b in repeats))
+    return Mechanism(energy, tuple(names), lines, tuple(remarks))
 
 
 def plog_table(reaction):
@@ -326,11 +331,11 @@ def undeclared(mechanism, entries):
             and not {int(line) for line in e.name.split(":")[0].split("+")} <= marked]
 
 
-def undeclared_repeats(mechanism):
+def undeclared_repeats(reactions):
     """Pairs of lines with the same reaction that are not both marked DUPLICATE, whatever their rate laws. A line with M, (+M)
     or (+species) is another reaction than one without, and so is the backward one if both lines are irreversible."""
     seen, found = {}, []
-    for r in mechanism.reactions:
+    for r in reactions:
         left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
         for other in seen.get((r.collider, frozenset((left, right))), []):
             backwards = tuple(sorted(other.left.items())) != left

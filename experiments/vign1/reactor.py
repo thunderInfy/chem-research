@@ -164,7 +164,7 @@ class Reactor:
         self.amount[last], self.share[last] = Fraction(0), {}
         self.formation = {**{b: -self.share[b][last] for b in first}, last: Fraction(1)}  # N
 
-        repeated = undeclared_repeats(mechanism)
+        repeated = undeclared_repeats(mechanism.reactions)
         if repeated:
             raise ValueError(f"the same reaction on lines {repeated[0]}, not all marked DUPLICATE")
         self.reactions = [self._reaction(r, ENERGY_IN_KELVIN[mechanism.energy_unit]) for r in mechanism.reactions]
