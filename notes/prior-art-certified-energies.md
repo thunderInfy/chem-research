@@ -9,7 +9,7 @@ lists what others have done that is close, and what we may say about it. All sea
   report one for a silicon model on a fixed set of k-points, with an interval about as wide as ours, and their checkers are proved correct in Lean.
 - What we found nowhere is a bound on the **k-grid error** joined to the other error parts. Wang and Yang (2026) say in their paper that they do not bound it. That is the
   part of our result we can point at, in the words of section 4.
-- One paper that matters less, Janes and Rendell (2011), is behind a paywall. Section 5 lists what else is unread.
+- Janes and Rendell (2011), now read in full, matters less: it bounds the numerical error of a Hartree–Fock energy of molecules, for given orbitals in a fixed basis (section 3). Section 5 lists what is unread.
 
 **Words.** *rHF*: Hartree–Fock without exchange, which is Kohn–Sham with the exchange-correlation (xc) term set to zero. *Basis*: the error of a finite
 set of plane waves or Gaussians. *k-grid*: the error of replacing the integral over the Brillouin zone by a finite sum. *SCF*: the error of stopping
@@ -34,7 +34,7 @@ Labels: **[theirs]** the source says it; **[ours]** we infer it from the source 
 | Dusson et al. (2023), [arXiv 2008.10871](https://arxiv.org/abs/2008.10871) | linear periodic operators | eigenvalues, by a Feshbach–Schur map | yes, constants not explicit | — | — | no | theory and float tests | in part |
 | Liu (2026), [arXiv 2608.25760](https://arxiv.org/abs/2608.25760) | one electron, bare Coulomb, whole space | lowest eigenvalues, both sides | yes | — | — | yes | H₂⁺, linear H₃²⁺ | introduction, sections 2, 3 (to theorem 1) and 11 |
 | Chaykin et al. (2016), [Optimization Online 5730](https://optimization-online.org/wp-content/uploads/2016/11/5730.pdf) | molecules, reduced density matrices (RDM) | optimum of the RDM relaxation in a finite basis | no | — | — | yes, for given integrals [ours] | 47 molecules up to 16 electrons, and 8 larger instances | in part: sections 1–3, 5–7 |
-| Janes and Rendell (2011), [doi 10.1021/ct200026t](https://doi.org/10.1021/ct200026t) | closed-shell Hartree–Fock, molecules | rounding error of energy, orbital energies, coefficients | apparently not [ours] | — | not clear | yes, interval arithmetic | not known to us | **abstract only**, paywall |
+| Janes and Rendell (2011), [doi 10.1021/ct200026t](https://doi.org/10.1021/ct200026t) | closed-shell Hartree–Fock, molecules | numerical error of the total energy, for given orbital coefficients in a fixed Gaussian basis | no [ours] | — | no [theirs] | yes, interval arithmetic | (H₂O)₅, 325 basis functions | in full |
 | Baskerville (2026), FROST, [doi 10.26434/chemrxiv.15011318/v1](https://doi.org/10.26434/chemrxiv.15011318/v1) | Hartree–Fock atoms | energy, **upper** bound only | one side only | — | one side only | yes, exact integers | He (503 digits), Be (501) | the author's web pages, by keyword; the PDF would not load |
 | Užulis and Gulans (2026), [arXiv 2606.20116v3](https://arxiv.org/abs/2606.20116) | full Hartree–Fock, all electrons, crystals | nothing is proved; about 3 µHa per cell estimated from convergence tests | estimated | estimated | estimated | no | 14 solids | abstract, introduction, solids section, k-grid part of the supplement |
 | Veeraraghavan and Mazziotti (2014), [arXiv 1308.0272](https://arxiv.org/abs/1308.0272) | Hartree–Fock, molecules | energy in a basis, both sides, by semidefinite programming | no | — | yes | not known to us | not noted | abstract only |
@@ -144,9 +144,14 @@ electron–electron term".
    relaxation in a finite set of orbitals, not for the molecule. Older Temple bounds for helium, such as Bazley (1960), we know only as cited by Liu (2026). Fefferman and
    de la Llave (1986) and Fefferman and Seco used interval arithmetic for questions about atoms and the stability of matter; unread.
 4. **Janes and Rendell (2011).** The title is "Placing Rigorous Bounds on Numerical Errors in Hartree–Fock Energy Computations", by Pete P. Janes and Alistair P. Rendell, J. Chem. Theory
-   Comput. 7(6), 1631–1639. We could not read it: it is behind the publisher's paywall and two searches found no open copy. The abstract describes interval Hartree–Fock for closed shells, with bounds on
-   the total energy, orbital energies and coefficients. We think the basis is held fixed and its truncation is not included [ours]. Baskerville (2026) describes it in
-   the same way, as "interval-arithmetic bounding of rounding errors in basis-set HF". We do not know the systems or basis sets.
+   Comput. 7(6), 1631–1639. We have read it in full. It bounds the total energy of closed-shell molecules, exchange included, in a Gaussian basis. Interval arithmetic covers the one- and two-electron
+   integrals, the Fock matrix, the nuclear repulsion and the sum (p. 1633); the truncation in the interpolated Gamma function is bounded too, and so can be the effects of integral screening and of single precision.
+   *Self-consistency is not covered.* The orbital coefficients come from an ordinary floating-point SCF code, and the interval is for the energy of these coefficients. In their words (p. 1638): "This work does not consider how accurate a solution these
+   coefficients are to the SCF problem, or indeed whether the solution represents the true ground state." They announce another publication on both questions.
+   *Nothing is said about the basis limit* [ours]: the size of the basis is only a parameter. There are no crystals and no k-points.
+   The examples are water clusters with up to 325 basis functions, and alanine, serine and cytosine in the tests of screening, precision and interpolation. In double precision, without screening, the width relative to the energy is 10^−12.6 to 10^−10.5 for the clusters (table 1),
+   and the interval code is about 10 to 25 times slower than floats (p. 1635). Their numbers for 10,000 basis functions are extrapolated by regression and are not bounds.
+   Baskerville (2026) describes the paper as "interval-arithmetic bounding of rounding errors in basis-set HF", which fits.
 5. **Formal verification.** Wang and Yang (2026) is by far the closest. Marques, D'Amico and Pittalis (2026), [arXiv 2611.32370](https://arxiv.org/abs/2611.32370), prove theorems of lattice density
    functional theory in Lean, with no energies (abstract and start of the introduction). We also saw a partly formal proof on the Lieb–Oxford bound, [arXiv 2612.12980](https://arxiv.org/abs/2612.12980),
    and two GitHub repositories with Lean proofs about Hartree–Fock kinetic energies (`CXY-one/hf-kinetic`, `hyperammonemia/hartree-fock-kinetic-witness`), as search hits only. We found nothing in Coq or Isabelle.
@@ -177,9 +182,8 @@ Most important first.
 
 1. **The certificates and Lean statements behind C29–C33.** Not released. They would settle the k-points, the temperature, the value of the energy and what "continuum" means there. The k-grid is settled for version 1 of the
    paper, but it is on the authors' work list, so a later version could bound it. Look again before any paper.
-2. **Janes and Rendell (2011)**, in full. It could matter for "rounding" and "self-consistency", but hardly for crystals. Someone with library access should read it.
-   Two companions are unread as well: Gaussian integrals with intervals (2008), [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and global optimisation of closed-shell
-   Hartree–Fock (2013), [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5).
+2. **Two companions of Janes and Rendell (2011)**: Gaussian integrals with intervals (2008), [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and global optimisation of closed-shell
+   Hartree–Fock (2013), [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5). The second is probably the publication announced in 2011 [ours]. It could matter for "self-consistency", but hardly for crystals.
 3. **Gontier and Lahbabi (2016), section 5 after Lemma 5.5.** The self-consistent constants might be more explicit than we say.
 4. **Lower bounds for few-electron atoms**, for example [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018), and Bazley (1960). These concern the full Schrödinger equation, not crystals.
 5. The journal version of Chaykin et al., [doi 10.1021/acs.jctc.0c00497](https://doi.org/10.1021/acs.jctc.0c00497).
