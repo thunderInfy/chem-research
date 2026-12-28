@@ -27,7 +27,9 @@ Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float
 proofs have been read once by a second reader, a separate model (OpenAI gpt-6.3-astra, effort high) that saw this note, the k-grid note and the 3D
 note and nothing else of the repository. It found no error in the bounds (1), (2), (6) to (9); the points it raised are corrected below. That is a
 reading, not a formal proof, and it did not cover sections 3, 7 and 8, the older notes or any code. The programs had readings of their own, before and after
-their repair (sections 7 and 8). The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py),
+their repair (sections 7 and 8). The [paper](../papers/helium-crystal-energy/main.tex) was read twice, each time by a model of another family that had only `main.tex` and `numbers.tex`. The second reader had the corrected text and did not know of the
+first reading. It rederived the lemmas and recomputed lattice sums, constants, orbit counts and budget in ordinary floating point. It found no contradiction to the interval, no false bound and no gap in the proofs, but several imprecise
+statements. It has not seen the corrections made after that, and neither reading is a proof check. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py),
 the checker [`kpoint.py`](../experiments/rhfpsp/kpoint.py); **[checked]** marks what the checker proved in a run. A prime marks an equation of the
 k-grid note: (3)' is its (3).
 
@@ -912,9 +914,12 @@ We noticed this only after the comparison of the energies was finished and writt
 So it is the density. The part beyond 30 bohr⁻¹ does nothing at this accuracy. The shift by the density is more than 20 times the 2e-8 above, because that was measured from the lower end of an interval 6e-7 wide, while A lies near its upper end. About 95 % of the shift is common to both points.
 It does not come from G = 0, where both codes have zero. A narrow band of localised states would move almost rigidly when W changes near the atoms; that is a conjecture, from two points. We did not look into why the two densities differ. The bounds on the energy hold for any trial density, so nothing in them changes.
 
-*Seen afterwards, not in the plan.* At 300 Ha DFTK uses as many plane waves as our trial vector (25,116 and 25,108), and its level is 4.65e-10 Ry below ū at both points. `kpoint.py` adds 4.64e-10 Ry to ū for the rounding of W, so the two values agree to about 1e-12 Ry. This tests the kinetic term, W and ū. It does not test l, which lies 5.0e-7 to 5.6e-7 Ry below the levels at 350 Ha: an l that is too high by less than that would pass.
+*Seen afterwards, not in the plan.* At 300 Ha DFTK uses as many plane waves as our trial vector (25,116 and 25,108), and its level is 4.65e-10 Ry below ū at both points. `kpoint.py` adds 4.64e-10 Ry to ū for the rounding of W, so the two values agree to about 1e-12 Ry. This tests the kinetic term, W and ū. It does not test l.
 
-**Why it lies near the lower end [estimate, made after the result].** The largest part of the width, 4.26e-4 Ry for the density, enters only the upper bound of (10). If our trial density is nearly exact, the energy should lie above the lower end by
+*What the two levels can show.* A level at a finite cutoff is an upper bound for the exact λ_1, up to s. So a level of DFTK inside [l, ū] supports ū directly. For l the test is weak. l lies 5.6e-7 Ry (at (1, ½, 0)) and 5.0e-7 Ry (at L) below the levels at 350 Ha,
+and the interval could be moved up by that much and still pass. It could also be moved down by 7.5e-8 and 6.6e-8 Ry, the distances from these levels to ū. In particular, an l that lies above λ_1 by less than the cutoff error of DFTK's level would not be noticed. The test says nothing about the k-grid terms or the energy per cell.
+
+**Why it lies near the lower end [estimate, made after the result].** The largest part of the width, 4.26e-4 Ry for the density, enters only the upper bound of (10). We think it is large because it is a worst-case bound; the true density error and the signs of DFTK's errors are not known. If our trial density is nearly exact, the energy should lie above the lower end by
 2A_f + 2τ, which is 4.04e-5 Ry, plus at most 1.1e-6 for 2⟨ū − l⟩. DFTK's energy is 4.13e-5 above it.
 
 **What the comparison can detect.** An error in a convention shows if it moves the energy down by more than 4.1e-5 Ry or up by more than 4.7e-4 Ry. Take the constant of −0.000137 Ry. Had DFTK included it and we not, its energy would have been

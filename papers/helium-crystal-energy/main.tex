@@ -42,8 +42,8 @@
 A plane-wave calculation of the energy of a crystal has four numerical errors: the finite basis, the finite $k$-grid, the
 self-consistent iteration that is stopped, and rounding. We enclose the exact energy, free of all four, for one model: reduced Hartree--Fock (no exchange, no
 correlation), one helium atom per cell of a face-centred cubic lattice with $a=\nAlat$ bohr, and the local pseudopotential GTH-PADE-q2. The
-energy per cell of the infinite crystal, the infimum over all its states, lies in $[\nElow,\nEhigh]$~Ry, an interval of width $\nWidth$~Ry. This is not an error bar on the output of a self-consistent calculation. The proof is on paper, with all
-steps given here; its hypotheses are checked at $\nOrbits$ $k$-points by a program that uses exact integers and ball arithmetic. An independent
+energy per cell of the infinite crystal, the infimum over all its states, lies in $[\nElow,\nEhigh]$~Ry, an interval of width $\nWidth$~Ry. This is not an error bar on the output of a self-consistent calculation. The proof is on paper, given
+here up to standard results of operator theory; its hypotheses are checked at $\nOrbits$ $k$-points by a program that uses exact integers and ball arithmetic. An independent
 plane-wave code gives an energy inside the interval. The numbers are about the model, not about solid helium.
 \end{abstract}
 
@@ -57,7 +57,8 @@ the energy of the model, with a complete basis and all $k$, lies between them.
 We answer this for one simple model. The method takes a trial density and trial orbitals from an ordinary calculation, with no assumption about
 their quality, and proves an interval from them. Poor trial data make the interval wide, or make a check fail so that there is no interval. They do not make it wrong.
 
-We label statements as follows. \status{proven}: there is a proof on paper, given here. \status{checked}: a program has verified the statement with
+We label statements as follows. \status{proven}: there is a proof on paper, given here up to standard results of operator theory (compact embedding, Fredholm index, Riesz projections,
+the min-max principle, the derivative of a simple eigenvalue). \status{checked}: a program has verified the statement with
 exact or interval arithmetic. \status{tested}: compared with an independent calculation, without proof. \status{estimate}: neither.
 
 \section{The model}\label{sec:model}
@@ -86,6 +87,7 @@ lattice; no larger period is allowed for. Here and below, a number added to an o
 \begin{equation}\label{eq:coulomb}
   \mathcal D(f,h)=\frac{8\pi}{\Omega}\sum_{G\ne0}\frac{\overline{f_G}\,h_G}{|G|^2},\qquad \cnorm f=\sqrt{\mathcal D(f,f)} .
 \end{equation}
+Constants have $\cnorm f=0$, so this is a norm only modulo constants; we use it for differences of densities with the same mean.
 The energy per cell of the state $\gamma$ in the potential $V$, and the quantity we enclose, are
 \begin{equation}\label{eq:energy}
   E_V(\gamma)=2\zone\Tr\bigl[(D_k^2+V)\gamma_k\bigr]+\tfrac12\mathcal D(\rho_\gamma,\rho_\gamma),\qquad
@@ -127,7 +129,7 @@ For the model of section~\ref{sec:model},
 
 The width is $\nWidth$~Ry, or $\nWidthHa$~Ha, both rounded up. The theorem follows from the formula \eqref{eq:final} below, which is
 \status{proven}, and from its hypotheses and numbers, which are \status{checked}. It covers the plane-wave basis (the infimum is over all
-states, not over those below a cutoff), all $k$ (not a grid), the distance of our density from self-consistency, and rounding.
+states, not over those below a cutoff), all $k$ (not a grid), the use of a density that need not be self-consistent, and rounding.
 
 What it does not mean:
 \begin{itemize}
@@ -166,7 +168,7 @@ Let $\rhos$ be a real function with finitely many Fourier coefficients. It stand
 \begin{equation}\label{eq:H}
   W=V^{\rm c}+V_{\rhos},\qquad (V_{\rhos})_G=\frac{8\pi}{\Omega}\frac{(\rhos)_G}{|G|^2}\ (G\ne0),\qquad H(k)=D_k^2+W .
 \end{equation}
-$W$ is a real trigonometric polynomial with $W_0=0$. Let $\lambda_1(k)\le\lambda_2(k)\le\dots$ be the eigenvalues of $H(k)$.
+We set $(V_{\rhos})_0=0$. As $V_0=0$ too, $W$ is a real trigonometric polynomial with $W_0=0$. Let $\lambda_1(k)\le\lambda_2(k)\le\dots$ be the eigenvalues of $H(k)$.
 
 \begin{proposition}\label{prop:sandwich}
 Suppose that there is a number $\mu$ with $\lambda_1(k)<\mu<\lambda_2(k)$ for all real $k$. Let $P(k)$ be the projector onto the lowest level and $\rho_P$ its density. Then
@@ -362,7 +364,7 @@ For $\sigma=0$ this is Temple's inequality. The weight that grows with $|K|^2$ r
 The program knows the density of the trial orbitals, but proposition~\ref{prop:sandwich} needs that of the true ones.
 
 \begin{lemma}\label{lem:trial}
-At a grid point $k$ where \eqref{eq:gap} holds, let $\tilde P=vv^*$ and $\epsilon=\ub-l$. With $(\theta,b)$ as in lemma~\ref{lem:kinetic}, $t>0$, and
+At a grid point $k$ where \eqref{eq:gap} holds, let $l\le\lambda_1$, as from lemma~\ref{lem:temple}, $\tilde P=vv^*$ and $\epsilon=\ub-l$. With $(\theta,b)$ as in lemma~\ref{lem:kinetic}, $t>0$, and
 \begin{equation}\label{eq:beta}
   \beta=\frac{Y_g+t}{g},\qquad t'=\frac{M-g}{\theta}+t ,
 \end{equation}
@@ -391,6 +393,12 @@ At grid points $\lambda_1\le\ub\le U=\mu-g$ and $\lambda_2\ge\nu=\mu+g$, which i
 $|\zone\lambda_1-\grid{\lambda_1}|\le\mathcal A$. Lemma~\ref{lem:temple} gives $\grid l\le\grid{\lambda_1}\le\grid{\ub}$. By the triangle inequality with \eqref{eq:alpha} and \eqref{eq:B}, $\cnorm{\rho_P-\rhos}\le\cnorm{\rhot-\rhos}+\alpha+2\mathcal B$. Lemma~\ref{lem:tail} replaces $V^{\rm c}$ by $V$.
 \end{proof}
 
+\paragraph{What the program uses.} The program does not form $\ub$ and $l$ literally as in section~\ref{sec:levels}: it works with a rational operator close to $H$ (appendix~\ref{app:arith}). It finds numbers, which we also call $\ub$ and $l$, with
+\begin{equation}\label{eq:chain}
+  l\le\lambda_1\le\ip v{Hv}\le\ub\le U\qquad\text{and}\qquad\lambda_2\ge\nu
+\end{equation}
+for the same $v$ that gives $\rhot$. At the grid points, \eqref{eq:chain} is enough for theorem~\ref{thm:formula}, together with the conditions on $(\theta,b)$ and \eqref{eq:phi}. It contains \eqref{eq:gap}, and it gives $\ip v{Hv}-\lambda_1\le\ub-l$, which is all that the proof of lemma~\ref{lem:trial} needs in \eqref{eq:excess}.
+
 The width of the interval is
 \begin{equation}\label{eq:width}
   4\mathcal A+4\tau+2\grid{\ub-l}+\tfrac12\bigl(\cnorm{\rhot-\rhos}+\alpha+2\mathcal B\bigr)^2 .
@@ -399,7 +407,7 @@ The errors enter as follows.
 \begin{itemize}
 \item \emph{Basis.} The potential is cut off: $4\tau$. The trial orbitals have finitely many plane waves (between $\nWavesTrialMin$ and $\nWavesTrialMax$ per $k$), which shows in $2\grid{\ub-l}$ and in $\alpha$. The states over which we minimise have no cutoff.
 \item \emph{$k$-grid.} $4\mathcal A$ for the mean of the level, $2\mathcal B$ for the density.
-\item \emph{SCF.} $\cnorm{\rhot-\rhos}$, the distance between the density that makes the potential and the one that comes out.
+\item \emph{SCF.} $\cnorm{\rhot-\rhos}$, the distance between $\rhos$ and the density of the trial orbitals of its operator. With it we bound the effect on the energy of using an arbitrary $\rhos$, not a distance to the self-consistent density.
 \item \emph{Rounding.} It has no term of its own. It is contained in $l$, $\ub$ and the balls for all other terms (section~\ref{sec:checker}).
 \end{itemize}
 
@@ -409,7 +417,7 @@ orbit. As trial orbitals at the other points we take the images of $v$; $\ub$ an
 \section{The checker}\label{sec:checker}
 
 The program \code{check.py}, with \code{kpoint.py} for one $k$-point, reads a \emph{certificate}: a file of 34~kB with the model, $\rhos$ (its coefficients are integer multiples of $2^{-\nRhoBits}$, given for $\nRhoOrbits$ orbits of $G$), $m$, $\nu$, $U$, the constants of table~\ref{tab:constants}, the cutoffs, and the claimed interval. The program
-verifies the hypotheses of theorem~\ref{thm:formula} and evaluates \eqref{eq:final}. It prints PROVEN with the interval it finds. Then each of the two claimed bounds gets its own verdict: VERIFIED if it follows from the interval found, REFUTED if it contradicts it, UNKNOWN otherwise. So PROVEN does not refer to the claim, and it is printed also when a claimed bound is UNKNOWN. The exit status is 0 only if both bounds are VERIFIED.
+verifies the hypotheses of theorem~\ref{thm:formula}, in the form \eqref{eq:chain}, and evaluates \eqref{eq:final}. It prints PROVEN with the interval it finds. Then each of the two claimed bounds gets its own verdict: VERIFIED if it follows from the interval found, REFUTED if it contradicts it, UNKNOWN otherwise. So PROVEN does not refer to the claim, and it is printed also when a claimed bound is UNKNOWN. The exit status is 0 only if both bounds are VERIFIED.
 
 \begin{table}[t]
 \centering
@@ -427,7 +435,7 @@ lemma~\ref{lem:kinetic} & $(\theta,b)=(\nKinOneA,\nKinOneB)$ and $(\nKinTwoA,\nK
 trial orbitals & all $|K|^2\le\nTrial\,e$ & \\
 \bottomrule
 \end{tabular}
-\caption{The parameters of the certificate. $b$ and $t$ are in Ry and $\eta$ in bohr$^{-1}$; $e=(2\pi/a)^2=\nUnitRy$~Ry. The program adds $\nCountC\,e\,2^{-60}xx^{\mathsf T}$ with the integer vector $x$ of the trial orbital, so the $c$ of lemma~\ref{lem:second} is $\nCountC\,e\,|x|^2/2^{60}$, close to $\nCountC\,e$, about $\nCountCRy$~Ry; any $c>0$ will do for the proof. The parameters were chosen by floating-point calculations; the proof does not depend on how. In lemma~\ref{lem:temple} the program picks one of the two pairs $(\theta,b)$, and $\sigma$, for each $k$.}
+\caption{The parameters of the certificate. $b$ and $t$ are in Ry and $\eta$ in bohr$^{-1}$; $e=(2\pi/a)^2=\nUnitRy$~Ry. The program adds $\nCountC\,e\,2^{-60}xx^{\mathsf T}$ with the integer vector $x$ of the trial orbital, so the $c$ of lemma~\ref{lem:second} is $\nCountC\,e\,|x|^2/2^{60}$, close to $\nCountC\,e$, about $\nCountCRy$~Ry. Any $c>0$ for which $S$ passes the check of positivity will do for the proof; testing on $v$ shows that this needs $c\ge\nu-\ub\ge\nu-U=\nGapTwo$~Ry. The parameters were chosen by floating-point calculations; the proof does not depend on how. In lemma~\ref{lem:temple} the program picks one of the two pairs $(\theta,b)$, and $\sigma$, for each $k$.}
 \label{tab:constants}
 \end{table}
 
@@ -505,9 +513,11 @@ Hartree & $\nDftkHartree$ & SCF & $\nDftkErrScf$\\
 \paragraph{What this test would miss.} Suppose our program had an error that moves the interval. The test would miss an interval that is too high by up to $\nDftkAbove$~Ry, or too low by up to $\nDftkBelow$~Ry. (Here it is the interval that moves and the DFTK energy that stays.) It would also miss a misreading of the form of the pseudopotential that both programs share. We compared the
 potential of DFTK with \eqref{eq:V} at 200 values of $|G|$ between 1 and 30~bohr$^{-1}$; the largest difference is $\nDftkFormula$~Ry. As a control, DFTK with half the Hartree term gives an energy $\nDftkControlBelow$~Ry below the interval, so the test does see an error of that size.
 
-\paragraph{Two levels with our operator.} \status{tested} After the comparison of the energies we noticed that the values of $\lambda_1$ from this DFTK run, $\nLvTopDftk$~Ry at $k=\frac{2\pi}a(1,\frac12,0)$ and $\nLvLDftk$~Ry at $\frac{2\pi}a(\frac12,\frac12,\frac12)$, lie below our enclosures $[\nLvTopLow,\nLvTopHigh]$ and $[\nLvLLow,\nLvLHigh]$, by $\nLvTopBelow$ and $\nLvLBelow$~Ry. The enclosures are for another operator, with the density $\rhos$ and no coefficients of $W$ beyond $|G|=30$~bohr$^{-1}$. Given our $W$ (the absolute differences of all coefficients add up to about $\nLvSum$~Ry), DFTK finds $\nLvTopOurs$ and $\nLvLOurs$~Ry at $\nDftkCutoff$~Ha, inside both; the rule was fixed before these runs, and two controls with a slightly changed $W$ fail it. The density of DFTK in place of $\rhos$ lowers the two levels by $\nLvDensity$~Ry on average, the coefficients beyond the cutoff by $\nLvBeyond$~Ry.
+\paragraph{Two levels with our operator.} \status{tested} After the comparison of the energies we noticed that the values of $\lambda_1$ from this DFTK run, $\nLvTopDftk$~Ry at $k=\frac{2\pi}a(1,\frac12,0)$ and $\nLvLDftk$~Ry at $\frac{2\pi}a(\frac12,\frac12,\frac12)$, lie below our enclosures $[\nLvTopLow,\nLvTopHigh]$ and $[\nLvLLow,\nLvLHigh]$, by $\nLvTopBelow$ and $\nLvLBelow$~Ry. The enclosures are for another operator, with the density $\rhos$ and no coefficients of $W$ beyond $|G|=30$~bohr$^{-1}$. So we gave DFTK our $W$ (the absolute differences of all coefficients add up to about $\nLvSum$~Ry) and asked for $l-s\le\lambda_{\rm DFTK}\le\ub+s+c$ at both points, with cutoffs of 300 and $\nDftkCutoff$~Ha. Here $s\le\nLvAllowS$~Ry allows for the eigensolver and rounding, and $c$, about $\nLvAllowC$~Ry or less, is the change between the cutoffs. All four cases pass, also without $s$ and $c$; at $\nDftkCutoff$~Ha the levels are $\nLvTopOurs$ and $\nLvLOurs$~Ry. Two controls fail at both points, as they should: $W_0=-10^{-6}$~Ry puts the levels below $l$, by about $\nLvConstantBelow$~Ry or more, and the Hartree part times $1+10^{-5}$ puts them above $\ub$, by about $\nLvHartreeAbove$~Ry or more. The rule was committed before these runs. After some levels had been seen we changed how the residual norm in $s$ is computed, because DFTK reported 0 at one point; this can only enlarge $s$, and the rule stayed. In two separate runs, the density of DFTK in place of $\rhos$ lowers the two levels by $\nLvDensity$~Ry on average, and the coefficients beyond the cutoff lower them by $\nLvBeyond$~Ry.
 
-\paragraph{Why the energy is near the lower end.} \status{estimate} This explanation was found after the result. The upper bound contains the density term, which is large only because it is a worst case. The lower bound contains only $2\mathcal A+2\tau=\nHalfAfTau$~Ry and $2\grid{\ub-l}$, at most $\nPartLevels\cdot10^{-6}$~Ry, and these are close to the distance found.
+A level at a finite cutoff is an upper bound for the exact $\lambda_1$, up to $s$. So a DFTK level inside the interval supports $\ub$ directly. For $l$ the test is weak. It would still pass if both ends were moved up by $\nLvTopUp$~Ry at the first point and $\nLvLUp$~Ry at the second, the distances from $l$ to the levels at $\nDftkCutoff$~Ha, or down by $\nLvTopDown$ and $\nLvLDown$~Ry, the distances from these levels to $\ub$. In particular, it would not notice an $l$ that lies above $\lambda_1$ by less than the cutoff error of the DFTK level. The test says nothing about the $k$-grid terms or the total energy.
+
+\paragraph{Why the energy is near the lower end.} \status{estimate} This explanation was found after the result. The upper bound contains the density term. We think that this term is large because it is a worst-case bound, but we know neither the true density error nor the signs of the errors of DFTK. The lower bound contains only $2\mathcal A+2\tau=\nHalfAfTau$~Ry and $2\grid{\ub-l}$, at most $\nPartLevels\cdot10^{-6}$~Ry, and these are close to the distance found.
 
 \section{Related work}\label{sec:related}
 
@@ -522,14 +532,14 @@ Kohn--Sham equations, \cite{aposteriori} gives a posteriori error bounds for ban
 
 \begin{itemize}
 \item \emph{The model.} See section~\ref{sec:result}. Nothing here bounds the difference between the model and helium.
-\item \emph{The method.} It needs a gap at every $k$ and a convex energy. The cost grows with the number of electrons and with the hardness of the potential; we have not tried another crystal with this program.
+\item \emph{The method.} It needs a convex energy and one number $\mu$ that separates $\lambda_1(k)$ from $\lambda_2(k)$ at all $k$. From this one model we expect the cost to grow with the number of electrons and with the hardness of the potential; we have not tried another crystal with this program.
 \item \emph{The proofs} are on paper and are not formally verified. They were written in notes in the repository, and each was read once by a second reader, a separate language model. That reading covered the proofs behind section~\ref{sec:bounds} and appendix~\ref{app:proofs}, and found no error in them. It did not cover the arithmetic, any program, or the older notes beyond the proofs used here.
 \item \emph{The programs.} One reading covered the arithmetic of appendix~\ref{app:arith} with \code{kpoint.py}, and one \code{check.py}. They found inputs for which the first program accepted a false statement, and a way in which the second could reuse old results. We repaired these, and both programs were then read again.
 
   \code{check.py} was read in full, with the earlier findings at hand, by a model of another family. It found no defect that affects a single run with a new log and unchanged files. The reuse of old results is repaired, except for a small gap that the two conditions of section~\ref{sec:checker} exclude. This reader ran parts of the program with the numerical work replaced by stubs, and recomputed the hash of the run and the list of orbits. It did not run the solver or the tests.
 
   \code{kpoint.py} was read twice. One reading, by a model of another family, was cut off after its own search for errors and before it compared with the earlier findings; it found no error on the path that this certificate takes. The other, in full, was by a model of the same family as the one that wrote the repairs. It found the earlier errors repaired and no input that gives a false bound. It had seen a summary of the earlier findings, so its own search was not blind. It bounded every 64-bit intermediate value for this certificate by about $4.61\cdot10^{18}$, half of $2^{63}$. It did not run the checker or its tests.
-\item \emph{This paper} was read once, from its text alone, by a model of another family. That reader rederived the lemmas and recomputed the lattice sums, the constants, the orbit counts and the budget in ordinary floating point. It found no contradiction to the interval and no error in the derivations, but some statements that were wrong or imprecise. This is not a proof check, and the reader has not seen the corrections made afterwards.
+\item \emph{This paper} was read twice from its text alone, each time by a model of another family that had only \code{main.tex} and \code{numbers.tex}. The first reader rederived the lemmas and recomputed the lattice sums, the constants, the orbit counts and the budget in ordinary floating point. It found no contradiction to the interval and no error in the derivations, but some statements that were wrong or imprecise. The second reader had the corrected text and did not know of the first reading. It did the same work, also in floating point, and found no contradiction to the interval, no false bound and no gap in the proofs, but several imprecise statements. It has not seen the corrections made after that. Neither reading is a proof check.
 \item \emph{All these readings} were done by language models. No reader reproduced the full run or saw its log. No person has yet refereed the proofs or the programs, and nothing is formally verified.
 \item \emph{An earlier run} was spoiled by a bug in the floating-point code that made $\rhos$: it squared a complex orbital instead of its modulus. The checker, which forms the density from integers, gave a valid but useless interval, 0.0283~Ry wide, on a $36^3$ grid.
 \end{itemize}
@@ -607,7 +617,7 @@ Let $Q=\tilde P-P$, $P^\perp=1-P$ and $|H-\mu|=:N$. Then $P$ commutes with $N$, 
 
 \emph{Blocks of $Q$.} We have $PQP=-P(1-\tilde P)P\le0$ and $P^\perp QP^\perp=P^\perp\tilde PP^\perp\ge0$. Multiplying out $Q^2=\tilde P+P-\tilde PP-P\tilde P$ shows that $Q^2$ has no off-diagonal blocks and that its diagonal blocks are $PQ^2P=-PQP$ and $P^\perp Q^2P^\perp=P^\perp QP^\perp$. So
 \begin{equation}\label{eq:excess}
-  \Tr(NQ^2)=\Tr((H-\mu)Q)=\ub-\lambda_1\le\epsilon .
+  \Tr(NQ^2)=\Tr((H-\mu)Q)=\ip v{Hv}-\lambda_1\le\ub-l=\epsilon .
 \end{equation}
 
 \emph{Kinetic energy.} With $T=D_k^2+t$, \eqref{eq:kinetic} gives $T\le(N+M)/\theta+t$. As $N\ge g$, $T\le\beta N$ with $\beta=\bigl(\frac{g+M}\theta+t\bigr)/g$. On the range of $P$, where $H=\lambda_1\le\mu-g$, $PTP\le\bigl(\frac{\mu-g+b}\theta+t\bigr)P=t'P$.
@@ -653,8 +663,8 @@ The program uses $r=20\cdot2\pi/a$. The supremum in \eqref{eq:cw} runs over infi
 
 This appendix gives the reductions that make the checks of section~\ref{sec:levels} exact. Energies here are in units of $e=(2\pi/a)^2$, so that $|K|^2$ is a rational number with denominator $m^2$.
 
-\paragraph{The potential.} The coefficients of $W/e$ are enclosed in balls. The program picks a multiple $w_G$ of $2^{-44}$ near each, equal on symmetry orbits, and bounds $\delta=\sum_G|W_G/e-w_G|$. The operator with $w$ in place of $W/e$ differs from $H/e$ by at most $\delta$ in norm. So all checks are made for the rational operator $D_k^2+w$. The numbers $\theta$, $|K|^2/e$ and $w_G$ are rational and enter exactly. $\nu/e$ and $b/e$ are irrational, since $e$ contains $\pi^2$. They are enclosed in balls and, after the shift by $\delta$, replaced by
-fractions, each rounded in the safe direction: $\nu/e+\delta$ up; $b/e-\delta$ down where $b$ is to be proven; $b/e+\delta$ up where it is used. The Rayleigh quotient of the trial orbital is exact for the rational operator. Only at the end is $\delta$ added for $\ub$, and subtracted for $l$. From here on, $\nu$ and $b$ stand for these fractions. In Ry the shift is at most $\nDeltaRy$.
+\paragraph{The potential.} The coefficients of $W/e$ are enclosed in balls. The program picks a multiple $w_G$ of $2^{-44}$ near each, equal on symmetry orbits, and bounds $\delta=\sum_G|W_G/e-w_G|$. The operator with $w$ in place of $W/e$ differs from $H/e$ by at most $\delta$ in norm. So all checks are made for the rational operator $D_k^2/e+w$. The numbers $\theta$, $|K|^2/e$ and $w_G$ are rational and enter exactly. $\nu/e$ and $b/e$ are irrational, since $e$ contains $\pi^2$. They are enclosed in balls and, after the shift by $\delta$, replaced by
+fractions, each rounded in the safe direction: $\nu/e+\delta$ up; $b/e-\delta$ down where $b$ is to be proven; $b/e+\delta$ up where it is used. The Rayleigh quotient of the trial orbital is exact for the rational operator. Only at the end is $\delta$ added for $\ub$, and subtracted for $l$. So if $\ub_w$ and $l_w$ are the Rayleigh quotient and the lower bound for the rational operator, then $l\le e(l_w-\delta)\le\lambda_1\le\ip v{Hv}\le e(\ub_w+\delta)\le\ub$, as \eqref{eq:chain} asks. From here on, $\nu$ and $b$ stand for these fractions. In Ry the shift is at most $\nDeltaRy$.
 
 \paragraph{The lists of waves.} The lists $P$, $Q_1$ and that of the trial orbital must be complete. The program tests that every wave on a list belongs to $k+\Rec$, has the stated $|K|^2$, lies within the cutoff and is listed once. It also counts all $K$ within the cutoff, line by line with exact integer square roots. A list of valid and distinct waves with as many entries as there are waves contains them all.
 
@@ -667,10 +677,10 @@ $\iota^2\delta_K\ge4^{16}$ (checked), so that $\iota^2/4^{16}\ge\delta_K^{-1}$ a
 \end{equation}
 since $LL^{\mathsf T}\ge0$ and the norm of a symmetric matrix is at most its largest row sum. $L$ is a floating-point Cholesky factor of $S-s_0$ rounded to multiples of $2^{-30}$, and $\Theta$ is computed in integers. The right side of \eqref{eq:chol} is the margin of section~\ref{sec:checker}.
 
-\paragraph{The residual and $l$.} The trial orbital is an integer vector, with entries up to $2^{30}$ in modulus; its squared norm, an integer, is divided out in exact fractions. The product of $w$ with it is a convolution of two finite integer arrays in three dimensions. It is computed exactly as one product of integer polynomials in one variable: a vector of $\Rec$ is written in a basis of $\Rec$, with integer coordinates $(j_1,j_2,j_3)$, which are not the triple $(n_1,n_2,n_3)$ of section~\ref{sec:model}. In array $i$, $i=1,2$, it is mapped to the exponent $((j_1+h_i)N+j_2+h_i)N+j_3+h_i$. Here $h_i$ is the largest modulus of a coordinate in
-that array, and $N=2(h_1+h_2)+1$. In a sum of two exponents every digit is at most $2(h_1+h_2)<N$, so the sum determines the coordinates. In lemma~\ref{lem:temple} $r$ may be replaced by $Hv-u'v$ with any rational $u'$ near $\ub$, since only $\ip ry$ with $y\perp v$ enters. As $A_K$ increases with $|K|^2$, $A_K>0$ is checked at the smallest $|K|^2$.
+\paragraph{The residual and $l$.} The trial orbital is given by an integer vector $x$, with entries up to $2^{30}$ in modulus. The unit vector of section~\ref{sec:levels} is $v=x/|x|$, and $|x|^2$, an integer, is divided out in exact fractions. The product of $w$ with $x$ is a convolution of two finite integer arrays in three dimensions. It is computed exactly as one product of integer polynomials in one variable: a vector of $\Rec$ is written in a basis of $\Rec$, with integer coordinates $(j_1,j_2,j_3)$, which are not the triple $(n_1,n_2,n_3)$ of section~\ref{sec:model}. In array $i$, $i=1,2$, it is mapped to the exponent $((j_1+h_i)N+j_2+h_i)N+j_3+h_i$. Here $h_i$ is the largest modulus of a coordinate in
+that array, and $N=2(h_1+h_2)+1$. In a sum of two exponents every digit is at most $2(h_1+h_2)<N$, so the sum determines the coordinates. In lemma~\ref{lem:temple}, applied to the rational operator, $r$ may be replaced by $Hv-u'v$ with any rational $u'$ near $\ub$, since only $\ip ry$ with $y\perp v$ enters. As $A_K$ increases with $|K|^2$, $A_K>0$ is checked at the smallest $|K|^2$.
 
-\paragraph{The density.} At one $k$ the density has the coefficients $2\sum_Kv_{K+G}v_K/|v|^2$, which are ratios of integers, as $v$ is the integer vector. The sum is the correlation of $v$ with itself, computed as the convolution with the reflected array. The coefficients are averaged over the 48 operations and rounded to multiples of $2^{-60}$. The rounding is at most $2^{-61}$ per coefficient. By \eqref{eq:coulomb} its Coulomb norm is at most $2^{-61}\bigl(\frac{8\pi}\Omega\sum_{0<|G|\le30}|G|^{-2}\bigr)^{1/2}\le\nRhoRounding$~Ry$^{1/2}$, and this is added to $\cnorm{\rhot-\rhos}$. Beyond $|G|=30$ bohr$^{-1}$, $\rhos$ is zero, and the coefficients of $\rhot$ enter through an upper bound of their Coulomb norm per $k$-point. Averaging over the operations does not
+\paragraph{The density.} At one $k$ the density has the coefficients $2\sum_Kx_{K+G}x_K/|x|^2$, which are ratios of integers. The sum is the correlation of $x$ with itself, computed as the convolution with the reflected array. The coefficients are averaged over the 48 operations and rounded to multiples of $2^{-60}$. The rounding is at most $2^{-61}$ per coefficient. By \eqref{eq:coulomb} its Coulomb norm is at most $2^{-61}\bigl(\frac{8\pi}\Omega\sum_{0<|G|\le30}|G|^{-2}\bigr)^{1/2}\le\nRhoRounding$~Ry$^{1/2}$, and this is added to $\cnorm{\rhot-\rhos}$. Beyond $|G|=30$ bohr$^{-1}$, $\rhos$ is zero, and the coefficients of $\rhot$ enter through an upper bound of their Coulomb norm per $k$-point. Averaging over the operations does not
 increase the norm.
 
 \paragraph{Machine integers.} Where 64-bit integers are used for speed, a bound on the largest intermediate value is checked first. All other integers have arbitrary length. Decimal numbers are printed rounded outward.

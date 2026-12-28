@@ -1,4 +1,5 @@
 """The rule of experiments/rhfpsp/dftk/PLAN-levels.md applied to the stored levels of DFTK. Julia is not run here."""
+import re
 import tomllib
 from pathlib import Path
 
@@ -10,13 +11,13 @@ OURS = ["A_E300", "A_E350"]
 CONTROLS = ["control_W0", "control_hartree"]
 
 
-def holds(run, i):
-    """l - s <= lambda <= u + s + c for one run and one point."""
+def holds(run, i, move=0.0):
+    """l - s <= lambda <= u + s + c for one run and one point, with both ends of our interval moved by `move`."""
     point, (low, high) = POINTS[i], RESULTS["intervals"][POINTS[i]]
     d = max(RESULTS[name]["W"]["sum_of_differences"] for name in OURS)
     s = 2 * RESULTS[run]["residuals_Ha"][i] + 1e-11 + d
     c = abs(RESULTS["A_E350"][point] - RESULTS["A_E300"][point])
-    return low - s <= RESULTS[run][point] <= high + s + c
+    return low + move - s <= RESULTS[run][point] <= high + move + s + c
 
 
 def test_the_runs_are_what_the_plan_asks_for():
@@ -41,3 +42,21 @@ def test_verdict_of_the_plan(i):
     assert all(holds(run, i) for run in OURS)
     assert not any(holds(run, i) for run in CONTROLS)
     assert not holds("D_E350", i)                                              # the discrepancy that started this
+
+
+@pytest.mark.parametrize("i, name", [(0, "Top"), (1, "L")])
+def test_the_paper_says_how_far_the_intervals_could_move(i, name):
+    """The rule still holds when both ends move by a little less than the distance in the paper, and fails a little beyond it."""
+    text = (Path(__file__).parents[1] / "papers" / "helium-crystal-energy" / "numbers.tex").read_text()
+    for direction, sign in (("Up", 1), ("Down", -1)):
+        digits, power = re.search(rf"nLv{name}{direction}\}}\{{(.*)\\times10\^\{{(.*)\}}\}}", text).groups()
+        far = sign * float(f"{digits}e{power}")
+        assert all(holds(run, i, 0.98 * far) for run in OURS)
+        assert not all(holds(run, i, 1.02 * far) for run in OURS)
+
+
+@pytest.mark.parametrize("i", [0, 1])
+def test_side_of_the_controls_and_no_allowance_needed(i):
+    low, high = RESULTS["intervals"][POINTS[i]]
+    assert RESULTS["control_W0"][POINTS[i]] < low and RESULTS["control_hartree"][POINTS[i]] > high
+    assert all(low <= RESULTS[run][POINTS[i]] <= high for run in OURS)

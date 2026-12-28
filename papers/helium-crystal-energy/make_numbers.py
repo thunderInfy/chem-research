@@ -122,7 +122,14 @@ def from_levels(results, levels):
         old, digits = results["k8_E350"][f"levels_{point}"][0], Decimal("1e-9")
         tex |= {f"Lv{name}Low": low.quantize(digits, ROUND_FLOOR), f"Lv{name}High": high.quantize(digits, ROUND_CEILING),
                 f"Lv{name}Dftk": f"{old:.9f}", f"Lv{name}Below": near(float(low) - old, 2), f"Lv{name}Ours": f"{A[point]:.9f}"}
+        tex |= {f"Lv{name}Up": near(A[point] - float(low), 2), f"Lv{name}Down": near(float(high) - A[point], 2)}   # moves the rule misses
     mean = lambda X, Y: sum(X[point] - Y[point] for point in points.values()) / 2
+    ends = lambda i: ((point, levels["intervals"][point][i]) for point in points.values())
+    ours = [levels[run] for run in ("A_E300", "A_E350")]
+    s = max(2 * max(run["residuals_Ha"]) for run in ours) + 1e-11 + max(run["W"]["sum_of_differences"] for run in ours)
+    tex |= {"LvAllowS": near(s, 1), "LvAllowC": near(max(abs(A[point] - ours[0][point]) for point in points.values()), 2),
+            "LvConstantBelow": near(min(low - levels["control_W0"][point] for point, low in ends(0)), 2),
+            "LvHartreeAbove": near(min(levels["control_hartree"][point] - high for point, high in ends(1)), 2)}
     return tex | {"LvSum": near(max(levels[run]["W"]["sum_of_differences"] for run in ("A_E300", "A_E350")), 1),
                   "LvDensity": near(mean(A, C), 2), "LvBeyond": near(mean(A, B), 1)}
 
