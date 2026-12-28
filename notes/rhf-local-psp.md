@@ -356,8 +356,8 @@ with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 - Herbst, Levitt and Cancès (2021), "DFTK: A Julian approach for simulating electrons in solids", JuliaCon Proceedings 3(26), 69, [doi 10.21105/jcon.00069](https://doi.org/10.21105/jcon.00069): the reference for DFTK. We checked the citation and read parts of the program's source, not the paper.
 - Rump (2006), "Verification of positive definiteness": **not read.**
 
-In this repository: rhf-3d.md, rhf-kgrid-3d.md, dft-scoping.md, `experiments/rhf3/check.py`, `experiments/rhf1k/estimate3d.py`. We did not search the literature for earlier certified energies with a published pseudopotential, so we say nothing
-about precedent. (6) is a weighted form of Temple's inequality and (7) a standard rank-one argument; we claim neither as ours.
+In this repository: rhf-3d.md, rhf-kgrid-3d.md, dft-scoping.md, `experiments/rhf3/check.py`, `experiments/rhf1k/estimate3d.py`. What others have certified, and what we may say about precedent, is in
+[prior-art-certified-energies.md](prior-art-certified-energies.md). (6) is a weighted form of Temple's inequality and (7) a standard rank-one argument; we claim neither as ours.
 
 ## 7. A checker for one k-point
 
