@@ -2,7 +2,8 @@
 
 **No-go.** With the method used for helium, a width of 1e-3 Ry per cell for rocksalt LiH needs a k-grid of about m = 1000 to 1160 and 70,000 to 110,000 CPU hours
 [estimate]. The limit was 20 CPU h, fixed in [`PLAN.md`](../experiments/rhflih/PLAN.md) before any number. It is also far outside 20 to 100 CPU h, the range we
-would have called "reachable with a better strip bound": the widest strip that any bound of this kind can give still costs about 340 CPU h.
+would have called "reachable with a better strip bound": the widest strip that any bound of this kind can give still costs about 340 CPU h
+[estimate; computed at 60 Ry with the 4³ density, whose gap is about 10% too small].
 The cause is the gap: 0.06 Ry in this model, against 0.72 Ry for helium.
 
 Nothing here is a proof. [tested] means compared with a second calculation, [estimate] means a float calculation or a formula with the assumptions named below.
@@ -82,7 +83,7 @@ All cases are above 20 CPU h by a factor of more than 1000.
 ## What decides it
 
 **The gap.** For 20 CPU h we need m ≤ 63. With b unchanged that takes 2g ≥ 0.75, 16 times what LiH has. No b helps enough: even b = 0 does not reach it with
-this gap. b can in fact never be below 1.58, minus the Li 1s level at Γ, whatever a is. With that value and a = 1, better than any bound of this form can do, m = 410 and 4,800 CPU h.
+this gap. b can in fact never be below minus the Li 1s level at Γ, whatever a is; that level gives 1.58 [estimate]. With that value and a = 1, better than any bound of this form can do, m = 410 and 4,800 CPU h.
 
 ## What the two improvements would gain [estimate]
 
