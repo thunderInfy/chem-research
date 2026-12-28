@@ -334,7 +334,9 @@ def main():
     for text in problems:
         print("REJECTED", text)
     if totals:
-        print("\n".join([*input_lines(totals), *single.count_lines(accepted, CLASSES), *meaning_lines()]))
+        factors = [Fraction(x) for x in single.read_certificate(args.certificate)["factors"]]
+        print("\n".join([*single.basis_lines(totals.problem, factors, assumptions), *input_lines(totals),
+                         *single.count_lines(accepted, CLASSES), *meaning_lines()]))
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

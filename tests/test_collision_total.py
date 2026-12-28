@@ -306,3 +306,9 @@ def test_altered_certificates_are_rejected(name, files, written, tmp_path):
     path.write_text(json.dumps(cert))
     _, problems, _ = check.check_file(path, *files)
     assert problems and any(complaint in text for text in problems), problems
+
+
+def test_checker_prints_what_the_verdicts_rest_on(files, written):
+    printed = run("chemcert.collision_total_check", written, *files).stdout
+    for text in ("Range 900 to 1100 K, F = 1, 2", "k_lim has a factor 1/2", "Omega(2,2)*"):
+        assert text in printed, text

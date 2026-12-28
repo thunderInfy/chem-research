@@ -452,6 +452,13 @@ class Problem:
             return None
         return sum((count * ATOMIC_WEIGHTS[element] for element, count in composition.items()), Fraction(0))
 
+    def several_colliders(self):
+        """{name: colliders} of the high-pressure limits that add lines with different named colliders."""
+        of_line = {str(r.line): r.collider for r in self.mechanism.reactions if r.falloff}
+        found = {name: list(dict.fromkeys(of_line[c.name[:-1]] for c in direction.channels))
+                 for name, direction in self.directions.items() if direction.kind == HIGH_PRESSURE}
+        return {name: colliders for name, colliders in found.items() if len(colliders) > 1}
+
     def outside_fit(self):
         """Names of the directions for which T/eps leaves the range of the fit of Omega somewhere."""
         found = []
@@ -488,6 +495,7 @@ def verify(item, direction, problem, factors):
     if direction.plog():
         ratio = verify_pressures(item, direction, problem, high)
     else:
+        require(not {"P", "positive", "not_positive"} & set(item), "it speaks of pressures, but has no PLOG line")
         ratio = Ratio(direction, problem)
         require(high is not None, "there is no upper bound")
         check_pieces(item["nodes"], problem, lambda a, b: ratio.at_most(high, a, b), "the upper bound")
@@ -526,8 +534,8 @@ def verify_pressures(item, direction, problem, high):
             bounded = Ratio(slices[text][0], problem)
             check_pieces(nodes, problem, lambda a, b: bounded.at_most(high, a, b), f"P = {text} atm: the upper bound")
     require(item["P"] in slices, "P is not a printed pressure")
-    at_p, exact = slices[item["P"]]
-    require(exact, "at P only an upper bound of k is known")
+    at_p, is_exact = slices[item["P"]]
+    require(is_exact, "at P only an upper bound of k is known")
     return Ratio(at_p, problem)
 
 
@@ -624,6 +632,17 @@ def count_lines(items, classes=CLASSES):
     return columns(rows)
 
 
+def basis_lines(problem, factors, assumed):
+    """What the verdicts rest on: the range, the factors, k_lim and the other assumptions."""
+    lines = [f"Range {problem.first} to {problem.last} K, F = {', '.join(map(str, factors))}"]
+    lines += [f"Assumed: {text}" for text in assumed(problem.definition, problem.mechanism.energy_unit)]
+    outside = problem.outside_fit()
+    if outside:
+        lines.append(f"{len(outside)} of {len(problem.directions)} sums over single directions use the fit of Omega outside "
+                     f"{float(FIT_RANGE[0]):g} <= T/eps <= {float(FIT_RANGE[1]):g} somewhere in the range")
+    return lines
+
+
 def input_lines(problem):
     """What was read, and what was left out and why."""
     remarks = problem.mechanism.remarks + problem.thermo.remarks + problem.transport.remarks
@@ -633,6 +652,8 @@ def input_lines(problem):
                  f"{len(problem.directions)} sums; {len(problem.excluded)} not tested:")
     lines += [f"  {count:5d}  {reason}"
               for reason, count in Counter(reason for *_, reason in problem.excluded).most_common()]
+    lines += [f"{name}: {problem.directions[name].label} adds the lines with the colliders {', '.join(colliders)}"
+              for name, colliders in problem.several_colliders().items()]
     return lines
 
 
@@ -645,7 +666,8 @@ def main():
     for text in problems:
         print("REJECTED", text)
     if problem:
-        print("\n".join(input_lines(problem) + count_lines(accepted)))
+        factors = [Fraction(x) for x in read_certificate(args.certificate)["factors"]]
+        print("\n".join(basis_lines(problem, factors, assumptions) + input_lines(problem) + count_lines(accepted)))
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

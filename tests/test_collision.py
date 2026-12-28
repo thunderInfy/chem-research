@@ -399,3 +399,29 @@ def test_checker_exit_code(files, written, tmp_path):
 def test_certificate_holds_every_tested_direction():
     p = problem("A+B=C+C 1E0 0E0 0E0\nA+B=>D2 1E0 0E0 0E0")
     assert ["+".join(i["channels"]) for i in certificate(p, [F(1)])["items"]] == list(p.directions) == ["8f", "8r", "9f"]
+
+
+def test_checker_prints_what_the_verdicts_rest_on(files, tmp_path):
+    out = tmp_path / "weaker.json"
+    done = run("chemcert", "collision", *files, "--range", 300, 3000, "--factor", "3/2", "--no-half", "--out", out)
+    assert done.returncode == 0, done.stderr
+    printed = run("chemcert.collision_check", out, *files).stdout
+    for text in ("Range 300 to 3000 K, F = 3/2", "NO factor 1/2 for two identical", "Omega(2,2)*", "1 cal = 4.184 J"):
+        assert text in printed, text
+
+
+def test_pressures_without_plog_lines_are_rejected(files, written, tmp_path):
+    for key, value in (("P", "1"), ("positive", {}), ("not_positive", {"8f 1": "300"})):
+        cert = json.loads(written.read_text())
+        refuted(cert)[key] = value
+        (tmp_path / "changed.json").write_text(json.dumps(cert))
+        _, found, _ = check.check_file(tmp_path / "changed.json", *files)
+        assert any("no PLOG line" in text for text in found), key
+
+
+def test_high_pressure_limits_with_different_colliders_are_named():
+    line = "A+B(+{0})=D2(+{0}) 1E10 0E0 0E0\nLOW/1E10 0E0 0E0/\nDUPLICATE"
+    p = problem(line.format("M") + "\n" + line.format("C"))
+    assert any("8f+11f" in text and "colliders M, C" in text for text in check.input_lines(p)), check.input_lines(p)
+    p = problem(line.format("M") + "\n" + line.format("M"))
+    assert not any("colliders" in text for text in check.input_lines(p))
