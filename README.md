@@ -151,7 +151,7 @@ exact and ball arithmetic, so basis truncation, unconverged iterations and round
 |---|---|---|
 | [`experiments/band1`](experiments/band1/) | Bounds on band energies and gaps of a fixed potential at given k-points: the Mathieu operator, and a model with published form factors for silicon | [notes/dft-scoping.md](notes/dft-scoping.md) |
 | [`experiments/rhf1`](experiments/rhf1/) | Lower and upper bound on the total energy of a self-consistent model (reduced Hartree–Fock) in 1D | [notes/rhf-1d.md](notes/rhf-1d.md) |
-| [`experiments/rhf3`](experiments/rhf3/) | The same in 3D, for a model crystal with a gap: width 1.2e-8 Ry per cell on a 2×2×2 k-grid | [notes/rhf-3d.md](notes/rhf-3d.md) |
+| [`experiments/rhf3`](experiments/rhf3/) | The same in 3D, for a model crystal with a gap: width 1.3e-8 Ry per cell on a 2×2×2 k-grid | [notes/rhf-3d.md](notes/rhf-3d.md) |
 | [`experiments/rhf1k`](experiments/rhf1k/) | The 1D energy per cell of the infinite crystal, integrated over the full Brillouin zone, for models with a gap | [notes/rhf-kgrid-1d.md](notes/rhf-kgrid-1d.md) |
 | [`experiments/rhf3k`](experiments/rhf3k/) | The same in 3D for one model crystal, chosen because it is easy (gap about 19 times the band width): width 5.1e-4 Ry per cell | [notes/rhf-kgrid-3d.md](notes/rhf-kgrid-3d.md) |
 | [`experiments/rhfpsp`](experiments/rhfpsp/) | For the same with a published pseudopotential (fcc helium): bounds on the lowest level, and at most one level below a given energy, at one k-point at a time (12 run). No total energy yet; we estimate it is affordable | [notes/rhf-local-psp.md](notes/rhf-local-psp.md) |

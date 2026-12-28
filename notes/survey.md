@@ -198,7 +198,7 @@ asks whether cp, h and s of the two polynomials can be equal at Tmid for some co
 REFUTED for continuity says only that the printed digits do not allow it. Most of these jumps are far too small to matter,
 which is why the size of the jump in g/RT is printed: a jump of 0.001 changes an equilibrium constant by 0.1 %. In JetSurF 2.0
 four species jump by more than 0.1: CH3CHCHCHO (3.2), C2H3CHOCH2 (2.3), C4H5-2 (1.1) and C4H6-2 (0.73). A jump of 3.2 is a
-factor of 25 in Kc at Tmid. In LLNL iso-octane one species does: EC6H13O2 (0.69; line 2987 of its thermo file). There cp and h
+factor of 25 in Kc at Tmid. In LLNL iso-octane one species does: EC6H13O2 (0.689; line 2987 of its thermo file). There cp and h
 join and only the entropy jumps, by 0.689 R. Inferred: that is close to ln 2 = 0.693, so a factor 2 for symmetry or optical
 isomers may have been applied to one of the two polynomials. The n-heptane file has the same card but does not use the species.
 
@@ -312,50 +312,50 @@ activation energy. That is a statement about kf and the cards together.
 Lennard-Jones model says, so a factor of 2 here is weak evidence of anything.
 
 **Galway syngas/NOx 2017.** Line 666, `NH2+NH2<=>N2H3+H 1.2E12 -0.03 10084` (cal/mol), has dH = 16.9 kcal/mol; its reverse
-is 94.9 times the limit at 500 K. Line 450, `9.6E09 0.73 20900`, has dH = 26.8 kcal/mol; its reverse NO+NO3=>2 NO2 is 4.5
+is 94.8 times the limit at 500 K. Line 450, `9.6E09 0.73 20900`, has dH = 26.8 kcal/mol; its reverse NO+NO3=>2 NO2 is 4.46
 times the limit. Inferred: both activation energies are below the endothermicity by about 6 kcal/mol, which is enough to
 explain the ratios. The OH* quenching lines are those of the 2013 file.
 
 **San Diego.** Line 161, `2 C2H4<=>C2H3+C2H5 5.010e+14 0.000 64700.05`, has dH = 75.2 kcal/mol; the reverse is 254 times the
 limit at 500 K. Line 358, C4H10(+M)=2 C2H5(+M), high-pressure limit `2.720e+15 0.000 75609.94` with dH = 86.7 kcal/mol; the
-reverse is 9.2 times the limit. The n-heptane file prints the same rate in its line 1585.
+reverse is 9.15 times the limit. The n-heptane file prints the same rate in its line 1585.
 
-**FFCM-1.** One finding: quenching of OH* by water (451f), 1.89 times the limit.
+**FFCM-1.** One finding: quenching of OH* by water (451f), 1.88 times the limit.
 
 **GRI-Mech 3.0.** Known from [collision-limit.md](collision-limit.md): H2O2+OH (159 and 161 together) 4.0 at 2000 K, and the
-reverse of line 47 2.5 at 500 K.
+reverse of line 47 2.47 at 500 K.
 
-**LLNL ethanol.** Line 320, c2h2+o=c2h+oh, `3.16E+15 -0.6 15000.0`, has dH = 30.5 kcal/mol; the reverse is 7.3e4 times the
-limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 45 times the limit. Inferred: again
-an activation energy below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`, is 10.7 times the limit at 528 K. Such an
+**LLNL ethanol.** Line 320, c2h2+o=c2h+oh, `3.16E+15 -0.6 15000.0`, has dH = 30.5 kcal/mol; the reverse is 7.28e4 times the
+limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 44.7 times the limit. Inferred: again
+an activation energy below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`, is 10.6 times the limit at 528 K. Such an
 exponent is typical of a fit at one pressure over a limited range of T. We did not look for the range of the fit.
 
 **DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
-- Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.6e23 times the limit.
+- Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.57e23 times the limit.
   The A printed equals k_inf of Baulch et al. (1994, unchanged in 2005), 2.4e16 1/s, times Avogadro's number. The other
   numbers of its three lines agree with both editions. Inferred: a conversion from molecules to moles was applied to a first-order constant,
   which should not get it. With 2.4e16 in a scratch copy the reverse is at most 0.60 times the limit. Our estimate, in
   floating point: the effective k as printed is about 1.6 times larger than with 2.4e16 at 1 atm, and more at higher
   pressure (1000-2000 K). We did not compute a flame. Details: [survey-sources.md](survey-sources.md).
 - Lines 924, 1235, 1220 and 498 have dH = 195, 149, 120 and 75 kJ/mol, but printed activation energies of -1.7, 4.2, 0 and
-  0 kJ/mol. Their reverses are between 8e5 and 7e16 times the limit at 500 K. Inferred: for 924 and 1235 the C3H2 card
+  0 kJ/mol. Their reverses are between 7.7e5 and 6.5e16 times the limit at 500 K. Inferred: for 924 and 1235 the C3H2 card
   matters. It gives a heat of formation of 651 kJ/mol; AramcoMech 3.0 has the same value, the other files 526 to 542. The
   name may stand for another isomer.
 - Line 928, C4H6=2 C2H3, `4.030E+19 -1.000 411.000`, has dH = 484 kJ/mol; the reverse is 4.4e5 times the limit.
-- Line 433, H+O2(+M), high-pressure limit `1.746E+17 0 0`: 382 times the limit, as printed and without thermo data.
+- Line 433, H+O2(+M), high-pressure limit `1.746E+17 0 0`: 381 times the limit, as printed and without thermo data.
 - Its 25 pairs of `=>` lines need a factor 7.2e4 to agree with any thermo data.
 
-**JetSurF 2.0.** The six largest ratios, up to 1.1e12, are all abstractions from n-pentane that form SXC5H11. Inferred: the
+**JetSurF 2.0.** The six largest ratios, up to 1.06e12, are all abstractions from n-pentane that form SXC5H11. Inferred: the
 SXC5H11 card (line 635 of the thermo file) gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for
 S2XC5H11 in the same file. See [collision-limit.md](collision-limit.md).
 
 **LLNL n-heptane 3.1.** Line 1589, `C4H10(+M)<=>NC3H7+CH3(+M) 4.280E+14 0.000 6.990E+04`, has dH = 89.2 kcal/mol; the
-high-pressure reverse is 5610 times the limit at 500 K. Line 765, `C2H+H(+M)<=>C2H2(+M) 1.000E+17 0 0`, is 177 times the limit
-as printed, without thermo data. Among the printed reverse rates the largest are OH + alkoxy => hydroperoxide, 6 to 17 times
+high-pressure reverse is 5600 times the limit at 500 K. Line 765, `C2H+H(+M)<=>C2H2(+M) 1.000E+17 0 0`, is 176 times the limit
+as printed, without thermo data. Among the printed reverse rates the largest are OH + alkoxy => hydroperoxide, 6 to 16.6 times
 the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /`.
 
 **AramcoMech 3.0.** Its PLOG lines are in their own sections, above and below.
-- Line 4974, `C4H63,1-2OH<=>C4H612+OH 7.035E+16 -1.012 3.607E+04` (cal/mol), has dH = 60.1 kcal/mol; the reverse is 8.3e5
+- Line 4974, `C4H63,1-2OH<=>C4H612+OH 7.035E+16 -1.012 3.607E+04` (cal/mol), has dH = 60.1 kcal/mol; the reverse is 8.28e5
   times the limit at 500 K. The next line, 4975, is a similar reaction with an activation energy of 1.06E+05.
 - Line 6619, `C6H10D24<=>C3H5-S+C3H5-S 2.5E+15 0 9.95E+04`, has dH = 116 kcal/mol; the reverse is 1740 times the limit.
   Line 6594 prints the same three numbers with dH = 113 kcal/mol.
@@ -364,7 +364,7 @@ the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /
 - Line 1397, C2H+H(+M), prints the same high-pressure rate as line 765 of n-heptane.
 
 **LLNL iso-octane 3.** Its four largest ratios are the lines it shares with n-heptane (1631, 807, 990, 1627 here; 1589, 765,
-948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 22 times at
+948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 21.6 times at
 500 K: line 7394, BC8H17O2H, `REV/ 1.462E+07 1.969 -7.862E+03 /`. Lines 6793 and 6795 are 10.01 times the limit; within the
 printed digits they can be below 10. 124 directions could not be tested because 28 species have no usable transport entry.
 
@@ -378,7 +378,7 @@ printed digits they can be below 10. 124 directions could not be tested because 
   the two lines have identical numbers; only H and OH differ. Inferred: something may differ from what was intended in this
   line. We found no source for the A, and the cause is open: [survey-sources.md](survey-sources.md).
 - Line 405, `O2+CH3OH=HO2+CH3O 3.5800e+04 2.270 42764.50`, has dH = 56.4 kcal/mol, and line 19863, `O2+C7H8=HO2+CH3C6H4
-  1.6720e+06 2.361 53670.69`, has dH = 65.7 kcal/mol. Their reverses are 15 and 10.3 times the limit at 500 K. Inferred: again
+  1.6720e+06 2.361 53670.69`, has dH = 65.7 kcal/mol. Their reverses are 14.9 and 10.3 times the limit at 500 K. Inferred: again
   activation energies below dH.
 - Line 19443, `O2+C6H4OH=>OOC6H4OH 3.2100e+132 -38.080 33960.00`, is 2.8 times the limit at 500 K. Such an exponent is typical
   of a fit at one pressure. Line 19885, `O2+CH3C6H4=>O2C6H4CH3`, prints the same three numbers, but there a PLOG table
@@ -387,7 +387,7 @@ printed digits they can be below 10. 124 directions could not be tested because 
   7.6, 2.5, 3.6e-5 and 7.3e-7 (floating point). So the printed rate at 500 K falls by a factor of about 7e4 from 1 to 10 atm.
   The source of the line is not established; a candidate paper gives rates for 800-2400 K
   ([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)).
-- Its 528 entries of explicit reverse rates need a factor 17.3 to agree with any thermo data at every T.
+- Its 528 entries of explicit reverse rates need a factor 17.2 to agree with any thermo data at every T.
 
 ## The wider range, 300-2500 K
 
@@ -474,7 +474,7 @@ What is proved is the ratio in the table, for the numbers as printed. The ratios
 point. Energies are in cal/mol, as in the files.
 
 - **Lines 4741 and 4696**, C4H71-3+HO2 to the two hydroperoxides. The activation energy at 0.01 atm is -22589 and -17896; at
-  50 atm it is -2438 and -1971. At 300 K the ratio falls from 3.0e6 and 7.3e4 at 0.01 atm to 2.9 and 2.1 at 50 atm. The
+  50 atm it is -2438 and -1971. At 300 K the ratio falls from 3.0e6 and 7.25e4 at 0.01 atm to 2.9 and 2.1 at 50 atm. The
   channels of the same two reactants to other products (4705, 4714, 4750, 4759) have activation energies between 217 and
   1910 at 0.01 atm. The similar allyl reactions C3H5-A+HO2 (2807) and IC4H7+HO2 (4094) both have 1336 there, and neither is
   above F = 10.

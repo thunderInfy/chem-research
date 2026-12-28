@@ -122,7 +122,7 @@ limits in our other files are of the same size (k at 1000 K in cm3 mol-1 s-1):
 | value of the study in comment (l) of Baulch et al. (pp. 961-962), which has the same k_inf | 3.5e-10 cm3 molecule-1 s-1 | 2.1e14 |
 
 **What-if.** With `2.400E+16` in line 611, `chemcert collision` on 500-2000 K gives at most 0.60 times the limit for the
-reverse (at 500 K; at least 0.593), and VERIFIED for F = 1. As printed it is 3.6e23. The other findings for this file stay.
+reverse (at 500 K; at least 0.593), and VERIFIED for F = 1. As printed it is 3.57e23. The other findings for this file stay.
 
 **What it does to k (our estimate, floating point, not certified).** The effective rate from the three lines, with
 [M] = p/(RT) and efficiency 1, is at most the low-pressure rate times the broadening factor. As printed it follows the

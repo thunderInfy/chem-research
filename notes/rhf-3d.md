@@ -5,9 +5,9 @@
 **Answer.** Yes, this is affordable for a small insulating model. For an fcc model crystal with four electron pairs per cell, a gap of 0.31 Ry and a
 2×2×2 k-grid, the ground-state energy of reduced Hartree–Fock is proven to lie in
 
-    [1.303539239650, 1.303539252089] Ry per cell,        width 1.2e-8 = density term 1.1e-8 + linear term 1.0e-9.
+    [1.303539239650, 1.303539252089] Ry per cell,        width 1.3e-8 = density term 1.2e-8 + linear term 1.1e-9.
 
-The check takes 2.6 CPU-minutes and about 0.5 GB per process. The target width of 1e-4 is reached by a smaller certificate (5.2e-5) in 7 CPU-seconds.
+The width and its terms are rounded up separately. The check takes 2.6 CPU-minutes and about 0.5 GB per process. The target width of 1e-4 is reached by a smaller certificate (5.2e-5) in 7 CPU-seconds.
 
 **What dominates.** The two terms are of similar size when the trial density is cut off at the plane-wave cutoff of the lower bound. Neither is
 SCF error: one is the cut-off of the density, the other the finite bases. Which one is larger depends on the three cutoffs, and section 5 shows how.
@@ -149,8 +149,8 @@ Every enclosure is **[proven]**, by the proof above and a checked certificate. C
 
 | certificate | k-grid | Ecut, lower bound | rho cut at | Ecut, trial state | E_low | E_high | width | density term | linear term |
 |---|---|---|---|---|---|---|---|---|---|
-| `small` | 2×2×2 | 40 | 40 | 50 | 1.303498947258 | 1.303550500355 | 5.2e-5 | 1.5e-5 | 3.6e-5 |
-| `full` | 2×2×2 | 80 | 80 | 100 | 1.303539239650 | 1.303539252089 | 1.2e-8 | 1.1e-8 | 1.0e-9 |
+| `small` | 2×2×2 | 40 | 40 | 50 | 1.303498947258 | 1.303550500355 | 5.2e-5 | 1.6e-5 | 3.7e-5 |
+| `full` | 2×2×2 | 80 | 80 | 100 | 1.303539239650 | 1.303539252089 | 1.3e-8 | 1.2e-8 | 1.1e-9 |
 | `grid4` | 4×4×4 | 60 | 60 | 70 | 1.084876721823 | 1.084876987384 | 2.7e-7 | 8.6e-8 | 1.8e-7 |
 
 `uv run experiments/rhf3/check.py experiments/rhf3/certificates/full.json` prints the row for `full`, and likewise for the others. The lower Ecut fixes the size of the matrix S:

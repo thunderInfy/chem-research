@@ -7,7 +7,7 @@ material. The proof, the results and the limits are in [notes/rhf-3d.md](../../n
 
 ```
 uv run experiments/rhf3/check.py experiments/rhf3/certificates/small.json   # check, width 5.2e-5 Ry (4 s)
-uv run experiments/rhf3/check.py experiments/rhf3/certificates/*.json       # check all (minutes; full: width 1.2e-8 Ry)
+uv run experiments/rhf3/check.py experiments/rhf3/certificates/*.json       # check all (minutes; full: width 1.3e-8 Ry)
 uv run experiments/rhf3/make.py small                                       # produce one (all without a name)
 uv run experiments/rhf3/test_rhf3.py                                        # test
 uv run experiments/rhf3/split.py                                            # where the width comes from

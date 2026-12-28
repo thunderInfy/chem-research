@@ -355,13 +355,13 @@ for alpha.
 |---|---|---|
 | width | 5.09e-4 | 4.5e-4 |
 | k-grid part | 1.78e-4 | 1.7e-4 |
-| density part | 3.30e-4 | about 2.8e-4 |
+| density part | 3.31e-4 | about 2.8e-4 |
 | linear problem | 8.4e-7 | 6.7e-7 |
 | orbits | 288 (12 symmetries) | 104 (48 symmetries) |
 | CPU time of the check | 0.18 h | under 0.2 h with 288 orbits |
 | size | 0.38 MB | under 0.5 MB with 288 orbits |
 
-The check took 9.5 minutes with 2 processes on a machine that was busy with other work.
+The width and its parts are rounded up separately. The check took 9.5 minutes with 2 processes on a machine that was busy with other work.
 
 **Width against m and Ecut.** Only the row in bold is certified and verified. The others were computed by the producer with the checker's
 own bounds, but no certificate was written.
@@ -371,7 +371,7 @@ own bounds, but no certificate was written.
 | 12 | 32 | 189 | 1.20e-2 | 1.5e-3 | 1.1e-2 | 3.0e-6 |
 | 14 | 26 | 288 | 1.63e-3 | 1.8e-4 | 1.4e-3 | 6.3e-6 |
 | 14 | 32 | 288 | 8.5e-4 | 1.8e-4 | 6.7e-4 | 2.9e-6 |
-| **14** | **40** | **288** | **5.09e-4** | **1.8e-4** | **3.3e-4** | **8.4e-7** |
+| **14** | **40** | **288** | **5.09e-4** | **1.8e-4** | **3.4e-4** | **8.4e-7** |
 | 16 | 32 | 417 | 2.7e-4 | 2.2e-5 | 2.5e-4 | 3.0e-6 |
 
 The density part has two sources: the grid, through B, which falls fast with m, and the trial vectors, through alpha, which falls only

@@ -3,7 +3,7 @@
 2026-12-28. Code, certificates and tests: [experiments/rhf1](../experiments/rhf1/).
 
 **Answer.** The ground-state energy of reduced Hartree–Fock (rHF: Hartree term, no exchange or correlation) in a periodic
-1D cell can be enclosed completely: basis, SCF convergence and rounding. We have four certificates, of width 2e-24 to
+1D cell can be enclosed completely: basis, SCF convergence and rounding. We have four certificates, of width 2.3e-24 to
 1.3e-16, including one where undamped SCF does not converge and two with no gap.
 
 **Corrections to the derivation we started from.** Both inequalities and the width identity are right. Four points changed.
@@ -78,8 +78,8 @@ All have N = 1 and four k-points (0, ¼, ½, ¾). Every enclosure is **[proven]*
 
 | case | V_1, V_2 | kappa | Ecut | E_low | E_high | width |
 |---|---|---|---|---|---|---|
-| insulator | −1, 1/5 | 1/4 | 100 | −1.45510397435728553929111 | −1.45510397435728553922186 | 6.9e-20 |
-| strong | −10, 1/5 | 10 | 196 | −9.6110078522291981691546698 | −9.6110078522291981691546675 | 2.2e-24 |
+| insulator | −1, 1/5 | 1/4 | 100 | −1.45510397435728553929111 | −1.45510397435728553922186 | 7.0e-20 |
+| strong | −10, 1/5 | 10 | 196 | −9.6110078522291981691546698 | −9.6110078522291981691546675 | 2.3e-24 |
 | metal | 0, −1/2 | 1 | 100 | −0.02664987496294114306 | −0.02664987496294101654 | 1.3e-16 |
 | pinned | −1/20, −1/2 | 1 | 100 | −0.02914563245053233766 | −0.02914563245053221024 | 1.3e-16 |
 
@@ -113,7 +113,7 @@ Each row is a checked certificate; the trends are **[tested]**. Insulator, one k
 | | 16 | 4.3e-7 | 6e-69 | **4.3e-7** |
 | | 36 | 5.2e-11 | 4e-70 | **5.2e-11** |
 | | 64 | 2.3e-15 | 1e-69 | **2.3e-15** |
-| | 100 | 6.9e-20 | 3e-70 | **6.9e-20** |
+| | 100 | 7.0e-20 | 3e-70 | **7.0e-20** |
 | SCF iterations | 0 (rho = 0) | 5.1e-1 | **5.1e-1** | 1e-20 |
 | | 2 | 1.8e-2 | **1.8e-2** | 1e-19 |
 | | 4 | 6.6e-4 | **6.6e-4** | 1e-19 |
@@ -124,12 +124,12 @@ Each row is a checked certificate; the trends are **[tested]**. Insulator, one k
 | | 2 | 5.0e-6 | **5.0e-6** | 2e-20 |
 | | 4 | 2.1e-10 | **2.1e-10** | 4e-20 |
 | | 8 | 2.2e-18 | **2.1e-18** | 7e-20 |
-| | 12 | 6.9e-20 | 7e-26 | **6.9e-20** |
+| | 12 | 7.0e-20 | 7e-26 | **7.0e-20** |
 | decimals in C | 1 | 1.9e-2 | 1.2e-3 | **1.8e-2** |
 | | 2 | 7.3e-4 | 1.6e-5 | **7.2e-4** |
 | | 4 | 2.1e-7 | 5.0e-10 | **2.1e-7** |
 | | 8 | 8.1e-15 | 7.2e-18 | **8.1e-15** |
-| | 12 | 6.9e-20 | 4e-26 | **6.9e-20** |
+| | 12 | 7.0e-20 | 4e-26 | **7.0e-20** |
 
 Bold marks the dominant term. `split.py` prints more rows.
 

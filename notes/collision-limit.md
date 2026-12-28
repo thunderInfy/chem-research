@@ -112,16 +112,16 @@ mechanism stays below 0.3 (0.48 on 300-2500 K).
 
 | GRI-Mech 3.0 | LLNL n-heptane 3.1 | JetSurF 2.0 |
 |---|---|---|
-| 4.02 at 2000: OH+H2O2=>HO2+H2O, 159f+161f | 16.7 at 500: OCHO+OH=>HO2CHO, 247r | 1.06e12 at 500: HO2+SXC5H11=>NC5H12+O2, 2187r |
-| 2.48 at 500: C2H+OH=>C2H2+O, 47r | 11.4 at 500: OH+SC4H9O=>SC4H9O2H, 2035r | 1.51e8 at 500: H2O2+SXC5H11, 2190r |
-| 0.849 at 500: HCCO+O, 53f | 8.31 at 500: C7H15O-2+OH, 4871r | 7.41e6 at 500: OH+SXC5H11, 2196r |
-| 0.708 at 500: CH+CH2O, 214f | 8.31 at 500: C7H15O-3+OH, 4873r | 3.97e5 at 500: H2+SXC5H11, 2193r |
-| 0.687 at 500: CH2CHO+O, 419f | 8.31 at 500: C7H15O-4+OH, 4875r | 1870 at 500: CH4+SXC5H11, 2199r |
-| 0.479 at 500: CH+H, 77f | 7.28 at 500: C6H13O-1+OH, 3835r | 53.3 at 500: H2O+SXC5H11, 2184r |
+| 4.01 at 2000: OH+H2O2=>HO2+H2O, 159f+161f | 16.6 at 500: OCHO+OH=>HO2CHO, 247r | 1.06e12 at 500: HO2+SXC5H11=>NC5H12+O2, 2187r |
+| 2.47 at 500: C2H+OH=>C2H2+O, 47r | 11.4 at 500: OH+SC4H9O=>SC4H9O2H, 2035r | 1.50e8 at 500: H2O2+SXC5H11, 2190r |
+| 0.849 at 500: HCCO+O, 53f | 8.30 at 500: C7H15O-2+OH, 4871r | 7.41e6 at 500: OH+SXC5H11, 2196r |
+| 0.708 at 500: CH+CH2O, 214f | 8.30 at 500: C7H15O-3+OH, 4873r | 3.96e5 at 500: H2+SXC5H11, 2193r |
+| 0.687 at 500: CH2CHO+O, 419f | 8.30 at 500: C7H15O-4+OH, 4875r | 1860 at 500: CH4+SXC5H11, 2199r |
+| 0.479 at 500: CH+H, 77f | 7.27 at 500: C6H13O-1+OH, 3835r | 53.3 at 500: H2O+SXC5H11, 2184r |
 | 0.461 at 500: C2H5+O, 393f | 6.51 at 2000: H2O2+PC2H4COC2H3, 4194r | 18.5 at 1032: C5H5O(2,4)+H=>C5H5+OH, 2035r |
-| 0.408 at 500: CN+O, 316f | 6.24 at 500: C7H15O-1+OH, 4869r | 3.28 at 500: CH3TXcC6H10+HO2, 4598r |
-| 0.393 at 500: CH+HCCO, 215f | 6.08 at 500: CH3COCH2O+OH, 892r | 3.19 at 500: C5H5O(2,4)+O, 2030r |
-| 0.387 at 500: NNH+O, 306f | 5.20 at 500: OCH2OCHO+OH, 1006r | 2.71 at 2000: OH+cC6H12, 4880f |
+| 0.408 at 500: CN+O, 316f | 6.23 at 500: C7H15O-1+OH, 4869r | 3.27 at 500: CH3TXcC6H10+HO2, 4598r |
+| 0.393 at 500: CH+HCCO, 215f | 6.08 at 500: CH3COCH2O+OH, 892r | 3.18 at 500: C5H5O(2,4)+O, 2030r |
+| 0.387 at 500: NNH+O, 306f | 5.20 at 500: OCH2OCHO+OH, 1006r | 2.70 at 2000: OH+cC6H12, 4880f |
 
 The number is the line in the mechanism file, f is forward and r reverse.
 
@@ -139,9 +139,9 @@ JetSurF 2187r and GRI 159f+161f with separate code from numbers typed in from th
 - **GRI, C2H+OH=>C2H2+O.** Line 47, `4.600E+19 -1.410 28950.00` for O+C2H2, divided by Kc.
 - **n-heptane, 247r.** `REV/ 3.856E+08 1.532 -6.372E+03`: the negative activation energy makes the rate large at low T.
   2035r (`-5.752E+03`) and 4871r, 4873r, 4875r (`-6.922E+03`) have the same form.
-- **High-pressure limits.** The largest is n-heptane 1589r, CH3+NC3H7(+M)=>C4H10(+M): 5610 at 500 K, 1.3e9 at 300 K. The
+- **High-pressure limits.** The largest is n-heptane 1589r, CH3+NC3H7(+M)=>C4H10(+M): 5600 at 500 K, 1.3e9 at 300 K. The
   file has `4.280E+14 0.000 6.990E+04` for the decomposition, with its REV line commented out, so we divide by Kc. Next is
-  765f, C2H+H(+M)=>C2H2(+M), 177 at 500 K. That line has A = 1.000E+17 and temperature exponent 0.000. GRI (line 119) and
+  765f, C2H+H(+M)=>C2H2(+M), 176 at 500 K. That line has A = 1.000E+17 and temperature exponent 0.000. GRI (line 119) and
   JetSurF (line 723) have the same A, LOW and TROE numbers with exponent -1.000, and stay below 1. It looks as if the
   exponent was lost; that is our inference.
 
