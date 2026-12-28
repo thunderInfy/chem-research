@@ -107,13 +107,30 @@ def _keyword(content):
 
 def _add_element(composition, symbol, count, line, species, field):
     symbol, count = symbol.strip(), count.strip()
-    if symbol in ("", "0", "00") and count in ("", "0", "00"):
+    if symbol in ("", "0", "00") and count in ("", "0", "00", "0."):
         return  # an unused slot; some files fill it with zeros
-    if not re.fullmatch(r"[A-Za-z][A-Za-z]?", symbol) or not re.fullmatch(r"[+-]?\d+", count):
+    if not re.fullmatch(r"[A-Za-z][A-Za-z]?", symbol) or not re.fullmatch(r"[+-]?\d+\.?", count):
         raise ReadError(line, species, field, f"bad element entry {symbol!r} {count!r}")
     if symbol.upper() in composition:
         raise ReadError(line, species, field, f"element {symbol} given twice")
-    composition[symbol.upper()] = int(count)
+    composition[symbol.upper()] = int(count.rstrip("."))
+
+
+def _default_temperatures(header, line):
+    """Three fields of 10 columns. If they cannot be read so, three numbers between blanks, as many files have them."""
+    try:
+        found = [_number(header[k:k + 10], line, None, f"default temperature (columns {k + 1}-{k + 10})")
+                 for k in (0, 10, 20)]
+        if header[30:].strip():
+            raise ReadError(line, None, "default temperatures", f"unexpected text {header[30:]!r}")
+        return found
+    except ReadError:
+        if len(header.split()) != 3:
+            raise
+        found = [_number(x, line, None, "default temperature") for x in header.split()]
+        if not 0 < found[0].value < found[1].value < found[2].value:
+            raise
+        return found
 
 
 def _species_card(line, card, continuation, default_tmid):
@@ -201,11 +218,7 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
     default_tmid = None
     if position < len(lines) and re.match(r"\s*[\d.+-]", lines[position][1]):
         number, header = lines[position]
-        temperatures = [_number(header[k:k + 10], number, None, f"default temperature (columns {k + 1}-{k + 10})")
-                        for k in (0, 10, 20)]
-        if header[30:].strip():
-            raise ReadError(number, None, "default temperatures", f"unexpected text {header[30:]!r}")
-        default_tmid = temperatures[1]
+        default_tmid = _default_temperatures(header, number)[1]
         position += 1
 
     species, column_79, repaired, repeated, skipped = {}, [], [], {}, []

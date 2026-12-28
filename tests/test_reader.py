@@ -150,6 +150,26 @@ def test_tmid_from_header_default():
         read_chemkin(text.replace("   300.000  1100.000  3000.000\n", ""))
 
 
+@pytest.mark.parametrize("header", ["300.000  1100.000  5000.000", "270.   1100.   3500. "])
+def test_default_temperatures_between_blanks(header):
+    """As in AramcoMech 3.0 and in the CRECK mechanism, where the numbers do not stand in fields of 10 columns."""
+    text = put(0, 66, "        ").replace("   300.000  1000.000  3000.000", header)
+    assert read_chemkin(text).species["JOINT"].tmid.value == 1100
+
+
+@pytest.mark.parametrize("header", ["300.000  1100.000", "300.000  1100.000  900.0", "300.000  1100.000  5000.000 1"])
+def test_bad_default_temperatures(header):
+    with pytest.raises(ReadError, match="default temperature"):
+        read_chemkin(TEXT.replace("   300.000  1000.000  3000.000", header))
+
+
+def test_element_count_with_a_decimal_point():
+    """As in the Galway syngas/NOx mechanism."""
+    assert read_chemkin(put(0, 25, "H  2.O  1.")).species["JOINT"].composition["H"] == 2
+    with pytest.raises(ReadError, match="bad element entry"):
+        read_chemkin(put(0, 25, "H 2.5"))
+
+
 def test_tmid_running_past_its_columns():
     assert read_chemkin(put(0, 66, "  1000.000")).species["JOINT"].tmid.value == 1000  # as in GRI-Mech 3.0
 
