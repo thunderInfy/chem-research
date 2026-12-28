@@ -54,3 +54,6 @@ interval is about 6e-7 wide. If A lies in the interval and D does not, the two d
 - The Hartree part of W times 1 + 1e-5. The mean of this part in a level is of the order of 1 Ry, so we expect about +1e-5 Ry, above ū.
 
 **Limits.** One thread, one self-consistent run (about 5 minutes, 4 GB). Results go to `levels.toml`; `run.jl` and `results.toml` stay as they are.
+
+**Changes after this plan was committed**, before any level was computed: the self-consistent run and the runs with our density are two processes at the
+same time, with one thread each, to save time. Nothing else in the plan changes.
