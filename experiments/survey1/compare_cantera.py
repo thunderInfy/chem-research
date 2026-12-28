@@ -2,7 +2,8 @@
 
 Our reader against Cantera's ck2yaml, for the mechanisms of mechanisms.py. ck2yaml gets copies in out/survey1/ck2yaml/,
 with the repairs that are printed. Compared: the species list, the number of reactions, both sides of every reaction, k of
-every direction that `chemcert collision` tests at 500, 1000 and 2000 K, epsilon and sigma of every species, and the
+every direction that `chemcert collision` tests at 500, 1000 and 2000 K, k of both directions of every PLOG line at the same
+T and at the pressures of plog_pressures(), epsilon and sigma of every species, and the
 number of reactions whose elements do not balance (counted here from Cantera's reactions and compositions, exactly:
 the shortest decimal that gives Cantera's float is the number printed in the file, up to 15 digits).
 
@@ -22,7 +23,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mechanisms import MECHANISMS, OUT, options, paths  # noqa: E402
 
 from chemcert.balance_check import ball, log_ball  # noqa: E402
-from chemcert.collision_check import EXPLICIT, Ratio, load  # noqa: E402
+from chemcert.collision_check import (PLOG, STANDARD_PRESSURE, Direction, Ratio, channel as channel_of,  # noqa: E402
+                                      is_plog, load, ways)
+from chemcert.mechanism import plog_table  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results" / "cantera.json"
 TEMPERATURES = 500, 1000, 2000
@@ -105,6 +108,64 @@ def sides(reaction):
             for side in (reaction.reactants, reaction.products)]
 
 
+def plog_pressures(table):
+    """{what: [pressures in atm]}: every printed one, one between the two middle ones, one below and one above all."""
+    printed = [pressure.value for pressure, _ in table]
+    middle = len(printed) // 2
+    between = Fraction(round((float(printed[middle - 1]) * float(printed[middle])) ** 0.5, 6))
+    return {"printed": printed, "between two": [between], "below the lowest": [printed[0] / 10],
+            "above the highest": [printed[-1] * 10]}
+
+
+def compare_plog(problem, theirs, thermo):
+    """k of every PLOG line, forward and from thermo in reverse, also of those that the collision check does not test: the
+    number of reactant molecules does not matter here."""
+    found = {"lines": 0, "directions": 0, "k compared": {}, "largest relative difference": 0.0, "directions with another k": []}
+    for r in problem.mechanism.reactions:
+        if not is_plog(r):
+            continue
+        table, reason = plog_table(r)
+        if reason or f"{r.line}f" not in theirs:
+            raise SystemExit(f"line {r.line}: {reason or 'not in the converted file'}")
+        found["lines"] += 1
+        reaction = theirs[f"{r.line}f"]
+        left, right = sides(reaction)
+        if reaction.third_body:  # for a PLOG line ck2yaml takes M out
+            raise SystemExit(f"line {r.line}: Cantera has a third body")
+        for way, _, _, kind, _ in ways(r):
+            if way == "r" and r.arrow == "=>":
+                continue
+            found["directions"] += 1
+            worst = [0.0]
+            line = channel_of(r, way, kind, table)
+            for what, pressures in plog_pressures(table).items():
+                for pressure in pressures:
+                    direction, exact = Direction("", (), PLOG, (line,)).at_pressure(pressure)
+                    if not exact:
+                        raise SystemExit(f"line {r.line}: only an upper bound between the pressures")
+                    ratio = object.__new__(Ratio)  # its terms need no transport data
+                    ratio.direction, ratio.problem = direction, problem
+                    for t in TEMPERATURES:
+                        low = frozenset(n for n in line.nu or () if t <= problem.thermo.species[n].tmid.value)
+                        own = sum(float(term.a * term.exponent(ball(Fraction(t)), log_ball(Fraction(t))).exp())
+                                  for term in (ratio._term(c, low) for c in direction.channels))
+                        k = reaction.rate(t, float(pressure) * ct.one_atm)
+                        if way == "r":
+                            # ln c0 of the standard pressure, 1 atm
+                            log_c = log(float(STANDARD_PRESSURE) / (ct.gas_constant * t))
+                            k *= exp(sum((right.get(n, 0) - left.get(n, 0)) * (thermo[n].h(t) / t - thermo[n].s(t)
+                                         - ct.gas_constant * log_c) / ct.gas_constant for n in {**left, **right}))
+                        k *= 1000 ** (sum((right if way == "r" else left).values()) - 1)
+                        found["k compared"][what] = found["k compared"].get(what, 0) + 1
+                        difference = abs(own - k) / max(abs(own), abs(k)) if own or k else 0.0
+                        found["largest relative difference"] = max(found["largest relative difference"], difference)
+                        if difference > max(1e-9, worst[0]):
+                            worst = [difference, float(pressure), t, own, k]
+            if worst[0]:
+                found["directions with another k"].append([f"{r.line}{way}", *worst])
+    return found
+
+
 def compare(key):
     problem = load(*paths(key), Fraction(500), Fraction(2000), **options(key))
     files, repairs = copies(key, problem)
@@ -162,6 +223,8 @@ def compare(key):
         g = {name: (data.h(t) / t - data.s(t)) / ct.gas_constant for name, data in thermo.items()}
         log_c = log(ct.one_atm / (ct.gas_constant * t))  # kmol/m3
         for direction in problem.directions.values():
+            if direction.kind == PLOG:
+                continue  # compare_plog
             for channel, term in zip(direction.channels, Ratio(direction, problem).terms(Fraction(t), Fraction(t)),
                                      strict=True):
                 line, way = channel.name[:-1], channel.name[-1]
@@ -185,6 +248,8 @@ def compare(key):
                     largest = max(largest, difference)
     result.update({"k compared": compared, "directions with another k": list(k_differ.values()),
                    "largest other relative difference": largest})
+    if any(is_plog(r) for r in ours.reactions):
+        result["PLOG"] = compare_plog(problem, theirs, thermo)
 
     if not refused:
         for s in species:

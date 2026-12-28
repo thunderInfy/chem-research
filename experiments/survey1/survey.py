@@ -76,7 +76,8 @@ def check_thermo(key):
 
 
 def row(item):
-    return {name: item[name] for name in ("channels", "direction", "class", "T", "low", "within_digits", "verdicts")}
+    names = "channels", "direction", "class", "T", "P", "low", "within_digits", "verdicts"
+    return {name: item[name] for name in names if name in item}
 
 
 def verdict_table(items):
@@ -88,6 +89,23 @@ def verdict_table(items):
         for f, verdict in item["verdicts"].items():
             entry[f][verdict] += 1
     return found
+
+
+def plog_facts(problem, accepted):
+    """How the tested PLOG directions are built, and the printed rates that are not shown to be positive."""
+    directions = [d for d in problem.directions.values() if d.kind == collision_check.PLOG]
+    grids = [{tuple(p.value for p, _ in c.rate) for c in d.channels} for d in directions]
+    plain = {d.label.replace("(+M)", "") for d in problem.directions.values() if d.kind != collision_check.PLOG}
+    lines = {r.line for r in problem.mechanism.reactions if collision_check.is_plog(r)}
+    return {"lines": len(lines), "single directions": sum(len(d.channels) for d in directions),
+            "not tested": Counter(reason for line, *_, reason in problem.excluded if line in lines),
+            "tested": len(directions), "several lines": sum(len(d.channels) > 1 for d in directions),
+            "lines with different pressures": ["+".join(c.name for c in d.channels)
+                                               for d, grid in zip(directions, grids) if len(grid) > 1],
+            "also as a line of another form": ["+".join(c.name for c in d.channels) for d in directions
+                                               if d.label in plain],
+            "not positive": {k: t for i in accepted for k, t in i.get("not_positive", {}).items()},
+            "sign not shown": ["+".join(i["channels"]) for i in accepted if i["high"] is None]}
 
 
 def check_collisions(key, name):
@@ -103,7 +121,7 @@ def check_collisions(key, name):
     range_lines = [f"{line}{way}" for line, way, _, reason in problem.excluded
                    if reason == collision_check.THERMO_RANGE]
     return {"lines": len(problem.mechanism.reactions), "directions tested": len(accepted),
-            "verdicts": verdict_table(accepted),
+            "verdicts": verdict_table(accepted), "PLOG": plog_facts(problem, accepted),
             "not tested": Counter(reason for *_, reason in problem.excluded),
             "thermo range": range_lines,
             "exceeding": [row(i) for i in sorted(accepted, key=lambda i: -Fraction(i["low"]))

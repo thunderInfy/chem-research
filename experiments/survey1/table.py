@@ -16,13 +16,12 @@ from mechanisms import FACTORS, MECHANISMS, RANGES, ROOT  # noqa: E402
 
 RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "survey.md"
 F = [str(f) for f in FACTORS]
-CLASSES = "forward", "explicit reverse", "reverse from thermo", "high-pressure limit"
+CLASSES = "forward", "explicit reverse", "reverse from thermo", "PLOG", "high-pressure limit"
 TOTALS = "complete", "complete for [M] -> 0", "with high-pressure limits", "incomplete"
 # the reasons of chemcert.collision_check, in the order of the table, with a short heading
 REASONS = {
     "one reactant molecule": "one reactant", "a third body takes part": "third body",
     "three or more reactant molecules": "3 or more reactants",
-    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": "PLOG",
     "irreversible: no reverse rate": "no reverse (=>)", "the thermo data do not cover the range": "thermo range",
     "transport data of a reactant: several transport entries that differ": "transport entries differ",
     "transport data of a reactant: no transport data": "no transport data", "A = 0": "A = 0",
@@ -74,10 +73,10 @@ def rounding(rows):
 
 
 def findings_table(results, name, most=6):
-    """The largest ratios of each mechanism."""
+    """The largest ratios of each mechanism, without PLOG."""
     rows = []
     for r in results.values():
-        found = sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
+        found = sorted((e for e in r["collision"][name]["exceeding"] if e["class"] != "PLOG"), key=lambda e: -Fraction(e["low"]))
         for e in found[:most]:
             rows.append([r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), e["class"],
                          f"{float(Fraction(e['low'])):.3g}", f"{float(Fraction(e['T'])):.0f}"])
@@ -86,16 +85,50 @@ def findings_table(results, name, most=6):
     return markdown(["Mechanism", "direction", "line", "class", "k/k_lim at least", "at T (K)"], rows)
 
 
+def plog_findings_table(results, name, above=10):
+    """Every PLOG direction that is REFUTED at this factor."""
+    rows = [[r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), f"{float(Fraction(e['low'])):.3g}",
+             f"{float(Fraction(e['T'])):.0f}", f"{float(e['P']):g}"]
+            for r in results.values() for e in sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
+            if e["class"] == "PLOG" and e["verdicts"][str(above)] == "REFUTED"]
+    return markdown(["Mechanism", "direction", "line", "k/k_lim at least", "at T (K)", "at P (atm)"], rows)
+
+
+def plog_table(results):
+    """The mechanisms with PLOG lines: what is tested, and why the other directions are not."""
+    rows = []
+    for r in results.values():
+        for name, c in r["collision"].items():
+            p = c["PLOG"]
+            if p["lines"]:
+                left = "; ".join(f"{REASONS[reason]} {n}" for reason, n in p["not tested"].items())
+                assert not p["not positive"] and not p["sign not shown"], r["name"]
+                rows.append([r["name"], name, p["lines"], 2 * p["lines"], p["single directions"], p["tested"],
+                             p["several lines"], len(p["lines with different pressures"]), exceeding(c["verdicts"].get("PLOG")),
+                             left])
+    return markdown(["Mechanism", "T (K)", "PLOG lines", "directions", "tested", "as sums over duplicates", "sums of several lines",
+                     "of these with different pressures", "REFUTED at 1 / 2 / 10 / 100", "not tested"], rows)
+
+
+def cantera_plog_table(results, cantera):
+    rows = []
+    for key, c in cantera.items():
+        if p := c.get("PLOG"):
+            rows.append([results[key]["name"], p["lines"], p["directions"], *p["k compared"].values(),
+                         f"{p['largest relative difference']:.0e}", len(p["directions with another k"])])
+    return markdown(["Mechanism", "PLOG lines", "directions", "k at printed P", "between two", "below the lowest", "above the highest",
+                     "largest relative difference", "directions with another k"], rows)
+
+
 def collision_table(results, name):
     rows = []
     for r in results.values():
         c = r["collision"][name]
         left = sum(c["not tested"].values())
-        plog = c["not tested"].get("PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit", 0)
         rows.append([r["name"], *(exceeding(c["verdicts"].get(k)) for k in CLASSES),
-                     f"{left}" + (f", {plog} of them PLOG" if plog else ""), c["not tested"].get(
+                     left, c["not tested"].get(
                          "the thermo data do not cover the range", 0), rounding(c["exceeding"])])
-    return markdown(["Mechanism", "forward", "explicit reverse", "reverse from thermo", "high-pressure limit", "not tested",
+    return markdown(["Mechanism", "forward", "explicit reverse", "reverse from thermo", "PLOG, at any P", "high-pressure limit", "not tested",
                      "of these, for the thermo range", "REFUTED that rounding could undo"], rows)
 
 
@@ -171,7 +204,9 @@ def tables():
     for name in RANGES:
         found |= {f"collision {name}": collision_table(results, name), f"total {name}": total_table(results, name),
                   f"not tested {name}": not_tested_table(results, name)}
+        found[f"findings PLOG {name}"] = plog_findings_table(results, name)
     found["findings"] = findings_table(results, "500-2000")
+    found |= {"PLOG": plog_table(results), "cantera PLOG": cantera_plog_table(results, cantera)}
     return found
 
 
