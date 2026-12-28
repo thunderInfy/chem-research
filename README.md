@@ -129,6 +129,7 @@ uv run python -m chemcert.balance_count_check out/h2-count.json cache/h2_v1b_mec
 number within a factor 1.1, 2, 10 and 1000, and what the large ones have in common. It uses floats and proves nothing.
 
 Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
+Effect of the n-heptane reverse rates on a simulated ignition delay: [notes/ignition-delay.md](notes/ignition-delay.md).
 
 ## Certified energies of model solids
 
