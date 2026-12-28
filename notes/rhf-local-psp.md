@@ -12,6 +12,7 @@ has a checker for one k-point, section 8 the checker for the energy per cell and
 experiment. Two constants that do not depend on the state are left out (section 1).
 
 **What it rests on.** The proofs in this note and the two older ones, which second readers have read but nobody has verified formally; the code of the checker; python-flint and FLINT; and the log of the run, which the final sum trusts. Section 8 has the details.
+As a test from outside, the plane-wave code DFTK gives −1.4058218 Ry for the same model, inside the interval **[tested]** (end of section 8).
 
 It took 3.14 CPU-hours, with a certificate of 34 kB. The bar we had set was 1e-3 Ry, 4 CPU-hours and 5 MB. An earlier full run, with a trial density that a bug in our float code had spoiled, gave an enclosure 0.0283 Ry wide, which is of no use; section 8 tells that story too.
 Sections 3 and 5 are the estimates that led to the run. We keep them, marked as made before it.
@@ -52,7 +53,7 @@ constant of the 3D note. So V and V_rho are in the same units.
 
 **G = 0.** The −Z/r tail, the electrons' Hartree term and the ions' repulsion each diverge at G = 0 and cancel in a neutral cell. We set V_0 = 0 and
 rho_0 plays no part in D. Two constants are dropped, and neither depends on the state: the ion–ion (Ewald) energy, and what is left of V at G → 0, per
-cell 2 · (2/Ω)[2πZ r_loc² + (2π)^{3/2} r_loc³ (C1 + 3C2)] = −0.000137 Ry. An energy to be compared with another code needs both added back.
+cell 2 · (2/Ω)[2πZ r_loc² + (2π)^{3/2} r_loc³ (C1 + 3C2)] = −0.000137 Ry. An energy to be compared with another code needs both added back, unless that code can leave them out too, as DFTK can (end of section 8).
 
 **Lattice constant.** a = 7.4 bohr = 3.9159 Å, our choice. It is close to a = 3.915(2) Å for fcc ⁴He at 38.5 K and 0.493 GPa, a neutron
 measurement of Thomlinson, Eckert and Shirane (1978) that we know only as quoted by Herrero (2008).
@@ -352,6 +353,7 @@ with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 - Goedecker, Teter and Hutter (1996), Phys. Rev. B 54, 1703, [arXiv mtrl-th/9512004v1](https://arxiv.org/abs/mtrl-th/9512004): the form of the potential and its tables 5 and 6, as extracted text.
 - CP2K, [`data/GTH_POTENTIALS`](https://raw.githubusercontent.com/cp2k/cp2k/master/data/GTH_POTENTIALS), master branch, header "Last update (02.04.2024, MK)", accessed 2026-12-28: the helium entry.
 - Herrero (2008), [arXiv 0804.0538v1](https://arxiv.org/abs/0804.0538): only the passage that quotes the lattice constant of Thomlinson, Eckert and Shirane (1978), Phys. Rev. B 18, 1120. We did not read the 1978 paper.
+- Herbst, Levitt and Cancès (2021), "DFTK: A Julian approach for simulating electrons in solids", JuliaCon Proceedings 3(26), 69, [doi 10.21105/jcon.00069](https://doi.org/10.21105/jcon.00069): the reference for DFTK. We checked the citation and read parts of the program's source, not the paper.
 - Rump (2006), "Verification of positive definiteness": **not read.**
 
 In this repository: rhf-3d.md, rhf-kgrid-3d.md, dft-scoping.md, `experiments/rhf3/check.py`, `experiments/rhf1k/estimate3d.py`. We did not search the literature for earlier certified energies with a published pseudopotential, so we say nothing
@@ -809,3 +811,56 @@ A test compares this hash with the one of the files in the repository. If one of
     uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json LOG
 
 It uses two processes for the k-points and one for (3)', and goes on where it stopped if it is started again with the same LOG.
+
+### Compared with DFTK [tested]
+
+All earlier tests of the energy used our own code. A wrong convention, such as a factor 2, a unit or a sign, that is in both our proof and our program would pass them. So we computed the same energy with DFTK, a plane-wave code in Julia by Herbst, Levitt and Cancès (2021)
+that shares no code with ours. The runs, the error estimate and the rule for the verdict were committed before DFTK computed any energy, and were not changed afterwards: [`PLAN.md`](../experiments/rhfpsp/dftk/PLAN.md). The estimate uses DFTK's numbers only.
+
+    E_DFTK = −1.40582176 Ry per cell,   estimated error 1.7e-7 Ry.
+
+**It lies inside the interval**, 4.13e-5 Ry above the lower end and 4.66e-4 Ry below the upper end. This is a float result with an estimated error. It proves nothing, and the enclosure does not rest on it.
+
+**Setup.** Terms Kinetic, AtomicLocal and Hartree, two electrons, no temperature. DFTK works in Hartree, and its cutoff of 350 Ha is 700 Ry here.
+
+- *Parameters.* We passed those of section 1. The helium entry that comes with DFTK's pseudopotential library has the same digits and no projectors. At 200 values of K from 1 to 30 bohr⁻¹ DFTK's Fourier coefficients differ from (1) by at most 1.1e-16 Ry.
+- *G = 0.* DFTK sets both V_0 and the Hartree term at G = 0 to zero, as we do. So the energies and the levels can be compared without a shift.
+- *Constants left out.* DFTK has both as separate terms, which we did not include. Its PspCorrection is −0.000136793 Ry, and ours in section 1 is −0.000137. Its Ewald energy is −2.478304 Ry; this note has no value of its own.
+
+**Convergence.** Energies in Ry per cell. Grids are centred at Γ except the shifted one, which is moved by half a step in each direction.
+
+| cutoff, Ha | 4³ grid | change | | k-grid | 300 Ha |
+|---|---|---|---|---|---|
+| 100 | −1.40440117 | | | 2³ | −1.39276416 |
+| 150 | −1.40569521 | −1.3e-3 | | 4³ | −1.40579979 |
+| 200 | −1.40579028 | −9.5e-5 | | 6³ | −1.40582168 |
+| 250 | −1.40579884 | −8.6e-6 | | 6³ shifted | −1.40582164 |
+| 300 | −1.40579979 | −9.6e-7 | | 8³ | −1.40582164 |
+| 350 | −1.40579992 | −1.3e-7 | | **8³, 350 Ha** | **−1.40582176** |
+
+The error estimate is the sum of the last change with the cutoff, 1.26e-7, the larger difference between the 8³ grid and the two 6³ grids, 4.5e-8, and the last change in the self-consistent iteration, 6e-15. The effects of cutoff and k-grid are additive to within 2.3e-10 Ry.
+
+The reported energy is the sum of 3.91268673 (kinetic), −6.42089172 (local potential) and 1.10238322 (Hartree).
+
+**Levels**, with DFTK's density of the 8³ run at 350 Ha:
+
+| Ry | DFTK | this note |
+|---|---|---|
+| highest occupied level, at (1, ½, 0) | −0.0832551 | ū = −0.0832544, an upper bound for our trial density |
+| second level at L | 0.635377 | 0.6354 |
+
+The two densities differ slightly and our potential is cut off at 30 bohr⁻¹, so the first row is not a test of the bound. We computed these levels at the two points only and did not search for the extrema with DFTK.
+
+**Why it lies near the lower end [estimate, made after the result].** The largest part of the width, 4.26e-4 Ry for the density, enters only the upper bound of (10). If our trial density is nearly exact, the energy should lie above the lower end by
+2A_f + 2τ, which is 4.04e-5 Ry, plus at most 1.1e-6 for 2⟨ū − l⟩. DFTK's energy is 4.13e-5 above it.
+
+**What the comparison can detect.** An error in a convention shows if it moves the energy down by more than 4.1e-5 Ry or up by more than 4.7e-4 Ry. Take the constant of −0.000137 Ry. Had DFTK included it and we not, its energy would have been
+9.5e-5 Ry below the interval. The other way round, it would still have been inside, and we would not have noticed. As a negative control we gave the Hartree term a factor ½, on the 4³ grid at 300 Ha: the energy is −2.103113 Ry, 0.697 Ry below the interval. That is a gross error and says nothing about small ones.
+
+**What it does not cover.**
+
+- Both codes use the same published form of the pseudopotential and the same digits from CP2K. If we and DFTK misread that form in the same way, the two still agree.
+- Errors in the proof or in the checker that move the bounds by less than the distances above, or that make the interval wider or narrower with DFTK's energy still inside.
+- Real helium. The model is that of section 1, with no exchange and no correlation.
+
+**Files.** DFTK 0.8.2, Julia 1.10.14, PseudoPotentialData 0.3.3. The script, its environment and all results are in [`experiments/rhfpsp/dftk`](../experiments/rhfpsp/dftk/README.md). The self-consistent runs took 17 minutes together on one thread, with 3.9 GB of memory at the peak. The merge check does not run Julia; a test applies the rules of the plan to the stored results.
