@@ -59,8 +59,9 @@ data of all tested species are defined.
 So the printed kf/kr are not exactly consistent with any thermo data, at any T in the range: at least one is off by a
 factor of 1.030 or more. But they are compatible with zero inconsistency within the printed digits: at every T, some
 rate parameters that round to the printed ones are consistent. This is a weak statement, because the digits are coarse.
-Along the worst cycle the resolution is 0.085 to 0.116, more than the size at every T listed, so the check could not
-have seen an inconsistency along that cycle smaller than about a factor of 1.09 to 1.12. The consistent parameters may
+Along the worst cycle the resolution is 0.085 to 0.116 (computed in floats, not certified), more than the size at every T
+listed, so the check could not have seen an inconsistency along that cycle smaller than about a factor of 1.09 to 1.12
+(from the same floats). The consistent parameters may
 differ from one T to the next; we have not shown that one set works at every T.
 
 | T/K | size as printed | resolution | own thermo as printed | own thermo within digits | least squares (17 entries) |

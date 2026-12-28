@@ -42,8 +42,8 @@ checker does not verify it.
 - We do not say that any of these jumps matters in a simulation. That needs a limit from the user.
 - ln Kc was computed for the 309 of 325 reactions that are reversible and have no `REV` rate (28 of 28 in h2o2).
 
-**cp/R >= 5/2.** H is below 5/2 by at most about 1.74e-9 near 1456.31 K, which rounding of the printed digits can
-explain. N is below by about 1.36e-3 near 2115.17 K, which rounding cannot explain.
+**cp/R >= 5/2.** H is below 5/2 by about 1.74e-9 at 1456.31 K (the value at this one temperature, not a proven maximum),
+which rounding of the printed digits can explain. N is below by about 1.36e-3 near 2115.17 K, which rounding cannot explain.
 
 ## How the verdicts depend on the assumptions
 

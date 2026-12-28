@@ -9,8 +9,8 @@ certificate is rejected, a command fails, or a case could not run because an inp
 Certificates, logs and results go to out/recheck/NAME/. A case that came out the same is not run again until its input
 files, src/chemcert, the survey scripts, uv.lock, this script or its published values change.
 
-Rounding. The hand-written tables round to nearest; the reports and the survey tables round a lower bound down and an
-upper bound up. Each group of numbers in published.json says which ("nearest", "down", "up"), and the comparison is at
+Rounding. Lower bounds are rounded down and upper bounds up, in the notes as in the reports and the survey tables; only
+numbers that are not bounds are rounded to nearest. Each group of numbers in published.json says which ("nearest", "down", "up"), and the comparison is at
 the digits given there. A group without "round" is compared as text: counts, verdicts, and whole table rows of the
 survey, which experiments/survey1/table.py rounds outward itself. If we have two bounds on a number, both must round to
 the published one. Largest ratios appear with their lower bound ("low") and, where one was published, the upper ("high").
