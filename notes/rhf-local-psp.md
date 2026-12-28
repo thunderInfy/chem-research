@@ -1,19 +1,24 @@
-# A published local pseudopotential: fcc helium, tail bounds and go / no-go
+# A published local pseudopotential: fcc helium, tail bounds and the energy per cell
 
 2026-12-28. This asks whether the full-zone energy enclosure of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the k-grid note"), built on
 [rhf-3d.md](rhf-3d.md) ("the 3D note"), also works for a published pseudopotential, whose Fourier coefficients never end. Section 7
-has a checker for one k-point, section 8 the checker for the energy per cell. One full run was made, with a trial density that a bug in our float code had spoiled: its enclosure is 0.0283 Ry wide and of no use.
-The bug is repaired and the constants are chosen again; the new full run has not been made. Section 8 has the account, with the old and new numbers.
+has a checker for one k-point, section 8 the checker for the energy per cell and its full run.
 
-**What a certified number would mean.** It would be about one stated model: reduced Hartree–Fock, so no exchange and no correlation; a
-pseudopotential that was fitted for LDA, not for this model; one atom per fcc cell, nuclei fixed. It would not be the energy of solid helium.
+**Result [checked].** For the model of section 1, over all 1661 k-point orbits of a 40³ grid, with the k-grid error and the tail of the potential included:
 
-**Answer: go**, for helium at a = 7.4 bohr, with less room in time than we first thought. **[estimate]** A width of about 5.0e-4 Ry per cell for about 3.2 CPU-hours (2.1 to 4.8) and a certificate of
-34 kB. This is projected from the checker of section 8, with real enclosures, at 24 of 1661 k-points. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB. If every k-point were as slow as the slowest one, the time would be over the bar.
+    −1.40586310  ≤  E_inf  ≤  −1.40535577  Ry per cell,   width 5.074e-4 Ry (rounded up).
+
+**What this number means.** It is about one stated model: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with
+experiment. Two constants that do not depend on the state are left out (section 1).
+
+**What it rests on.** The proofs in this note and the two older ones, which second readers have read but nobody has verified formally; the code of the checker; python-flint and FLINT; and the log of the run, which the final sum trusts. Section 8 has the details.
+
+It took 3.14 CPU-hours, with a certificate of 34 kB. The bar we had set was 1e-3 Ry, 4 CPU-hours and 5 MB. An earlier full run, with a trial density that a bug in our float code had spoiled, gave an enclosure 0.0283 Ry wide, which is of no use; section 8 tells that story too.
+Sections 3 and 5 are the estimates that led to the run. We keep them, marked as made before it.
 
 - The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.41e-5 Ry of width (rounded up) and one line of proof.
 - The short core does need 600 Ry and 25,000 plane waves, but only for the trial vector, which never enters a matrix. The matrices have
-  n ≈ 290 at each of 1661 k-points, and n = 2229 a few times in total. This needs two bounds that the earlier notes do not have,
+  n ≈ 290 at each of 1661 k-points, and n = 2229 twice. This needs two bounds that the earlier notes do not have,
   (6) and (8). With the lower bound of the 3D note it would be n ≈ 10,000 at every k-point.
 - The k-grid is what costs: m = 40.
 
@@ -243,9 +248,9 @@ terms ½|rho~ − rho|²:
 - rho iterated at 120, 200, 300 Ry against trial vectors at 600 Ry, same 4×4×4 grid: 9.8e-5, 1.8e-6, 3.7e-8.
 - grid 4³ against 2³, 6³ against 4³, 8³ against 6³, at 80 Ry: 2.7e-4, 3.5e-9, 1.9e-9. With the wrong density the last two were 2.2e-6 and 1.1e-6.
 
-So rho from an 8×8×8 grid at 600 Ry should do. This section assumes |rho~ − rho| = 0.003, which is cautious. Section 8 has the measured value, 1.2e-5.
+So rho from an 8×8×8 grid at 600 Ry should do. This section assumes |rho~ − rho| = 0.003, which is cautious. The full run gave 1.19e-5, rounded up (section 8).
 
-**Error split** at m = 40, trial vectors at 600 Ry, R = 30, without slack in g (section 8 has the one for the certificate):
+**Error split** at m = 40, trial vectors at 600 Ry, R = 30, without slack in g (section 8 has the one of the full run):
 
 | part | Ry |
 |---|---|
@@ -314,27 +319,27 @@ here is that large, and our conversion through Python integers would come near t
 **Rump's a priori bound** (2006) shows positive definiteness from the mere success of a float Cholesky factorisation, with a shift of the order of n · 1.1e-16 · trace. For n = 290 that is about 2e-10, much smaller than ‖R‖, and it saves the
 product. It needs a rounding model for the BLAS and LAPACK in use. We quote its form from memory and did not read the paper. As the exact product costs 0.2 s, there is no reason to take it.
 
-## 5. Verdict [estimate]
+## 5. Verdict
 
-**Go**, for helium at a = 7.4 bohr:
+**Go**, for helium at a = 7.4 bohr. This was the decision before the full run; the last column is what the run gave.
 
-| | bar | estimate |
-|---|---|---|
-| width, Ry per cell, rounded up | 1e-3 | 5.0e-4; 5.7e-4 if ū − l were everywhere as large as the largest seen |
-| CPU-hours to check | 4 | 3.2; 2.1 to 4.8 if every k-point took as long as the fastest or the slowest of 24 |
-| certificate | 5 MB | 0.03 MB |
+| | bar | estimate before the run | full run [checked] |
+|---|---|---|---|
+| width, Ry per cell, rounded up | 1e-3 | 5.0e-4; 5.7e-4 if ū − l were everywhere as large as the largest seen | 5.074e-4 |
+| CPU-hours to check | 4 | 3.2; 2.1 to 4.8 if every k-point took as long as the fastest or the slowest of 24 | 3.14 |
+| certificate | 5 MB | 0.03 MB | 0.034 MB |
 
 with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n ≈ 290. The terms are in section 8. Since helium passes, we did not look at a compressed cell or at another potential, and nothing here says how those would do.
 
 (10)' was not computed for helium. If it gains the factor 8 in alpha² it gave for the other crystals, a lower cutoff for the trial vectors would do.
 
-**Least certain:**
+**Least certain** before the run, and what the run says:
 
-1. **The time.** It is measured with enclosures, but at 24 of 1661 orbits and on a machine shared with other jobs. The mean of 18 was 6.8 CPU s and that of six more, later, 4.5; the old full run had 6.0 over 1240 orbits, which would mean 2.8 CPU-hours here. The slowest orbit would mean 4.8, over the bar.
-2. **The margin at L** is 0.0134u = 0.0096 Ry, the smallest of the 24 orbits. In the old full run too the smallest margin of all 1240 orbits was at L, and at the neighbours we tried it is larger, so we expect no smaller one. One orbit without margin, or with a level above U, would make the full run end in UNKNOWN.
-3. **The steepness in m.** B² changes by 2.1 per unit of m, so a few percent in |ζ| decide about one or two units of m. The width stays below 1e-3 down to m = 38.
-4. **|rho~ − rho| against the 40³ grid** was not computed. It is 1.05e-5 on the 8³, 12³ and 16³ grids, and the width would stay below 1e-3 up to about 0.014. This is the term that spoiled the first full run, so it is now compared with `check.py` itself on a complete 8³ grid (section 8).
-5. **c_w and the band edges.** c_w does not depend on rho. It was largest at k = 0 at every orbit we looked at. The highest occupied level is at (1, ½, 0) and the lowest second level at L in what we computed; the old full run had its highest ū and its smallest margin at the same places among all 1240 orbits.
+1. **The time.** It was projected from 24 of 1661 orbits, on a machine shared with other jobs. The mean of 18 was 6.8 CPU s and that of six more, later, 4.5. The full run had a mean of 6.68, on the same shared machine, so another run may take a different time.
+2. **The margin at L** is 0.0134u = 0.0096 Ry, the smallest of the 24 orbits. We expected no smaller one, and there is none among the 1661. The lowest level is below U at every orbit, too.
+3. **The steepness in m.** B² changes by 2.1 per unit of m, so a few percent in |ζ| decide about one or two units of m. The width stays below 1e-3 down to m = 38 **[estimate]**. The run is for m = 40 only.
+4. **|rho~ − rho| against the 40³ grid** had not been computed. It was 1.05e-5 on the 8³, 12³ and 16³ grids, without the part beyond the cutoff. This is the term that spoiled the first full run. The new one gives 1.19e-5 with that part, against 1.2e-5 projected.
+5. **c_w and the band edges.** c_w does not depend on rho. Over all 1661 orbits it is largest at k = 0, ū is highest at (1, ½, 0) and the margin of (8) is smallest at L, as at the orbits we had looked at.
 6. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
    sections 3, 7 and 8, the older notes and the code were not part of it. Sections 7 and 8 have had the second readings they mention, also by a model, and none since the repair.
 7. (3)' is proven for a = 0.35 and 0.65 only. The k-grid part of the table in section 3 uses up to six values of a, the others with float estimates of b. The checker uses only 0.35 there.
@@ -457,12 +462,12 @@ We take U = −0.082, a slack of 1.25e-3 Ry. **[estimate]** at m = 40 with |rho~
 | alpha, 2B | 0.01850, 0.00960 | **0.01852, 0.00986** | 0.01856, 0.01030 | 0.01867, 0.01151 |
 | width | 4.76e-4 | **4.85e-4** | 5.01e-4 | 5.44e-4 |
 
-The slack costs 9e-6 Ry, or 2%. With U = −0.082 the width is 2.2e-3 at m = 36, 9.0e-4 at 38, 6.4e-4 at 39, 3.9e-4 at 41 and 3.3e-4 at 42. The checker's own numbers give 4.92e-4 at m = 40 (section 8): its c_w is a little larger.
+The slack costs 9e-6 Ry, or 2%. With U = −0.082 the width is 2.2e-3 at m = 36, 9.0e-4 at 38, 6.4e-4 at 39, 3.9e-4 at 41 and 3.3e-4 at 42. The checker's own numbers at 18 orbits gave 4.92e-4 at m = 40: its c_w is a little larger. The full run gives 5.074e-4, since alpha is larger than those orbits suggested (section 8).
 
 ### |rho~ − rho|
 
 **Withdrawn.** This place had a table of one float step from the first `rho.json` (4.3e-5, 8.1e-4 and 1.1e-3 on the 8³, 12³ and 16³ grids) and the value 1.5e-3 drawn from it. The step used the wrong density, so rho was tested against the same mistake that had made it.
-The full run found 0.207. Section 8 has the numbers of the repaired step.
+The first full run found 0.207. Section 8 has the numbers of the repaired step.
 
 ### Measured
 
@@ -487,7 +492,7 @@ The rehearsal had 5.5 s. At L, the one point we ran twice, the checker took 5.2 
 separate that from the differences between k-points. The run after the repairs took 5.5 to 7.5 s, 6.10 on average, so the added checks cost nothing visible; we keep the older times in the tables. The two counts below
 took 112 and 118 s this time. Peak memory: 0.29 GB. The enclosures of all V_G, once: 0.5 s.
 
-**The time of a full run** is projected in section 8, from the program that does it.
+**The time of the full run** is in section 8, next to its projection.
 
 **(3)' [checked]** at k = 0 with n = 2229 (E = 166u, F = 624u, 14,132 waves in Q_1):
 
@@ -518,8 +523,8 @@ minutes and are not in the test suite.
 ## 8. The checker for the energy per cell
 
 [`check.py`](../experiments/rhfpsp/check.py) turns a certificate into an enclosure of E_inf for V itself, tail and k-grid error included, or prints UNKNOWN. [`make.py`](../experiments/rhfpsp/make.py)
-writes the certificate; nothing in it is trusted. **There is no useful enclosure for helium yet.** One full run was made, with a bad rho (next). The certificate for the next one, [`helium-40.json`](../experiments/rhfpsp/certificates/helium-40.json),
-is marked as a draft and claims no energy. What has run with it: both counts for (3)' and 24 of the 1661 orbits. With its rho and constants a complete 8³ grid has run too, and the whole program has run on a small model.
+writes the certificate; nothing in it is trusted. There were two full runs for helium. The first had a bad rho, and its enclosure is of no use (next). The second, with the certificate [`helium-40.json`](../experiments/rhfpsp/certificates/helium-40.json),
+gives the enclosure at the head of this note; "The full run" at the end of this section has its numbers.
 
 ### The first full run, and what was wrong
 
@@ -561,8 +566,8 @@ where psi is real, both are the same. So `rho.json` was nearly a fixed point of 
 | pairs (a, b) | (0.35, 1.60), (0.65, 5.1) | (0.35, 1.48), (0.65, 5.0) |
 | width at m = 36 | 5.7e-4 | 2.2e-3 |
 | m, orbits | 36, 1240 | 40, 1661 |
-| width projected | 5.7e-4 | 5.0e-4 |
-| CPU-hours projected | 2.1 | 3.2 |
+| width projected before the run | 5.7e-4 | 5.0e-4 |
+| CPU-hours projected before the run | 2.1 | 3.2 |
 | an error in rho after one step | times 0.32 | times −0.89 |
 
 The potential, its tail, c_w, the small model and sections 2 and 4 do not depend on rho, apart from the few numbers there that quote b, sum|W_G|, a gain or a margin. Everything in section 3 that does was computed again.
@@ -629,7 +634,7 @@ The conditions on which soundness depends raise an exception and are not `assert
 
 ### U, and the pairs (a, b)
 
-**nu = 0.625, U = −0.082 Ry.** The second level is lowest at L, 0.6354 Ry, and (8) needs some room below it; nu = 0.63 would take 3e-5 Ry off the width **[estimate]** and halve that room. The top of the band is −0.08325 Ry at (1, ½, 0), 1.25e-3 below U. So mu = 0.2715, g = 0.3535.
+**nu = 0.625, U = −0.082 Ry.** The second level is lowest at L, 0.6354 Ry, and (8) needs some room below it; nu = 0.63 would take 3e-5 Ry off the width **[estimate]** and halve that room. The highest ū of the full run is −0.08325 Ry at (1, ½, 0), 1.25e-3 below U. So mu = 0.2715, g = 0.3535.
 
 **Two pairs: a = 0.35, b = 1.48 and a = 0.65, b = 5.0.** A_f, B and alpha use only the first. The second is for (8). With the old rho we had first left it out, and every orbit we tried passed, but with little room between Γ and L. For the potential of that rho **[checked]**:
 
@@ -663,7 +668,7 @@ The start is a self-consistent rho on the 4³ grid at 300 Ry. Then, each time be
 | 600 Ry, 12³ | 3.0e-5 |
 | the final `rho.json` at 600 Ry, on 8³, 12³ and 16³ | 1.05e-5, 1.05e-5, 1.05e-5 |
 
-This took less than 1.5 CPU-hours. From the 12³ to the 16³ grid rho~ changes by 1.8e-8, so we expect 1.05e-5 on the 40³ grid too. With the part beyond 30 bohr⁻¹ we use **1.2e-5**. We did not run the 40³ grid. The width hardly depends on it: 1e-4 would add 3e-6 Ry, and 1e-3 would add 3e-5.
+This took less than 1.5 CPU-hours. From the 12³ to the 16³ grid rho~ changes by 1.8e-8, so we expected 1.05e-5 on the 40³ grid too, and 1.2e-5 with the part beyond 30 bohr⁻¹. The full run gives **1.19e-5** with that part **[checked]**, rounded up. The width hardly depends on it: 1e-4 would add 3e-6 Ry, and 1e-3 would add 3e-5.
 
 **Compared with the checker**, which would have caught the mistake:
 
@@ -673,7 +678,7 @@ This took less than 1.5 CPU-hours. From the 12³ to the 16³ grid rho~ changes b
 
 `measure.py compare` and `measure.py whole` do the first two.
 
-### Measured
+### Measured before the full run
 
 **Per k-point**, at 24 orbits of the 40³ grid, all **[checked]**: at most one level below nu, ū ≤ U, l and ū, density. One process, everything included. c_w is given at t = 1.5 and t = 1. Bounds are rounded outward: ū − l and c_w up, the margin down.
 
@@ -704,20 +709,20 @@ For the potential of the first full run, the same results at all 1240 orbits of 
 - Printed bounds lie on the safe side of the exact numbers.
 - A run killed with SIGKILL while two processes were at work, then started again with a torn last line, gave the same enclosure as an uninterrupted one. This was done once by hand. The test suite does it by cutting the log.
 
-### Go or no-go [estimate]
+### Go or no-go: the projection made before the full run [estimate]
 
-**Go**, but the time is less certain than the width. Nothing in this table is proven for the full grid.
+**Go**, but the time is less certain than the width. This subsection is what we wrote before the run, and nothing in it was then proven for the full grid. The next one compares.
 
 | | bar | projected | from |
 |---|---|---|---|
 | width, Ry per cell | 1e-3 | 5.0e-4 | below |
 | CPU-hours | 4 | 3.2; 2.1 to 4.8 if every orbit took as long as the fastest or slowest of 24 | 1661 · 6.8 s + 200 s for (3)' and the sum |
-| certificate | 5 MB | 0.034 MB | the draft |
+| certificate | 5 MB | 0.034 MB | the draft, without a claim |
 | memory | 4 GB | 2.5 GB for (3)', then 2 · 0.3 GB | measured |
 
-At the mean of the old full run it would be 2.8 CPU-hours. The log is not part of the certificate and would have about 33 MB.
+At the mean of the first full run it would be 2.8 CPU-hours. The log is not part of the certificate and would have about 33 MB.
 
-All numbers in this table are rounded up:
+The terms:
 
 | term of the width, Ry | projected | rests on |
 |---|---|---|
@@ -732,8 +737,70 @@ All numbers in this table are rounded up:
 
 If ū − l were everywhere as large as the largest of the 24, alpha would be 0.0210 and the width 5.7e-4. alpha is the largest part; a higher cutoff for the trial vectors would lower it, at more time per k-point.
 
-What could make the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 24 orbits, but the others have not been looked at. The command for the full run:
+What could have made the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 24 orbits, and the others had not been looked at.
 
-    office detach --log /tmp/helium-40.out -- 'uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json /tmp/helium-40.jsonl'
+### The full run [checked]
 
-It uses two processes for the k-points and one for (3)', so perhaps two hours on two free processors, and can be started again with the same line. `make.py claim` then puts in the two energies, and a second call of the same command gives the verdicts from the log.
+The program ran over all 1661 orbits of the 40³ grid, with the sources of commit 0e90142, and ended with
+
+    −1.40586310  ≤  E_inf  ≤  −1.40535577  Ry per cell.
+
+This is a statement about the model of section 1: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with experiment.
+
+**The claim and its verdicts.** The certificate had no claim when the run was made, so the run printed this line as PROVEN and ended with DRAFT. The two energies have since been put into the certificate, as printed; they are not in the hash, so the log still belongs to it.
+The second call of the checker, which compares the claim with the log and prints VERIFIED or not for each bound, **has not been made yet**, so we report no verdict here.
+
+**The width**, with the projection of the last subsection. The numbers of the run are rounded up:
+
+| term, Ry | projected before the run | full run |
+|---|---|---|
+| 4A_f | 3.68e-5 | 3.6722e-5 |
+| 4τ | 4.41e-5 | 4.4002e-5 |
+| 2⟨ū − l⟩ | 1.1e-6 | 1.1024e-6 |
+| ½(\|rho~ − rho\| + alpha + 2B)² | 4.11e-4 | 4.2551e-4 |
+| of this, alpha | 0.0187 | **0.019194** |
+| of this, 2B | 0.0100 | 0.0099668 |
+| of this, \|rho~ − rho\| | 1.2e-5 | 1.1813e-5, of which 1.4158e-6 beyond the cutoff |
+| **width** | **5.0e-4** | **5.074e-4** |
+
+*Where the projection was wrong.* alpha was 2.6% too low: it was a mean over 18 orbits, and the run takes the mean over all of them with their sizes as weights. It enters squared, which adds 1.5e-5 Ry to the density term. The projected terms add up to 4.93e-4 Ry, which we had rounded up to 5.0e-4; the width found is above both. 2⟨ū − l⟩ is above its rounded projection in the third digit. The other terms are at or below theirs.
+
+**Over all 1661 orbits**, from the log. Margins are rounded down, ū, ū − l and c_w up:
+
+| | value | where |
+|---|---|---|
+| smallest margin of (8) | 0.0134u | L; the next is 0.0153u at (21, 19, 19)/40 |
+| highest ū, Ry | −0.083254414, at least 1.2544e-3 below U | (1, ½, 0) |
+| largest ū − l, Ry | 6.63e-7 | (40, 14, 0)/40 |
+| largest c_w at t = 1, for alpha | 0.6510 | Γ |
+| largest c_w at t = 1.5, for B | 0.5993 | Γ |
+
+| cost | projected before the run | full run |
+|---|---|---|
+| CPU-hours, all | 3.2; 2.1 to 4.8 | 3.14 |
+| CPU s for the 1661 orbits | | 11,102 |
+| CPU s per orbit: mean, smallest, largest | 6.8, 4.3, 10.4 (of 18, 24 and 24 orbits) | 6.68, 4.61, 12.98 |
+| CPU s for both counts of (3)' | about 200, with the sum | 195, and 9 for the potential and the sum |
+| peak memory of one process, GB | 2.5 for (3)', 0.3 for an orbit | 2.46, 0.29 |
+| log, MB | 33 | 33.9 |
+
+The machine was shared. By the clock the run took 6323 s. The slowest orbit was slower than the slowest of the 24 looked at before.
+
+**A sample, computed again.** With a new, empty log we ran 12 orbits once more: L, which has the smallest margin; (40, 14, 0)/40, which has the largest ū − l; Γ, which has the largest c_w; and nine drawn with a fixed seed. Every field of every result (l, ū, margin, norm beyond the cutoff, both c_w², and all 1206 coefficients
+of the density) is the same as in the log of the run. It was the same code with the same versions of the libraries. So this is evidence that the log is what the program computes, at 12 of 1661 orbits; it is not a proof, and it says nothing about an error in the program.
+
+**What it rests on.** The proofs in this note, the k-grid note and the 3D note, which second readers have read (the top of this note says which parts) and nobody has verified formally; the code of the checker; python-flint and FLINT; and the log, which the final sum trusts.
+
+**Versions and files.** Python 3.12.15, numpy 2.5.5, python-flint 0.9.0, FLINT 3.6.0. The log is not in the repository because of its size, 33,882,896 bytes. Its sha256 is
+
+    033d1c79ccb4c7023a57f32edd593b28b1c72fb374ee440ff2fe9b92538190b0
+
+and every line of it carries the hash of the certificate and of the six source files,
+
+    bba42c65149976b79fc11f91aa8fbea46afd99eb0ec685864303052a57fffa43
+
+A test compares this hash with the one of the files in the repository. If one of them is edited, even in a comment, the log no longer belongs to them and the test fails: then revert the edit or make the run again. Without the log, the check is the whole run:
+
+    uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json LOG
+
+It uses two processes for the k-points and one for (3)', and goes on where it stopped if it is started again with the same LOG.

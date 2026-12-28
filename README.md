@@ -144,7 +144,7 @@ Four of the findings compared with their sources, and a search for the fitted ra
 
 ## Certified energies of model solids
 
-Five experiments prove bounds on energies of periodic model systems. A small checker verifies each certificate with
+Six experiments prove bounds on energies of periodic model systems. A small checker verifies each certificate with
 exact and ball arithmetic, so basis truncation, unconverged iterations and rounding are all covered.
 
 | Experiment | What is proved | Note |
@@ -154,7 +154,7 @@ exact and ball arithmetic, so basis truncation, unconverged iterations and round
 | [`experiments/rhf3`](experiments/rhf3/) | The same in 3D, for a model crystal with a gap: width 1.3e-8 Ry per cell on a 2×2×2 k-grid | [notes/rhf-3d.md](notes/rhf-3d.md) |
 | [`experiments/rhf1k`](experiments/rhf1k/) | The 1D energy per cell of the infinite crystal, integrated over the full Brillouin zone, for models with a gap | [notes/rhf-kgrid-1d.md](notes/rhf-kgrid-1d.md) |
 | [`experiments/rhf3k`](experiments/rhf3k/) | The same in 3D for one model crystal, chosen because it is easy (gap about 19 times the band width): width 5.1e-4 Ry per cell | [notes/rhf-kgrid-3d.md](notes/rhf-kgrid-3d.md) |
-| [`experiments/rhfpsp`](experiments/rhfpsp/) | A checker for the same with a published pseudopotential (fcc helium), k-grid error and the endless tail of the potential included. It has run in full on a small model, and once for helium, where a bad trial density made the enclosure 0.0283 Ry per cell wide, too wide to be of use. The density is repaired and the checker has run at 24 of the 1661 k-points of a finer grid; we estimate a width of 5.0e-4 Ry per cell for about 3 CPU-hours | [notes/rhf-local-psp.md](notes/rhf-local-psp.md) |
+| [`experiments/rhfpsp`](experiments/rhfpsp/) | The same with a published local pseudopotential (fcc helium), k-grid error and the endless tail of the potential included: −1.40586310 ≤ E ≤ −1.40535577 Ry per cell, width 5.1e-4, in 3.1 CPU-hours. This is about a model: no exchange or correlation, a pseudopotential fitted for LDA, one atom per fixed fcc cell at a = 7.4 bohr, states with the period of the lattice. It is not the energy of solid helium and is not to be compared with experiment. It rests on proofs that are not formally verified, on the checker and FLINT, and on a log of the run that is not in the repository | [notes/rhf-local-psp.md](notes/rhf-local-psp.md) |
 
 Limits: except in `rhf1k`, `rhf3k` and `rhfpsp`, the k-grid is fixed and nothing is said about the error of the grid itself. There is no exchange or correlation.
 Except in `rhfpsp`, the potentials are models with few Fourier coefficients. None of these numbers is the energy of a real material.
