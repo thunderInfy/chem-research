@@ -131,7 +131,7 @@ All for stoichiometric hydrogen/air at 1 atm, T0 + 400 K. Each was accepted by `
 | 1200 K | default | [4.2117526789952e-05, 4.2117526789953e-05] | 5.1e-17 | 46 / 672 | 20 s | 11 s |
 
 The printed decimals are rounded outward; `check.py` also prints the exact fractions. With them it prints what the verdict rests
-on: the model, the constants, and the name and SHA-256 of both input files. The cheap setting is near the limit: its largest relative bound
+on: the model, the constants, the name and SHA-256 of both input files, and what the readers ignored in them. The cheap setting is near the limit: its largest relative bound
 is 1e-2, and four searches at looser or neighbouring settings failed because the bounds left the box.
 
 **Against Cantera 3.2.0** (`IdealGasReactor`; relative and absolute tolerance in the first column; distance to the nearest end of the default interval):

@@ -199,6 +199,14 @@ def _values(species):
     return species.phase, species.composition, [x.value for x in numbers]
 
 
+def _outside(lines, where):
+    """The remark on lines that no section claims: a list of none or one."""
+    if not lines:
+        return []
+    shown = [f"line {number}: {content.strip()[:60]!r}" for number, content in lines]
+    return [f"IGNORED {len(lines)} lines {where}: {_listed(shown, 3)}"]
+
+
 def _shifted_phase(card):
     """True for a first card whose phase letter G stands in column 44, the last one of an empty element slot."""
     return card[39:45].upper() == "    G "
@@ -282,7 +290,8 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
             position += 1
             while position < len(lines) and lines[position][1][79:80] != "1" and _keyword(lines[position][1]) != "END":
                 position += 1
-    remarks = []
+    end = position < len(lines) and _keyword(lines[position][1]) == "END"
+    remarks = _outside(lines[:starts[0]] + lines[position + end:], "outside the THERMO section")
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
     if repaired:

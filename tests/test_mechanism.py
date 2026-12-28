@@ -207,3 +207,29 @@ def test_rates_and_ln_kc_equal_cantera(tmp_path):
     compare_rates(p.mechanism, tmp_path / "mech.yaml")
     for t in (300, 777, 2500):
         assert ln_kc_differences(p, tmp_path / "mech.yaml", t) == pytest.approx([0] * len(p.entries), abs=1e-11)
+
+
+def test_ignored_parts_are_listed():
+    """A reaction or a thermo entry that does not count must not go unnoticed."""
+    text = mechanism_text("A=B 1.0E10 0 0")
+    assert read_mechanism(text).remarks == ()
+    (after,) = read_mechanism(text + "A=C 1.0E10 0 0\n").remarks
+    assert after.startswith("IGNORED 1 lines") and "A=C 1.0E10 0 0" in after
+    (before,) = read_mechanism("A=C 1.0E10 0 0\n" + text).remarks
+    assert before.startswith("IGNORED 1 lines") and "line 1:" in before
+    (inside,) = read_mechanism(text.replace("REACTIONS", thermo_text() + "REACTIONS")).remarks
+    assert "THERMO section of the mechanism file" in inside
+    (names,) = read_mechanism(text.replace("E\nEND\nREACTIONS", "E END C3 C4\nREACTIONS")).remarks
+    assert "C3 C4" in names
+
+
+def test_species_whose_name_starts_like_a_keyword():
+    text = mechanism_text("A=B 1.0E10 0 0\nA=THERMOL 1.0E10 0 0").replace("SPECIES\n", "SPECIES\nTHERMOL A2\n")
+    mechanism = read_mechanism(text)
+    assert {"THERMOL", "A2", "A"} <= set(mechanism.species) and mechanism.remarks == ()
+
+
+def test_two_energy_units():
+    with pytest.raises(ReadError, match="several energy units: K, cal/mol"):
+        read_mechanism(mechanism_text("A=B 1.0E10 0 100", "CAL/MOLE KELVINS"))
+    assert read_mechanism(mechanism_text("A=B 1.0E10 0 100", "CAL/MOLE MOLES CAL/MOL")).energy_unit == "cal/mol"

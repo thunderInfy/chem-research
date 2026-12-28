@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.reader import RATE, Number, ReadError, _keyword, _lines, _side, parse_number
+from chemcert.reader import RATE, Number, ReadError, _keyword, _lines, _outside, _side, parse_number
 
 ENERGY_UNITS = {"CAL/MOLE": "cal/mol", "CAL/MOL": "cal/mol", "KCAL/MOLE": "kcal/mol", "KCAL/MOL": "kcal/mol",
                 "JOULES/MOLE": "J/mol", "JOULES/MOL": "J/mol", "KJOULES/MOLE": "kJ/mol", "KJOULES/MOL": "kJ/mol",
@@ -104,13 +104,15 @@ def _numbers(tokens, line, name, count=None):
 
 
 def _units(content, line):
-    energy = "cal/mol"
+    energy = set()
     for token in content.upper().split()[1:]:
         if token in ENERGY_UNITS:
-            energy = ENERGY_UNITS[token]
+            energy.add(ENERGY_UNITS[token])
         elif token != "MOLES":
             raise ReadError(line, None, "REACTIONS", f"unit {token} is not supported")
-    return energy
+    if len(energy) > 1:
+        raise ReadError(line, None, "REACTIONS", f"several energy units: {', '.join(sorted(energy))}")
+    return energy.pop() if energy else "cal/mol"
 
 
 def _auxiliary(entry, content, names, line):
@@ -150,6 +152,7 @@ def _auxiliary(entry, content, names, line):
 
 def read_mechanism(text):
     names, twice, reactions, section, energy = {}, [], [], None, None
+    outside, thermo = [], []  # lines that are not used
     for line, content in _lines(text):
         word = _keyword(content)
         if word in ("SPECIES", "SPEC"):
@@ -159,14 +162,23 @@ def read_mechanism(text):
                 raise ReadError(line, None, "REACTIONS", "a second REACTIONS section")
             section, energy = "reactions", _units(content, line)
             continue
-        elif word in ("ELEMENTS", "ELEM") or word.startswith("THER"):
-            section = None
+        elif word in ("ELEMENTS", "ELEM"):
+            section = "elements"
+        elif word in ("THER", "THERM", "THERMO"):
+            section = "thermo"
         if word == "END":
             section = None
+        elif section is None:
+            outside.append((line, content))
+        elif section == "thermo":
+            thermo.append(line)
         elif section == "species":
-            for token in content.split():
+            tokens = content.split()
+            for position, token in enumerate(tokens, 1):
                 if token.upper() == "END":
                     section = None
+                    if tokens[position:]:
+                        outside.append((line, " ".join(tokens[position:])))
                     break
                 if token in names:
                     twice.append(token)
@@ -197,8 +209,12 @@ def read_mechanism(text):
     for r in reactions:
         if r["efficiencies"] and "M" not in r["left"] and not r["falloff"]:
             raise ReadError(r["line"], None, "efficiency", f"no third body in {r['equation']}")
-    remarks = (f"listed twice under SPECIES, counted once: {', '.join(twice)}",) if twice else ()
-    return Mechanism(energy, tuple(names), tuple(RateLine(**r) for r in reactions), remarks)
+    remarks = [f"listed twice under SPECIES, counted once: {', '.join(twice)}"] if twice else []
+    if thermo:
+        remarks.append(f"IGNORED the THERMO section of the mechanism file, lines {thermo[0]} to {thermo[-1]}: thermo data come "
+                       "from the thermo file alone")
+    remarks += _outside(outside, "of the mechanism file outside every section")
+    return Mechanism(energy, tuple(names), tuple(RateLine(**r) for r in reactions), tuple(remarks))
 
 
 def plog_table(reaction):

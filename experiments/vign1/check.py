@@ -61,6 +61,10 @@ def exact(text, name):
     return Fraction(text)
 
 
+def mechanism_of(path):
+    return read_mechanism(Path(path).read_text(encoding="latin-1"))
+
+
 def reactor_of(problem, mechanism, thermo):
     require(problem["mechanism"] == sha256(mechanism) and problem["thermo"] == sha256(thermo),
             "not the files of the certificate")
@@ -69,7 +73,7 @@ def reactor_of(problem, mechanism, thermo):
     require(t0 > 0 and pressure > 0, "t0 or pressure is not positive")
     require(all(v >= 0 for v in moles.values()) and any(moles.values()), "a negative amount, or no amounts")
     require(type(base) is list and len(set(base)) == len(base), "base is not a list of different species")
-    return Reactor(read_mechanism(Path(mechanism).read_text(encoding="latin-1")), read_thermo(thermo), t0, pressure, moles, base)
+    return Reactor(mechanism_of(mechanism), read_thermo(thermo), t0, pressure, moles, base)
 
 
 class Model:
@@ -215,6 +219,9 @@ def main():
           f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
     for name in ("mechanism", "thermo"):
         print(f"  {name.capitalize()} {Path(getattr(args, name)).name}, SHA-256 {problem[name]}")
+    for part in (mechanism_of(args.mechanism), read_thermo(args.thermo)):
+        for remark in part.remarks:
+            print(f"  Reader: {remark}")
     return 0
 
 

@@ -169,6 +169,18 @@ def test_verdict_names_what_it_rests_on(small, tmp_path, monkeypatch, capsys):
         assert text in out
 
 
+def test_verdict_lists_what_the_readers_ignored(tmp_path, monkeypatch, capsys):
+    files, path = (tmp_path / "mech.txt", tmp_path / "therm.txt"), tmp_path / "certificate.json"
+    files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000") + "A+B=>C+C 1.0E13 0 0\n")
+    files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)) + "a line after the end\n")
+    path.write_text(json.dumps(search(problem_of(files, 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *files)))
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
+    assert main() == 0
+    out = capsys.readouterr().out
+    assert "Reader: IGNORED 1 lines of the mechanism file outside every section: line 11: 'A+B=>C+C 1.0E13 0 0'" in out
+    assert "Reader: IGNORED 1 lines outside the THERMO section" in out and "'a line after the end'" in out
+
+
 ALL_ZERO = " ".join(f"{n}/0/" for n in ("A", "B", "C", "D2", "P+", "E"))
 
 

@@ -48,6 +48,13 @@ def test_record():
     assert [a.value for a in joint.low] == [F("2.5"), 0, 0, 0, 0, F("-745.375"), F("4.37967491")]
 
 
+def test_lines_outside_the_thermo_section_are_listed():
+    thermo = "\n".join(TEXT[TEXT.index("THERMO"):].splitlines()[:2] + LINES[JOINT:JOINT + 4])
+    assert not read_chemkin(thermo + "\nEND\n").remarks
+    remark, = read_chemkin("H2 first\n" + thermo + "\nEND\nLATE card\n").remarks
+    assert remark == "IGNORED 2 lines outside the THERMO section: line 1: 'H2 first', line 9: 'LATE card'"
+
+
 @pytest.mark.parametrize("offset, column, text, field", [
     (1, 16, " 1.0000x000E+00", "a2 high"),
     (1, 16, "               ", "a2 high"),  # blank is not zero

@@ -8,7 +8,7 @@ holds other sections, the entries follow a line TRANSPORT or TRANSPORT ALL."""
 from dataclasses import dataclass
 from fractions import Fraction
 
-from chemcert.reader import Number, ReadError, _lines, _listed, _number
+from chemcert.reader import Number, ReadError, _lines, _listed, _number, _outside
 
 # Standard atomic weights in g/mol, conventional or abridged values: T. Prohaska et al., "Standard atomic weights of the
 # elements 2021 (IUPAC Technical Report)", Pure Appl. Chem. 94 (2022) 573-600, doi 10.1515/pac-2019-0603.
@@ -57,9 +57,12 @@ def read_transport(text):
               if content.upper().split() in (["TRANSPORT"], ["TRANSPORT", "ALL"])]
     if len(starts) > 1:
         raise ReadError(lines[starts[1]][0], None, "TRANSPORT", "a second TRANSPORT section")
-    for line, content in lines[starts[0] + 1 if starts else 0:]:
+    first = starts[0] + 1 if starts else 0
+    after_end = []
+    for position, (line, content) in enumerate(lines[first:], first):
         name, *data = content.split()
         if name.upper() == "END":
+            after_end = lines[position + 1:]
             break
         try:
             shape, eps, sigma = [_number(x, line, name, "transport") for x in data[:6]][:3]
@@ -77,4 +80,6 @@ def read_transport(text):
     if repeated:
         remarks.append(f"{len(repeated)} species with several transport entries: {_listed(repeated)}; "
                        f"with different eps or sigma: {_listed(differ) or 'none'}")
+    if not starts:  # with a TRANSPORT line, the rest of the file is other sections
+        remarks += _outside(after_end, "after the END of the transport entries")
     return Transport(entries, remarks)

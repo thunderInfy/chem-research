@@ -286,6 +286,12 @@ def test_transport_section_of_a_combined_file():
         read_transport("TRANSPORT\n" + text)
 
 
+def test_lines_after_the_end_of_a_transport_file_are_listed():
+    data = read_transport("A 0 100. 3. 0 0 0\nEND\nA 0 200. 3. 0 0 0\n")
+    assert data.find("A")[0].eps.value == 100
+    assert data.remarks == ("IGNORED 1 lines after the END of the transport entries: line 3: 'A 0 200. 3. 0 0 0'",)
+
+
 # --- Certificates ---
 
 def run(*args):
