@@ -372,3 +372,15 @@ def test_jetsurf_2_pentyl():
     assert float(item["low"]) == pytest.approx(3.6e14 / 2.85295e14, rel=1e-3)
     found = collision_total.only_in_total([item], p, FACTORS)
     assert [len(pairs) for pairs in found.values()] == [1, 0, 0, 0]
+
+
+def test_dlr_activation_energies_are_in_kilojoules_per_mole():
+    """Line 415 of the one file that holds everything: O2+H=OH+O, 2.065E+14 -0.097 62.853, under KJOULES/MOLE."""
+    paths = [cached("DLR_Kathrotia2012_c1-c4.txt")] * 3
+    p = collision_check.load(*paths, F(500), F(2000))
+    direction = next(d for d in p.directions.values() if "415f" in [c.name for c in d.channels])
+    (term,) = [x for c, x in zip(direction.channels, collision_check.Ratio(direction, p).terms(F(1000), F(1000)))
+               if c.name == "415f"]
+    ours = float(term.a) * exp(float(term.exponent(collision_check.ball(F(1000)), collision_check.log_ball(F(1000)))))
+    assert ours == pytest.approx(2.065e14 * 1000**-.097 * exp(-62853 / (8.31446261815324 * 1000)), rel=1e-9)
+    assert ours == pytest.approx(5.5e10, rel=.01)  # by hand: 2.065e14 * 0.5117 * exp(-7.5595)
