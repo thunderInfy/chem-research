@@ -10,7 +10,7 @@
 
 1. *The width is quadratic in the density error only with a gap.* When a level at the Fermi level is partly
    filled, the lower bound can lose an amount **linear** in the density error (sections 2 and 4).
-   Our scoping note says "second order" without this condition.
+   Our scoping note said "second order" without this condition until 2026-12-28; it now states it.
 2. *"Enough levels" is not a condition.* Levels missing from the certificate are bounded by the last one listed, so
    leaving some out can only loosen the bound.
 3. *One projector per k is not enough without a gap.* The upper bound then needs fractional occupation. We allow gamma_k to be a
@@ -168,8 +168,9 @@ The width follows the first power of the error. Almost all the loss is in E_low,
 
 ## 6. A 3D insulator with finitely many V_G
 
-On a fixed k-grid with finitely many V_G the argument is the same, with |k+G|² and 1/|G|² **[conjectured until written out: rho_gamma is
-no longer bounded in 3D, so the finiteness step needs its own proof]**. What changes is cost. Measured on this shared machine, one core, 128 bits: at N = 1000
+On a fixed k-grid with finitely many V_G the argument is the same, with |k+G|² and 1/|G|². The one step that differs is finiteness, since rho_gamma
+is no longer bounded in 3D; it is proven in [rhf-3d.md](rhf-3d.md), section 3, together with a certified example and its measured cost. The estimates below
+were made before that and are kept as they were. What changes is cost. Measured on this shared machine, one core, 128 bits: at N = 1000
 plane waves one inertia count takes 5.0 s and one N×N Arb product 4.5 s; at N = 500, 0.9 s and 0.7 s.
 
 The new cost is V_PQ D⁻¹ V_QP. For [band1](../experiments/band1/)'s silicon it is sparse, but V_rho has thousands of coefficients. If rho reaches

@@ -109,7 +109,21 @@ checker print them, with every card that was repaired and every line that was le
 
 Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
 
-### The merge check
+## Certified energies of model solids
+
+Three experiments prove bounds on energies of periodic model systems. A small checker verifies each certificate with
+exact and ball arithmetic, so basis truncation, unconverged iterations and rounding are all covered.
+
+| Experiment | What is proved | Note |
+|---|---|---|
+| [`experiments/band1`](experiments/band1/) | Bounds on band energies and gaps of a fixed potential at given k-points: the Mathieu operator, and a model with published form factors for silicon | [notes/dft-scoping.md](notes/dft-scoping.md) |
+| [`experiments/rhf1`](experiments/rhf1/) | Lower and upper bound on the total energy of a self-consistent model (reduced Hartree–Fock) in 1D | [notes/rhf-1d.md](notes/rhf-1d.md) |
+| [`experiments/rhf3`](experiments/rhf3/) | The same in 3D, for a model crystal with a gap: width 1.2e-8 Ry per cell on a 2×2×2 k-grid | [notes/rhf-3d.md](notes/rhf-3d.md) |
+
+Limits: the k-grid is fixed, and nothing is said about the error of the grid itself. There is no exchange or correlation.
+The potentials are models with few Fourier coefficients, so none of these numbers is the energy of a real material.
+
+## Merge check
 
 `python3 -I tools/check.py` is the merge check, run locally and on CI. It runs the tests with the locked dependencies.
 CI runs `tools/fetch.py` first. Tests whose downloaded file is missing are skipped and listed with the reason, so a
