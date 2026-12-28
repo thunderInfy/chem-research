@@ -1,0 +1,169 @@
+"""Proven ignition delays (experiments/vign1): the model against Cantera and differences, a small system against a quadrature
+that uses none of our code, a cheap hydrogen certificate, and certificates that have to be rejected."""
+import copy
+import math
+import sys
+from fractions import Fraction as F
+from pathlib import Path
+
+import cantera as ct
+import numpy as np
+import pytest
+from cantera import ck2yaml
+from made_up import mechanism_text, thermo_text
+from scipy.integrate import quad
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
+from check import GUARD, check, reactor_of  # noqa: E402
+from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
+
+from chemcert.check import Rejected  # noqa: E402
+
+needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
+
+
+# A + B => B + B with k1 = 1e13 exp(-3000/T) and A + B => C + B with k1/4, cp/R = 5/2 for all, u_B - u_A = -20000 R K,
+# u_C - u_A = -12000 R K.
+@pytest.fixture(scope="module")
+def small(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("small")
+    files = folder / "mech.txt", folder / "therm.txt"
+    files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000"))
+    files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
+    return search(problem_of(files, 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *files), files
+
+
+def small_reference():
+    """By the extent z = B formed / all moles: C = z/4, T = T0 + (20000 + 12000/4) z / 1.5, dz/dt = k1 c A B."""
+    total = 1 + 1e-6
+    concentration = 101325 / (8.31446261815324 * 1100) * 1e-6
+
+    def slowness(z):
+        k = 1e13 * math.exp(-3000 / (1100 + 23000 * z / 1.5))
+        return 1 / (k * concentration * (1 / total - 1.25 * z) * (1e-6 / total + z))
+    # z = exp(y) - B0 takes the peak at z = 0 away
+    start = 1e-6 / total
+    end = 400 * 1.5 / 23000
+    return quad(lambda y: slowness(math.exp(y) - start) * math.exp(y), math.log(start), math.log(start + end), epsabs=0,
+                epsrel=1e-13)[0]
+
+
+def test_small_system_against_quadrature(small):
+    a, b = check(small[0], *small[1])
+    assert 0 < b - a < F(1, 10**12) * a
+    assert abs(small_reference() / float(a) - 1) < 1e-12
+
+
+def tampered(certificate):
+    """(name, certificate, part of the message)"""
+    def changed(name, message, function):
+        other = copy.deepcopy(certificate)
+        function(other, other["pieces"][len(other["pieces"]) // 2])
+        return name, other, message
+
+    def coefficient(c, piece):  # of the temperature, by 1e-6 K
+        piece["p"][0][1] += int(1e-6 * 2.0**piece["e"][0])
+
+    def shrink(c, piece):
+        piece["w"][0][1] = [v // 2 for v in piece["w"][0][1]]
+
+    def shrink_all(c, piece):  # every bound of every piece, so that the joints still fit
+        for piece in c["pieces"]:
+            piece["w"] = [[[v // 1000 + 1 for v in side] for side in pair] for pair in piece["w"]]
+
+    def drop(c, piece):
+        c["pieces"].remove(piece)
+
+    def negative(c, piece):
+        piece["w"][0][0][0] *= -1
+
+    def later(c, piece):
+        c["a"] = c["b"]
+
+    def earlier(c, piece):
+        c["b"] = c["a"]
+
+    def short(c, piece):
+        c["pieces"].pop()
+
+    def state(c, piece):
+        c["problem"]["t0"] = "1100.000001"
+
+    def mechanism(c, piece):
+        c["problem"]["mechanism"] = "0" * 64
+
+    def fraction(c, piece):
+        piece["p"][0][0] = float(piece["p"][0][0])
+    return [changed("one coefficient", "too slowly", coefficient), changed("one bound", "too slowly", shrink),
+            changed("all bounds", "jump|too slowly", shrink_all), changed("a piece dropped", "jump", drop),
+            changed("a negative bound", "not positive", negative), changed("a too late", "before a", later),
+            changed("b too early", "at b", earlier), changed("last piece missing", "before", short),
+            changed("another initial state", "jump", state), changed("another file", "files", mechanism),
+            changed("a float", "integer", fraction)]
+
+
+def test_tampered_certificates_are_rejected(small):
+    certificate, files = small
+    check(certificate, *files)
+    for name, other, message in tampered(certificate):
+        with pytest.raises(Rejected, match=message):
+            check(other, *files)
+            pytest.fail(name)
+
+
+def test_species_that_only_collides(tmp_path):
+    """D2 stands on both sides of one reaction and in no other: constant, no variable, but in the rate."""
+    files = tmp_path / "mech.txt", tmp_path / "therm.txt"
+    files[0].write_text(mechanism_text("A+D2=>B+D2 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000"))
+    files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
+    for d2, rate in (("0.5", 0.5), (None, 0)):
+        moles = {"A": "1", **({"D2": d2} if d2 else {})}
+        reactor = reactor_of(problem_of(files, 1100, 101325, moles, ["A", "C"]), *files)
+        c = float(reactor.start["A"])
+        f, jacobian = reactor.at(float).f([1100.0, 0.0], True)
+        assert reactor.variables == ["T", "B"]
+        assert f[1] == pytest.approx(1e13 * math.exp(-3000 / 1100) * c * c * rate, rel=1e-13)
+        other = reactor.at(float).f([1100.0, 1e-6 * c])
+        assert (other[1] - f[1]) / (1e-6 * c) == pytest.approx(jacobian[1][1], rel=1e-5, abs=1e-9)
+
+
+@needs_h2
+def test_hydrogen():
+    """A cheap certificate, wide enough for Cantera's default tolerances; its interval holds the one of 5e-15 relative width that
+    the note reports."""
+    certificate = search(hydrogen(), *H2_FILES, 1e-9, degree=12, bits=60, order=12, growth_step=0.4, kelvin_step=8, box=0.01)
+    a, b = check(certificate, *H2_FILES)
+    assert (b - a) / a < F(1, 10**5)
+    assert a < F(49622393099802876595695511, 2**99) < F(49622393099803136683655559, 2**99) < b
+    piece = certificate["pieces"][60]
+    piece["p"][0][0] += 2 * piece["w"][0][0][0] // 2**GUARD + 1
+    with pytest.raises(Rejected, match="jump"):
+        check(certificate, *H2_FILES)
+
+
+@needs_h2
+def test_right_hand_side_and_jacobian(tmp_path):
+    reactor = reactor_of(hydrogen(), *H2_FILES)
+    ours = reactor.at(float)
+    path = tmp_path / "h2.yaml"
+    ck2yaml.convert(*map(str, H2_FILES), out_name=str(path), quiet=True, permissive=True)
+    gas = ct.Solution(str(path))
+    random = np.random.default_rng(1)
+    for t in (1100.0, 1300.0, 1650.0):
+        x = np.array([t, *(1.1e-5 * 10**random.uniform(-6, -2, 5))])
+        amounts = ours.amounts(x)[0]
+        c = np.array([float(amounts.get(n, 0)) for n in gas.species_names]) * 1e3
+        gas.TD = t, float(c @ gas.molecular_weights)
+        gas.concentrations = c
+        w = gas.net_production_rates
+        slope = -(gas.partial_molar_int_energies @ w) / (gas.density * gas.cv_mass)
+        reference = [slope, *(w[gas.species_index(n)] * 1e-3 for n in reactor.free)]
+        f, jacobian = ours.f(x, True)
+        assert f == pytest.approx(reference, rel=1e-11)
+        for j in range(len(x)):
+            h = np.zeros(len(x))
+            h[j] = 1e-5 * x[j]
+            column = (np.array(ours.f(x + h)) - ours.f(x - h)) / (2 * h[j])
+            size = np.abs(np.array(jacobian) * x).max(1) / x[j]
+            assert np.all(abs(column - np.array(jacobian)[:, j]) <= 1e-7 * size)

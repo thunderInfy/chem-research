@@ -1,0 +1,133 @@
+"""What a certificate would cost for a larger mechanism, and how fast its bound b) would grow. Floats and timings, no proof.
+
+    uv run python experiments/vign1/scaling.py {h2,gri30-c2,gri30} [--points 8]
+
+One NASA range per species is used, the one that holds at T0, also beyond Tmid: good enough for growth and timings, not for a
+proof. gri30-c2 is GRI-Mech 3.0 without the reactions of nitrogen and C3 species, a stand-in for a mechanism of 30 species.
+Growth: products of matrix exponentials over short steps, for b) of the comparison matrix, for c) of |R| from Q1 R = exp(J h) Q0,
+the least that moving orthogonal coordinates can give; c) with x in units of its largest or of its present value.
+The numbers of pieces and subintervals are integrals along the trajectory of what search.py would choose at its default settings."""
+import argparse
+import dataclasses
+import os
+import sys
+import time
+from fractions import Fraction
+from pathlib import Path
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+import numpy as np  # noqa: E402
+from flint import arb, arb_series, ctx  # noqa: E402
+from scipy.integrate import solve_ivp  # noqa: E402
+from scipy.linalg import expm  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).parent))
+from check import COARSE, FINE, Model  # noqa: E402
+from chemcert.mechanism import read_mechanism  # noqa: E402
+from chemcert.reader import read_thermo  # noqa: E402
+from growth import comparison  # noqa: E402
+from reactor import Reactor  # noqa: E402
+from search import AIR, CACHE, H2_FILES, step, taylor  # noqa: E402
+
+METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
+CASES = {  # files, T0, moles, base species
+    "h2": (H2_FILES, 1100, AIR, ["h2", "o2", "h2o"]),
+    "gri30-c2": ((CACHE / "grimech30.dat", CACHE / "thermo30.dat"), 1500, METHANE, ["CH4", "O2", "H2O", "CO2"]),
+    "gri30": ((CACHE / "grimech30.dat", CACHE / "thermo30.dat"), 1500, METHANE, ["CH4", "O2", "H2O", "N2", "CO2"]),
+}
+
+
+def seconds(function, repeat):
+    begin = time.perf_counter()
+    for _ in range(repeat):
+        function()
+    return (time.perf_counter() - begin) / repeat
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("case", choices=CASES)
+    parser.add_argument("--points", type=int, default=8, help="where the step size is measured")
+    parser.add_argument("--steps", type=int, default=1500, help="of the growth measurement")
+    args = parser.parse_args()
+    files, t0, moles, base = CASES[args.case]
+    mechanism, thermo = read_mechanism(files[0].read_text(encoding="latin-1")), read_thermo(files[1], skip_unreadable=True)
+    if args.case == "gri30-c2":
+        def small(name):
+            atoms = thermo.species[name].composition
+            return not atoms.get("N") and atoms.get("C", 0) < 3
+        mechanism = dataclasses.replace(mechanism, reactions=[r for r in mechanism.reactions if all(map(small, r.nu))])
+    reactor = Reactor(mechanism, thermo, Fraction(t0), Fraction(101325), {n: Fraction(v) for n, v in moles.items()}, base)
+    at = reactor.at(float)
+    n = len(reactor.variables)
+    x0 = np.array([float(t0), *(float(reactor.start[k]) for k in reactor.free)])
+
+    def event(t, x):
+        return x[0] - t0 - 400
+    event.terminal = True
+    path = solve_ivp(lambda t, x: at.f(x), (0, 1), x0, jac=lambda t, x: np.array(at.f(x, True)[1]), events=event, method="BDF",
+                     dense_output=True, rtol=1e-7, atol=1e-10 * np.array([1.0, *[1e-6] * (n - 1)]))
+    end = path.t[-1]
+    print(f"{args.case}: {n} variables, {len(reactor.reactions)} reactions, {t0} K, 1 atm; T0 + 400 K at {end:.4e} s; NASA window "
+          f"({float(reactor.t_low):.0f}, {float(reactor.t_high):.0f}) K")
+
+    # steps equal in t, and equal in T: the end is fast
+    dense = np.linspace(0, end, 20000)
+    clock = dense / end + np.maximum.accumulate(path.sol(dense)[0] - t0).clip(0) / 400
+    times = np.interp(np.linspace(clock[0], clock[-1], args.steps + 1), clock, dense)
+    size = np.maximum(np.abs(path.sol(dense)).max(1), 1e-25)
+    size[0] = 400
+    true = bound = np.eye(n)
+    turn, moving = [np.eye(n)] * 2, [np.eye(n)] * 2
+    first, before, rates = None, None, []
+    marks = set(np.linspace(0, args.steps, 9).astype(int)[1:])
+    print(f"  {'t/end':>7} {'T':>7} | fixed: {'true':>9} {'b':>9} {'c':>9} | local: {'true':>9} {'b':>9} {'c':>9} {'c, local':>9}")
+    for k, (a, b) in enumerate(zip(times, times[1:]), 1):
+        j = np.array(at.f(path.sol((a + b) / 2), True)[1]) / size[:, None] * size[None, :]
+        rates.append(max(np.linalg.eigvals(j).real.max(), 0))
+        now = np.maximum(np.abs(path.sol(b)), 1e-12 * size) / size
+        now[0] = 1 / 400
+        if first is None:
+            first = before = now
+        m = expm(j * (b - a))
+        true, bound = m @ true, expm(comparison(j) * (b - a)) @ bound
+        for c, over in enumerate((m, m / now[:, None] * before[None, :])):
+            turn[c], factor = np.linalg.qr(over @ turn[c])
+            moving[c] = np.abs(factor) @ moving[c]
+        before = now
+        if k in marks:
+            back = [np.abs(q) @ z for q, z in zip(turn, moving)]
+            fixed = [np.abs(m).sum(1).max() for m in (true, bound, back[0])]
+            local = [np.abs(m / now[:, None] * first[None, :]).sum(1).max() for m in (true, bound, back[0])]
+            local.append(back[1].sum(1).max())
+            print(f"  {b / end:7.4f} {path.sol(b)[0]:7.1f} |        " + " ".join(f"{v:9.2e}" for v in fixed) + " |        "
+                  + " ".join(f"{v:9.2e}" for v in local), flush=True)
+
+    model = Model(reactor)
+    middle = [arb(float(v)) for v in path.sol(times[args.steps // 2])]
+    ctx.prec = COARSE
+    jacobian = seconds(lambda: model.at.f(middle, True), 3)
+    ctx.prec, ctx.cap = FINE, 13
+    series = [arb_series([v, *[v / 3**k for k in range(1, 13)]]) for v in middle]
+    defect = 2 * seconds(lambda: model.at.f(series), 2)
+
+    where = np.linspace(0, args.steps, args.points + 1).astype(int)
+    where = (where[1:] + where[:-1]) // 2
+    ctx.prec = COARSE
+    steps, h, begin = [], 1e-7, time.perf_counter()
+    for k in where:
+        h = step(taylor(model, [arb(float(v)) for v in path.sol(times[k])], 24), 1e-16, h)[0]
+        steps.append(h)
+    expand = (time.perf_counter() - begin) / args.points
+    widths = np.diff(times)
+    count = float((widths / np.interp(np.arange(args.steps), where, steps)).sum())
+    parts = float(np.maximum(widths * rates / 0.05, np.diff(path.sol(times)[0]) / 2).sum())
+    parts = parts * 1.4  # rounding up to a power of two, on average
+    print(f"  J {jacobian:.4f} s, defect {defect:.4f} s, one piece {expand:.2f} s; explicit Taylor steps {min(steps):.1e} to "
+          f"{max(steps):.1e} s, about {count:.0f} pieces; {parts:.0f} subintervals if the pieces do not limit them")
+    print(f"  estimated: solution {count * expand:.0f} s; bounds, and the check again, {parts * (jacobian + defect):.0f} s with "
+          f"these subintervals, {max(parts, count) * (jacobian + defect):.0f} s with one per piece at least")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,202 @@
+"""Checks a certificate for an ignition delay. Imports the reactor model and the file readers, never the search.
+
+    uv run python experiments/vign1/check.py CERTIFICATE.json MECHANISM THERMO
+
+Claim: for the mechanism and thermo files with the given SHA-256, read as printed, the reactor model of reactor.py and the
+initial state in the certificate, the temperature reaches T0 + rise, and does so for the first time in [a, b].
+
+The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w(t), one per
+variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
+
+  1. at t = 0 and at every joint, w after >= w before + |jump of p|;
+  2. on the box |x - p| <= w the temperature stays in the NASA range and f and J are defined;
+  3. w_i' > J_ii w_i + sum over j != i of |J_ij| w_j + |d_i|, with J enclosed over the box and d over the subinterval.
+
+Then |x_i - p_i| <= w_i as far as the pieces go (notes/validated-ignition.md, section 2). With it, T < T0 + rise is checked on
+[0, a) and T > T0 + rise at b.
+
+Trusted: this file, reactor.py, chemcert.mechanism and chemcert.reader, Python integers, python-flint."""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from fractions import Fraction
+from pathlib import Path
+
+from flint import arb, arb_poly, arb_series, ctx, fmpq
+
+sys.path.insert(0, str(Path(__file__).parent))
+from chemcert.check import Rejected, require  # noqa: E402
+from chemcert.mechanism import read_mechanism  # noqa: E402
+from chemcert.outward import above, below  # noqa: E402
+from chemcert.reader import read_thermo  # noqa: E402
+from reactor import Reactor  # noqa: E402
+
+FINE, COARSE = 160, 64  # bits: for the defect, for the Jacobian over the box
+GUARD = 40  # w is given in units 2^GUARD times finer than p
+
+
+def ball(x):
+    x = Fraction(x)
+    return arb(fmpq(x.numerator, x.denominator))
+
+
+def dyadic(integer, exponent):
+    """integer / 2^exponent, exact."""
+    require(type(integer) is int and type(exponent) is int, "a number that is not an integer")
+    return arb((integer, -exponent))
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def reactor_of(problem, mechanism, thermo):
+    require(problem["mechanism"] == sha256(mechanism) and problem["thermo"] == sha256(thermo),
+            "not the files of the certificate")
+    return Reactor(read_mechanism(Path(mechanism).read_text(encoding="latin-1")), read_thermo(thermo),
+                   Fraction(problem["t0"]), Fraction(problem["pressure"]),
+                   {n: Fraction(v) for n, v in problem["moles"].items()}, problem["base"])
+
+
+class Model:
+    """The enclosures that one subinterval needs. The search uses them too, to make bounds that will pass."""
+
+    def __init__(self, reactor):
+        ctx.prec = FINE
+        self.reactor, self.at = reactor, reactor.at(ball)
+        self.t_low, self.t_high = ball(reactor.t_low), ball(reactor.t_high)
+        self.start = [ball(reactor.t0), *(ball(reactor.start[n]) for n in reactor.free)]
+
+    def values(self, local, half):
+        """The polynomials over |s - middle| <= half; local are their expansions about the middle."""
+        return [p(arb(0, half)) for p in local]
+
+    def growth(self, values, w):
+        """Upper bounds of J_ii and |J_ij| on the box values +- w, as a matrix."""
+        box = [v + arb(0, r) for v, r in zip(values, w)]
+        require(box[0] > self.t_low and box[0] < self.t_high, "the temperature may leave the NASA range")
+        ctx.prec = COARSE
+        try:
+            f, jacobian = self.at.f(box, True)
+            finite = all(v.is_finite() for row in (f, *jacobian) for v in row)
+            require(finite, "f is not bounded on the box")
+            return [[(v if i == j else abs(v)).upper() for j, v in enumerate(row)] for i, row in enumerate(jacobian)]
+        finally:
+            ctx.prec = FINE
+
+    def defect(self, polynomials, local, middle, half, width, order):
+        """Upper bounds of |p' - f(p)| for |s - middle| <= half, where t = width s: Taylor's theorem with `order` terms."""
+        ctx.cap = order + 1
+        near = self._series(local, width)
+        everywhere = self._series([p(arb_poly([arb(middle, half), 1])) for p in polynomials], width)
+        out = []
+        for a, b in zip(near, everywhere):
+            total, power = arb(0), arb(1)
+            for k in range(order):
+                total += abs(a[k]) * power
+                power *= half
+            out.append((total + abs(b[order]) * power).upper())
+        return out
+
+    def _series(self, polynomials, width):
+        f = self.at.f([arb_series(p.coeffs()) for p in polynomials])
+        out = [arb_series(p.derivative().coeffs()) / width - v for p, v in zip(polynomials, f)]
+        require(all(v.prec == ctx.cap for v in out), "a series lost terms")  # flint returns 0 for a term it does not know
+        return out
+
+
+def shifted(polynomials, middle):
+    return [p(arb_poly([middle, 1])) for p in polynomials]
+
+
+def subinterval(j, parts):
+    """Middle and half width of part j of [0, 1] in `parts` equal parts, a power of two, so both are exact."""
+    return arb(2 * j + 1) / (2 * parts), arb(1) / (2 * parts)
+
+
+def check(certificate, mechanism, thermo):
+    """The interval [a, b] in seconds, as Fractions. Raises Rejected."""
+    try:
+        return _check(certificate, mechanism, thermo)
+    except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError) as error:
+        raise Rejected(f"{type(error).__name__}: {error}") from error
+
+
+def _check(certificate, mechanism, thermo):
+    problem = certificate["problem"]
+    model = Model(reactor_of(problem, mechanism, thermo))
+    n, tick, order = len(model.start), certificate["tick"], certificate["order"]
+    require(type(tick) is int and type(order) is int and 1 <= order <= 60, "tick or order")
+    a, b = certificate["a"], certificate["b"]
+    require(type(a) is int and type(b) is int and 0 <= a <= b, "the interval [a, b]")
+    target = ball(Fraction(problem["t0"]) + Fraction(problem["rise"]))
+    now, last, w_last, reached = 0, model.start, [arb(0)] * n, False
+    for number, piece in enumerate(certificate["pieces"]):
+        length, parts = piece["length"], len(piece["w"])
+        require(type(length) is int and length > 0 and parts > 0 and parts & (parts - 1) == 0,
+                f"piece {number}: length or parts")
+        require(len(piece["p"]) == len(piece["e"]) == n, f"piece {number}: number of variables")
+        width = dyadic(length, tick)
+        polynomials = [arb_poly([dyadic(c, e) for c in row]) for row, e in zip(piece["p"], piece["e"])]
+        w_last = [w + abs(p(arb(0)) - x) for w, p, x in zip(w_last, polynomials, last)]
+        for j, pair in enumerate(piece["w"]):
+            here = f"piece {number}, part {j}"
+            require(len(pair) == 2 and all(len(row) == n for row in pair), f"{here}: number of bounds")
+            left, right = [[dyadic(c, e + GUARD) for c, e in zip(row, piece["e"])] for row in pair]
+            require(all(v > 0 for v in left + right), f"{here}: a bound that is not positive")
+            require(all(v >= u for v, u in zip(left, w_last)), f"{here}: the bound does not cover the one before and the jump")
+            widest = [u if u >= v else v for u, v in zip(left, right)]
+            middle, half = subinterval(j, parts)
+            local = shifted(polynomials, middle)
+            values = model.values(local, half)
+            matrix = model.growth(values, widest)
+            defect = model.defect(polynomials, local, middle, half, width, order)
+            for i in range(n):
+                slope = (right[i] - left[i]) * parts / width
+                for w in (left, right):  # the right-hand side is linear in t, so its largest value is at an end
+                    require(slope > sum((m * v for m, v in zip(matrix[i], w)), defect[i]),
+                            f"{here}: the bound of {model.reactor.variables[i]} grows too slowly")
+            w_last = right
+            # the temperature before a and at b; times in units of a tick / parts
+            begin, end = now * parts + j * length, now * parts + (j + 1) * length
+            if begin < a * parts:
+                top = values[0]
+                if local[0].derivative()(arb(0, half)) > 0:  # largest at the right end
+                    stop = min(end, a * parts)
+                    top = polynomials[0](ball(Fraction(stop - now * parts, length * parts)))
+                require(top + widest[0] < target, f"{here}: T0 + rise may be reached before a")
+            if begin <= b * parts <= end and not reached:
+                at_b = polynomials[0](ball(Fraction(b - now, length)))
+                require(at_b - widest[0] > target, "T0 + rise may not be reached at b")
+                reached = True
+        last = [p(arb(1)) for p in polynomials]
+        now += length
+    require(reached, "the pieces end before b")
+    return Fraction(a, 2**tick), Fraction(b, 2**tick)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for name in ("certificate", "mechanism", "thermo"):
+        parser.add_argument(name)
+    args = parser.parse_args()
+    begin = time.perf_counter()
+    try:
+        certificate = json.loads(Path(args.certificate).read_text())
+        a, b = check(certificate, args.mechanism, args.thermo)
+    except (Rejected, ValueError) as error:
+        print(f"UNKNOWN: rejected, {error}")
+        return 1
+    problem = certificate["problem"]
+    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
+          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
+          f"[{below(a, '.13e')}, {above(b, '.13e')}] s, width {above(b - a, '.2e')} s, relative {above((b - a) / a, '.2e')}")
+    print(f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
+          f"{time.perf_counter() - begin:.1f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
