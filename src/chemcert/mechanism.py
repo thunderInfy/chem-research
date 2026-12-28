@@ -4,6 +4,7 @@ Format: R. J. Kee, F. M. Rupley and J. A. Miller, "Chemkin-II", Sandia report SA
 Input Manual, sections 3.4 and 3.5. Keywords and the third body M are read in either case, species names exactly.
 Rate numbers may leave out the exponent letter ("4.8749+04"), as Fortran allows. Numbers keep their printed text and an
 exact value. Anything not understood is an error; what is ignored is listed in Mechanism.remarks.
+"HV" in an equation is a photon unless SPECIES lists that name. The line then counts as having the keyword HV.
 
 Every line gives one-way channels: the printed kf, and kr if there is a REV line. Channels with the same reactants,
 products and third-body efficiencies follow the same rate law, so only their sum is observable; such lines (DUPLICATE)
@@ -173,14 +174,15 @@ def read_mechanism(text):
                 raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
             equation = "".join(match[1].split())
             arrow = next(a for a in ("<=>", "=>", "=") if a in equation)
-            sides = [_side(side, set(names), line, equation) for side in equation.split(arrow, 1)]
+            sides = [_side(side, {*names, "HV"}, line, equation) for side in equation.split(arrow, 1)]
             (left, falloff), (right, falloff_right) = sides
             if falloff != falloff_right or left.get("M", 0) != right.get("M", 0):
                 raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
+            photon = "HV" not in names and "HV" in {**left, **right}
             reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, falloff=falloff,
                                   forward=Arrhenius(*_numbers(match.groups()[1:], line, "rate parameters")),
-                                  reverse=None, duplicate=False, efficiencies={}, keywords=(), orders={},
-                                  data=()))
+                                  reverse=None, duplicate=False, efficiencies={}, orders={},
+                                  keywords=("HV",) * photon, data=("",) * photon))
         elif section == "reactions":
             if not reactions:
                 raise ReadError(line, None, "auxiliary line", "no reaction before it")

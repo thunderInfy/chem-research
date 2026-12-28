@@ -126,6 +126,16 @@ def test_each_exclusion(reactions, reasons):
     assert sum(e.members for e in p.entries) + len(p.excluded) == len(p.mechanism.reactions)
 
 
+def test_photon():
+    """HV needs no declaration. It has no composition, so the balance of the line is not decided."""
+    photon, plain = read("A=>B+HV 1 0 0\nA=>B 1 0 0").reactions
+    assert (photon.right, photon.keywords, plain.keywords) == ({"B": 1, "HV": 1}, ("HV",), ())
+    with pytest.raises(ReadError, match="no thermo data"):
+        m.imbalance(photon, read_chemkin(thermo_text()))
+    declared = read_mechanism("SPECIES A HV END\nREACTIONS\nA=HV 1 0 0\nEND\n").reactions
+    assert declared[0].keywords == ()  # a species of that name is a species
+
+
 def test_imbalance_is_products_minus_reactants():
     assert m.imbalance(read("A=D2+E 1 0 0").reactions[0], read_chemkin(thermo_text())) == {"H": 1, "E": 1}
 
