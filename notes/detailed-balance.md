@@ -97,15 +97,147 @@ that rounding of the rate parameters cannot explain. The thermo coefficients are
 
 At every sampled T the reverse rates are within a factor of 1.16 of the ones that the thermo file gives.
 
+## LLNL n-heptane, version 3.1
+
+**Result.** With F = 2, "kf/kr within F of some thermodynamic data" is REFUTED at every T from 500 to 2000 K, also when
+the rate parameters may be any values that round to the printed ones. At any T in this range, whatever the thermo data,
+at least one tested reaction has a kf/kr that is off by a factor of 9000 or more. That bound leaves out 19 lines with a
+reverse or forward rate that is practically zero (see below). With them it is 1.5e10. All 200 certificates of the two
+runs were accepted by the checker.
+
+| Reaction lines | Count |
+|---|---|
+| in the file | 2827 |
+| tested | 2019, as 2014 entries (5 entries combine duplicate lines) |
+| excluded: `REV` with A = 0 | 412 |
+| excluded: reversible without `REV`, so the reverse rate comes from the thermo data | 185 |
+| excluded: no reverse rate in the file | 176 |
+| excluded: pressure-dependent | 35 |
+| tested with non-integer coefficients | 0 |
+
+Every line balances exactly in elements. The tested lines involve 488 of the 654 species. The range is our choice: from
+about the lowest temperatures of jet-stirred reactor experiments to flame temperatures. The thermo data of all tested
+species are defined from 300 to 3500 K.
+
+**Lines with a switched-off direction.** In 19 lines one direction has k <= 1e-10 cm3/(mol s) at every T that we looked
+at from 500 to 2000 K. The next slowest direction in the file is about 1e-4. It looks as if a tiny A was used where 412
+other lines have A = 0. They are inconsistent with any thermo data as they stand, but the size then mostly measures how
+tiny A is. So we give the result with and without them. This selection is ours, made by looking at the rates. The lines
+are 1151, 1163, 1229, 1339, 1693, 1695, 1697, 2867, 3550, 3552, 3554, 3556, 3558, 4413, 4415, 4417, 4419, 4421 and 4423,
+all but line 1339 of the types R + O2 = alkene + HO2, aldehyde + O2 and alkene + HO2.
+
+| over 500-2000 K | as printed | factor | within the printed digits | factor |
+|---|---|---|---|---|
+| all 2014 entries: largest size(T) | 30.021 | 1.1e13 | 29.980 | 1.0e13 |
+| all 2014 entries: smallest size(T) | 23.478 | 1.6e10 | 23.434 | 1.5e10 |
+| without the 19 lines (1995 entries): largest size(T) | 24.419 | 4.0e10 | 24.401 | 4.0e10 |
+| without the 19 lines (1995 entries): smallest size(T) | 9.139 | 9300 | 9.109 | 9000 |
+
+The certified lower and upper bounds agree in all the digits shown. The largest values are at 500 K and the smallest at
+2000 K. Without the 19 lines:
+
+| T/K | size as printed | size within digits | own thermo as printed | least squares (1995 entries) |
+|---|---|---|---|---|
+| 500 | 24.4191 | 24.4011 | 82.288 | 193.41 |
+| 762 | 16.7174 | 16.6761 | 59.394 | 132.64 |
+| 1031 | 13.4840 | 13.4421 | 48.201 | 104.90 |
+| 1480 | 10.7252 | 10.6823 | 38.926 | 84.06 |
+| 2000 | 9.1390 | 9.1087 | 33.727 | 73.99 |
+
+With all entries:
+
+| T/K | size as printed | size within digits | own thermo as printed | least squares (2014 entries) |
+|---|---|---|---|---|
+| 500 | 30.0213 | 29.9800 | 98.156 | 216.26 |
+| 1031 | 25.480 | 25.438 | 69.500 | 131.60 |
+| 1480 | 24.2152 | 24.1722 | 69.376 | 113.98 |
+| 2000 | 23.4776 | 23.4336 | 69.273 | 106.18 |
+
+**Worst cycle, all entries**, at 500 K, as printed. |sum c ln(kf/kr)| / sum |c| = 30.021:
+
+| c | Line | Reaction | ln(kf/kr) |
+|---|---|---|---|
+| -1 | 2867 | TC3H6CHO+O2<=>IC3H5CHO+HO2 | -57.0266 |
+| 1 | 2873 | TC3H6CHO+CH3<=>IC3H5CHO+CH4 | 65.1653 |
+| 1 | 5208 | NC5H11CHO+O2<=>NC5H11CO+HO2 | 15.4018 |
+| -1 | 5218 | NC5H11CHO+CH3<=>NC5H11CO+CH4 | 17.5085 |
+
+The first two rows add up to CH3 + HO2 = CH4 + O2 with ln K = 122.2. The last two add up to its reverse, and they give
+ln K = 2.1 for the same reaction.
+
+**Worst cycle without the 19 lines**, at 500 K, as printed. |sum c ln(kf/kr)| / sum |c| = 24.419:
+
+| c | Line | Reaction | ln(kf/kr) |
+|---|---|---|---|
+| -1 | 448 | CH2(S)<=>CH2 | 9.96005 |
+| 1 | 482 | CH2+OH<=>CH+H2O | 16.61 |
+| -1 | 688 | CH2CO+OH<=>HCCO+H2O | 14.0942 |
+| 1 | 692 | CH2(S)+CH2CO<=>C2H4+CO | 101.865 |
+| 1 | 706 | CH+HCCO<=>CO+C2H2 | 157.516 |
+| -1 | 753 | C2H3+O2<=>C2H2+HO2 | 13.5955 |
+| 2 | 1325 | C3H4-P+O2<=>HCCO+OH+CH2 | -4.85381 |
+| -1 | 1327 | C3H4-P+O2<=>C3H3+HO2 | -36.1011 |
+| -2 | 1329 | C3H4-P+HO2<=>C2H4+CO+OH | 9.60729 |
+| 1 | 1349 | C3H4-P+C2H3<=>C3H3+C2H4 | 47.5088 |
+
+A cycle proves that at least one of its reactions is off. It cannot say which one.
+
+**Own thermo.** The entries with the largest |ln(kf/kr) - ln Kc| over the 24 temperatures. A positive number means that
+kf/kr is larger than Kc. Lines marked * are among the 19.
+
+| Line | Reaction | as printed | T/K | within digits |
+|---|---|---|---|---|
+| 1339* | C3H4-P+O<=>HCCO+CH2+H | 98.156 | 500 | 98.149 |
+| 1325 | C3H4-P+O2<=>HCCO+OH+CH2 | 82.288 | 500 | 82.276 |
+| 2867* | TC3H6CHO+O2<=>IC3H5CHO+HO2 | -69.892 | 500 | 69.880 |
+| 1845 | C4H6+OH<=>CH2O+C3H5-A | 62.921 | 500 | 62.909 |
+| 5208 | NC5H11CHO+O2<=>NC5H11CO+HO2 | 52.086 | 500 | 52.013 |
+| 4064 | NC4H9CHO+O2<=>NC4H9CO+HO2 | 52.085 | 500 | 52.012 |
+| 1329 | C3H4-P+HO2<=>C2H4+CO+OH | -49.012 | 500 | 49.000 |
+| 1363 | C3H4-A+HO2<=>C2H4+CO+OH | -47.444 | 500 | 47.432 |
+| 1229* | C3H6+HO2<=>C3H6O1-2+OH | 45.258 | 2000 | 45.249 |
+| 4192 | C2H5COC2H3+HO2<=>C2H5CO+CH2CHO+OH | 41.806 | 500 | 41.742 |
+
+**Defects in the files.** By default the reader refuses the thermo file. We asked for two things, and the report and the
+checker list what was done:
+
+- `--repair-columns` accepted nine cards. In eight, the card number "4" is missing from column 80 (CPDOO, C5H81OOH5-4,
+  C5H92O2-1, C5H81OOH5-4O2, C5H81OOH4-5O2, C5H81OOH3-5O2, NC5D1KET34, CY3C5H8O). In one, the phase letter is in column 44
+  instead of 45 (C6H5C2H2). No number is changed.
+- `--duplicates first`: 80 species of the mechanism have two thermo entries, and we use the first. The values differ for
+  seven: CH2O2H, OCHO, HOCHO, HOCH2O, TC3H6OH, IC4H10 and CH3OCO. **We found no rule in the CHEMKIN documentation that we
+  could read** (the format page and the Chemkin 3.6 and Ansys 2025 manuals listed below). Cantera's converter uses the
+  first and stops with an error unless told to be permissive. A Cantera developer wrote in the user group that they
+  believe this matches CHEMKIN. The choice does not change size(T), which uses no thermo data. It changes ln Kc of some
+  reactions by up to 9.5 at 500 K (those of CH3OCO), but none of the entries in the table above.
+- Four species are listed twice under `SPECIES` (TIC4H7Q2-I, IIC4H7Q2-T, IIC4H7Q2-I, CH2O2H) and are counted once.
+
+Cantera's `ck2yaml` rejects the original files: it finds no thermo data for seven species whose card number is missing.
+For the comparison below we repaired those cards in a copy, in the same way, and used its permissive mode.
+
+```sh
+uv run python -m chemcert.balance cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --range 500 2000 --factor 2 --out out/c7-all.json
+uv run python -m chemcert.balance cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --range 500 2000 --factor 2 --out out/c7-some.json \
+    --leave-out 1151 1163 1229 1339 1693 1695 1697 2867 3550 3552 3554 3556 3558 4413 4415 4417 4419 4421 4423
+uv run python -m chemcert.balance_check out/c7-all.json cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt
+```
+
+The first two take about 2 minutes each and the check half a minute. They are not part of the merge check, which tests
+only 1000 K for this mechanism.
+
 ## What is certified and what is only sampled
 
-- Certified over the whole range, not only at samples: the four numbers in the table of largest and smallest sizes, and
-  the verdicts for F.
+- Certified over the whole range, not only at samples: the numbers in the tables of largest and smallest sizes, and the
+  verdicts for F.
 - Certified at each listed T, but not between them: size(T), and the comparison with the own thermo.
-- Not certified: the least-squares sizes, and the statement about which cycle is worst above 332 K.
+- Not certified: the least-squares sizes, which cycle is worst for hydrogen above 332 K, and our choice of the 19
+  n-heptane lines.
 - The checker re-reads both files with the same reader as the search. As a cross-check, the species, stoichiometry,
-  third-body efficiencies and rate parameters of hydrogen equal those that Cantera's `ck2yaml` reads, and our ln Kc
-  agrees with Cantera's within 1e-10 at 300, 1000, 1710 and 3500 K.
+  third-body efficiencies and rate parameters of both mechanisms equal those that Cantera's `ck2yaml` reads. Our ln Kc
+  agrees with Cantera's within 1e-10, at 300, 1000, 1710 and 3500 K for hydrogen and at 500, 1391 and 2000 K for
+  n-heptane.
 
 ## Assumptions that matter
 
@@ -116,6 +248,7 @@ At every sampled T the reverse rates are within a factor of 1.16 of the ones tha
   exponent is exact.
 - A `REV` line shares the third-body efficiencies of its reaction, so M cancels in kf/kr.
 - The thermo card of oh has a digit in column 79, to which the format gives no meaning. The reader ignores it and says so.
+  The same holds for 1325 cards of the n-heptane thermo file.
 
 ## Sources
 
@@ -125,8 +258,15 @@ Retrieved by `tools/fetch.py`. The files are not in this repository: we found no
 |---|---|---|
 | `h2_v1b_mech.txt` | [LLNL](https://combustion.llnl.gov/sites/combustion/files/h2_v1b_mech.txt) | `d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b` |
 | `h2_v1a_therm.txt` | [LLNL](https://combustion.llnl.gov/sites/combustion/files/h2_v1a_therm.txt) | `f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58` |
+| `nc7_ver3.1_mech.txt` | [LLNL](https://combustion.llnl.gov/sites/combustion/files/nc7_ver3.1_mech.txt) | `ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089` |
+| `n_heptane_v3.1_therm.dat.txt` | [LLNL](https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_therm.dat.txt) | `8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a` |
 
 - Hydrogen mechanism: Ó Conaire et al. (2004), Int. J. Chem. Kinet. 36:603-622; file version 1b of 3 December 2004.
+- n-Heptane mechanism: Mehl et al. (2011), Proc. Combust. Inst. 33:193-200; file version 3.1, corrected March 2012.
+- Several thermo entries: the [format page](https://shepherd.caltech.edu/EDL/PublicResources/sdt/formats/chemkin.html),
+  the CHEMKIN Collection 3.6 manual (2000) and the Ansys Chemkin-Pro Input Manual 2025 R2 state no rule. Cantera:
+  [`ck2yaml.py`](https://raw.githubusercontent.com/Cantera/cantera/main/interfaces/cython/cantera/ck2yaml.py) and the
+  [user group](https://groups.google.com/g/cantera-users/c/QtqxU3OvGTA).
 - Schmitz (2000), J. Chem. Phys. 112:10714-10717.
 - Jenkinson and Goutsias (2011), BMC Syst. Biol. 5:64.
 - Venot et al. (2012), [arXiv:1208.0560](https://arxiv.org/abs/1208.0560): an example of authors who choose measured

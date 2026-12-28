@@ -102,7 +102,12 @@ uv run python -m chemcert.balance cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt \
 uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
 ```
 
-Results: [notes/detailed-balance.md](notes/detailed-balance.md).
+Two options accept defective thermo files, which are errors otherwise: `--duplicates first` (or `last`) says which entry
+counts for a species that has several, and `--repair-columns` accepts a missing or shifted card number or phase letter.
+`--leave-out LINE...` leaves out reactions by line number. The certificates record these choices. The report and the
+checker print them, with every card that was repaired and every line that was left out.
+
+Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
 
 ### The merge check
 
