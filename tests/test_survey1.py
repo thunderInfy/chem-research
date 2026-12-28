@@ -40,11 +40,11 @@ def compare(printed, low, *where):
 for name in table.RANGES:
     lows = {(r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), e["class"] == "PLOG"): Fraction(e["low"])
             for r in results.values() for e in r["collision"][name]["exceeding"]}
-    for *row, size, T, P in rows(table.plog_findings_table(results, name)):
-        compare(size, lows[*row, True], *row)
-    for *row, _, size, T in rows(table.findings_table(results, name)):
+    for cell, *row, size, T, P in rows(table.plog_findings_table(results, name)):
+        compare(size, lows[cell.split(" [")[0], *row, True], cell, *row)
+    for cell, *row, _, size, T in rows(table.findings_table(results, name)):
         if size:
-            compare(size, lows[*row, False], *row)
+            compare(size, lows[cell.split(" [")[0], *row, False], cell, *row)
 ranges = {(r["name"], name): c["total"]["REFUTED only as a sum"] for r in results.values() for name, c in r["collision"].items()}
 for name, T_range, pair, kind, _, factors, low, high, *_ in rows(table.only_total_table(results)):
     for f in factors.split(", "):

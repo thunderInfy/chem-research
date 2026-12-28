@@ -7,9 +7,9 @@ gives F, Ta and Tb. The answer is VERIFIED (proved on pieces that cover the rang
 temperature) or UNKNOWN. Each comes with a certificate that a separate small program checks. A later section asks the same
 for all reactions of A + B together.
 
-Other tools compare rate constants with the collision limit at sample temperatures, so finding rates above it is not a
-result in itself. What we add is the whole range and the certificate. We found no precedent for that in what we read
-([prior-art.md](prior-art.md)). For PLOG rates the answer holds [at every pressure](#plog-rates-at-every-pressure).
+Screening a mechanism over a temperature range was the goal of Chen et al. (2017) and Yalamanchi et al. (2020) before us,
+so finding rates above the limit is not a result in itself. What we add is the guarantee for the whole range and a
+certificate that a separate program checks. We found no precedent for those two in what we read ([prior-art.md](prior-art.md)). For PLOG rates the answer holds [at every pressure](#plog-rates-at-every-pressure).
 
 **What a verdict means.** k_lim is a model, not a law of nature. Long-range attraction can make a true capture rate
 somewhat larger. REFUTED says "exceeds F times the Lennard-Jones collision rate", not that the rate is impossible or the
@@ -35,6 +35,8 @@ What existing checkers do:
 | [ChemCheck](https://par.nsf.gov/servlets/purl/10259944), Eqs. 5-7 | labelled (1,1)*, but the printed coefficients are those of (2,2)* | no 1/2 | one, chosen by the user |
 | [Killingsworth et al. (2020)](https://www.osti.gov/servlets/purl/1771432), Eqs. 6-10 | (2,2)* from tables, at a fixed 1000 K; sigma and eps not from the mechanism's file | **1/2** | a list |
 | [Arrhenius.jl](https://github.com/DENG-MIT/Arrhenius.jl) | hard spheres | no 1/2 | every 300 K |
+| [Chen et al. (2017)](https://doi.org/10.1016/j.combustflame.2017.08.005), Eqs. 1-4 | labelled (1,1)*, but the printed coefficients are those of (2,2)* | no 1/2 mentioned | the maximum over a range; how it is found is not said |
+| [Yalamanchi et al. (2020)](https://doi.org/10.1002/kin.21373) and [their code](https://github.com/kiranyalamanchi/CLC_script) | labelled (1,1)*; the coefficients, only in the code, are those of (2,2)* | no 1/2 in the code, not mentioned in the paper | every 50 K, 300-2000 K |
 
 RMG and ChemCheck print 2.437887 for our 2.43787, which changes Omega by about 2 parts in a million. We found no
 statement in RMG or ChemCheck about identical reactants.
@@ -50,9 +52,9 @@ assumption.
 
 **Two checks of the formula.** A test computes k_lim for one pair by hand from the constants in SI units
 (9.103e14 cm3/(mol s) at 1000 K). Another gets it from Cantera's binary diffusion coefficient of CH4 in N2, which uses
-the same sigma and eps, and agrees within 2 %. Killingsworth et al. quote 2.9e15 cm3/(mol s) as the rate that Chen et al.
-(2017) used, for H + n-dodecane at 2500 K. With the transport data of JetSurF we get 2.46e15, or 2.22e15 with (1,1)*. We
-do not know which sigma and eps Chen et al. used, so we cannot explain the difference.
+the same sigma and eps, and agrees within 2 %. Chen et al. (2017), p. 209, use 2.9e15 cm3/(mol s), their rate for
+H + n-dodecane at 2500 K, as the upper limit for models without transport data. With the transport data of JetSurF we get
+2.46e15, or 2.22e15 with (1,1)*. The paper does not give the sigma and eps used, so we cannot explain the difference.
 
 ## Method
 
@@ -264,8 +266,10 @@ O+NC8H18 and O+NC9H20 because it stops before 2500 K. On 500-2000 K the grid 600
 sum is still 1.2 k_lim at 600 K and falls below k_lim only near 1120 K (these two values in floating point).
 
 **Prior art.** RMG and ChemCheck compare each reaction with the limit separately, by their code and paper. So do
-Arrhenius.jl and, by their description, Killingsworth et al. We could read only the abstract of the KAUST tool, and not
-Chen et al. (2017). In a short search we found no precedent for testing the sum, in what we read.
+Arrhenius.jl and, by their description, Killingsworth et al. and Chen et al. (2017). Yalamanchi et al. (2020), p. 602,
+state the principle: elementary reactions with the same reactants are together bounded by the collision limit. They use it
+as the reason to test a lumped reaction by itself. They describe no sum over the listed reactions of a pair, and their code
+forms none. We found no precedent for carrying out the test of the sum, in what we read.
 
 ## PLOG rates at every pressure
 
@@ -374,9 +378,10 @@ of a PLOG line C4H6+M<=>...+M (5544, 5549, 5559), that is A + B + M with PLOG. O
 thermo data end inside the range. "Incomplete" matters there too. For C4H6+OH on 300-2500 K the listed channels reach
 0.17 k_lim. With the left-out ones, Cantera gives 4.0 at 399 K and 1 atm, with thermo data outside their range.
 
-**Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. The KAUST tool, by its
-abstract, compares PLOG rates with the collision limit and was applied to three AramcoMech versions. So screening PLOG rates
-is not a result in itself ([prior-art.md](prior-art.md)). A proof for all pressures and a whole temperature range is what we
+**Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. Yalamanchi et al.
+(2020) compare PLOG rates with the collision limit at each printed pressure, every 50 K from 300 to 2000 K. They report all
+PLOG rates of AramcoMech 1.3 within the limit (p. 604); their lists for 2.0 and 3.0 are in Supporting Information that we
+have not seen. So screening PLOG rates is not a result in itself ([prior-art.md](prior-art.md)). A proof for all pressures and a whole temperature range is what we
 found no precedent for, in what we read.
 
 [1] Ansys Chemkin Theory Manual, 3.6.3, General Pressure Dependence Using Logarithmic Interpolation,

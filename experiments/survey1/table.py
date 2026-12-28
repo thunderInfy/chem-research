@@ -16,6 +16,7 @@ from mechanisms import FACTORS, MECHANISMS, RANGES, ROOT  # noqa: E402
 from chemcert.outward import above, below, exp  # noqa: E402
 
 RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "survey.md"
+PRIOR = ROOT / "experiments" / "priorart2" / "results"
 F = [str(f) for f in FACTORS]
 CLASSES = "forward", "explicit reverse", "reverse from thermo", "PLOG", "high-pressure limit"
 TOTALS = "complete", "complete for [M] -> 0", "with high-pressure limits", "incomplete"
@@ -73,13 +74,26 @@ def rounding(rows):
     return " / ".join(map(str, lost)) if any(lost) else "0"
 
 
+def known(key, channels):
+    """A mark behind the name of the mechanism: whether a finding was published before, or is found by the published method of
+    experiments/priorart2. Empty where we did not compare. The other cells stay as tools/published.json has them."""
+    if not (PRIOR / f"{key}.json").exists():
+        return ""
+    rows = json.loads((PRIOR / "table1.json").read_text(encoding="utf-8")) if key == "aramco" else []
+    published = {row["number"] for row in rows if row["line"] in channels}
+    if published:
+        return f" [published for 1.3, row {min(published)}]"
+    theirs = json.loads((PRIOR / f"{key}.json").read_text(encoding="utf-8"))["exceeding"]
+    return " [their method]" if any(set(row["channels"]) & set(channels) for row in theirs) else " [neither]"
+
+
 def findings_table(results, name, most=6):
     """The largest ratios of each mechanism, without PLOG."""
     rows = []
-    for r in results.values():
+    for key, r in results.items():
         found = sorted((e for e in r["collision"][name]["exceeding"] if e["class"] != "PLOG"), key=lambda e: -Fraction(e["low"]))
         for e in found[:most]:
-            rows.append([r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), e["class"],
+            rows.append([r["name"] + known(key, e["channels"]), f"`{e['direction']}`", " + ".join(e["channels"]), e["class"],
                          below(e["low"], ".3g"), f"{float(Fraction(e['T'])):.0f}"])
         rows += [[r["name"], f"and {len(found) - most} more", "", "", "", ""]] if len(found) > most else []
         rows += [[r["name"], "none", "", "", "", ""]] if not found else []
@@ -88,9 +102,9 @@ def findings_table(results, name, most=6):
 
 def plog_findings_table(results, name, factor=10):
     """Every PLOG direction that is REFUTED at this factor."""
-    rows = [[r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), below(e["low"], ".3g"),
+    rows = [[r["name"] + known(key, e["channels"]), f"`{e['direction']}`", " + ".join(e["channels"]), below(e["low"], ".3g"),
              f"{float(Fraction(e['T'])):.0f}", f"{float(e['P']):g}"]
-            for r in results.values() for e in sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
+            for key, r in results.items() for e in sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
             if e["class"] == "PLOG" and e["verdicts"][str(factor)] == "REFUTED"]
     return markdown(["Mechanism", "direction", "line", "k/k_lim at least", "at T (K)", "at P (atm)"], rows)
 

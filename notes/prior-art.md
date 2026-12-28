@@ -1,8 +1,8 @@
 # Prior art: what existing tools check in a reaction mechanism
 
 Searched and read on 2026-12-27. "None found" below means none in the sources and searches listed here. It does not
-mean nobody has done it. The two closest papers on collision limits (Chen et al. 2017, Yalamanchi et al. 2020) are
-paywalled and we have not read them.
+mean nobody has done it. The two closest papers on collision limits (Chen et al. 2017, Yalamanchi et al. 2020) were read
+in full on 2026-12-28, but not the Supporting Information of the second.
 
 A second search the same day covered thermodynamic consistency in biochemistry, surface catalysis, ion channels and
 atmospheric chemistry. It changed the answer to (c).
@@ -22,15 +22,16 @@ cycle conditions or the idea of a smallest correction as new. See
 
 | Question | Answer | Evidence |
 |---|---|---|
-| (a) Continuity at Tmid tested against the rounding of the printed coefficients, or with interval arithmetic | **No**, none found | Where we could see the test, it compares floats with a fixed tolerance: Cantera 0.01 and 0.001 (relative), ChemCheck 0.1 (absolute), LLNL 0.1, Arrhenius.jl 1e-6 (relative), SDToolbox 1e-5 (absolute). Ansys lets the user set it. OpenSMOKE++ states none in the part we read. KAUST tool: could not determine. |
-| (b) cp > 0, or a reverse rate below the collision limit, established over a whole T (and P) range | **No**, none found | Collision checks use sample points: one user-chosen (T, P) in ChemCheck, a list of temperatures in the LLNL checker. RMG tests only the ends of the range and assumes the rate is monotonic between them. We saw no cp > 0 check in any tool. Arrhenius.jl samples every 300 K, forward only. KAUST tool, Ansys and Chen et al.: could not determine. Related: FormalChemLab proves a bound over a whole T interval for a plain Arrhenius rate (A > 0, E > 0). |
+| (a) Continuity at Tmid tested against the rounding of the printed coefficients, or with interval arithmetic | **No**, none found | Where we could see the test, it compares floats with a fixed tolerance: Cantera 0.01 and 0.001 (relative), ChemCheck 0.1 (absolute), LLNL 0.1, Arrhenius.jl 1e-6 (relative), SDToolbox 1e-5 (absolute). Ansys lets the user set it. OpenSMOKE++ states none in the part we read. The paper on the KAUST tool describes no such test. |
+| (b) cp > 0, or a reverse rate below the collision limit, established over a whole T (and P) range | **No**, none found with a guarantee. Screening over a range has been done | Chen et al. (2017) take the maximum over a temperature range; they do not say how they find it and claim no guarantee. The KAUST tool tests every 50 K from 300 to 2000 K, and PLOG at each printed pressure. Other collision checks use sample points: one user-chosen (T, P) in ChemCheck, a list of temperatures in the LLNL checker. RMG tests only the ends of the range and assumes the rate is monotonic between them. We saw no cp > 0 check in any tool. Arrhenius.jl samples every 300 K, forward only. Ansys: could not determine. Related: FormalChemLab proves a bound over a whole T interval for a plain Arrhenius rate (A > 0, E > 0). |
 | (c) Detailed balance or Wegscheider cycles checked for explicit reverse rates | **Yes in biochemistry, in part in catalysis. None found** on the REV rates of a published combustion mechanism | A published EGF signalling model meets 10 of its 18 cycle conditions (Jenkinson & Goutsias 2011). In combustion, Schmitz (2000) derives a cycle relation for a published ethanol mechanism but does not test its rates. FormalChemLab closes cycles exactly on 18 H2/O2 reactions, but all are forward-only, so closure holds by definition and its violations are synthetic. Symbolic conditions have been derived for a syngas mechanism (arXiv 1304.7964), without a test of its rates in the part we read. Theory: Gorban & Yablonsky (arXiv 1101.5280). |
 | (d) A result that a separate program can re-check | **Yes, in part** | FormalChemLab: JSON certificates with exact numerator/denominator pairs, some proved in Lean. Its report counts 20 of 1,676 certificates as Lean-verified. Every other tool here gives plots, logs, tables or warnings. The second search found no certificate or interval arithmetic for detailed balance on given rate constants. |
 
 What this leaves open, as far as we can tell: a continuity test whose tolerance comes from the printed digits; cp > 0
 and collision-limit verdicts that hold over the whole range; and, for (c), the narrower points under
-[What can still be new](#what-can-still-be-new). Before claiming (b) as new, someone should get the full text of
-Yalamanchi et al. (2020) and Chen et al. (2017). Before claiming the size of a violation as new, someone should get
+[What can still be new](#what-can-still-be-new). For (b), screening over a temperature range
+as a goal is that of Chen et al. (2017) and Yalamanchi et al. (2020) before us. What we add is the guarantee for the whole
+range and the separately checked certificate. Before claiming the size of a violation as new, someone should get
 Tischer & Deutschmann (2026) and Mhadeshwar et al. (2003).
 
 ## Tools
@@ -86,13 +87,24 @@ we did not use it. We found no public source code or licence.*
 
 ### KAUST CloudFlame tool
 
-*Abstract only: Yalamanchi, Tingas, Im & Sarathy (2020), Int. J. Chem. Kinet. 52:599-610, doi 10.1002/kin.21373. The two
-open copies we found listed did not load (KAUST repository: HTTP 403; Napier: connection refused).*
+*Paper and [code](https://github.com/kiranyalamanchi/CLC_script) (Apache-2.0) read: Yalamanchi, Tingas, Im & Sarathy (2020),
+Int. J. Chem. Kinet. 52:599-610, doi 10.1002/kin.21373. Not read: the Supporting Information, which the publisher's page
+links but we could not download, and Yalamanchi's thesis (KAUST 2022, doi 10.25781/KAUST-D3679), whose download failed.*
 
 - Screens bimolecular reactions against the collision limit, for pressure-independent, falloff and PLOG rates, and
   has a timescale analysis.
-- Applied to three AramcoMech versions and to biodiesel, tetrahydropyran and gasoline surrogates.
-- **Could not determine:** which temperatures and tolerances, how the reverse rate is formed, and what was found.
+- 300-2000 K in steps of 50 K (p. 603). Falloff rates in the high-pressure limit only, PLOG at each pressure of the file.
+  Reverse rates are kf/Kc (p. 601). The code compares each reaction by itself and has no factor 1/2 for A + A.
+- AramcoMech 1.3, 2.0 and 3.0 and FFCM-1 each have one or more rates above the limit (p. 603). Table 1 names 11 directions
+  in AramcoMech 1.3, and pp. 603-604 discuss them. The lists for 2.0, 3.0 and FFCM-1 are in the Supporting Information.
+- By their account, some of these rates in 1.3 were corrected in 2.0 and 3.0, and some newly added reactions in recent
+  models exceed the limit.
+- Lumped reactions (p. 602): the total of a lumped reaction should stay below the sum of the elementary reactions with the
+  same reactants, and that sum is bounded by the collision limit. So a lumped reaction above the limit needs another look.
+  No sum over the listed reactions of a pair is described or coded.
+- Also applied to biodiesel, tetrahydropyran and gasoline surrogates.
+- [survey.md](survey.md#which-of-these-were-known) compares Table 1 with AramcoMech 3.0, and our findings with their method
+  as we implemented it.
 
 ### Ansys Chemkin Mechanism Inspector
 
@@ -162,7 +174,7 @@ Accepts explicit reverse rates; we found no detailed-balance test.
 
 | Source | Read | What matters here |
 |---|---|---|
-| Chen, Wang & Wang (2017), "Violation of collision limit in recently published reaction models", Combust. Flame 186:208-210 | Not read: no open version found | Second-hand, from Xu & West (2021), p. 1: 15 of 20 models had rates over the limit, by up to 73 orders of magnitude. Killingsworth et al. (2020) say it used "a number of temperatures". We could not get the list of models. |
+| Chen, Wang & Wang (2017), "Violation of collision limit in recently published reaction models", Combust. Flame 186:208-210 | In full, and the text of its supplement | 15 of 20 models from consecutive journal issues had rates considerably over the limit, by up to 73 orders of magnitude. Bimolecular directions, the high-pressure limit only, reverse from Kc unless printed. The measure is the largest k/k_lim over a range (their Eq. 4), up to 2500 K from 300, 500 or 1000 K; how the maximum is found is not said. The models are anonymous and in random order, and no reaction is named, in the supplement neither. As causes they give a mismatch of kf and thermo data, which usually grows towards low T, extrapolation and misprints. |
 | "Correction of reaction models using collision limit violation analyses: Application to a silane reaction model" (2020), Combust. Flame 217:346-359 | Search snippet only: no open version found | 13 rates over the limit; 30 thermo data sets corrected. Method could not be determined. |
 | "Structural analysis of combustion mechanisms" (arXiv 1304.7964) | In part | 39 H2, CO and methanol mechanisms. Derives symbolic detailed-balance conditions for a mechanism of the Kéromnès et al. (2013) type (pp. 11-12). We saw no test of the actual rates. |
 | Gorban & Yablonsky, "Extended detailed balance for systems with irreversible reactions" (arXiv 1101.5280) | Abstract, rest skimmed | The conditions that apply when some steps are one-way. Useful for our own check; no published mechanism tested in what we saw. |
@@ -281,15 +293,18 @@ Going from least squares to the max norm is standard linear programming, so in o
 
 ## What we could not get
 
-- Full text of Chen et al. (2017), Yalamanchi et al. (2020) and the silane paper (2020).
+- Full text of the silane paper (2020).
+- The Supporting Information of Yalamanchi et al. (2020), with their lists for AramcoMech 2.0, 3.0 and FFCM-1, and
+  Yalamanchi's thesis (2022), which may have them.
 - The LLNL and KAUST web tools in use. The LLNL one needs an account, and we do not sign up for sites.
 - The default tolerances of the Ansys inspector.
 - Full text of Mhadeshwar et al. (2003), Tischer & Deutschmann (2026) and Feinberg (1989), the body of Yang et al. (2006),
   the additional files of Jenkinson et al. (2010) and Jenkinson & Goutsias (2011), and the DETCHEM manual.
 - USC Mech II: the official links answer HTTP 400. It is in `data/mechanisms.toml` without hashes or counts.
 
-We found no open text that names a collision-limit violation in any version listed in `data/mechanisms.toml`, so no
-entry there claims one.
+Yalamanchi et al. (2020) say that AramcoMech 3.0 and FFCM-1 each have at least one rate above the limit, but the paper names
+none for these two. It names 11 for AramcoMech 1.3, which is not in `data/mechanisms.toml`. We found no other text that
+names a collision-limit violation in a version listed there.
 
 ## Queries run
 

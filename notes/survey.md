@@ -6,9 +6,10 @@ We ran the same checks on every mechanism of `data/mechanisms.toml` that we coul
 missing: its links for reactions and thermo data gave HTTP 400 again on 2026-12-28.
 
 The tables count verdicts, and next to them what was **not tested**. They are no ranking: the mechanisms differ in size, in
-purpose and in how much of them we can test. Checking published mechanisms against collision limits has been done before
-([prior-art.md](prior-art.md)). What we add is a proof for the whole temperature range, with a certificate that a separate
-program checks. For PLOG rates the proof covers every pressure too, with the usual interpolation in ln P
+purpose and in how much of them we can test. Chen et al. (2017) and Yalamanchi et al. (2020) screened
+published mechanisms against collision limits over a temperature range before us ([prior-art.md](prior-art.md)), and the method
+of the second finds [most of what we find](#which-of-these-were-known) in AramcoMech 3.0 and FFCM-1. What
+we add is a proof for the whole temperature range, with a certificate that a separate program checks. For PLOG rates the proof covers every pressure too, with the usual interpolation in ln P
 ([the argument and its assumptions](collision-limit.md#plog-rates-at-every-pressure)). We found no precedent for these proofs
 in what we read.
 
@@ -310,7 +311,8 @@ which the balance program does not have.
 
 ## The largest ratios, 500-2000 K
 
-`f` is the line as written, `r` its reverse. PLOG lines are in the section above, not here.
+`f` is the line as written, `r` its reverse. PLOG lines are in the section above, not here. The marks in brackets say what
+was known. They are given for AramcoMech and FFCM-1 only, and explained [below](#which-of-these-were-known).
 
 <!-- table findings -->
 | Mechanism | direction | line | class | k/k_lim at least | at T (K) |
@@ -324,7 +326,7 @@ which the balance program does not have.
 | Galway syngas/NOx 2017 (Zhang et al.) | `H2O+OHV=>H2O+OH` | 208f | forward | 1.89 | 500 |
 | San Diego mechanism | `C2H3+C2H5=>2 C2H4` | 161r | reverse from thermo | 254 | 500 |
 | San Diego mechanism | `2 C2H5(+M)=>C4H10(+M)` | 358r | high-pressure limit | 9.15 | 500 |
-| FFCM-1 | `H2O+OH*=>H2O+OH` | 451f | forward | 1.88 | 500 |
+| FFCM-1 [their method] | `H2O+OH*=>H2O+OH` | 451f | forward | 1.88 | 500 |
 | GRI-Mech 3.0 | `H2O2+OH=>H2O+HO2` | 159f + 161f | forward | 4.01 | 2000 |
 | GRI-Mech 3.0 | `C2H+OH=>C2H2+O` | 47r | reverse from thermo | 2.47 | 500 |
 | GRI-Mech 3.0 | `CH2+H(+M)=>CH3(+M)` | 78f | high-pressure limit | 1.1 | 500 |
@@ -354,12 +356,12 @@ which the balance program does not have.
 | LLNL n-heptane 3.1 | `OCHO+OH=>HO2CHO` | 247r | explicit reverse | 16.6 | 500 |
 | LLNL n-heptane 3.1 | `OH+SC4H9O=>SC4H9O2H` | 2035r | explicit reverse | 11.4 | 500 |
 | LLNL n-heptane 3.1 | and 21 more |  |  |  |  |
-| AramcoMech 3.0 | `C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.28e+05 | 500 |
-| AramcoMech 3.0 | `2 C3H5-S=>C6H10D24` | 6619r | reverse from thermo | 1.74e+03 | 500 |
-| AramcoMech 3.0 | `C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2` | 6620r | reverse from thermo | 425 | 2000 |
-| AramcoMech 3.0 | `C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 176 | 500 |
-| AramcoMech 3.0 | `O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 152 | 500 |
-| AramcoMech 3.0 | `H+HCCOH=>SC2H2OH` | 5141r | reverse from thermo | 134 | 500 |
+| AramcoMech 3.0 [their method] | `C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.28e+05 | 500 |
+| AramcoMech 3.0 [their method] | `2 C3H5-S=>C6H10D24` | 6619r | reverse from thermo | 1.74e+03 | 500 |
+| AramcoMech 3.0 [their method] | `C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2` | 6620r | reverse from thermo | 425 | 2000 |
+| AramcoMech 3.0 [published for 1.3, row 6] | `C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 176 | 500 |
+| AramcoMech 3.0 [their method] | `O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 152 | 500 |
+| AramcoMech 3.0 [their method] | `H+HCCOH=>SC2H2OH` | 5141r | reverse from thermo | 134 | 500 |
 | AramcoMech 3.0 | and 20 more |  |  |  |  |
 | LLNL iso-octane 3 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1631r | high-pressure limit | 5.6e+03 | 500 |
 | LLNL iso-octane 3 | `C2H+H(+M)=>C2H2(+M)` | 807f | high-pressure limit | 176 | 500 |
@@ -382,7 +384,8 @@ which the balance program does not have.
 Energies are printed as in the file. dH is the reaction enthalpy at 500 K of the line as written, from the file's own thermo
 cards. Everything marked "inferred" is our reading, not a proved statement. Many large ratios have one pattern in common: the
 line is endothermic as written, its printed activation energy is far below dH, and so the reverse gets a large negative
-activation energy. That is a statement about kf and the cards together.
+activation energy. That is a statement about kf and the cards together. Chen et al. (2017) and Yalamanchi et al. (2020)
+name a mismatch of the two as a cause before us.
 
 **LLNL hydrogen.** Nothing above the limit, on either range, and all reverse rates agree with thermodynamics within 1.05.
 
@@ -399,7 +402,8 @@ explain the ratios. The OH* quenching lines are those of the 2013 file.
 limit at 500 K. Line 358, C4H10(+M)=2 C2H5(+M), high-pressure limit `2.720e+15 0.000 75609.94` with dH = 86.7 kcal/mol; the
 reverse is 9.15 times the limit. The n-heptane file prints the same rate in its line 1585.
 
-**FFCM-1.** One finding: quenching of OH* by water (451f), 1.88 times the limit.
+**FFCM-1.** One finding: quenching of OH* by water (451f), 1.88 times the limit. For AramcoMech 1.3 this reaction was
+published as above the limit ([below](#which-of-these-were-known)).
 
 **GRI-Mech 3.0.** Known from [collision-limit.md](collision-limit.md): H2O2+OH (159 and 161 together) 4.0 at 2000 K, and the
 reverse of line 47 2.47 at 500 K.
@@ -440,7 +444,8 @@ the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /
   Line 6594 prints the same three numbers with dH = 113 kcal/mol.
 - Line 6620 is 36 kcal/mol exothermic at 2000 K, with an entropy change of -157 J/(mol K) although it has two molecules on
   each side; the reverse is 425 times the limit at 2000 K. Inferred: this points to the cards of the two C8 species.
-- Line 1397, C2H+H(+M), prints the same high-pressure rate as line 765 of n-heptane.
+- Line 1397, C2H+H(+M), prints the same high-pressure rate as line 765 of n-heptane. Yalamanchi et al. (2020) list this
+  reaction for AramcoMech 1.3.
 
 **LLNL iso-octane 3.** Its four largest ratios are the lines it shares with n-heptane (1631, 807, 990, 1627 here; 1589, 765,
 948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 21.6 times at
@@ -533,19 +538,19 @@ Sums over a pair:
 
 ### PLOG rates on the wider range
 
-PLOG lines above F = 10, at the pressure with the largest ratio:
+PLOG lines above F = 10, at the pressure with the largest ratio (marks in brackets: see [below](#which-of-these-were-known)):
 
 <!-- table findings PLOG 300-2500 -->
 | Mechanism | direction | line | k/k_lim at least | at T (K) | at P (atm) |
 | --- | --- | --- | --- | --- | --- |
-| AramcoMech 3.0 | `C4H71-3+HO2=>C4H71-3OOH` | 4741f | 3.02e+06 | 300 | 0.01 |
-| AramcoMech 3.0 | `C4H71-3+CH3O2=>C4H71-3OOCH3` | 4786f | 1.11e+06 | 300 | 0.01 |
-| AramcoMech 3.0 | `C4H71-3+HO2=>C4H72-1OOH` | 4696f | 7.25e+04 | 300 | 0.01 |
-| AramcoMech 3.0 | `C4H71-3+CH3O2=>C4H72-1OOCH3` | 4813f | 2.66e+04 | 300 | 0.01 |
-| AramcoMech 3.0 | `C4H7O2-1+OH=>C4H72-1OOH` | 4723r | 85.5 | 300 | 0.01 |
-| AramcoMech 3.0 | `IC4H6Q2-II+OH=>IQC4H7OHTQ-P` | 5486r | 26 | 300 | 0.01 |
-| AramcoMech 3.0 | `C3H3+H=>C3H4-A` | 3072r | 12.1 | 300 | 1 |
-| AramcoMech 3.0 | `C3H6+HO2=>C3H6OOH1-2` | 2029r | 11.8 | 2500 | 0.1 |
+| AramcoMech 3.0 [their method] | `C4H71-3+HO2=>C4H71-3OOH` | 4741f | 3.02e+06 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `C4H71-3+CH3O2=>C4H71-3OOCH3` | 4786f | 1.11e+06 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `C4H71-3+HO2=>C4H72-1OOH` | 4696f | 7.25e+04 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `C4H71-3+CH3O2=>C4H72-1OOCH3` | 4813f | 2.66e+04 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `C4H7O2-1+OH=>C4H72-1OOH` | 4723r | 85.5 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `IC4H6Q2-II+OH=>IQC4H7OHTQ-P` | 5486r | 26 | 300 | 0.01 |
+| AramcoMech 3.0 [their method] | `C3H3+H=>C3H4-A` | 3072r | 12.1 | 300 | 1 |
+| AramcoMech 3.0 [neither] | `C3H6+HO2=>C3H6OOH1-2` | 2029r | 11.8 | 2500 | 0.1 |
 | CRECK C1-C16 high temperature | `CH3C6H4+O2=>O2C6H4CH3` | 19885f | 4.6e+07 | 300 | 0.01 |
 <!-- end -->
 
@@ -575,6 +580,69 @@ so these may be fits used below the range they were made for. That would fit wit
 For 19885 a candidate paper gives rates for 800-2400 K, which would support this reading; for the others we found no range
 ([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)). For line 2029 the jumps between
 neighbouring pressures look like a property of the fits and not of the reaction; that too is only our reading.
+
+## Which of these were known
+
+Two papers screened published mechanisms before us. Chen et al. (2017) name no model and no reaction, so we can match nothing
+with theirs. Yalamanchi et al. (2020) report one or more rates above the limit in AramcoMech 1.3, 2.0 and 3.0 and in FFCM-1.
+Their Table 1 names 11 directions in version 1.3. The lists for 3.0 and FFCM-1 are in Supporting Information that we have not
+seen, so more of our findings may be published there. The marks in the tables of largest ratios say one of three things:
+
+- **published for 1.3**: the reaction is in their Table 1, for AramcoMech 1.3, in the row given.
+- **their method**: not in Table 1, but their method as we implemented it finds it in our file.
+- **neither**: neither of the two shows it.
+
+**Their Table 1 against version 3.0.** We do not have version 1.3, so we cannot say which rates changed. All 11 reactions are
+in version 3.0 with their rate parameters, and all are tested. A, n and E (cm3, mol, s, cal/mol) are those of our file, for
+the line as written. The ratios are our certified lower bounds of the largest k/k_lim. The last column is their method, as we
+implemented it, on version 3.0.
+
+| Row | direction | line | A, n, E in 3.0 | 300-2500 K | 500-2000 K | their method: above the limit at |
+|---|---|---|---|---|---|---|
+| 1 | `OHV+H2O=>OH+H2O` | 608f | 5.93e12, 0.5, -860 | 2.77 at 300 K | 1.89 at 500 K | 300-2000 K |
+| 2 | `OHV+OH=>2 OH` | 611f | 6.01e12, 0.5, -764 | 3.08 at 300 K | 2.04 at 500 K | 300-2000 K |
+| 3 | `OHV+CO2=>OH+CO2` | 616f | 2.75e12, 0.5, -968 | 1.45 at 300 K | below 1 | 300-400 K |
+| 4 | `OHV+CO=>OH+CO` | 617f | 3.23e12, 0.5, -787 | 1.38 at 300 K | below 1 | 300-400 K |
+| 5 | `CH+CH2O=>H+CH2CO` | 1552f | 9.46e13, 0, -515 | 1.07 at 300 K | below 1 | 300 K |
+| 6 | `C2H+H(+M)=>C2H2(+M)` | 1397f | 1.0e17, 0, 0 (high-pressure) | 190 at 300 K | 176 at 500 K | 300-2000 K |
+| 7 | `C2H5+C2H3=>2 C2H4` | 923r | 4.82e14, 0, 71530 | 1.86 at 300 K | below 1 | 300 K |
+| 8 | `PC2H4OH+O2=>O2C2H4OH` | 1646r | 3.9e16, -1.0, 30000 | below 1 | below 1 | none |
+| 9 | `OCH2OCHO+OH=>HO2CH2OCHO` | 1788r | 4.0e15, 0, 40900 | below 1 | below 1 | none |
+| 10 | `NC3H7O+OH=>NC3H7O2H` | 2367r | 1.5e16, 0, 42500 | below 1 | below 1 | none |
+| 11 | `CH2OH+H(+M)=>CH3OH(+M)` | 786r | 7.896e-3, 5.038, 84467.4 (high-pressure) | 196 at 300 K | 1.21 at 500 K | 300-500 K |
+
+"Below 1" is certified (VERIFIED at F = 1). So 8 of the 11 are still above the limit in version 3.0 on 300-2500 K, and 4 on
+500-2000 K. For these 8 the last column agrees with the temperatures that Table 1 gives for 1.3. For rows 8 to 10 the paper
+says that later versions updated the thermo data of the species, and that 1.3 complies with the updated data. Table 1 gives
+the products of row 1 as H2O+O; we read the O as OH.
+
+**Their method on our files.** We wrote it from the paper's description, in floating point: 300-2000 K in steps of 50 K, no
+1/2 for A + A, the high-pressure limit, PLOG at the printed pressures, each line by itself. This is not their result. The
+numbers are directions above the limit, compared with ours at F = 1:
+
+| Mechanism | our range (K) | ours | in both | only theirs | only ours |
+|---|---|---|---|---|---|
+| FFCM-1 | 500-2000 | 1 | 1 | 3 | 0 |
+| FFCM-1 | 300-2500 | 4 | 4 | 0 | 0 |
+| AramcoMech 3.0 | 500-2000 | 33 | 33 | 28 | 0 |
+| AramcoMech 3.0 | 300-2500 | 59 | 54 | 7 | 5 |
+
+- **Only theirs, 500-2000 K.** All 3 in FFCM-1 and 25 of the 28 in AramcoMech are above the limit only below 500 K. The other
+  3 have a reactant with several transport entries that differ (5786f, 5791f, 6037r), so we do not test them. The script takes
+  the first entry; with the last one all three stay above the limit.
+- **Only theirs, 300-2500 K.** The same 3, and 4 whose thermo data do not cover this range, so that we do not test them there
+  (4974r, 5099r, 6224r, 6594r).
+- **Only ours, 300-2500 K.** All 5 have their largest ratio at 2500 K, and their grid ends at 2000 K (2029r, 2053r, 5790r,
+  5794r, 5943r). On 500-2000 K all 5 are certified below the limit. Neither Table 1 nor their method shows these.
+- **No difference** in these two files comes from the 1/2 for A + A, from temperatures between grid points on the common range,
+  or from PLOG between the printed pressures.
+
+So on 500-2000 K their method finds every single direction that we find in these two files. Our answer adds that, among the
+directions we test, nothing was missed between the samples. The sums over a pair are shown by neither: C2H5+H and CH3CO+O in
+FFCM-1 and IC4H8O+OH in AramcoMech exceed the limit only [in total](#pairs-refuted-only-in-total).
+
+We ran their method on these two files only. Some reactions of Table 1 are also among our findings in other mechanisms, for
+example OH*+H2O and C2H+H(+M).
 
 ## Is the reader right? Comparison with Cantera
 
@@ -666,6 +734,8 @@ F = 1.
     uv run --locked python experiments/survey1/balance.py check KEY
     uv run --locked python experiments/survey1/compare_cantera.py KEY
     uv run --locked python experiments/survey1/compare_cantera_totals.py KEY     # sums with PLOG; needs the certificates
+    uv run --locked python experiments/priorart2/their_method.py KEY   # the published method; KEY is aramco or ffcm1
+    uv run --locked python experiments/priorart2/their_method.py --table1        # Table 1; needs the certificates of aramco
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
