@@ -259,8 +259,8 @@ us, although it may be a high-pressure value. On 500-2000 K, 510 pairs in n-hept
 hydrogen have one, including 15 of the 21 and 4 of the 17 REFUTED at F = 1.
 
 **Sampling.** For the seven pairs, testing the two ends of the range misses none. The grid 300, 600, ..., 2400 K misses
-O+NC8H18 and O+NC9H20 because it stops before 2500 K, and 600, 900, ..., 1800 K misses O+tC4H9 because it starts after
-500 K.
+O+NC8H18 and O+NC9H20 because it stops before 2500 K. On 500-2000 K the grid 600, 900, ..., 1800 K does find O+tC4H9: the
+sum is still 1.2 k_lim at 600 K and falls below k_lim only near 1120 K (these two values in floating point).
 
 **Prior art.** RMG and ChemCheck compare each reaction with the limit separately, by their code and paper. So do
 Arrhenius.jl and, by their description, Killingsworth et al. We could read only the abstract of the KAUST tool, and not
