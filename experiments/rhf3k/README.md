@@ -14,7 +14,7 @@ uv run experiments/rhf3k/check.py experiments/rhf3k/certificates/ionic.json   # 
 uv run experiments/rhf3k/check.py experiments/rhf3k/certificates/deep.json    # the test crystal (about 15 s)
 uv run experiments/rhf3k/make.py ionic                                        # produce (about 10 min)
 uv run experiments/rhf3k/make.py ionic 12 32 16 32                            # width for other pairs M ECUT, writes nothing
-uv run experiments/rhf3k/test_rhf3k.py                                        # all tests (about 2 min)
+uv run experiments/rhf3k/test_rhf3k.py                                        # all tests (2 to 4 min)
 uv run experiments/rhf3k/compare.py                                           # independent float energies (about 8 min)
 ```
 

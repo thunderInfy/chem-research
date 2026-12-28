@@ -231,6 +231,8 @@ section come from the checker's own functions, but the certificates are not kept
 - **Model error.** rHF has no exchange or correlation, and the potential is made up. Nothing here is about a real material.
 - **k-grid.** The grid is part of the model. We do not bound the distance to the full Brillouin zone. It is
   large here: the 2×2×2 and 4×4×4 energies are proven to differ by 0.2187 Ry, and we have not looked at finer grids.
+  [rhf-kgrid-3d.md](rhf-kgrid-3d.md) proves such a bound, and [`experiments/rhf3k`](../experiments/rhf3k/) certifies it for a
+  different crystal, chosen because it is easy. For the crystal of this note it would cost about 24 CPU-hours (estimate).
 - **Real potentials.** V has finitely many coefficients. An ionic local potential has infinitely many and needs a bound on its tail; a nonlocal one needs more.
 - **Metals.** The bounds hold without a gap, but the width is then linear in the density error (1D note), and our trial states have a fixed number of filled levels per k,
   so they would not be tight.

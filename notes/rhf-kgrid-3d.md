@@ -1,7 +1,7 @@
-# The k-grid error in 3D: a proof with usable constants, and what it would cost
+# The k-grid error in 3D: a proof with usable constants, its cost, and one certificate
 
-2026-12-28. Extends [rhf-kgrid-1d.md](rhf-kgrid-1d.md) ("the 1D note") to the crystals of [rhf-3d.md](rhf-3d.md). No checker and no
-certificate here.
+2026-12-28. Extends [rhf-kgrid-1d.md](rhf-kgrid-1d.md) ("the 1D note") to the crystals of [rhf-3d.md](rhf-3d.md). Section 8
+has a certificate for one of them, *ionic*, which was chosen because it is easy: its gap is about 19 times its band width.
 
 Labels: **[proven]** on paper here, **[tested]** in floats on random draws, **[estimate]** float numbers that nothing certifies,
 **[conjectured]** neither. The float script is [`estimate3d.py`](../experiments/rhf1k/estimate3d.py). A second reader has read
@@ -328,17 +328,74 @@ The bar was a proven width of 1e-3 Ry for less than about 2 CPU-hours and 5 MB.
 - **Go for *ionic*.** About 0.05 CPU-hours and 0.15 MB, and without (10). With only the 12 symmetries of the present checker there are
   288 orbits instead of 104, still under 0.2 CPU-hours and 0.5 MB.
 
-So a complete energy enclosure for an infinite 3D crystal looks affordable, but only for one with a wide gap and a narrow band. Whether
-that is worth a checker is a separate decision.
+So a complete energy enclosure for an infinite 3D crystal looks affordable, but only for one with a wide gap and a narrow band. For
+*ionic* we then did it (section 8).
 
 **Least certain:**
 
 1. The additions at the end of section 3 have had no second reader. One has read the rest of sections 1 to 3 and found no error.
 2. The linear part comes from the 2×2×2 grid and is assumed equal on finer ones. For the two no-go crystals it decides Ecut.
 3. g comes from the 6×6×6 grid. The gap over a finer grid can only be smaller. *ionic* has room for this, the others do not.
-4. c_P is computed with 0 < |G|² ≤ 20 and Ecut 40, and c_w with four short G and three k. Both can be slightly low.
+4. In the estimates of section 6 (not in section 8), c_P is computed with 0 < |G|² ≤ 20 and Ecut 40, and c_w with four short G and three k. Both can be slightly low.
 
-## 8. What we read
+## 8. The certificate for *ionic* [proven by the checker]
+
+[`experiments/rhf3k`](../experiments/rhf3k/) contains the checker, the producer and the certificate. **The crystal was chosen because it is
+easy** (gap about 19 times the band width, one pair per cell). It is a model crystal, not a material. The energy is that of reduced
+Hartree–Fock, without exchange or correlation, for states with the period of the lattice, and the numbers of the model are read as exact.
+
+    −2.975086250 ≤ E_inf ≤ −2.974577322 Ry per cell
+
+It uses the 14×14×14 grid, Ecut 40 and the 12 symmetries of rhf-3d.md. Every step of sections 1 to 3 that it needs is checked, with (9)
+for alpha.
+
+| | certificate | estimate in section 6 |
+|---|---|---|
+| width | 5.09e-4 | 4.5e-4 |
+| k-grid part | 1.78e-4 | 1.7e-4 |
+| density part | 3.30e-4 | about 2.8e-4 |
+| linear problem | 8.4e-7 | 6.7e-7 |
+| orbits | 288 (12 symmetries) | 104 (48 symmetries) |
+| CPU time of the check | 0.18 h | under 0.2 h with 288 orbits |
+| size | 0.38 MB | under 0.5 MB with 288 orbits |
+
+The check took 9.5 minutes with 2 processes on a machine that was busy with other work.
+
+**Width against m and Ecut.** Only the row in bold is certified and verified. The others were computed by the producer with the checker's
+own bounds, but no certificate was written.
+
+| m | Ecut | orbits | width | k-grid | density | linear problem |
+|---|---|---|---|---|---|---|
+| 12 | 32 | 189 | 1.20e-2 | 1.5e-3 | 1.1e-2 | 3.0e-6 |
+| 14 | 26 | 288 | 1.63e-3 | 1.8e-4 | 1.4e-3 | 6.3e-6 |
+| 14 | 32 | 288 | 8.5e-4 | 1.8e-4 | 6.7e-4 | 2.9e-6 |
+| **14** | **40** | **288** | **5.09e-4** | **1.8e-4** | **3.3e-4** | **8.4e-7** |
+| 16 | 32 | 417 | 2.7e-4 | 2.2e-5 | 2.5e-4 | 3.0e-6 |
+
+The density part has two sources: the grid, through B, which falls fast with m, and the trial vectors, through alpha, which falls only
+with Ecut. At m = 14 a higher Ecut halves it. At m = 16 almost all of it comes from the trial vectors. At Ecut 26 the width is 1.6e-3
+for m = 14, so that grid is not enough there, as the estimate said.
+
+**Independent energies [tested].** `compare.py` is a separate float program: its own SCF on each grid, no symmetry but k ~ −k, nothing
+imported from the checker or the producer. "Residual" is the largest change of a coefficient of V_rho in the last SCF step.
+
+| k-grid | Ecut | energy, Ry per cell | residual, Ry |
+|---|---|---|---|
+| 10³ | 26 | −2.974985754 | 3.3e-11 |
+| 12³ | 26 | −2.974985749 | 3.3e-11 |
+| 16³ | 26 | −2.974985761 | 3.3e-11 |
+| 10³, shifted by half a step | 26 | −2.974985803 | 3.3e-11 |
+| 10³ | 36 | −2.974991944 | 3.7e-11 |
+
+All lie in the enclosure, 9.4e-5 or more above its lower end and 4.0e-4 or more below its upper end. The basis error is 6e-6 between the two
+cutoffs. The grids differ by up to 5e-8, more than the residual. We think this is the cutoff: the set of plane waves with |k+G|² ≤ Ecut
+changes with k, so the energy has small jumps in k. In line with that, the spread over the grids 6³, 8³, 10³ and the shifted 6³ falls
+from 2.3e-7 at Ecut 26 to 4.9e-8 at Ecut 36.
+
+The true k-grid error at m = 14 is therefore far below the 1.8e-4 we prove. The enclosure is wide because the proof is, not because the
+energy is uncertain by that much.
+
+## 9. What we read
 
 **A certified full-zone energy in 3D, k-grid error included: none found in what we read.** For this note that is one paper; we did no new
 literature search.
