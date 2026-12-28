@@ -2,19 +2,20 @@
 
 2026-12-28. This asks whether the full-zone energy enclosure of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the k-grid note"), built on
 [rhf-3d.md](rhf-3d.md) ("the 3D note"), also works for a published pseudopotential, whose Fourier coefficients never end. Section 7
-has a checker for one k-point, section 8 the checker for the energy per cell. It has run at 18 of the 1240 k-points only, so there is no certified energy here.
+has a checker for one k-point, section 8 the checker for the energy per cell. One full run was made, with a trial density that a bug in our float code had spoiled: its enclosure is 0.0283 Ry wide and of no use.
+The bug is repaired and the constants are chosen again; the new full run has not been made. Section 8 has the account, with the old and new numbers.
 
 **What a certified number would mean.** It would be about one stated model: reduced Hartree–Fock, so no exchange and no correlation; a
 pseudopotential that was fitted for LDA, not for this model; one atom per fcc cell, nuclei fixed. It would not be the energy of solid helium.
 
-**Answer: go**, for helium at a = 7.4 bohr. **[estimate]** A width of about 5.7e-4 Ry per cell for about 2.1 CPU-hours (1.6 to 3.0) and a certificate of
-34 kB. The time is extrapolated from the checker of section 8, with real enclosures, at 18 k-points. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
+**Answer: go**, for helium at a = 7.4 bohr, with less room in time than we first thought. **[estimate]** A width of about 5.0e-4 Ry per cell for about 3.2 CPU-hours (2.1 to 4.8) and a certificate of
+34 kB. This is projected from the checker of section 8, with real enclosures, at 24 of 1661 k-points. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB. If every k-point were as slow as the slowest one, the time would be over the bar.
 
 - The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.41e-5 Ry of width (rounded up) and one line of proof.
 - The short core does need 600 Ry and 25,000 plane waves, but only for the trial vector, which never enters a matrix. The matrices have
-  n ≈ 290 at each of 1240 k-points, and n = 2229 a few times in total. This needs two bounds that the earlier notes do not have,
+  n ≈ 290 at each of 1661 k-points, and n = 2229 a few times in total. This needs two bounds that the earlier notes do not have,
   (6) and (8). With the lower bound of the 3D note it would be n ≈ 10,000 at every k-point.
-- The k-grid is what costs: m = 36.
+- The k-grid is what costs: m = 40.
 
 Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float numbers that nothing certifies, **[conjectured]** neither. The
 proofs have been read once by a second reader, a separate model (OpenAI gpt-6.3-astra, effort high) that saw this note, the k-grid note and the 3D
@@ -143,8 +144,8 @@ aF − b − nu > 0 follows from F ≥ E. Then S ≥ S_1 − λ, with
 *Proof.* D is diagonal, so B D⁻¹ B* is the sum of the two parts, and the second is at most ‖B_2‖²/(aF − b − nu). ‖B_2‖ ≤ ‖W_{P,Q_2}‖_F + c|v_P||v_{Q_2}|. Each row of W over the full
 lattice has squared norm sum_G |W_G|², so w_2 = ‖W_{P,Q_2}‖_F. ∎
 
-So S_1 − λ positive definite is enough, and that is a statement about one n×n matrix. Q does not use sum|W_G| = 28.6 Ry here, which would need E above it with room to
-spare; (3)' takes its place, with b at most 5.1 Ry. The count of (3)' itself still uses it, at k = 0 only.
+So S_1 − λ positive definite is enough, and that is a statement about one n×n matrix. Q does not use sum|W_G| = 28.5 Ry here, which would need E above it with room to
+spare; (3)' takes its place, with b at most 5.0 Ry. The count of (3)' itself still uses it, at k = 0 only.
 
 ### A sharp lower bound on lambda_1 [proven]
 
@@ -163,109 +164,115 @@ If A_K > 0 for all K, then
 
 because 2|α||⟨r, y⟩| ≤ |α|² ⟨r, A⁻¹r⟩ + ⟨y, A y⟩. ∎
 
-σ = 0 is Temple's inequality, ū − |r|²/(nu − ū). The residual of a plane-wave vector sits at high |K|, where A_K is large, so σ > 0 gains a factor 40 to 110 here. r has finitely
+σ = 0 is Temple's inequality, ū − |r|²/(nu − ū). The residual of a plane-wave vector sits at high |K|, where A_K is large, so σ > 0 gains a factor 40 to 120 here. r has finitely
 many entries because V^c and rho are finite sums. It is a convolution, so its cost is about linear in the number of waves. A test checks (6) on random matrices **[tested]**.
 
 So per k-point a checker needs: v and r by an exact convolution, one positive-definiteness proof for (8), and (6).
 
 ## 3. Cost [estimate]
 
+All numbers in this section that depend on rho were computed again after the repair of the float density (section 8).
+
 **Energy against Ecut.** Self-consistent on the 2×2×2 grid, Ry:
 
 | Ecut | waves at Γ | E per cell | occupied levels | next level | sum\|W_G\| |
 |---|---|---|---|---|---|
-| 20 | 169 | −1.0213762 | −0.3639 to −0.1125 | 0.6582 | 18.7 |
-| 40 | 411 | −1.2523457 | −0.3808 to −0.1713 | 0.6534 | 25.3 |
-| 80 | 1243 | −1.3783172 | −0.4034 to −0.1977 | 0.6511 | 28.4 |
-| 120 | 2229 | −1.4092150 | −0.4076 to −0.2049 | 0.6506 | 28.6 |
-| 160 | 3479 | −1.4181121 | −0.4092 to −0.2068 | 0.6504 | 28.6 |
-| 200 | 4909 | −1.4210211 | −0.4096 to −0.2075 | 0.6504 | 28.6 |
+| 20 | 169 | −0.9904177 | −0.2788 to 0.0217 | 0.6420 | 18.5 |
+| 40 | 411 | −1.2224392 | −0.2943 to −0.0357 | 0.6371 | 25.2 |
+| 80 | 1243 | −1.3485965 | −0.3137 to −0.0609 | 0.6346 | 28.3 |
+| 120 | 2229 | −1.3795313 | −0.3172 to −0.0677 | 0.6340 | 28.5 |
+| 160 | 3479 | −1.3884394 | −0.3185 to −0.0695 | 0.6338 | 28.5 |
+| 200 | 4909 | −1.3913530 | −0.3189 to −0.0701 | 0.6337 | 28.5 |
 
 So the energy still moves by 3e-3 Ry between 160 and 200 Ry. The reason to doubt was right: the core needs hundreds of Ry.
 
-**Levels** (4×4×4 grid, 200 Ry): E = −1.420356, occupied −0.395 to −0.182, lowest empty level 0.647 (at L), gap 0.83 Ry. The occupied band is 0.21 Ry wide. That is not narrow, contrary
-to what we expected, though it is a quarter of the gap. We ask for lambda_2 ≥ nu = 0.617, which leaves room for (8), so mu = 0.217 and g = 0.400. Rounded like this, mu − g = −0.183 lies below the top of
-the band, −0.182, so ū ≤ mu − g fails there. The checker takes g slightly smaller (section 7).
+**Levels** (4×4×4 grid, 200 Ry): E = −1.404401, occupied −0.330 to −0.083, lowest empty level 0.635 (at L), gap 0.72 Ry. The occupied band is 0.25 Ry wide. That is not narrow, contrary
+to what we expected: it is about a third of the gap. We ask for lambda_2 ≥ nu = 0.625, which leaves 0.010 Ry for (8). Without slack this gives mu = 0.271 and g = 0.354. The checker takes g slightly smaller (section 7).
 
 **b(a)** from one Schur complement at k = 0, Ecut 120 (n = 2229), as (3)' needs it, and rounded up for use:
 
 | a | 0.15 | 0.25 | 0.35 | 0.45 | 0.55 | 0.65 |
 |---|---|---|---|---|---|---|
-| minus the lowest level of (1 − a)T + W at 300 Ry | 0.694 | 1.047 | 1.572 | 2.319 | 3.373 | 4.878 |
-| from the Schur complement | 0.697 | 1.053 | 1.585 | 2.348 | 3.444 | 5.082 |
-| used | 0.70 | 1.06 | 1.60 | 2.36 | 3.45 | 5.1 |
+| minus the lowest level of (1 − a)T + W at 300 Ry | 0.600 | 0.937 | 1.454 | 2.199 | 3.254 | 4.763 |
+| from the Schur complement | 0.602 | 0.943 | 1.467 | 2.228 | 3.326 | 4.969 |
+| used | 0.61 | 0.95 | 1.48 | 2.24 | 3.35 | 5.0 |
 
-The largest |ζ| in Lemma 1 is 0.078 bohr⁻¹, at a = 0.35. **c_w** for t = 0.25, 0.5, 1, 2, 4, 8: 0.935, 0.744, 0.638, 0.550, 0.471, 0.400.
+The largest |ζ| in Lemma 1 is 0.071 bohr⁻¹, at a = 0.35. **c_w** for t = 0.25, 0.5, 1, 2, 4, 8: 0.935, 0.744, 0.638, 0.550, 0.471, 0.400.
 
 **The linear part against the cutoff of the trial vector.** Mean over the 2×2×2 grid:
 
 | Ecut | waves | ⟨ū⟩ | ⟨ū − l⟩ from (6) | from Temple |
 |---|---|---|---|---|
-| 200 | 4824 | −0.23518258 | 5.1e-3 | 2.0e-1 |
-| 300 | 8904 | −0.23587713 | 3.9e-4 | 2.2e-2 |
-| 400 | 13720 | −0.23592867 | 3.6e-5 | 2.7e-3 |
-| 500 | 19166 | −0.23593320 | 4.1e-6 | 3.8e-4 |
-| **600** | 25092 | −0.23593371 | **5.7e-7** | 6.2e-5 |
+| 200 | 4824 | −0.14485078 | 5.1e-3 | 2.2e-1 |
+| 300 | 8904 | −0.14551437 | 3.8e-4 | 2.4e-2 |
+| 400 | 13720 | −0.14556360 | 3.5e-5 | 2.8e-3 |
+| 500 | 19166 | −0.14556793 | 4.0e-6 | 4.0e-4 |
+| **600** | 25092 | −0.14556841 | **5.6e-7** | 6.7e-5 |
 
 **The same with the 3D note's step 3**, where Ecut is the size of the matrix. A Rayleigh quotient of S, so the true loss is at least this:
 
 | Ecut | 60 | 100 | 150 | 200 | 250 | 300 | 400 |
 |---|---|---|---|---|---|---|---|
 | waves at Γ | 821 | 1687 | 3143 | 4909 | 6735 | 8873 | 13635 |
-| ⟨lambda_1 − l⟩ with sum\|W_G\| on Q | 1.7e-2 | 2.6e-3 | 3.9e-4 | 7.3e-5 | 1.6e-5 | 3.7e-6 | 2.6e-7 |
+| ⟨lambda_1 − l⟩ with sum\|W_G\| on Q | 1.6e-2 | 2.5e-3 | 3.7e-4 | 7.0e-5 | 1.5e-5 | 3.6e-6 | 2.5e-7 |
 
-It converges faster with Ecut than (6), but alpha²/2 = 284 ⟨ū − l⟩ by (9)', so 1e-3 needs about 1e-6: n ≈ 10,000, dense, at some 1000 k-points. That is a no-go by itself.
+It converges faster with Ecut than (6), but alpha²/2 = 301 ⟨ū − l⟩ by (9)', so 1e-3 needs about 1e-6: n ≈ 10,000, dense, at more than 1000 k-points. That is a no-go by itself.
 
-**The k-grid.** Orbits under the 48 operations; the last columns are the width (11)' for four values of ⟨ū − l⟩:
+**The k-grid.** Orbits under the 48 operations; the last columns are the width (11)' for four values of ⟨ū − l⟩, with |rho~ − rho| = 0.003:
 
 | m | orbits | 4A_f | 2B² | 4e-6 | 2e-6 | 1e-6 | 5e-7 |
 |---|---|---|---|---|---|---|---|
-| 24 | 413 | 1.0e-2 | 1.7 | | | | |
-| 28 | 624 | 1.6e-3 | 4.8e-2 | 6.5e-2 | 6.0e-2 | 5.7e-2 | 5.5e-2 |
-| 32 | 897 | 2.6e-4 | 1.6e-3 | 5.7e-3 | 4.4e-3 | 3.5e-3 | 3.0e-3 |
-| 34 | 1059 | 1.1e-4 | 3.1e-4 | 2.7e-3 | 1.8e-3 | 1.3e-3 | 9.8e-4 |
-| 35 | 1140 | 6.9e-5 | 1.4e-4 | 2.1e-3 | 1.3e-3 | 8.8e-4 | 6.3e-4 |
-| **36** | **1240** | 4.5e-5 | 6.0e-5 | 1.8e-3 | 1.0e-3 | 6.5e-4 | **4.3e-4** |
-| 38 | 1440 | 1.9e-5 | 1.2e-5 | 1.4e-3 | 7.6e-4 | 4.3e-4 | 2.5e-4 |
-| 40 | 1661 | 8.0e-6 | 2.3e-6 | 1.3e-3 | 6.5e-4 | 3.5e-4 | 1.9e-4 |
+| 28 | 624 | 4.6e-3 | 4.5e-1 | 5.1e-1 | 4.9e-1 | 4.8e-1 | 4.7e-1 |
+| 32 | 897 | 8.8e-4 | 2.0e-2 | 3.2e-2 | 2.8e-2 | 2.6e-2 | 2.4e-2 |
+| 34 | 1059 | 4.0e-4 | 4.3e-3 | 1.0e-2 | 8.5e-3 | 7.2e-3 | 6.4e-3 |
+| 36 | 1240 | 1.8e-4 | 9.4e-4 | 4.5e-3 | 3.2e-3 | 2.5e-3 | 2.0e-3 |
+| 37 | 1330 | 1.2e-4 | 4.4e-4 | 3.2e-3 | 2.2e-3 | 1.6e-3 | 1.2e-3 |
+| 38 | 1440 | 8.0e-5 | 2.1e-4 | 2.5e-3 | 1.6e-3 | 1.1e-3 | 7.9e-4 |
+| 39 | 1540 | 5.4e-5 | 9.9e-5 | 2.1e-3 | 1.2e-3 | 8.0e-4 | 5.5e-4 |
+| **40** | **1661** | 3.6e-5 | 4.7e-5 | 1.8e-3 | 1.0e-3 | 6.2e-4 | **4.0e-4** |
+| 41 | 1771 | 2.4e-5 | 2.2e-5 | 1.6e-3 | 8.8e-4 | 5.1e-4 | 3.1e-4 |
+| 42 | 1903 | 1.6e-5 | 1.1e-5 | 1.5e-3 | 7.9e-4 | 4.4e-4 | 2.6e-4 |
+| 44 | 2168 | 7.5e-6 | 2.4e-6 | 1.3e-3 | 6.9e-4 | 3.7e-4 | 2.0e-4 |
+| 48 | 2769 | 1.6e-6 | 1.2e-7 | 1.2e-3 | 6.2e-4 | 3.2e-4 | 1.6e-4 |
 
-The density part B falls by a factor of about 1.5 per unit of m, and B² by 2.3. Below m = 34 nothing works, and beyond 36 more k-points gain little.
+Near m = 40 the density part B falls by a factor of about 1.45 per unit of m, and B² by 2.1. The gap is smaller than in our first estimate, so the grid has to be finer: with the trial vectors at 600 Ry (5.6e-7), m = 37 does not reach 1e-3, m = 38 just does, and m = 40 has nearly a factor 2 in hand.
 
-**Where rho comes from.** |rho~ − rho| enters (11)' under the square, next to alpha + 2B = 0.029. For a total of 1e-3 it may be up to 0.013, a density term ½|rho~ − rho|² of 9e-5. Measured density
-terms:
+**Where rho comes from.** |rho~ − rho| enters (11)' under the square, next to alpha + 2B = 0.029. For a total of 1e-3 it may be up to about 0.014. Measured density
+terms ½|rho~ − rho|²:
 
-- rho iterated at 120, 200, 300 Ry against trial vectors at 600 Ry, same 4×4×4 grid: 9.0e-5, 1.8e-6, 4.0e-8.
-- grid 4³ against 2³, 6³ against 4³, 8³ against 6³, at 80 Ry: 8.9e-4, 2.2e-6, 1.1e-6. This does not fall fast.
+- rho iterated at 120, 200, 300 Ry against trial vectors at 600 Ry, same 4×4×4 grid: 9.8e-5, 1.8e-6, 3.7e-8.
+- grid 4³ against 2³, 6³ against 4³, 8³ against 6³, at 80 Ry: 2.7e-4, 3.5e-9, 1.9e-9. With the wrong density the last two were 2.2e-6 and 1.1e-6.
 
-So rho from an 8×8×8 grid at 300 Ry should do. This section assumes a density term of 5e-6 against the 36×36×36 grid, |rho~ − rho| = 0.003, a guess from the second list. Section 7 has a computed number.
+So rho from an 8×8×8 grid at 600 Ry should do. This section assumes |rho~ − rho| = 0.003, which is cautious. Section 8 has the measured value, 1.2e-5.
 
-**Error split** at m = 36, trial vectors at 600 Ry, R = 30, without slack in g (section 7 has the corrected one):
+**Error split** at m = 40, trial vectors at 600 Ry, R = 30, without slack in g (section 8 has the one for the certificate):
 
 | part | Ry |
 |---|---|
-| k-grid, 4A_f | 4.5e-5 |
-| density, ½(\|rho~ − rho\| + alpha + 2B)² with 0.003, 0.018, 0.011 | 5.2e-4 |
-| of this, trial vectors alone, alpha²/2 | 1.6e-4 |
-| linear, 2⟨ū − l⟩ | 1.1e-6 |
+| k-grid, 4A_f | 3.6e-5 |
+| density, ½(\|rho~ − rho\| + alpha + 2B)² with 0.003, 0.019, 0.010 | 4.9e-4 |
+| of this, trial vectors alone, alpha²/2 | 1.7e-4 |
+| linear, 2⟨ū − l⟩ | 1.2e-6 |
 | tail of V, 4τ, rounded up | 4.41e-5 |
 | **width** | **6e-4** |
 
-For comparison, the energy itself moves by 2e-4 Ry between the 6³ and the 8³ grid at 80 Ry, so the k-grid error that is being bounded is real.
+At 80 Ry the energy is −1.3617300, −1.3616705 and −1.3617632 Ry on the 4³, 6³ and 8³ grids. It moves by up to 1e-4 Ry without settling, while the density hardly changes. We think that this is the cutoff, which selects other plane waves
+at every k **[conjectured]**. An earlier version read such a change (2e-4 Ry then) as the k-grid error; that is withdrawn.
 
-**Time per k-point, rehearsal without enclosures.** `estimate.py kpoint 36 5` does the work of a checker at L and four random points of the 36³ grid: trial vector at 600 Ry rounded to integers, its residual and density by exact convolution
+**Time per k-point, rehearsal without enclosures.** `estimate.py kpoint 40 5` does the work of a checker at L and four random points of the 40³ grid: trial vector at 600 Ry rounded to integers, its residual and density by exact convolution
 (Kronecker substitution, `fmpz_poly`), (6), and (8) with E = 30 Ry, F = 300 Ry, c = 2, all matrix products exact.
 
 | | at L | the four others |
 |---|---|---|
-| ū − l from (6) | 5.6e-7 | 4.5e-7 to 6.3e-7 |
-| n in (8) | 272 | 276 to 289 |
+| ū − l from (6) | 5.6e-7 | 3.8e-7 to 6.2e-7 |
+| n in (8) | 272 | 279 to 291 |
 | plane waves in Q_1 | 8578 | similar |
-| margin of S_1 − λ | 0.030 | 0.10 to 0.25 |
+| margin of S_1 − λ | 0.0098 | 0.13 to 0.17 |
 | λ | 5.4e-4 | similar |
-| CPU s: solve / residual / density / count | 1.9 / 1.0 / 0.6 / 1.9 | |
-| CPU s, all | 5.4 | 5.3 to 5.7 |
+| CPU s: solve / residual / density / count | 2.1 / 1.0 / 0.5 / 1.7 | |
+| CPU s, all | 5.2 | 4.9 to 6.4 |
 
-An earlier run took 4.2 to 5.4 s. 1240 × 5.5 s = **1.9 CPU-hours**. The counts for (3)', one for each of up to six values of a at n = 2229, add minutes.
+1661 × 5.5 s = **2.5 CPU-hours**. The counts for (3)', one for each of up to six values of a at n = 2229, add minutes.
 
 **Storage.** rho is one number for each of the 1207 orbits of G with |G| ≤ 30 bohr⁻¹, about 20 kB. The trial vectors and the Cholesky factors are recomputed by the checker, since nothing depends on how they were
 found. Listing the trial vectors would take hundreds of MB.
@@ -301,7 +308,7 @@ nothing but multiply and add IEEE doubles, in any order. A Strassen-type BLAS wo
 An earlier version of the script gave peak memory: 0.24 GB at n = 1000, 0.71 GB at n = 2000 with 30 bits, 1.2 GB with 40 bits, and 40 s in all for n = 2000 with 40 bits. **We did not measure n = 4000**: no matrix
 here is that large, and our conversion through Python integers would come near the 4 GB we may use.
 
-**The rounding term is negligible.** At n ≈ 300 and 30 bits it is 3e-7 against a spectral margin of 0.03, and ‖R‖ is proportional to 2^−bits, so 20 bits would do. For (3)' it is 4.5e-6 against at least
+**The rounding term is negligible.** At n ≈ 300 and 30 bits it is 3e-7 against a spectral margin of 0.01, and ‖R‖ is proportional to 2^−bits, so 20 bits would do. For (3)' it is 4.5e-6 against at least
 1e-3 of room in the b we use. `fmpz_mat` is fast enough, so nothing needs the BLAS assumption.
 
 **Rump's a priori bound** (2006) shows positive definiteness from the mere success of a float Cholesky factorisation, with a shift of the order of n · 1.1e-16 · trace. For n = 290 that is about 2e-10, much smaller than ‖R‖, and it saves the
@@ -313,24 +320,23 @@ product. It needs a rounding model for the BLAS and LAPACK in use. We quote its 
 
 | | bar | estimate |
 |---|---|---|
-| width, Ry per cell, rounded up | 1e-3 | 5.7e-4; 5.6e-4 to 6.0e-4 |
-| CPU-hours to check | 4 | 2.1; 1.6 to 3.0 if every k-point took as long as the fastest or the slowest of 18 |
+| width, Ry per cell, rounded up | 1e-3 | 5.0e-4; 5.7e-4 if ū − l were everywhere as large as the largest seen |
+| CPU-hours to check | 4 | 3.2; 2.1 to 4.8 if every k-point took as long as the fastest or the slowest of 24 |
 | certificate | 5 MB | 0.03 MB |
 
-with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n ≈ 290. The terms are in section 8. Since helium passes, we did not look at a compressed cell or at another potential, and nothing here says how those would do.
+with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n ≈ 290. The terms are in section 8. Since helium passes, we did not look at a compressed cell or at another potential, and nothing here says how those would do.
 
 (10)' was not computed for helium. If it gains the factor 8 in alpha² it gave for the other crystals, a lower cutoff for the trial vectors would do.
 
 **Least certain:**
 
-1. **The time.** It is measured with enclosures, but at 18 of 1240 orbits and on a machine shared with other jobs. The mean of one trial was 5.9 CPU s and that of another, under more load, 7.3.
-2. **The steepness in m.** B² changes by 2.3 per unit of m, so a few percent in |ζ| decide between m = 36 and 38 or 40. At m = 40 it would be 3.1 CPU-hours at the mean time per k-point.
-3. **|rho~ − rho| against the 36³ grid** is a guess from the last change of rho, on the 24³ grid (section 8). The full run computes it.
-4. **c_w and the band edges.** The table has c_w at k = 0 with its tail as a plain integral, and the band edges from the 4×4×4 grid. A side check, not in the script, at every 12th orbit of the 36³ grid and the points of high symmetry
-   found c_w largest at k = 0 up to 1e-4, no occupied level above the one at (1, ½, 0), and no second level below the one at L. The other orbits were not looked at. The checker of section 8 has c_w with its tail enclosed, and at the orbits it ran the largest is at k = 0 too.
-5. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
-   sections 3, 7 and 8, the older notes and the code were not part of it. Nobody but us has read the proofs of sections 7 and 8.
-6. The checker of section 8 ran at 18 of the 1240 orbits. The margin was smallest, 0.0406u = 0.029 Ry, at L, where the second level is lowest. One orbit without margin, or with a level above U, would make the full run end in UNKNOWN.
+1. **The time.** It is measured with enclosures, but at 24 of 1661 orbits and on a machine shared with other jobs. The mean of 18 was 6.8 CPU s and that of six more, later, 4.5; the old full run had 6.0 over 1240 orbits, which would mean 2.8 CPU-hours here. The slowest orbit would mean 4.8, over the bar.
+2. **The margin at L** is 0.0134u = 0.0096 Ry, the smallest of the 24 orbits. In the old full run too the smallest margin of all 1240 orbits was at L, and at the neighbours we tried it is larger, so we expect no smaller one. One orbit without margin, or with a level above U, would make the full run end in UNKNOWN.
+3. **The steepness in m.** B² changes by 2.1 per unit of m, so a few percent in |ζ| decide about one or two units of m. The width stays below 1e-3 down to m = 38.
+4. **|rho~ − rho| against the 40³ grid** was not computed. It is 1.05e-5 on the 8³, 12³ and 16³ grids, and the width would stay below 1e-3 up to about 0.014. This is the term that spoiled the first full run, so it is now compared with `check.py` itself on a complete 8³ grid (section 8).
+5. **c_w and the band edges.** c_w does not depend on rho. It was largest at k = 0 at every orbit we looked at. The highest occupied level is at (1, ½, 0) and the lowest second level at L in what we computed; the old full run had its highest ū and its smallest margin at the same places among all 1240 orbits.
+6. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
+   sections 3, 7 and 8, the older notes and the code were not part of it. Sections 7 and 8 have had the second readings they mention, also by a model, and none since the repair.
 7. (3)' is proven for a = 0.35 and 0.65 only. The k-grid part of the table in section 3 uses up to six values of a, the others with float estimates of b. The checker uses only 0.35 there.
 
 **Not covered:** exchange and correlation, nonlocal parts (which almost all other elements in these tables have), N > 1 for (6) and (8), anything about real helium.
@@ -349,8 +355,10 @@ about precedent. (6) is a weighted form of Temple's inequality and (7) a standar
 ## 7. A checker for one k-point
 
 [`kpoint.py`](../experiments/rhfpsp/kpoint.py) proves the per-k-point part of the certificate with enclosures, for the trial density in
-[`rho.json`](../experiments/rhfpsp/rho.json) (floats, rounded). **The numbers in this section are for the first `rho.json`, from the 8³ grid at 300 Ry, and U = −0.180.**
-Section 8 has a better rho and U = −0.179. For a rational k it returns, or fails: lambda_1 ∈ [l, ū]; at most one level below nu;
+[`rho.json`](../experiments/rhfpsp/rho.json) (floats, rounded). **What is marked [checked] in this section was run with our first `rho.json`, nu = 0.617, U = −0.180 and the pairs (0.35, 1.60) and (0.65, 5.1).** That rho came from the
+wrong float density of section 8. The statements about single k-points hold all the same: they are about the potential of the rho they were run with, whatever that rho is. They say nothing about the levels in the present rho,
+which section 8 has, with nu = 0.625, U = −0.082 and new pairs. The command line of `kpoint.py` still has nu = 0.617, U = −0.179 and the old pairs as its defaults, so without other arguments it fails with the present `rho.json`. We left that file as it is, since the repair did not need it changed; `check.py` passes its own values.
+For a rational k it returns, or fails: lambda_1 ∈ [l, ū]; at most one level below nu;
 ū ≤ U; and the density of the trial state. It **assumes** (3)' for the pairs (a, b) it is given. The same code proved (3)' for the two pairs used, so for these k-points
 nothing is left assumed. All of it is about V^c with that density. It trusts Python integers, python-flint (balls and exact products) and numpy's integer arrays,
 and no result of BLAS, LAPACK or scipy.
@@ -439,36 +447,26 @@ After the repairs we ran the 12 k-points and both counts for (3)' again, and all
 
 ### Slack in g
 
-We fix U = −0.180 Ry first, have ū ≤ U checked at every k, and set mu = (nu + U)/2 = 0.2185, g = (nu − U)/2 = 0.3985. The highest ū found is −0.180163, at (1, ½, 0), so the slack is 1.6e-4 Ry. That is much more than the errors of ū (δ and rounding, 5e-10); it
-is there for k-points that we have not looked at. **[estimate]** at m = 36, energies in Ry:
+We fix U first, have ū ≤ U checked at every k, and set mu = (nu + U)/2, g = (nu − U)/2. The slack is there for k-points that we have not looked at; the errors of ū (δ and rounding, 5e-10 Ry) are much smaller. With nu = 0.625 and the present rho the highest ū found is −0.083254, at (1, ½, 0).
+We take U = −0.082, a slack of 1.25e-3 Ry. **[estimate]** at m = 40 with |rho~ − rho| = 1.2e-5, energies in Ry:
 
-| | no slack, U = −0.1819 | U = −0.180 | U = −0.175 |
-|---|---|---|---|
-| mu, g | 0.21755, 0.39945 | **0.21850, 0.39850** | 0.22100, 0.39600 |
-| k-grid, 4A_f | 4.51e-5 | **4.68e-5** | 5.16e-5 |
-| alpha, 2B | 0.01798, 0.01103 | **0.01802, 0.01144** | 0.01812, 0.01261 |
-| width with \|rho~ − rho\| = 0.003, the old guess | 6.03e-4 | **6.19e-4** | 6.66e-4 |
-| width with \|rho~ − rho\| = 0.0015, from below | 5.56e-4 | **5.71e-4** | 6.16e-4 |
+| | no slack, U = −0.0832 | **U = −0.082** | U = −0.080 | U = −0.075 |
+|---|---|---|---|---|
+| mu, g | 0.2709, 0.3541 | **0.2715, 0.3535** | 0.2725, 0.3525 | 0.2750, 0.3500 |
+| k-grid, 4A_f | 3.58e-5 | **3.68e-5** | 3.84e-5 | 4.29e-5 |
+| alpha, 2B | 0.01850, 0.00960 | **0.01852, 0.00986** | 0.01856, 0.01030 | 0.01867, 0.01151 |
+| width | 4.76e-4 | **4.85e-4** | 5.01e-4 | 5.44e-4 |
 
-The slack costs 1.6e-5 Ry, or 3%, and m stays 36. Without slack the claim ū ≤ mu − g would be false: the top of the band is −0.1802 at 600 Ry, not −0.1819 as at 200 Ry. With the corrected numbers m = 35 gives 7.9e-4 and m = 37 gives 4.4e-4 (for 0.0015).
+The slack costs 9e-6 Ry, or 2%. With U = −0.082 the width is 2.2e-3 at m = 36, 9.0e-4 at 38, 6.4e-4 at 39, 3.9e-4 at 41 and 3.3e-4 at 42. The checker's own numbers give 4.92e-4 at m = 40 (section 8): its c_w is a little larger.
 
-### |rho~ − rho| [estimate]
+### |rho~ − rho|
 
-One step from `rho.json` at 300 Ry: the lowest states for its potential on a k-grid, their density, and the dual norm of the difference up to |G| = 30 bohr⁻¹. Floats.
-
-| grid | orbits | \|rho~ − rho\| | against the grid before |
-|---|---|---|---|
-| 8³, the grid of `rho.json` | 29 | 4.3e-5 | |
-| 12³ | 72 | 8.14e-4 | 8.15e-4 |
-| 16³ | 145 | 1.10e-3 | 2.85e-4 |
-
-The last change is 2.9 times smaller than the one before. **If** that ratio persists, the finer grids add 1.5e-4, so about 1.25e-3 at 36³. By the list in section 3, a density iterated at 300 Ry is also about 2.8e-4
-from the one of trial vectors at 600 Ry. We use the sum, 1.5e-3, half the old guess of 3e-3. It is a float number for one step at 300 Ry with an extrapolation in the grid, not a bound, and nothing was run at 36³.
-Section 8 has a `rho.json` from a finer grid.
+**Withdrawn.** This place had a table of one float step from the first `rho.json` (4.3e-5, 8.1e-4 and 1.1e-3 on the 8³, 12³ and 16³ grids) and the value 1.5e-3 drawn from it. The step used the wrong density, so rho was tested against the same mistake that had made it.
+The full run found 0.207. Section 8 has the numbers of the repaired step.
 
 ### Measured
 
-**Proved [checked]** at 12 orbits of the 36³ grid: L, Γ, (1, ½, 0) and nine drawn at random. All pass with nu = 0.617, U = −0.180, c = 3, E = 42u = 30.3 Ry and F = 416u = 300 Ry. For example, lambda_1 at L lies in [−0.229759827, −0.229759259] Ry.
+**Proved [checked]** at 12 orbits of the 36³ grid: L, Γ, (1, ½, 0) and nine drawn at random. All pass with nu = 0.617, U = −0.180, c = 3, E = 42u = 30.3 Ry and F = 416u = 300 Ry. For example, lambda_1 at L lies in [−0.229759827, −0.229759259] Ry for the potential of that rho.
 
 | k | ū − l, with 2δ | margin of (8) | CPU s |
 |---|---|---|---|
@@ -486,10 +484,10 @@ Section 8 has a `rho.json` from a finer grid.
 | range | 1.7 to 4.4 | 1.2 to 2.0 | 0.5 to 0.9 | 1.7 to 2.8 | 5.4 to 10.2 |
 
 The rehearsal had 5.5 s. At L, the one point we ran twice, the checker took 5.2 and 5.4 s, so the enclosures themselves cost next to nothing. Other jobs were running on the same 4 processors (load about 7), which raises CPU times; we did not
-separate that from the differences between k-points. The run after the repairs took 5.5 to 7.5 s, 6.10 on average, so the added checks cost nothing visible; we keep the older times in the tables, which the extrapolation uses. The two counts below
+separate that from the differences between k-points. The run after the repairs took 5.5 to 7.5 s, 6.10 on average, so the added checks cost nothing visible; we keep the older times in the tables. The two counts below
 took 112 and 118 s this time. Peak memory: 0.29 GB. The enclosures of all V_G, once: 0.5 s.
 
-**Extrapolated** to 1240 orbits **[estimate]**: 2.3 CPU-hours at the mean, 1.9 if every point were as fast as the fastest, 3.5 if as slow as the slowest. Six counts for (3)' add 0.16.
+**The time of a full run** is projected in section 8, from the program that does it.
 
 **(3)' [checked]** at k = 0 with n = 2229 (E = 166u, F = 624u, 14,132 waves in Q_1):
 
@@ -504,12 +502,12 @@ took 112 and 118 s this time. Peak memory: 0.29 GB. The enclosures of all V_G, o
 |---|---|---|---|
 | largest radius of W_G/u (no unit) | 3.0e-38 | δ | |
 | δ, times u | 4.6e-10 | nu, b, l, ū | ū − l = 3.6e-7 to 6.4e-7 |
-| 4N · uδ | 1.9e-9 | width of the energy | 6e-4 |
-| tail τ; of this, (2) beyond 42.5 bohr⁻¹ | 1.11e-5; 8.5e-12 | 4Nτ = 4.5e-5 of width | 6e-4 |
-| λ | 5.3e-4 to 6.0e-4 | S_1 | margin 0.029, after all three |
+| 4N · uδ | 1.9e-9 | width of the energy | 5e-4 |
+| tail τ; of this, (2) beyond 42.5 bohr⁻¹ | 1.11e-5; 8.5e-12 | 4Nτ = 4.5e-5 of width | 5e-4 |
+| λ | 5.3e-4 to 6.0e-4 | S_1 | margin 0.029 here, 0.0096 with the present rho, after all three |
 | ε, rounding of B | 3.1e-6 | nu | the same |
 | ‖R‖_∞ of (9) | 2.6e-7 | S_1 | the same |
-| density beyond 30 bohr⁻¹, dual norm | 1.1e-6 to 1.7e-6 | \|rho~ − rho\| | 1.5e-3 |
+| density beyond 30 bohr⁻¹, dual norm | 1.1e-6 to 1.7e-6 | \|rho~ − rho\| | 1.2e-5, which contains it |
 | rounding of the density | 2^−61 per coefficient | rho~_G | |
 
 **False claims are rejected** **[tested]** in [`test_rhfpsp_kpoint.py`](../tests/test_rhfpsp_kpoint.py): nu above lambda_2, a b that leaves D or A_K not positive, a false b in the count for (3)', a wrong density, a claimed l that a perturbed trial vector does not support, too much of the
@@ -520,8 +518,54 @@ minutes and are not in the test suite.
 ## 8. The checker for the energy per cell
 
 [`check.py`](../experiments/rhfpsp/check.py) turns a certificate into an enclosure of E_inf for V itself, tail and k-grid error included, or prints UNKNOWN. [`make.py`](../experiments/rhfpsp/make.py)
-writes the certificate; nothing in it is trusted. **The full run over 1240 orbits has not been made, so there is no enclosure for helium here.** The file [`helium-36.json`](../experiments/rhfpsp/certificates/helium-36.json)
-is marked as a draft and claims no energy. What has run: (3)' and 18 orbits for helium, and the whole program on a small model.
+writes the certificate; nothing in it is trusted. **There is no useful enclosure for helium yet.** One full run was made, with a bad rho (next). The certificate for the next one, [`helium-40.json`](../experiments/rhfpsp/certificates/helium-40.json),
+is marked as a draft and claims no energy. What has run with it: both counts for (3)' and 24 of the 1661 orbits. With its rho and constants a complete 8³ grid has run too, and the whole program has run on a small model.
+
+### The first full run, and what was wrong
+
+The run over the 1240 orbits of the 36³ grid, with the sources of commit f7a6bd8, nu = 0.617 and U = −0.179, ended with
+
+    −1.42098944  ≤  E_inf  ≤  −1.39270384  Ry per cell.
+
+As far as the checker is sound, this is a valid statement about the model of section 1: nothing in the proof asks that rho be good, and a bad one only makes the enclosure wide. The width is 0.0283 Ry where we had projected 5.7e-4, too wide to be of use. One term was responsible:
+
+| term | projected | full run [checked], rounded up |
+|---|---|---|
+| 4A_f | 4.78e-5 | 4.78e-5 |
+| 4τ | 4.41e-5 | 4.41e-5 |
+| 2⟨ū − l⟩ | 1.1e-6 | 1.11e-6 |
+| alpha, 2B | 0.0184, 0.0119 | 0.0187, 0.0119 |
+| **\|rho~ − rho\|** | **6e-4** | **0.207** |
+| time, CPU-hours | 2.1 | 2.1 |
+
+**The cause.** For k ≠ 0 the plane-wave coefficients of a state are real but not equal at G and −G, so psi(r) is complex. Our float code formed the density as psi² instead of |psi|². It did so in three places: the self-consistent iteration and a comparison in `estimate.py`, and the step in `measure.py` that was to test the result. At k = 0,
+where psi is real, both are the same. So `rho.json` was nearly a fixed point of a wrong map. The checker does not use this code: it forms the density from integers, and it was right.
+
+**Why nothing showed it.**
+
+- The number of electrons, the coefficient at G = 0, was set to 2 by hand. Computed, it is 1.90 to 1.95 in the three small problems of the new tests, and between 1.15 and 1.96 at four k-points of helium. The checker's log has no G = 0 either, because nothing in the proof depends on it.
+- The number that should have warned us, |rho~ − rho|, was only ever estimated with the wrong density. The trials of the checker at 18 orbits returned densities, but we did not compare them with anything.
+- The tests had an independent, correct float iteration for the small model and compared the checker with it, but not the code that makes `rho.json`.
+
+**The repair.** The density of a state is now computed in one function, `Crystal.density`, for all three places. It takes |psi|² and stops with an error unless it finds two electrons. Tests that failed before ask for two electrons at k ≠ 0 and for the coefficients that `kpoint.density` gets from the same vector in exact arithmetic
+([`test_rhfpsp_density.py`](../tests/test_rhfpsp_density.py)); another compares |rho~ − rho| of the checker and of the floats on the grid of the small model. We looked at the other squares of Fourier transforms under `experiments/` and `tests/`: they take the modulus. Where a density is formed without a transform, it is an autocorrelation, which is right for every k.
+
+**What changed.** The first three rows are at 200 Ry on the 4³ grid:
+
+| [estimate] | with the wrong density | now |
+|---|---|---|
+| energy per cell, Ry | −1.420356 | −1.404401 |
+| top of the band; lowest second level, Ry | −0.182; 0.647 | −0.083; 0.635 |
+| gap, Ry | 0.83 | 0.72 |
+| nu, U | 0.617, −0.179 | 0.625, −0.082 |
+| pairs (a, b) | (0.35, 1.60), (0.65, 5.1) | (0.35, 1.48), (0.65, 5.0) |
+| width at m = 36 | 5.7e-4 | 2.2e-3 |
+| m, orbits | 36, 1240 | 40, 1661 |
+| width projected | 5.7e-4 | 5.0e-4 |
+| CPU-hours projected | 2.1 | 3.2 |
+| an error in rho after one step | times 0.32 | times −0.89 |
+
+The potential, its tail, c_w, the small model and sections 2 and 4 do not depend on rho, apart from the few numbers there that quote b, sum|W_G|, a gain or a margin. Everything in section 3 that does was computed again.
 
 **The certificate** holds the model, rho, m, nu, U, the pairs (a, b), the constants (a, eta, t, rel) of the three estimates and the cutoffs: 34 kB. It does not hold the trial vectors. The checker finds them itself with a float
 eigensolver that is not trusted, and proves what it needs about the vector that comes back.
@@ -585,10 +629,9 @@ The conditions on which soundness depends raise an exception and are not `assert
 
 ### U, and the pairs (a, b)
 
-**U = −0.179 Ry, not −0.180.** The new rho moves the top of the band at (1, ½, 0) from −0.18016 to −0.17967 Ry, so ū ≤ −0.180 is false and the full run would have ended in UNKNOWN. The slack is now 6.7e-4 Ry. mu = 0.219, g = 0.398.
+**nu = 0.625, U = −0.082 Ry.** The second level is lowest at L, 0.6354 Ry, and (8) needs some room below it; nu = 0.63 would take 3e-5 Ry off the width **[estimate]** and halve that room. The top of the band is −0.08325 Ry at (1, ½, 0), 1.25e-3 below U. So mu = 0.2715, g = 0.3535.
 
-**Two pairs: a = 0.35, b = 1.60 and a = 0.65, b = 5.1.** A_f, B and alpha use only the first; in floats no other single a is better at m = 36, and the best mixture of six gains 1% of the width **[estimate]**. The second is for (8). We first left it out, and every orbit
-we tried passed, but with little room between Γ and L:
+**Two pairs: a = 0.35, b = 1.48 and a = 0.65, b = 5.0.** A_f, B and alpha use only the first. The second is for (8). With the old rho we had first left it out, and every orbit we tried passed, but with little room between Γ and L. For the potential of that rho **[checked]**:
 
 | k | margin of (8), first pair only | both pairs |
 |---|---|---|
@@ -597,45 +640,57 @@ we tried passed, but with little room between Γ and L:
 | (⅓, ⅓, ⅓) | 0.017u | 0.11u |
 | L | 0.039u | 0.040u |
 
-With one pair the smallest margin of the 37 orbits tried was at (⅓, ⅓, ⅓) and it did not vary smoothly with k. With both it is at L, where the second level is lowest. The pair costs about 100 CPU s once.
+We did not repeat this comparison with the present rho, nor the search for a better single a or a mixture.
 
-**Both pairs are proven with the new rho [checked]**, as (3)' at k = 0 with n = 2229, one after the other:
+**Both pairs are proven with the present rho [checked]**, as (3)' at k = 0 with n = 2229, one after the other:
 
 | a | b, Ry | margin | CPU s | peak memory |
 |---|---|---|---|---|
-| 0.35 | 1.60 | 0.0326u = 0.0235 Ry | 96 | 2.4 GB |
-| 0.65 | 5.1 | 0.0436u = 0.0314 Ry | 100 | 2.5 GB |
+| 0.35 | 1.48 | 0.0177 Ry | 101 | 2.5 GB |
+| 0.65 | 5.0 | 0.0406 Ry | 83 | 2.5 GB |
 
-### A better rho
+### A self-consistent rho [estimate]
 
-The old `rho.json` came from the 8³ grid at 300 Ry. One step from it at 600 Ry on the 16³ grid, then one step from the result on the 24³ grid. Floats **[estimate]**:
+**One step does not shrink an error by much.** On the 4³ grid at 300 Ry each change is 0.89 times the one before, with the opposite sign. The factor 0.32 of an earlier version belonged to the wrong map and is withdrawn, with the "better rho" made with it. So we take rho + 0.65 (rho~ − rho) as the new rho. If all factors
+lie between −0.89 and 0, that leaves at most 0.35 of any error. We measured only the slowest one, on that grid.
 
-| step | orbits | \|rho~ − rho\|, new against the one before | CPU min |
-|---|---|---|---|
-| 16³, 600 Ry | 145 | 1.19e-3 | 10 |
-| 24³, 600 Ry | 413 | 5.75e-4 | 26 |
+The start is a self-consistent rho on the 4³ grid at 300 Ry. Then, each time before the damped step:
 
-That is 36 CPU minutes in all, a little more than the 30 we had set. The last change is larger than the 1.5e-4 that section 7 extrapolates from the grids alone, because an error in rho is not gone after one step: a step passes on about 0.32 of it (measured on the 8³ grid
-at 300 Ry), here 0.32 · 1.19e-3 = 3.8e-4. Against the 36³ grid we therefore expect about 0.32 · 5.75e-4 = 1.8e-4 plus the change of the grid from 24³ to 36³. We did not run that grid and use **6e-4**, the whole last change, as a cautious guess.
+| cutoff, grid | \|rho~ − rho\| |
+|---|---|
+| 300 Ry, 8³ | 1.34e-4, 3.17e-5, 7.6e-6 |
+| 600 Ry, 8³ | 2.61e-4, 8.8e-5 |
+| 600 Ry, 12³ | 3.0e-5 |
+| the final `rho.json` at 600 Ry, on 8³, 12³ and 16³ | 1.05e-5, 1.05e-5, 1.05e-5 |
 
-*Effect on the width:* with everything else fixed, |rho~ − rho| from 1.5e-3 to 6e-4 takes 2.8e-5 Ry off, from 5.94e-4 to 5.66e-4. The higher U that this rho needs costs 1.6e-5 of it. So the gain is small, about 2%: alpha + 2B = 0.030 dominates.
+This took less than 1.5 CPU-hours. From the 12³ to the 16³ grid rho~ changes by 1.8e-8, so we expect 1.05e-5 on the 40³ grid too. With the part beyond 30 bohr⁻¹ we use **1.2e-5**. We did not run the 40³ grid. The width hardly depends on it: 1e-4 would add 3e-6 Ry, and 1e-3 would add 3e-5.
+
+**Compared with the checker**, which would have caught the mistake:
+
+- *k by k.* At 18 orbits of the 40³ grid, the density in the log of `check.py` against the repaired float density at the same k: the float code finds 2.000000000 electrons everywhere, the largest difference of a coefficient is 1.5e-7, and the largest dual norm of a difference is 2.0e-7. The dual norms of the densities themselves are 1.0 to 1.7.
+- *A complete grid.* On the 8³ grid (29 orbits) `check.py` gives |rho~ − rho| ≤ 1.19e-5 **[checked]**, of which 1.42e-6 beyond the cutoff. The floats give 1.04e-5 up to the cutoff. The two rho~ differ by 5.4e-8.
+- *The old run.* The mean of the densities in its log differs from the old rho by 0.20693, as the run says.
+
+`measure.py compare` and `measure.py whole` do the first two.
 
 ### Measured
 
-**Per k-point**, at 18 orbits of the 36³ grid, all **[checked]**: at most one level below nu, ū ≤ U, l and ū, density. One process, everything included. c_w is given at t = 1.5 and t = 1. Bounds are rounded outward: ū − l and c_w up, the margin down. The table is from the present code; the first version of it, before the repairs of `kpoint.py`, gave exactly the same l, ū, margins, densities and c_w² at all 18, and the same margins for both pairs (a, b).
+**Per k-point**, at 24 orbits of the 40³ grid, all **[checked]**: at most one level below nu, ū ≤ U, l and ū, density. One process, everything included. c_w is given at t = 1.5 and t = 1. Bounds are rounded outward: ū − l and c_w up, the margin down.
 
 | k | lambda_1 in, Ry | ū − l | margin of (8) | c_w | CPU s |
 |---|---|---|---|---|---|
-| Γ | [−0.393227708, −0.393227349] | 3.6e-7 | 0.284u | 0.5993, 0.6510 | 5.9 |
-| L | [−0.229301205, −0.229300637] | 5.7e-7 | 0.0406u | 0.5985, 0.6477 | 4.5 |
-| X | [−0.184174640, −0.184174021] | 6.2e-7 | 0.260u | 0.5967, 0.6427 | 6.8 |
-| (1, ½, 0) | [−0.179666404, −0.179665780] | 6.3e-7 | 0.509u | 0.5968, 0.6427 | 5.7 |
-| (⅓, ⅓, ⅓) | [−0.279146028, −0.279145526] | 5.1e-7 | 0.117u | 0.5986, 0.6485 | 4.9 |
-| 13 others | | up to 6.4e-7 | from 0.0429u | up to 0.5993, 0.6509 | 4.5 to 8.4 |
+| Γ | [−0.330642366, −0.330642043] | 3.3e-7 | 0.307u | 0.5993, 0.6510 | 8.2 |
+| L | [−0.141219125, −0.141218561] | 5.7e-7 | **0.0134u** | 0.5985, 0.6477 | 6.0 |
+| X | [−0.089252287, −0.089251634] | 6.6e-7 | 0.243u | 0.5967, 0.6427 | 6.7 |
+| (1, ½, 0) | [−0.083255048, −0.083254414] | 6.4e-7 | 0.493u | 0.5968, 0.6427 | 7.3 |
+| (13, 13, 13)/40 | [−0.206084082, −0.206083623] | 4.6e-7 | 0.117u | 0.5987, 0.6485 | 6.7 |
+| (21, 19, 19)/40 | [−0.140978230, −0.140977666] | 5.7e-7 | 0.0153u | 0.5984, 0.6477 | 4.6 |
+| 18 others | | up to 6.6e-7 | from 0.0159u | up to 0.5991, 0.6505 | 4.3 to 10.4 |
 
-The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB of log. The machine was shared. At a higher load, 15 orbits with one pair took 7.3 s on average. The neighbours of (1, ½, 0) and of L in the grid are among the 18.
+(⅓, ⅓, ⅓) is not on this grid; (13, 13, 13)/40 is near it. The margins at four orbits next to L are 0.0153u to 0.0184u, larger than at L. Two orbits next to (1, ½, 0) lie lower than that point, at −0.0834 and −0.0837 Ry.
+The mean is 6.8 CPU s for the first 18 and 4.5 for the six next to L and (1, ½, 0), which were run later; peak memory 0.28 GB; 20 kB of log. The machine was shared.
 
-**The global part**, timed at the full size of 1240 orbits with copies of the measured results in place of the missing ones: 3 to 6 CPU s for the sum, 0.5 for the potential and its tail, 1 to 2 for the list of orbits; 0.1 GB. Its energy means nothing and is not given.
+For the potential of the first full run, the same results at all 1240 orbits of the 36³ grid **[checked]** have their smallest margin, 0.0406u, at L, and their highest ū, −0.179665, at (1, ½, 0). They took 5.96 CPU s per orbit on average and 13.9 at most.
 
 ### The small model [tested]
 
@@ -651,32 +706,34 @@ The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB 
 
 ### Go or no-go [estimate]
 
-**Go.** Nothing in this table is proven for the full grid.
+**Go**, but the time is less certain than the width. Nothing in this table is proven for the full grid.
 
 | | bar | projected | from |
 |---|---|---|---|
-| width, Ry per cell | 1e-3 | 5.7e-4 | below |
-| CPU-hours | 4 | 2.1; 1.6 to 3.0 if every orbit took as long as the fastest or slowest of 18 | 1240 · 5.9 s + 200 s for (3)' + 10 s |
+| width, Ry per cell | 1e-3 | 5.0e-4 | below |
+| CPU-hours | 4 | 3.2; 2.1 to 4.8 if every orbit took as long as the fastest or slowest of 24 | 1661 · 6.8 s + 200 s for (3)' and the sum |
 | certificate | 5 MB | 0.034 MB | the draft |
 | memory | 4 GB | 2.5 GB for (3)', then 2 · 0.3 GB | measured |
 
-The log is not part of the certificate and would have about 25 MB.
+At the mean of the old full run it would be 2.8 CPU-hours. The log is not part of the certificate and would have about 33 MB.
 
 All numbers in this table are rounded up:
 
 | term of the width, Ry | projected | rests on |
 |---|---|---|
-| 4A_f | 4.78e-5 | enclosure |
+| 4A_f | 3.68e-5 | enclosure |
 | 4τ | 4.41e-5 | enclosure |
 | 2⟨ū − l⟩ | 1.1e-6 | mean over 18 orbits |
-| ½(\|rho~ − rho\| + alpha + 2B)² | 4.74e-4 | the next three |
-| alpha = 0.0184 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
-| 2B = 0.0119 | | enclosure, with c_w = 0.600 at Γ: B takes c_w at t = 1.5, the t of the density, and alpha at t = 1 |
-| \|rho~ − rho\| = 6e-4 | | the guess above. 2e-4 would give a width of 5.6e-4, and 1.5e-3 a width of 6.0e-4 |
-| **width** | **5.7e-4** | |
+| ½(\|rho~ − rho\| + alpha + 2B)² | 4.11e-4 | the next three |
+| alpha = 0.0187 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
+| 2B = 0.0100 | | enclosure, with c_w = 0.600 at Γ: B takes c_w at t = 1.5, the t of the density, and alpha at t = 1 |
+| \|rho~ − rho\| = 1.2e-5 | | the checker on the 8³ grid, and floats up to 16³ |
+| **width** | **5.0e-4** | |
 
-What could make the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 18 orbits, nor at 21 more with one pair only, but the others have not been looked at. The command for the full run:
+If ū − l were everywhere as large as the largest of the 24, alpha would be 0.0210 and the width 5.7e-4. alpha is the largest part; a higher cutoff for the trial vectors would lower it, at more time per k-point.
 
-    office detach --log /tmp/helium-36.out -- 'uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-36.json /tmp/helium-36.jsonl'
+What could make the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 24 orbits, but the others have not been looked at. The command for the full run:
 
-It uses two processes for the k-points and one for (3)', so about an hour on two free processors, and can be started again with the same line. `make.py claim` then puts in the two energies, and a second call of the same command gives the verdicts from the log.
+    office detach --log /tmp/helium-40.out -- 'uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json /tmp/helium-40.jsonl'
+
+It uses two processes for the k-points and one for (3)', so perhaps two hours on two free processors, and can be started again with the same line. `make.py claim` then puts in the two energies, and a second call of the same command gives the verdicts from the log.
