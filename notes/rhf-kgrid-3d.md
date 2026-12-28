@@ -262,3 +262,40 @@ For *ionic*, 1e-5 Ry would take m = 18, 195 orbits, 0.13 CPU-hours and 0.3 MB at
 
 The times are CPU seconds on a shared machine and varied by up to a factor 2 between runs. Not counted: rounding, c_w, the count for (3), and
 assembling (10).
+
+## 7. Verdict [estimate]
+
+The bar was a proven width of 1e-3 Ry for less than about 2 CPU-hours and 5 MB.
+
+- **No-go for *rhf-3d*, the crystal we have certified so far.** About 24 CPU-hours and 120 MB, from some 18000 k-points. The cause is the
+  gap, 0.33 Ry with occupied levels spread over 1.5 Ry. Better constants would not be enough: at the limit of the method the k-grid part
+  alone still takes about 1500 orbits, so 2 CPU-hours and 10 MB.
+- **No-go for *wide* with these constants.** About 8 CPU-hours and 22 MB. Here the limit of the method, 189 orbits, would meet the bar, so
+  sharper lemmas could change the answer. We do not have them.
+- **Go for *ionic*.** About 0.05 CPU-hours and 0.15 MB, and without (10). With only the 12 symmetries of the present checker there are
+  288 orbits instead of 104, still under 0.2 CPU-hours and 0.5 MB.
+
+So a complete energy enclosure for an infinite 3D crystal looks affordable, but only for one with a wide gap and a narrow band. Whether
+that is worth a checker is a separate decision.
+
+**Least certain:**
+
+1. Nobody else has read the proofs. Check first: b at k = 0 is enough, the use of (4) with S on one side in Lemma 1, and that (9) needs no
+   factor N.
+2. The linear part comes from the 2×2×2 grid and is assumed equal on finer ones. For the two no-go crystals it decides Ecut.
+3. g comes from the 6×6×6 grid. The gap over a finer grid can only be smaller. *ionic* has room for this, the others do not.
+4. c_P is computed with 0 < |G|² ≤ 20 and Ecut 40, and c_w with four short G and three k. Both can be slightly low.
+
+## 8. What we read
+
+**A certified full-zone energy in 3D, k-grid error included: none found in what we read.** For this note that is one paper; we did no new
+literature search.
+
+Gontier and Lahbabi (2016), [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316): the statements of section 3, and section 5 up to 5.4.
+Section 4 and the rest were only searched for keywords, so how they treat the self-consistent density there is not covered here. For the
+linear problem, their Lemma 5.7 bounds the density by testing it against a function W in L¹, with a Hilbert–Schmidt (Kato–Seiler–Simon)
+inequality and an explicit constant built from sum_K 1/(1+|K|²)². This gives the sup norm of the density error, with no sum over 1/|G|² and
+no Sobolev constant. **Our (4) is the same mechanism in the dual of the Coulomb norm**, so the idea is not ours. We did not see (3) or an
+estimate of the cost in the parts we read.
+
+In this repository we read rhf-kgrid-1d.md and rhf-3d.md, and the checkers and producers of `experiments/rhf1k` and `experiments/rhf3`.

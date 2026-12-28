@@ -247,6 +247,7 @@ grid point is up to 0.88/m bohr⁻¹ on an m×m×m grid. So nothing can be prove
 m = 128: 2 million k-points, some 2e5 orbits, at 9 CPU-seconds each about 18 CPU-days, or a few times that at the higher cutoff. That is
 possible on a cluster but wasteful: the true grid error should be far smaller than the bound, as in 1D. The first thing to improve is v, the sum of
 all |W_G|. It enters Lemma 1 only as a bound on the kinetic energy of states near mu.
+Both points are taken up in [rhf-kgrid-3d.md](rhf-kgrid-3d.md).
 
 ## 6. Prior art
 
