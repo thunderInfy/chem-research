@@ -95,7 +95,8 @@ def _number(text, line, species, field):
 
 def _lines(text):
     """(line number, text without its comment) for every line with content."""
-    for number, raw in enumerate(text.splitlines(), 1):
+    # Not splitlines(): it also ends a line at a form feed and the like, and would read the rest of a comment as content.
+    for number, raw in enumerate(re.split(r"\r\n|\n|\r", text), 1):
         content = raw.split("!", 1)[0].rstrip()
         if content:
             yield number, content

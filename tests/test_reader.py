@@ -216,3 +216,9 @@ def test_bad_equation(equation):
     with pytest.raises(ReadError) as error:
         read_reactions(f"SPECIES\nH E\nEND\nREACTIONS\n{equation} 1.0 0 0\nEND\n")
     assert (error.value.line, error.value.field) == (5, "equation")
+
+
+@pytest.mark.parametrize("separator", "\x0b\x0c\x1c\x1d\x1e\x85")
+def test_only_a_line_end_ends_a_comment(separator):
+    text = f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0 ! was{separator}E=H 2 0 0\r\nEND\r"
+    assert [(r.line, r.equation) for r in read_reactions(text)] == [(5, "H=E")]
