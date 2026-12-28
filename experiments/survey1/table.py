@@ -1,0 +1,224 @@
+"""python experiments/survey1/table.py [--write]
+
+Make the tables of notes/survey.md from results/*.json, and results/survey.csv and unbalanced.csv. Without --write, print them. With --write,
+replace the text between <!-- table NAME --> and <!-- end --> in the note, and write the CSV files."""
+import csv
+import io
+import json
+import math
+import re
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mechanisms import FACTORS, MECHANISMS, RANGES, ROOT  # noqa: E402
+
+RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "survey.md"
+F = [str(f) for f in FACTORS]
+CLASSES = "forward", "explicit reverse", "reverse from thermo", "high-pressure limit"
+TOTALS = "complete", "complete for [M] -> 0", "with high-pressure limits", "incomplete"
+# the reasons of chemcert.collision_check, in the order of the table, with a short heading
+REASONS = {
+    "one reactant molecule": "one reactant", "a third body takes part": "third body",
+    "three or more reactant molecules": "3 or more reactants",
+    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": "PLOG",
+    "irreversible: no reverse rate": "no reverse (=>)", "the thermo data do not cover the range": "thermo range",
+    "transport data of a reactant: several transport entries that differ": "transport entries differ",
+    "transport data of a reactant: no transport data": "no transport data", "A = 0": "A = 0",
+    "a species has no thermo data": "no thermo data", "rate form other than Arrhenius": "other rate form",
+}
+CONTINUITY, POSITIVE = "compatible with continuity", "cp/R>0"
+PRINTED, WITHIN = "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
+
+
+def load():
+    results = {k: json.loads((RESULTS / f"{k}.json").read_text(encoding="utf-8"))
+               for k in MECHANISMS if (RESULTS / f"{k}.json").exists()}
+    return results, *(json.loads((RESULTS / f"{n}.json").read_text(encoding="utf-8")) for n in ("balance", "cantera"))
+
+
+def markdown(head, rows):
+    lines = ["| " + " | ".join(map(str, row)) + " |" for row in [head, ["---"] * len(head), *rows]]
+    return "\n".join(lines) + "\n"
+
+
+def verdict(counts):
+    """'VERIFIED / REFUTED', and UNKNOWN if there is one."""
+    counts = dict(counts or {})
+    text = f"{counts.pop('VERIFIED', 0)} / {counts.pop('REFUTED', 0)}"
+    return text + "".join(f" / {n} {name}" for name, n in counts.items())
+
+
+def exceeding(entry):
+    """'REFUTED at F = 1 / 2 / 10 / 100 of N'."""
+    if entry is None:
+        return "-"
+    unknown = sum(entry[f].get("UNKNOWN", 0) for f in F)
+    return (" / ".join(str(entry[f].get("REFUTED", 0)) for f in F) + f" of {entry['tested']}"
+            + (f" ({unknown} UNKNOWN)" if unknown else ""))
+
+
+def reasons(counts):
+    """The columns of REASONS, then everything else."""
+    counts = dict(counts)
+    known = [counts.pop(reason, 0) for reason in REASONS]
+    return known, counts
+
+
+def rounding(rows):
+    """How many REFUTED verdicts do not hold for all numbers that round to the printed digits, by factor."""
+    lost = [sum(row["verdicts"][f] == "REFUTED" and not (row["within_digits"] and Fraction(row["within_digits"]["low"])
+                                                         > int(f)) for row in rows) for f in F]
+    return " / ".join(map(str, lost)) if any(lost) else "0"
+
+
+def findings_table(results, name, most=6):
+    """The largest ratios of each mechanism."""
+    rows = []
+    for r in results.values():
+        found = sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
+        for e in found[:most]:
+            rows.append([r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), e["class"],
+                         f"{float(Fraction(e['low'])):.3g}", f"{float(Fraction(e['T'])):.0f}"])
+        rows += [[r["name"], f"and {len(found) - most} more", "", "", "", ""]] if len(found) > most else []
+        rows += [[r["name"], "none", "", "", "", ""]] if not found else []
+    return markdown(["Mechanism", "direction", "line", "class", "k/k_lim at least", "at T (K)"], rows)
+
+
+def collision_table(results, name):
+    rows = []
+    for r in results.values():
+        c = r["collision"][name]
+        left = sum(c["not tested"].values())
+        plog = c["not tested"].get("PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit", 0)
+        rows.append([r["name"], *(exceeding(c["verdicts"].get(k)) for k in CLASSES),
+                     f"{left}" + (f", {plog} of them PLOG" if plog else ""), c["not tested"].get(
+                         "the thermo data do not cover the range", 0), rounding(c["exceeding"])])
+    return markdown(["Mechanism", "forward", "explicit reverse", "reverse from thermo", "high-pressure limit", "not tested",
+                     "of these, for the thermo range", "REFUTED that rounding could undo"], rows)
+
+
+def not_tested_table(results, name):
+    rows = []
+    for r in results.values():
+        known, other = reasons(r["collision"][name]["not tested"])
+        assert not other, (r["name"], other)
+        rows.append([r["name"], *known, sum(known)])
+    return markdown(["Mechanism", *REASONS.values(), "all"], rows)
+
+
+def total_table(results, name):
+    rows = []
+    for r in results.values():
+        t = r["collision"][name]["total"]
+        rows.append([r["name"], *(exceeding(t["verdicts"].get(k)) for k in TOTALS), t["no limit"], t["only left out"]])
+    return markdown(["Mechanism", *TOTALS, "no k_lim", "only channels left out"], rows)
+
+
+def thermo_table(results):
+    rows = []
+    for r in results.values():
+        t = r["thermo"]
+        v = t["verdicts"]
+        name, size = t["largest g/RT jumps"][0]
+        rows.append([r["name"], t["species"], len(t["without thermo data"]), *(verdict(v.get(c)) for c in
+                     (CONTINUITY, POSITIVE, PRINTED, WITHIN)), t["g/RT jumps above"]["0.001"], f"{size:.3g} ({name})"])
+    return markdown(["Mechanism", "species", "without thermo data", "continuity", "cp > 0", "cp/R >= 5/2 as printed",
+                     "cp/R >= 5/2 within digits", "g/RT jump > 0.001", "largest g/RT jump"], rows)
+
+
+def element_table(results):
+    rows = []
+    for r in results.values():
+        e = r["elements"]
+        lumped = sum(u["non-integer coefficients"] for u in e["unbalanced"])
+        rows.append([r["name"], e["reactions"], len(e["unbalanced"]), lumped, len(e["undecided"]),
+                     e["with non-integer coefficients"]])
+    return markdown(["Mechanism", "reactions", "unbalanced", "of these with non-integer coefficients", "undecided",
+                     "reactions with non-integer coefficients"], rows)
+
+
+def balance_table(results, balance):
+    rows = []
+    for key, b in balance.items():
+        sizes = [f"{w['verdict']}, {math.exp(w['size'][0]):.3g}" for w in b["whole range"].values()]
+        rows.append([results[key]["name"] if key in results else MECHANISMS[key][0], b["lines"], b["lines tested"],
+                     b["entries"], *sizes])
+    return markdown(["Mechanism", "lines", "tested", "as entries", "at every T, as printed", "at some T, as printed",
+                     "at every T, within digits", "at some T, within digits"], rows)
+
+
+def cantera_table(results, cantera):
+    rows = []
+    for key, c in cantera.items():
+        converted = c.get("converted")
+        rows.append([results[key]["name"] if key in results else MECHANISMS[key][0], len(c["repairs"]),
+                     "{} / {}".format(*c["species"]) if converted else "not converted",
+                     "{} / {}".format(*c["reactions"]) if converted else "",
+                     c.get("k compared", ""), len(c.get("directions with another k", ())),
+                     f"{c['largest other relative difference']:.0e}" if converted else "",
+                     f"{len(c['unbalanced'])} of {c['balance checked']}" if converted else "", len(c["differences"])])
+    return markdown(["Mechanism", "repairs of the copy", "species, ours / Cantera", "reactions, ours / Cantera", "k compared",
+                     "directions with another k", "largest other difference", "unbalanced, Cantera's compositions",
+                     "other differences"], rows)
+
+
+def tables():
+    results, balance, cantera = load()
+    found = {"thermo": thermo_table(results), "elements": element_table(results),
+             "balance": balance_table(results, balance), "cantera": cantera_table(results, cantera)}
+    for name in RANGES:
+        found |= {f"collision {name}": collision_table(results, name), f"total {name}": total_table(results, name),
+                  f"not tested {name}": not_tested_table(results, name)}
+    found["findings"] = findings_table(results, "500-2000")
+    return found
+
+
+def unbalanced_csv():
+    """Every reaction whose elements do not balance exactly, and every one that we cannot decide."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["mechanism", "line", "equation", "products_minus_reactants", "non_integer_coefficients", "undecided"])
+    for r in load()[0].values():
+        for u in r["elements"]["unbalanced"]:
+            amounts = "; ".join(f"{element} {float(Fraction(v)):.3g}" for element, v in u["products minus reactants"].items())
+            writer.writerow([r["name"], u["line"], u["equation"], amounts,
+                             "yes" if u["non-integer coefficients"] else "no", ""])
+        writer.writerows([r["name"], u["line"], u["equation"], "", "", u["reason"]] for u in r["elements"]["undecided"])
+    return out.getvalue()
+
+
+def survey_csv():
+    """One line per mechanism, range, class and factor."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["mechanism", "range_K", "sum_over_channels", "class", "factor", "tested", "VERIFIED", "REFUTED",
+                     "UNKNOWN", "directions_not_tested", "of_these_thermo_range"])
+    for r in load()[0].values():
+        for name, c in r["collision"].items():
+            left = [sum(c["not tested"].values()), c["not tested"].get("the thermo data do not cover the range", 0)]
+            for total, table in (("no", c["verdicts"]), ("yes", c["total"]["verdicts"])):
+                for kind in (TOTALS if total == "yes" else CLASSES):
+                    if kind in table:
+                        writer.writerows([r["name"], name, total, kind, f, table[kind]["tested"],
+                                          *(table[kind][f].get(v, 0) for v in ("VERIFIED", "REFUTED", "UNKNOWN")), *left]
+                                         for f in F)
+    return out.getvalue()
+
+
+def filled(text):
+    """The note with its tables made again."""
+    for name, table in tables().items():
+        text = re.sub(rf"(<!-- table {re.escape(name)} -->\n).*?(<!-- end -->)", lambda m: m[1] + table + m[2], text, flags=re.S)
+    return text
+
+
+if __name__ == "__main__":
+    if "--write" in sys.argv:
+        NOTE.write_text(filled(NOTE.read_text(encoding="utf-8")), encoding="utf-8")
+        (RESULTS / "unbalanced.csv").write_text(unbalanced_csv(), encoding="utf-8")
+        (RESULTS / "survey.csv").write_text(survey_csv(), encoding="utf-8")
+    else:
+        for title, content in tables().items():
+            print(f"{title}\n\n{content}")

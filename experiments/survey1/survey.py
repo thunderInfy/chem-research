@@ -1,0 +1,148 @@
+"""python experiments/survey1/survey.py search|check KEY [KEY ...]
+
+search: write the certificates of the thermo and collision checks to out/survey1/ (not in the repo: they are large).
+check: read files and certificates again, run the separate checkers and write experiments/survey1/results/KEY.json. The
+verdicts there are those of accepted certificates; a certificate that is refused or missing stops the script.
+
+KEY: see mechanisms.py. Nothing is tested here that the commands of chemcert do not test."""
+import json
+import sys
+from collections import Counter
+from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mechanisms import FACTORS, MECHANISMS, OUT, RANGES, options, paths  # noqa: E402
+
+from chemcert import check, collision, collision_check, collision_total_check, search  # noqa: E402
+from chemcert.mechanism import imbalance, read_mechanism  # noqa: E402
+from chemcert.reader import ReadError, read_thermo  # noqa: E402
+
+RESULTS = Path(__file__).resolve().parent / "results"
+READING = "duplicates", "repair_columns", "skip_unreadable"
+
+
+def read(key):
+    """(mechanism, its thermo data without the species it does not use, used species without thermo data)."""
+    reactions, thermo_path, _ = paths(key)
+    mechanism = read_mechanism(reactions.read_text(encoding="latin-1"))
+    thermo = read_thermo(thermo_path, **options(key))
+    used = {name: thermo.species[name] for name in mechanism.species if name in thermo.species}
+    return mechanism, replace(thermo, species=used), [n for n in mechanism.species if n not in used]
+
+
+def run_search(key):
+    OUT.mkdir(parents=True, exist_ok=True)
+    _, thermo, _ = read(key)
+    certificates = [{**c, "input_sha256": check.sha256(paths(key)[1])} for c in search.certify(thermo)]
+    (OUT / f"{key}-thermo.json").write_text(json.dumps(certificates), encoding="utf-8")
+    flags = []
+    for name, value in options(key).items():
+        flags += [f"--{name.replace('_', '-')}"] + ([value] if isinstance(value, str) else [])
+    for name, ends in RANGES.items():
+        for total in ([], ["--total"]):
+            out = OUT / f"{key}-{name}{'-total' if total else ''}.json"
+            arguments = [*paths(key), "--range", *ends, "--factor", *FACTORS, *total, *flags, "--out", out]
+            if collision.main(list(map(str, arguments))):
+                raise SystemExit(f"{key} {name}: no certificate")
+
+
+def check_thermo(key):
+    """Verdict counts by claim, and what stands out."""
+    _, thermo, missing = read(key)
+    certificates = json.loads((OUT / f"{key}-thermo.json").read_text(encoding="utf-8"))
+    wanted = {(name, claim) for name, species in thermo.species.items() for claim in check.claims_for(species)}
+    counts, jumps, refuted = {}, [], {}
+    for c in certificates:
+        check.require(c["input_sha256"] == check.sha256(paths(key)[1]), "another thermo file")
+        check.require((c["species"], c["claim"]) in wanted, "given twice, or not a claim about this input")
+        check.verify(c, thermo)
+        wanted.discard((c["species"], c["claim"]))
+        if c["claim"] == check.G_JUMP:
+            jumps.append((min(abs(Fraction(x)) for x in c["witness"]["enclosure"]), c["species"]))
+            continue
+        counts.setdefault(c["claim"], Counter())[c["verdict"]] += 1
+        if c["verdict"] != "VERIFIED" and c["claim"] != check.CONTINUITY:
+            refuted.setdefault(f"{c['claim']}: {c['verdict']}", []).append(c["species"])
+    if wanted:
+        raise SystemExit(f"{key}: no accepted certificate for {sorted(wanted)}")
+    return {"species": len(thermo.species), "without thermo data": missing, "verdicts": counts, "not verified": refuted,
+            "certificates": len(certificates), "remarks": list(thermo.remarks),
+            "repeated": {n: d for n, d in thermo.repeated.items() if n in thermo.species},
+            "largest g/RT jumps": [[name, float(f"{float(size):.4g}")] for size, name in sorted(jumps)[:-6:-1]],
+            "g/RT jumps above": {str(limit): sum(size > Fraction(limit) for size, _ in jumps)
+                                 for limit in ("0.0001", "0.001", "0.01", "0.1")}}
+
+
+def row(item):
+    return {name: item[name] for name in ("channels", "direction", "class", "T", "low", "within_digits", "verdicts")}
+
+
+def verdict_table(items):
+    """{class: {"tested": number, F: {verdict: number}}}"""
+    found = {}
+    for item in items:
+        entry = found.setdefault(item["class"], {"tested": 0, **{str(f): Counter() for f in FACTORS}})
+        entry["tested"] += 1
+        for f, verdict in item["verdicts"].items():
+            entry[f][verdict] += 1
+    return found
+
+
+def check_collisions(key, name):
+    """One range: the singles, and the sums over all channels of a pair."""
+    accepted, problems, problem = collision_check.check_file(OUT / f"{key}-{name}.json", *paths(key))
+    if problems or len(accepted) != len(problem.directions):
+        raise SystemExit(f"{key} {name}: {problems}")
+    sums, problems, totals = collision_total_check.check_file(OUT / f"{key}-{name}-total.json", *paths(key))
+    if problems or len(sums) != len(totals.sums):
+        raise SystemExit(f"{key} {name} total: {problems}")
+    if problem.excluded and {len(x) for x in problem.excluded} != {4}:
+        raise SystemExit("unexpected form of the excluded directions")
+    range_lines = [f"{line}{way}" for line, way, _, reason in problem.excluded
+                   if reason == collision_check.THERMO_RANGE]
+    return {"lines": len(problem.mechanism.reactions), "directions tested": len(accepted),
+            "verdicts": verdict_table(accepted),
+            "not tested": Counter(reason for *_, reason in problem.excluded),
+            "thermo range": range_lines,
+            "exceeding": [row(i) for i in sorted(accepted, key=lambda i: -Fraction(i["low"]))
+                          if i["verdicts"]["1"] != "VERIFIED"],
+            "total": {"tested": len(sums), "verdicts": verdict_table(sums), "no limit": len(totals.no_limit),
+                      "only left out": len(totals.only_left_out),
+                      "exceeding": [row(i) for i in sorted(sums, key=lambda i: -Fraction(i["low"]))
+                                    if i["verdicts"]["1"] != "VERIFIED"]}}
+
+
+def balance(key):
+    """Exact element and charge balance of every reaction line. No rate is used, so no line is left out for its form."""
+    mechanism, thermo, _ = read(key)
+    unbalanced, undecided, lumped = [], [], 0
+    for r in mechanism.reactions:
+        fractional = any(Fraction(n).denominator != 1 for side in (r.left, r.right) for n in side.values())
+        lumped += fractional
+        try:
+            found = imbalance(r, thermo)
+        except ReadError as err:
+            undecided.append({"line": r.line, "equation": r.equation, "reason": str(err)})
+            continue
+        if found:
+            unbalanced.append({"line": r.line, "equation": r.equation, "products minus reactants":
+                               {e: str(v) for e, v in found.items()}, "non-integer coefficients": fractional})
+    return {"reactions": len(mechanism.reactions), "unbalanced": unbalanced, "undecided": undecided,
+            "with non-integer coefficients": lumped}
+
+
+def run_check(key):
+    RESULTS.mkdir(exist_ok=True)
+    result = {"name": MECHANISMS[key][0], "files": MECHANISMS[key][1:4], "reading": options(key),
+              "sha256": [check.sha256(p) for p in paths(key)],
+              "thermo": check_thermo(key), "elements": balance(key),
+              "collision": {name: check_collisions(key, name) for name in RANGES}}
+    (RESULTS / f"{key}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{key}: every certificate accepted", flush=True)
+
+
+if __name__ == "__main__":
+    for mechanism_key in sys.argv[2:]:
+        {"search": run_search, "check": run_check}[sys.argv[1]](mechanism_key)
