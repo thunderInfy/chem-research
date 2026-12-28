@@ -13,9 +13,16 @@ more elements as 4(2A1,I3) in 81-100, and "&" at the end of the card, followed b
 
 The table assigns no meaning to column 79. A digit there (the THERM program writes a rotor count) is ignored, and
 Thermo.remarks says for which species. Anything else is an error that names the line, the species and the field.
+
+Two defects are errors unless the caller asks for them to be handled; Thermo.remarks then says what was done:
+  duplicates="first" or "last"   which entry counts for a species that has several. The manuals we read (the page above,
+                                 Chemkin 3.6 of 2000, Ansys 2025) state no rule. Cantera uses the first.
+  repair_columns=True            accept a last data card whose "4" is missing or stands in column 81 instead of 80, if
+                                 nothing else is on the card after the fourth coefficient; and a phase letter G in
+                                 column 44 instead of 45, if the rest of columns 40-45 is blank
 """
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 
@@ -51,6 +58,7 @@ class Thermo:
     source: str  # "chemkin" or "yaml"
     species: dict
     remarks: tuple = ()  # what the reader ignored or repaired
+    repeated: dict = field(default_factory=dict)  # species with several entries -> do their values differ?
 
 
 @dataclass(frozen=True)
@@ -158,7 +166,30 @@ def _species_card(line, card, continuation, default_tmid):
     return name, card[44].strip().upper(), composition, tlow, tmid, thigh
 
 
-def read_chemkin(text: str) -> Thermo:
+def _listed(names, limit=10):
+    more = f" and {len(names) - limit} more" if len(names) > limit else ""
+    return ", ".join(names[:limit]) + more
+
+
+def _bad_card_number(data):
+    """True for a card "4" whose only defect is that the "4" is missing or stands in column 81."""
+    return not data[60:80].strip() and data[80:] in ("", "4")
+
+
+def _values(species):
+    """What an entry says, however many digits it is printed with."""
+    numbers = (species.tlow, species.tmid, species.thigh, *species.high, *species.low)
+    return species.phase, species.composition, [x.value for x in numbers]
+
+
+def _shifted_phase(card):
+    """True for a first card whose phase letter G stands in column 44, the last one of an empty element slot."""
+    return card[39:45].upper() == "    G "
+
+
+def read_chemkin(text: str, duplicates=None, repair_columns=False) -> Thermo:
+    if duplicates not in (None, "first", "last"):
+        raise ValueError(f"duplicates must be None, 'first' or 'last', not {duplicates!r}")
     lines = list(_lines(text))
     starts = [i for i, (_, content) in enumerate(lines) if _keyword(content).startswith("THER")]
     if len(starts) != 1:
@@ -175,7 +206,7 @@ def read_chemkin(text: str) -> Thermo:
         default_tmid = temperatures[1]
         position += 1
 
-    species, column_79 = {}, []
+    species, column_79, repaired, repeated = {}, [], [], {}
     while position < len(lines) and _keyword(lines[position][1]) not in ("END", "REACTIONS", "REAC"):
         number, card = lines[position]
         name = (card[:18].split() or [""])[0]
@@ -190,16 +221,22 @@ def read_chemkin(text: str) -> Thermo:
             more = follow.endswith("&")
             continuation.append((follow_number, follow.removesuffix("&")))
             position += 1
+        if repair_columns and _shifted_phase(card):
+            repaired.append(f"{card[:18].split()[0]} (line {number}: phase in column 44)")
+            card = card[:43] + " G" + card[45:]
         header = _species_card(number, card, continuation, default_tmid)
         if card[78] != " ":
             column_79.append(name)
-        if name in species:
+        if name in species and duplicates is None:
             raise ReadError(number, name, "name (columns 1-18)", f"already defined on line {species[name].line}")
         coefficients = []
         for mark, count in (("2", 5), ("3", 5), ("4", 4)):
             if position == len(lines):
                 raise ReadError(number, name, f"data card {mark}", "the file ends inside the record")
             data_number, data = lines[position]
+            if mark == "4" and repair_columns and _bad_card_number(data):
+                repaired.append(f"{name} (line {data_number}: '4' not in column 80)")
+                data = data[:60].ljust(79) + "4"
             if data[79:80] != mark:
                 raise ReadError(data_number, name, "card number (column 80)",
                                 f"expected {mark!r}, found {data[79:80]!r}")
@@ -211,20 +248,32 @@ def read_chemkin(text: str) -> Thermo:
                          f"(columns {15 * k + 1}-{15 * k + 15})")
                 coefficients.append(_number(data[15 * k:15 * k + 15], data_number, name, field))
             position += 1
-        species[name] = Species(name, number, *header[1:], tuple(coefficients[:7]), tuple(coefficients[7:]))
-    remarks = ()
+        entry = Species(name, number, *header[1:], tuple(coefficients[:7]), tuple(coefficients[7:]))
+        if name in species:
+            repeated[name] = repeated.get(name, False) or _values(entry) != _values(species[name])
+        if name not in species or duplicates == "last":
+            species[name] = entry
+    remarks = []
     if column_79:
-        remarks = (f"ignored a digit in column 79, which the format does not define: {', '.join(column_79)}",)
-    return Thermo("chemkin", species, remarks)
+        remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
+    if repaired:
+        remarks.append(f"REPAIRED cards: {', '.join(repaired)}")
+    if repeated:
+        different = [name for name, differs in repeated.items() if differs]
+        remarks.append(f"{len(repeated)} species have several thermo entries, and the {duplicates} one is used. The "
+                       f"entries differ for {len(different)}: {', '.join(different) or '-'}")
+    return Thermo("chemkin", species, tuple(remarks), repeated)
 
 
-def read_thermo(path) -> Thermo:
-    """Read a thermo file; .yaml/.yml means Cantera YAML, anything else CHEMKIN."""
+def read_thermo(path, duplicates=None, repair_columns=False) -> Thermo:
+    """Read a thermo file; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
     if str(path).endswith((".yaml", ".yml")):
+        if duplicates or repair_columns:
+            raise ValueError("the options for defective files apply to CHEMKIN files only")
         from chemcert.yaml_reader import read_yaml
         return read_yaml(path)
     with open(path, encoding="latin-1") as handle:  # one byte is one column
-        return read_chemkin(handle.read())
+        return read_chemkin(handle.read(), duplicates, repair_columns)
 
 
 # --- Reactions: only what ln Kc needs, i.e. stoichiometry and reversibility ---

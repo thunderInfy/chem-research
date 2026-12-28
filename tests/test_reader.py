@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from chemcert.reader import ReadError, parse_number, read_chemkin, read_reactions
+from chemcert.reader import ReadError, parse_number, read_chemkin, read_reactions, read_thermo
 
 TEXT = (Path(__file__).parent / "data" / "synthetic.inp").read_text()
 LINES = TEXT.splitlines()
@@ -68,6 +68,57 @@ def test_malformed_record_is_reported(offset, column, text, field):
     assert error.value.line == JOINT + 1 + offset
     assert error.value.species == (text if text == "CLEAN" else "JOINT")
     assert error.value.field.startswith(field)
+
+
+def twice(changed="2.50000000E+00", to="2.50000000E+00"):
+    """The file with a second JOINT entry before END, in which `changed` reads `to`."""
+    again = [line.replace(changed, to) for line in LINES[JOINT:JOINT + 4]]
+    end = next(i for i, line in enumerate(LINES) if i > JOINT and line.strip() == "END")
+    return "\n".join(LINES[:end] + again + LINES[end:])
+
+
+def test_repeated_entries():
+    text = twice("-7.45375000E+02", "-7.00000000E+02")
+    assert text != twice()
+    with pytest.raises(ReadError, match="already defined"):
+        read_chemkin(text)
+    first, last = (read_chemkin(text, duplicates=choice) for choice in ("first", "last"))
+    assert [thermo.species["JOINT"].low[5].value for thermo in (first, last)] == [F("-745.375"), -700]
+    assert first.species["JOINT"].line == JOINT + 1 < last.species["JOINT"].line
+    assert first.repeated == last.repeated == {"JOINT": True} and list(first.species) == list(last.species)
+    assert "the last one is used. The entries differ for 1: JOINT" in last.remarks[-1]
+    with pytest.raises(ValueError, match="duplicates must be"):
+        read_chemkin(text, duplicates="best")
+
+
+def test_repeated_entries_that_say_the_same():
+    thermo = read_chemkin(twice("1000.000", "1000.00 "), duplicates="first")  # as in LLNL n-heptane 3.1
+    assert thermo.repeated == {"JOINT": False} and "The entries differ for 0: -" in thermo.remarks[-1]
+
+
+@pytest.mark.parametrize("offset, column, text, repaired", [
+    (3, 80, " ", "'4' not in column 80"), (3, 80, " 4", "'4' not in column 80"), (0, 44, "G ", "phase in column 44")])
+def test_repair_of_shifted_columns(offset, column, text, repaired):
+    text = put(offset, column, text)
+    with pytest.raises(ReadError):
+        read_chemkin(text)
+    thermo = read_chemkin(text, repair_columns=True)
+    assert thermo.species == read_chemkin(TEXT).species
+    assert f"REPAIRED cards: JOINT (line {JOINT + 1 + offset}: {repaired})" in thermo.remarks
+
+
+@pytest.mark.parametrize("offset, column, text", [
+    (3, 80, "3"), (3, 80, " 5"), (3, 70, "1          "), (1, 80, " "), (2, 80, " "), (0, 80, " "), (0, 43, "1G "),
+    (0, 40, "N  1G ")])
+def test_what_is_not_repaired(offset, column, text):
+    with pytest.raises(ReadError):
+        read_chemkin(put(offset, column, text), repair_columns=True)
+
+
+def test_options_are_for_chemkin_files_only():
+    for options in ({"duplicates": "first"}, {"repair_columns": True}):
+        with pytest.raises(ValueError, match="CHEMKIN files only"):
+            read_thermo("gri30.yaml", **options)
 
 
 def test_tmid_from_header_default():
