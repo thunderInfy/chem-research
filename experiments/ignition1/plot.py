@@ -11,9 +11,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e1e0d9"
-STYLE = {"A": ("#0b0b0b", "-", "A: as published"), "B10": ("#257de0", "-", "B10: entries off by > 10 swapped"),
-         "C": ("#f47230", "--", "C: control, entries within 2 swapped"),
-         "D": ("#00b894", "-.", "D: all entries swapped")}
+STYLE = {"A": ("#0b0b0b", "-", "A: as published"),
+         "B10": ("#257de0", "-", "B10: entries off by > 10, kr replaced"),
+         "B10f": ("#257de0", "--", "B10f: the same entries, kf replaced"),
+         "C": ("#f47230", "-", "C: control, entries within 2, kr replaced"),
+         "Cf": ("#f47230", "--", "Cf: the same entries, kf replaced")}
 
 
 def main():
@@ -45,7 +47,7 @@ def main():
         above.spines["top"].set_visible(False)
     axes[0, 0].set_ylabel("ignition delay / ms")
     axes[1, 0].set_ylabel("change against A / %")
-    figure.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=2, frameon=False)
+    figure.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=3, frameon=False)
     figure.savefig(HERE / "delay.png", dpi=150, metadata={"Software": None})
 
 
