@@ -1,0 +1,438 @@
+[
+ {
+  "number": 1,
+  "line": "608f",
+  "direction": "OHV+H2O=>OH+H2O",
+  "range": "500-2000",
+  "channels": [
+   "608f"
+  ],
+  "low": "1890384e-6",
+  "high": "1909288e-6",
+  "T": "500",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "608f"
+   ],
+   "direction": "OHV+H2O=>OH+H2O",
+   "ratio": 2.78,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 2,
+  "line": "611f",
+  "direction": "OHV+OH=>2 OH",
+  "range": "500-2000",
+  "channels": [
+   "611f"
+  ],
+  "low": "20440301e-7",
+  "high": "20644705e-7",
+  "T": "500",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "611f"
+   ],
+   "direction": "OHV+OH=>2 OH",
+   "ratio": 3.084,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 3,
+  "line": "616f",
+  "direction": "OHV+CO2=>OH+CO2",
+  "range": "500-2000",
+  "channels": [
+   "616f"
+  ],
+  "low": "8791391e-7",
+  "high": "88793050e-8",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": {
+   "channels": [
+    "616f"
+   ],
+   "direction": "OHV+CO2=>OH+CO2",
+   "ratio": 1.458,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  }
+ },
+ {
+  "number": 4,
+  "line": "617f",
+  "direction": "OHV+CO=>OH+CO",
+  "range": "500-2000",
+  "channels": [
+   "617f"
+  ],
+  "low": "9098252e-7",
+  "high": "9189235e-7",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": {
+   "channels": [
+    "617f"
+   ],
+   "direction": "OHV+CO=>OH+CO",
+   "ratio": 1.385,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  }
+ },
+ {
+  "number": 5,
+  "line": "1552f",
+  "direction": "CH+CH2O=>H+CH2CO",
+  "range": "500-2000",
+  "channels": [
+   "1552f"
+  ],
+  "low": "70762201e-8",
+  "high": "71469824e-8",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": {
+   "channels": [
+    "1552f"
+   ],
+   "direction": "CH+CH2O=>H+CH2CO",
+   "ratio": 1.075,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ },
+ {
+  "number": 6,
+  "line": "1397f",
+  "direction": "C2H+H(+M)=>C2H2(+M)",
+  "range": "500-2000",
+  "channels": [
+   "1397f"
+  ],
+  "low": "17653248e-5",
+  "high": "1782979e-4",
+  "T": "500",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "1397f"
+   ],
+   "direction": "C2H+H(+M)=>C2H2(+M)",
+   "ratio": 190.3,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 7,
+  "line": "923r",
+  "direction": "C2H5+C2H3=>2 C2H4",
+  "range": "500-2000",
+  "channels": [
+   "923r"
+  ],
+  "low": "18468566e-8",
+  "high": "18653252e-8",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": {
+   "channels": [
+    "923r"
+   ],
+   "direction": "C2H5+C2H3=>2 C2H4",
+   "ratio": 1.865,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ },
+ {
+  "number": 8,
+  "line": "1646r",
+  "direction": "PC2H4OH+O2=>O2C2H4OH",
+  "range": "500-2000",
+  "channels": [
+   "1646r"
+  ],
+  "low": "8509386e-9",
+  "high": "12764079e-9",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 9,
+  "line": "1788r",
+  "direction": "OCH2OCHO+OH=>HO2CH2OCHO",
+  "range": "500-2000",
+  "channels": [
+   "1788r"
+  ],
+  "low": "4228856e-8",
+  "high": "6343284e-8",
+  "T": "2000",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 10,
+  "line": "2367r",
+  "direction": "NC3H7O+OH=>NC3H7O2H",
+  "range": "500-2000",
+  "channels": [
+   "2367r"
+  ],
+  "low": "2741439e-7",
+  "high": "27688534e-8",
+  "T": "500",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 11,
+  "line": "786r",
+  "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+  "range": "500-2000",
+  "channels": [
+   "786r"
+  ],
+  "low": "12159267e-7",
+  "high": "12280860e-7",
+  "T": "500",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "786r"
+   ],
+   "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+   "ratio": 196.5,
+   "T": 300,
+   "exceeds at": "300-500 K, 5 points"
+  }
+ },
+ {
+  "number": 1,
+  "line": "608f",
+  "direction": "OHV+H2O=>OH+H2O",
+  "range": "300-2500",
+  "channels": [
+   "608f"
+  ],
+  "low": "27796240e-7",
+  "high": "28074203e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "608f"
+   ],
+   "direction": "OHV+H2O=>OH+H2O",
+   "ratio": 2.78,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 2,
+  "line": "611f",
+  "direction": "OHV+OH=>2 OH",
+  "range": "300-2500",
+  "channels": [
+   "611f"
+  ],
+  "low": "3083931e-6",
+  "high": "31147704e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "611f"
+   ],
+   "direction": "OHV+OH=>2 OH",
+   "ratio": 3.084,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 3,
+  "line": "616f",
+  "direction": "OHV+CO2=>OH+CO2",
+  "range": "300-2500",
+  "channels": [
+   "616f"
+  ],
+  "low": "14576550e-7",
+  "high": "14722316e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "616f"
+   ],
+   "direction": "OHV+CO2=>OH+CO2",
+   "ratio": 1.458,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  }
+ },
+ {
+  "number": 4,
+  "line": "617f",
+  "direction": "OHV+CO=>OH+CO",
+  "range": "300-2500",
+  "channels": [
+   "617f"
+  ],
+  "low": "13849603e-7",
+  "high": "13988100e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "617f"
+   ],
+   "direction": "OHV+CO=>OH+CO",
+   "ratio": 1.385,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  }
+ },
+ {
+  "number": 5,
+  "line": "1552f",
+  "direction": "CH+CH2O=>H+CH2CO",
+  "range": "300-2500",
+  "channels": [
+   "1552f"
+  ],
+  "low": "10752075e-7",
+  "high": "10859596e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "1552f"
+   ],
+   "direction": "CH+CH2O=>H+CH2CO",
+   "ratio": 1.075,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ },
+ {
+  "number": 6,
+  "line": "1397f",
+  "direction": "C2H+H(+M)=>C2H2(+M)",
+  "range": "300-2500",
+  "channels": [
+   "1397f"
+  ],
+  "low": "19028053e-5",
+  "high": "19218334e-5",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "1397f"
+   ],
+   "direction": "C2H+H(+M)=>C2H2(+M)",
+   "ratio": 190.3,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  }
+ },
+ {
+  "number": 7,
+  "line": "923r",
+  "direction": "C2H5+C2H3=>2 C2H4",
+  "range": "300-2500",
+  "channels": [
+   "923r"
+  ],
+  "low": "18653838e-7",
+  "high": "18840377e-7",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "923r"
+   ],
+   "direction": "C2H5+C2H3=>2 C2H4",
+   "ratio": 1.865,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ },
+ {
+  "number": 8,
+  "line": "1646r",
+  "direction": "PC2H4OH+O2=>O2C2H4OH",
+  "range": "300-2500",
+  "channels": [
+   "1646r"
+  ],
+  "low": "5048473e-8",
+  "high": "7572710e-8",
+  "T": "300",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 9,
+  "line": "1788r",
+  "direction": "OCH2OCHO+OH=>HO2CH2OCHO",
+  "range": "300-2500",
+  "channels": [
+   "1788r"
+  ],
+  "low": "6403275e-8",
+  "high": "9604913e-8",
+  "T": "2500",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 10,
+  "line": "2367r",
+  "direction": "NC3H7O+OH=>NC3H7O2H",
+  "range": "300-2500",
+  "channels": [
+   "2367r"
+  ],
+  "low": "65505770e-8",
+  "high": "66160828e-8",
+  "T": "300",
+  "verdict": "VERIFIED",
+  "their rule": null
+ },
+ {
+  "number": 11,
+  "line": "786r",
+  "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+  "range": "300-2500",
+  "channels": [
+   "786r"
+  ],
+  "low": "19651046e-5",
+  "high": "19847557e-5",
+  "T": "300",
+  "verdict": "REFUTED",
+  "their rule": {
+   "channels": [
+    "786r"
+   ],
+   "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+   "ratio": 196.5,
+   "T": 300,
+   "exceeds at": "300-500 K, 5 points"
+  }
+ }
+]

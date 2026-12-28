@@ -1,0 +1,138 @@
+{
+ "rule": "that of Yalamanchi et al. (2020) as we implemented it, in floating point; not their result",
+ "the same list with a standard pressure of 1 bar": true,
+ "screened": 514,
+ "exceeding": [
+  {
+   "channels": [
+    "451f"
+   ],
+   "direction": "OH*+H2O=>OH+H2O",
+   "ratio": 2.78,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "453f"
+   ],
+   "direction": "OH*+CO2=>OH+CO2",
+   "ratio": 1.458,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  },
+  {
+   "channels": [
+    "454f"
+   ],
+   "direction": "OH*+CO=>OH+CO",
+   "ratio": 1.385,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  },
+  {
+   "channels": [
+    "174f"
+   ],
+   "direction": "CH2O+CH=>H+CH2CO",
+   "ratio": 1.099,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ ],
+ "500-2000": {
+  "certified": 1,
+  "both": [
+   {
+    "channels": [
+     "451f"
+    ],
+    "direction": "OH*+H2O=>OH+H2O",
+    "ratio": 2.78,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "18890969e-7"
+   }
+  ],
+  "only theirs": [
+   {
+    "channels": [
+     "174f"
+    ],
+    "direction": "CH2O+CH=>H+CH2CO",
+    "ratio": 1.099,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "453f"
+    ],
+    "direction": "OH*+CO2=>OH+CO2",
+    "ratio": 1.458,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "454f"
+    ],
+    "direction": "OH*+CO=>OH+CO",
+    "ratio": 1.385,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "reason": "only at temperatures outside our range"
+   }
+  ],
+  "only ours": []
+ },
+ "300-2500": {
+  "certified": 4,
+  "both": [
+   {
+    "channels": [
+     "451f"
+    ],
+    "direction": "OH*+H2O=>OH+H2O",
+    "ratio": 2.78,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "27795952e-7"
+   },
+   {
+    "channels": [
+     "453f"
+    ],
+    "direction": "OH*+CO2=>OH+CO2",
+    "ratio": 1.458,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "certified": "14576550e-7"
+   },
+   {
+    "channels": [
+     "454f"
+    ],
+    "direction": "OH*+CO=>OH+CO",
+    "ratio": 1.385,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "certified": "13849603e-7"
+   },
+   {
+    "channels": [
+     "174f"
+    ],
+    "direction": "CH2O+CH=>H+CH2CO",
+    "ratio": 1.099,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "10993479e-7"
+   }
+  ],
+  "only theirs": [],
+  "only ours": []
+ }
+}

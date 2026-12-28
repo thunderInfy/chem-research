@@ -1,0 +1,1892 @@
+{
+ "rule": "that of Yalamanchi et al. (2020) as we implemented it, in floating point; not their result",
+ "the same list with a standard pressure of 1 bar": true,
+ "screened": 4521,
+ "exceeding": [
+  {
+   "channels": [
+    "4974r"
+   ],
+   "direction": "C4H612+OH=>C4H63,1-2OH",
+   "ratio": 9530000000000.0,
+   "T": 300,
+   "exceeds at": "300-1150 K, 18 points"
+  },
+  {
+   "channels": [
+    "6619r"
+   ],
+   "direction": "2 C3H5-S=>C6H10D24",
+   "ratio": 34350000.0,
+   "T": 300,
+   "exceeds at": "300-900 K, 13 points"
+  },
+  {
+   "channels": [
+    "6912r"
+   ],
+   "direction": "C4H5-N+C6H6=>C10H10+H",
+   "ratio": 8159000.0,
+   "T": 300,
+   "exceeds at": "300-450 K, 4 points"
+  },
+  {
+   "channels": [
+    "4741f"
+   ],
+   "direction": "C4H71-3+HO2=>C4H71-3OOH",
+   "ratio": 3021000.0,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "5141r"
+   ],
+   "direction": "HCCOH+H=>SC2H2OH",
+   "ratio": 1150000.0,
+   "T": 300,
+   "exceeds at": "300-650 K, 8 points"
+  },
+  {
+   "channels": [
+    "4786f"
+   ],
+   "direction": "C4H71-3+CH3O2=>C4H71-3OOCH3",
+   "ratio": 1114000.0,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "6594r"
+   ],
+   "direction": "C2H3+C4H72-2=>C6H101-3,3",
+   "ratio": 160500.0,
+   "T": 300,
+   "exceeds at": "300-650 K, 8 points"
+  },
+  {
+   "channels": [
+    "6716r"
+   ],
+   "direction": "O-OC6H5OJ+OH=>C6H5O+HO2",
+   "ratio": 126500.0,
+   "T": 300,
+   "exceeds at": "300-900 K, 13 points"
+  },
+  {
+   "channels": [
+    "3317r"
+   ],
+   "direction": "C3H2+H2=>C3H3+H",
+   "ratio": 96040.0,
+   "T": 300,
+   "exceeds at": "300-1050 K, 16 points"
+  },
+  {
+   "channels": [
+    "4696f"
+   ],
+   "direction": "C4H71-3+HO2=>C4H72-1OOH",
+   "ratio": 72540.0,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "795r"
+   ],
+   "direction": "CH3O+HO2=>CH3OH+O2",
+   "ratio": 38650.0,
+   "T": 300,
+   "exceeds at": "300-650 K, 8 points"
+  },
+  {
+   "channels": [
+    "4813f"
+   ],
+   "direction": "C4H71-3+CH3O2=>C4H72-1OOCH3",
+   "ratio": 26610.0,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-450 K, 4 points"
+  },
+  {
+   "channels": [
+    "6896r"
+   ],
+   "direction": "C3H3+C6H6=>IND+H",
+   "ratio": 14570.0,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "4975r"
+   ],
+   "direction": "C4H5-N+OH=>C4H5OH-13",
+   "ratio": 2208.0,
+   "T": 300,
+   "exceeds at": "300-1050 K, 16 points"
+  },
+  {
+   "channels": [
+    "3406r"
+   ],
+   "direction": "NC3H7O+HO2=>NC3H7OH+O2",
+   "ratio": 1668.0,
+   "T": 300,
+   "exceeds at": "300-650 K, 8 points"
+  },
+  {
+   "channels": [
+    "6620r"
+   ],
+   "direction": "C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2",
+   "ratio": 425.4,
+   "T": 2000,
+   "exceeds at": "1250-2000 K, 16 points"
+  },
+  {
+   "channels": [
+    "786r"
+   ],
+   "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+   "ratio": 196.5,
+   "T": 300,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "1397f"
+   ],
+   "direction": "C2H+H(+M)=>C2H2(+M)",
+   "ratio": 190.3,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "4723r"
+   ],
+   "direction": "C4H7O2-1+OH=>C4H72-1OOH",
+   "ratio": 85.58,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-450 K, 4 points"
+  },
+  {
+   "channels": [
+    "5099r"
+   ],
+   "direction": "C4H6+OH=>C4H63,1-3OH",
+   "ratio": 48.1,
+   "T": 300,
+   "exceeds at": "300-450 K, 4 points"
+  },
+  {
+   "channels": [
+    "5486r"
+   ],
+   "direction": "OH+IC4H6Q2-II=>IQC4H7OHTQ-P",
+   "ratio": 26.06,
+   "T": 300,
+   "P": 0.01,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "4005r"
+   ],
+   "direction": "IC4H9O+OH=>IC4H9O2H",
+   "ratio": 25.09,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "6755r"
+   ],
+   "direction": "C5H5O+H=>C5H6+O",
+   "ratio": 23.27,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "3072r"
+   ],
+   "direction": "C3H3+H=>C3H4-A",
+   "ratio": 12.13,
+   "T": 300,
+   "P": 1.0,
+   "exceeds at": "300-650 K, 8 points"
+  },
+  {
+   "channels": [
+    "6753r"
+   ],
+   "direction": "C5H5O+H=>C5H6+O",
+   "ratio": 11.51,
+   "T": 300,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "6585f"
+   ],
+   "direction": "IC4H7CHO+OH=>CH2CHO+C3H4-A+H2O",
+   "ratio": 11.37,
+   "T": 2000,
+   "exceeds at": "750-2000 K, 26 points"
+  },
+  {
+   "channels": [
+    "5737r"
+   ],
+   "direction": "CH2O+C3H5-S=>C4H7O2-1",
+   "ratio": 9.621,
+   "T": 300,
+   "P": 0.13,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "5776r"
+   ],
+   "direction": "C2H3+HO2CH2CHO=>C4H6O1-3OOH4",
+   "ratio": 9.62,
+   "T": 300,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "3069r"
+   ],
+   "direction": "C3H3+H=>C3H4-P",
+   "ratio": 7.945,
+   "T": 300,
+   "P": 10.0,
+   "exceeds at": "300-750 K, 10 points"
+  },
+  {
+   "channels": [
+    "6764r"
+   ],
+   "direction": "C4H5-N+CH3=>CVCCVCCJ+H",
+   "ratio": 6.49,
+   "T": 2000,
+   "exceeds at": "1250-2000 K, 16 points"
+  },
+  {
+   "channels": [
+    "4022r"
+   ],
+   "direction": "TC4H9O+OH=>TC4H9O2H",
+   "ratio": 6.378,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "6812r"
+   ],
+   "direction": "C5H4O+H=>C5H5O",
+   "ratio": 5.535,
+   "T": 300,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "3563r"
+   ],
+   "direction": "NC3H7+CH3(+M)=>C4H10(+M)",
+   "ratio": 4.361,
+   "T": 500,
+   "exceeds at": "350-900 K, 12 points"
+  },
+  {
+   "channels": [
+    "5940f"
+   ],
+   "direction": "C4H5-I+HO2=>C3H3CH2OOH",
+   "ratio": 4.165,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "5815f"
+   ],
+   "direction": "C4H61-3OOH4+HO2=>C4H61-OOH34",
+   "ratio": 4.157,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "5817f"
+   ],
+   "direction": "C4H61-3OOH4+HO2=>C4H62-OOH14",
+   "ratio": 4.157,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "5786f"
+   ],
+   "direction": "C4H64,2-1OH+HO2=>C4H6OHOOH1-4-3",
+   "ratio": 4.058,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "5791f"
+   ],
+   "direction": "C4H64,2-1OH+HO2=>C3H4CH2OH-1OOH",
+   "ratio": 4.058,
+   "T": 300,
+   "exceeds at": "300-550 K, 6 points"
+  },
+  {
+   "channels": [
+    "611f"
+   ],
+   "direction": "OHV+OH=>2 OH",
+   "ratio": 3.084,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "608f"
+   ],
+   "direction": "OHV+H2O=>OH+H2O",
+   "ratio": 2.78,
+   "T": 300,
+   "exceeds at": "300-2000 K, 35 points"
+  },
+  {
+   "channels": [
+    "3264r"
+   ],
+   "direction": "CH3CHCO+H=>CH3CHCHO",
+   "ratio": 2.682,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "1396f"
+   ],
+   "direction": "CHOCHO+OH=>HCO+CO+H2O",
+   "ratio": 2.567,
+   "T": 300,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "6664r"
+   ],
+   "direction": "C6H5+HO2=>C6H6+O2",
+   "ratio": 2.549,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "3364r"
+   ],
+   "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+   "ratio": 2.453,
+   "T": 300,
+   "exceeds at": "300-500 K, 5 points"
+  },
+  {
+   "channels": [
+    "4047r"
+   ],
+   "direction": "IC4H7+H=>IC4H8",
+   "ratio": 2.388,
+   "T": 1000,
+   "P": 10.0,
+   "exceeds at": "750-1450 K, 15 points"
+  },
+  {
+   "channels": [
+    "6685r"
+   ],
+   "direction": "C6H5O+O=>C6H5OO",
+   "ratio": 2.098,
+   "T": 300,
+   "exceeds at": "300-350 K, 2 points"
+  },
+  {
+   "channels": [
+    "5506f"
+   ],
+   "direction": "CH3COCHO+OH=>2 CO+CH3+H2O",
+   "ratio": 2.033,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "6037r"
+   ],
+   "direction": "CH2CHCHCHO+O=>NC4H5O2",
+   "ratio": 1.96,
+   "T": 300,
+   "P": 0.1,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "6795f"
+   ],
+   "direction": "C5H5+OH=>C5H5OH",
+   "ratio": 1.921,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "5795f"
+   ],
+   "direction": "CHOC3H4OH+OH=>H2O+CO+C2H2+CH2OH",
+   "ratio": 1.881,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "923r"
+   ],
+   "direction": "C2H5+C2H3=>2 C2H4",
+   "ratio": 1.865,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "5540f"
+   ],
+   "direction": "IC3H6OHCHO+OH=>TC3H6OH+CO+H2O",
+   "ratio": 1.864,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "5944f"
+   ],
+   "direction": "C3H3CHO+OH=>C3H3+CO+H2O",
+   "ratio": 1.863,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "3914f"
+   ],
+   "direction": "IC3H5CHO+OH=>IC3H5CO+H2O",
+   "ratio": 1.826,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "5507f"
+   ],
+   "direction": "IC4KETIT+OH=>TC3H6O2HCO+H2O",
+   "ratio": 1.686,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "6829r"
+   ],
+   "direction": "C5H3O+OH=>C5H4O+O",
+   "ratio": 1.582,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "616f"
+   ],
+   "direction": "OHV+CO2=>OH+CO2",
+   "ratio": 1.458,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  },
+  {
+   "channels": [
+    "617f"
+   ],
+   "direction": "OHV+CO=>OH+CO",
+   "ratio": 1.385,
+   "T": 300,
+   "exceeds at": "300-400 K, 3 points"
+  },
+  {
+   "channels": [
+    "6764f"
+   ],
+   "direction": "CVCCVCCJ+H=>C4H5-N+CH3",
+   "ratio": 1.284,
+   "T": 2000,
+   "exceeds at": "1950-2000 K, 2 points"
+  },
+  {
+   "channels": [
+    "1552f"
+   ],
+   "direction": "CH+CH2O=>H+CH2CO",
+   "ratio": 1.075,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  },
+  {
+   "channels": [
+    "6534r"
+   ],
+   "direction": "2 C3H5-A=>C6H101-5",
+   "ratio": 1.031,
+   "T": 500,
+   "P": 1.0,
+   "exceeds at": "450-500 K, 2 points"
+  },
+  {
+   "channels": [
+    "6224r"
+   ],
+   "direction": "H+C4H5-2=>C4H6-2",
+   "ratio": 1.001,
+   "T": 300,
+   "exceeds at": "300-300 K, 1 points"
+  }
+ ],
+ "500-2000": {
+  "certified": 33,
+  "both": [
+   {
+    "channels": [
+     "4974r"
+    ],
+    "direction": "C4H612+OH=>C4H63,1-2OH",
+    "ratio": 9530000000000.0,
+    "T": 300,
+    "exceeds at": "300-1150 K, 18 points",
+    "certified": "82884478e-2"
+   },
+   {
+    "channels": [
+     "6619r"
+    ],
+    "direction": "2 C3H5-S=>C6H10D24",
+    "ratio": 34350000.0,
+    "T": 300,
+    "exceeds at": "300-900 K, 13 points",
+    "certified": "17408137e-4"
+   },
+   {
+    "channels": [
+     "6620r"
+    ],
+    "direction": "C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2",
+    "ratio": 425.4,
+    "T": 2000,
+    "exceeds at": "1250-2000 K, 16 points",
+    "certified": "42535671e-5"
+   },
+   {
+    "channels": [
+     "1397f"
+    ],
+    "direction": "C2H+H(+M)=>C2H2(+M)",
+    "ratio": 190.3,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "17653248e-5"
+   },
+   {
+    "channels": [
+     "6716r"
+    ],
+    "direction": "O-OC6H5OJ+OH=>C6H5O+HO2",
+    "ratio": 126500.0,
+    "T": 300,
+    "exceeds at": "300-900 K, 13 points",
+    "certified": "15282437e-5"
+   },
+   {
+    "channels": [
+     "5141r"
+    ],
+    "direction": "HCCOH+H=>SC2H2OH",
+    "ratio": 1150000.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "13416926e-5"
+   },
+   {
+    "channels": [
+     "3317r"
+    ],
+    "direction": "C3H2+H2=>C3H3+H",
+    "ratio": 96040.0,
+    "T": 300,
+    "exceeds at": "300-1050 K, 16 points",
+    "certified": "9725599e-5"
+   },
+   {
+    "channels": [
+     "4975r"
+    ],
+    "direction": "C4H5-N+OH=>C4H5OH-13",
+    "ratio": 2208.0,
+    "T": 300,
+    "exceeds at": "300-1050 K, 16 points",
+    "certified": "37952895e-6"
+   },
+   {
+    "channels": [
+     "6594r"
+    ],
+    "direction": "C2H3+C4H72-2=>C6H101-3,3",
+    "ratio": 160500.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "22766869e-6"
+   },
+   {
+    "channels": [
+     "795r"
+    ],
+    "direction": "CH3O+HO2=>CH3OH+O2",
+    "ratio": 38650.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "14759669e-6"
+   },
+   {
+    "channels": [
+     "6585f"
+    ],
+    "direction": "IC4H7CHO+OH=>CH2CHO+C3H4-A+H2O",
+    "ratio": 11.37,
+    "T": 2000,
+    "exceeds at": "750-2000 K, 26 points",
+    "certified": "11374680e-6"
+   },
+   {
+    "channels": [
+     "3406r"
+    ],
+    "direction": "NC3H7O+HO2=>NC3H7OH+O2",
+    "ratio": 1668.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "9101149e-6"
+   },
+   {
+    "channels": [
+     "4005r"
+    ],
+    "direction": "IC4H9O+OH=>IC4H9O2H",
+    "ratio": 25.09,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "8568447e-6"
+   },
+   {
+    "channels": [
+     "6764r"
+    ],
+    "direction": "C4H5-N+CH3=>CVCCVCCJ+H",
+    "ratio": 6.49,
+    "T": 2000,
+    "exceeds at": "1250-2000 K, 16 points",
+    "certified": "64904373e-7"
+   },
+   {
+    "channels": [
+     "3563r"
+    ],
+    "direction": "NC3H7+CH3(+M)=>C4H10(+M)",
+    "ratio": 4.361,
+    "T": 500,
+    "exceeds at": "350-900 K, 12 points",
+    "certified": "43614912e-7"
+   },
+   {
+    "channels": [
+     "3072r"
+    ],
+    "direction": "C3H3+H=>C3H4-A",
+    "ratio": 12.13,
+    "T": 300,
+    "P": 1.0,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "3484807e-6"
+   },
+   {
+    "channels": [
+     "6896r"
+    ],
+    "direction": "C3H3+C6H6=>IND+H",
+    "ratio": 14570.0,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "33243157e-7"
+   },
+   {
+    "channels": [
+     "3069r"
+    ],
+    "direction": "C3H3+H=>C3H4-P",
+    "ratio": 7.945,
+    "T": 300,
+    "P": 10.0,
+    "exceeds at": "300-750 K, 10 points",
+    "certified": "32713654e-7"
+   },
+   {
+    "channels": [
+     "6753r",
+     "6755r"
+    ],
+    "direction": "C5H5O+H=>C5H6+O",
+    "ratio": 23.27,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "2656546e-6"
+   },
+   {
+    "channels": [
+     "4741f"
+    ],
+    "direction": "C4H71-3+HO2=>C4H71-3OOH",
+    "ratio": 3021000.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "25333580e-7"
+   },
+   {
+    "channels": [
+     "4047r"
+    ],
+    "direction": "IC4H7+H=>IC4H8",
+    "ratio": 2.388,
+    "T": 1000,
+    "P": 10.0,
+    "exceeds at": "750-1450 K, 15 points",
+    "certified": "23922588e-7"
+   },
+   {
+    "channels": [
+     "4022r"
+    ],
+    "direction": "TC4H9O+OH=>TC4H9O2H",
+    "ratio": 6.378,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "20919621e-7"
+   },
+   {
+    "channels": [
+     "6534r"
+    ],
+    "direction": "2 C3H5-A=>C6H101-5",
+    "ratio": 1.031,
+    "T": 500,
+    "P": 1.0,
+    "exceeds at": "450-500 K, 2 points",
+    "certified": "2062063e-6"
+   },
+   {
+    "channels": [
+     "611f"
+    ],
+    "direction": "OHV+OH=>2 OH",
+    "ratio": 3.084,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "20440301e-7"
+   },
+   {
+    "channels": [
+     "608f"
+    ],
+    "direction": "OHV+H2O=>OH+H2O",
+    "ratio": 2.78,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "1890384e-6"
+   },
+   {
+    "channels": [
+     "5815f"
+    ],
+    "direction": "C4H61-3OOH4+HO2=>C4H61-OOH34",
+    "ratio": 4.157,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "12916687e-7"
+   },
+   {
+    "channels": [
+     "5817f"
+    ],
+    "direction": "C4H61-3OOH4+HO2=>C4H62-OOH14",
+    "ratio": 4.157,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "12916687e-7"
+   },
+   {
+    "channels": [
+     "6764f"
+    ],
+    "direction": "CVCCVCCJ+H=>C4H5-N+CH3",
+    "ratio": 1.284,
+    "T": 2000,
+    "exceeds at": "1950-2000 K, 2 points",
+    "certified": "12835184e-7"
+   },
+   {
+    "channels": [
+     "5940f"
+    ],
+    "direction": "C4H5-I+HO2=>C3H3CH2OOH",
+    "ratio": 4.165,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "12774754e-7"
+   },
+   {
+    "channels": [
+     "786r"
+    ],
+    "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+    "ratio": 196.5,
+    "T": 300,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "12159267e-7"
+   },
+   {
+    "channels": [
+     "4696f"
+    ],
+    "direction": "C4H71-3+HO2=>C4H72-1OOH",
+    "ratio": 72540.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "10491243e-7"
+   },
+   {
+    "channels": [
+     "3364r"
+    ],
+    "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+    "ratio": 2.453,
+    "T": 300,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "10444980e-7"
+   },
+   {
+    "channels": [
+     "4786f"
+    ],
+    "direction": "C4H71-3+CH3O2=>C4H71-3OOCH3",
+    "ratio": 1114000.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "10135468e-7"
+   }
+  ],
+  "only theirs": [
+   {
+    "channels": [
+     "616f"
+    ],
+    "direction": "OHV+CO2=>OH+CO2",
+    "ratio": 1.458,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "617f"
+    ],
+    "direction": "OHV+CO=>OH+CO",
+    "ratio": 1.385,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "923r"
+    ],
+    "direction": "C2H5+C2H3=>2 C2H4",
+    "ratio": 1.865,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "1396f"
+    ],
+    "direction": "CHOCHO+OH=>HCO+CO+H2O",
+    "ratio": 2.567,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "1552f"
+    ],
+    "direction": "CH+CH2O=>H+CH2CO",
+    "ratio": 1.075,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "3264r"
+    ],
+    "direction": "CH3CHCO+H=>CH3CHCHO",
+    "ratio": 2.682,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "3914f"
+    ],
+    "direction": "IC3H5CHO+OH=>IC3H5CO+H2O",
+    "ratio": 1.826,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "4723r"
+    ],
+    "direction": "C4H7O2-1+OH=>C4H72-1OOH",
+    "ratio": 85.58,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-450 K, 4 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "4813f"
+    ],
+    "direction": "C4H71-3+CH3O2=>C4H72-1OOCH3",
+    "ratio": 26610.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-450 K, 4 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5099r"
+    ],
+    "direction": "C4H6+OH=>C4H63,1-3OH",
+    "ratio": 48.1,
+    "T": 300,
+    "exceeds at": "300-450 K, 4 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5486r"
+    ],
+    "direction": "OH+IC4H6Q2-II=>IQC4H7OHTQ-P",
+    "ratio": 26.06,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5506f"
+    ],
+    "direction": "CH3COCHO+OH=>2 CO+CH3+H2O",
+    "ratio": 2.033,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5507f"
+    ],
+    "direction": "IC4KETIT+OH=>TC3H6O2HCO+H2O",
+    "ratio": 1.686,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5540f"
+    ],
+    "direction": "IC3H6OHCHO+OH=>TC3H6OH+CO+H2O",
+    "ratio": 1.864,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5737r"
+    ],
+    "direction": "CH2O+C3H5-S=>C4H7O2-1",
+    "ratio": 9.621,
+    "T": 300,
+    "P": 0.13,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5776r"
+    ],
+    "direction": "C2H3+HO2CH2CHO=>C4H6O1-3OOH4",
+    "ratio": 9.62,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5786f"
+    ],
+    "direction": "C4H64,2-1OH+HO2=>C4H6OHOOH1-4-3",
+    "ratio": 4.058,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "5791f"
+    ],
+    "direction": "C4H64,2-1OH+HO2=>C3H4CH2OH-1OOH",
+    "ratio": 4.058,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "5795f"
+    ],
+    "direction": "CHOC3H4OH+OH=>H2O+CO+C2H2+CH2OH",
+    "ratio": 1.881,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "5944f"
+    ],
+    "direction": "C3H3CHO+OH=>C3H3+CO+H2O",
+    "ratio": 1.863,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6037r"
+    ],
+    "direction": "CH2CHCHCHO+O=>NC4H5O2",
+    "ratio": 1.96,
+    "T": 300,
+    "P": 0.1,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "6224r"
+    ],
+    "direction": "H+C4H5-2=>C4H6-2",
+    "ratio": 1.001,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6664r"
+    ],
+    "direction": "C6H5+HO2=>C6H6+O2",
+    "ratio": 2.549,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6685r"
+    ],
+    "direction": "C6H5O+O=>C6H5OO",
+    "ratio": 2.098,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6795f"
+    ],
+    "direction": "C5H5+OH=>C5H5OH",
+    "ratio": 1.921,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6812r"
+    ],
+    "direction": "C5H4O+H=>C5H5O",
+    "ratio": 5.535,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6829r"
+    ],
+    "direction": "C5H3O+OH=>C5H4O+O",
+    "ratio": 1.582,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "only at temperatures outside our range"
+   },
+   {
+    "channels": [
+     "6912r"
+    ],
+    "direction": "C4H5-N+C6H6=>C10H10+H",
+    "ratio": 8159000.0,
+    "T": 300,
+    "exceeds at": "300-450 K, 4 points",
+    "reason": "only at temperatures outside our range"
+   }
+  ],
+  "only ours": []
+ },
+ "300-2500": {
+  "certified": 59,
+  "both": [
+   {
+    "channels": [
+     "6619r"
+    ],
+    "direction": "2 C3H5-S=>C6H10D24",
+    "ratio": 34350000.0,
+    "T": 300,
+    "exceeds at": "300-900 K, 13 points",
+    "certified": "6869265e1"
+   },
+   {
+    "channels": [
+     "6912r"
+    ],
+    "direction": "C4H5-N+C6H6=>C10H10+H",
+    "ratio": 8159000.0,
+    "T": 300,
+    "exceeds at": "300-450 K, 4 points",
+    "certified": "8159279e0"
+   },
+   {
+    "channels": [
+     "4741f"
+    ],
+    "direction": "C4H71-3+HO2=>C4H71-3OOH",
+    "ratio": 3021000.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "3021473e0"
+   },
+   {
+    "channels": [
+     "5141r"
+    ],
+    "direction": "HCCOH+H=>SC2H2OH",
+    "ratio": 1150000.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "11501370e-1"
+   },
+   {
+    "channels": [
+     "4786f"
+    ],
+    "direction": "C4H71-3+CH3O2=>C4H71-3OOCH3",
+    "ratio": 1114000.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "11137795e-1"
+   },
+   {
+    "channels": [
+     "6716r"
+    ],
+    "direction": "O-OC6H5OJ+OH=>C6H5O+HO2",
+    "ratio": 126500.0,
+    "T": 300,
+    "exceeds at": "300-900 K, 13 points",
+    "certified": "12653447e-2"
+   },
+   {
+    "channels": [
+     "3317r"
+    ],
+    "direction": "C3H2+H2=>C3H3+H",
+    "ratio": 96040.0,
+    "T": 300,
+    "exceeds at": "300-1050 K, 16 points",
+    "certified": "9603983e-2"
+   },
+   {
+    "channels": [
+     "4696f"
+    ],
+    "direction": "C4H71-3+HO2=>C4H72-1OOH",
+    "ratio": 72540.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "7254459e-2"
+   },
+   {
+    "channels": [
+     "795r"
+    ],
+    "direction": "CH3O+HO2=>CH3OH+O2",
+    "ratio": 38650.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "38649113e-3"
+   },
+   {
+    "channels": [
+     "4813f"
+    ],
+    "direction": "C4H71-3+CH3O2=>C4H72-1OOCH3",
+    "ratio": 26610.0,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-450 K, 4 points",
+    "certified": "26611666e-3"
+   },
+   {
+    "channels": [
+     "6896r"
+    ],
+    "direction": "C3H3+C6H6=>IND+H",
+    "ratio": 14570.0,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "1456541e-2"
+   },
+   {
+    "channels": [
+     "6620r"
+    ],
+    "direction": "C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2",
+    "ratio": 425.4,
+    "T": 2000,
+    "exceeds at": "1250-2000 K, 16 points",
+    "certified": "53806064e-4"
+   },
+   {
+    "channels": [
+     "4975r"
+    ],
+    "direction": "C4H5-N+OH=>C4H5OH-13",
+    "ratio": 2208.0,
+    "T": 300,
+    "exceeds at": "300-1050 K, 16 points",
+    "certified": "22083316e-4"
+   },
+   {
+    "channels": [
+     "3406r"
+    ],
+    "direction": "NC3H7O+HO2=>NC3H7OH+O2",
+    "ratio": 1668.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "16675918e-4"
+   },
+   {
+    "channels": [
+     "786r"
+    ],
+    "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+    "ratio": 196.5,
+    "T": 300,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "19651046e-5"
+   },
+   {
+    "channels": [
+     "1397f"
+    ],
+    "direction": "C2H+H(+M)=>C2H2(+M)",
+    "ratio": 190.3,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "19028053e-5"
+   },
+   {
+    "channels": [
+     "4723r"
+    ],
+    "direction": "C4H7O2-1+OH=>C4H72-1OOH",
+    "ratio": 85.58,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-450 K, 4 points",
+    "certified": "8558247e-5"
+   },
+   {
+    "channels": [
+     "6753r",
+     "6755r"
+    ],
+    "direction": "C5H5O+H=>C5H6+O",
+    "ratio": 23.27,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "3477857e-5"
+   },
+   {
+    "channels": [
+     "5486r"
+    ],
+    "direction": "OH+IC4H6Q2-II=>IQC4H7OHTQ-P",
+    "ratio": 26.06,
+    "T": 300,
+    "P": 0.01,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "26059052e-6"
+   },
+   {
+    "channels": [
+     "4005r"
+    ],
+    "direction": "IC4H9O+OH=>IC4H9O2H",
+    "ratio": 25.09,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "25089749e-6"
+   },
+   {
+    "channels": [
+     "6585f"
+    ],
+    "direction": "IC4H7CHO+OH=>CH2CHO+C3H4-A+H2O",
+    "ratio": 11.37,
+    "T": 2000,
+    "exceeds at": "750-2000 K, 26 points",
+    "certified": "18894041e-6"
+   },
+   {
+    "channels": [
+     "3072r"
+    ],
+    "direction": "C3H3+H=>C3H4-A",
+    "ratio": 12.13,
+    "T": 300,
+    "P": 1.0,
+    "exceeds at": "300-650 K, 8 points",
+    "certified": "12131157e-6"
+   },
+   {
+    "channels": [
+     "6764r"
+    ],
+    "direction": "C4H5-N+CH3=>CVCCVCCJ+H",
+    "ratio": 6.49,
+    "T": 2000,
+    "exceeds at": "1250-2000 K, 16 points",
+    "certified": "11133635e-6"
+   },
+   {
+    "channels": [
+     "5737r"
+    ],
+    "direction": "CH2O+C3H5-S=>C4H7O2-1",
+    "ratio": 9.621,
+    "T": 300,
+    "P": 0.13,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "9621457e-6"
+   },
+   {
+    "channels": [
+     "5776r"
+    ],
+    "direction": "C2H3+HO2CH2CHO=>C4H6O1-3OOH4",
+    "ratio": 9.62,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "9619624e-6"
+   },
+   {
+    "channels": [
+     "3069r"
+    ],
+    "direction": "C3H3+H=>C3H4-P",
+    "ratio": 7.945,
+    "T": 300,
+    "P": 10.0,
+    "exceeds at": "300-750 K, 10 points",
+    "certified": "7945345e-6"
+   },
+   {
+    "channels": [
+     "4022r"
+    ],
+    "direction": "TC4H9O+OH=>TC4H9O2H",
+    "ratio": 6.378,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "63781273e-7"
+   },
+   {
+    "channels": [
+     "6812r"
+    ],
+    "direction": "C5H4O+H=>C5H5O",
+    "ratio": 5.535,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "5534937e-6"
+   },
+   {
+    "channels": [
+     "6764f"
+    ],
+    "direction": "CVCCVCCJ+H=>C4H5-N+CH3",
+    "ratio": 1.284,
+    "T": 2000,
+    "exceeds at": "1950-2000 K, 2 points",
+    "certified": "46457549e-7"
+   },
+   {
+    "channels": [
+     "3563r"
+    ],
+    "direction": "NC3H7+CH3(+M)=>C4H10(+M)",
+    "ratio": 4.361,
+    "T": 500,
+    "exceeds at": "350-900 K, 12 points",
+    "certified": "4363070e-6"
+   },
+   {
+    "channels": [
+     "5940f"
+    ],
+    "direction": "C4H5-I+HO2=>C3H3CH2OOH",
+    "ratio": 4.165,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "4164638e-6"
+   },
+   {
+    "channels": [
+     "5815f"
+    ],
+    "direction": "C4H61-3OOH4+HO2=>C4H61-OOH34",
+    "ratio": 4.157,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "41573906e-7"
+   },
+   {
+    "channels": [
+     "5817f"
+    ],
+    "direction": "C4H61-3OOH4+HO2=>C4H62-OOH14",
+    "ratio": 4.157,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "certified": "41573906e-7"
+   },
+   {
+    "channels": [
+     "611f"
+    ],
+    "direction": "OHV+OH=>2 OH",
+    "ratio": 3.084,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "3083931e-6"
+   },
+   {
+    "channels": [
+     "608f"
+    ],
+    "direction": "OHV+H2O=>OH+H2O",
+    "ratio": 2.78,
+    "T": 300,
+    "exceeds at": "300-2000 K, 35 points",
+    "certified": "27796240e-7"
+   },
+   {
+    "channels": [
+     "3264r"
+    ],
+    "direction": "CH3CHCO+H=>CH3CHCHO",
+    "ratio": 2.682,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "26815460e-7"
+   },
+   {
+    "channels": [
+     "1396f"
+    ],
+    "direction": "CHOCHO+OH=>HCO+CO+H2O",
+    "ratio": 2.567,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "25670944e-7"
+   },
+   {
+    "channels": [
+     "6664r"
+    ],
+    "direction": "C6H5+HO2=>C6H6+O2",
+    "ratio": 2.549,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "25491711e-7"
+   },
+   {
+    "channels": [
+     "3364r"
+    ],
+    "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+    "ratio": 2.453,
+    "T": 300,
+    "exceeds at": "300-500 K, 5 points",
+    "certified": "24530617e-7"
+   },
+   {
+    "channels": [
+     "4047r"
+    ],
+    "direction": "IC4H7+H=>IC4H8",
+    "ratio": 2.388,
+    "T": 1000,
+    "P": 10.0,
+    "exceeds at": "750-1450 K, 15 points",
+    "certified": "23922588e-7"
+   },
+   {
+    "channels": [
+     "6685r"
+    ],
+    "direction": "C6H5O+O=>C6H5OO",
+    "ratio": 2.098,
+    "T": 300,
+    "exceeds at": "300-350 K, 2 points",
+    "certified": "2098308e-6"
+   },
+   {
+    "channels": [
+     "6534r"
+    ],
+    "direction": "2 C3H5-A=>C6H101-5",
+    "ratio": 1.031,
+    "T": 500,
+    "P": 1.0,
+    "exceeds at": "450-500 K, 2 points",
+    "certified": "2074603e-6"
+   },
+   {
+    "channels": [
+     "5506f"
+    ],
+    "direction": "CH3COCHO+OH=>2 CO+CH3+H2O",
+    "ratio": 2.033,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "20330021e-7"
+   },
+   {
+    "channels": [
+     "6795f"
+    ],
+    "direction": "C5H5+OH=>C5H5OH",
+    "ratio": 1.921,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "19212633e-7"
+   },
+   {
+    "channels": [
+     "5795f"
+    ],
+    "direction": "CHOC3H4OH+OH=>H2O+CO+C2H2+CH2OH",
+    "ratio": 1.881,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "1881496e-6"
+   },
+   {
+    "channels": [
+     "923r"
+    ],
+    "direction": "C2H5+C2H3=>2 C2H4",
+    "ratio": 1.865,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "18653838e-7"
+   },
+   {
+    "channels": [
+     "5540f"
+    ],
+    "direction": "IC3H6OHCHO+OH=>TC3H6OH+CO+H2O",
+    "ratio": 1.864,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "18637879e-7"
+   },
+   {
+    "channels": [
+     "5944f"
+    ],
+    "direction": "C3H3CHO+OH=>C3H3+CO+H2O",
+    "ratio": 1.863,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "18634113e-7"
+   },
+   {
+    "channels": [
+     "3914f"
+    ],
+    "direction": "IC3H5CHO+OH=>IC3H5CO+H2O",
+    "ratio": 1.826,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "18262028e-7"
+   },
+   {
+    "channels": [
+     "5507f"
+    ],
+    "direction": "IC4KETIT+OH=>TC3H6O2HCO+H2O",
+    "ratio": 1.686,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "16863665e-7"
+   },
+   {
+    "channels": [
+     "6829r"
+    ],
+    "direction": "C5H3O+OH=>C5H4O+O",
+    "ratio": 1.582,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "1582135e-6"
+   },
+   {
+    "channels": [
+     "616f"
+    ],
+    "direction": "OHV+CO2=>OH+CO2",
+    "ratio": 1.458,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "certified": "14576550e-7"
+   },
+   {
+    "channels": [
+     "617f"
+    ],
+    "direction": "OHV+CO=>OH+CO",
+    "ratio": 1.385,
+    "T": 300,
+    "exceeds at": "300-400 K, 3 points",
+    "certified": "13849603e-7"
+   },
+   {
+    "channels": [
+     "1552f"
+    ],
+    "direction": "CH+CH2O=>H+CH2CO",
+    "ratio": 1.075,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "certified": "10752075e-7"
+   }
+  ],
+  "only theirs": [
+   {
+    "channels": [
+     "4974r"
+    ],
+    "direction": "C4H612+OH=>C4H63,1-2OH",
+    "ratio": 9530000000000.0,
+    "T": 300,
+    "exceeds at": "300-1150 K, 18 points",
+    "reason": "the thermo data do not cover the range"
+   },
+   {
+    "channels": [
+     "5099r"
+    ],
+    "direction": "C4H6+OH=>C4H63,1-3OH",
+    "ratio": 48.1,
+    "T": 300,
+    "exceeds at": "300-450 K, 4 points",
+    "reason": "the thermo data do not cover the range"
+   },
+   {
+    "channels": [
+     "5786f"
+    ],
+    "direction": "C4H64,2-1OH+HO2=>C4H6OHOOH1-4-3",
+    "ratio": 4.058,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "5791f"
+    ],
+    "direction": "C4H64,2-1OH+HO2=>C3H4CH2OH-1OOH",
+    "ratio": 4.058,
+    "T": 300,
+    "exceeds at": "300-550 K, 6 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "6037r"
+    ],
+    "direction": "CH2CHCHCHO+O=>NC4H5O2",
+    "ratio": 1.96,
+    "T": 300,
+    "P": 0.1,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "transport data of a reactant: several transport entries that differ"
+   },
+   {
+    "channels": [
+     "6224r"
+    ],
+    "direction": "H+C4H5-2=>C4H6-2",
+    "ratio": 1.001,
+    "T": 300,
+    "exceeds at": "300-300 K, 1 points",
+    "reason": "the thermo data do not cover the range"
+   },
+   {
+    "channels": [
+     "6594r"
+    ],
+    "direction": "C2H3+C4H72-2=>C6H101-3,3",
+    "ratio": 160500.0,
+    "T": 300,
+    "exceeds at": "300-650 K, 8 points",
+    "reason": "the thermo data do not cover the range"
+   }
+  ],
+  "only ours": [
+   {
+    "channels": [
+     "2029r"
+    ],
+    "direction": "C3H6+HO2=>C3H6OOH1-2",
+    "class": "PLOG",
+    "certified": "11836062e-6",
+    "T": "2500",
+    "P": "+1.0000000E-001",
+    "reason": "temperature outside 300-2000 K"
+   },
+   {
+    "channels": [
+     "2053r"
+    ],
+    "direction": "C3H6+HO2=>C3H6OOH2-1",
+    "class": "PLOG",
+    "certified": "3690611e-6",
+    "T": "2500",
+    "P": "+1.0000000E-002",
+    "reason": "temperature outside 300-2000 K"
+   },
+   {
+    "channels": [
+     "5790r"
+    ],
+    "direction": "C2H3COCH2OH+H=>C3H4CH2OH-3O",
+    "class": "reverse from thermo",
+    "certified": "1762257e-6",
+    "T": "2500",
+    "reason": "temperature outside 300-2000 K"
+   },
+   {
+    "channels": [
+     "5794r"
+    ],
+    "direction": "CHOC3H4OH+H=>C3H4CH2OH-1O",
+    "class": "reverse from thermo",
+    "certified": "15082965e-7",
+    "T": "2500",
+    "reason": "temperature outside 300-2000 K"
+   },
+   {
+    "channels": [
+     "5943r"
+    ],
+    "direction": "C3H3CHO+H=>C3H3CH2O",
+    "class": "reverse from thermo",
+    "certified": "11497995e-7",
+    "T": "2500",
+    "reason": "temperature outside 300-2000 K"
+   }
+  ]
+ }
+}
