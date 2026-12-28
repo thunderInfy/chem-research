@@ -1,0 +1,130 @@
+"""Checker for count certificates: how many entries break detailed balance. Never imports the search code.
+
+Usage: python -m chemcert.balance_count_check CERTIFICATES.json REACTIONS THERMO
+
+Trusted base: this file and that of chemcert.balance_check, which also defines L_r, ln Kc_r and the two modes.
+
+  N(T, F) = the smallest number of entries to leave out so that some g bring all others within F at T.
+
+Lower bound: cycles C (sum_r c_r nu_r = 0) with |sum c_r L_r| > ln F sum |c_r|, and weights y_C >= 0 such that the
+cycles through any one entry have total weight at most 1. Let S be a set that can be left out. Around a cycle that
+misses S, |sum c_r L_r| = |sum c_r (L_r - ln Kc_r)| <= ln F sum |c_r|, so every one of these cycles meets S, and
+sum_C y_C <= sum_C y_C |S and C| = sum_(r in S) sum_(C through r) y_C <= |S|. So N >= sum_C y_C, rounded up.
+In the "compatible" mode the same holds for every choice of L_r within the printed digits.
+
+Upper bound: a list of entries and g_k that bring every entry outside the list within F."""
+import argparse
+import json
+import sys
+from fractions import Fraction
+from math import ceil
+
+from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, load, log_ball,
+                                    read_cycle, temperature)
+from chemcert.check import Rejected, require, sha256
+
+FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
+COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
+
+
+def count_assumptions(claim, energy_unit):
+    (same,) = (known for known, value in CLAIMS.items() if value == (AT, COUNT_CLAIMS[claim]))
+    return assumptions(same, energy_unit)
+
+
+def violates(problem, mode, cycle, factor, t):
+    """True only if the cycle {entry index: c} certainly cannot have all its entries within F."""
+    value = problem.cycle_form(cycle, mode).at(t)
+    return value is not None and bool(value > ball(sum(map(abs, cycle.values()), Fraction(0))) * log_ball(factor))
+
+
+def outside(problem, mode, g, factor, t):
+    """Indices of the entries that are not certainly within F of the ln Kc of g, in the order of problem.species."""
+    potential, limit, found = dict(zip(problem.species, g)), log_ball(factor), set()
+    for i, (entry, forms) in enumerate(zip(problem.entries, problem.ends[mode])):
+        low, high = (form.at(t) for form in forms)
+        ln_kc = ball(-sum((nu * potential[name] for name, nu in entry.nu.items()), Fraction(0)))
+        if low is None or high is None or not (low - ln_kc <= limit and ln_kc - high <= limit):
+            found.add(i)
+    return found
+
+
+def verify(cert, problem):
+    """Raise Rejected unless the certificate proves lower <= N(T, F) <= upper."""
+    require(cert["claim"] in COUNT_CLAIMS, "unknown claim")
+    mode = COUNT_CLAIMS[cert["claim"]]
+    require(cert["assumptions"] == count_assumptions(cert["claim"], problem.mechanism.energy_unit),
+            "the assumptions are not the ones used")
+    require(problem.entries, "there is no reaction to test")
+    t, factor, witness = temperature(cert["T"]), Fraction(cert["factor"]), cert["witness"]
+    require(factor >= 1, "the factor must be at least 1")
+
+    total, used = Fraction(0), {}
+    for item in witness["cycles"]:
+        require(isinstance(item["weight"], str), "weights must be strings")
+        weight, cycle = Fraction(item["weight"]), read_cycle(problem, item["cycle"])
+        require(weight >= 0, "a weight is negative")
+        require(all(cycle.values()), "a coefficient is zero")
+        require(violates(problem, mode, cycle, factor, t), "a cycle does not violate the factor")
+        total += weight
+        for i in cycle:
+            used[i] = used.get(i, 0) + weight
+    require(all(weight <= 1 for weight in used.values()), "the weights on one entry add up to more than 1")
+    require(type(cert["lower"]) is int and cert["lower"] == ceil(total), "the lower bound is not the sum of the weights")
+
+    names, g = witness["left_out"], [Fraction(x) for x in witness["g"]]
+    require(all(name in problem.index for name in names), "the list names an entry that is not tested")
+    require(len(set(names)) == len(names), "the list names an entry twice")
+    require(type(cert["upper"]) is int and cert["upper"] == len(names), "the upper bound is not the length of the list")
+    require(len(g) == len(problem.species), "bad potentials")
+    missed = outside(problem, mode, g, factor, t) - {problem.index[name] for name in names}
+    require(not missed, f"{len(missed)} entries outside the list are not within the factor")
+
+
+def check_file(certificates_path, reactions_path, thermo_path):
+    """Return (accepted certificates, list of problems, Problem)."""
+    with open(certificates_path, encoding="utf-8") as handle:
+        certificates = json.load(handle)
+    options = certificates[0].get("reading", STRICT) if certificates else STRICT
+    problem = load(reactions_path, thermo_path, **options)
+    hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
+    accepted, problems, seen = [], [], set()
+    if not certificates:
+        problems.append("there is no certificate")
+    for cert in certificates:
+        label = f"{cert.get('claim')}, T = {cert.get('T')} K, F = {cert.get('factor')}"
+        try:
+            for field, value in hashes.items():
+                require(cert[field] == value, f"different {field}")
+            require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
+            require(label not in seen, "given twice")
+            verify(cert, problem)
+        except Rejected as err:
+            problems.append(f"{label}: {err}")
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
+            problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
+        else:
+            seen.add(label)
+            accepted.append(cert)
+    return accepted, problems, problem
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check count certificates against their input files.")
+    parser.add_argument("certificates")
+    parser.add_argument("reactions")
+    parser.add_argument("thermo")
+    args = parser.parse_args()
+    accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
+    for text in problems:
+        print("REJECTED", text)
+    print(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
+    for cert in accepted:
+        print(f"  T = {float(Fraction(cert['T'])):g} K, F = {float(Fraction(cert['factor'])):g}, "
+              f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}")
+    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

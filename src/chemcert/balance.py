@@ -159,26 +159,43 @@ def print_report(problem, certificates, factor, top):
                 print(f"    - {item}")
 
 
-def main():
-    parser = argparse.ArgumentParser(prog="chemcert.balance", description=__doc__.split("\n\n")[1])
-    parser.add_argument("reactions", help="CHEMKIN reaction file")
-    parser.add_argument("thermo", help="CHEMKIN thermo file")
-    parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
-    parser.add_argument("--factor", type=Fraction, required=True, help="the error in kf/kr that matters to you, e.g. 2")
+def reading_arguments(parser):
     parser.add_argument("--duplicates", choices=("first", "last"),
                         help="which entry counts for a species with several in the thermo file (default: an error)")
     parser.add_argument("--repair-columns", action="store_true",
                         help="accept thermo cards with a missing or shifted card number or phase, and list them")
     parser.add_argument("--leave-out", nargs="+", type=int, default=[], metavar="LINE",
                         help="reactions not to test, by line number in the reaction file")
+
+
+def reading(args):
+    """How to read the files, as recorded in the certificates."""
+    return {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
+            "leave_out": sorted(set(args.leave_out))}
+
+
+def write(certificates, args, options):
+    """To args.out, with the hashes of the two input files."""
+    hashes = {"reactions_sha256": sha256(args.reactions), "input_sha256": sha256(args.thermo), "reading": options}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps([{**c, **hashes} for c in certificates], indent=1) + "\n", encoding="utf-8")
+    print(f"\n{len(certificates)} certificates written to {args.out}")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="chemcert.balance", description=__doc__.split("\n\n")[1])
+    parser.add_argument("reactions", help="CHEMKIN reaction file")
+    parser.add_argument("thermo", help="CHEMKIN thermo file")
+    parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
+    parser.add_argument("--factor", type=Fraction, required=True, help="the error in kf/kr that matters to you, e.g. 2")
+    reading_arguments(parser)
     parser.add_argument("--nodes", type=int, default=24, help="number of temperatures to list (default 24)")
     parser.add_argument("--top", type=int, default=20, help="entries to list for the own-thermo comparison")
     parser.add_argument("--out", type=Path, help="write the certificates here as JSON")
     args = parser.parse_args()
     if args.factor < 1 or args.nodes < 2 or not 1 <= args.range[0] < args.range[1]:
         parser.error("needs --factor >= 1, --nodes >= 2 and 1 <= LOW < HIGH")
-    options = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
-               "leave_out": sorted(set(args.leave_out))}
+    options = reading(args)
     problem = check.load(args.reactions, args.thermo, **options)
     print_input(problem)
     if not problem.entries:
@@ -188,12 +205,9 @@ def main():
     if not low <= args.range[0] < args.range[1] <= high:
         parser.error(f"the thermo data of the tested species cover {float(low):g} to {float(high):g} K")
     certificates = certify(problem, *args.range, args.factor, args.nodes)
-    hashes = {"reactions_sha256": sha256(args.reactions), "input_sha256": sha256(args.thermo), "reading": options}
     print_report(problem, certificates, args.factor, args.top)
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps([{**c, **hashes} for c in certificates], indent=1) + "\n", encoding="utf-8")
-        print(f"\n{len(certificates)} certificates written to {args.out}")
+        write(certificates, args, options)
     return 0
 
 
