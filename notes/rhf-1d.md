@@ -161,7 +161,8 @@ The width follows the first power of the error. Almost all the loss is in E_low,
 ## 5. What is not covered
 
 - **Model error.** rHF has no exchange or correlation. Nothing here says how close it is to a real material.
-- **k-grid.** The grid is part of the model. The error against the full zone is not bounded, and without a gap it may be large.
+- **k-grid.** The grid is part of the model. The error against the full zone is not bounded here, and without a gap it may be large.
+  With a gap it is bounded in [rhf-kgrid-1d.md](rhf-kgrid-1d.md).
 - **1D is a toy.** About 20 plane waves suffice, and V is a finite trigonometric sum, not a nucleus.
 - **Other quantities.** We enclose the energy only. Identity (1) at rho = rho\* also gives ½|rho_gamma − rho\*|² ≤ E(gamma) − E_min if a minimiser exists
   **[proven]**, so the width bounds the density error in this norm. The checker does not state this.
