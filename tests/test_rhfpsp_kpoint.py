@@ -340,3 +340,19 @@ def test_rejects_the_most_negative_integer(pair):
 def test_rejects_vectors_that_wrap_to_zero():
     with pytest.raises(q.NotProven, match="outside the box"):
         q.Box(3).at(np.array([[-2**63, -2**63, -2**63]]))
+
+
+def test_kinetic_energies_of_the_residual_do_not_wrap():
+    """The constant wave gives lambda_1 <= 0. In 64 bits m^2 |K|^2 = 200 m^2 is negative, which gave l = +1.7e-5 Ry."""
+    pot, m = made({(1, 1, 1): Fr(-1, 2**20), (10, 0, 0): Fr(1, 2**7), (14, 2, 0): Fr(1, 2**10)}, 200), 3 * 10**8
+    assert 200 * m**2 > 2**63 and pot.modulus < Fr("0.06") / Fr(UNIT)                                  # so (3)' holds
+    G, _ = q.waves((0, 0, 0), m, 3)
+    x = np.where((G == 0).all(1), 2**30, np.where((G == 1).all(1), 1, 0))
+    out = q.check(pot, (0, 0, 0), m, x, 3, E=1, F=1, c=3, pairs=[("0.9", "0.06")], nu="0.36", U="0.01")
+    assert out["l"] <= 0
+
+
+def test_every_denominator_of_the_lower_bound_is_checked():
+    r, t = np.array([1, 1], object), np.array([0, -4], object)
+    with pytest.raises(q.NotProven, match="A_K is not positive"):
+        q.lower_bound(1, Fr(0), r, t, (0, 0, 0), 1, Fr(1, 2), Fr(1, 10), Fr(1, 2), Fr(1))

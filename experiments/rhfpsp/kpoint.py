@@ -362,7 +362,7 @@ def residual(pot, j, m, G, t, x):
     box = Box(int(max(abs(primitive(far)).max(), abs(primitive(G)).max())))
     v = box.table(G, x)[box.at(far)].astype(object)
     need(sum(z * z for z in v if z) == norm, "part of the trial vector is not covered by the convolution")
-    t = ((m * far + np.array(j))**2).sum(1).astype(object)
+    t = ((m * far.astype(object) + np.array(j, object))**2).sum(1)            # Python integers: |K| goes beyond the lists of `waves`
     y = y * (m * m) + (t * v) * 2**WBITS
     energy = Fr(sum(a * b for a, b in zip(v, y) if a), norm * m * m * 2**WBITS)
     r = y - v * (round(energy * 2**WBITS) * m * m)
@@ -394,7 +394,9 @@ def lower_bound(norm, energy, r, t, j, m, a, b, sigma, nu):
     slope, offset, d = common(sigma * a / (m * m), (1 - sigma) * nu - sigma * b - top)
     smallest = int(waves(j, m, 3)[1].min())                                   # the covering radius squared is 5/4 < 3
     need(slope * smallest + offset > 0, "(6): A_K is not positive for all K")
-    total = sum((r * r * 2**20) // (slope * t + offset) + 1)                  # rounded up
+    A = slope * t.astype(object) + offset
+    need((A > 0).all(), "(6): A_K is not positive for all K")
+    total = sum((r * r * 2**20) // A + 1)                                     # rounded up
     return energy - Fr(total * d, 2**20 * norm * (m * m * 2**WBITS)**2)
 
 
