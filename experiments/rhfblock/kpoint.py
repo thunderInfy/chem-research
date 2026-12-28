@@ -191,8 +191,9 @@ def trace(A, B):
 # --- (8) and (9) with N columns -----------------------------------------------------------------------------------------------
 
 def positive(pot, lattice, j, m, E, F, gamma, shift, alpha, beta, vectors=None, c=0, waves_=None):
-    """Proves gamma |K|^2 + W_rat + c' X X^T - shift >= 0 in the full space at k = j/m, given that on every plane wave with
-    |K|^2 > E the same form is at least alpha |K|^2 - beta - shift. c' = c 2^(-2 VBITS). vectors = (G, X): integers, one row per G.
+    """Proves gamma |K|^2 + W_rat + c' X X^T - shift >= 0 in the full space at k = j/m, given that on the span of ALL plane
+    waves with |K|^2 > E the same form is at least alpha |K|^2 - beta - shift, as an inequality between forms: for every combination of
+    these waves, not only for each wave alone (that would not be enough). c' = c 2^(-2 VBITS). vectors = (G, X): integers, one row per G.
     q.positive with N columns; the matrix is made in pieces."""
     E, F, gamma, shift, alpha, beta = map(Fr, (E, F, gamma, shift, alpha, beta))
     need(F >= E >= 0 and alpha > 0 and gamma > 0 and c >= 0, "need F >= E >= 0, alpha > 0, gamma > 0, c >= 0")

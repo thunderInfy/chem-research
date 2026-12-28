@@ -3,6 +3,7 @@ checker, one end-to-end case in the simple cubic cell with small cutoffs, and fa
 import importlib.util
 from fractions import Fraction as Fr
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -141,6 +142,16 @@ def test_positivity_against_a_larger_matrix(j, m, N):
         assert levels[N - 1] < float(nu) - 1e-3                               # so one column fewer must be refused
         with pytest.raises(q.NotProven, match="not positive"):
             r.positive(pot, r.SC, j, m, 8, 30, 1, nu, 1, beta, (G, np.rint(U[:, :N - 1] * 2.0**30).astype(np.int64)), 3)
+
+
+def test_block_8_needs_F_at_least_E():
+    """W = 0, X = (1/4 at K = 0, 1 at (1,0,0)), nu = 1/4: the form is 1/16 - 1/4 < 0 at K = 0. With E = 3/4 and F = 0 the denominator of
+    lambda is negative, and S_1 - lambda = 1/16 > 0 would prove the false claim."""
+    free = SimpleNamespace(G=np.zeros((1, 3), np.int64), W=np.zeros(1, np.int64), square=0)
+    vectors = np.array([[0, 0, 0], [1, 0, 0]]), np.array([[2**28], [2**30]])
+    for F, message in ((0, "F >= E"), (Fr(3, 4), "matrix not positive")):
+        with pytest.raises(q.NotProven, match=message):
+            r.positive(free, r.SC, (0, 0, 0), 1, Fr(3, 4), F, 1, Fr(1, 4), Fr(1, 2), 0, vectors, 1)
 
 
 # --- lattice ------------------------------------------------------------------------------------------------------------------------
