@@ -118,6 +118,8 @@ def test_llnl_hydrogen_sizes(hydrogen):
     assert abs(sum(c * x for c, x in by_hand.values())) / 6 == pytest.approx(float(F(first["lower"])), abs=1e-10)
 
 
+# Reading n-heptane takes several seconds, so the tests that share it stay in one process.
+one_process = pytest.mark.xdist_group("heptane")
 HEPTANE = "nc7_ver3.1_mech.txt", "n_heptane_v3.1_therm.dat.txt"
 
 
@@ -134,6 +136,7 @@ def test_llnl_heptane_is_not_read_without_the_options():
     assert (error.value.line, error.value.species) == (5806, "C6H5C2H2")
 
 
+@one_process
 def test_llnl_heptane_reactions(heptane):
     """The counts in notes/detailed-balance.md."""
     lines, repeated = heptane.mechanism.reactions, heptane.thermo.repeated
@@ -147,6 +150,7 @@ def test_llnl_heptane_reactions(heptane):
     assert len(re.findall("[(]line", next(r for r in heptane.thermo.remarks if "REPAIRED" in r))) == 9
 
 
+@one_process
 def test_llnl_heptane_size_at_1000_k(heptane):
     """Search and check at one temperature, and the worst cycle from numbers copied out of the file by hand."""
     search, t = Search(heptane), F(1000)
@@ -175,6 +179,7 @@ def test_llnl_heptane_size_at_1000_k(heptane):
     balance_check.check_cycle(heptane, PRINTED, {n: str(c) for n, (c, _) in by_hand.items()}, lower - F(1, 10**9), t, t)
 
 
+@one_process
 def test_llnl_heptane_equals_cantera(heptane, tmp_path):
     """ck2yaml rejects the original thermo file, because it skips cards without their card number. So it gets a copy
     with exactly the repairs that our reader reports, and --permissive for the repeated entries."""
