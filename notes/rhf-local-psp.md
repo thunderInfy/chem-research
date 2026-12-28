@@ -748,7 +748,12 @@ The program ran over all 1661 orbits of the 40³ grid, with the sources of commi
 This is a statement about the model of section 1: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with experiment.
 
 **The claim and its verdicts.** The certificate had no claim when the run was made, so the run printed this line as PROVEN and ended with DRAFT. The two energies have since been put into the certificate, as printed; they are not in the hash, so the log still belongs to it.
-The second call of the checker, which compares the claim with the log and prints VERIFIED or not for each bound, **has not been made yet**, so we report no verdict here.
+On 28 December 2026 we called the checker a second time, now with the claim in the certificate and with a byte-identical copy of the log. It took all 2 + 1661 results from the log and computed no orbit again, which took 14 s by the clock. It printed the same enclosure and width, then
+
+    VERIFIED E_inf >= -1.40586310 Ry per cell
+    VERIFIED E_inf <= -1.40535577 Ry per cell
+
+and ended with exit code 0. VERIFIED means here that the claimed interval contains the enclosure computed from the log. The claim was copied from that enclosure, so the verdicts add no evidence for the log itself.
 
 **The width**, with the projection of the last subsection. The numbers of the run are rounded up:
 
