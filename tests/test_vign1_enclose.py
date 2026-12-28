@@ -161,3 +161,35 @@ def test_the_rate_scale_is_the_length():
     (found,), _ = enclose.enclose(enclose.turning(FAST, 2 * SPEED), x, p, half / 2, size, floor, widths=(0,))
     assert excess(found, enclose.sampled(enclose.turning(FAST, 2 * SPEED), x, p, half / 2, size, np.linspace(-1, 1, 41)).max(0)) > -1e-12
     assert found[1, 0] < 1
+
+
+def test_the_followed_frame_is_halved_where_it_turns_fast(monkeypatch):
+    """Two subintervals of length 1: the angle rests in the first and swings in the second."""
+    x = np.zeros((2, 2, enclose.FIT + 1))
+    x[:, 1, 0] = 1
+    x[1, 0, :6] = 0.6 * np.array([1, 5, 0, -20, 0, 16])  # 0.6 (1 + T_5), 0 at the start
+    jacobian = enclose.turning(100.0, 0.0)
+
+    def small(self, case, limit):
+        self.degree, self.sources, self.x, self.edges = 4, [], x, np.array([0.0, 1.0, 2.0])
+        self.floats = SimpleNamespace(f=lambda v, both: (None, jacobian(v)))
+        self.data = SimpleNamespace(logs={"fixed": np.zeros((1, 2))}, first=np.ones(2), last=np.ones(2))
+    monkeypatch.setattr(enclose.Problem, "__init__", small)
+    monkeypatch.setattr(enclose.frames, "kept", lambda name, sources, make: make())
+    found = enclose.Followed("made up", 1.2, 64)
+    lengths = np.diff(found.edges)
+    assert lengths[0] == 1 and len(found) > 3 and lengths.sum() == 2 and lengths.min() >= 1 / 8
+    assert len(found.data.times) == 8 * len(found) + 1 and len(found.x) == len(found)
+    for k, h in enumerate(lengths):
+        gain = h * enclose.rate(found.data.inside(8 * k, 8 * k + 8, "fixed", 4))
+        assert gain <= 1.2 or h == 1 / 8
+        for s in (-1, 0.3, 1):  # the same x(t) as before
+            t = found.edges[k] + h * (s + 1) / 2
+            old = min(int(found.edges[k]), 1)
+            assert np.allclose(np.polynomial.polynomial.polyval(s, found.x[k].T),
+                               np.polynomial.polynomial.polyval(2 * (t - old) - 1, x[old].T), atol=1e-12)
+        # Q belongs to J of x(t): what is left below the diagonal is the speed of the turn, up to a lag of its change / fast rate
+        q, j = found.data.frames["fixed"][8 * k + 8], found.data.js[8 * k + 8]
+        assert np.allclose(j, jacobian(found.x[k].sum(1)))
+        speed = found.x[k][0] @ np.arange(enclose.FIT + 1) * 2 / h
+        assert abs(abs((q.T @ j @ q)[1, 0]) - abs(speed)) < 480 / 100 + 0.5  # the largest |x_0''| is 480, at the end

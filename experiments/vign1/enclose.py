@@ -311,23 +311,46 @@ class Problem:
         return dict(old=old, near=near, found=found, error=error, remainder=rest, seconds=time.process_time() - begin)
 
 
+def follow(problem, nodes):
+    """Q that follows J of the polynomials x(t), J known at `nodes` points of each subinterval and linear between them."""
+    steps = np.arange(nodes) / nodes
+    times = np.append((problem.edges[:-1, None] + np.diff(problem.edges)[:, None] * steps).ravel(), problem.edges[-1])
+    points = [row @ (2 * s - 1) ** np.arange(FIT + 1) for row in problem.x for s in steps] + [problem.x[-1].sum(1)]
+    js = np.array([problem.floats.f(list(v), True)[1] for v in points], dtype=float)
+    return dict(times=times, js=js, q=frames.moving_frame(times, js, np.tile(problem.data.logs["fixed"][0], (len(times), 1))))
+
+
 class Followed(Problem):
-    """The same subintervals, but Q follows J of the polynomials x(t), known at `nodes` (a multiple of 8) points of each
-    subinterval and linear between them. In frames.py Q follows a J that is linear between the nodes of another grid."""
+    """The same x(t), but Q follows J of x(t); in frames.py Q follows a J that is linear between the nodes of another grid. This Q
+    turns faster at some times, so the rule of frames.py is applied again: a subinterval is halved while the largest rate of the
+    sampled M times its length is above the limit, as far as `nodes` (8, 16, 32, ... in each of the old subintervals) allow."""
 
     def __init__(self, case, limit, nodes):
         super().__init__(case, limit)
-        self.sources = [*self.sources, Followed, nodes]
+        self.sources = [*self.sources, follow, nodes]
+        a = frames.kept(f"{case}-followed-{limit}-{nodes}", self.sources, lambda: follow(self, nodes))
+        self.sources += [Followed, rate]
+        logs = np.tile(self.data.logs["fixed"][0], (len(a["times"]), 1))
+        fine = frames.Data(a["times"], a["js"], {"fixed": logs}, {"fixed": a["q"]}, self.data.first, self.data.last)
+        kept, xs = [], []
 
-        def frame():
-            steps = np.arange(nodes) / nodes
-            times = np.append((self.edges[:-1, None] + np.diff(self.edges)[:, None] * steps).ravel(), self.edges[-1])
-            points = [row @ (2 * s - 1) ** np.arange(FIT + 1) for row in self.x for s in steps] + [self.x[-1].sum(1)]
-            js = np.array([self.floats.f(list(v), True)[1] for v in points], dtype=float)
-            q = frames.moving_frame(times, js, np.tile(self.data.logs["fixed"][0], (len(times), 1)))
-            return dict(js=js[::nodes // 8], q=q[::nodes // 8])
-        a = frames.kept(f"{case}-followed-{limit}-{nodes}", self.sources, frame)
-        self.data = frames.Data(self.data.times, a["js"], self.data.logs, {"fixed": a["q"]}, self.data.first, self.data.last)
+        def halve(i, j, x):
+            gain = rate(fine.inside(i, j, "fixed", self.degree)) * (fine.times[j] - fine.times[i])
+            if gain > limit and j - i > 8:
+                left, right = (u for u, _ in split(x, np.zeros((1, 1, 1)), 2))
+                halve(i, (i + j) // 2, left)
+                halve((i + j) // 2, j, right)
+            else:
+                if gain > limit:
+                    print(f"still above the limit: {fine.times[i]:.3e} s, {gain:.3f}")
+                kept.extend(range(i, j, (j - i) // 8))
+                xs.append(x)
+        for k, x in enumerate(self.x):
+            halve(nodes * k, nodes * (k + 1), x)
+        kept.append(len(fine.times) - 1)
+        self.data = frames.Data(fine.times[kept], fine.js[kept], {"fixed": logs[kept]}, {"fixed": fine.frames["fixed"][kept]},
+                                fine.first, fine.last)
+        self.x, self.edges = np.array(xs), self.data.times[::8]
 
 
 def rate(m):
