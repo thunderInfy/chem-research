@@ -84,3 +84,10 @@ Times: CPU seconds, one BLAS thread, load stated, no correction.
 ## Budget
 
 About 8 CPU h in all, at most 2 processes. Expected here: under 1 h after about 1 h of float work.
+
+## Changes after the plan, 2026-12-28
+
+1. **The small size was refused, so it did not show the growth.** a = 0.3 with E = 14, F = 100, and then E = 20, F = 200 (this second one not planned):
+   "alpha |K|^2 - b - nu is not positive on Q", before any matrix. Seen before: float calculations only. We then ran the planned sizes unchanged,
+   a = 0.3 first, and read the growth of time and memory off the two real sizes, n = 893 and 1653.
+2. **The three k-points were timed a second time**, after the verdict was computed, to see the spread. The verdict uses the first times.

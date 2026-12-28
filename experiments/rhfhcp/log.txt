@@ -1,0 +1,61 @@
+Output of the runs of 2026-12-28, in this order. Commands: kpoint.py kinetic 0.3 0.7; check 0,0,0 10,10,0 13,7,5; control 1 2 6 7; control 3 4 5; check again (timing only, not used for the verdict).
+
+== kin
+operator: 112322 coefficients, 5412 orbits; delta 2.14e-9 Ry, tau 0.00000125 Ry (direct 0.00000125); sum |W_G| 35.499 Ry; 3.6 CPU s
+(3)' PROVEN for a = 0.3, b = 1.163320 Ry at k = 0, so at every k. Float levels [-1.163167 -1.152513  0.318957]; residual term 0.000153
+   n 893, Q_1 31786, margin above nu' 0.486, lambda 0.000294; largest r 262.8, beta -17.32 Ry
+   CPU s: solve 8.5, Ritz values 11.7, Schur test 6.4, matrix 38.8, all 65.4; peak memory 0.82 GB; load 6.2
+(3)' PROVEN for a = 0.7, b = 5.756866 Ry at k = 0, so at every k. Float levels [-5.754147 -5.754147  0.0621  ]; residual term 0.00272
+   n 1653, Q_1 31026, margin above nu' 0.439, lambda 0.00466; largest r 111.1, beta -3.86 Ry
+   CPU s: solve 12.4, Ritz values 11.4, Schur test 6.2, matrix 119.3, all 149.3; peak memory 1.41 GB; load 5.7
+
+== check
+operator: 112322 coefficients, 5412 orbits; delta 2.14e-9 Ry, tau 0.00000125 Ry (direct 0.00000125); sum |W_G| 35.499 Ry; 3.6 CPU s
+k (0, 0, 0): float levels [-0.330675 -0.141269  0.635386]
+k = (0/41, 0/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.4719440361, -0.4719438677], width 1.69e-7 Ry
+   largest Ritz value <= -0.141268887; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 313, Q_1 17512, margin 0.00970, lambda 0.000315
+   CPU s: solve 8.0, density 4.6, block (6) 16.0, block (8) 3.8, all 32.3; peak memory 0.63 GB; load 5.2
+k (10, 10, 0): float levels [-0.159344 -0.083876  0.737522]
+k = (10/41, 10/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.2432208392, -0.2432206302], width 2.09e-7 Ry
+   largest Ritz value <= -0.0838764806; (6N) a, sigma = 3/10, 13/32; (8N) a = 7/10, n 312, Q_1 17484, margin 0.0884, lambda 0.000320
+   CPU s: solve 14.1, density 7.8, block (6) 18.7, block (8) 3.8, all 44.4; peak memory 0.67 GB; load 5.7
+k (13, 7, 5): float levels [-0.149679 -0.092378  0.725114]
+k = (13/41, 7/41, 5/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.2420578527, -0.2420576499], width 2.03e-7 Ry
+   largest Ritz value <= -0.0923783110; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 312, Q_1 17436, margin 0.0824, lambda 0.000325
+   CPU s: solve 11.0, density 5.0, block (6) 16.3, block (8) 3.8, all 36.1; peak memory 0.67 GB; load 5.4
+
+== control-a
+operator: 112322 coefficients, 5412 orbits; delta 2.14e-9 Ry, tau 0.00000125 Ry (direct 0.00000125); sum |W_G| 35.499 Ry; 3.6 CPU s
+1. one occupied vector left out at Gamma: refused: matrix not positive: lowest eigenvalue about -0.6117 in units of u
+2. nu 0.002 Ry above level 3 = 0.635386: refused: matrix not positive: lowest eigenvalue about -0.0019 in units of u
+6. rho(1, 0, 1) + 1e-05: norm of the change <= 0.00000605 Ry; pairs with b + 1e-4
+k (0, 0, 0): float levels [-0.330675 -0.141269  0.635386]
+k = (0/41, 0/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.4719487487, -0.4719485801], width 1.69e-7 Ry
+   largest Ritz value <= -0.141271664; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 313, Q_1 17512, margin 0.00970, lambda 0.000315
+   CPU s: solve 8.0, density 4.6, block (6) 15.9, block (8) 4.0, all 32.5; peak memory 0.68 GB; load 6.4
+7. rho(1, 0, 1) + 1e-06: norm of the change <= 6.05e-7 Ry; pairs with b + 1e-4
+k (0, 0, 0): float levels [-0.330675 -0.141269  0.635386]
+k = (0/41, 0/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.4719445074, -0.4719443390], width 1.69e-7 Ry
+   largest Ritz value <= -0.141269165; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 313, Q_1 17512, margin 0.00970, lambda 0.000315
+   CPU s: solve 8.1, density 4.5, block (6) 15.6, block (8) 4.0, all 32.2; peak memory 0.68 GB; load 6.2
+
+== control-b
+operator: 112322 coefficients, 5412 orbits; delta 2.14e-9 Ry, tau 0.00000125 Ry (direct 0.00000125); sum |W_G| 35.499 Ry; 3.5 CPU s
+3. b = -(level) - 1e-4, false: refused: b = 1.163067 is not proven, only 1.1633199
+4. (3)' with one vector left out: refused: matrix not positive: lowest eigenvalue about -0.8150 in units of u
+5. nu' 0.03 Ry above the third level 0.318957 of (3)': refused: matrix not positive: lowest eigenvalue about -0.0460 in units of u
+
+== check2
+operator: 112322 coefficients, 5412 orbits; delta 2.14e-9 Ry, tau 0.00000125 Ry (direct 0.00000125); sum |W_G| 35.499 Ry; 3.6 CPU s
+k (0, 0, 0): float levels [-0.330675 -0.141269  0.635386]
+k = (0/41, 0/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.4719440361, -0.4719438677], width 1.69e-7 Ry
+   largest Ritz value <= -0.141268887; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 313, Q_1 17512, margin 0.00970, lambda 0.000315
+   CPU s: solve 8.2, density 4.6, block (6) 15.7, block (8) 3.9, all 32.4; peak memory 0.63 GB; load 9.0
+k (10, 10, 0): float levels [-0.159344 -0.083876  0.737522]
+k = (10/41, 10/41, 0/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.2432208392, -0.2432206302], width 2.09e-7 Ry
+   largest Ritz value <= -0.0838764806; (6N) a, sigma = 3/10, 13/32; (8N) a = 7/10, n 312, Q_1 17484, margin 0.0884, lambda 0.000320
+   CPU s: solve 10.3, density 4.6, block (6) 15.8, block (8) 3.8, all 34.6; peak memory 0.67 GB; load 7.2
+k (13, 7, 5): float levels [-0.149679 -0.092378  0.725114]
+k = (13/41, 7/41, 5/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.2420578527, -0.2420576499], width 2.03e-7 Ry
+   largest Ritz value <= -0.0923783110; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 312, Q_1 17436, margin 0.0824, lambda 0.000325
+   CPU s: solve 10.8, density 4.9, block (6) 16.1, block (8) 3.8, all 35.7; peak memory 0.67 GB; load 6.1
