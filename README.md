@@ -70,6 +70,42 @@ uv run python -m chemcert.check out/gri30.json cache/thermo30.dat --reactions ca
 
 Results: [notes/gri30-thermo.md](notes/gri30-thermo.md).
 
+### Detailed balance of explicit reverse rates
+
+If a mechanism gives its own reverse rates (`REV`), its kf/kr need not agree with any equilibrium constant.
+`chemcert.balance` bounds how far they are from the nearest set that some thermodynamic data could give, and from the
+mechanism's own thermo file. You give the temperature range and the factor F that matters to you; neither has a default.
+
+| Claim | Question |
+|---|---|
+| `kf/kr within F of some thermodynamic data at T` | Is there any thermo data for which every tested kf/kr is within a factor F of Kc? |
+| `... at every T in the range`, `... at some T in the range` | The same for the whole range, proved between the listed temperatures too. |
+| `kf/kr within F of the file's thermo data at T` | The same for the thermo file that comes with the mechanism. |
+
+Each claim is decided twice: `as printed`, and as `compatible with ...`, where rate parameters may be any values that
+round to the printed digits.
+
+- `REFUTED` for "some thermodynamic data" comes with a cycle of reactions whose net reaction is empty. No thermo data
+  can reproduce these kf/kr within F. It does not mean that the mechanism is wrong: some authors choose measured rates
+  for both directions on purpose.
+- `VERIFIED` comes with one free energy per species. These are free numbers, not a fit that you could use as thermo data.
+- Assumptions: ideal gas, mass action, and every tested line an elementary step. Lines with non-integer coefficients
+  are marked as lumped; other lumped steps cannot be recognised from the file.
+- Pressure-dependent reactions and those without two explicit rates are not tested. The report counts every excluded
+  line by reason. Duplicate lines are tested as a sum.
+- You have to trust `balance_check.py`, `mechanism.py` and `reader.py`, and the helpers they use from `check.py`. You do
+  not have to trust `balance_search.py`.
+
+```sh
+uv run python -m chemcert.balance cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt \
+    --range 300 3500 --factor 2 --out out/h2-balance.json
+uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+```
+
+Results: [notes/detailed-balance.md](notes/detailed-balance.md).
+
+### The merge check
+
 `python3 -I tools/check.py` is the merge check, run locally and on CI. It runs the tests with the locked dependencies.
 CI runs `tools/fetch.py` first. Tests whose downloaded file is missing are skipped and listed with the reason, so a
 download failure does not fail the build. A file with the wrong sha256 is never used: it is set aside as
