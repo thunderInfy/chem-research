@@ -84,9 +84,9 @@ def orbits(d, new, g2=kpoint.G2):
 # --- the densities of check.py against those made here --------------------------------------------------------------------------
 
 def checker():
-    spec = importlib.util.spec_from_file_location("rhfpsp_check", Path(__file__).parent / "check.py")
-    check = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(check)
+    """check.py under its own name on the path, because its worker processes import it again."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    import check
     return check
 
 
