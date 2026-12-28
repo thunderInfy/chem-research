@@ -22,16 +22,18 @@ import pytest
 from flint import arb, arb_mat, arb_series, ctx
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
+NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify", "attack_cantera")
 
 # Other experiments also have a module `check`: import ours, then put back what was there.
 saved = {name: sys.modules.pop(name, None) for name in NAMES}
 sys.path.insert(0, str(HERE))
 try:
+    import attack_cantera
     import certify
     import check_frame as cf
     import collocation
-    from check import Model
+    from check import Model, reactor_of, sha256
+    from search import H2_FILES, hydrogen
 finally:
     sys.path.remove(str(HERE))
     for name in NAMES:
@@ -39,6 +41,7 @@ finally:
         if saved[name] is not None:
             sys.modules[name] = saved[name]
 
+needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 Rejected = cf.Rejected
 MALFORMED = (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, EOFError, lzma.LZMAError)  # as in `check`
 FAST, BITS, TOLERANCE, DEPTH = 10**8, 40, 1e-20, 3
@@ -560,3 +563,30 @@ def test_without_asserts_and_with_two_processes():
 def test_a_process_that_dies_gives_no_verdict():
     """The pool never hears of the lost subinterval and waits: no verdict, but no end either (a finding, not a hole)."""
     assert script(jobs=2, victim=3, timeout=15) == ""
+
+
+# --- The equations and the reading of the mechanism ---
+
+@needs_h2
+def test_f_and_j_against_cantera():
+    """Here Cantera also finds the amounts of the base species and the derivatives. In tests/test_vign1.py they are ours."""
+    for _, _, of_f, of_j in attack_cantera.compare():
+        assert of_f < 1e-12 and of_j < 1e-8
+
+
+@needs_h2
+def test_a_coefficient_of_the_third_body_is_ignored(tmp_path):
+    """h2 + 0.5m = h + h + 0.5m is read as h2 + m = h + h + m, without a remark. Cantera does the same, so we call it a finding about the
+    words "exactly as printed" and not a false verdict. If the reader refuses such lines one day, this test should ask for that."""
+    text = H2_FILES[0].read_text(encoding="latin-1")
+    plain = reactor_of(hydrogen(), *H2_FILES).reactions
+    for coefficient, accepted in (("0.5", True), ("0", True), ("2", False)):
+        path = tmp_path / f"{coefficient}.txt"
+        path.write_text(text.replace("h2+m = h+h+m ", f"h2+{coefficient}m = h+h+{coefficient}m "), encoding="latin-1")
+        assert sha256(path) != sha256(H2_FILES[0])
+        stated = {**hydrogen(), "mechanism": sha256(path)}
+        if accepted:
+            assert reactor_of(stated, path, H2_FILES[1]).reactions == plain
+        else:
+            with pytest.raises(ValueError, match="orders other than mass action"):
+                reactor_of(stated, path, H2_FILES[1])
