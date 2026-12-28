@@ -4,10 +4,10 @@
 # ///
 """Checker for ONE k-point of fcc helium with a published local pseudopotential (reduced Hartree-Fock). No energy is certified.
 
-    uv run experiments/rhfpsp/kpoint.py rho 8 300        # a first rho.json: 8^3 grid, 300 Ry (floats); the present one is from make.py
-    uv run experiments/rhfpsp/kpoint.py check 36 5       # L, Gamma, (1, 1/2, 0) and 5 random orbits of the 36^3 grid, timed
-    uv run experiments/rhfpsp/kpoint.py check 36 0,0,0   # one k-point, given as integers over 36
-    uv run experiments/rhfpsp/kpoint.py kinetic 0.65 5.1 166 624     # proves (3)' for a, b with E, F in units of u
+    uv run experiments/rhfpsp/kpoint.py rho 8 300        # OVERWRITES rho.json, which is from make.py, with a first one: 8^3 grid, 300 Ry (floats)
+    uv run experiments/rhfpsp/kpoint.py check 40 5       # L, Gamma, (1, 1/2, 0) and 5 random orbits of the 40^3 grid, timed
+    uv run experiments/rhfpsp/kpoint.py check 40 0,0,0   # one k-point, given as integers over 40
+    uv run experiments/rhfpsp/kpoint.py kinetic 0.65 5.0 166 624     # proves (3)' for a, b with E, F in units of u
 
 For W = V^c + V_rho, V^c the pseudopotential up to |G|^2 <= g2 and V_rho the Hartree potential of a rational density rho, and
 H = |k+G|^2 u + W with u = (2 pi/a)^2, `check` proves at one k: lambda_1 lies in [l, rayleigh], at most one level lies below nu, the
@@ -57,7 +57,7 @@ BBITS = 28            # the matrix B is rounded to multiples of 2^-BBITS
 DBITS = 16            # the weights w of (8)
 LBITS = 30            # the Cholesky factor is rounded to multiples of 2^-LBITS
 FINE = 80             # scalars are rounded in the safe direction to multiples of 2^-FINE
-DEFAULT = {"pairs": [("0.35", "1.60"), ("0.65", "5.1")], "nu": "0.617", "U": "-0.179", "c": 3, "E": 42, "F": 416}
+DEFAULT = {"pairs": [("0.35", "1.48"), ("0.65", "5.0")], "nu": "0.625", "U": "-0.082", "c": 3, "E": 42, "F": 416}
 G2, G2_FAR, TRIAL = 1248, 2500, 832       # |G|^2 <= G2 is |G| <= 30 bohr^-1; direct sum for the tail; trial vector at 600 Ry
 
 

@@ -4,6 +4,7 @@ Most run on a small model: the same potential cut at |G|^2 <= 48, for which ever
 real cutoffs are used at one k-point, L. The count that proves (3)' at the real cutoffs takes minutes and is not run here."""
 import copy
 import importlib.util
+import json
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -188,6 +189,20 @@ def test_real_cutoffs_at_L(real):
     out = q.check(pot, (18, 18, 18), 36, x, claim_l="-0.14122", pairs=[("0.35", "1.48"), ("0.65", "5.0")], nu="0.625", U="-0.082")
     assert out["n"] == 272 and out["q"] == 8578 and float(out["excess"]) < 1e-6
     assert float(out["lambda"]) * UNIT < 1e-3 and float(out["eps_B"]) < 1e-5 and float(out["cholesky"]) < 1e-5
+
+
+def test_defaults_are_those_of_the_certificate(real, monkeypatch, capsys):
+    """The command line has no options for these numbers, so with others it would say NOT PROVEN for the present rho.json."""
+    cert = json.loads((PATH.parent / "certificates" / "helium-40.json").read_text())
+    model, proof = cert["model"], cert["proof"]
+    assert (q.HELIUM, q.A_HE) == (model["pseudopotential"], model["a_bohr"])
+    assert (q.G2, q.G2_FAR, q.TRIAL) == (proof["g2"], proof["far"], proof["trial"])
+    assert q.DEFAULT == {"pairs": [(x["a"], x["b"]) for x in proof["kinetic"]], "nu": proof["nu"], "U": proof["U"], **proof["count"]}
+    rho = {" ".join(map(str, G)): int(x * 2**proof["rho"]["bits"]) for G, x in q.read_rho().items()}
+    assert rho == proof["rho"]["coefficients"]
+    monkeypatch.setattr("sys.argv", ["kpoint.py", "check", "40", "20,20,20"])
+    monkeypatch.setattr(q, "header", lambda: real[0])
+    assert q.main() == 0, capsys.readouterr().out
 
 
 # --- false claims, each with the reason for which it has to fail ------------------------------------------------------------------

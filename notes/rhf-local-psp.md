@@ -364,7 +364,7 @@ In this repository: rhf-3d.md, rhf-kgrid-3d.md, dft-scoping.md, `experiments/rhf
 [`kpoint.py`](../experiments/rhfpsp/kpoint.py) proves the per-k-point part of the certificate with enclosures, for the trial density in
 [`rho.json`](../experiments/rhfpsp/rho.json) (floats, rounded). **What is marked [checked] in this section was run with our first `rho.json`, nu = 0.617, U = −0.180 and the pairs (0.35, 1.60) and (0.65, 5.1).** That rho came from the
 wrong float density of section 8. The statements about single k-points hold all the same: they are about the potential of the rho they were run with, whatever that rho is. They say nothing about the levels in the present rho,
-which section 8 has, with nu = 0.625, U = −0.082 and new pairs. The command line of `kpoint.py` still has nu = 0.617, U = −0.179 and the old pairs as its defaults, so without other arguments it fails with the present `rho.json`. We left that file as it is, since the repair did not need it changed; `check.py` passes its own values.
+which section 8 has, with nu = 0.625, U = −0.082 and new pairs. The command line of `kpoint.py` uses these values, those of `helium-40.json`; `check.py` passes the values of its certificate.
 For a rational k it returns, or fails: lambda_1 ∈ [l, ū]; at most one level below nu;
 ū ≤ U; and the density of the trial state. It **assumes** (3)' for the pairs (a, b) it is given. The same code proved (3)' for the two pairs used, so for these k-points
 nothing is left assumed. All of it is about V^c with that density. It trusts Python integers, python-flint (balls and exact products) and numpy's integer arrays,
