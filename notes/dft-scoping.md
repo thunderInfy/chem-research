@@ -196,8 +196,10 @@ Hartree form. For *any* trial density ρ, D(ρ_γ − ρ, ρ_γ − ρ) ≥ 0 gi
 
     E_min ≥ (sum of the lowest occupied eigenvalues of h + V_ρ) − ½ D(ρ, ρ).
 
-This is Lemma 3.1 of Bordignon et al. (2025) with the sign of the remainder used. The loss is second order in the density
-error, so ρ need not be converged exactly. What is needed:
+This is Lemma 3.1 of Bordignon et al. (2025) with the sign of the remainder used. With a gap, the loss is second order
+in the density error, so ρ need not be converged exactly. Without one, when a degenerate level at the Fermi level is partly
+filled, the loss can be linear in the density error **[tested]**: see [rhf-1d.md](rhf-1d.md), section 2 for the bound on
+the loss (**[proven]** if a minimiser exists) and section 4 for the measurements. What is needed:
 
 1. *Lower bound:* certified lower bounds on the occupied eigenvalues of one linear Hamiltonian. This is what
    section 1 supplies, and it is the ingredient their numerics approximate. If ρ comes from finitely many
