@@ -5,7 +5,7 @@
 One NASA range per species is used, the one that holds at T0, also beyond Tmid: good enough for growth and timings, not for a
 proof. gri30-c2 is GRI-Mech 3.0 without the reactions of nitrogen and C3 species, a stand-in for a mechanism of 30 species.
 Growth: products of matrix exponentials over short steps, for b) of the comparison matrix, for c) of |R| from Q1 R = exp(J h) Q0,
-the least that moving orthogonal coordinates can give; c) with x in units of its largest or of its present value.
+without what happens inside a step, which frames.py measures; c) with x in units of its largest or of its present value.
 The numbers of pieces and subintervals are integrals along the trajectory of what search.py would choose at its default settings."""
 import argparse
 import dataclasses
@@ -57,6 +57,38 @@ def step(rows, tolerance, h):
     return h
 
 
+def case_reactor(case):
+    files, t0, moles, base = CASES[case]
+    mechanism, thermo = read_mechanism(files[0].read_text(encoding="latin-1")), read_thermo(files[1], skip_unreadable=True)
+    if case == "gri30-c2":
+        def small(name):
+            atoms = thermo.species[name].composition
+            return not atoms.get("N") and atoms.get("C", 0) < 3
+        mechanism = dataclasses.replace(mechanism, reactions=[r for r in mechanism.reactions if all(map(small, r.nu))])
+    return Reactor(mechanism, thermo, Fraction(t0), Fraction(101325), {n: Fraction(v) for n, v in moles.items()}, base)
+
+
+def trajectory(reactor, rtol=1e-7, atol=1e-10):
+    """The float solution up to T0 + 400 K; atol is for T, and a millionth of it for the concentrations."""
+    at, t0 = reactor.at(float), float(reactor.t0)
+    x0 = np.array([t0, *(float(reactor.start[k]) for k in reactor.free)])
+
+    def event(t, x):
+        return x[0] - t0 - 400
+    event.terminal = True
+    return solve_ivp(lambda t, x: at.f(x), (0, 1), x0, jac=lambda t, x: np.array(at.f(x, True)[1]), events=event, method="BDF",
+                     dense_output=True, rtol=rtol, atol=atol * np.array([1.0, *[1e-6] * (len(x0) - 1)]))
+
+
+def equal_steps(path, steps):
+    """steps + 1 times, equally spaced in t / end + (T - T0) / 400: the end is fast. Also 20000 values of the solution."""
+    end = path.t[-1]
+    dense = np.linspace(0, end, 20000)
+    values = path.sol(dense)
+    clock = dense / end + np.maximum.accumulate(values[0] - values[0, 0]).clip(0) / 400
+    return np.interp(np.linspace(clock[0], clock[-1], steps + 1), clock, dense), values
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("case", choices=CASES)
@@ -67,32 +99,17 @@ def main():
     parser.add_argument("--settle", type=int, default=5, help="Taylor steps before a step size is measured: they damp the error "
                         "of the float trajectory in the fast directions, which shortens the steps")
     args = parser.parse_args()
-    files, t0, moles, base = CASES[args.case]
-    mechanism, thermo = read_mechanism(files[0].read_text(encoding="latin-1")), read_thermo(files[1], skip_unreadable=True)
-    if args.case == "gri30-c2":
-        def small(name):
-            atoms = thermo.species[name].composition
-            return not atoms.get("N") and atoms.get("C", 0) < 3
-        mechanism = dataclasses.replace(mechanism, reactions=[r for r in mechanism.reactions if all(map(small, r.nu))])
-    reactor = Reactor(mechanism, thermo, Fraction(t0), Fraction(101325), {n: Fraction(v) for n, v in moles.items()}, base)
+    t0 = CASES[args.case][1]
+    reactor = case_reactor(args.case)
     at = reactor.at(float)
     n = len(reactor.variables)
-    x0 = np.array([float(t0), *(float(reactor.start[k]) for k in reactor.free)])
-
-    def event(t, x):
-        return x[0] - t0 - 400
-    event.terminal = True
-    path = solve_ivp(lambda t, x: at.f(x), (0, 1), x0, jac=lambda t, x: np.array(at.f(x, True)[1]), events=event, method="BDF",
-                     dense_output=True, rtol=1e-7, atol=1e-10 * np.array([1.0, *[1e-6] * (n - 1)]))
+    path = trajectory(reactor)
     end = path.t[-1]
     print(f"{args.case}: {n} variables, {len(reactor.reactions)} reactions, {t0} K, 1 atm; T0 + 400 K at {end:.4e} s; NASA window "
           f"({float(reactor.t_low):.0f}, {float(reactor.t_high):.0f}) K")
 
-    # steps equal in t, and equal in T: the end is fast
-    dense = np.linspace(0, end, 20000)
-    clock = dense / end + np.maximum.accumulate(path.sol(dense)[0] - t0).clip(0) / 400
-    times = np.interp(np.linspace(clock[0], clock[-1], args.steps + 1), clock, dense)
-    size = np.maximum(np.abs(path.sol(dense)).max(1), 1e-25)
+    times, values = equal_steps(path, args.steps)
+    size = np.maximum(np.abs(values).max(1), 1e-25)
     size[0] = 400
     true = bound = np.eye(n)
     turn, moving = [np.eye(n)] * 2, [np.eye(n)] * 2
