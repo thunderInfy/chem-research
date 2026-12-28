@@ -1,0 +1,248 @@
+[control_half_hartree_k4_E300]
+AtomicLocal = -8.364952739452322
+Ecut_Ha = 300
+Hartree = 0.8643104821116571
+Kinetic = 5.397529306001242
+converged = true
+density_change = 2.0151483418362466e-11
+energy = -2.1031129513394236
+energy_change = -2.042810365310288e-14
+fft_size = [90, 90, 90]
+hartree_factor = 0.5
+iterations = 13
+k_grid = 4
+k_points = 8
+peak_memory_GB = 3.89
+plane_waves = 25277
+seconds = 48.2
+shift = 0.0
+
+[k2_E300]
+AtomicLocal = -6.50968738888683
+Ecut_Ha = 300
+Hartree = 1.1360925941860707
+Kinetic = 3.9808306301791587
+converged = true
+density_change = 3.7817083979773794e-11
+energy = -1.3927641645216005
+energy_change = 8.881784197001252e-16
+fft_size = [90, 90, 90]
+hartree_factor = 1.0
+iterations = 16
+k_grid = 2
+k_points = 3
+peak_memory_GB = 2.17
+plane_waves = 25125
+seconds = 64.9
+shift = 0.0
+
+[k4_E100]
+AtomicLocal = -6.41348963588163
+Ecut_Ha = 100
+Hartree = 1.1015584140418837
+Kinetic = 3.9075300541759237
+converged = true
+density_change = 5.3265555018530074e-11
+energy = -1.4044011676638228
+energy_change = -2.886579864025407e-15
+fft_size = [50, 50, 50]
+hartree_factor = 1.0
+iterations = 18
+k_grid = 4
+k_points = 8
+peak_memory_GB = 0.92
+plane_waves = 4909
+seconds = 21.5
+shift = 0.0
+
+[k4_E150]
+AtomicLocal = -6.4204562347137495
+Ecut_Ha = 150
+Hartree = 1.1023881952264403
+Kinetic = 3.912372831720555
+converged = true
+density_change = 8.016714971031546e-11
+energy = -1.4056952077667542
+energy_change = 1.4210854715202004e-14
+fft_size = [60, 60, 60]
+hartree_factor = 1.0
+iterations = 19
+k_grid = 4
+k_points = 8
+peak_memory_GB = 1.07
+plane_waves = 8904
+seconds = 20.0
+shift = 0.0
+
+[k4_E200]
+AtomicLocal = -6.4210159646093325
+Ecut_Ha = 200
+Hartree = 1.1024501644475018
+Kinetic = 3.9127755192069587
+converged = true
+density_change = 1.8965412017121587e-11
+energy = -1.4057902809548721
+energy_change = 6.661338147750939e-16
+fft_size = [72, 72, 72]
+hartree_factor = 1.0
+iterations = 17
+k_grid = 4
+k_points = 8
+peak_memory_GB = 1.35
+plane_waves = 13762
+seconds = 36.9
+shift = 0.0
+
+[k4_E250]
+AtomicLocal = -6.4210703526005295
+Ecut_Ha = 250
+Hartree = 1.1024557832194546
+Kinetic = 3.912815730872924
+converged = true
+density_change = 3.2024631210605406e-11
+energy = -1.4057988385081508
+energy_change = 1.7763568394002505e-15
+fft_size = [80, 80, 80]
+hartree_factor = 1.0
+iterations = 16
+k_grid = 4
+k_points = 8
+peak_memory_GB = 1.62
+plane_waves = 19195
+seconds = 45.3
+shift = 0.0
+
+[k4_E300]
+AtomicLocal = -6.421076792161189
+Ecut_Ha = 300
+Hartree = 1.102456409944602
+Kinetic = 3.9128205886588687
+converged = true
+density_change = 4.092958072959485e-11
+energy = -1.4057997935577187
+energy_change = -2.2426505097428162e-14
+fft_size = [90, 90, 90]
+hartree_factor = 1.0
+iterations = 16
+k_grid = 4
+k_points = 8
+peak_memory_GB = 1.79
+plane_waves = 25277
+seconds = 67.3
+shift = 0.0
+
+[k4_E350]
+AtomicLocal = -6.421077683303334
+Ecut_Ha = 350
+Hartree = 1.1024564924920877
+Kinetic = 3.912821270793548
+converged = true
+density_change = 7.549215500244182e-11
+energy = -1.4057999200176985
+energy_change = -6.8833827526759706e-15
+fft_size = [96, 96, 96]
+hartree_factor = 1.0
+iterations = 16
+k_grid = 4
+k_points = 8
+peak_memory_GB = 2.17
+plane_waves = 31716
+seconds = 73.4
+shift = 0.0
+
+[k6_E300]
+AtomicLocal = -6.420888896546367
+Ecut_Ha = 300
+Hartree = 1.1023824266425617
+Kinetic = 3.912684786728209
+converged = true
+density_change = 8.270912740065422e-11
+energy = -1.405821683175596
+energy_change = -3.9968028886505635e-15
+fft_size = [90, 90, 90]
+hartree_factor = 1.0
+iterations = 23
+k_grid = 6
+k_points = 16
+peak_memory_GB = 2.46
+plane_waves = 25213
+seconds = 126.5
+shift = 0.0
+
+[k6shifted_E300]
+AtomicLocal = -6.420890843414246
+Ecut_Ha = 300
+Hartree = 1.1023831462145708
+Kinetic = 3.912686060161077
+converged = true
+density_change = 1.6661634921349397e-11
+energy = -1.4058216370385983
+energy_change = 1.9984014443252818e-15
+fft_size = [90, 90, 90]
+hartree_factor = 1.0
+iterations = 17
+k_grid = 6
+k_points = 28
+peak_memory_GB = 3.2
+plane_waves = 25203
+seconds = 126.2
+shift = 0.5
+
+[k8_E300]
+AtomicLocal = -6.4208908238574525
+Ecut_Ha = 300
+Hartree = 1.1023831386150003
+Kinetic = 3.9126860474535476
+converged = true
+density_change = 3.8824111677438914e-11
+energy = -1.4058216377889046
+energy_change = -1.5543122344752192e-15
+fft_size = [90, 90, 90]
+hartree_factor = 1.0
+iterations = 17
+k_grid = 8
+k_points = 29
+peak_memory_GB = 3.2
+plane_waves = 25277
+seconds = 136.7
+shift = 0.0
+
+[k8_E350]
+AtomicLocal = -6.420891717242913
+Ecut_Ha = 350
+Hartree = 1.1023832215248328
+Kinetic = 3.9126867312383093
+converged = true
+density_change = 1.273546035846936e-11
+energy = -1.405821764479771
+energy_change = -5.773159728050814e-15
+fft_size = [96, 96, 96]
+hartree_factor = 1.0
+iterations = 20
+k_grid = 8
+k_points = 29
+levels_at_1_half_0 = [-0.08325506680654315, 0.9815262903977625]
+levels_at_L = [-0.14121914768268218, 0.6353771594877353]
+peak_memory_GB = 3.89
+plane_waves = 31716
+seconds = 282.3
+shift = 0.0
+
+[model]
+Ewald = -2.478303823845294
+PspCorrection = -0.00013679334422817303
+V_at_G_0 = 0.0
+electrons = 2
+largest_difference_from_formula_1 = 1.1102230246251565e-16
+shipped_Z = 2
+shipped_cloc_Ha = [-9.1120234, 1.69836797, 0.0, 0.0]
+shipped_equals_note = true
+shipped_projectors = 0
+shipped_rloc = 0.2
+symmetries = 48
+volume_bohr3 = 101.306
+
+[versions]
+DFTK = "0.8.2"
+Julia = "1.10.14"
+PseudoPotentialData = "0.3.3"
