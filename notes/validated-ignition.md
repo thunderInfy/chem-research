@@ -83,6 +83,36 @@ intermediate value theorem. For a = 0 the first part is only T0 < T0 + rise, whi
 **The start.** With all radicals at zero, relative errors make no sense, but the bounds here are absolute and f is analytic at zero
 concentration. The first step is like any other.
 
+### The same argument in a moving frame
+
+`check_frame.py` checks another kind of certificate, for bound c) of section 3. Here x is all free variables, e = x − p and d = p' − f(p) as above, S is a fixed
+positive diagonal matrix, and on each subinterval P(s), s in [−1, 1], is a matrix polynomial. Write e = S P z. The tube is |x_i − p_i| ≤ ρ_i, with one number ρ_i per
+variable and part of a subinterval. The checker shows:
+
+1. the parts cover [0, b] without a gap or an overlap, in integers;
+2. on the tube the temperature is in the NASA range and f and J are defined and bounded;
+3. P is invertible on the part, since |I − V P| < 1 in the row-sum norm for some V; M_ii is above the diagonal and M_ij above the absolute value of the other entries of
+   P⁻¹(S⁻¹ J(y) S P − P') for every y in the tube and every time of the part; g ≥ |P⁻¹| S⁻¹ |d| there;
+4. w is positive and linear on 8 steps of each part, w' > M w + g at both ends of each step, and w does not fall from one step to the next;
+5. where a piece starts, and at t = 0, w grows by at least |P⁻¹| S⁻¹ |jump of p|. (P does not jump: neighbouring subintervals share the value of P at the joint, so |P_new⁻¹ P_old| = I.
+   With exact joints, only the start has a jump, the rounding of x(0).)
+6. S_i Σ_j max|P_ij| max w_j < ρ_i for every i on every part.
+
+**Then |z_i| ≤ w_i and |x_i − p_i| < ρ_i up to the end of the last piece, and the solution exists that long.**
+
+*Proof.* While x is in the tube, e' = A e − d with A the mean of J over the segment from p to x, so
+
+    z' = P⁻¹(S⁻¹ A S P − P') z − P⁻¹ S⁻¹ d.
+
+The matrix here depends linearly on A, and "M_ii is above" and "M_ij is above the absolute value of" are convex conditions. They hold for each J(y) on the segment, so they hold for the mean. The
+proof above, applied to z instead of e, gives |z_i| ≤ w_i as long as x is in the tube; an upward jump of w between two steps only helps. At the start of a part |z| ≤ w by 5 or by the part before, so by 6
+x is strictly inside the new tube. If x left a tube later, there would be a first time with |x_i − p_i| = ρ_i. Up to that time |z| ≤ w, so |x_i − p_i| ≤ S_i Σ_j |P_ij| w_j < ρ_i: a
+contradiction. The tube over a part is compact and f is smooth on it, so the solution continues. ∎
+
+**How 3 is checked.** An interval for J times an interval for P would lose what cancels in S⁻¹ J S P − P'. So S⁻¹ J S along p is expanded in s (10 terms), V times the product is multiplied out as a polynomial with ball coefficients, and
+only then is each entry bounded. The rest of the Taylor series and the change of J from p to y, by the mean value theorem, are added with absolute values. |P⁻¹| ≤ (I − |I − V P|)⁻¹ |V|.
+In 4 the right side is linear in t on each step, so the two ends are enough. The floats V and w are proposals; the inequalities are checked in balls (96 bits for M, 160 for the rest).
+
 ## 3. Growth decides it
 
 An error made at the start grows with the chemistry. A bound grows at least as fast, and the excess is what kills a proof. We
@@ -147,6 +177,32 @@ is 1e-2, and four searches at looser or neighbouring settings failed because the
 So the narrow interval does not contain the tight Cantera run, because it is narrower than Cantera's error. Cantera converges
 towards the interval as the tolerance shrinks. At its default tolerances it is off by 4 parts in ten million, far
 less than the rate coefficients are uncertain by.
+
+**With the bound in the moving frame** (`certify.py`, `check_frame.py`) the same hydrogen problem at 1100 K gives
+
+    [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s
+
+which lies inside the default interval of the table. The width is 1.6e-26 s, 2e-22 of the delay. The certificate is
+[committed](../experiments/vign1/certificates/hydrogen-1100K.json) (0.69 MB, SHA-256 cdea52a5…3467f): 101 pieces, 655 subintervals, not split. The check takes 78 CPU s. The two
+checkers share the readers, the right-hand side and the enclosures of f and J, so the agreement tests the arguments and the certificates, not the model. The smallest margins:
+
+| Check | Smallest margin | Where |
+|---|---|---|
+| w' > M w + g | 7.3e-10 of w' | 2.6e-6 s |
+| Tube | bound is at most 3.1e-11 of ρ | OH at 2.6e-8 s |
+| Event | 1.4e-18 K, with an error bound of 1.9e-19 K for T | the same at a and at b |
+| Joint | none needed: p has no jump except the rounding at t = 0 | |
+
+The first margin says little about the result: w is made so that the inequality holds with little to spare. The interval is 10 times wider than the bound needs, by choice.
+
+**How many bits P needs.** P is stored rounded to a fixed number of bits after the binary point; the checker uses the rounded P, so this costs sharpness and not rigour.
+
+| Bits | 12 | 20 | 30 | **36** | 42 | 48 |
+|---|---|---|---|---|---|---|
+| Certificate / MB | 0.40 | 0.46 | 0.60 | **0.69** | 0.78 | 0.87 |
+| Bound on the error of T at the end / K | rejected | 6.3e-17 | 1.0e-18 | **1.9e-19** | 1.7e-19 | 1.7e-19 |
+
+At 20 bits the bound is too large for the chosen a and b, and the certificate is rejected there. We chose 36 after seeing this table.
 
 **A small system with an outside answer.** For A + B → B + B, A + B → C + B with constant heat capacities the delay is an integral. SciPy's
 quadrature gives it to double precision, and it agrees with the certified 1.30908665132401218e-06 s (relative width 2e-18).
@@ -245,6 +301,7 @@ The hydrogen delays lie in the proven interval of section 4. That is the indepen
 3e-28 for hydrogen, 4e-25 for the reduced methane case and 3e-26 for GRI-Mech 3.0. They share one code and one first guess, so
 this shows convergence, not correctness. Cantera 3.2.0 at its tightest tolerance (1e-14) differs by 1.4e-13 for the reduced case and 1.6e-13 for GRI-Mech 3.0,
 and at 1e-12 by 1.4e-11 and 1.1e-11.
+This comparison first dropped reactions in which N2 is only a collider (H + O2 + N2 = HO2 + N2) from Cantera's reduced mechanism; both codes now use the same 205 reactions in the reduced case.
 
 **Its defect.** Collocation makes x' − f(x) zero at the nodes, so we enclose it over whole parts of each piece with the function of the checker (`Model.defect`).
 For GRI-Mech 3.0 the largest value of length times defect is 2.7e-25 of the unit above (of 400 K for T), in T at 7.3e-11 s; the median over the subintervals is 4e-27.
