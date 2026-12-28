@@ -1,0 +1,62 @@
+u = [0.72093531052515402621 +/- 1.44e-21] Ry, kappa = [0.34411879587436829355 +/- 4.35e-21], 45910 coefficients in 1206 orbits up to 29.995 bohr^-1
+largest radius of W_G/u 3.0e-38; delta 4.65e-10 Ry; tau 0.0000111 Ry, of this from (2) 8.50e-12; sum |W_G| 28.507 Ry; once: 0.5 CPU s
+ASSUMED: (3)' for a, b = 0.35, 1.48; 0.65, 5.0 (proven at k = 0 of the fcc cell by rhfpsp/kpoint.py kinetic; the simple cubic cell inherits it). Asked for: nu = 0.625, U = -0.082 Ry; F = 416
+k (0, 0, 0): PROVEN under (3)': exactly N = 4 levels below mu and none in (-0.082, 0.625); their sum is in [-0.5983996226, -0.5983969476], width 0.00000268 Ry
+   largest Ritz value <= -0.0892516340; Ritz values (floats) -0.330642, -0.089252, -0.089252, -0.089252
+   (6) with a, sigma = 7/20, 21/64; (8) with a = 13/20, n 1189, Q_1 34396, margin 0.173
+   errors in Ry: lambda 0.00247, rounding of B 0.0000123, Cholesky residual 2.69e-7
+   CPU s: block (6) 39.6, block (8) 63.4, all 103.0; peak memory 1.09 GB
+   reference, fcc (0, 0, 0)/40: [-0.330642366, -0.330642043], width 3.23e-7
+   reference, fcc (40, 0, 0)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, fcc (0, 40, 0)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, fcc (0, 0, 40)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, sum: [-0.5983992241, -0.5983969476], width 0.00000228
+   overlaps the reference: True; width / sum of four widths = 1.175; PASS: True; wall time with the reference 340 s
+k (13/40, 7/40, 3/40): PROVEN under (3)': exactly N = 4 levels below mu and none in (-0.082, 0.625); their sum is in [-0.6122268627, -0.6122243898], width 0.00000248 Ry
+   largest Ritz value <= -0.0911046910; Ritz values (floats) -0.268191, -0.151284, -0.101645, -0.091105
+   (6) with a, sigma = 7/20, 11/32; (8) with a = 13/20, n 1146, Q_1 34408, margin 0.131
+   errors in Ry: lambda 0.00230, rounding of B 0.0000121, Cholesky residual 2.54e-7
+   CPU s: block (6) 41.0, block (8) 61.6, all 102.6; peak memory 1.17 GB
+   reference, fcc (13, 7, 3)/40: [-0.268190973, -0.268190587], width 3.85e-7
+   reference, fcc (53, 7, 3)/40: [-0.151285031, -0.151284494], width 5.36e-7
+   reference, fcc (13, 47, 3)/40: [-0.101645247, -0.101644616], width 6.30e-7
+   reference, fcc (13, 7, 43)/40: [-0.0911053392, -0.0911046916], width 6.48e-7
+   reference, sum: [-0.6122265877, -0.6122243898], width 0.00000220
+   overlaps the reference: True; width / sum of four widths = 1.125; PASS: True; wall time with the reference 302 s
+k (1/2, 1/2, 1/2): PROVEN under (3)': exactly N = 4 levels below mu and none in (-0.082, 0.625); their sum is in [-0.5648764993, -0.5648742444], width 0.00000226 Ry
+   largest Ritz value <= -0.141218560; Ritz values (floats) -0.141219, -0.141219, -0.141219, -0.141219
+   (6) with a, sigma = 7/20, 25/64; (8) with a = 13/20, n 1088, Q_1 34312, margin 0.00809
+   errors in Ry: lambda 0.00211, rounding of B 0.0000117, Cholesky residual 2.45e-7
+   CPU s: block (6) 39.7, block (8) 54.5, all 94.3; peak memory 1.17 GB
+   reference, fcc (20, 20, 20)/40: [-0.141219125, -0.141218561], width 5.64e-7
+   reference, fcc (60, 20, 20)/40: [-0.141219125, -0.141218561], width 5.64e-7
+   reference, fcc (20, 60, 20)/40: [-0.141219125, -0.141218561], width 5.64e-7
+   reference, fcc (20, 20, 60)/40: [-0.141219125, -0.141218561], width 5.64e-7
+   reference, sum: [-0.5648764992, -0.5648742444], width 0.00000226
+   overlaps the reference: True; width / sum of four widths = 1.000; PASS: True; wall time with the reference 260 s
+u = [0.72093531052515402621 +/- 1.44e-21] Ry, kappa = [0.34411879587436829355 +/- 4.35e-21], 45910 coefficients in 1206 orbits up to 29.995 bohr^-1
+largest radius of W_G/u 3.0e-38; delta 4.65e-10 Ry; tau 0.0000111 Ry, of this from (2) 8.50e-12; sum |W_G| 28.507 Ry; once: 0.5 CPU s
+ASSUMED: (3)' for a, b = 0.35, 1.48; 0.65, 5.0 (proven at k = 0 of the fcc cell by rhfpsp/kpoint.py kinetic; the simple cubic cell inherits it). Asked for: nu = 0.625, U = -0.082 Ry; F = 416
+1. N = 3 at k = 0: refused: matrix not positive: lowest eigenvalue about -1.1011 in units of u (82 CPU s)
+2. nu above the fifth level, 0.801827: refused: matrix not positive: lowest eigenvalue about -0.0065 in units of u (100 CPU s)
+3. fourth column = first: refused: the Gram matrix of the trial vectors is not positive definite (14 CPU s)
+4. fourth column = first + noise 1e-6: refused: the largest Ritz value, about 359.28485, is not proven to be at most U = -0.082 (17 CPU s)
+5. fourth column = first + 1e-6 fourth: refused: the largest Ritz value, about -0.067951753, is not proven to be at most U = -0.082 (15 CPU s)
+   reference, fcc (0, 0, 0)/40: [-0.330642366, -0.330642043], width 3.23e-7
+   reference, fcc (40, 0, 0)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, fcc (0, 40, 0)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, fcc (0, 0, 40)/40: [-0.0892522862, -0.0892516347], width 6.52e-7
+   reference, sum: [-0.5983992241, -0.5983969476], width 0.00000228
+k (0, 0, 0): PROVEN under (3)': exactly N = 4 levels below mu and none in (-0.082, 0.625); their sum is in [-0.5983787506, -0.5983760753], width 0.00000268 Ry
+   largest Ritz value <= -0.0892458947; Ritz values (floats) -0.330638, -0.089246, -0.089246, -0.089246
+   (6) with a, sigma = 7/20, 21/64; (8) with a = 13/20, n 1189, Q_1 34396, margin 0.173
+   errors in Ry: lambda 0.00247, rounding of B 0.0000123, Cholesky residual 2.73e-7
+   CPU s: block (6) 39.3, block (8) 63.9, all 103.2; peak memory 1.18 GB
+6. rho(1,1,1) + 1e-05, norm of the change <= 0.00000918 Ry: misses the reference: True; distance of the lower ends 2.05e-05
+k (0, 0, 0): PROVEN under (3)': exactly N = 4 levels below mu and none in (-0.082, 0.625); their sum is in [-0.5983975354, -0.5983948604], width 0.00000268 Ry
+   largest Ritz value <= -0.0892510601; Ritz values (floats) -0.330642, -0.089251, -0.089251, -0.089251
+   (6) with a, sigma = 7/20, 21/64; (8) with a = 13/20, n 1189, Q_1 34396, margin 0.173
+   errors in Ry: lambda 0.00247, rounding of B 0.0000123, Cholesky residual 2.68e-7
+   CPU s: block (6) 39.6, block (8) 62.8, all 102.4; peak memory 1.19 GB
+7. rho(1,1,1) + 1e-06, norm of the change <= 9.18e-7 Ry: misses the reference: False; distance of the lower ends 1.69e-06
+controls as required: True
