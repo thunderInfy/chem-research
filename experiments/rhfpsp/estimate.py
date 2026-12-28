@@ -124,6 +124,16 @@ class Crystal:
     def real_space(self, F):
         return sf.fftn(F, workers=2).real
 
+    def density(self, G, v):
+        """Fourier coefficients of 2 |psi|^2 for the state with real coefficients v on the waves G, v of any length.
+        For k != 0 psi(r) is complex, although v is real: |psi|^2, not psi^2. The coefficient at G = 0 is the number of electrons."""
+        f = np.zeros(self.L**3)
+        f[self.index(G)] = v / np.linalg.norm(v)
+        out = 2 * sf.ifftn(abs(sf.fftn(f.reshape((self.L,) * 3), workers=2))**2, workers=2).real
+        if not abs(out[0, 0, 0] - 2) < 1e-9:
+            raise RuntimeError(f"the density of a state holds {out[0, 0, 0]:.6f} electrons per cell, not 2")
+        return out
+
     def solve(self, k, W_r, count=1, start=None, tol=1e-8, kinetic=1.0):
         """Lowest levels of kinetic * D_k^2 + W in the plane waves up to ecut."""
         G = ball(self.ecut / self.unit, k)
@@ -161,9 +171,7 @@ class Crystal:
             self.states = []
             for i, k in enumerate(self.ks):
                 G, T, e, U[i] = self.solve(k, W_r, start=U[i], tol=max(1e-8, 10**(-3.0 - step)))
-                f = np.zeros(self.L**3)
-                f[self.index(G)] = U[i][:, 0]
-                new += 2 * weight[i] * sf.ifftn(sf.fftn(f.reshape(self.V.shape))**2).real * 1.0
+                new += weight[i] * self.density(G, U[i][:, 0])
                 level += weight[i] * e[0]
                 self.states.append((G, T, e, U[i]))
             new = self.symmetrise(new)
@@ -458,9 +466,7 @@ def mismatch():
         W_r, new = d.real_space(d.W), np.zeros_like(d.V)
         for k, w in zip(c.ks, c.sizes / c.sizes.sum()):
             G, T, e, U = d.solve(k, W_r, tol=1e-5)
-            f = np.zeros(d.L**3)
-            f[d.index(G)] = U[:, 0] / np.linalg.norm(U[:, 0])
-            new += 2 * w * sf.ifftn(sf.fftn(f.reshape(d.V.shape), workers=2)**2, workers=2).real
+            new += w * d.density(G, U[:, 0])
         diff = np.where(d.inside, d.symmetrise(new) - d.rho, 0)
         print(f"rho from {ecut} Ry: density term {0.5 * d.dual2(diff):.1e}", flush=True)
 

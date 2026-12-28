@@ -77,3 +77,15 @@ def test_density_of_a_state_is_the_one_of_the_checker(one_k, what):
     assert not np.allclose(U[:, 0], [dict(zip(map(tuple, G.tolist()), U[:, 0])).get(tuple(-g), 0) for g in G], atol=1e-3)   # not even in G
     mine = seen["mean"].ravel()[seen["crystal"].index(np.array(pot.orbits))]
     assert mine == pytest.approx(np.array(values, float) / 2.0**60, abs=1e-7)
+
+
+def test_a_density_without_two_electrons_stops(monkeypatch):
+    d = e.Crystal(ecut=40)
+    G = e.ball(40 / d.unit, tuple(x / M for x in K))
+    v = np.random.default_rng(0).normal(size=len(G))
+    assert d.density(G, v)[0, 0, 0] == pytest.approx(2, abs=1e-12)
+    with pytest.raises(RuntimeError, match="electrons per cell, not 2"):       # a wave listed twice
+        d.density(np.concatenate([G, G[:1]]), np.append(v, 1.0))
+    monkeypatch.setattr(e, "abs", lambda x: x if np.iscomplexobj(x) else np.abs(x), raising=False)
+    with pytest.raises(RuntimeError, match="electrons per cell, not 2"):       # psi^2 again
+        d.density(G, v)

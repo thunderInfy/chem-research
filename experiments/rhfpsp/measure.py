@@ -50,9 +50,7 @@ def step(ecut, *grids):
         ks, sizes = estimate.grid(m)
         for i, (k, w) in enumerate(zip(ks, sizes / sizes.sum())):
             G, _, e, U = d.solve(k, solver.W_r, tol=1e-5)
-            f = np.zeros(d.L**3)
-            f[d.index(G)] = U[:, 0] / np.linalg.norm(U[:, 0])
-            new += 2 * w * estimate.sf.ifftn(estimate.sf.fftn(f.reshape(rho.shape), workers=2)**2, workers=2).real
+            new += w * d.density(G, U[:, 0])
             levels.append(e[:2])
             if i % 100 == 99:
                 print(f"   {i + 1} of {len(ks)}, {time.process_time() - start:.0f} CPU s", flush=True)
