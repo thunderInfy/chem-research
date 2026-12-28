@@ -356,3 +356,17 @@ def test_every_denominator_of_the_lower_bound_is_checked():
     r, t = np.array([1, 1], object), np.array([0, -4], object)
     with pytest.raises(q.NotProven, match="A_K is not positive"):
         q.lower_bound(1, Fr(0), r, t, (0, 0, 0), 1, Fr(1, 2), Fr(1, 10), Fr(1, 2), Fr(1))
+
+
+def test_rejects_weights_beyond_24_bits(pair):
+    """Two levels lie below nu = 0.55162 (the second in P alone is at 0.55196, and the coupling to Q lowers it by 1.4e-4 u or more).
+    The pair (a, b) makes D = 2^-94 on the first shell of Q. Its weight, above 2^63, was cast to -2^63, and that shell dropped out."""
+    nu, b = (q.above(q.ball(x) / pair.unit + q.ball(pair.delta)) for x in ("0.55162", "1.33"))
+    shift = q.above(nu + q.rounding_norm(2, 20, Fr(1, 2**29) + Fr(1, 2**45)))
+    with pytest.raises(q.NotProven, match="weight w is outside"):
+        two_waves(pair, pairs=[((shift + b + Fr(1, 2**94)) / Fr(11, 4), "1.33")], nu="0.55162")
+
+
+def test_cholesky_margin_needs_enough_bits():
+    with pytest.raises(q.NotProven, match="bits"):
+        q.cholesky_margin(np.array([[2**40]], object), 40)

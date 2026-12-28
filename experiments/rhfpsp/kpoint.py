@@ -261,6 +261,7 @@ def cholesky_margin(A, bits):
     """(9) with Delta = 0: a number not above the lowest eigenvalue of the symmetric matrix of integers A 2^-bits. The shift s and
     the factor come from LAPACK and are not trusted; the residual A - s - L L^T is computed in integers."""
     n = len(A)
+    need(bits >= 2 * LBITS, "(9) needs at least 2 LBITS bits")                # otherwise 2**(bits - 2 LBITS) is a float
     need((A == A.T).all(), "(9) needs a symmetric matrix")
     guess = A.astype(float) / 2.0**bits
     low = np.linalg.eigvalsh(guess)[0]
@@ -323,14 +324,16 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
     slope, offset, d = common(alpha / (m * m), beta + shift)
     D = slope * t[n:].astype(object) - offset
     need(q == 0 or D.min() > 0, "alpha |K|^2 - b - nu is not positive on Q")
-    w = np.ceil(2.0**DBITS / np.sqrt((D / d).astype(float)) * (1 + 1e-12)).astype(np.int64)
+    w = np.ceil(2.0**DBITS / np.sqrt((D / d).astype(float)) * (1 + 1e-12))
+    need(((w > 0) & (w < 2**24)).all(), "a weight w is outside (0, 2^24)")    # as floats: a cast of a larger one can give any integer
+    w = w.astype(np.int64)
     need((w.astype(object)**2 * D >= 4**DBITS * d).all(), "a weight w is too small")
     edge = alpha * F - beta - shift
     need(edge > 0, "alpha F - b - nu is not positive")
     lam = above((ball(outside).sqrt() + coupled)**2 / ball(edge))
     # S_1 - lambda in integers: multiples of 2^-(2 BBITS + 2 DBITS)
     bits = 2 * BBITS + 2 * DBITS
-    need(within(B, 2**(BBITS + 4) - 1) and (q == 0 or w.max() < 2**24), "B w may not fit into 64 bits")
+    need(within(B, 2**(BBITS + 4) - 1), "B w may not fit into 64 bits")
     total = fmpz_mat(n, n)
     for start in range(n, n + q, 2000):
         X = B[:, start:start + 2000] * w[start - n:start - n + 2000]
