@@ -139,7 +139,8 @@ ln P. With `--total` it does the same for the sum of all reactions of the same t
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
 
 What all these checks find in 13 public mechanisms, and what they do not cover: [notes/survey.md](notes/survey.md).
-Four of the findings, compared with their sources: [notes/survey-sources.md](notes/survey-sources.md).
+Four of the findings compared with their sources, and a search for the fitted ranges of four PLOG lines:
+[notes/survey-sources.md](notes/survey-sources.md).
 
 ## Certified energies of model solids
 
