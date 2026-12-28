@@ -161,3 +161,19 @@ k = 0 is enough", (4), the distance phi and the count of Lemma 1, the box, (9) o
 - Our first run reported levels below −b(0) in five of the six models. The cause was the cutoff: b was not converged, and the plane waves
   at two k span different spaces. With b at Ecut 70 (3D) or 800 (1D) this is gone. The same error made b up to 0.1 Ry too small at Ecut 24
   for a = 0.95. So a checker must prove (3) in the full space, with the Schur complement, at a high cutoff.
+
+## 5. What the new constants gain in 1D [estimate]
+
+`estimate3d.py 1d`: the three models of the 1D note, with their self-consistent densities. "a, b" uses (3) for the energy and keeps the
+old density part. "a, b, dual" also uses (8). The k-point columns give n for (k-grid + density) ≤ 1e-3 / 1e-6 / 1e-9 / 1e-12. The formulas
+of the 1D note, run in this script, reproduce its table at n = 8, 16 and 32 up to one unit in the last digit.
+
+| model | largest \|ζ\|: v → a, b | best a, b | v | 1D note | a, b | a, b, dual |
+|---|---|---|---|---|---|---|
+| insulator | 0.156 → 0.191 (×1.22) | 0.95, 0.91 | 1.81 | 10 / 17 / 24 / 31 | 10 / 14 / 19 / 25 | 8 / 14 / 19 / 25 |
+| strong | 0.101 → 0.137 (×1.36) | 0.95, 0.42 | 1.33 | 18 / 26 / 36 / 47 | 18 / 24 / 30 / 35 | 13 / 18 / 26 / 34 |
+| two-pairs | 0.122 → 0.127 (×1.03) | 0.95, 1.95 | 2.41 | 15 / 23 / 32 / 41 | 15 / 22 / 31 / 40 | 15 / 22 / 31 / 40 |
+
+- (3) saves up to a quarter of the k-points, but almost nothing for *two-pairs*, where b is not much smaller than v.
+- The dual density part helps *strong* most, the model with the large kappa. For *two-pairs* it is about as good as the old one.
+- a was searched in steps of 0.05 up to 0.95. The best a sits at that edge in 1D, so a little more is available.
