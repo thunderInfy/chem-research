@@ -22,6 +22,11 @@ Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](.
 
 So the first time at which T = T0 + 400 K lies in [a, b]. "First" is part of what is checked. That T rises there is not needed.
 
+The rise, 400 K here, is part of the certificate, and the checker requires it to be above 0. T starts at T0, so for a rise of 0 or
+less there is nothing to wait for. With a = 0 nothing is checked before a, so a certificate could then "prove" a false first time.
+A version without this check was on main for a short time; we found the gap by reading the code. The four
+hydrogen intervals of section 4 have a rise of 400 K and a > 0, so they are not affected.
+
 - **Reactor.** Homogeneous, adiabatic, constant volume, ideal gas, mass-action kinetics, no transport.
 - **Files.** `h2_v1b_mech.txt` and `h2_v1a_therm.txt` from LLNL; addresses and hashes are in
   [data/mechanisms.toml](../data/mechanisms.toml). Every decimal is read as an exact rational. Third bodies and falloff are used
@@ -58,8 +63,9 @@ some i and |e_j| ≤ w_j for all j. Since w_i > 0, e_i is not zero and |e_i| is 
 
     |e_i|' ≤ J_ii |e_i| + Σ_{j≠i} |J_ij| |e_j| + |d_i| < w_i'
 
-by 3. So |e_i| − w_i is strictly decreasing whenever it is zero. It cannot reach zero from below, and if it is zero at the start
-it is negative right after. By 1 this carries over each joint. So x never leaves the box. The boxes over one piece form a
+by 3. Two cases. If |e_i| = w_i at the start of a piece or subinterval, the right derivative of |e_i| − w_i is below 0, so it is negative
+just after. At the first later return to 0 the left derivative is below 0 as well, but coming from below it must be ≥ 0: a
+contradiction. By 1 this carries over each joint. So x never leaves the box. The boxes over one piece form a
 compact set on which f is smooth, so the solution cannot stop existing inside it and continues to the end of the piece. ∎
 
 Condition 2 is about the assumed tube, and the proof closes it: the box is assumed only as long as x is in it, and x cannot
@@ -70,7 +76,7 @@ its largest value is at an end. Both ends are checked. The defect is bounded by 
 J with 64 bits.
 
 **The event.** T ≤ p_T + w_T < T0 + 400 K is checked on [0, a], and T ≥ p_T − w_T > T0 + 400 K at b. The rest is the
-intermediate value theorem.
+intermediate value theorem. For a = 0 the first part is only T0 < T0 + rise, which is the check that the rise is above 0.
 
 **The start.** With all radicals at zero, relative errors make no sense, but the bounds here are absolute and f is analytic at zero
 concentration. The first step is like any other.
@@ -139,8 +145,8 @@ less than the rate coefficients are uncertain by.
 **A small system with an outside answer.** For A + B → B + B, A + B → C + B with constant heat capacities the delay is an integral. SciPy's
 quadrature gives it to double precision, and it agrees with the certified 1.30908665132401218e-06 s (relative width 2e-18).
 
-**Tests.** The checker rejects certificates with a changed coefficient, a shrunken bound, a dropped piece and eight other
-changes. f agrees with Cantera to 1e-11 and J with differences to 1e-7. All of it takes 12 s.
+**Tests.** The checker rejects certificates with a changed coefficient, a shrunken bound, a dropped piece, a rise of 0 or
+below, a negative pressure or amount, and others (`tampered` in the test file). f agrees with Cantera to 1e-11 and J with differences to 1e-7. All of it takes 12 s.
 
 ## 5. Larger mechanisms
 
