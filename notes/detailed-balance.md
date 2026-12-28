@@ -241,7 +241,8 @@ checker list what was done:
   reactions by up to 9.5 at 500 K (those of CH3OCO), but none of the entries in the table above.
 - Four species are listed twice under `SPECIES` (TIC4H7Q2-I, IIC4H7Q2-T, IIC4H7Q2-I, CH2O2H) and are counted once.
 
-Cantera's `ck2yaml` rejects the original files: it finds no thermo data for seven species whose card number is missing.
+Cantera's `ck2yaml` rejects the original files: it finds no thermo data for seven species whose card number is missing
+(the eighth card, CPDOO, belongs to a species that the mechanism does not use).
 For the comparison below we repaired those cards in a copy, in the same way, and used its permissive mode.
 
 ```sh
@@ -283,6 +284,10 @@ Each row is the output of a separate search. N within the digits cannot exceed N
 by hand: at 1000 K and F = 10 N within the digits is at most 81, at 1500 K and F = 10 at most 50, and at 1500 K and
 F = 1000 N as printed is 8. The 0 for hydrogen agrees with its size, which is below ln 2 at every T.
 
+A secondary number: without the 8 placeholder lines (the fixed rule above, 2006 entries), N at 1000 K and F = 1000 is 7,
+with bounds [7, 7] both as printed and within the digits, against 11 with all entries. The main result stays the count
+with nothing left out.
+
 What the numbers mean:
 
 - The lower bound holds for the whole file. Testing the 808 excluded lines too could only add cycles. The upper bound
@@ -313,12 +318,16 @@ uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptan
     --duplicates first --repair-columns --temperatures 500 1000 --factors 2 10 1000 --out out/c7-count-a.json
 uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
     --duplicates first --repair-columns --temperatures 1500 2000 --factors 2 10 1000 --out out/c7-count-b.json
+uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --leave-out-placeholders --temperatures 1000 --factors 1000 \
+    --out out/c7-count-rule.json
 uv run python -m chemcert.balance_count_check out/c7-count-a.json cache/nc7_ver3.1_mech.txt \
     cache/n_heptane_v3.1_therm.dat.txt
 ```
 
-The two searches took 13 and 10 minutes, side by side on a shared machine. They are not part of the merge check. Checking
-takes 5 s for each file. For hydrogen the search takes 3 s.
+The first two searches took 13 and 10 minutes, side by side on a shared machine, and the third half a minute. They are
+not part of the merge check. Checking takes 5 s for each of the first two files and 2 s for the third. For
+hydrogen the search takes 3 s.
 
 ## Residuals of n-heptane against its own thermo file
 
