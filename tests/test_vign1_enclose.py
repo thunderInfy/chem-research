@@ -1,6 +1,7 @@
 """The enclosure of the moving-frame bound contains what it should: a turning frame with a known answer, and a small reactor."""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -122,6 +123,20 @@ def test_splitting_keeps_the_enclosure():
     whole = enclose.sampled(turn, x, p, half, size, np.linspace(-1, 1, 41)).max(0)
     parts = [enclose.enclose(turn, a, b, half / 4, size, floor, widths=(0,))[0][0] for a, b in enclose.split(x, p, 4)]
     assert excess(np.max(parts, axis=0), whole) > -1e-12
+
+
+def test_the_shares_add_up_to_the_change_of_the_growth():
+    rng = np.random.default_rng(3)
+    turns = np.array([np.linalg.qr(m)[0] for m in rng.normal(size=(33, 3, 3))])
+    data = SimpleNamespace(frames={"fixed": turns}, first=np.array([1.0, 0.1, 2.0]), last=np.array([3.0, 1.0, 0.5]))
+    problem = SimpleNamespace(data=data, edges=np.array([0, 0.5, 0.7, 1.5, 2.0]), size=np.array([1.0, 2.0, 0.5]))
+    before = rng.uniform(0, 1, (4, 3, 3)) - np.eye(3)
+    after = before + 1e-6 * rng.uniform(0, 1, (4, 3, 3))
+    change = np.log(10) * (enclose.growth(problem, after) - enclose.growth(problem, before))
+    assert enclose.shares(problem, before, after).sum() == pytest.approx(change, rel=0.1)
+    # with M a multiple of 1 the first order is exact in each subinterval
+    scalar, more = np.array([-np.eye(3)] * 4), np.array([(d - 1) * np.eye(3) for d in (1e-4, 0, 3e-4, 0)])
+    assert np.allclose(enclose.shares(problem, scalar, more), [0.5e-4, 0, 2.4e-4, 0], rtol=1e-9, atol=1e-15)
 
 
 def test_ranges_and_the_precision_is_put_back():

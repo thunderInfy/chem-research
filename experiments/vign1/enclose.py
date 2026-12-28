@@ -311,6 +311,25 @@ class Problem:
         return dict(old=old, near=near, found=found, error=error, remainder=rest, seconds=time.process_time() - begin)
 
 
+class Followed(Problem):
+    """The same subintervals, but Q follows J of the polynomials x(t), known at `nodes` (a multiple of 8) points of each
+    subinterval and linear between them. In frames.py Q follows a J that is linear between the nodes of another grid."""
+
+    def __init__(self, case, limit, nodes):
+        super().__init__(case, limit)
+        self.sources = [*self.sources, Followed, nodes]
+
+        def frame():
+            steps = np.arange(nodes) / nodes
+            times = np.append((self.edges[:-1, None] + np.diff(self.edges)[:, None] * steps).ravel(), self.edges[-1])
+            points = [row @ (2 * s - 1) ** np.arange(FIT + 1) for row in self.x for s in steps] + [self.x[-1].sum(1)]
+            js = np.array([self.floats.f(list(v), True)[1] for v in points], dtype=float)
+            q = frames.moving_frame(times, js, np.tile(self.data.logs["fixed"][0], (len(times), 1)))
+            return dict(js=js[::nodes // 8], q=q[::nodes // 8])
+        a = frames.kept(f"{case}-followed-{limit}-{nodes}", self.sources, frame)
+        self.data = frames.Data(self.data.times, a["js"], self.data.logs, {"fixed": a["q"]}, self.data.first, self.data.last)
+
+
 def rate(m):
     return np.linalg.eigvals(m).real.max()
 
@@ -340,9 +359,22 @@ def growth(problem, ms):
     return z.value(problem.size[:, None] / data.last[:, None] * q[-1])
 
 
-def excess(row):
-    """How far the largest rate of M (r = 0) is above the sampled one, in 1/s."""
-    return rate(row["found"][0]) - rate(row["near"]) if np.isfinite(row["found"]).all() else np.inf
+def shares(problem, before, after):
+    """What each subinterval adds to the natural logarithm of the growth when its M changes from before[k] to after[k], to first
+    order: the mean over the subinterval of h y (after - before) z / y z, from its two ends; z is what arrives at a time and y
+    what the rest of the way makes of it. The scales of y and z cancel."""
+    q, lengths = problem.data.frames["fixed"], np.diff(problem.edges)
+    es = [frames.metzler_expm(h * m)[0] for m, h in zip(before, lengths)]
+    z = [np.abs(q[0].T / problem.size * problem.data.first).sum(1)]
+    for e in es:
+        z.append(e @ z[-1] / (e @ z[-1]).max())
+    back = np.abs(problem.size[:, None] / problem.data.last[:, None] * q[-1])
+    y = [back[np.argmax(back @ z[-1])]]
+    for e in es[::-1]:
+        y.append(y[-1] @ e / (y[-1] @ e).max())
+    y = y[::-1]
+    return np.array([h * sum(v @ (n - m) @ u / (v @ u) for v, u in ((y[k], z[k]), (y[k + 1], z[k + 1]))) / 2
+                     for k, (h, m, n) in enumerate(zip(lengths, before, after))])
 
 
 def main():
@@ -351,13 +383,15 @@ def main():
     parser.add_argument("case", choices=["turn", *CASES])
     parser.add_argument("--all", action="store_true", help="all subintervals, and the growth; otherwise the hard ones")
     parser.add_argument("--limit", type=float, default=0.1, help="of the rule \"halved\" in frames.py")
+    parser.add_argument("--nodes", type=int, default=0, help="Q follows J of x(t), known at so many points of each subinterval "
+                        "(8, 16, ...); 0: Q of frames.py")
     parser.add_argument("--parts", type=int, default=1, help="a power of 2: split a subinterval into up to so many parts, for the "
-                        "enclosure only, while its excess times its length is above --excess")
+                        "enclosure only, while its excess is above --excess")
     parser.add_argument("--excess", type=float, default=0.005)
     args = parser.parse_args()
     if args.case == "turn":
         return turn()
-    PROBLEM = problem = Problem(args.case, args.limit)
+    PROBLEM = problem = Followed(args.case, args.limit, args.nodes) if args.nodes else Problem(args.case, args.limit)
     lengths = np.diff(problem.edges)
     print(f"{len(problem)} subintervals, {lengths.min():.1e} to {lengths.max():.1e} s; x of degree {FIT}, P of degree "
           f"{problem.degree}, J to order {ORDER}, V of degree {INVERSE}")
@@ -369,7 +403,7 @@ def main():
     groups["crossing"] = [k for k in crossing if k not in sum(groups.values(), [])][:10]
     print(f"{len(crossing)} subintervals where two rates above 1e6 /s cross", flush=True)
     jobs = list(range(len(problem))) if args.all else sorted(sum(groups.values(), []))
-    name = f"{args.case}-enclosed-{args.limit}-{'all' if args.all else 'hard'}"
+    name = f"{args.case}-enclosed-{args.limit}-{args.nodes}-{'all' if args.all else 'hard'}"
 
     def line(k, row):
         ms = [row["old"], row["near"], *row["found"]]
@@ -383,7 +417,12 @@ def main():
         last.update({k: row["seconds"] for k, row in found.items()})
         seconds = sum(row["seconds"] for row in found.values())
         total += seconds
-        over = {k: excess(row) * lengths[k] for k, row in rows.items()}
+        over = {k: (rate(row["found"][0]) - rate(row["near"])) * lengths[k] if np.isfinite(row["found"]).all() else np.inf
+                for k, row in rows.items()}
+        if args.all:
+            part = shares(problem, [rows[k]["near"] for k in jobs], [rows[k]["found"][0] for k in jobs])
+            print(f"\nshares of the enclosure in ln(growth), first order: sum {part.sum():.3f}, largest {np.nanmax(part):.3f}")
+            over = {k: max(v, np.nan_to_num(part[k], nan=np.inf)) for k, v in over.items()}
         print(f"\nup to {parts} part(s): {len(redo)} subintervals enclosed, {seconds / len(redo):.2f} CPU s each, {seconds:.0f} s; "
               f"{sum(np.isinf(v) for v in over.values())} refused")
         print("largest rate of M times the length; then, times the length, the largest excess of an entry (r = 0) over the sampled one")
@@ -396,8 +435,8 @@ def main():
         below = min((row["found"][0] - row["near"]).min() / np.abs(row["near"]).max() for row in rows.values())
         print(f"smallest excess of an entry (r = 0) over the sampled one, over the largest entry: {below:.1e} "
               "(negative: the sampled M is in floats; far below -1e-13: an error)")
-        print(f"excess of the largest rate times the length, r = 0: sum {sum(over.values()):.3f}; above 0.05, 0.02, 0.01, 0.005, 0.002: "
-              + ", ".join(str(sum(v > x for v in over.values())) for x in (0.05, 0.02, 0.01, 0.005, 0.002)))
+        print(f"excess = that of the largest rate times the length, or the share if larger, r = 0: sum {sum(over.values()):.3f}; "
+              "above 0.05, 0.02, 0.01, 0.005, 0.002: " + ", ".join(str(sum(v > x for v in over.values())) for x in (0.05, 0.02, 0.01, 0.005, 0.002)))
         if not args.all:
             print(f"estimated for all {len(problem)}: {seconds / len(redo) * len(problem):.0f} CPU s")
         elif np.isfinite(list(over.values())).all():
