@@ -173,8 +173,8 @@ def shape(G):
 class Potential:
     """Enclosures of u, kappa and V_G, the tail tau of (2), and the operator with rational coefficients.
 
-    rho: {orbit representative: Fraction}, zero elsewhere. `rational` overrides the integers that stand for W_G/u; whatever they
-    are, delta is measured against the enclosures, so a wrong list costs a larger delta and never a wrong statement."""
+    rho: {orbit representative: Fraction}, zero elsewhere. `rational` overrides the integers that stand for W_G/u, one per orbit;
+    whatever they are, delta is measured against the enclosures, so a wrong list costs a larger delta and never a wrong statement."""
 
     def __init__(self, rho, a=A_HE, psp=HELIUM, g2=G2, far=G2_FAR, rational=None):
         ctx.prec = 128
@@ -195,6 +195,9 @@ class Potential:
         self.V, self.W_ball = v, W
         if rational is None:
             rational = [round(fraction(x.mid()) * 2**WBITS) for x in W]
+        rational = list(rational)
+        need(len(rational) == len(W) and all(isinstance(i, (int, np.integer)) for i in rational), "`rational` needs one integer per orbit")
+        rational = [int(i) for i in rational]                                 # delta, W, square and modulus all come from this list
         delta = sum((int(size) * abs(x - ball(Fr(i, 2**WBITS))) for x, i, size in zip(W, rational, self.sizes)), arb(0))
         self.delta = above(delta)                                             # norm of H/u - H_rat, at every k
         self.radius = max(float(x.rad()) for x in W)                          # for display

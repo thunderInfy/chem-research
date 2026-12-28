@@ -359,7 +359,8 @@ def test_every_denominator_of_the_lower_bound_is_checked():
 
 
 def test_rejects_weights_beyond_24_bits(pair):
-    """Two levels lie below nu = 0.55162 (the second in P alone is at 0.55196, and the coupling to Q lowers it by 1.4e-4 u or more).
+    """Two levels lie below nu = 0.55162 (the second in P alone is at 0.55196, and the coupling to Q lowers it by 5.2e-4 u,
+    more than the 4.8e-4 u needed).
     The pair (a, b) makes D = 2^-94 on the first shell of Q. Its weight, above 2^63, was cast to -2^63, and that shell dropped out."""
     nu, b = (q.above(q.ball(x) / pair.unit + q.ball(pair.delta)) for x in ("0.55162", "1.33"))
     shift = q.above(nu + q.rounding_norm(2, 20, Fr(1, 2**29) + Fr(1, 2**45)))
@@ -370,3 +371,13 @@ def test_rejects_weights_beyond_24_bits(pair):
 def test_cholesky_margin_needs_enough_bits():
     with pytest.raises(q.NotProven, match="bits"):
         q.cholesky_margin(np.array([[2**40]], object), 40)
+
+
+def test_rational_needs_one_integer_per_orbit():
+    """-2^38 + 1/2 was cut to an integer for the matrix and not for delta: the printed quotient missed the true one."""
+    w = Fr(-2**39 + 1, 2)
+    for wrong in ([w], [float(-2**38)], [], [1, 2], ["1"]):
+        with pytest.raises(q.NotProven, match="one integer per orbit"):
+            made({(1, 1, 1): w / 2**44}, 3, rational=wrong)
+    pot = made({}, 3, rational=np.array([2**38]))                             # squares of numpy integers would wrap
+    assert pot.square == 8 * 2**76 and pot.modulus == Fr(1, 8) and type(pot.rational[0]) is int
