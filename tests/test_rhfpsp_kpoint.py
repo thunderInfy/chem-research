@@ -422,3 +422,26 @@ def test_hypotheses_on_k_and_on_the_potential():
     for wrong in ({"a": "-7.4"}, {"psp": {**q.HELIUM, "r": "-0.2"}}, {"psp": {**q.HELIUM, "Z": "-2"}}):
         with pytest.raises(q.NotProven, match="r_loc > 0"):
             q.Potential({}, g2=3, far=None, **wrong)
+
+
+def test_printed_bounds_are_rounded_outward(capsys):
+    """An interval of width 4e-18: rounded to nearest, both ends were printed as 0.080103923, below lambda_1."""
+    pot = made({(1, 1, 1): Fr(1, 2**40)}, 3)
+    G = q.waves((1, 0, 0), 3, 3)[0]
+    x = np.where((G == 0).all(1), 2**30, np.where((G == [-1, 1, 1]).all(1), 1, 0))
+    out = q.check(pot, (1, 0, 0), 3, x, 3, E=1, F=3, c=3, pairs=[("0.5", "0.01")], nu="0.2", U="0.1")
+    q.report(pot, (1, 0, 0), 3, out, {})
+    text = capsys.readouterr().out
+    low, high = (Fr(y) for y in text.split("[")[1].split("]")[0].split(", "))
+    assert low <= q.fraction(out["l"].lower()) and q.fraction(out["rayleigh"].upper()) <= high and high - low < Fr(2, 10**9)
+    printed = {name: Fr(text.split(name + " ")[1].split()[0].strip(",;")) for name in ("width", "margin", "lambda", "B", "residual", "norm")}
+    unit = q.fraction(pot.unit.mid())
+    assert printed["width"] >= q.fraction(out["excess"]) and printed["margin"] <= out["margin"] * unit
+    for name, key in (("lambda", "lambda"), ("B", "eps_B"), ("residual", "cholesky")):
+        assert out[key] * unit <= printed[name] <= out[key] * unit * Fr(102, 100)
+    assert printed["norm"]**2 >= q.fraction(out["density_far"])
+
+
+def test_show_with_a_direction():
+    assert [q.show(Fr(x), 3, up=up) for x in ("0.12345", "-0.12345") for up in (True, False)] == ["0.124", "0.123", "-0.123", "-0.124"]
+    assert q.show(Fr(999999, 10**12), 3, up=True) == "0.00000100" and q.show(q.ball("0.5"), 3, up=False) == "0.5" and q.show(0, up=True) == "0"

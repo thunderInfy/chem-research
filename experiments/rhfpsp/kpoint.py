@@ -34,6 +34,7 @@ import os
 import resource
 import sys
 import time
+from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal
 from fractions import Fraction as Fr
 from math import isqrt, lcm
 from pathlib import Path
@@ -545,18 +546,27 @@ class Solver:
         return np.rint(dense[self.d.index(G)] * 2.0**VBITS).astype(np.int64)
 
 
-def show(x, digits=3):
-    return f"{float(x.mid() if isinstance(x, arb) else x):.{digits}g}"
+def show(x, digits=3, up=None):
+    """x in decimal. A bound is printed with up=True (rounded up, from the upper end of a ball) or up=False (down, from the lower end),
+    in exact arithmetic. Without a direction it is rounded to nearest and only a diagnostic."""
+    if up is None:
+        return f"{float(x.mid() if isinstance(x, arb) else x):.{digits}g}"
+    x = fraction(x.upper() if up else x.lower()) if isinstance(x, arb) else Fr(x)
+    return f"{Context(prec=digits, rounding=ROUND_CEILING if up else ROUND_FLOOR).divide(Decimal(x.numerator), Decimal(x.denominator)):g}"
+
+
+def errors(pot, out):
+    return (f"lambda {show(pot.unit * ball(out['lambda']), up=True)}, rounding of B {show(pot.unit * ball(out['eps_B']), up=True)}, "
+            f"Cholesky residual {show(pot.unit * ball(out['cholesky']), up=True)}")
 
 
 def report(pot, j, m, out, clock):
-    u = float(pot.unit.mid())
-    print(f"k ({', '.join(str(Fr(i, m)) for i in j)}): PROVEN under (3)': lambda_1 in [{float(out['l'].lower()):.9f}, "
-          f"{float(out['rayleigh'].upper()):.9f}], width {show(out['excess'])}, at most one level below nu\n"
+    """Every number is a bound rounded in the safe direction, except the times and the memory, which are diagnostics."""
+    print(f"k ({', '.join(str(Fr(i, m)) for i in j)}): PROVEN under (3)': lambda_1 in [{show(out['l'], 9, up=False)}, "
+          f"{show(out['rayleigh'], 9, up=True)}], width {show(out['excess'], up=True)}, at most one level below nu\n"
           f"   (6) with a, sigma = {', '.join(map(str, out['a, sigma']))}; (8) with a = {out['a of (8)']}, n {out['n']}, Q_1 {out['q']}, "
-          f"margin {show(out['margin'] * u)}\n"
-          f"   errors in Ry: lambda {show(out['lambda'] * u)}, rounding of B {show(out['eps_B'] * u)}, Cholesky residual "
-          f"{show(out['cholesky'] * u)}; density beyond the cutoff, dual norm {show(out['density_far'].sqrt())}\n"
+          f"margin {show(pot.unit * ball(out['margin']), up=False)}\n"
+          f"   errors in Ry: {errors(pot, out)}; density beyond the cutoff, dual norm {show(out['density_far'].sqrt(), up=True)}\n"
           "   CPU s: " + ", ".join(f"{name} {x:.2f}" for name, x in clock.items()) + f", all {sum(clock.values()):.2f}; peak memory "
           f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20:.2f} GB", flush=True)
 
@@ -564,11 +574,11 @@ def report(pot, j, m, out, clock):
 def header():
     start = time.process_time()
     pot = Potential(read_rho())
-    u = float(pot.unit.mid())
     print(f"u = {pot.unit.str(20)} Ry, kappa = {pot.kappa.str(20)}, {len(pot.G)} coefficients in {len(pot.orbits)} orbits up to "
           f"{float((pot.unit * pot.g2).sqrt().mid()):.3f} bohr^-1")
-    print(f"largest radius of W_G/u {pot.radius:.1e}; delta {show(pot.delta * u)} Ry; tau {show(pot.tau)} Ry, of this from (2) "
-          f"{show(pot.tau_far)}; sum |W_G| {show(pot.modulus * u, 5)} Ry; once: {time.process_time() - start:.1f} CPU s")
+    # the cutoff in bohr^-1, the radius and the time are diagnostics, the rest are upper bounds
+    print(f"largest radius of W_G/u {pot.radius:.1e}; delta {show(pot.unit * ball(pot.delta), up=True)} Ry; tau {show(pot.tau, up=True)} Ry, "
+          f"of this from (2) {show(pot.tau_far, up=True)}; sum |W_G| {show(pot.unit * ball(pot.modulus), 5, up=True)} Ry; once: {time.process_time() - start:.1f} CPU s")
     return pot
 
 
@@ -579,10 +589,9 @@ def main():
     elif what == "kinetic":
         pot, start = header(), time.process_time()
         out = kinetic(pot, *rest)
-        u = float(pot.unit.mid())
-        print(f"PROVEN: (3)' for a = {rest[0]}, b = {rest[1]}: n {out['n']}, Q_1 {out['q']}, margin {show(out['margin'] * u)} Ry, lambda "
-              f"{show(out['lambda'] * u)}, rounding {show(out['eps_B'] * u)}, Cholesky residual {show(out['cholesky'] * u)}; "
-              f"{time.process_time() - start:.0f} CPU s, peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20:.2f} GB")
+        print(f"PROVEN: (3)' for a = {rest[0]}, b = {rest[1]}: n {out['n']}, Q_1 {out['q']}, margin "
+              f"{show(pot.unit * ball(out['margin']), up=False)} Ry, {errors(pot, out)}; {time.process_time() - start:.0f} CPU s, "
+              f"peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20:.2f} GB")
     elif what == "check":
         m = int(rest[0])
         if "," in rest[1]:
