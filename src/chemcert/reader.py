@@ -187,7 +187,9 @@ def _shifted_phase(card):
     return card[39:45].upper() == "    G "
 
 
-def read_chemkin(text: str, duplicates=None, repair_columns=False) -> Thermo:
+def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
+    """skip_unreadable leaves out, and lists, every entry with an error, up to the next line with a 1 in column 80. Its
+    species has no thermo data then, unless the file has another entry for it."""
     if duplicates not in (None, "first", "last"):
         raise ValueError(f"duplicates must be None, 'first' or 'last', not {duplicates!r}")
     lines = list(_lines(text))
@@ -206,8 +208,10 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False) -> Thermo:
         default_tmid = temperatures[1]
         position += 1
 
-    species, column_79, repaired, repeated = {}, [], [], {}
-    while position < len(lines) and _keyword(lines[position][1]) not in ("END", "REACTIONS", "REAC"):
+    species, column_79, repaired, repeated, skipped = {}, [], [], {}, []
+
+    def read_entry(position):
+        """Read the entry that starts there and return the position after it."""
         number, card = lines[position]
         name = (card[:18].split() or [""])[0]
         position += 1
@@ -253,11 +257,25 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False) -> Thermo:
             repeated[name] = repeated.get(name, False) or _values(entry) != _values(species[name])
         if name not in species or duplicates == "last":
             species[name] = entry
+        return position
+
+    while position < len(lines) and _keyword(lines[position][1]) not in ("END", "REACTIONS", "REAC"):
+        try:
+            position = read_entry(position)
+        except ReadError as err:
+            if not skip_unreadable:
+                raise
+            skipped.append(f"{err.species or '-'} (line {err.line}: {err.field})")
+            position += 1
+            while position < len(lines) and lines[position][1][79:80] != "1" and _keyword(lines[position][1]) != "END":
+                position += 1
     remarks = []
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
     if repaired:
         remarks.append(f"REPAIRED cards: {', '.join(repaired)}")
+    if skipped:
+        remarks.append(f"SKIPPED entries that could not be read: {', '.join(skipped)}")
     if repeated:
         different = [name for name, differs in repeated.items() if differs]
         remarks.append(f"{len(repeated)} species have several thermo entries, and the {duplicates} one is used. The "
@@ -265,15 +283,15 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False) -> Thermo:
     return Thermo("chemkin", species, tuple(remarks), repeated)
 
 
-def read_thermo(path, duplicates=None, repair_columns=False) -> Thermo:
+def read_thermo(path, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
     """Read a thermo file; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
     if str(path).endswith((".yaml", ".yml")):
-        if duplicates or repair_columns:
+        if duplicates or repair_columns or skip_unreadable:
             raise ValueError("the options for defective files apply to CHEMKIN files only")
         from chemcert.yaml_reader import read_yaml
         return read_yaml(path)
     with open(path, encoding="latin-1") as handle:  # one byte is one column
-        return read_chemkin(handle.read(), duplicates, repair_columns)
+        return read_chemkin(handle.read(), duplicates, repair_columns, skip_unreadable)
 
 
 # --- Reactions: only what ln Kc needs, i.e. stoichiometry and reversibility ---

@@ -123,8 +123,21 @@ def test_what_is_not_repaired(offset, column, text):
         read_chemkin(put(offset, column, text), repair_columns=True)
 
 
+@pytest.mark.parametrize("offset, column, text", [(0, 25, "H   x"), (1, 80, " "), (3, 80, "3"), (2, 1, "  not a number ")])
+def test_skipping_an_entry_that_cannot_be_read(offset, column, text):
+    """Only that entry goes, and it is listed."""
+    text, whole = put(offset, column, text), read_chemkin(TEXT)
+    with pytest.raises(ReadError):
+        read_chemkin(text)
+    thermo = read_chemkin(text, skip_unreadable=True)
+    assert thermo.species == {name: s for name, s in whole.species.items() if name != "JOINT"}
+    (remark,) = [r for r in thermo.remarks if "SKIPPED" in r]
+    assert f"JOINT (line {JOINT + 1 + offset}: " in remark
+    assert read_chemkin(TEXT, skip_unreadable=True) == whole
+
+
 def test_options_are_for_chemkin_files_only():
-    for options in ({"duplicates": "first"}, {"repair_columns": True}):
+    for options in ({"duplicates": "first"}, {"repair_columns": True}, {"skip_unreadable": True}):
         with pytest.raises(ValueError, match="CHEMKIN files only"):
             read_thermo("gri30.yaml", **options)
 
