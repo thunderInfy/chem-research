@@ -318,7 +318,8 @@ rest are VERIFIED at every pressure.
 | CRECK C1-C16 high temperature | 306 | 3/2/1/0 of 208 | 5/3/1/1 of 208 |
 
 The separate checker accepted every certificate. The survey lists the findings above F = 10 by line, what was not tested and
-why, and a comparison of our k with Cantera's.
+why, and a comparison of our k with Cantera's. For four of these lines we looked for the temperatures the fits were made for and
+did not establish them ([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)).
 
 **What the sums over a pair would take.** `--total` leaves PLOG channels out and calls such a pair incomplete. Two-molecule
 rates that do not depend on P are constant, hence convex, in ln P. So for plain and PLOG channels with positive A the

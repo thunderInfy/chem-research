@@ -15,8 +15,8 @@ in what we read.
 **What a verdict means.** k_lim is the Lennard-Jones collision rate, a model and not a law of nature. REFUTED says "k exceeds
 F times the Lennard-Jones collision rate at one exact temperature", and that is all that is proved. A reverse rate from
 thermo data is kf/Kc, so a large one can come from kf or from a thermo card. Where we name a likely cause below, it is marked
-as inferred. For four places we compared the numbers with the literature and with other versions of the files:
-[survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
+as inferred. For four places we compared the numbers with the literature and with other versions of the files, and for four
+PLOG lines we looked for the range of the fit: [survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
 The definitions are in [collision-limit.md](collision-limit.md).
 
 **Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
@@ -332,8 +332,8 @@ exponent is typical of a fit at one pressure over a limited range of T. We did n
 
 **DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
 - Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.6e23 times the limit.
-  The A printed equals k_inf of Baulch et al. (2005), 2.4e16 1/s, times Avogadro's number. The other numbers of its three
-  lines agree with the same table row. Inferred: a conversion from molecules to moles was applied to a first-order constant,
+  The A printed equals k_inf of Baulch et al. (1994, unchanged in 2005), 2.4e16 1/s, times Avogadro's number. The other
+  numbers of its three lines agree with both editions. Inferred: a conversion from molecules to moles was applied to a first-order constant,
   which should not get it. With 2.4e16 in a scratch copy the reverse is at most 0.60 times the limit. Our estimate, in
   floating point: the effective k as printed is about 1.6 times larger than with 2.4e16 at 1 atm, and more at higher
   pressure (1000-2000 K). We did not compute a flame. Details: [survey-sources.md](survey-sources.md).
@@ -385,6 +385,8 @@ printed digits they can be below 10. 124 directions could not be tested because 
   replaces them.
 - Line 19885 with its PLOG table is 30.9 times the limit at 500 K and 0.1 atm. At 0.01, 1, 10 and 100 atm the ratio at 500 K is
   7.6, 2.5, 3.6e-5 and 7.3e-7 (floating point). So the printed rate at 500 K falls by a factor of about 7e4 from 1 to 10 atm.
+  The source of the line is not established; a candidate paper gives rates for 800-2400 K
+  ([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)).
 - Its 528 entries of explicit reverse rates need a factor 17.3 to agree with any thermo data at every T.
 
 ## The wider range, 300-2500 K
@@ -490,8 +492,10 @@ point. Energies are in cal/mol, as in the files.
 
 Inferred: except for line 2029, a negative E or a large negative n makes the rate at low pressure grow steeply as T falls,
 so these may be fits used below the range they were made for. That would fit with AramcoMech having no PLOG finding above F
-= 10 on 500-2000 K. We did not establish it: we did not read the papers for the fitted ranges. For line 2029 the jumps
-between neighbouring pressures look like a property of the fits and not of the reaction; that too is only our reading.
+= 10 on 500-2000 K. We did not establish it. We looked for the sources of lines 4741, 4696, 2029 and 19885 and confirmed none.
+For 19885 a candidate paper gives rates for 800-2400 K, which would support this reading; for the others we found no range
+([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)). For line 2029 the jumps between
+neighbouring pressures look like a property of the fits and not of the reaction; that too is only our reading.
 
 ## Is the reader right? Comparison with Cantera
 
@@ -570,8 +574,8 @@ F = 1.
 - PLOG channels are not in the sums over a pair.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
-- We did not tell the authors. We looked at other versions of the files for four places only
-  ([survey-sources.md](survey-sources.md)), not for the other lines named here.
+- We did not tell the authors. We looked at other versions of the files for four places only, and
+  for the sources of four PLOG lines ([survey-sources.md](survey-sources.md)), not for the other lines named here.
 
 ## Commands
 
