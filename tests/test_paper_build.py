@@ -1,0 +1,76 @@
+"""The build step of tools/check.py on tiny papers: one good, and faults that it must refuse."""
+import importlib.util
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+
+spec = importlib.util.spec_from_file_location("tools_check", Path(__file__).parents[1] / "tools" / "check.py")
+check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check)
+
+needs_tectonic = pytest.mark.skipif(shutil.which("tectonic") is None, reason="tectonic is not installed: the build of papers is not tested")
+LONG = "a-long-label-" * 12
+GOOD = r"Section~\ref{s} and \cite{k}. \begin{thebibliography}{1}\bibitem{k} A book.\end{thebibliography}"
+
+
+def paper(root, body):
+    directory = root / "papers" / "tiny"
+    directory.mkdir(parents=True)
+    (directory / "main.tex").write_text("\\documentclass{article}\n\\begin{document}\n\\section{One}\\label{s}\n" + body + "\n\\end{document}\n")
+    (root / "outside.tex").write_text("Text from outside.\n")
+    return directory
+
+
+@needs_tectonic
+def test_good_paper_leaves_nothing_behind(tmp_path):
+    directory = paper(tmp_path, GOOD)
+    assert check.build_papers(tmp_path) == {"tiny": None}
+    assert [x.name for x in directory.iterdir()] == ["main.tex"]
+
+
+@needs_tectonic
+@pytest.mark.parametrize("body, message", [
+    (r"See \ref{nowhere}.", "Reference `nowhere' on page 1 undefined"),
+    (rf"See \ref{{{LONG}}}.", f"Reference `{LONG}' on page 1 undefined"),
+    (r"See \cite{nobody}.", "Citation `nobody' on page 1 undefined"),
+    (rf"See \cite{{{LONG}}}.", f"Citation `{LONG}' on page 1 undefined"),
+    (r"\nosuchcommand", "Undefined control sequence"),
+    (r"\input{../../outside}", "outside"),
+], ids=["ref", "long ref", "cite", "long cite", "command", "input from outside"])
+def test_faults_are_refused(tmp_path, body, message):
+    paper(tmp_path, body)
+    problem = check.build_papers(tmp_path)["tiny"]
+    assert problem and message in problem
+    assert "download" not in problem
+
+
+@needs_tectonic
+def test_link_to_a_file_outside_is_refused(tmp_path):
+    directory = paper(tmp_path, r"\input{inside}")
+    (directory / "inside.tex").symlink_to("../../outside.tex")
+    assert "inside" in check.build_paper(directory)
+
+
+@needs_tectonic
+def test_failed_download_is_named(tmp_path):
+    """An empty cache and no network: a proxy on a port where nothing listens."""
+    env = {**os.environ, "TECTONIC_CACHE_DIR": str(tmp_path / "cache"), "HTTPS_PROXY": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9"}
+    problem = check.build_paper(paper(tmp_path, GOOD), env)
+    assert "could not download its TeX files" in problem
+
+
+def test_missing_tectonic_fails_only_if_there_is_a_paper(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert check.report_papers(check.build_papers(tmp_path))
+    paper(tmp_path, GOOD)
+    assert not check.report_papers(check.build_papers(tmp_path))
+    assert "check FAILED: papers/tiny: tectonic is not installed" in capsys.readouterr().out
+
+
+def test_message_broken_over_lines_is_found():
+    text = "LaTeX Warning: Reference `s' on page 1 undefined on input line 3."
+    for i in range(len(text)):
+        assert check.undefined(text[:i] + "\n" + text[i:]), i
+    assert not check.undefined("LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.")

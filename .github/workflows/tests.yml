@@ -6,6 +6,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      # tectonic builds papers/*/main.tex in tools/check.py. The version is the one named there.
+      # The sha256 is the digest that GitHub shows for this file of the release (read on 28 December 2026).
+      - name: Install tectonic 0.17.0
+        env:
+          URL: https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz
+          SHA256: 8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7
+        run: |
+          mkdir -p "$RUNNER_TEMP/tectonic"
+          cd "$RUNNER_TEMP/tectonic"
+          curl -fsSL --retry 5 --retry-all-errors -o tectonic.tar.gz "$URL" || {
+            echo "::error::The download of tectonic failed. This is not an error in a paper: run the job again."; exit 1; }
+          echo "$SHA256  tectonic.tar.gz" | sha256sum -c - || {
+            echo "::error::The downloaded tectonic has the wrong sha256. This is not an error in a paper."; exit 1; }
+          tar -xzf tectonic.tar.gz tectonic
+          echo "$RUNNER_TEMP/tectonic" >> "$GITHUB_PATH"
+          ./tectonic --version
+      # The TeX files that tectonic downloads. A paper that needs a new package adds to them, so the key follows the papers.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-0.17.0-${{ hashFiles('papers/**/*.tex', 'papers/**/*.bib') }}
+          restore-keys: tectonic-0.17.0-
       # If a source site is down, the tests that need its files are skipped and listed; the build does not fail.
       - run: python3 -I tools/fetch.py
         continue-on-error: true
