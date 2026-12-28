@@ -178,15 +178,16 @@ pair itself.
 
 **What is summed.** Every direction tested above with these reactants: forward, explicit reverse and reverse from thermo,
 each line and direction once. A direction that gives back its own reactants would be left out and listed; there is none
-in these files. High-pressure limits are not in the sum.
+in the four files below. PLOG channels are in the sum, which is then tested
+[at every pressure](#plog-rates-at-every-pressure). High-pressure limits are not.
 
 **What is left out decides what a verdict means**, so there are three kinds of pair:
 
 | Kind | Left out | VERIFIED | REFUTED |
 |---|---|---|---|
-| complete | nothing | the total is within F k_lim | the total exceeds it |
-| complete for [M] -> 0 | only A + B (+M) and A + B + M, whose rates vanish as [M] -> 0 | the same, but only in the limit [M] -> 0 | the same in that limit; at every pressure if no left-out rate is negative |
-| incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative |
+| complete | nothing | the total is within F k_lim at every pressure | the total exceeds it, at P if the certificate names a P, otherwise at every pressure |
+| complete for [M] -> 0 | only A + B (+M) and A + B + M, whose rates vanish as [M] -> 0 | the same, but only in the limit [M] -> 0 | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if P is the lowest printed pressure of these channels |
+| incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative (at P, if there is one) |
 
 The checker proves for each falloff line that k -> 0 as [M] -> 0 on the whole range. This holds for the Lindemann form, for
 SRI, and for TROE if Fcent(T) > 0. It holds for every falloff line left out here whose numbers we can read. One we cannot
@@ -226,13 +227,13 @@ twice k_lim only in total. So the sum adds little to the list of violations in t
 
 | Pair | sum/k_lim, at least | every single direction is below | channels, k/k_lim at that T |
 |---|---|---|---|
-| JetSurF O+tC4H9 | 1.384 at 300 K; 1.262 at 500 K | 0.699; 0.637 | 1769f and 1770f, 0.69 each |
-| JetSurF O+NC12H26 | 1.375 at 2500 K | 0.242 | 3424f-3428f, 0.24 each; 3423f, 0.18 |
-| JetSurF O+NC11H24 | 1.311 at 2500 K | 0.253 | 3003f-3006f, 0.25 each; 3002f, 0.18; 3007f, 0.12 |
-| JetSurF O+NC10H22 | 1.227 at 2500 K | 0.262 | 2850f-2853f, 0.26 each; 2849f, 0.19 |
-| JetSurF O+NC9H20 | 1.146 at 2500 K | 0.273 | 2704f-2706f, 0.27 each; 2703f, 0.20; 2707f, 0.13 |
-| JetSurF O+NC8H18 | 1.059 at 2500 K | 0.286 | 2567f-2569f, 0.28 each; 2566f, 0.21 |
-| n-heptane HCO+OH | 1.052 at 300 K | 0.536 | 235f, 0.53; 283r, 0.52; 269r, 7e-16 |
+| JetSurF O+tC4H9 | 1.383 at 300 K; 1.261 at 500 K | 0.699; 0.638 | 1769f and 1770f, 0.69 each |
+| JetSurF O+NC12H26 | 1.374 at 2500 K | 0.242 | 3424f-3428f, 0.24 each; 3423f, 0.18 |
+| JetSurF O+NC11H24 | 1.310 at 2500 K | 0.253 | 3003f-3006f, 0.25 each; 3002f, 0.18; 3007f, 0.12 |
+| JetSurF O+NC10H22 | 1.226 at 2500 K | 0.262 | 2850f-2853f, 0.26 each; 2849f, 0.19 |
+| JetSurF O+NC9H20 | 1.146 at 2500 K | 0.274 | 2704f-2706f, 0.27 each; 2703f, 0.20; 2707f, 0.13 |
+| JetSurF O+NC8H18 | 1.059 at 2500 K | 0.287 | 2567f-2569f, 0.28 each; 2566f, 0.21 |
+| n-heptane HCO+OH | 1.051 at 300 K | 0.537 | 235f, 0.53; 283r, 0.52; 269r, 7e-16 |
 
 O+tC4H9 is the only one on 500-2000 K. In every case the excess is spread over several channels of similar size; none is
 one channel just below k_lim with small additions. All seven survive within the printed digits. That bound is
@@ -291,16 +292,16 @@ reaction line itself are not used. Pressures are in atm.
   that the sum is positive over the whole range we give no upper bound, so the verdict is UNKNOWN unless some T gives
   REFUTED. Sums proved to be zero or negative somewhere are reported by themselves. None of the files below has such an entry;
   hand-made tests cover the case.
-- Lines with PLOG are added only to other lines with PLOG. A plain or falloff duplicate of a PLOG line stays a direction of
-  its own.
+- In the test of single directions, lines with PLOG are added only to other lines with PLOG. A plain or falloff duplicate of
+  a PLOG line stays a direction of its own. The sums over a pair, below, add plain and PLOG lines.
 
 **What programs do.** The CHEMKIN theory manual [1] and Cantera's documentation and source [3] give this rule. They differ
 in details:
 - *Near a printed pressure.* CHEMKIN [1] uses the printed rate directly when P is within 1 % of it. Cantera has no such
   step. For lines with the same pressures nothing changes. For duplicates with different pressures the sum can then exceed
   its largest value at the merged pressures slightly: by our estimate at most by the factor by which one of the rates
-  changes over 1 % in P. Our proof is for the rule without this step. One tested sum has different pressures (AramcoMech
-  3.0, 4300 and 4307).
+  changes over 1 % in P. Our proof is for the rule without this step. One tested sum over duplicates has different pressures
+  (AramcoMech 3.0, 4300 and 4307). Of the sums over a pair, 17 in AramcoMech and 12 in CRECK do, on both ranges.
 - *Repeated pressures.* The theory manual [1] adds them. The input manual [2] says there should be only one entry per
   pressure. Cantera adds them, and so do we. None of the files has one.
 - *Order and number.* CHEMKIN asks for ascending order [2] and at least two pressures [1]. Cantera sorts, and accepts one.
@@ -321,14 +322,56 @@ The separate checker accepted every certificate. The survey lists the findings a
 why, and a comparison of our k with Cantera's. For four of these lines we looked for the temperatures the fits were made for and
 did not establish them ([survey-sources.md](survey-sources.md#5-for-which-temperatures-were-four-plog-lines-fitted)).
 
-**What the sums over a pair would take.** `--total` leaves PLOG channels out and calls such a pair incomplete. Two-molecule
-rates that do not depend on P are constant, hence convex, in ln P. So for plain and PLOG channels with positive A the
-argument above carries over: test the sum at the merged pressures of all channels of the pair. The program would have to
-take the channels of the pair at each merged pressure, with the interpolated rates described above, name the pressure in the
-certificate, and get a checker that rebuilds the same list. More terms mean more work per piece, but no new mathematics.
-Channels with (+M) are harder. At finite P they depend on the density and on the mixture, and we have no convexity argument
-for them. The high-pressure limit could serve as an upper bound where the broadening factor is at most 1, which is enough
-for VERIFIED but not for REFUTED. Until then such pairs would stay incomplete.
+**In the sums over a pair.** `--total` adds the PLOG channels of A + B to its other channels. A plain two-molecule rate does
+not depend on P. It is a constant in ln P, so adding it to a convex function leaves it convex, also when its A is negative. So
+if the PLOG rates are positive, the sum has its maximum over P at a merged pressure of all PLOG channels of the pair. We test
+it there, with the same interpolated rates and the same treatment of A <= 0 as for duplicates. The certificate names the
+pressure, and the checker rebuilds the channels and the pressures from the input files. Three points need care:
+
+- *Limit [M] -> 0.* Where (+M) channels are left out, the total at P -> 0 has the PLOG channels at their lowest printed
+  pressure. A sum VERIFIED at all merged pressures covers that limit. A sum REFUTED at a higher pressure says nothing about
+  the limit; it holds for the total at that pressure if no left-out rate is negative. In our runs no pair of this kind is
+  REFUTED at a pressure above its lowest.
+- *Limit P -> infinity.* The sum with kinf of A + B (+M) takes every PLOG channel at its highest printed pressure only. With
+  kinf, a PLOG rate at a lower pressure describes no state of the gas.
+- *"REFUTED only in total".* A single PLOG direction is tested at every pressure, so "no single direction is REFUTED at this
+  F" is about all pressures, not only the one at which the sum is largest.
+
+What stays left out is A + B (+M) and A + B + M. At finite P they depend on the density and on the mixture, and we have no
+convexity argument for them. The high-pressure limit could serve as an upper bound where the broadening factor is at most 1.
+That is enough for VERIFIED but not for REFUTED, and we have not done it.
+
+Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
+nothing but left-out channels, which get no sum.
+
+| Mechanism | T / K | | complete | complete for [M] -> 0 | incomplete | with high-pressure limits | no sum |
+|---|---|---|---|---|---|---|---|
+| Galway NOx | 500-2000 | before | 4/3/1/0 of 235 | 0 of 17 | 0 of 3 | 0 of 12 | 7 |
+| | | now | 4/3/1/0 of 239 | 0 of 17 | - | 0 of 12 | 6 |
+| | 300-2500 | before | 7/4/2/2 of 235 | 0 of 17 | 0 of 3 | 0 of 12 | 7 |
+| | | now | 7/4/2/2 of 239 | 0 of 17 | - | 0 of 12 | 6 |
+| AramcoMech 3.0 | 500-2000 | before | 20/17/9/4 of 2587 | 0 of 31 | 1/1/1/1 of 112 | 4/2/1/1 of 48 | 101 |
+| | | now | 26/22/10/5 of 2773 | 0 of 40 | 0 of 3 | 4/2/1/1 of 48 | 15 |
+| | 300-2500 | before | 36/24/12/8 of 2502 | 1/0/0/0 of 31 | 4/3/2/2 of 126 | 5/4/2/2 of 48 | 172 |
+| | | now | 46/32/17/10 of 2668 | 1/0/0/0 of 40 | 4/4/3/2 of 34 | 5/4/2/2 of 48 | 89 |
+| CRECK | 500-2000 | before | 8/5/4/2 of 7153 | 0 of 23 | 2/0/0/0 of 79 | 3/0/0/0 of 36 | 62 |
+| | | now | 13/7/5/2 of 7271 | 0 of 32 | - | 3/0/0/0 of 36 | 14 |
+| | 300-2500 | before | 22/16/7/4 of 7153 | 0 of 23 | 2/1/1/0 of 79 | 5/3/2/1 of 36 | 62 |
+| | | now | 29/20/9/5 of 7271 | 0 of 32 | - | 5/3/2/1 of 36 | 14 |
+
+Most of the change is in how many sums are complete. Every pair whose kind or verdict changed has a PLOG channel. Of the
+added REFUTED verdicts, all but one belong to pairs with a single PLOG direction that is REFUTED at the same F. The exception is
+IC4H8O+OH in AramcoMech on 300-2500 K, at F = 1: at 2500 K and 0.013 atm the sum is at least 1.294 k_lim, and each direction
+is at most 0.929 at any pressure. The channels are 4348r (PLOG, 0.92), 3985r (0.31), 3886f (0.06) and 4353r (PLOG, 1e-4).
+
+Seven other sums of these three files are REFUTED only in total, but PLOG is not the cause: five have no PLOG channel, and in
+the other two (CRECK C3H5-A+OH and C6H5O+O) it adds less than 1e-4 k_lim. The survey
+[lists them all](survey.md#pairs-refuted-only-in-total).
+
+In AramcoMech 3 incomplete pairs remain on 500-2000 K: C2H3+C2H3, C2H2+C2H4 and C3H3+CH3. Each has as a channel the reverse
+of a PLOG line C4H6+M<=>...+M (5544, 5549, 5559), that is A + B + M with PLOG. On 300-2500 K 31 more are incomplete, because
+thermo data end inside the range. "Incomplete" matters there too. For C4H6+OH on 300-2500 K the listed channels reach
+0.17 k_lim. With the left-out ones, Cantera gives 4.0 at 399 K and 1 atm, with thermo data outside their range.
 
 **Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. The KAUST tool, by its
 abstract, compares PLOG rates with the collision limit and was applied to three AramcoMech versions. So screening PLOG rates
@@ -347,12 +390,11 @@ source of the method.
 
 - Only these four mechanisms, and for PLOG the three named there; only at F = 1, 2, 10, 100.
 - For PLOG, "every pressure" holds for the interpolation rule given above, and says nothing about how good that rule is.
-- The sum over all reactions of A + B covers two-molecule rates only. Where A + B (+M) or A + B + M is left out, we did not
-  test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
+- The sum over all reactions of A + B covers two-molecule rates only, plain and PLOG. Where A + B (+M) or A + B + M is
+  left out, we did not test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
   body.
-- Not supported, and listed in the output: PLOG channels in the sums of `--total`, Chebyshev, other rate forms, FORD/RORD
-  orders, non-integer coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms
-  had a direction left out for one of these reasons.
+- Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
+  coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for one of these reasons.
 - For falloff reactions only P -> infinity is tested, not a finite pressure.
 - We did not test whether any of this changes a computed ignition delay or flame speed.
 
