@@ -4,7 +4,7 @@
 # ///
 """Float estimates that go with kpoint.py: what the slack in g costs, and how far rho.json is from the density it leads to.
 
-    uv run experiments/rhfpsp/measure.py width              # 4A_f, B, alpha and the width (11)' for several U and m
+    uv run experiments/rhfpsp/measure.py width 0.003        # 4A_f, B, alpha and the width (11)' for several U and m, given |rho~ - rho|
     uv run experiments/rhfpsp/measure.py step 300 8 12 16   # one step from rho.json at 300 Ry on three k-grids
 
 Nothing here is proven, and kpoint.py uses nothing from here.
@@ -23,7 +23,7 @@ estimate = kpoint.estimate
 TOP = -0.1819                       # top of the band in the estimate of section 3 (4^3 grid, 200 Ry)
 
 
-def width(excess=5.7e-7, mismatch=0.003, tail=1.1e-5):
+def width(mismatch, excess=5.7e-7, tail=1.1e-5):
     e3, crystal = estimate.bounds(), estimate.Crystal(ecut=20)
     print(f"<u-l> {excess}, |rho~-rho| {mismatch}, tail 4 tau {4 * tail:.1e}\nU, mu, g, m: 4A, alpha, 2B, density term, width")
     for top in (TOP, -0.1805, -0.180, -0.179, -0.175):
@@ -67,4 +67,4 @@ def step(ecut, *grids):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    {"width": width, "step": step}[what](*map(int, rest))
+    width(float(rest[0])) if what == "width" else step(*map(int, rest))
