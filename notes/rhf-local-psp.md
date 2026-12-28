@@ -560,9 +560,9 @@ All levels are those of H(k) = D_k² + V^c + V_rho with the rho of the certifica
 | exactly N levels below mu, none in (mu − g, mu + g), at every grid point | at each orbit at most one level below nu and ū ≤ U. With mu = (nu + U)/2 and g = (nu − U)/2 these are mu + g and mu − g. The other points of the orbit have the same levels |
 | (3)' at k = 0 for each (a, b) in use | `kinetic`, with the same rho. A certificate whose constants use an a that is not in its list is refused |
 | one k per orbit | the proof in the k-grid note uses of a symmetry only that it is orthogonal, maps Λ* to itself and leaves V and rho unchanged. This holds for all 48 operations of the cube: V_G depends on \|G\| only, and rho is given per orbit. That note had 12 because its crystals have fewer |
-| (12)': r > 2c + \|G\| | r = 20 and \|G\| ≤ 2, so s ≥ 15.7. The function guards this with an `assert`; with the fixed r it cannot fail |
+| (12)': r > 2c + \|G\| | r = 20 and \|G\| ≤ 2, so s ≥ 15.7. The function raises an exception if s ≤ 0; with the fixed r this cannot happen |
 
-*r = 20 instead of 7.* The k-grid checker adds up to |K| = 7 and gives the rest to (12)'. At Γ this gives c_w = 0.905 at t = 1; r = 20 gives 0.651 and r = 26 gives 0.645. alpha and B are proportional to c_w. r = 20 costs 0.5 CPU s per k-point.
+*r = 20 instead of 14.* The k-grid checker adds up to |K| = 14 and gives the rest to (12)'. At Γ this gives c_w = 0.670 at t = 1; r = 20 gives 0.651 and r = 26 gives 0.646. The tests of the helium checker use r = 7, for speed, which gives 0.905. alpha and B are proportional to c_w. r = 20 costs 0.5 CPU s per k-point.
 
 *c_w at every orbit.* (8)' and (9)' need c_w at the grid points, so the checker computes it at one k of each orbit and takes the largest. That is less than a tenth of the time per k-point, so we did not look for one bound for all k.
 
@@ -572,12 +572,16 @@ All levels are those of H(k) = D_k² + V^c + V_rho with the rho of the certifica
 
 The k-points go one by one, as exact fractions, into an append-only file with one line each. A killed run goes on from there; a line that was cut off is dropped. Each line carries a hash of the model, rho, m, every parameter and the source files of the checker, and a
 second one of the line itself. A line that does not match is computed again. The hash does not say that a line makes sense, so every value is checked before it is used: l, ū, the margin, the norm beyond the cutoff and
-c_w² must be exact fractions written as text, with l ≤ ū, no negative margin or norm and c_w² > 0; the density must be a list of integers of the right length and size. Otherwise the result is UNKNOWN. The claimed energies are not in the hash, so they can be put in after the run. **The final sum trusts this file**: the hash is there against mistakes, not against someone who writes false lines. `--recompute` starts
-without it. The two worker processes load the source files anew; if these have changed since the run began, nothing more goes into the log.
+c_w² must be exact fractions written as text, with l ≤ ū, no negative margin or norm and c_w² > 0; the density must be a list of integers of the right length and size. Otherwise the result is UNKNOWN. The claimed energies are not in the hash, so they can be put in after the run. **The final sum trusts this file**: hash and seal find accidents, not
+forgery. The hash covers the sources only: not the versions of Python and of the libraries, which each line notes and the report prints but nothing compares; not compiled files (.pyc) that do not match their sources; not changes in memory. `src/chemcert/outward.py`, which `rhf3/check.py` loads for its own printing, is not in it either; the helium checker does not use it.
+
+`--recompute` starts without the old log. It locks it, so the log of a run in progress stays where it is, renames it to LOG.old and creates the new one only if no file of that name exists. Otherwise it stops. The two worker processes load the source files anew; if these have changed since the run began, nothing more goes into the log.
 
 What the program prints as a bound is rounded outward from exact numbers: the width, its terms and c_w up, the margins and 2⟨l⟩ down. Times and memory are rounded to nearest.
 
-The conditions on which soundness depends raise an exception and are not `assert`s, in `kpoint.py` as well.
+The conditions on which soundness depends raise an exception and are not `assert`s, which `python -O` drops, in `kpoint.py` and the older checkers it imports as well. One `assert` is left in the hashed files, in `split_product` of `estimate.py`; it belongs to a float estimate that the checker does not call.
+
+**Second reading.** This section and `check.py` have had a second reading. It found that `--recompute` could use old results: if LOG and LOG.old were two names of one file, the rename did nothing. This is repaired. The reader had no numpy and no python-flint and did not run the real program, so the numbers here have not been reproduced by that reading.
 
 ### U, and the pairs (a, b)
 
@@ -640,7 +644,7 @@ The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB 
 
 - A true claim is VERIFIED, a false one REFUTED, one inside the enclosure UNKNOWN.
 - The bounds hold against floats: l and ū; A_f and B against the grid errors measured with a finer grid, and all of A_f, B and alpha against our own evaluation of the formulas; c_w against long direct sums; D; the part of the density beyond the cutoff.
-- Rejected: an orbit missing, listed twice or with a wrong size; a log from another rho, m, nu, U, b, t, cutoff or source file; U above which a level lies; a pair that is not proven; a wrong gap; a certificate without the tail; a k so far out that int64 would wrap; values in the log of a wrong type, range or length, even with a matching hash; source files that change during a run; arguments that the command would ignore.
+- Rejected: an orbit missing, listed twice or with a wrong size; a log from another rho, m, nu, U, b, t, cutoff or source file; U above which a level lies; a pair that is not proven; a wrong gap; a certificate without the tail; a k so far out that int64 would wrap; values in the log of a wrong type, range or length, even with a matching hash; source files that change during a run; arguments that the command would ignore; `--recompute` while another run writes the log, or if LOG.old is the log itself.
 - A failure of the float eigensolver counts as "not proven" at that k-point and does not end the run.
 - Printed bounds lie on the safe side of the exact numbers.
 - A run killed with SIGKILL while two processes were at work, then started again with a torn last line, gave the same enclosure as an uninterrupted one. This was done once by hand. The test suite does it by cutting the log.
@@ -667,7 +671,7 @@ All numbers in this table are rounded up:
 | 2⟨ū − l⟩ | 1.1e-6 | mean over 18 orbits |
 | ½(\|rho~ − rho\| + alpha + 2B)² | 4.74e-4 | the next three |
 | alpha = 0.0184 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
-| 2B = 0.0119 | | enclosure, with the same c_w |
+| 2B = 0.0119 | | enclosure, with c_w = 0.600 at Γ: B takes c_w at t = 1.5, the t of the density, and alpha at t = 1 |
 | \|rho~ − rho\| = 6e-4 | | the guess above. 2e-4 would give a width of 5.6e-4, and 1.5e-3 a width of 6.0e-4 |
 | **width** | **5.7e-4** | |
 
