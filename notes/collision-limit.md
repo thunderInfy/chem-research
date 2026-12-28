@@ -287,9 +287,10 @@ reaction line itself are not used. Pressures are in atm.
   with A > 0 this is again of the form A T^n exp(-E/RT), and we use it. Otherwise we bound it by the weighted mean of the
   two neighbours, which is enough for VERIFIED and is never used for REFUTED. The verdict can then be UNKNOWN. It never was
   in our runs.
-- If an A is not positive, the sum at that pressure could be zero or negative, and ln k would not exist. So VERIFIED
-  needs a proof that the sum is positive over the whole range; without it the verdict is not VERIFIED. Sums proved to be zero or negative somewhere are
-  reported by themselves. None of the files below has such an entry; hand-made tests cover the case.
+- If an A is not positive, the sum at that pressure could be zero or negative, and ln k would not exist. Without a proof
+  that the sum is positive over the whole range we give no upper bound, so the verdict is UNKNOWN unless some T gives
+  REFUTED. Sums proved to be zero or negative somewhere are reported by themselves. None of the files below has such an entry;
+  hand-made tests cover the case.
 - Lines with PLOG are added only to other lines with PLOG. A plain or falloff duplicate of a PLOG line stays a direction of
   its own.
 
