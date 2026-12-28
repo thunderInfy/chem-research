@@ -13,7 +13,9 @@ A lower bound on size(T) is a cycle of reactions whose net reaction is empty: ln
 thermo data. An upper bound is a set of free energies, one number per species. These are free numbers, or free
 functions of T for a whole range. They are not a NASA fit, and their cp, h and s need not be realistic.
 
-**Limit.** We do not know whether any of this changes a computed ignition delay. We have not tested it.
+**Effect on a simulation.** For one n-heptane/air mixture, making the 301 entries that are off by more than 10 consistent
+with the thermo file changes the computed ignition delay by up to 8.1 % if kr is replaced, and by up to 14.3 % if kf is
+([ignition-delay.md](ignition-delay.md)). Other mixtures, mechanisms and quantities are not tested.
 
 **Resolution.** A small size means little if the printed digits are too coarse to show a larger one. So the tables give
 the resolution beside the size as printed. For the worst cycle c found at T it is sum |c_r| u_r / sum |c_r|, where u_r is
