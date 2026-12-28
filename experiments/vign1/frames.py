@@ -340,11 +340,19 @@ def _row(job):
     return ROWS[name](DATA, steps)
 
 
-def _halved(limit):
-    sources = [*SOURCES, halved, between, Data.pieces, Data.inside, Data.scaled, lagrange, nine, comparison, limit]
-    a = kept(f"{CASE}-halved-{limit}", sources, lambda: halved(DATA, 360, limit))
-    fine = between(DATA, a["times"])
+def subdivided(case, data, sources, limit, start=360, degree=4):
+    """The data on the subintervals of the rule "halved", with Q for fixed S; data and sources from `prepare`."""
+    sources = [*sources, halved, between, Data.pieces, Data.inside, Data.scaled, lagrange, nine, comparison, limit]
+    if (start, degree) != (360, 4):
+        sources += [start, degree]
+    a = kept(f"{case}-halved-{limit}", sources, lambda: halved(data, start, limit, degree))
+    fine = between(data, a["times"])
     fine.frames["fixed"] = a["q"]
+    return fine
+
+
+def _halved(limit):
+    fine = subdivided(CASE, DATA, SOURCES, limit)
     steps = (len(fine.times) - 1) // 8
     return [steps, fine.follow(steps, "fixed"), *(fine.follow(steps, "fixed", 4, r) for r in WIDTHS)]
 
