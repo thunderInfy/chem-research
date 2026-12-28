@@ -190,6 +190,43 @@ def test_third_body_forms(tmp_path):
             reactor(line, name)
 
 
+REFUSED = {
+    "TROE without (+M)": ("rate form", "A+B=>B+B 1.0E13 0 3000\nTROE/0.5 100 1000/"),
+    "TROE without LOW": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nTROE/0.5 100 1000/"),
+    "TROE twice": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000/ TROE/0.6 100 1000/"),
+    "orders": ("orders", "A+B=>B+B 1.0E13 0 3000\nFORD/A 2/"),
+    "T*** = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 0 1000/"),
+    "T* = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 0/"),
+}
+ACCEPTED = {
+    "both marked": "A+B=>B+B 1.0E13 0 3000\nDUP\nA+B=>B+B 2.0E13 0 3000\nDUPLICATE",
+    "one line for each direction": "A+B=>B+B 1.0E13 0 3000\nB+B=>A+B 2.0E13 0 3000",
+    "with and without a third body": "A=>B 1.0E13 0 3000\nA+M=>B+M 2.0E13 0 3000\nA(+M)=>B(+M) 1E13 0 0\nLOW/1E16 0 3000/",
+    "T** given": "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000 5000/",
+}
+
+
+def test_lines_that_do_not_say_one_thing(tmp_path):
+    """Keywords that would not be used, forms that programs read differently, repeated lines that nobody declared."""
+    files = tmp_path / "mech.txt", tmp_path / "therm.txt"
+    files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
+
+    def reactor(lines):
+        files[0].write_text(mechanism_text(lines + "\nA+B=>C+B 2.5E12 0 3000"))
+        return reactor_of(problem_of(files, 1100, 101325, {"A": "1"}, ["A", "C"]), *files)
+    for lines in ACCEPTED.values():
+        reactor(lines)
+    wrong = []
+    for name, (message, lines) in REFUSED.items():
+        try:
+            reactor(lines)
+            wrong.append(f"{name}: accepted")
+        except ValueError as error:
+            if not re.search(message, str(error)):
+                wrong.append(f"{name}: {error}")
+    assert not wrong
+
+
 def test_species_that_only_collides(tmp_path):
     """D2 stands on both sides of one reaction and in no other: constant, no variable, but in the rate."""
     files = tmp_path / "mech.txt", tmp_path / "therm.txt"

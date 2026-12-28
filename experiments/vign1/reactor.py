@@ -181,7 +181,7 @@ class Reactor:
         if r.orders or r.left.get("M", 0) > 1:
             raise ValueError(f"line {r.line}: orders other than mass action")
         data = dict(zip(r.keywords, r.data))
-        if len(data) != len(r.keywords) or set(data) - {"LOW", "TROE"} or r.falloff != ("LOW" in data):
+        if len(data) != len(r.keywords) or set(data) - {"LOW", "TROE"} or r.falloff != ("LOW" in data) or "TROE" in data and not r.falloff:
             raise ValueError(f"line {r.line}: this rate form is not supported")
         if r.falloff and r.equation.count("(+M)") + r.equation.count("(+m)") != 2:
             raise ValueError(f"line {r.line}: a falloff reaction with one named collider is not supported")
