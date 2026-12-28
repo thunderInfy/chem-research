@@ -8,7 +8,8 @@
     uv run experiments/rhfpsp/make.py draft 36             # certificates/helium-36.json, from rho.json, with no claim about the energy
     uv run experiments/rhfpsp/make.py claim CERT LOW HIGH  # puts in E_low and E_high, as printed by check.py after the full run
 
-A step takes the density of the lowest states in the potential of rho.json. No mixing is needed: the gap is large and the response weak.
+A step takes the density of the lowest states in the potential of rho.json. A step passes on about a
+third of an error in rho (floats, 8^3 grid at 300 Ry), so the steps converge without mixing.
 The free constants (a, eta, t, rel) come from the scan in ../rhf3k/make.py.
 """
 import importlib.util
@@ -34,7 +35,7 @@ from flint import ctx
 
 kpoint, scan = measure.kpoint, load("rhf3k_make", HERE.parent / "rhf3k" / "make.py")
 MODEL = {"kind": "rhf-3d", "lattice": "fcc", "k": "full zone", "a_bohr": kpoint.A_HE, "pairs_per_cell": 1, "pseudopotential": kpoint.HELIUM}
-PAIRS = [("0.35", "1.60", 166, 624), ("0.65", "5.1", 166, 624)]                # (3)': a, b in Ry, E and F in units of u
+PAIRS = [("0.35", "1.60", 166, 624), ("0.65", "5.1", 166, 624)]                # (3)': a, b in Ry, E and F in units of u; the second is for (8)
 
 
 def write_rho(ecut, *grids):
