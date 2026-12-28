@@ -18,7 +18,17 @@ How, with s in [-1, 1] on the subinterval:
   4. The remainder, and J~ in the tube minus J~ on x(s), are bounded by |V| |.| |P|. The second is the derivative of J~ along any
      direction in the tube, at any point of the tube (mean value theorem), from a series of two terms.
 
-The tube is |x_i - x_i(s)| <= r max(|x_i(s)| on the subinterval, |x_i| at the reference time of frames.py); for T that is r T."""
+The tube is |x_i - x_i(s)| <= r max(|x_i(s)| on the subinterval, |x_i| at the reference time of frames.py); for T that is r T.
+With --parts, "the subinterval" is here and above the part.
+
+What a checker would have to add:
+  - Joins. M says nothing about them. x(t) is fitted on each subinterval by itself and jumps at the ends, and the two polynomials P
+    that meet there agree with the same float Q only up to rounding. z must be multiplied by a bound of |P_new^-1 P_old| and the
+    jump of x added to the error; `growth` does neither.
+  - Parts. `split` computes the coefficients on each part in floats. The parts cover [-1, 1] exactly, but their x and P are not
+    exactly those of the whole, so neighbours differ by rounding at the common end. Either the certificate holds the polynomials of
+    the parts, and each common end is a join as above, or the shift has to be done in balls. Lengths are rounded floats too.
+  - The NASA range. J uses for each species the polynomial that holds at T0, and `enclose` does not check that T stays there."""
 import argparse
 import multiprocessing
 import os
