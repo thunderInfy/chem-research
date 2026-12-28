@@ -163,7 +163,7 @@ Except in `rhfpsp`, the potentials are models with few Fourier coefficients. Non
 
 [`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
 constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
-hydrogen. Methane with GRI-Mech 3.0 is out of reach at a reasonable cost: [notes/validated-ignition.md](notes/validated-ignition.md).
+hydrogen. For methane with GRI-Mech 3.0 nothing is proved yet: [notes/validated-ignition.md](notes/validated-ignition.md).
 
 ## Merge check
 

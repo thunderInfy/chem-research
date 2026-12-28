@@ -8,14 +8,14 @@
 which is a width of 5.3e-15 of the delay. A separate checker re-checks the certificate in 12 s. For methane/air at 1500 K the
 same kind of bound would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
 with about 40 correct digits and an estimated 26 CPU days with our code. Another bound (moving coordinates) grows by about 1.5e4 there, with
-its rates enclosed over whole steps and not only sampled. The path and the product of the steps are still floating point, so this proves
-nothing about methane. It does make a checker worth building. We have not built it.
+its rates enclosed over whole steps and not only sampled. Around a better solution, with its defect and the joints included, that bound
+closes in a floating-point computation with a large margin and for 1.4 CPU hours. This proves nothing about methane: there is no checker yet.
 
 This is a statement about a model: a mechanism, its thermo data and an ideal reactor. It says nothing about how long real
 hydrogen takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than this width.
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
-[tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py).
+[tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py).
 
 ## 1. The claim and what it assumes
 
@@ -217,20 +217,68 @@ every x with |x_i − x_i(t)| ≤ r |x_i|, |x_i| its largest value there or, if 
 
 The rule set before these runs was: build the checker if the growth at r = 1e-10 is below 1e6 for under about 2 CPU hours. **The last two rows meet it, the
 first does not.** Without splitting all three give more than 1e108. The first row starts at 9.4e5 because its Q follows a slightly different J. The last row
-changes two things at once, so we cannot say which one helped. The frame times are upper estimates from wall times. Finding the parts to split adds 0.2 h.
+changes two things at once, so we cannot say which one helped. One of its subintervals, at 1.433e-07 s, stayed above that limit
+(exp(0.184)), because 32 nodes allow no shorter one. The frame times are upper estimates from wall times. Finding the parts to split adds 0.2 h.
 
-What this does not show. x(t) is a fit to a floating-point trajectory (tolerance 1e-9) and its defect was not looked at. It jumps where subintervals meet,
+What these three rows do not show (the next part looks at some of it). x(t) is a fit to a floating-point trajectory (tolerance 1e-9) and its defect was not looked at. It jumps where subintervals meet,
 in the first two rows at 287 of 743 joints by more than 2e-10 of |x_i|, so no single solution stays in the tube r = 1e-10; a real certificate needs a better x(t). The growth is a
 floating-point product, and the change of P and x at the joints is not in it (for P it is rounding, about 1e-14). It is one mechanism, one temperature,
 pressure and mixture, and we chose the splitting, the 32 nodes and the second shortening after seeing earlier results.
 
-So for methane at a reasonable cost two things are missing:
+**A better x(t)** (`collocation.py`). One polynomial of degree 20 after another, from t = 0 with all radicals exactly zero. Each satisfies the equations at the 20 Radau
+points of its piece. Newton's method in floats finds it, but the residual is evaluated with 160 bits and the correction repeated until it is small enough.
+All coefficients are integers times a power of two that is fixed per variable, so each piece starts exactly where the last one ended: every jump is 0.
+The step is chosen so that the length times the defect, looked at in three points, stays below 1e-26 of |x_i|, or of its value at 3.7 µs if that is larger.
 
-1. A checker for c), with P in the certificate. It has to enclose P⁻¹(J P − P') as a function of time: an interval for J times an interval for P would lose the
-   cancellation below the diagonal. The enclosure above does this; the joints, the defect and the growth in ball arithmetic are missing.
-2. A stiff solver of high order that gives polynomials with a defect small enough.
+| Case | Degree, tolerance | Pieces | Solver, CPU | Delay in s, **not proven** |
+|---|---|---|---|---|
+| Hydrogen, 1100 K | 20, 1e-26 | 101 | 12 s | 7.82903318798869796546422488230e-5 |
+| | 20, 1e-22 | 53 | 8 s | 7.82903318798869796546422488372e-5 |
+| | 16, 1e-22 | 79 | 9 s | 7.82903318798869796546422488431e-5 |
+| GRI-Mech 3.0 without N and C3 | 20, 1e-26 | 131 | 499 s | 1.09843119412353263692513950089e-3 |
+| | 20, 1e-22 | 82 | 254 s | 1.09843119412353263692513913783e-3 |
+| | 16, 1e-22 | 131 | 300 s | 1.09843119412353263692513931398e-3 |
+| GRI-Mech 3.0 | 20, 1e-26 | 132 | 847 s | 1.10020155838986887224865870003e-3 |
+| | 20, 1e-22 | 86 | 419 s | 1.10020155838986887224865867389e-3 |
 
-A third limit is the NASA breakpoints. GRI-Mech 3.0 has a species with Tmid = 1478 K and most at 1000 K, so 1500 K was chosen to avoid
+The hydrogen delays lie in the proven interval of section 4. That is the independent check of the solver, to 14 digits. The settings agree to a relative
+3e-28 for hydrogen, 4e-25 for the reduced methane case and 3e-26 for GRI-Mech 3.0. They share one code and one first guess, so
+this shows convergence, not correctness. Cantera 3.2.0 at its tightest tolerance (1e-14) differs by 1.4e-13 for the reduced case and 1.6e-13 for GRI-Mech 3.0,
+and at 1e-12 by 1.4e-11 and 1.1e-11.
+
+**Its defect.** Collocation makes x' − f(x) zero at the nodes, so we enclose it over whole parts of each piece with the function of the checker (`Model.defect`).
+For GRI-Mech 3.0 the largest value of length times defect is 2.7e-25 of the unit above (of 400 K for T), in T at 7.3e-11 s; the median over the subintervals is 4e-27.
+
+**Would the bound close?** (`closing.py`) We let the frame follow J on the new x(t) (32 nodes), enclosed the matrix M for a tube of relative width r, and solved
+z' = M z + |P⁻¹ S⁻¹ defect| from the rounding at t = 0 to the end, with |P_new⁻¹ P_old| at each joint. The table compares the resulting bound of |x_i − x_i(t)| with the
+tube r max(|x_i|, value at 3.7 µs), for each variable on each subinterval. Below 1 it closes. The rule set before the runs asks for less than 0.1 at some r ≤ 1e-8, and
+less than about 3 CPU hours for solver, frame and enclosures together.
+
+| Case | Subintervals | Growth at r = 1e-10 | Largest bound / tube, r = 1e-10 | r = 1e-8 | Where | CPU, all steps |
+|---|---|---|---|---|---|---|
+| Hydrogen, 1100 K | 655 | 6.8e3 | 2.5e-11 | 2.5e-13 | OH at 2.6e-8 s | 0.05 h |
+| GRI-Mech 3.0 without N and C3 | 954 | 5.4e3 | 4.2e-8 | 4.2e-10 | C at 2.2e-7 s | 1.1 h |
+| GRI-Mech 3.0 | 953 | 8.5e3 | **3.6e-6** | 4.1e-8 | HCCOH at 6.9e-5 s | 1.4 h |
+
+**By that rule it closes.** For GRI-Mech 3.0 the bound is at most 3.6e-6 of the tube at r = 1e-10. The CPU time is 0.24 h for the solution, 0.10 h for the frame, 0.29 h for the defect and
+0.78 h for the enclosures, 0.16 h of that to find the parts to split. Nearly all of the bound comes from the defect. Without it, only the rounding at t = 0 and the
+joints are left, and the ratio is 5e-18. Leaving out the joints changes no digit shown. So the tolerance could be looser: at 1e-22 the bound should be about 1e4 times
+larger, still below the limit for GRI-Mech 3.0. That is an estimate, we did not run it. Close to t = 0, where the radicals start from zero, the ratio is below 2e-7.
+
+Enclosed here: M for the tube around x(t) rounded to floats, and the defect. In floats, so not proven: the largest |P| and |P⁻¹| (at 9 points per subinterval),
+the solution z, and its maximum inside a subinterval. As a check of `closing.py` we compared, for hydrogen at every third subinterval, the bound for the 1e-22 solution with its distance
+to the 1e-26 solution: the distance is at most 1e-4 of the bound. So the bound is not too small there, and far from sharp. The bound on the error of the delay that comes out (1.5e-26 s for GRI-Mech 3.0) is therefore an estimate.
+
+The frame has a new difficulty. From about 8.3e-4 s on, a pair of eigenvalues of J near −6.7e6 /s is complex (looked at in the reduced case). Then no Q makes Qᵀ J Q triangular for long, and Q keeps
+turning, with a fast flip every 1e-5 s or so. There 29 subintervals (32 in the reduced case) stay above the exp(0.1) limit, up to exp(0.92). Splitting them for the enclosure was enough.
+
+Changed after seeing results: the step control. It first looked at the defect only at the start of a piece. A test with a known solution showed that in the fast variables the defect between
+the nodes can be up to about 1e6 times larger. It now also looks at two points between nodes, and all solutions in the table were computed after that. The rule was not changed.
+
+So for methane one thing is missing: a checker for c), with x(t) and P in the certificate. It has to enclose P⁻¹(J P − P') as a function of time: an interval for J times an interval for P
+would lose the cancellation below the diagonal. `enclose.py` does this. The bounds of |P| and |P⁻¹|, the joints, z in ball arithmetic and the crossing of T0 + 400 K are missing.
+
+Another limit is the NASA breakpoints. GRI-Mech 3.0 has a species with Tmid = 1478 K and most at 1000 K, so 1500 K was chosen to avoid
 crossings. A start below 1478 K needs the crossing argument of section 1.
 
 ## 6. Earlier work
@@ -273,14 +321,14 @@ delay but do not bound it; we saw only titles and abstracts.
 |---|---|---|
 | Hydrogen-size mechanisms, one NASA range | **Go** | Proved intervals at 1100 and 1200 K, checked in 12 s |
 | Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
-| Methane with bound c) | **Go** for a checker; no proof yet | Growth 1.5e4 at r = 1e-10 with enclosed rates, about 1.6 CPU hours; path and product in floating point; no checker, no stiff solver |
+| Methane with bound c) | **Go** for a checker; no proof yet | Bound 3.6e-6 of the tube at r = 1e-10, around a solution with enclosed defect, 1.4 CPU hours; frame maxima and z in floating point; no checker |
 
 - **Proved**, given the trusted code: the intervals of section 4.
 - **Tested:** f and J against Cantera and differences, the small system against quadrature, rejection of damaged certificates.
-- **Enclosed**, but only around a fitted path: the matrices behind the second table on c) in section 5.
-- **Measured without proof:** all growth factors, the timings, exp(71 r), the Cantera errors.
+- **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
+- **Measured without proof:** both methane delays, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
-- **Conjectured:** that the growth for c) stays of that order around a true solution, with the joints and the defect included.
+- **Conjectured:** that a checker with the remaining steps in ball arithmetic closes too, at a similar cost.
 
 Only one mechanism, one mixture, one pressure and two temperatures were tried. Near the explosion limits the growth can be much larger, and we have not looked.
 
@@ -291,9 +339,12 @@ Only one mechanism, one mixture, one pressure and two temperatures were tried. N
     uv run python experiments/vign1/scaling.py gri30 --steps 600
     uv run python experiments/vign1/frames.py gri30     # also h2 and gri30-c2; 17 minutes the first time, on a busy machine
     uv run python experiments/vign1/enclose.py gri30 --all --parts 8 --nodes 32    # about 1.6 CPU hours; --nodes 0: first row
+    uv run python experiments/vign1/collocation.py gri30    # also h2, gri30-c2; --degree 16 --tolerance 1e-22
+    uv run python experiments/vign1/closing.py gri30    # 1.4 CPU hours together with the line before, 2 processes
     uv run python experiments/vign1/search.py out/h2.json
     uv run python experiments/vign1/check.py out/h2.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
     uv run python experiments/vign1/compare.py out/h2.json
+    uv run python experiments/vign1/compare.py gri30 1.10020155838986887e-3
 
 The 16-node row is from an earlier `enclose.py` (commit "[Ignition] Let the frame follow the fitted solution"), before the second shortening; `--nodes 16` now shortens as well.
 
