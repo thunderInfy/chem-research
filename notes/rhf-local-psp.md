@@ -1,14 +1,14 @@
 # A published local pseudopotential: fcc helium, tail bounds and go / no-go
 
 2026-12-28. This asks whether the full-zone energy enclosure of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the k-grid note"), built on
-[rhf-3d.md](rhf-3d.md) ("the 3D note"), also works for a published pseudopotential, whose Fourier coefficients never end. No checker and no
-certificate here.
+[rhf-3d.md](rhf-3d.md) ("the 3D note"), also works for a published pseudopotential, whose Fourier coefficients never end. Section 7
+has a checker for one k-point, run at 12 of the 1240. There is no certificate and no certified energy here.
 
 **What a certified number would mean.** It would be about one stated model: reduced Hartree–Fock, so no exchange and no correlation; a
 pseudopotential that was fitted for LDA, not for this model; one atom per fcc cell, nuclei fixed. It would not be the energy of solid helium.
 
-**Answer: go**, for helium at a = 7.4 bohr. **[estimate]** A proven width of about 6e-4 Ry per cell for about 1.9 CPU-hours and a certificate of
-some 20 kB. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
+**Answer: go**, for helium at a = 7.4 bohr. **[estimate]** A width of about 6e-4 Ry per cell for about 2.5 CPU-hours (2.0 to 3.7) and a certificate of
+some 30 kB. The time is extrapolated from the checker of section 7, with real enclosures, at 12 k-points. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
 
 - The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.4e-5 Ry of width and one line of proof.
 - The short core does need 600 Ry and 25,000 plane waves, but only for the trial vector, which never enters a matrix. The matrices have
@@ -19,7 +19,8 @@ some 20 kB. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
 Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float numbers that nothing certifies, **[conjectured]** neither. The
 proofs have been read once by a second reader, a separate model (OpenAI gpt-6.3-astra, effort high) that saw this note, the k-grid note and the 3D
 note and nothing else of the repository. It found no error in the bounds (1), (2), (6) to (9); the points it raised are corrected below. That is a
-reading, not a formal proof, and it did not cover section 3, the older notes or any code. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py). A prime marks an equation of the
+reading, not a formal proof, and it did not cover sections 3 and 7, the older notes or any code. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py),
+the checker [`kpoint.py`](../experiments/rhfpsp/kpoint.py); **[checked]** marks what the checker proved in a run. A prime marks an equation of the
 k-grid note: (3)' is its (3).
 
 ## 1. The model
@@ -79,7 +80,7 @@ If (R − 2c) r_loc ≥ √2, then
 For y in the Voronoi cell of G, |y| − c ≤ |G|, so |V_G| ≤ f(|y| − c)/Ω there, provided |y| − c ≥ √2/r_loc, which holds because |y| > R − c. The cells are
 disjoint and have volume (2π)³/Ω. ∎
 
-A checker would sum up to a larger radius directly and use (2) beyond it. The integral is a combination of Gaussians, error functions
+The checker sums up to |G| = 42.5 bohr⁻¹ directly and uses (2) beyond it, where it is 8.5e-12 Ry. The integral is a combination of Gaussians, error functions
 and, because (s + c)²/s² contains 2c/s, an exponential integral: the integral of e^{−s² r_loc²/2}/s from L = R − 2c is ½ E_1(r_loc² L²/2), so that
 part is c E_1(r_loc² L²/2). All of them are incomplete Gamma functions, which can be enclosed rigorously. **[estimate]**, energies in Ry:
 
@@ -184,7 +185,7 @@ So the energy still moves by 3e-3 Ry between 160 and 200 Ry. The reason to doubt
 
 **Levels** (4×4×4 grid, 200 Ry): E = −1.420356, occupied −0.395 to −0.182, lowest empty level 0.647 (at L), gap 0.83 Ry. The occupied band is 0.21 Ry wide. That is not narrow, contrary
 to what we expected, though it is a quarter of the gap. We ask for lambda_2 ≥ nu = 0.617, which leaves room for (8), so mu = 0.217 and g = 0.400. Rounded like this, mu − g = −0.183 lies below the top of
-the band, −0.182, so ū ≤ mu − g fails there: a checker has to take g slightly smaller.
+the band, −0.182, so ū ≤ mu − g fails there. The checker takes g slightly smaller (section 7).
 
 **b(a)** from one Schur complement at k = 0, Ecut 120 (n = 2229), as (3)' needs it, and rounded up for use:
 
@@ -236,9 +237,9 @@ terms:
 - rho iterated at 120, 200, 300 Ry against trial vectors at 600 Ry, same 4×4×4 grid: 9.0e-5, 1.8e-6, 4.0e-8.
 - grid 4³ against 2³, 6³ against 4³, 8³ against 6³, at 80 Ry: 8.9e-4, 2.2e-6, 1.1e-6. This does not fall fast.
 
-So rho from an 8×8×8 grid at 300 Ry should do. We assume a density term of 5e-6 against the 36×36×36 grid, which is a guess from the second list, not a computation.
+So rho from an 8×8×8 grid at 300 Ry should do. This section assumes a density term of 5e-6 against the 36×36×36 grid, |rho~ − rho| = 0.003, a guess from the second list. Section 7 has a computed number.
 
-**Error split** at m = 36, trial vectors at 600 Ry, R = 30:
+**Error split** at m = 36, trial vectors at 600 Ry, R = 30, without slack in g (section 7 has the corrected one):
 
 | part | Ry |
 |---|---|
@@ -251,7 +252,7 @@ So rho from an 8×8×8 grid at 300 Ry should do. We assume a density term of 5e-
 
 For comparison, the energy itself moves by 2e-4 Ry between the 6³ and the 8³ grid at 80 Ry, so the k-grid error that is being bounded is real.
 
-**Time per k-point.** `estimate.py kpoint 36 5` does the work of a checker at L and four random points of the 36³ grid: trial vector at 600 Ry rounded to integers, its residual and density by exact convolution
+**Time per k-point, rehearsal without enclosures.** `estimate.py kpoint 36 5` does the work of a checker at L and four random points of the 36³ grid: trial vector at 600 Ry rounded to integers, its residual and density by exact convolution
 (Kronecker substitution, `fmpz_poly`), (6), and (8) with E = 30 Ry, F = 300 Ry, c = 2, all matrix products exact.
 
 | | at L | the four others |
@@ -312,9 +313,9 @@ product. It needs a rounding model for the BLAS and LAPACK in use. We quote its 
 
 | | bar | estimate |
 |---|---|---|
-| width, Ry per cell | 1e-3 | 6e-4 |
-| CPU-hours to check | 4 | 1.9 |
-| certificate | 5 MB | 0.02 MB |
+| width, Ry per cell | 1e-3 | 5.7e-4 to 6.2e-4 |
+| CPU-hours to check | 4 | 2.5; 2.0 to 3.7 if every k-point took as long as the fastest or the slowest of 12 |
+| certificate | 5 MB | 0.03 MB |
 
 with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n ≈ 290. Since helium passes, we did not look at a compressed cell or at another potential, and nothing here says how those would do.
 
@@ -322,14 +323,16 @@ with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 
 **Least certain:**
 
-1. **The time of a real checker.** 5.5 s is a float rehearsal with exact products but without enclosures of V_G, u and kappa, and without error bounds for (6). There is a factor 2 up to the bar.
-2. **The steepness in m.** B² changes by 2.3 per unit of m, so a few percent in |ζ| decide between m = 36 and 38 or 40. At m = 40 it would be 2.5 CPU-hours.
-3. **|rho~ − rho| against the 36³ grid** was guessed. The room is a factor 4 in the norm.
+1. **The time.** It is measured with enclosures now, but at 12 of 1240 orbits and on a machine shared with other jobs; one point took 10.2 CPU s. What the full checker does beyond
+   the single k-points (adding up the energy and the density, A_f, B and c_w with enclosures) is not written and not in the 2.5 hours. We expect it to be small.
+2. **The steepness in m.** B² changes by 2.3 per unit of m, so a few percent in |ζ| decide between m = 36 and 38 or 40. At m = 40 it would be 3.1 CPU-hours at the mean time per k-point.
+3. **|rho~ − rho| against the 36³ grid** is computed only up to the 16³ grid and at 300 Ry (section 7).
 4. **c_w and the band edges.** The table has c_w at k = 0 with its tail as a plain integral, and the band edges from the 4×4×4 grid. A side check, not in the script, at every 12th orbit of the 36³ grid and the points of high symmetry
    found c_w largest at k = 0 up to 1e-4, no occupied level above the one at (1, ½, 0), and no second level below the one at L. The other orbits were not looked at.
 5. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
-   section 3, the older notes and the code were not part of it.
-6. The rehearsal ran at 5 of the 1240 orbits. The margin was smallest, 0.03, at L, where the second level is lowest.
+   sections 3 and 7, the older notes and the code were not part of it. Nobody but us has read the proofs of section 7.
+6. The checker ran at 12 of the 1240 orbits. The margin was smallest, 0.029, at L, where the second level is lowest.
+7. (3)' is proven for a = 0.35 and 0.65 only. The k-grid part uses up to six values of a; the others have float estimates of b.
 
 **Not covered:** exchange and correlation, nonlocal parts (which almost all other elements in these tables have), N > 1 for (6) and (8), anything about real helium.
 
@@ -343,3 +346,135 @@ with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 
 In this repository: rhf-3d.md, rhf-kgrid-3d.md, dft-scoping.md, `experiments/rhf3/check.py`, `experiments/rhf1k/estimate3d.py`. We did not search the literature for earlier certified energies with a published pseudopotential, so we say nothing
 about precedent. (6) is a weighted form of Temple's inequality and (7) a standard rank-one argument; we claim neither as ours.
+
+## 7. A checker for one k-point
+
+[`kpoint.py`](../experiments/rhfpsp/kpoint.py) proves the per-k-point part of the certificate with enclosures, for the trial density in
+[`rho.json`](../experiments/rhfpsp/rho.json) (floats from the 8³ grid at 300 Ry, rounded). For a rational k it returns, or fails: lambda_1 ∈ [l, ū]; at most one level below nu;
+ū ≤ U; and the density of the trial state. It **assumes** (3)' for the pairs (a, b) it is given. The same code proved (3)' for the two pairs used, so for these k-points
+nothing is left assumed. All of it is about V^c with that density. It trusts Python integers, python-flint (balls and exact products) and numpy's integer arrays,
+and no result of BLAS, LAPACK or scipy.
+
+### The steps that keep the arithmetic exact [proven]
+
+All energies are divided by u, so |K|² is rational for rational k. H/u = |K|² + W/u.
+
+**A rational operator.** Let w_G be a multiple of 2^−44 near W_G/u, with w_G equal on each orbit of the 48 operations, H_rat = |K|² + w, and
+
+    δ = sum_G |W_G/u − w_G|,   rounded up from balls that contain the errors of V_G, kappa and u.
+
+*Then |H/u − H_rat| ≤ δ in the full space at every k*, because the difference is multiplication by a function of modulus at most δ. So:
+
+- (7): if H_rat has at most one level below nu/u + δ, then H/u has at most one below nu/u, by the min-max formula.
+- (3)' for H gives (1 − a)|K|² + w ≥ −(b/u + δ). So b/u + δ takes the place of b/u in D, in A_K and in λ, and with nu/u + δ the diagonal D loses 2δ.
+- (6) for H_rat gives l_rat ≤ lambda_1(H_rat), so lambda_1(H)/u ≥ l_rat − δ. The true quotient is at most the one of H_rat plus δ.
+- In the energy, replacing V costs 4N · uδ of width, by the argument for the tail.
+
+Every matrix below is exact, so Δ = 0 in (9).
+
+**Rounding B.** B holds the rows of P, for the columns of P and Q_1, and is rounded to multiples of 2^−28. In the full space this adds the symmetric operator [[E_1, E_2], [E_2ᵀ, 0]] with E_1 the P–P block. Its norm
+is at most its Frobenius norm,
+
+    ε = (|E_1|_F² + 2|E_2|_F²)^{1/2}.
+
+It is not in general at most |[E_1 E_2]|_F: for E_1 = E_2 = 1 it is 1.618 against 1.414 **[tested]**. The rounded operator minus (nu/u + δ + ε) ≥ 0 implies the claim for H_rat, so ε is added to nu before the Schur
+complement, and D contains it. After that S_1 is computed exactly, except that its diagonal is rounded down, which only makes it smaller. D^{−1} is replaced by w²/4^16 with integers w. The inequality w²D ≥ 4^16
+is checked exactly, so w²/4^16 ≥ D^{−1}, and S_1 only gets smaller.
+
+**No clipping.** w_2² = n sum_G w_G² − ‖W_{P,P∪Q_1}‖_F² and |v_{Q_2}|² = |v|² − |v_{P∪Q_1}|² are differences of integers. A negative one means that the matrix and the list disagree, and the checker fails.
+
+**A rounded quotient, and v not normalised.** Let v ≠ 0 be an integer vector, u' any real number, and r' = H_rat v − u'v. For y ⊥ v, ⟨v, H_rat y⟩ = ⟨r', y⟩, since u'⟨v, y⟩ = 0. That is all the proof of (6) uses about r. With v/|v| for the
+unit vector, l = ū − |v|^{−2} sum_K |r'_K|²/A_K. The checker keeps ū exact in "ū − ..." and puts an upper bound of ū into A_K, which makes A_K smaller. The v in (6) and in (7) is the same integer vector. (A u' far from ū would cost
+width, not correctness.)
+
+**A_K > 0 for all K.** A_K = σa|K|² + const grows with |K|², so its sign at the smallest |K|² decides. The covering radius of the lattice has square 5/4, so the smallest |K|² is in the complete list of all waves with |K|² ≤ 3.
+
+**Complete lists.** Q_1 must hold every wave with E < |K|² ≤ F. The list comes from the integers m²|K|². It must have no repetition, only lattice vectors, the right |K|², and as many elements as a second count that lists nothing: for each x and y it counts
+the z in an interval found with integer square roots.
+
+**(9)** is applied to an exactly symmetric integer matrix; the symmetry is tested.
+
+**The tail.** With s = |y| − c the integral in (2) is a sum of moments ∫_L^∞ sⁿ e^{−s²r_loc²/2} ds = ½ (2/r_loc²)^{(n+1)/2} Γ((n+1)/2, r_loc²L²/2), n = −2, ..., 4, and arb encloses the incomplete Gamma function. n = −1 is the exponential integral.
+
+**The density.** rho~_G = 2 sum_K v_{K+G} v_K/|v|² is a ratio of integers, averaged over each orbit of the 48 operations and rounded to multiples of 2^−60, so with an error of at most 2^−61. The part beyond |G| = 30 bohr⁻¹ is an exact finite
+sum too, and enters (11)' through its dual norm, which is returned as an upper bound. Averaging over the operations does not increase that norm.
+
+**(3)' at k = 0.** The Schur argument of (8) without v, for (1 − a)|K|² + w + b/u − δ, with sum|w_G| as the bound for w on Q.
+
+### Slack in g
+
+We fix U = −0.180 Ry first, have ū ≤ U checked at every k, and set mu = (nu + U)/2 = 0.2185, g = (nu − U)/2 = 0.3985. The highest ū found is −0.180163, at (1, ½, 0), so the slack is 1.6e-4 Ry. That is much more than the errors of ū (δ and rounding, 5e-10); it
+is there for k-points that we have not looked at. **[estimate]** at m = 36, energies in Ry:
+
+| | no slack, U = −0.1819 | U = −0.180 | U = −0.175 |
+|---|---|---|---|
+| mu, g | 0.21755, 0.39945 | **0.21850, 0.39850** | 0.22100, 0.39600 |
+| k-grid, 4A_f | 4.51e-5 | **4.68e-5** | 5.16e-5 |
+| alpha, 2B | 0.01798, 0.01103 | **0.01802, 0.01144** | 0.01812, 0.01261 |
+| width with \|rho~ − rho\| = 0.003, the old guess | 6.03e-4 | **6.19e-4** | 6.66e-4 |
+| width with \|rho~ − rho\| = 0.0015, from below | 5.56e-4 | **5.71e-4** | 6.16e-4 |
+
+The slack costs 1.6e-5 Ry, or 3%, and m stays 36. Without slack the claim ū ≤ mu − g would be false: the top of the band is −0.1802 at 600 Ry, not −0.1819 as at 200 Ry. With the corrected numbers m = 35 gives 7.9e-4 and m = 37 gives 4.4e-4 (for 0.0015).
+
+### |rho~ − rho| [estimate]
+
+One step from `rho.json` at 300 Ry: the lowest states for its potential on a k-grid, their density, and the dual norm of the difference up to |G| = 30 bohr⁻¹. Floats.
+
+| grid | orbits | \|rho~ − rho\| | against the grid before |
+|---|---|---|---|
+| 8³, the grid of `rho.json` | 29 | 4.3e-5 | |
+| 12³ | 72 | 8.14e-4 | 8.15e-4 |
+| 16³ | 145 | 1.10e-3 | 2.85e-4 |
+
+The last change is 2.9 times smaller than the one before. **If** that ratio persists, the finer grids add 1.5e-4, so about 1.25e-3 at 36³. By the list in section 3, a density iterated at 300 Ry is also about 2.8e-4
+from the one of trial vectors at 600 Ry. We use the sum, 1.5e-3, half the old guess of 3e-3. It is a float number for one step at 300 Ry with an extrapolation in the grid, not a bound, and nothing was run at 36³.
+A `rho.json` from a finer grid would remove most of it.
+
+### Measured
+
+**Proved [checked]** at 12 orbits of the 36³ grid: L, Γ, (1, ½, 0) and nine drawn at random. All pass with nu = 0.617, U = −0.180, c = 3, E = 42u = 30.3 Ry and F = 416u = 300 Ry. For example, lambda_1 at L lies in [−0.229759827, −0.229759259] Ry.
+
+| k | ū − l, with 2δ | margin of (8) | CPU s |
+|---|---|---|---|
+| L | 5.7e-7 | 0.029 | 5.4 |
+| Γ | 3.6e-7 | 0.21 | 6.8 |
+| (1, ½, 0) | 6.2e-7 | 0.37 | 6.5 |
+| nine random orbits | 3.9e-7 to 6.3e-7 | 0.083 to 0.20 | 5.7 to 10.2 |
+
+**CPU seconds per k-point**, 12 points, one process with 2 BLAS threads:
+
+| | solve | residual | density | positivity | all |
+|---|---|---|---|---|---|
+| median | 2.2 | 1.2 | 0.7 | 1.9 | 6.2 |
+| mean | 2.6 | 1.4 | 0.7 | 2.1 | **6.75** |
+| range | 1.7 to 4.4 | 1.2 to 2.0 | 0.5 to 0.9 | 1.7 to 2.8 | 5.4 to 10.2 |
+
+The rehearsal had 5.5 s. At L, the one point we ran twice, the checker took 5.2 and 5.4 s, so the enclosures themselves cost next to nothing. Other jobs were running on the same 4 processors (load about 7), which raises CPU times; we did not
+separate that from the differences between k-points. Peak memory: 0.29 GB. The enclosures of all V_G, once: 0.5 s.
+
+**Extrapolated** to 1240 orbits **[estimate]**: 2.3 CPU-hours at the mean, 1.9 if every point were as fast as the fastest, 3.5 if as slow as the slowest. Six counts for (3)' add 0.16.
+
+**(3)' [checked]** at k = 0 with n = 2229 (E = 166u, F = 624u, 14,132 waves in Q_1):
+
+| a | b, Ry | margin | λ | CPU s | peak memory |
+|---|---|---|---|---|---|
+| 0.35 | 1.60 | 0.023 | 4.0e-3 | 98 | 2.4 GB |
+| 0.65 | 5.1 | 0.031 | 8.0e-3 | 96 | 2.4 GB |
+
+**Every new error term**, in Ry:
+
+| term | size | added to | to compare with |
+|---|---|---|---|
+| largest radius of W_G/u (no unit) | 3.0e-38 | δ | |
+| δ, times u | 4.5e-10 | nu, b, l, ū | ū − l = 3.6e-7 to 6.3e-7 |
+| 4N · uδ | 1.8e-9 | width of the energy | 6e-4 |
+| tail τ; of this, (2) beyond 42.5 bohr⁻¹ | 1.1e-5; 8.5e-12 | 4Nτ = 4.4e-5 of width | 6e-4 |
+| λ | 5.3e-4 to 5.9e-4 | S_1 | margin 0.029, after all three |
+| ε, rounding of B | 3.0e-6 | nu | the same |
+| ‖R‖_∞ of (9) | 2.5e-7 | S_1 | the same |
+| density beyond 30 bohr⁻¹, dual norm | 1.1e-6 to 1.7e-6 | \|rho~ − rho\| | 1.5e-3 |
+| rounding of the density | 2^−61 per coefficient | rho~_G | |
+
+**False claims are rejected** **[tested]** in [`test_rhfpsp_kpoint.py`](../tests/test_rhfpsp_kpoint.py): nu above lambda_2, a b that leaves D or A_K not positive, a false b in the count for (3)', a wrong density, a claimed l that a perturbed trial vector does not support, too much of the
+second level in v, U below ū, a wave missing from Q_1 or listed twice, one changed w_G, a matrix that is not symmetric. Most of these run on a small model with the potential cut at |G|² = 48, where all levels are known from a full diagonalisation. The counts at n = 2229 take
+minutes and are not in the test suite.
