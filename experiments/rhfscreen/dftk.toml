@@ -1,0 +1,29 @@
+[h2-hcp-half-200-4]
+DFTK = "0.8.2"
+Julia = "1.10.14"
+N = 2
+bottom = -0.15859932635285395
+converged = true
+energy = -0.4932094793432722
+gap = 0.28651570279208405
+k_points = 8
+next = 0.47087312184715346
+seconds = 51.6
+symmetries = 24
+top = 0.1843574190550694
+volume = 257.73508053273844
+
+[he-hcp-200-4]
+DFTK = "0.8.2"
+Julia = "1.10.14"
+N = 2
+bottom = -0.33050241284341325
+converged = true
+energy = -2.8090398169593565
+gap = 0.7189285564447014
+k_points = 8
+next = 0.6354149796218742
+seconds = 29.7
+symmetries = 24
+top = -0.08351357682282726
+volume = 202.61200000000002

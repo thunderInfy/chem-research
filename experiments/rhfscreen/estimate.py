@@ -585,6 +585,18 @@ def converge():
     lih.save(f"converge-{name}", out)
 
 
+def gaps():
+    """Stage 2: the gap with a finer grid for the density, with a higher cutoff, and on a finer grid for the bands."""
+    name, out = sys.argv[2], {}
+    for ecut, m, fine in ((100, 4, 4), (100, 6, 4), (300, 4, 4), (200, 4, 12)):
+        c = ground(name, ecut, m)
+        z = bands(c, mesh(c.A, fine, third(c.A, fine)))
+        out[f"E{ecut}_scf{m}_bands{fine}"] = [c.energy, z["bottom"], z["top"], z["next"], z["gap"], z["direct"]]
+        out[f"E{ecut}_scf{m}_bands{fine}_at"] = [z["k_top"], z["k_next"], z["k_direct"]]
+        print(out, flush=True)
+    lih.save(f"gaps-{name}", out)
+
+
 def constants():
     """Stage 2: gap on the 8-grid at 200 Ry, b(a) at two cutoffs, c_w on two grids of k, sum |W_G| (what a proof of (3)' starts from)."""
     name = sys.argv[2]
@@ -664,6 +676,9 @@ def verdict():
     if out["central"][0] != "none":
         m, m3 = out["central"][:2]
         out["parts"] = width(p, (m, m, m3), e)
+        out["a_of_4A"] = e3.energy_part(p, 1)[2]
+    out["a_of_strip"] = max((e3.reach(p, a, b), a) for a, b in p.ab)[1]
+    out["b_1percent_more"] = cheapest(Problem(c.A, c.N, z["top"], nu, [(a, 1.01 * b) for a, b in ab], cs), c.ops, e, t["mean_all"]) or ["none"]
     out["no_loss"] = cheapest(p, c.ops, 0.0, t["mean_all"]) or ["none"]
     lih.save(f"verdict-{name}", {**out, "loss": e, "cpu_s": t["mean_all"]})
 

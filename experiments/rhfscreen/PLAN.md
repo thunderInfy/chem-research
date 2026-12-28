@@ -107,3 +107,15 @@ At most about 6 CPU h in all. If that is not enough for two, we stop after one.
   our code gives 0.9347 too. The test now compares that number, at the unchanged tolerance of 0.5 %.
 - Stage 1 sets the loss <u - l> to 0, since it is measured in stage 2 only. That favours a go, so a stage 1 number can rule a crystal out but not in.
 - The imaginary part of the structure factor is tested at 1e-10, not 1e-12.
+
+**2026-12-28, after stage 1 and the helium constants of stage 2.** Seen: central rough costs of 6.5 (He), 26.8 (hcp H2, half volume), 28.7 (hcp H2), 45.6 and 79.0 CPU h (Pa3, half
+and full volume); all gaps of H2 are 0.28 to 0.37 Ry, below the 0.4 to 0.6 we expected.
+- Stage 2 takes hcp helium and hcp H2 at half volume. The rule was the lowest rough cost, and the two hcp models of H2 are nearly tied.
+- Julia runs after all, so DFTK is the independent code (`dftk.jl`) and PySCF is not needed. Tolerances as above.
+- b(a) of helium moves by 0.5 % at a = 0.45 between 200 and 400 Ry, but by 1.3 % at 0.7 and 2.5 % at 0.8. That breaks our 1 % limit for large a. We use
+  the 400 Ry values and will say which a the strip uses.
+
+**2026-12-28, after the first stage 2 verdicts.**
+- Helium with trial vectors at 600 Ry gives no grid at all: (9)' multiplies the loss of 1.2e-6 until it alone fills the width. We had seen that when we repeated the timing at 700 Ry
+  (loss 1.8e-7), which gives the verdict we report. For H2 we ran 600 and 500 Ry, and report the cheaper, 500. The cutoff is free for a certificate to choose.
+- Added: the `gaps` command (density on a 6-grid, 300 Ry, bands on a 12-grid), because LiH's gap had moved a lot with the k-grid, and in `verdict` the a that the strip uses.
