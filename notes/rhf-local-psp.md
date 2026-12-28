@@ -313,7 +313,7 @@ product. It needs a rounding model for the BLAS and LAPACK in use. We quote its 
 
 | | bar | estimate |
 |---|---|---|
-| width, Ry per cell | 1e-3 | 5.7e-4; 5.5e-4 to 5.9e-4 |
+| width, Ry per cell, rounded up | 1e-3 | 5.7e-4; 5.6e-4 to 6.0e-4 |
 | CPU-hours to check | 4 | 2.1; 1.6 to 3.0 if every k-point took as long as the fastest or the slowest of 18 |
 | certificate | 5 MB | 0.03 MB |
 
@@ -330,7 +330,7 @@ with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
    found c_w largest at k = 0 up to 1e-4, no occupied level above the one at (1, ½, 0), and no second level below the one at L. The other orbits were not looked at. The checker of section 8 has c_w with its tail enclosed, and at the orbits it ran the largest is at k = 0 too.
 5. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
    sections 3, 7 and 8, the older notes and the code were not part of it. Nobody but us has read the proofs of sections 7 and 8.
-6. The checker of section 8 ran at 18 of the 1240 orbits. The margin was smallest, 0.041u = 0.029 Ry, at L, where the second level is lowest. One orbit without margin, or with a level above U, would make the full run end in UNKNOWN.
+6. The checker of section 8 ran at 18 of the 1240 orbits. The margin was smallest, 0.0406u = 0.029 Ry, at L, where the second level is lowest. One orbit without margin, or with a level above U, would make the full run end in UNKNOWN.
 7. (3)' is proven for a = 0.35 and 0.65 only. The k-grid part of the table in section 3 uses up to six values of a, the others with float estimates of b. The checker uses only 0.35 there.
 
 **Not covered:** exchange and correlation, nonlocal parts (which almost all other elements in these tables have), N > 1 for (6) and (8), anything about real helium.
@@ -589,9 +589,9 @@ we tried passed, but with little room between Γ and L:
 | k | margin of (8), first pair only | both pairs |
 |---|---|---|
 | Γ | 0.032u | 0.28u |
-| (5/18, 5/18, 5/18) | 0.018u | 0.16u |
-| (⅓, ⅓, ⅓) | 0.017u | 0.12u |
-| L | 0.040u | 0.041u |
+| (5/18, 5/18, 5/18) | 0.017u | 0.16u |
+| (⅓, ⅓, ⅓) | 0.017u | 0.11u |
+| L | 0.039u | 0.040u |
 
 With one pair the smallest margin of the 37 orbits tried was at (⅓, ⅓, ⅓) and it did not vary smoothly with k. With both it is at L, where the second level is lowest. The pair costs about 100 CPU s once.
 
@@ -599,8 +599,8 @@ With one pair the smallest margin of the 37 orbits tried was at (⅓, ⅓, ⅓) 
 
 | a | b, Ry | margin | CPU s | peak memory |
 |---|---|---|---|---|
-| 0.35 | 1.60 | 0.0326u = 0.0235 Ry | 97 | 2.4 GB |
-| 0.65 | 5.1 | 0.0437u = 0.0315 Ry | 95 | 2.5 GB |
+| 0.35 | 1.60 | 0.0326u = 0.0235 Ry | 96 | 2.4 GB |
+| 0.65 | 5.1 | 0.0436u = 0.0314 Ry | 100 | 2.5 GB |
 
 ### A better rho
 
@@ -618,16 +618,16 @@ at 300 Ry), here 0.32 · 1.19e-3 = 3.8e-4. Against the 36³ grid we therefore ex
 
 ### Measured
 
-**Per k-point**, at 18 orbits of the 36³ grid, all **[checked]**: at most one level below nu, ū ≤ U, l and ū, density. One process, everything included. c_w is given at t = 1.5 and t = 1.
+**Per k-point**, at 18 orbits of the 36³ grid, all **[checked]**: at most one level below nu, ū ≤ U, l and ū, density. One process, everything included. c_w is given at t = 1.5 and t = 1. Bounds are rounded outward: ū − l and c_w up, the margin down. The table is from the present code; the first version of it, before the repairs of `kpoint.py`, gave exactly the same l, ū, margins, densities and c_w² at all 18, and the same margins for both pairs (a, b).
 
 | k | lambda_1 in, Ry | ū − l | margin of (8) | c_w | CPU s |
 |---|---|---|---|---|---|
-| Γ | [−0.393227708, −0.393227349] | 3.6e-7 | 0.285u | 0.5992, 0.6509 | 7.6 |
-| L | [−0.229301205, −0.229300637] | 5.7e-7 | 0.041u | 0.5984, 0.6476 | 5.8 |
-| X | [−0.184174640, −0.184174021] | 6.2e-7 | 0.261u | 0.5967, 0.6426 | 7.0 |
-| (1, ½, 0) | [−0.179666404, −0.179665780] | 6.2e-7 | 0.510u | 0.5968, 0.6427 | 7.6 |
-| (⅓, ⅓, ⅓) | [−0.279146028, −0.279145526] | 5.0e-7 | 0.117u | 0.5986, 0.6484 | 5.7 |
-| 13 others | | 3.6e-7 to 6.3e-7 | 0.043u to 0.47u | up to 0.5992, 0.6509 | 4.6 to 8.5 |
+| Γ | [−0.393227708, −0.393227349] | 3.6e-7 | 0.284u | 0.5993, 0.6510 | 5.9 |
+| L | [−0.229301205, −0.229300637] | 5.7e-7 | 0.0406u | 0.5985, 0.6477 | 4.5 |
+| X | [−0.184174640, −0.184174021] | 6.2e-7 | 0.260u | 0.5967, 0.6427 | 6.8 |
+| (1, ½, 0) | [−0.179666404, −0.179665780] | 6.3e-7 | 0.509u | 0.5968, 0.6427 | 5.7 |
+| (⅓, ⅓, ⅓) | [−0.279146028, −0.279145526] | 5.1e-7 | 0.117u | 0.5986, 0.6485 | 4.9 |
+| 13 others | | up to 6.4e-7 | from 0.0429u | up to 0.5993, 0.6509 | 4.5 to 8.4 |
 
 The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB of log. The machine was shared. At a higher load, 15 orbits with one pair took 7.3 s on average. The neighbours of (1, ½, 0) and of L in the grid are among the 18.
 
@@ -636,11 +636,13 @@ The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB 
 ### The small model [tested]
 
 [`test_rhfpsp_check.py`](../tests/test_rhfpsp_check.py) runs everything on a potential of the same form, with Z = 12, r_loc = 0.8 bohr, |G|² ≤ 48 and an 8³ grid (29 orbits), and compares it with a float SCF. It has a wide gap, so that such a small grid is enough. The result is
-−6.7367 ≤ E_inf ≤ 0.4946 Ry with the shorter r = 7 of the tests, and an upper bound of −3.4635 with r = 20; the float energy is −6.7177. This is a crude enclosure: nearly all of the width is the density term, 2B above all. So the test shows that the program is consistent, not that it is sharp.
+−6.7368 ≤ E_inf ≤ 0.4708 Ry with the shorter r = 7 of the tests, and an upper bound of −3.4634 with r = 20; the float energy is −6.7177. This is a crude enclosure: nearly all of the width is the density term, 2B above all. So the test shows that the program is consistent, not that it is sharp.
 
 - A true claim is VERIFIED, a false one REFUTED, one inside the enclosure UNKNOWN.
 - The bounds hold against floats: l and ū; A_f and B against the grid errors measured with a finer grid, and all of A_f, B and alpha against our own evaluation of the formulas; c_w against long direct sums; D; the part of the density beyond the cutoff.
-- Rejected: an orbit missing, listed twice or with a wrong size; a log from another rho, m, nu, U, b, t, cutoff or source file; U above which a level lies; a pair that is not proven; a wrong gap; a certificate without the tail.
+- Rejected: an orbit missing, listed twice or with a wrong size; a log from another rho, m, nu, U, b, t, cutoff or source file; U above which a level lies; a pair that is not proven; a wrong gap; a certificate without the tail; a k so far out that int64 would wrap; values in the log of a wrong type, range or length, even with a matching hash; source files that change during a run; arguments that the command would ignore.
+- A failure of the float eigensolver counts as "not proven" at that k-point and does not end the run.
+- Printed bounds lie on the safe side of the exact numbers.
 - A run killed with SIGKILL while two processes were at work, then started again with a torn last line, gave the same enclosure as an uninterrupted one. This was done once by hand. The test suite does it by cutting the log.
 
 ### Go or no-go [estimate]
@@ -656,15 +658,17 @@ The mean is 5.9 CPU s, of which c_w takes about 0.5; peak memory 0.27 GB; 20 kB 
 
 The log is not part of the certificate and would have about 25 MB.
 
+All numbers in this table are rounded up:
+
 | term of the width, Ry | projected | rests on |
 |---|---|---|
-| 4A_f | 4.77e-5 | enclosure |
+| 4A_f | 4.78e-5 | enclosure |
 | 4τ | 4.41e-5 | enclosure |
 | 2⟨ū − l⟩ | 1.1e-6 | mean over 18 orbits |
 | ½(\|rho~ − rho\| + alpha + 2B)² | 4.74e-4 | the next three |
-| alpha = 0.0183 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
-| 2B = 0.0118 | | enclosure, with the same c_w |
-| \|rho~ − rho\| = 6e-4 | | the guess above. 2e-4 would give a width of 5.5e-4, and 1.5e-3 a width of 5.9e-4 |
+| alpha = 0.0184 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
+| 2B = 0.0119 | | enclosure, with the same c_w |
+| \|rho~ − rho\| = 6e-4 | | the guess above. 2e-4 would give a width of 5.6e-4, and 1.5e-3 a width of 6.0e-4 |
 | **width** | **5.7e-4** | |
 
 What could make the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 18 orbits, nor at 21 more with one pair only, but the others have not been looked at. The command for the full run:
