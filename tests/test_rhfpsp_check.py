@@ -169,6 +169,21 @@ def changed(cert, value, *path):
     return cert
 
 
+# --- the full run for helium ------------------------------------------------------------------------------------------------------
+
+HELIUM_KEY = "bba42c65149976b79fc11f91aa8fbea46afd99eb0ec685864303052a57fffa43"       # in every line of the log of the full run
+
+
+def test_the_full_run_belongs_to_the_certificate_and_the_sources():
+    fresh = load("check")                                                  # not q: its shorter c_w sums change the hash
+    cert = json.loads((HERE / "certificates" / "helium-40.json").read_text())
+    assert fresh.parse(cert).claim == (Fr("-1.40586310"), Fr("-1.40535577")), "the claim is not the enclosure that the full run printed"
+    assert fresh.key(cert) == HELIUM_KEY, (
+        "helium-40.json or a source file in check.SOURCES has changed since the full run, so its log and the enclosure in "
+        "notes/rhf-local-psp.md no longer belong to them. Revert the change, or run `check.py run` for helium-40.json again with a new log "
+        "(about 3 CPU-hours) and then update the claim, the note, the README and HELIUM_KEY. Do not change HELIUM_KEY alone.")
+
+
 # --- the energy -------------------------------------------------------------------------------------------------------------------
 
 def test_draft_gives_an_enclosure_around_the_float_energy(floats, full):

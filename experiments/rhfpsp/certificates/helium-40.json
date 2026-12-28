@@ -1,6 +1,6 @@
 {
  "format": "rhfpsp/1",
- "description": "Draft: it claims no energy. From make.py.",
+ "description": "From make.py and the full run of check.py.",
  "model": {
   "kind": "rhf-3d",
   "lattice": "fcc",
@@ -1265,5 +1265,7 @@
     "28 20 8": 341970055
    }
   }
- }
+ },
+ "E_low": "-1.40586310",
+ "E_high": "-1.40535577"
 }
