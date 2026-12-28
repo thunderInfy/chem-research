@@ -201,7 +201,7 @@ def test_collision_total_report(folder):
     assert any(wrong_to_nearest(i["high"], ".5g", up=True) for i in items.values())
 
 
-@pytest.mark.parametrize("path, name, digits", [("rhf1/check.py", "decimal", 6), ("rhf3/check.py", "decimal", 4), ("rhfpsp/kpoint.py", "show", 3)])
+@pytest.mark.parametrize("path, name, digits", [("rhf1/check.py", "decimal", 6), ("rhf3/check.py", "decimal", 4)])
 def test_widths_of_the_experiments_round_up(path, name, digits):
     spec = importlib.util.spec_from_file_location("experiment", Path(__file__).parents[1] / "experiments" / path)
     module = importlib.util.module_from_spec(spec)

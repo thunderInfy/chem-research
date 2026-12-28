@@ -133,11 +133,6 @@ def bounds(model, c):
     return low, low + sum(parts.values(), arb(0)), parts
 
 
-def decimal(x, digits=6):
-    """For display only."""
-    return arb(x).str(digits, radius=False)
-
-
 def check(cert, out=print):
     """Returns the verdicts on E_low and E_high."""
     if type(cert) is not dict or set(cert) - {"description"} != {"format", "model", "precision_bits", "E_low", "E_high",
@@ -164,7 +159,7 @@ def check(cert, out=print):
     out(f"proven: for every real k exactly {model.pairs} level(s) of -d^2/dx^2 + V + V_rho lie below mu = {gap['mu']}")
     out(f"{v_low:8} E_inf >= {cert['E_low']}")
     out(f"{v_high:8} E_inf <= {cert['E_high']}")
-    out(f"proven width {decimal(up - low)} = " + " + ".join(f"{name} {decimal(x)}" for name, x in parts.items())
+    out(f"proven width {rhf1.decimal(up - low)} = " + " + ".join(f"{name} {rhf1.decimal(x)}" for name, x in parts.items())
         + f"   ({cert['proof']['n']} k-points)")
     return v_low, v_high
 

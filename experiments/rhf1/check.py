@@ -16,7 +16,8 @@ E_min is the infimum of E over all such gamma. The proof is in notes/rhf-1d.md. 
 
 Everything is exact rational arithmetic, except the inertia of the matrices for the eigenvalue bounds, which uses Arb
 balls and the functions `matrix` and `negatives` of ../band1/check.py. No float, no eigensolver, nothing imported from the
-search code. Exit status 0 only if both bounds of every certificate are VERIFIED.
+search code; the width is printed with src/chemcert/outward.py. Exit status 0 only if both
+bounds of every certificate are VERIFIED.
 """
 import importlib.util
 import json
@@ -29,6 +30,9 @@ from flint import arb, arb_mat, ctx, fmpq, fmpq_mat
 _spec = importlib.util.spec_from_file_location("band1_check", Path(__file__).parents[1] / "band1" / "check.py")
 band1 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(band1)
+_spec = importlib.util.spec_from_file_location("outward", Path(__file__).parents[2] / "src" / "chemcert" / "outward.py")
+outward = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(outward)
 exact, integer, q = band1.exact, band1.integer, band1.q
 
 FIXED = {"kind": "rhf-1d", "cell_length": "2*pi", "kinetic": "-d^2/dx^2", "spin_factor": 2}
@@ -151,8 +155,8 @@ def upper_bound(model, d):
 
 
 def decimal(x, digits=6):
-    """For display only."""
-    return arb(x).str(digits, radius=False)
+    """An upper bound for display only, rounded up."""
+    return outward.above(x, f"#.{digits}g")
 
 
 def check(cert, out=print):

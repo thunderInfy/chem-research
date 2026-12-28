@@ -13,6 +13,7 @@ certificates use the bond centre and a real matrix) and a larger cutoff.
 """
 import json
 import sys
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from itertools import product
 from pathlib import Path
 
@@ -34,7 +35,8 @@ def report(name, c, value, tol):
     ok = lo - tol <= value <= hi + tol
     bad += not ok
     print(f"{'ok  ' if ok else 'FAIL'} {name} k={','.join(c['k'])} j={c['j']} {value:.13f} "
-          f"in [{lo:.13f}, {hi:.13f}] +- {tol:.0e}")
+          f"in [{Decimal(c['mu_low']).quantize(Decimal('1e-13'), ROUND_FLOOR)}, "
+          f"{Decimal(c['mu_high']).quantize(Decimal('1e-13'), ROUND_CEILING)}] +- {tol:.0e}")
 
 
 # Standard ordering for q > 0: a0 < b1 < a1 < b2 < a2 < ...

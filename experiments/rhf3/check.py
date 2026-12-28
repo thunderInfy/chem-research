@@ -17,8 +17,8 @@ is invariant under the 12 symmetries "permute the coordinates, times +-1". E_min
 The proof is in notes/rhf-3d.md, and "step" below refers to its section 3.
 
 Rational arithmetic is exact; pi and the inertia counts use Arb balls. No float, no eigensolver, nothing imported from the
-search code. `negatives` and the number parsers are those of ../band1/check.py. Exit status 0 only if both bounds of every
-certificate are VERIFIED.
+search code; the width is printed with src/chemcert/outward.py. `negatives` and the number parsers are
+those of ../band1/check.py. Exit status 0 only if both bounds of every certificate are VERIFIED.
 """
 import importlib.util
 import json
@@ -34,6 +34,9 @@ from flint import arb, arb_mat, ctx, fmpq, fmpz_mat, fmpz_poly
 _spec = importlib.util.spec_from_file_location("band1_check", Path(__file__).parents[1] / "band1" / "check.py")
 band1 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(band1)
+_spec = importlib.util.spec_from_file_location("outward", Path(__file__).parents[2] / "src" / "chemcert" / "outward.py")
+outward = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(outward)
 exact, integer, q, norm2 = band1.exact, band1.integer, band1.q, band1.norm2
 
 JOBS = 2            # processes; the k-points are independent
@@ -253,6 +256,11 @@ def upper_bound(d, model, ks, sizes):
 
 # --- verdicts -------------------------------------------------------------------------------------------------------------
 
+def decimal(x, digits=4):
+    """An upper bound for display only, rounded up."""
+    return outward.above(x, f"#.{digits}g")
+
+
 def check(cert, out=print, jobs=1):
     """Returns the verdicts on E_low and E_high."""
     if type(cert) is not dict or set(cert) - {"description"} != {"format", "model", "precision_bits", "E_low", "E_high",
@@ -284,7 +292,7 @@ def check(cert, out=print, jobs=1):
     out(f"{v_high:8} E_min <= {cert['E_high']} Ry per cell")
     if proven:
         density = model.half_d({G: rho_up.get(G, fmpq(0)) - rho.get(G, fmpq(0)) for G in set(rho) | set(rho_up)})
-        width, density, linear = (x.str(4, radius=False) for x in (up - low, density, up - low - density))
+        width, density, linear = (decimal(x) for x in (up - low, density, up - low - density))
         out(f"proven width {width} = density {density} + linear problem {linear}")
     return v_low, v_high
 

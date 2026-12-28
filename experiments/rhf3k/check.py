@@ -248,11 +248,6 @@ def bounds(raw, c, jobs=1):
     return low, low + sum(split.values(), arb(0)), split
 
 
-def decimal(x, digits=4):
-    """For display only."""
-    return arb(x).str(digits, radius=False)
-
-
 def check(cert, out=print, jobs=1):
     """Returns the verdicts on E_low and E_high."""
     if type(cert) is not dict or set(cert) - {"description"} != {"format", "model", "precision_bits", "E_low", "E_high",
@@ -279,7 +274,7 @@ def check(cert, out=print, jobs=1):
         f"{proof['gap']['mu']} Ry")
     out(f"{v_low:8} E_inf >= {cert['E_low']} Ry per cell")
     out(f"{v_high:8} E_inf <= {cert['E_high']} Ry per cell")
-    out(f"proven width {decimal(up - low)} = " + " + ".join(f"{name} {decimal(x)}" for name, x in split.items())
+    out(f"proven width {rhf3.decimal(up - low)} = " + " + ".join(f"{name} {rhf3.decimal(x)}" for name, x in split.items())
         + f"   ({proof['grid']}^3 k-grid, {len(proof['kpoints'])} orbits)")
     out(f"time {time.time() - start:.0f} s with {jobs} process(es)")
     return v_low, v_high

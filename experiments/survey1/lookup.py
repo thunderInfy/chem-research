@@ -17,6 +17,7 @@ from mechanisms import MECHANISMS, options, paths  # noqa: E402
 from survey import RESULTS, read  # noqa: E402
 
 from chemcert.mechanism import plog_table  # noqa: E402
+from chemcert.outward import below  # noqa: E402
 from chemcert.reader import read_thermo  # noqa: E402
 
 R = 8.31446261815324e-3  # kJ/(mol K)
@@ -44,7 +45,7 @@ def findings(key, number, name, group=None):
     print(f"{key}: energies in {mechanism.energy_unit}; {len(rows)} directions with at least one factor not VERIFIED")
     for item in rows[:number]:
         t = float(Fraction(item["T"]))
-        print(f"{item['direction']}  {'+'.join(item['channels'])}  {item['class']}: {float(Fraction(item['low'])):.4g}"
+        print(f"{item['direction']}  {'+'.join(item['channels'])}  {item['class']}: {below(item['low'], '.4g')}"
               f" times k_lim at {t:.5g} K" + (f" and {float(item['P']):g} atm" if "P" in item else "")
               + f"; refuted for F = {[f for f, v in item['verdicts'].items() if v == 'REFUTED']}")
         for channel in item["channels"]:

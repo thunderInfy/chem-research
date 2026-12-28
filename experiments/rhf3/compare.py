@@ -13,6 +13,7 @@ potential is written as two atoms at +-(1/8, 1/8, 1/8) a. The energy should conv
 """
 import json
 import os
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
@@ -121,7 +122,9 @@ def main():
     for path in sorted((Path(__file__).parent / "certificates").glob("*.json")):
         c = json.loads(path.read_text())
         if c["model"]["grid"] == 2:
-            print(f"{path.stem}: [{float(c['E_low']):.9f}, {float(c['E_high']):.9f}]")
+            low, high = (Decimal(c[key]).quantize(Decimal("1e-9"), rounding)
+                         for key, rounding in (("E_low", ROUND_FLOOR), ("E_high", ROUND_CEILING)))
+            print(f"{path.stem}: [{low}, {high}]")
 
 
 if __name__ == "__main__":
