@@ -14,9 +14,16 @@ from made_up import mechanism_text, thermo_text
 from scipy.integrate import quad
 
 ROOT = Path(__file__).resolve().parents[1]
+# other experiments have a check.py too, and other tests may have imported theirs: ours is used here and theirs put back
+OURS = "check", "search", "reactor"
+theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
 sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
 from check import GUARD, check, reactor_of  # noqa: E402
 from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
+sys.path.remove(str(ROOT / "experiments" / "vign1"))
+for name in OURS:
+    del sys.modules[name]
+sys.modules.update(theirs)
 
 from chemcert.check import Rejected  # noqa: E402
 
