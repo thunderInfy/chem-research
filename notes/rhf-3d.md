@@ -1,6 +1,19 @@
 # A certified total energy for a self-consistent model crystal in 3D
 
-2026-12-28. This extends [rhf-1d.md](rhf-1d.md) to three dimensions.
+2026-12-28. This extends [rhf-1d.md](rhf-1d.md) to three dimensions. Code, certificates and tests: [experiments/rhf3](../experiments/rhf3/).
+
+**Answer.** Yes, this is affordable for a small insulating model. For an fcc model crystal with four electron pairs per cell, a gap of 0.31 Ry and a
+2×2×2 k-grid, the ground-state energy of reduced Hartree–Fock is proven to lie in
+
+    [1.303539239650, 1.303539252089] Ry per cell,        width 1.2e-8 = density term 1.1e-8 + linear term 1.0e-9.
+
+The check takes 2.6 CPU-minutes and about 0.5 GB per process. The target width of 1e-4 is reached by a smaller certificate (5.2e-5) in 7 CPU-seconds.
+
+**What dominates.** The two terms are of similar size when the trial density is cut off at the plane-wave cutoff of the lower bound. Neither is
+SCF error: one is the cut-off of the density, the other the finite bases. Which one is larger depends on the three cutoffs, and section 5 shows how.
+
+This is a model crystal, not silicon or any other real material, and the k-grid is part of the model. That matters here: on a 4×4×4 grid the energy
+is 1.08488 Ry (width 2.7e-7), so going from one grid to the other moves it by 0.22 Ry, about a million times the wider enclosure.
 
 Labels: **[proven]** on paper here or by a checked certificate, **[tested]** numerically, **[conjectured]** neither.
 
@@ -121,3 +134,121 @@ up to rounding, and both terms are ≥ 0. Cutting off rho puts at least the remo
 amount in rho − rho\*, if a minimiser with density rho\* exists; the argument is that of the 1D note. We have not proven existence here and do not need it. For the
 related problem of a full zone, with nuclei, existence is due to Catto, Le Bris and Lions (2001), as cited by Cancès et al. (2008), Commun. Math. Phys. 281, 129,
 [arXiv math-ph/0702071](https://arxiv.org/abs/math-ph/0702071) (abstract only).
+
+## 4. Results
+
+**Model.** a = 8 bohr, N = 4 pairs per cell, and seven rational coefficients (Ry), one per orbit of S:
+
+| G | 111 | 11−1 | 220 | 2−20 | 311 | 31−1 | 3−1−1 |
+|---|---|---|---|---|---|---|---|
+| V_G | 3/5 | −3/5 | −1/10 | 1/10 | −1/10 | −1/10 | 1/10 |
+
+We chose the values for a clear gap. They are not fitted to anything. On the 2×2×2 grid (4 orbits, of 1, 3, 3 and 1 points) the gap between levels 4 and 5 is 0.314 Ry **[tested]**.
+
+Every enclosure is **[proven]**, by the proof above and a checked certificate. Cutoffs are values of |k+G|² or |G|² in units of (2π/a)². Bounds are in Ry per cell.
+
+| certificate | k-grid | Ecut, lower bound | rho cut at | Ecut, trial state | E_low | E_high | width | density term | linear term |
+|---|---|---|---|---|---|---|---|---|---|
+| `small` | 2×2×2 | 40 | 40 | 50 | 1.303498947258 | 1.303550500355 | 5.2e-5 | 1.5e-5 | 3.6e-5 |
+| `full` | 2×2×2 | 80 | 80 | 100 | 1.303539239650 | 1.303539252089 | 1.2e-8 | 1.1e-8 | 1.0e-9 |
+| `grid4` | 4×4×4 | 60 | 60 | 70 | 1.084876721823 | 1.084876987384 | 2.7e-7 | 8.6e-8 | 1.8e-7 |
+
+`uv run experiments/rhf3/check.py experiments/rhf3/certificates/full.json` prints the row for `full`, and likewise for the others. The lower Ecut fixes the size of the matrix S:
+749 plane waves in P and up to 5236 in Q at Γ for Ecut = 80.
+
+**Cost.** Two worker processes on a shared machine with 4 cores. The load was 7 to 10 for `full` and lower for the others, so `full` is pessimistic.
+
+| certificate | make: wall / CPU | check: wall / CPU | peak memory of the largest process |
+|---|---|---|---|
+| `small` | 9 s / 17 s | 4 s / 7 s | 162 MB (make), 129 MB (check) |
+| `full` | 297 s / 204 s | 230 s / 153 s | 538 MB (make), 510 MB (check) |
+| `grid4` | 105 s / 189 s | 67 s / 123 s | 330 MB (make), 297 MB (check) |
+
+`grid4` has 64 points in 13 orbits, a gap of 0.329 Ry on the grid **[tested]**, and costs 9 CPU-seconds per orbit at Ecut 60.
+`full` costs about 38 CPU-seconds per k-point to check. The [1D note](rhf-1d.md) (section 6) had guessed 3 minutes at N = 1000. One matrix product per k instead of five accounts for
+much of the difference.
+
+**Independent check [tested].** `compare.py` shares no code with the search or the checker: differences of order 8 in real space, the cubic cell with
+16 pairs, and the two k-points of that cell onto which the grid folds.
+
+| points per a | energy (Ry per cell) | extrapolated as h⁸ from the last two |
+|---|---|---|
+| 16 | 1.303035914 | |
+| 20 | 1.303439070 | 1.303520343 |
+| 24 | 1.303513544 | 1.303536113 |
+| 28 | 1.303531291 | 1.303538587 |
+
+The energies rise towards the certified interval. The last extrapolated value is 6.5e-7 below it, the one before 3.1e-6, so the successive
+extrapolations are still moving by more than their distance to the interval. This supports the enclosure to about 1e-6 Ry and cannot test
+anything finer. The gap agrees (0.314).
+
+## 5. Where the width comes from
+
+`uv run experiments/rhf3/split.py` prints these tables. The trends are **[tested]**. Bold marks the larger term. The bounds in this
+section come from the checker's own functions, but the certificates are not kept.
+
+*Lower bound: Ecut and the cutoff of rho together, trial state at 80.*
+
+| Ecut = rho cut | width | density term | linear term |
+|---|---|---|---|
+| 20 | 2.5e-2 | 4.2e-4 | **2.5e-2** |
+| 30 | 5.3e-4 | **2.9e-4** | 2.4e-4 |
+| 40 | 4.0e-5 | 1.6e-5 | **2.4e-5** |
+| 50 | 4.1e-6 | 1.4e-6 | **2.7e-6** |
+| 60 | 2.1e-7 | 1.0e-7 | **1.1e-7** |
+
+*Cutoff of rho alone, lower Ecut 40, trial state at 80.*
+
+| rho cut | width | density term | linear term |
+|---|---|---|---|
+| 11 (the shells of V) | 7.9e-2 | **7.1e-2** | 7.9e-3 |
+| 20 | 4.5e-4 | **4.2e-4** | 3.5e-5 |
+| 30 | 3.2e-4 | **2.9e-4** | 3.4e-5 |
+| 40 | 4.0e-5 | 1.6e-5 | **2.4e-5** |
+| 60 | 2.4e-5 | 1.0e-7 | **2.4e-5** |
+| 80 | 2.4e-5 | 1.1e-8 | **2.4e-5** |
+
+*Ecut of the trial state alone, lower Ecut and rho cut at 60.*
+
+| trial Ecut | width | density term | linear term |
+|---|---|---|---|
+| 20 | 2.4e-2 | 3.4e-4 | **2.4e-2** |
+| 30 | 4.6e-4 | 2.5e-6 | **4.5e-4** |
+| 40 | 7.5e-5 | 3.4e-7 | **7.5e-5** |
+| 50 | 1.1e-5 | 7.8e-8 | **1.1e-5** |
+| 60 | 7.3e-7 | 9.3e-8 | **6.3e-7** |
+
+- *The density term is the cut-off of rho.* It falls by six orders of magnitude when only that cutoff goes from 11 to 80. So it is not SCF residual, unlike in most
+  of the 1D rows.
+- *The linear term is the two bases.* It stops falling at 2.4e-5 when only rho improves.
+- *The width of `full` is the cut-off of rho at 80.* In a floating-point estimate, raising that cutoff to 120 brings the loss of the lower bound from 1.2e-8 to 8e-10
+  **[tested]**. We did not certify that case. It makes Q larger, and the product W D⁻¹ Wᵀ with it.
+- *What limits a narrower width is the lower bound*, whose cost grows as the cube of the number of plane waves. The trial state needs only products with N columns, so
+  its Ecut should be the larger one.
+
+## 6. What is not covered
+
+- **Model error.** rHF has no exchange or correlation, and the potential is made up. Nothing here is about a real material.
+- **k-grid.** The grid is part of the model. We do not bound the distance to the full Brillouin zone. It is
+  large here: the 2×2×2 and 4×4×4 energies are proven to differ by 0.2187 Ry, and we have not looked at finer grids.
+- **Real potentials.** V has finitely many coefficients. An ionic local potential has infinitely many and needs a bound on its tail; a nonlocal one needs more.
+- **Metals.** The bounds hold without a gap, but the width is then linear in the density error (1D note), and our trial states have a fixed number of filled levels per k,
+  so they would not be tight.
+- **Size.** Four pairs, one cell shape. We have not tried a larger cell. The N³ cost per k-point suggests that ten times the plane waves costs a thousand times as much
+  **[conjectured]**.
+- **Existence and uniqueness of a minimiser** on the grid. The bounds are on the infimum.
+- **Exchange–correlation.** Identity (1) uses that the Hartree term is a positive quadratic form. LDA exchange–correlation is not convex, so this lower bound does not carry over.
+
+## 7. Prior art
+
+Does anyone give total energies for a periodic self-consistent model with rounding included? **None found in what we read.** The search was that of the
+1D note (section 7), and we did not repeat it for 3D.
+
+| source | read | what it gives |
+|---|---|---|
+| Bordignon et al. (2025), [arXiv 2409.11769v2](https://arxiv.org/abs/2409.11769), [doi 10.1137/25M1735676](https://doi.org/10.1137/25M1735676) | in part | Guaranteed bounds for convex models, with an rHF silicon crystal in plane waves as a test, split into discretisation and SCF error. Rounding is left to future work. |
+| Lieb and Loss, *Analysis*, 2nd ed., Theorem 8.8 | contents page only | The Sobolev inequality of step 1. We quote it from memory. It is a standard result. |
+| Hoffmann-Ostenhof and Hoffmann-Ostenhof (1977), Phys. Rev. A 16, 1782 | not read | The bound on ∇sqrt(rho). Not used in the proof. |
+
+The lower bound is Lemma 3.1 of Bordignon et al. (2025) with an arbitrary trial density. What we add is the outward rounding and a
+separate checker. We claim no novelty.
