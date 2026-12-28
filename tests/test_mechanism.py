@@ -15,10 +15,6 @@ def read(reactions, units=""):
     return read_mechanism(mechanism_text(reactions, units))
 
 
-def excluded(reactions):
-    return [reason for _, _, reason in problem(reactions).excluded]
-
-
 @pytest.mark.parametrize("text, value", [("4.8749+04", F(48749)), ("1.5-3", F("0.0015")), ("-2.+10", F(-2 * 10**10)),
                                          ("1.2D3", F(1200)), ("1E5", F(10**5)), ("-7", F(-7))])
 def test_numbers(text, value):
@@ -29,6 +25,7 @@ def test_numbers(text, value):
 def test_number_without_exponent_letter_keeps_its_last_digit():
     # Half a unit in the last place is half of the exponent form's `unit`, so both spellings must agree.
     assert parse_rate_number("4.8749+04").unit == parse_rate_number("4.8749E+04").unit == 1
+    assert parse_rate_number("0.0+00").has_exponent  # so this zero is exact, as 0.0E+00 is
 
 
 @pytest.mark.parametrize("text", ["1.2.3", "1+2+3", "x", "+", "1E", "nan"])
@@ -70,7 +67,11 @@ def test_reaction_lines():
     ("A=B 1 0 0\nREV/1 0/", "expected 3 numbers"), ("A=B 1 0 0\nREV/1 0 0/\nREV/1 0 0/", "given twice"),
     ("A=>B 1 0 0\nREV/1 0 0/", "irreversible"), ("A=B 1 0 0\nFOO/1/", "unknown keyword"),
     ("A=B 1 0 0\nFOO", "not a keyword"), ("A=B 1 0 0\nA/2/", "no third body"),
-    ("A+M=B+M 1 0 0\nA/2/ A/3/", "given twice"), ("REV/1 0 0/", "no reaction before it")])
+    ("A+M=B+M 1 0 0\nA/2/ A/3/", "given twice"), ("REV/1 0 0/", "no reaction before it"),
+    ("A=B 1 0 x", "not a number"), ("A=B=C 1 0 0", "equation"), ("A(+M)=B 1 0 0", "one side only"),
+    ("A=B 1 0 0\n/1 2/", "cannot read"), ("A=B 1 0 0\nFORD/Q 1/", "unknown species"),
+    ("A=B 1 0 0\nFORD/A 1/ FORD/A 1/", "given twice"), ("! nothing", "no reactions found"),
+    ("A=B 1 0 0\nREACTIONS\nB=C 1 0 0", "a second REACTIONS")])
 def test_unreadable_lines_are_errors(reactions, complaint):
     with pytest.raises(ReadError, match=complaint):
         read(reactions)
@@ -78,7 +79,23 @@ def test_unreadable_lines_are_errors(reactions, complaint):
 
 def test_species_listed_twice_is_reported():
     text = mechanism_text("A=B 1 0 0").replace("SPECIES\nA", "SPECIES\nA A")
-    assert "listed twice" in read_mechanism(text).remarks[0]
+    assert read_mechanism(text).remarks == ("listed twice under SPECIES, counted once: A",)
+    assert read("A=B 1 0 0").remarks == ()
+
+
+def test_a_species_named_like_the_third_body_or_a_keyword():
+    text = mechanism_text("A=B 1 0 0\nREV/2 0 0/")
+    with pytest.raises(ReadError, match="cannot be told from the third body"):
+        read_mechanism(text.replace("SPECIES\nA", "SPECIES\nM A"))
+    with pytest.raises(ReadError, match="given twice"):  # both lines are reverse rates, not an efficiency of REV
+        read_mechanism(text.replace("SPECIES\nA", "SPECIES\nREV A").replace("REV/2 0 0/", "REV/2 0 0/ REV/2 0 0/"))
+
+
+def test_sections():
+    """Names on the SPECIES line itself, sections that end without END, and '=' outside the reactions."""
+    for after in ("THERMO\nQ = 1 2 3\nEND", "ELEMENTS\nQ\nEND"):
+        found = read_mechanism(f"SPECIES A B\nC\n{after}\nREACTIONS\nA=B 1 0 0\nEND\nA=C 1 0 0\n")
+        assert found.species == ("A", "B", "C") and [r.equation for r in found.reactions] == ["A=B"]
 
 
 @pytest.mark.parametrize("reactions, reasons", [
@@ -97,10 +114,20 @@ def test_species_listed_twice_is_reported():
     ("A+M=>B+M 1 0 0\nA/2/\nB+M=>A+M 1 0 0\nA/3/", [m.COLLIDERS] * 2),
     ("A=B 1 0 0\nREV/1 0 0/", []),
     ("A=B 1 0 0\nREV/1 0 0/\nFORD/A 1/", []),  # the order that mass action has anyway
+    ("A=B 1 0 0\nREV/1 0 0/\nFORD/C 1/", [m.ORDERS]),  # C does not react
+    ("A(+M)=B(+M) 1 0 0\nREV/1 0 0/\nA/2/", [m.PRESSURE]),
+    ("A+M=B+M 0 0 0\nREV/1 0 0/\nA/2/\nA+M=>B+M 1 0 0\nA/3/", [m.COLLIDERS] * 2),
     ("A=P++E 1 0 0\nREV/1 0 0/", []),
     ("A+M=>B+M 1 0 0\nA/1.0/\nB+M=>A+M 1 0 0", [])])  # an efficiency of 1 changes nothing
 def test_each_exclusion(reactions, reasons):
-    assert excluded(reactions) == reasons
+    p = problem(reactions)
+    assert [reason for _, _, reason in p.excluded] == reasons
+    # every line is either excluded or in one entry, never both
+    assert sum(e.members for e in p.entries) + len(p.excluded) == len(p.mechanism.reactions)
+
+
+def test_imbalance_is_products_minus_reactants():
+    assert m.imbalance(read("A=D2+E 1 0 0").reactions[0], read_chemkin(thermo_text())) == {"H": 1, "E": 1}
 
 
 def test_missing_thermo_is_an_error():
@@ -129,6 +156,8 @@ def test_channels_with_the_same_rate_law_are_summed():
     assert Counter(k.a.value for k in first.reverse) == Counter([2, 3])
     assert [e.fractional for e in p.entries] == [False, False, False, True]
     assert m.undeclared(p.mechanism, p.entries) == ["8+10: A=B", "14+15: A=>C"]
+    declared = problem("A=B 1 0 0\nREV/2 0 0/\nDUP\nA=B 3 0 0\nREV/2 0 0/\nDUP")
+    assert len(declared.entries) == 1 and m.undeclared(declared.mechanism, declared.entries) == []
 
 
 def test_column_79_and_lowercase_third_body():

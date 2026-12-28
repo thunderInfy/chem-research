@@ -10,15 +10,16 @@ from chemcert.mechanism import read_mechanism
 from chemcert.reader import read_chemkin
 
 # name: (composition, a6, a7). cp/R = 5/2 for all, so ln Kc of A=B is a7(B) - a7(A) - (a6(B) - a6(A))/T.
+# A test may give (composition, high, low) instead, with all seven coefficients of both ranges, which meet at 1000 K.
 SPECIES = {"A": ("H   1", 0, 0), "B": ("H   1", 0, 0), "C": ("H   1", 0, 0), "D2": ("H   2", 0, 0),
            "P+": ("H   1E  -1", 0, 0), "E": ("E   1", 0, 0)}
 
 
 def thermo_text(**changes):
     lines = ["THERMO", "   300.000  1000.000  5000.000"]
-    for name, (composition, a6, a7) in {**SPECIES, **changes}.items():
+    for name, (composition, *numbers) in {**SPECIES, **changes}.items():
         lines.append(f"{name:<24}{composition:<20}G   300.000  5000.000 1000.00".ljust(79) + "1")
-        a = [2.5, 0, 0, 0, 0, a6, a7] * 2
+        a = [*numbers[0], *numbers[1]] if isinstance(numbers[0], list) else [2.5, 0, 0, 0, 0, *numbers] * 2
         for k in range(3):
             lines.append("".join(f"{x:15.8E}" for x in a[5 * k:5 * k + 5]).ljust(79) + str(k + 2))
     return "\n".join(lines + ["END", ""])

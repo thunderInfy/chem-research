@@ -17,7 +17,7 @@ from chemcert.balance import is_placeholder
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_search import NAMES, Search, certify
 from chemcert.mechanism import read_mechanism
-from chemcert.reader import read_chemkin
+from chemcert.reader import ReadError, read_chemkin
 
 # L = 900/T, 0, 0 around A > B > C > A, so size(T) = 300/T. Every two of the three reactions agree with some thermo.
 TRIANGLE = """
@@ -153,6 +153,51 @@ def test_a_maximum_inside_a_piece_is_found():
     peak = F(-log(500) - 1)
     assert not form.at_most(peak - F(1, 1000), F(300), F(900))
     assert form.at_most(peak + F(1, 1000), F(300), F(900))
+    form = check.Form(q=F(-2), r=F(-1000))  # twice as large, with the same peak; q = -1 hides r * q for r / q
+    assert not form.at_most(2 * peak - F(1, 1000), F(300), F(900))
+    assert form.at_most(2 * peak + F(1, 1000), F(300), F(900))
+    at_600 = F(-2 * log(600) - 1000 / 600)
+    assert form.at_most(at_600 + F(1, 1000), F(600), F(900))  # the peak outside the piece does not count
+    # The same function written as the logarithm of a sum: its ends alone do not bound it either.
+    form = check.Form(sums=[(F(1), ((F(1), F(-1), F(500)),))])
+    assert not form.at_most(peak - F(1, 1000), F(300), F(900))
+    assert form.at_most(peak + F(1, 1000), F(300), F(900))
+
+
+@pytest.mark.parametrize("a2", [5, 5000])  # the second term is negligible, or as large as the first
+def test_enclosure_over_a_piece(a2):
+    """on() holds the values at both ends of a short piece and is hardly wider, so a wrong slope shows. The function is
+    3 - 2 ln T + 700/T - 3 ln(2 T^0.5 exp(-900/T) + a2 T^-1 exp(400/T))."""
+    def value(t):
+        return 3 - 2 * log(t) + 700 / t - 3 * log(2 * t**0.5 * exp(-900 / t) + a2 / t * exp(400 / t))
+
+    terms = (F(2), F(1, 2), F(900)), (F(a2), F(-1), F(-400))
+    form = check.Form(check.arb(3), F(-2), F(700), [(F(-3), terms)])
+    for a in (400, 1000, 2500):
+        enclosure, ends = form.on(F(a), a + F(1, 4)), [value(a), value(a + 0.25)]
+        assert float(form.at(F(a)).mid()) == pytest.approx(ends[0], abs=1e-12)
+        middle, radius = float(enclosure.mid()), float(enclosure.rad())
+        assert middle - radius <= min(ends) and max(ends) <= middle + radius
+        assert 2 * radius < 1.05 * abs(ends[1] - ends[0])
+
+
+def test_a_bound_that_is_met_exactly_is_undecided():
+    """The balls cannot tell "equal" from "above", so the search has to give up at its depth limit and return False."""
+    two = ((F(2), F(0), F(0)),)
+    zero = [(F(1), two), (F(-1), two)]  # ln 2 - ln 2
+    assert not check.Form(sums=zero).at_most(F(0), F(500), F(600))  # undecided everywhere
+    assert not check.Form(r=F(-600), sums=zero).at_most(F(-1), F(500), F(600))  # -600/T: undecided only at 600 K
+
+
+def test_weights_of_a_sum_multiply():
+    form = check.Form(sums=[(F(3), ((F(2), F(0), F(0)),))])
+    assert float(check.Form().add(form, F(-2)).at(F(1000))) == pytest.approx(-6 * log(2), abs=1e-12)
+
+
+def test_a_sum_that_cancels_has_no_value():
+    form = check.Form(sums=[(F(1), ((F(1), F(0), F(0)), (F(-1), F(0), F(0))))])  # 1 - 1
+    assert form.at(F(500)) is None and form.on(F(500), F(600)) is None
+    assert not form.at_most(F(100), F(500), F(500)) and not form.at_most(F(100), F(500), F(600))
 
 
 @pytest.mark.parametrize("rates", ["A=B 2E0 0E0 0E0\nREV/1E0 0E0 0E0/", "A=B 1E0 0E0 0E0\nREV/2E0 0E0 0E0/"])
@@ -163,6 +208,10 @@ def test_upper_bounds_hold_for_both_signs(rates):
     check.check_own(p, PRINTED, own, F(0), F("0.70"), t)
     with pytest.raises(check.Rejected, match="by more than the upper bound"):
         check.check_potentials(p, PRINTED, [(t, zero)], F("0.69"))
+    with pytest.raises(check.Rejected, match="by more than the upper bound"):
+        check.check_potentials(p, PRINTED, [(t, zero), (2 * t, zero)], F("0.69"))
+    with pytest.raises(check.Rejected, match="bad potentials"):  # no potentials prove nothing
+        check.check_potentials(p, PRINTED, [], F("0.70"))
     with pytest.raises(check.Rejected, match="exceeds the upper bound"):
         check.check_own(p, PRINTED, own, F(0), F("0.69"), t)
 
@@ -174,11 +223,25 @@ def test_verdict(lower, upper, expected):
     assert check.verdict(F(lower), None if upper is None else F(upper), F(2)) == expected  # ln 2 = 0.693...
 
 
+def test_factor_of_one_and_the_lowest_temperature():
+    assert check.verdict(F(0), F(0), F(1)) == "VERIFIED" and check.verdict(F(0), F(1), F(1)) == "UNKNOWN"
+    assert check.temperature("1") == 1
+    with pytest.raises(check.Rejected, match="below 1 K"):
+        check.temperature("0.999")
+    # F = 1 is allowed, and then every size above 0 is refuted
+    assert {c["verdict"] for c in certified(problem(TRIANGLE), 1)[AT, PRINTED]} == {"REFUTED"}
+
+
 def test_energy_unit():
     text = "A=B 1E0 0E0 1000E0\nREV/1E0 0E0 0E0/"
     for unit, expected in (("KELVINS", 1000), ("CAL/MOLE", 1000 * 4.184 / 8.31446261815324),
-                           ("KJOULES/MOLE", 10**6 / 8.31446261815324)):
-        assert -500 * float(problem(text, unit).ends[PRINTED][0][0].at(F(500))) == pytest.approx(expected, rel=1e-14)
+                           ("KCAL/MOLE", 10**6 * 4.184 / 8.31446261815324),
+                           ("JOULES/MOLE", 1000 / 8.31446261815324), ("KJOULES/MOLE", 10**6 / 8.31446261815324)):
+        ends = problem(text, unit).ends
+        assert -500 * float(ends[PRINTED][0][0].at(F(500))) == pytest.approx(expected, rel=1e-14)
+        low, high = (float(end.at(F(500))) for end in ends[COMPATIBLE][0])  # E within 0.5, A within a factor of 1.5/0.5
+        assert -500 * (low - log(1 / 3)) == pytest.approx(expected * 1000.5 / 1000, rel=1e-12)
+        assert -500 * (high - log(3)) == pytest.approx(expected * 999.5 / 1000, rel=1e-12)
 
 
 def test_duplicates_are_tested_as_sums():
@@ -221,6 +284,11 @@ UNDEFINED = """
 
 
 def test_a_sum_that_may_not_be_positive_is_unknown():
+    (low, high), = problem("A=B -1E0 0E0 0E0\nREV/1E0 0E0 0E0/").ends[PRINTED]  # so is a single negative rate
+    assert low.at(F(500)) is None and high.at(F(500)) is None
+    p = problem(UNDEFINED)
+    with pytest.raises(check.Rejected, match="may not be positive"):
+        check.check_own(p, PRINTED, {p.entries[0].name: ["0", "0"]}, F(0), F(1), F(2000))
     found = certified(problem(UNDEFINED), 100, 300, 3000)
     for kind in (AT, OWN):
         for c in found[kind, PRINTED]:
@@ -246,6 +314,37 @@ def test_own_thermo_by_hand():
     # ln Kc of A=B is a7(B) - a6(B)/T = 2 - 300/T
     c = certified(problem("A=B 1E0 0E0 0E0\nREV/1E0 0E0 0E0/", B=("H   1", 300, 2)), 2)[OWN, PRINTED][0]
     assert bounds(c) == pytest.approx([1, 1], abs=1e-9) and c["verdict"] == "REFUTED"
+
+
+# a1 to a7 above and below 1000 K; the two ranges disagree there, so that the choice of range shows
+HIGH, LOW = [3.0, 2e-3, -4e-7, 5e-11, -3e-15, 700.0, -1.5], [4.0, -3e-3, 6e-6, -4e-9, 1e-12, 900.0, 2.0]
+
+
+def test_own_ln_kc_with_all_seven_coefficients(tmp_path):
+    reactions = "A=B 1E0 0E0 0E0\nREV/1E0 0E0 0E0/\nA+B=D2 1E0 0E0 0E0\nREV/1E0 0E0 0E0/"
+    p = problem(reactions, B=("H   1", HIGH, LOW))
+
+    def g(a, t):
+        h = a[0] + a[1] * t / 2 + a[2] * t**2 / 3 + a[3] * t**3 / 4 + a[4] * t**4 / 5 + a[5] / t
+        return h - (a[0] * log(t) + a[1] * t + a[2] * t**2 / 2 + a[3] * t**3 / 3 + a[4] * t**4 / 4 + a[6])
+
+    flat = [2.5, 0, 0, 0, 0, 0, 0]
+    for t, a in ((300, LOW), (700, LOW), (1000, LOW), (1001, HIGH), (2500, HIGH), (5000, HIGH)):
+        moles = log(8.31446261815324 * t / 101325 * 1e6)  # A+B=D2 loses one mole; concentrations in mol/cm3
+        expected = [g(flat, t) - g(a, t), g(a, t) + moles]
+        assert [float(p.own_ln_kc(e, F(t))) for e in p.entries] == pytest.approx(expected, abs=1e-10)
+    for t in (299, 5001):
+        with pytest.raises(check.Rejected, match="outside the thermo range"):
+            p.own_ln_kc(p.entries[0], F(t))
+
+
+def test_temperature_range_is_what_all_species_share():
+    text = thermo_text()
+    card = next(line for line in text.splitlines() if line.startswith("B "))
+    narrow = card.replace("   300.000  5000.000", "   400.000  3000.000")
+    assert narrow != card
+    p = check.Problem(read_mechanism(mechanism_text(TRIANGLE)), read_chemkin(text.replace(card, narrow)))
+    assert p.temperature_range() == (400, 3000)
 
 
 def test_leaving_out_reactions():
@@ -339,6 +438,8 @@ def test_checker_command_line(files, tmp_path):
     folder, _, certificates = files
     good = run("chemcert.balance_check", folder / "certificates.json", folder / "mech.inp", folder / "thermo.dat")
     assert good.returncode == 0 and "OK: every certificate checks" in good.stdout
+    counts = [sum(c["verdict"] == verdict for c in certificates) for verdict in ("VERIFIED", "REFUTED")]
+    assert f"{counts[0]:5d} VERIFIED\n{counts[1]:5d} REFUTED\n    0 UNKNOWN" in good.stdout
     path = tmp_path / "changed.json"
     path.write_text(json.dumps([{**c, "input_sha256": "0" * 64} for c in certificates]))
     assert run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat").returncode == 1
@@ -366,6 +467,8 @@ TAMPERINGS = {
     "empty cycle": (AT, lambda c: c["witness"].update(cycle={}), "an empty cycle proves nothing"),
     "zero cycle": (AT, replace_cycle(0), "an empty cycle proves nothing"),
     "T": (AT, lambda c: c.update(T="301"), "does not prove the lower bound"),
+    "T not a string": (AT, lambda c: c.update(T=float(F(c["T"]))), "temperatures must be strings"),
+    "c not a string": (AT, lambda c: c["witness"]["cycle"].update({"8: A=B": 1.0}), "coefficients must be strings"),
     "T outside": (AT, lambda c: c.update(T="299"), "outside the range"),
     "T of the maximum": (EVERY, lambda c: c["witness"].update(T="310"), "does not prove the lower bound"),
     "T of the maximum outside": (EVERY, lambda c: c["witness"].update(T="200"), "outside the range"),
@@ -376,12 +479,22 @@ TAMPERINGS = {
     "g dropped": (AT, lambda c: c["witness"]["g"].pop(), "bad potentials"),
     "g between the nodes": (EVERY, lambda c: nudge(c["witness"]["nodes"][1]["g"], 1, "1"),
                             "by more than the upper bound"),
+    "g of one node dropped": (EVERY, lambda c: c["witness"]["nodes"][1]["g"].pop(), "bad potentials"),
+    "node repeated": (EVERY, lambda c: c["witness"]["nodes"].insert(1, c["witness"]["nodes"][1]), "not increasing"),
     "nodes": (EVERY, lambda c: c["witness"]["nodes"].pop(), "potentials do not cover the range"),
     "nodes reversed": (EVERY, lambda c: c["witness"]["nodes"].insert(1, c["witness"]["nodes"][2]), "not increasing"),
     "pieces": (SOME, lambda c: c["witness"]["pieces"].pop(), "pieces do not cover the range"),
     "piece cycle": (SOME, lambda c: c["witness"]["pieces"][1].update(cycle={}), "an empty cycle proves nothing"),
     "minimum too high": (SOME, lambda c: c.update(lower="0.3001", upper="0.4"), "does not prove the lower bound"),
     "node of the minimum": (SOME, lambda c: c["witness"]["node"].update(T="1001"), "outside the range"),
+    "pieces not increasing": (SOME, lambda c: c["witness"]["pieces"].insert(1, c["witness"]["pieces"][0]),
+                              "pieces are not increasing"),
+    "g of the minimum": (SOME, lambda c: nudge(c["witness"]["node"]["g"], 1, 1), "by more than the upper bound"),
+    "lower below zero": (AT, lambda c: c.update(lower="-1"), "not in order"),
+    "factor below one": (AT, lambda c: c.update(factor="1/2"), "factor must be at least 1"),
+    "range of one point": (AT, lambda c: c.update(range=["300", "300"]), "the range is empty"),
+    "claim unknown": (AT, lambda c: c.update(claim="kf/kr is right"), "unknown claim"),
+    "witness dropped": (AT, lambda c: c.pop("witness"), "malformed certificate"),
     "verdict": (AT, lambda c: c.update(verdict="VERIFIED"), "verdict does not follow"),
     "assumption dropped": (AT, lambda c: c["assumptions"].pop(), "assumptions"),
     "claim": (AT, lambda c: c.update(claim=NAMES[AT, COMPATIBLE]), "assumptions"),
@@ -415,6 +528,13 @@ def test_scaling_a_cycle_changes_nothing(files, tmp_path):
         assert problems(files, changed, tmp_path) == []
     replace_cycle(-1)(changed[0])  # this proves size >= -lower, which is not the claim
     assert "does not prove the lower bound" in problems(files, changed, tmp_path)[0]
+
+
+def test_no_certificate_and_no_tested_reaction(files, tmp_path):
+    assert f"{NAMES[AT, PRINTED]}: no accepted certificate" in problems(files, [], tmp_path)
+    assert len(problems(files, files[2][:1], tmp_path)) == len(check.CLAIMS) - 1  # all claims but that one
+    with pytest.raises(check.Rejected, match="no reaction to test"):
+        check.verify(files[2][0], problem("A=B 1 0 0"))
 
 
 def test_missing_and_repeated_certificates_are_rejected(files, tmp_path):
@@ -461,6 +581,13 @@ def test_options_are_recorded_and_used_by_the_checker(files, tmp_path):
         return check.check_file(out, mechanism, path)[1]
 
     assert complaints({}) == []
+    out.write_text(json.dumps([{key: value for key, value in c.items() if key != "reading"} for c in certificates]))
+    with pytest.raises(ReadError):  # without a record of the options the files are read strictly
+        check.check_file(out, mechanism, path)
+    strict = thermo_text().replace("4\nE  ", " \nE  ")  # only the card number is missing
+    (tmp_path / "strict.dat").write_text(strict)
+    with pytest.raises(ReadError):
+        check.check_file(out, mechanism, tmp_path / "strict.dat")
     assert any("wrong enclosure" in text for text in complaints({"duplicates": "last"}))
     assert any("by more than the upper bound" in text or "does not list every" in text
                for text in complaints({"leave_out": []}))  # with line 12 the size is not 0
