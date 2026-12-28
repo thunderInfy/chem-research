@@ -166,12 +166,28 @@ def reading_arguments(parser):
                         help="accept thermo cards with a missing or shifted card number or phase, and list them")
     parser.add_argument("--leave-out", nargs="+", type=int, default=[], metavar="LINE",
                         help="reactions not to test, by line number in the reaction file")
+    parser.add_argument("--leave-out-placeholders", action="store_true",
+                        help="also leave out every reaction with n = 0, E = 0 and A = 1, 0.1, 0.01, ... in one direction")
+
+
+def is_placeholder(rate):
+    """n = 0, E = 0 and A an exact power of ten with 0 < A <= 1: a rule on how a rate is written, not on its size."""
+    a = rate.a.value
+    return (rate.n.value == rate.e.value == 0 and 0 < a <= 1 and a.numerator == 1
+            and str(a.denominator).strip("0") == "1")
 
 
 def reading(args):
-    """How to read the files, as recorded in the certificates."""
-    return {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
-            "leave_out": sorted(set(args.leave_out))}
+    """How to read the files, as recorded in the certificates: --leave-out-placeholders is recorded as its lines."""
+    options = {"duplicates": args.duplicates, "repair_columns": args.repair_columns, "leave_out": set(args.leave_out)}
+    if args.leave_out_placeholders:
+        problem = check.load(args.reactions, args.thermo, args.duplicates, args.repair_columns)
+        tested = {int(line) for entry in problem.entries for line in entry.name.split(":")[0].split("+")}
+        found = [r.line for r in problem.mechanism.reactions
+                 if r.line in tested and (is_placeholder(r.forward) or is_placeholder(r.reverse))]
+        print(f"Placeholder rule: {len(found)} lines left out: {', '.join(map(str, found)) or '-'}")
+        options["leave_out"].update(found)
+    return {**options, "leave_out": sorted(options["leave_out"])}
 
 
 def write(certificates, args, options):

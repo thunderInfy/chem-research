@@ -138,8 +138,17 @@ all but line 1339 of the types R + O2 = alkene + HO2, aldehyde + O2 and alkene +
 |---|---|---|---|---|
 | all 2014 entries: largest size(T) | 30.021 | 1.1e13 | 29.980 | 1.0e13 |
 | all 2014 entries: smallest size(T) | 23.478 | 1.6e10 | 23.434 | 1.5e10 |
+| without the 8 placeholder lines (2006 entries): largest size(T) | 30.021 | 1.1e13 | 29.980 | 1.0e13 |
+| without the 8 placeholder lines (2006 entries): smallest size(T) | 23.478 | 1.6e10 | 23.434 | 1.5e10 |
 | without the 19 lines (1995 entries): largest size(T) | 24.419 | 4.0e10 | 24.401 | 4.0e10 |
 | without the 19 lines (1995 entries): smallest size(T) | 9.139 | 9300 | 9.109 | 9000 |
+
+**A rule for placeholder rates.** The 19 lines were picked by looking at rates. As a second, simpler choice we fixed a rule
+in advance: leave out an entry if one direction has n = 0, E = 0 and A an exact power of ten with 0 < A <= 1
+(`--leave-out-placeholders`). We set the rule after seeing n-heptane, but before looking at any other mechanism. It
+catches 8 lines: 1229, 1303, 1325, 1329, 1339, 1363, 4192 and 4198. Leaving them out does not change the size in any digit
+shown, because the worst cycle goes through line 2867, whose tiny forward rate has A = 2.725E-19 and a nonzero E. This is a secondary
+number. The main result is the count, where nothing is left out by a rule.
 
 The certified lower and upper bounds agree in all the digits shown. The largest values are at 500 K and the smallest at
 2000 K. Without the 19 lines:

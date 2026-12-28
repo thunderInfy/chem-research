@@ -104,7 +104,8 @@ uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.tx
 
 Two options accept defective thermo files, which are errors otherwise: `--duplicates first` (or `last`) says which entry
 counts for a species that has several, and `--repair-columns` accepts a missing or shifted card number or phase letter.
-`--leave-out LINE...` leaves out reactions by line number. The certificates record these choices. The report and the
+`--leave-out LINE...` leaves out reactions by line number, and `--leave-out-placeholders` those with a placeholder rate: one
+direction has n = 0, E = 0 and A an exact power of ten with 0 < A <= 1. The certificates record these choices. The report and the
 checker print them, with every card that was repaired and every line that was left out.
 
 **How many entries are off.** The size is a maximum, so one bad line sets it. `chemcert.balance_count` bounds

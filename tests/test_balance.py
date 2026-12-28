@@ -13,6 +13,7 @@ import pytest
 from made_up import mechanism_text, problem, thermo_text
 
 from chemcert import balance_check as check
+from chemcert.balance import is_placeholder
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_search import NAMES, Search, certify
 from chemcert.mechanism import read_mechanism
@@ -263,6 +264,43 @@ def test_report(files):
     assert f"REFUTED: {NAMES[EVERY, PRINTED]}" in text and f"VERIFIED: {NAMES[SOME, PRINTED]}" in text
     assert "no thermodynamic data can reproduce these kf/kr" in text and "R = 8.31446261815324" in text
     assert all(line in text for line in ("x  8: A=B", "x  10: B=C", "x  12: A=C"))
+
+
+@pytest.mark.parametrize("rate, expected", [
+    ("1.000E+00 0 0", True), ("1.0 0.0 0.0", True), ("1E-1 0 0", True), ("1.00E-30 0 0", True), ("0.001 0 0", True),
+    ("0.0 0.0 0.0", False), ("1E1 0 0", False), ("2E-1 0 0", False), ("1.1E-3 0 0", False), ("5E-1 0 0", False),
+    ("1E-3 0.1 0", False), ("1E-3 0 10", False), ("-1E0 0 0", False)])
+def test_placeholder_rule(rate, expected):
+    (line,) = read_mechanism(mechanism_text(f"A=B 3E0 0E0 0E0\nREV/{rate}/")).reactions
+    assert is_placeholder(line.reverse) is expected
+
+
+def test_placeholders_are_left_out_by_line(files, tmp_path):
+    """Forward and reverse both count, a whole sum goes, and a REV of zero is not tested in the first place."""
+    mechanism, out = tmp_path / "mech.inp", tmp_path / "certificates.json"
+    mechanism.write_text(mechanism_text("""
+        A=B 3E0 0E0 0E0
+        REV/1E-5 0E0 0E0/
+        B=C 1E-2 0E0 0E0
+        REV/3E0 0E0 0E0/
+        A=C 3E0 0E0 0E0
+        REV/0E0 0E0 0E0/
+        A+M=B+M 3E0 0E0 0E0
+        REV/1E0 0E0 0E0/
+        DUP
+        A+M=B+M 3E0 0E0 0E0
+        REV/3E0 0E0 0E0/
+        DUP
+        A=C 3E0 0E0 0E0
+        REV/2E0 0E0 0E0/"""))
+    result = run("chemcert.balance", mechanism, files[0] / "thermo.dat", "--range", 300, 1000, "--factor", 2, "--nodes", 2,
+                 "--leave-out-placeholders", "--out", out)
+    assert result.returncode == 0, result.stderr
+    assert "Placeholder rule: 3 lines left out: 8, 10, 14" in result.stdout
+    certificates = json.loads(out.read_text())
+    assert certificates[0]["reading"]["leave_out"] == [8, 10, 14]
+    checked = run("chemcert.balance_check", out, mechanism, files[0] / "thermo.dat")
+    assert checked.returncode == 0 and "4 lines left out by the user" in checked.stdout, checked.stdout
 
 
 def test_factor_and_range_have_no_default(files):
