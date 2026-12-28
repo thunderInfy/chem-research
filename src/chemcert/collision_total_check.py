@@ -32,7 +32,7 @@ from flint import arb
 from chemcert import collision_check as single
 from chemcert.balance_check import ball
 from chemcert.check import Rejected, require
-from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_REVERSE, NO_THERMO, NO_WEIGHT,
+from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                       TRANSPORT, ZERO, Direction, channel, ways)
 from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, parse_rate_number
 
@@ -245,6 +245,8 @@ class Totals:
             return reason
         if collider and not r.falloff and not keywords & PRESSURE_KEYWORDS:
             return COLLIDER
+        if reason == NO_LOW:
+            return reason
         if not collider and r.falloff and not keywords - {"LOW", "TROE", "SRI"}:
             try:
                 shown = vanishes(r, self.problem.first, self.problem.last)

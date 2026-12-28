@@ -59,6 +59,7 @@ NO_REVERSE = "irreversible: no reverse rate"
 ZERO = "A = 0"
 PLOG_MIXED = "PLOG together with (+M) or REV"
 OTHER_PRESSURE = "Chebyshev or another pressure dependence without a printed high-pressure limit"
+NO_LOW = "(+M) without LOW: a falloff reaction without its low-pressure limit"
 THIRD_BODY = "a third body takes part"
 FRACTIONAL = "a reactant coefficient is not an integer"
 MOLECULES = "one reactant molecule", "three or more reactant molecules"
@@ -411,6 +412,8 @@ class Problem:
                 return PLOG_MIXED
         elif keywords & PRESSURE_KEYWORDS and (not r.falloff or keywords - {"LOW", "TROE", "SRI"}):
             return OTHER_PRESSURE
+        if r.falloff and "LOW" not in keywords:
+            return NO_LOW
         if not _mass_action(r):
             return ORDERS
         if "M" in left:
