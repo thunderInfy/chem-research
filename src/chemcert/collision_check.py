@@ -1,0 +1,479 @@
+"""Checker for collision-limit certificates. Re-reads the input files and never imports the search code.
+
+Usage: python -m chemcert.collision_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
+
+Trusted base: this file, chemcert.mechanism, chemcert.reader, chemcert.transport, a few helpers of chemcert.check and
+chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
+
+The claim, for two reactant molecules A and B: k(T) <= F k_lim(T) for every T in [Ta, Tb], where
+
+  k_lim = N_A sigma^2 sqrt(8 pi kB T/mu) Omega(T/eps),  sigma = (sA + sB)/2,  eps = sqrt(eA eB) in K,
+
+halved if A = B. Omega is a printed fit of Neufeld, Janzen and Aziz, J. Chem. Phys. 57 (1972) 1100. k is a sum of
+channels, each A T^n exp(-E/RT), divided by Kc if the reverse rate comes from the thermo data. So
+k = sum_j A_j exp(p_j + q_j ln T + r_j/T + polynomial_j(T)) as long as no species passes its Tmid.
+
+An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
+is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
+count."""
+import argparse
+import json
+import sys
+from collections import Counter
+from dataclasses import dataclass
+from fractions import Fraction
+
+from flint import arb
+
+from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
+                                    log_ball, temperature)
+from chemcert.check import Rejected, interval, require, sha256
+from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, _mass_action,
+                                imbalance, read_mechanism)
+from chemcert.reader import read_thermo
+from chemcert.transport import ATOMIC_WEIGHTS, read_transport
+
+AVOGADRO = Fraction("6.02214076e23")
+CLAIM = "k <= F k_lim at every T in the range"
+# Omega(x) = a x^-b + sum c exp(-d x), without the small sine term that the authors add to improve the fit
+OMEGA = {"(2,2)*": (Fraction("1.16145"), Fraction("0.14874"), ((Fraction("0.52487"), Fraction("0.7732")),
+                                                              (Fraction("2.16178"), Fraction("2.43787")))),
+         "(1,1)*": (Fraction("1.06036"), Fraction("0.1561"), ((Fraction("0.193"), Fraction("0.47635")),
+                                                             (Fraction("1.03587"), Fraction("1.52996")),
+                                                             (Fraction("1.76474"), Fraction("3.89411"))))}
+FIT_RANGE = Fraction("0.3"), Fraction(100)  # of T/eps, as given by the authors
+DEFINITION = {"integral": "(2,2)*", "half_for_identical": True}
+FORWARD, EXPLICIT, THERMAL, HIGH_PRESSURE, MIXED = (
+    "forward", "explicit reverse", "reverse from thermo", "high-pressure limit", "several kinds")
+CLASSES = (FORWARD, EXPLICIT, THERMAL, MIXED, HIGH_PRESSURE)
+VERDICTS = ("VERIFIED", "REFUTED", "UNKNOWN")
+
+NO_REVERSE = "irreversible: no reverse rate"
+ZERO = "A = 0"
+OTHER_PRESSURE = "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit"
+THIRD_BODY = "a third body takes part"
+FRACTIONAL = "a reactant coefficient is not an integer"
+MOLECULES = "one reactant molecule", "three or more reactant molecules"
+CHARGED = "a reactant is charged"
+NO_THERMO = "a species has no thermo data"
+THERMO_RANGE = "the thermo data do not cover the range"
+NO_WEIGHT = "a reactant contains an element without an atomic weight in our table"
+TRANSPORT = "transport data of a reactant: "
+
+
+def assumptions(definition, energy_unit):
+    half = ("k_lim has a factor 1/2 for two identical reactants, because r = k [A]^2 counts reaction events and n "
+            "molecules form n^2/2 pairs." if definition["half_for_identical"] else
+            "k_lim has NO factor 1/2 for two identical reactants, so for them F stands for 2F.")
+    return [f"k_lim = N_A sigma^2 sqrt(8 pi kB T/mu) Omega{definition['integral']}(kB T/eps), with the fit of Neufeld et "
+            "al. (1972) without its sine term, taken as exact.",
+            half,
+            "sigma is the arithmetic mean and eps the geometric mean of the two species, also for polar molecules.",
+            "k_lim is a model of Lennard-Jones collisions, not a law of nature: a true capture rate can be larger.",
+            "k is the sum of the channels listed. For the high-pressure limit it is k for P -> infinity only.",
+            f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
+            "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
+            "a unit in their last printed digit; atomic weights and Tmid stay exact.",
+            f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J, energies in {energy_unit}, A in mol, cm3, s, K."]
+
+
+@dataclass(frozen=True)
+class Channel:
+    """One direction of one reaction line. If nu is given, the rate constant is that of the opposite direction times the
+    Kc of this one; nu is the net stoichiometry of this one."""
+    name: str  # line number and f or r
+    kind: str
+    rate: object  # Arrhenius
+    nu: dict | None
+
+
+@dataclass(frozen=True)
+class Direction:
+    label: str
+    reactants: tuple  # two names
+    kind: str
+    channels: tuple
+
+    @property
+    def name(self):
+        return "+".join(channel.name for channel in self.channels)
+
+
+# --- ln of k/k_lim ---
+
+def g_weights(t):
+    """d g/d a_i of g/RT = h/RT - s/R at T = t, for a1..a7, without the -ln T in the first."""
+    return [Fraction(1), *(t**k * (Fraction(1, k + 1) - Fraction(1, k)) for k in range(1, 5)), 1 / t, Fraction(-1)]
+
+
+class Term:
+    """A exp(p + q ln T + r/T + c1 T + ... + c4 T^4)"""
+
+    def __init__(self, a, q, r, p, c=()):
+        self.a, self.q, self.r, self.p, self.c = ball(a), ball(q), ball(r), p, [ball(x) for x in c]
+
+    def exponent(self, t, log_t):
+        value = arb(0)
+        for c in reversed(self.c):
+            value = (value + c) * t
+        return value + self.p + self.q * log_t + self.r / t
+
+    def slope(self, t):
+        value = arb(0)
+        for k in range(len(self.c), 0, -1):
+            value = value * t + k * self.c[k - 1]
+        return value + (self.q - self.r / t) / t
+
+
+class Limit:
+    """k_lim of a pair in cm3/(mol s). sigma in Angstrom, eps (a ball) in K, mass (reduced) in g/mol."""
+
+    def __init__(self, sigma, eps, mass, factor, integral):
+        a, b, terms = OMEGA[integral]
+        self.eps, self.a, self.b = eps, ball(a), ball(b)
+        self.terms = [(ball(c), ball(d)) for c, d in terms]
+        # sigma^2 1e-20 m^2 * sqrt(8 pi R T/(mass/1000)) m/s * N_A * 1e6 cm3/m3
+        self.log_scale = (ball(factor * AVOGADRO * sigma**2 / 10**14)
+                          * (ball(8000 * GAS_CONSTANT / mass) * arb.pi()).sqrt()).log()
+
+    def _omega(self, t):
+        """Omega and its derivative in T."""
+        x = t / self.eps
+        power = self.a * (-self.b * x.log()).exp()
+        waves = [(c * (-d * x).exp(), d) for c, d in self.terms]
+        return (sum((w for w, _ in waves), power),
+                -sum((w * d for w, d in waves), power * self.b / x) / self.eps)
+
+    def log(self, t, log_t):
+        return self.log_scale + log_t / 2 + self._omega(t)[0].log()
+
+    def slope(self, t):
+        omega, derivative = self._omega(t)
+        return 1 / (2 * t) + derivative / omega
+
+
+class Ratio:
+    """k/k_lim of one direction."""
+
+    def __init__(self, direction, problem):
+        self.direction, self.problem = direction, problem
+        a, b = direction.reactants
+        self.pair = [problem.transport.find(name)[0] for name in (a, b)]
+        masses = [problem.mass(name) for name in (a, b)]
+        self.mass = masses[0] * masses[1] / (masses[0] + masses[1])
+        self.factor = Fraction(1, 2) if a == b and problem.definition["half_for_identical"] else Fraction(1)
+        self.limit = self._limit([x.sigma.value for x in self.pair], [x.eps.value for x in self.pair])
+        thermal = {name for channel in direction.channels for name in channel.nu or ()}
+        self.tmid = {name: problem.thermo.species[name].tmid.value for name in sorted(thermal)}
+        self._terms = {}
+
+    def _limit(self, sigma, eps):
+        return Limit(sum(sigma) / 2, ball(eps[0] * eps[1]).sqrt(), self.mass, self.factor,
+                     self.problem.definition["integral"])
+
+    def terms(self, a, b):
+        """The terms valid on [a, b]. At one T = Tmid the data below Tmid count."""
+        for name, tmid in self.tmid.items():
+            require(b <= tmid or a >= tmid, f"a piece runs across Tmid of {name}")
+        low = frozenset(name for name, tmid in self.tmid.items() if b <= tmid)
+        if low not in self._terms:
+            self._terms[low] = [self._term(channel, low) for channel in self.direction.channels]
+        return self._terms[low]
+
+    def _term(self, channel, low):
+        a, n, e = _rate(channel.rate, 0, PRINTED, self.problem.kelvin)
+        if channel.nu is None:
+            return Term(a, n, -e, arb(0))
+        # ln Kc = -sum nu g + moles ln(p0/RT), in mol/cm3
+        total = [Fraction(0)] * 7
+        for name, nu in channel.nu.items():
+            species = self.problem.thermo.species[name]
+            for i, x in enumerate(species.low if name in low else species.high):
+                total[i] -= nu * x.value
+        moles = sum(channel.nu.values())
+        p = ball(total[0] - total[6]) + ball(moles) * log_ball(STANDARD_PRESSURE / GAS_CONSTANT / 10**6)
+        weights = g_weights(Fraction(1))  # at T = 1 these are the coefficients of the powers of T
+        return Term(a, n - total[0] - moles, total[5] - e, p, [total[i] * weights[i] for i in range(1, 5)])
+
+    def at(self, t):
+        """Ball around ln(k/k_lim) at T = t, or None if k is not certainly positive."""
+        return self._log(self.terms(t, t), ball(t), log_ball(t), self.limit)
+
+    def _log(self, terms, t, log_t, limit):
+        if len(terms) == 1 and terms[0].a > 0:
+            return terms[0].a.log() + terms[0].exponent(t, log_t) - limit.log(t, log_t)
+        total = sum((term.a * term.exponent(t, log_t).exp() for term in terms), arb(0))
+        return total.log() - limit.log(t, log_t) if total > 0 else None
+
+    def at_most(self, bound, a, b):
+        """True only if k/k_lim <= bound certainly holds on all of [a, b], for the data on that side of every Tmid."""
+        terms, middle, t = self.terms(a, b), (a + b) / 2, ball(a).union(ball(b))
+        point, log_middle, step = ball(middle), ball(middle).log(), t - ball(middle)
+        limit, limit_slope = self.limit.log(point, log_middle), self.limit.slope(t)
+        # Mean value theorem for ln |term/k_lim|, for each term
+        slopes = [term.slope(t) - limit_slope for term in terms]
+        centres = [term.exponent(point, log_middle) - limit for term in terms]
+        if len(terms) == 1 and terms[0].a > 0:
+            return bool(terms[0].a.log() + centres[0] + slopes[0] * step <= log_ball(bound))
+        parts = [term.a * (centre + slope * step).exp() for term, centre, slope in zip(terms, centres, slopes)]
+        if sum(parts, arb(0)) <= ball(bound):
+            return True
+        # The same theorem for the sum itself, which is sharper where terms of opposite sign cancel
+        centre = sum((term.a * c.exp() for term, c in zip(terms, centres)), arb(0))
+        slope = sum((part * s for part, s in zip(parts, slopes)), arb(0))
+        return bool(centre + slope * step <= ball(bound))
+
+    def within_digits(self, t):
+        """Ball whose values are below ln(k/k_lim) at t for all numbers that round to the printed digits, or None.
+        k_lim grows with sigma and, because Omega falls with T/eps, with eps."""
+        limit = self._limit([interval(x.sigma, "nearest", False)[1] for x in self.pair],
+                            [interval(x.eps, "nearest", False)[1] for x in self.pair])
+        point, log_t = ball(t), log_ball(t)
+        terms = []
+        for channel, term in zip(self.direction.channels, self.terms(t, t)):
+            _, n, e = _rate(channel.rate, 0, PRINTED, self.problem.kelvin)
+            a, n_low, e_low = _rate(channel.rate, 0, COMPATIBLE, self.problem.kelvin)
+            shift = self._kc_rounding(channel, t)
+            exponent = term.exponent(point, log_t) + ball(n_low - n) * log_t - ball((e_low - e) / t)
+            terms.append(Term(a, Fraction(0), Fraction(0), exponent - shift if a > 0 else exponent + shift))
+        return self._log(terms, point, log_t, limit)
+
+    def _kc_rounding(self, channel, t):
+        """How far ln Kc can move within the digits of the thermo coefficients."""
+        total = arb(0)
+        for name, nu in (channel.nu or {}).items():
+            species = self.problem.thermo.species[name]
+            weights = [ball(w) for w in g_weights(t)]
+            weights[0] -= log_ball(t)
+            for x, weight in zip(species.low if t <= species.tmid.value else species.high, weights):
+                low, high = interval(x, "nearest", False)
+                total += ball(abs(nu) * (high - low) / 2) * abs(weight)
+        return total
+
+
+# --- The directions to test ---
+
+class Problem:
+    def __init__(self, mechanism, thermo, transport, first, last, definition=None):
+        self.mechanism, self.thermo, self.transport = mechanism, thermo, transport
+        self.first, self.last = first, last
+        self.definition = dict(DEFINITION if definition is None else definition)
+        require(set(self.definition) == set(DEFINITION) and self.definition["integral"] in OMEGA
+                and isinstance(self.definition["half_for_identical"], bool), "unknown definition of k_lim")
+        self.kelvin = ENERGY_IN_KELVIN[mechanism.energy_unit]
+        self.excluded = []  # (line, "f" or "r", equation, reason)
+        groups = {}
+        for r in mechanism.reactions:
+            for way in "fr":
+                left, right = (r.left, r.right) if way == "f" else (r.right, r.left)
+                kind = FORWARD if way == "f" else EXPLICIT if r.reverse else THERMAL
+                rate = r.reverse if kind == EXPLICIT else r.forward
+                reason = self._reason(r, kind, rate, left)
+                if reason:
+                    self.excluded.append((r.line, way, r.equation, reason))
+                    continue
+                key = tuple(sorted(left.items())), tuple(sorted(right.items())), r.falloff
+                nu = {name: -v for name, v in r.nu.items()} if kind == THERMAL else None
+                groups.setdefault(key, []).append(Channel(f"{r.line}{way}", kind, rate, nu))
+        self.directions = {}
+        for (left, right, falloff), channels in groups.items():
+            kinds = {c.kind for c in channels}
+            kind = HIGH_PRESSURE if falloff else kinds.pop() if len(kinds) == 1 else MIXED
+            reactants = tuple(name for name, count in left for _ in range(int(count)))
+            tail = "(+M)" if falloff else ""
+            label = "=>".join("+".join((f"{v} " if v != 1 else "") + n for n, v in side) + tail
+                              for side in (left, right))
+            direction = Direction(label, reactants, kind, tuple(channels))
+            self.directions[direction.name] = direction
+
+    def _reason(self, r, kind, rate, left):
+        """Why this direction is not tested, or None. left: its reactants."""
+        if kind == THERMAL and r.arrow == "=>":
+            return NO_REVERSE
+        keywords = set(r.keywords)
+        if keywords & OTHER_RATE_FORMS:
+            return RATE_FORM
+        if keywords & PRESSURE_KEYWORDS and (not r.falloff or keywords - {"LOW", "TROE", "SRI"}):
+            return OTHER_PRESSURE
+        if not _mass_action(r):
+            return ORDERS
+        if "M" in left:
+            return THIRD_BODY
+        if any(Fraction(count).denominator != 1 for count in left.values()):
+            return FRACTIONAL
+        molecules = sum(left.values())
+        if molecules != 2:
+            return MOLECULES[molecules > 2]
+        if rate.a.value == 0:
+            return ZERO
+        needed = {**left, **(r.nu if kind == THERMAL else {})}
+        if any(name not in self.thermo.species for name in needed):
+            return NO_THERMO
+        for name in left:
+            if self.thermo.species[name].composition.get("E"):
+                return CHARGED
+            if self.mass(name) is None:
+                return NO_WEIGHT
+            missing = self.transport.find(name)[1]
+            if missing:
+                return TRANSPORT + missing
+        if kind == THERMAL:
+            if imbalance(r, self.thermo):
+                return UNBALANCED
+            species = [self.thermo.species[name] for name in r.nu]
+            if any(s.tlow.value > self.first or s.thigh.value < self.last for s in species):
+                return THERMO_RANGE
+        return None
+
+    def mass(self, name):
+        """In g/mol, or None."""
+        composition = {k: v for k, v in self.thermo.species[name].composition.items() if v}
+        if not composition or not set(composition) <= set(ATOMIC_WEIGHTS):
+            return None
+        return sum((count * ATOMIC_WEIGHTS[element] for element, count in composition.items()), Fraction(0))
+
+    def outside_fit(self):
+        """Names of the directions for which T/eps leaves the range of the fit of Omega somewhere."""
+        found = []
+        for name, direction in self.directions.items():
+            a, b = (self.transport.find(reactant)[0].eps.value for reactant in direction.reactants)
+            if self.first**2 < FIT_RANGE[0]**2 * a * b or self.last**2 > FIT_RANGE[1]**2 * a * b:
+                found.append(name)
+        return found
+
+
+# --- Verification ---
+
+def verdict(low, high, factor):
+    return "REFUTED" if low > factor else "VERIFIED" if high <= factor else "UNKNOWN"
+
+
+def verify(item, direction, problem, factors):
+    """Raise Rejected unless the item proves its bounds and its verdicts follow from them."""
+    require(item["direction"] == direction.label and item["class"] == direction.kind, "wrong direction or class")
+    ratio = Ratio(direction, problem)
+    low, high = Fraction(item["low"]), Fraction(item["high"])
+    require(0 <= low <= high and high > 0, "the bounds are not in order")
+    t = temperature(item["T"])
+    require(problem.first <= t <= problem.last, "T is outside the range")
+    if low > 0:
+        value = ratio.at(t)
+        require(value is not None and value >= log_ball(low), "k/k_lim at T does not reach the lower bound")
+    nodes = [temperature(x) for x in item["nodes"]]
+    require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
+    for a, b in zip(nodes, nodes[1:]):
+        require(a < b, "the nodes are not increasing")
+        require(ratio.at_most(high, a, b), f"the upper bound is not proved on [{float(a):g}, {float(b):g}] K")
+    verdicts = {str(f): verdict(low, high, f) for f in factors}
+    require(item["verdicts"] == verdicts, "the verdicts do not follow from the bounds")
+    digits = item["within_digits"]
+    require(digits is not None or "REFUTED" not in verdicts.values(), "within_digits is missing")
+    if digits is not None:
+        t, low = temperature(digits["T"]), Fraction(digits["low"])
+        require(problem.first <= t <= problem.last and low >= 0, "bad within_digits")
+        if low > 0:
+            value = ratio.within_digits(t)
+            require(value is not None and value >= log_ball(low), "within the digits k/k_lim can be below the bound")
+
+
+def load(reactions_path, thermo_path, transport_path, first, last, definition=None, **reading):
+    """reading: duplicates, repair_columns, skip_unreadable; see chemcert.reader."""
+    with open(reactions_path, encoding="latin-1") as handle:
+        mechanism = read_mechanism(handle.read())
+    with open(transport_path, encoding="latin-1") as handle:
+        transport = read_transport(handle.read())
+    return Problem(mechanism, read_thermo(thermo_path, **reading), transport, first, last, definition)
+
+
+def hashes(reactions_path, thermo_path, transport_path):
+    return {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path),
+            "transport_sha256": sha256(transport_path)}
+
+
+MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError
+
+
+def check_file(certificate_path, *paths):
+    """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
+    with open(certificate_path, encoding="utf-8") as handle:
+        cert = json.load(handle)
+    try:
+        for field, value in hashes(*paths).items():
+            require(cert[field] == value, f"different {field}")
+        first, last = map(temperature, cert["range"])
+        require(first < last, "the range is empty")
+        factors = [Fraction(x) for x in cert["factors"]]
+        require(factors and min(factors) > 0, "the factors must be positive")
+        problem = load(*paths, first, last, cert["definition"], **cert["reading"])
+        require(cert["claim"] == CLAIM, "unknown claim")
+        require(cert["assumptions"] == assumptions(problem.definition, problem.mechanism.energy_unit),
+                "the assumptions are not the ones used")
+        items = {"+".join(item["channels"]): item for item in cert["items"]}
+        require(len(items) == len(cert["items"]), "a direction is given twice")
+    except (Rejected, *MALFORMED) as err:
+        return [], [f"certificate: {type(err).__name__}: {err}"], None
+    accepted, problems = [], []
+    for name in items.keys() - problem.directions.keys():
+        problems.append(f"{name}: not a direction that is tested")
+    for name, direction in problem.directions.items():
+        label = f"{name}: {direction.label}"
+        if name not in items:
+            problems.append(f"{label}: no certificate")
+            continue
+        try:
+            verify(items[name], direction, problem, factors)
+        except Rejected as err:
+            problems.append(f"{label}: {err}")
+        except MALFORMED as err:
+            problems.append(f"{label}: malformed ({type(err).__name__}: {err})")
+        else:
+            accepted.append(items[name])
+    return accepted, problems, problem
+
+
+def columns(rows):
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    return ["  ".join(text.rjust(width) for text, width in zip(row, widths)) for row in rows]
+
+
+def count_lines(items):
+    """Verdicts by class and F. The last column counts the REFUTED ones that stay so for all values within the digits."""
+    rows = [("class", "F", "tested", *VERDICTS, "REFUTED within digits")]
+    for kind in CLASSES:
+        found = [item for item in items if item["class"] == kind]
+        for f in found[0]["verdicts"] if found else ():
+            counts = Counter(item["verdicts"][f] for item in found)
+            digits = sum(item["within_digits"] is not None and Fraction(item["within_digits"]["low"]) > Fraction(f)
+                         for item in found)
+            rows.append((kind, f, str(len(found)), *(str(counts[v]) for v in VERDICTS), str(digits)))
+    return columns(rows)
+
+
+def input_lines(problem):
+    """What was read, and what was left out and why."""
+    remarks = problem.mechanism.remarks + problem.thermo.remarks + problem.transport.remarks
+    lines = [f"Reader: {remark}" for remark in remarks]
+    tested = sum(len(d.channels) for d in problem.directions.values())
+    lines.append(f"{len(problem.mechanism.reactions)} reaction lines, 2 directions each: {tested} directions tested, as "
+                 f"{len(problem.directions)} sums; {len(problem.excluded)} not tested:")
+    lines += [f"  {count:5d}  {reason}"
+              for reason, count in Counter(reason for *_, reason in problem.excluded).most_common()]
+    return lines
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check a collision-limit certificate against its input files.")
+    for name in ("certificate", "reactions", "thermo", "transport"):
+        parser.add_argument(name)
+    args = parser.parse_args()
+    accepted, problems, problem = check_file(args.certificate, args.reactions, args.thermo, args.transport)
+    for text in problems:
+        print("REJECTED", text)
+    if problem:
+        print("\n".join(input_lines(problem) + count_lines(accepted)))
+    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
