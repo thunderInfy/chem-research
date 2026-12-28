@@ -171,7 +171,7 @@ def changed(cert, value, *path):
 
 # --- the full run for helium ------------------------------------------------------------------------------------------------------
 
-HELIUM_KEY = "bba42c65149976b79fc11f91aa8fbea46afd99eb0ec685864303052a57fffa43"       # in every line of the log of the full run
+HELIUM_KEY = "3ac72387c08e08d8ca508e93620fc80e4bdbbe6c798e77d1a7c1a54f2e569cdc"       # in every line of the log of the full run
 
 
 def test_the_full_run_belongs_to_the_certificate_and_the_sources():

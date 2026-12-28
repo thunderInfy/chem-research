@@ -2,7 +2,7 @@
 
 2026-12-28. This asks whether the full-zone energy enclosure of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the k-grid note"), built on
 [rhf-3d.md](rhf-3d.md) ("the 3D note"), also works for a published pseudopotential, whose Fourier coefficients never end. Section 7
-has a checker for one k-point, section 8 the checker for the energy per cell and its full run.
+has a checker for one k-point, section 8 the checker for the energy per cell and its full runs.
 
 **Result [checked].** For the model of section 1, over all 1661 k-point orbits of a 40³ grid, with the k-grid error and the tail of the potential included:
 
@@ -14,7 +14,7 @@ experiment. Two constants that do not depend on the state are left out (section 
 **What it rests on.** The proofs in this note and the two older ones, which second readers have read but nobody has verified formally; the code of the checker; python-flint and FLINT; and the log of the run, which the final sum trusts. Section 8 has the details.
 As a test from outside, the plane-wave code DFTK gives −1.4058218 Ry for the same model, inside the interval **[tested]** (end of section 8).
 
-It took 3.14 CPU-hours, with a certificate of 34 kB. The bar we had set was 1e-3 Ry, 4 CPU-hours and 5 MB. An earlier full run, with a trial density that a bug in our float code had spoiled, gave an enclosure 0.0283 Ry wide, which is of no use; section 8 tells that story too.
+It took 3.14 CPU-hours, with a certificate of 34 kB. The bar we had set was 1e-3 Ry, 4 CPU-hours and 5 MB. A second full run, with the present files and a new log, took 3.12 CPU-hours and gave the same result in every field (section 8). An earlier run, on a 36³ grid and with a trial density that a bug in our float code had spoiled, gave an enclosure 0.0283 Ry wide, which is of no use; section 8 tells that story too.
 Sections 3 and 5 are the estimates that led to the run. We keep them, marked as made before it.
 
 - The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.41e-5 Ry of width (rounded up) and one line of proof.
@@ -327,7 +327,7 @@ product. It needs a rounding model for the BLAS and LAPACK in use. We quote its 
 | | bar | estimate before the run | full run [checked] |
 |---|---|---|---|
 | width, Ry per cell, rounded up | 1e-3 | 5.0e-4; 5.7e-4 if ū − l were everywhere as large as the largest seen | 5.074e-4 |
-| CPU-hours to check | 4 | 3.2; 2.1 to 4.8 if every k-point took as long as the fastest or the slowest of 24 | 3.14 |
+| CPU-hours to check | 4 | 3.2; 2.1 to 4.8 if every k-point took as long as the fastest or the slowest of 24 | 3.14, and 3.12 in the second run |
 | certificate | 5 MB | 0.03 MB | 0.034 MB |
 
 with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n ≈ 290. The terms are in section 8. Since helium passes, we did not look at a compressed cell or at another potential, and nothing here says how those would do.
@@ -336,10 +336,10 @@ with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 
 **Least certain** before the run, and what the run says:
 
-1. **The time.** It was projected from 24 of 1661 orbits, on a machine shared with other jobs. The mean of 18 was 6.8 CPU s and that of six more, later, 4.5. The full run had a mean of 6.68, on the same shared machine, so another run may take a different time.
+1. **The time.** It was projected from 24 of 1661 orbits, on a machine shared with other jobs. The mean of 18 was 6.8 CPU s and that of six more, later, 4.5. The first full run had a mean of 6.68 and the second one 6.64, both on the same shared machine; under another load or on another machine the time may differ more.
 2. **The margin at L** is 0.0134u = 0.0096 Ry, the smallest of the 24 orbits. We expected no smaller one, and there is none among the 1661. The lowest level is below U at every orbit, too.
 3. **The steepness in m.** B² changes by 2.1 per unit of m, so a few percent in |ζ| decide about one or two units of m. The width stays below 1e-3 down to m = 38 **[estimate]**. The run is for m = 40 only.
-4. **|rho~ − rho| against the 40³ grid** had not been computed. It was 1.05e-5 on the 8³, 12³ and 16³ grids, without the part beyond the cutoff. This is the term that spoiled the first full run. The new one gives 1.19e-5 with that part, against 1.2e-5 projected.
+4. **|rho~ − rho| against the 40³ grid** had not been computed. It was 1.05e-5 on the 8³, 12³ and 16³ grids, without the part beyond the cutoff. This is the term that spoiled the 36³ run. The full run on the 40³ grid gives 1.19e-5 with that part, against 1.2e-5 projected.
 5. **c_w and the band edges.** c_w does not depend on rho. Over all 1661 orbits it is largest at k = 0, ū is highest at (1, ½, 0) and the margin of (8) is smallest at L, as at the orbits we had looked at.
 6. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
    sections 3, 7 and 8, the older notes and the code were not part of it. Sections 7 and 8 have had the second readings they mention, also by a model, and none since the repair.
@@ -469,7 +469,7 @@ The slack costs 9e-6 Ry, or 2%. With U = −0.082 the width is 2.2e-3 at m = 36,
 ### |rho~ − rho|
 
 **Withdrawn.** This place had a table of one float step from the first `rho.json` (4.3e-5, 8.1e-4 and 1.1e-3 on the 8³, 12³ and 16³ grids) and the value 1.5e-3 drawn from it. The step used the wrong density, so rho was tested against the same mistake that had made it.
-The first full run found 0.207. Section 8 has the numbers of the repaired step.
+The 36³ run found 0.207. Section 8 has the numbers of the repaired step.
 
 ### Measured
 
@@ -525,10 +525,10 @@ minutes and are not in the test suite.
 ## 8. The checker for the energy per cell
 
 [`check.py`](../experiments/rhfpsp/check.py) turns a certificate into an enclosure of E_inf for V itself, tail and k-grid error included, or prints UNKNOWN. [`make.py`](../experiments/rhfpsp/make.py)
-writes the certificate; nothing in it is trusted. There were two full runs for helium. The first had a bad rho, and its enclosure is of no use (next). The second, with the certificate [`helium-40.json`](../experiments/rhfpsp/certificates/helium-40.json),
-gives the enclosure at the head of this note; "The full run" at the end of this section has its numbers.
+writes the certificate; nothing in it is trusted. The first run over a whole grid, 36³, had a bad rho, and its enclosure is of no use (next). Two full runs on the 40³ grid followed, with the rho of the certificate [`helium-40.json`](../experiments/rhfpsp/certificates/helium-40.json).
+Both give the enclosure at the head of this note; "The two full runs", below, has the numbers.
 
-### The first full run, and what was wrong
+### The 36³ run, and what was wrong
 
 The run over the 1240 orbits of the 36³ grid, with the sources of commit f7a6bd8, nu = 0.617 and U = −0.179, ended with
 
@@ -536,7 +536,7 @@ The run over the 1240 orbits of the 36³ grid, with the sources of commit f7a6bd
 
 As far as the checker is sound, this is a valid statement about the model of section 1: nothing in the proof asks that rho be good, and a bad one only makes the enclosure wide. The width is 0.0283 Ry where we had projected 5.7e-4, too wide to be of use. One term was responsible:
 
-| term | projected | full run [checked], rounded up |
+| term | projected | 36³ run [checked], rounded up |
 |---|---|---|
 | 4A_f | 4.78e-5 | 4.78e-5 |
 | 4τ | 4.41e-5 | 4.41e-5 |
@@ -630,7 +630,7 @@ forgery. Of the program the hash covers the source files only: not the versions 
 
 What the program prints as a bound is rounded outward from exact numbers: the width, its terms and c_w up, the margins and 2⟨l⟩ down. Times and memory are rounded to nearest.
 
-The conditions on which soundness depends raise an exception and are not `assert`s, which `python -O` drops, in `kpoint.py` and the older checkers it imports as well. One `assert` is left in the hashed files, in `split_product` of `estimate.py`; it belongs to a float estimate that the checker does not call.
+The conditions on which soundness depends raise an exception and are not `assert`s, which `python -O` drops, in `kpoint.py` and the older checkers it imports as well. No `assert` is left in the six hashed files. The last one, in `split_product` of `estimate.py`, belonged to a float estimate that the checker does not call; it became an exception before the second full run.
 
 **Second reading.** This section and `check.py` have had a second reading. It found that `--recompute` could use old results: if LOG and LOG.old were two names of one file, the rename did nothing. This is repaired. The reader had no numpy and no python-flint and did not run the real program, so the numbers here have not been reproduced by that reading.
 
@@ -697,7 +697,7 @@ This took less than 1.5 CPU-hours. From the 12³ to the 16³ grid rho~ changes b
 (⅓, ⅓, ⅓) is not on this grid; (13, 13, 13)/40 is near it. The margins at four orbits next to L are 0.0153u to 0.0184u, larger than at L. Two orbits next to (1, ½, 0) lie lower than that point, at −0.0834 and −0.0837 Ry.
 The mean is 6.8 CPU s for the first 18 and 4.5 for the six next to L and (1, ½, 0), which were run later; peak memory 0.28 GB; 20 kB of log. The machine was shared.
 
-For the potential of the first full run, the same results at all 1240 orbits of the 36³ grid **[checked]** have their smallest margin, 0.0406u, at L, and their highest ū, −0.179665, at (1, ½, 0). They took 5.96 CPU s per orbit on average and 13.9 at most.
+For the potential of the 36³ run, the same results at all 1240 orbits of the 36³ grid **[checked]** have their smallest margin, 0.0406u, at L, and their highest ū, −0.179665, at (1, ½, 0). They took 5.96 CPU s per orbit on average and 13.9 at most.
 
 ### The small model [tested]
 
@@ -722,7 +722,7 @@ For the potential of the first full run, the same results at all 1240 orbits of 
 | certificate | 5 MB | 0.034 MB | the draft, without a claim |
 | memory | 4 GB | 2.5 GB for (3)', then 2 · 0.3 GB | measured |
 
-At the mean of the first full run it would be 2.8 CPU-hours. The log is not part of the certificate and would have about 33 MB.
+At the mean of the 36³ run it would be 2.8 CPU-hours. The log is not part of the certificate and would have about 33 MB.
 
 The terms:
 
@@ -741,23 +741,33 @@ If ū − l were everywhere as large as the largest of the 24, alpha would be 0.
 
 What could have made the run fail: an orbit where (8) has no margin, or a level above U. Neither showed up at the 24 orbits, and the others had not been looked at.
 
-### The full run [checked]
+### The two full runs [checked]
 
-The program ran over all 1661 orbits of the 40³ grid, with the sources of commit 0e90142, and ended with
+The program ran twice over all 1661 orbits of the 40³ grid. Both runs ended with
 
     −1.40586310  ≤  E_inf  ≤  −1.40535577  Ry per cell.
 
 This is a statement about the model of section 1: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with experiment.
 
-**The claim and its verdicts.** The certificate had no claim when the run was made, so the run printed this line as PROVEN and ended with DRAFT. The two energies have since been put into the certificate, as printed; they are not in the hash, so the log still belongs to it.
-On 28 December 2026 we called the checker a second time, now with the claim in the certificate and with a byte-identical copy of the log. It took all 2 + 1661 results from the log and computed no orbit again, which took 14 s by the clock. It printed the same enclosure and width, then
+**What the two runs were.** The first used the sources of commit 0e90142, before the claim was in the certificate, so it ended with DRAFT. The second used the present files, with the claim in the certificate, and began with a new, empty log. Between them we changed
+
+- how numbers and names are read: only plain ASCII integers, fractions and decimals are accepted, and the names of the coefficients of rho must be plain integers with one space between them;
+- the defaults of `kpoint.py`, which are now the constants of `helium-40.json`, and its examples; `check.py` passes the values of its certificate, before and after;
+- one `assert`, in a float estimate that the checker does not call: it is an exception now;
+- the certificate: its description, and the two energies E_low and E_high, copied from the first run as printed.
+
+No arithmetic changed. Every result field of all 1663 tasks, the two counts of (3)' and the 1661 orbits, is identical in the two logs: l, ū, the margins, the norm beyond the cutoff, both c_w² and all coefficients of the density.
+
+**What this is worth.** The two runs had the same machine, the same versions of the libraries and the same arithmetic code. They show that the edits moved nothing and that the run repeats. They are no independent check of the program, and no proof.
+
+**The verdicts.** The second run printed
 
     VERIFIED E_inf >= -1.40586310 Ry per cell
     VERIFIED E_inf <= -1.40535577 Ry per cell
 
-and ended with exit code 0. VERIFIED means here that the claimed interval contains the enclosure computed from the log. The claim was copied from that enclosure, so the verdicts add no evidence for the log itself.
+and ended with exit code 0. VERIFIED means here that the claimed interval contains the enclosure computed from the log. The claim was copied from the first run, so the verdicts say no more than that the second run gave the same enclosure.
 
-**The width**, with the projection of the last subsection. The numbers of the run are rounded up:
+**The width**, with the projection of the last subsection. The numbers of the run, the same in both, are rounded up:
 
 | term, Ry | projected before the run | full run |
 |---|---|---|
@@ -772,7 +782,7 @@ and ended with exit code 0. VERIFIED means here that the claimed interval contai
 
 *Where the projection was wrong.* alpha was 2.6% too low: it was a mean over 18 orbits, and the run takes the mean over all of them with their sizes as weights. It enters squared, which adds 1.5e-5 Ry to the density term. The projected terms add up to 4.93e-4 Ry, which we had rounded up to 5.0e-4; the width found is above both. 2⟨ū − l⟩ is above its rounded projection in the third digit. The other terms are at or below theirs.
 
-**Over all 1661 orbits**, from the log. Margins are rounded down, ū, ū − l and c_w up:
+**Over all 1661 orbits**, from either log. Margins are rounded down, ū, ū − l and c_w up:
 
 | | value | where |
 |---|---|---|
@@ -782,7 +792,7 @@ and ended with exit code 0. VERIFIED means here that the claimed interval contai
 | largest c_w at t = 1, for alpha | 0.6510 | Γ |
 | largest c_w at t = 1.5, for B | 0.5993 | Γ |
 
-| cost | projected before the run | full run |
+| cost | projected before the run | first full run |
 |---|---|---|
 | CPU-hours, all | 3.2; 2.1 to 4.8 | 3.14 |
 | CPU s for the 1661 orbits | | 11,102 |
@@ -791,22 +801,21 @@ and ended with exit code 0. VERIFIED means here that the claimed interval contai
 | peak memory of one process, GB | 2.5 for (3)', 0.3 for an orbit | 2.46, 0.29 |
 | log, MB | 33 | 33.9 |
 
-The machine was shared. By the clock the run took 6323 s. The slowest orbit was slower than the slowest of the 24 looked at before.
-
-**A sample, computed again.** With a new, empty log we ran 12 orbits once more: L, which has the smallest margin; (40, 14, 0)/40, which has the largest ū − l; Γ, which has the largest c_w; and nine drawn with a fixed seed. Every field of every result (l, ū, margin, norm beyond the cutoff, both c_w², and all 1206 coefficients
-of the density) is the same as in the log of the run. It was the same code with the same versions of the libraries. So this is evidence that the log is what the program computes, at 12 of 1661 orbits; it is not a proof, and it says nothing about an error in the program.
+The machine was shared. By the clock the run took 6323 s. The second run took 3.12 CPU-hours and 6418 s by the clock. In both, the slowest orbit was slower than the slowest of the 24 looked at before.
 
 **What it rests on.** The proofs in this note, the k-grid note and the 3D note, which second readers have read (the top of this note says which parts) and nobody has verified formally; the code of the checker; python-flint and FLINT; and the log, which the final sum trusts.
 
-**Versions and files.** Python 3.12.15, numpy 2.5.5, python-flint 0.9.0, FLINT 3.6.0. The log is not in the repository because of its size, 33,882,896 bytes. Its sha256 is
+**Versions and files.** Python 3.12.15, numpy 2.5.5, python-flint 0.9.0, FLINT 3.6.0, in both runs. The log of the second run is the one that belongs to the present files. It is not in the repository because of its size, 33,882,797 bytes. Its sha256 is
 
-    033d1c79ccb4c7023a57f32edd593b28b1c72fb374ee440ff2fe9b92538190b0
+    c47975e6511cdd37531c1802ca8f02698f31685df2bbbc398aebc105659967dd
 
 and every line of it carries the hash of the certificate and of the six source files,
 
-    bba42c65149976b79fc11f91aa8fbea46afd99eb0ec685864303052a57fffa43
+    3ac72387c08e08d8ca508e93620fc80e4bdbbe6c798e77d1a7c1a54f2e569cdc
 
-A test compares this hash with the one of the files in the repository. If one of them is edited, even in a comment, the log no longer belongs to them and the test fails: then revert the edit or make the run again. Without the log, the check is the whole run:
+The log of the first run belongs to the old sources, those of commit 0e90142, and not to the present files; its sha256 is 033d1c79ccb4c7023a57f32edd593b28b1c72fb374ee440ff2fe9b92538190b0.
+
+A test compares the hash in the log of the second run with the one of the files in the repository. If one of them is edited, even in a comment, the log no longer belongs to them and the test fails: then revert the edit or make the run again. Without the log, the check is the whole run:
 
     uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json LOG
 
