@@ -21,8 +21,10 @@ Steps, with the formulas of notes/rhf-local-psp.md (section 8 has the sum with a
 
 The LOG is part of the trust base of `run`: the results of steps 2 and 3 are read from it and only the final sum is done anew. Every line
 is bound by a hash to the model, rho, m, all parameters, and the source files of the checker; a line with another hash, or damaged, is not
-used and its result is computed again. E_low, E_high and the description are not in the hash. The hash protects against mistakes, not
-against someone who writes false lines. `--recompute` uses nothing from an old log: it is renamed to LOG.old and a new one is begun.
+used and its result is computed again. E_low, E_high and the description are not in the hash. The hash does not
+cover the versions of Python and of the libraries, compiled files (.pyc) that do not match their sources, or changes in memory. And the
+log is trusted: hash and seal find accidents, not forgery. `--recompute` uses nothing from an old log: it is renamed to LOG.old and a new
+one is begun; it stops if a run is writing that log.
 
 Trust base: that of kpoint.py (Python integers and Fractions, python-flint, numpy for integer arrays), json, and from ../rhf3k/check.py
 the functions c_w_squared, shell_sum, strip_sum. No BLAS or LAPACK result is trusted. At most two processes. Exit status 0 only if both
@@ -34,6 +36,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import platform
 import resource
 import sys
 import threading
@@ -57,6 +60,7 @@ def load(name, path):
 
 kpoint = load("rhfpsp_kpoint", HERE / "kpoint.py")
 rhf3k = load("rhf3k_check", HERE.parent / "rhf3k" / "check.py")
+import flint
 import numpy as np
 from flint import arb, ctx
 
@@ -67,6 +71,8 @@ FORMAT = "rhfpsp/1"
 SOURCES = [Path(__file__), HERE / "kpoint.py", HERE / "estimate.py", *(HERE.parent / x / "check.py" for x in ("rhf3k", "rhf3", "band1"))]
 ASSUMES = ("assumes: the model above, its parameters read as exact numbers: reduced Hartree-Fock, so no exchange or correlation; G = 0 "
            "dropped; states with the period of the lattice; a local pseudopotential. It is a model, not real helium")
+VERSIONS = (f"Python {platform.python_version()}, numpy {np.__version__}, python-flint {flint.__version__}, "
+            f"FLINT {flint.__FLINT_VERSION__}")                                # noted in the log for information, not checked
 OPERATIONS = [(p, s) for p in permutations(range(3)) for s in product((1, -1), repeat=3)]                 # the 48 of the cube
 
 
@@ -282,7 +288,7 @@ class Log:
         return json.dumps(task)
 
     def add(self, task, out, cpu, memory):
-        line = {"key": self.key, "task": task, "out": out, "cpu_s": cpu, "memory_gb": memory}
+        line = {"key": self.key, "task": task, "out": out, "cpu_s": cpu, "memory_gb": memory, "versions": VERSIONS}
         self.done[self.name(task)] = json.loads(json.dumps(line))
         self.file.write((json.dumps({**line, "seal": seal(line)}) + "\n").encode())
         self.file.flush()
@@ -389,13 +395,16 @@ def point(r):
 # --- command line ---------------------------------------------------------------------------------------------------------------
 
 def summary(log, tasks, out):
-    """The results in use, from the log. CPU time and memory are diagnostics, rounded to nearest; the margin is a bound, rounded down."""
+    """The results in use, from the log, and the versions that made them. CPU time and memory are diagnostics,
+    rounded to nearest; the margin is a bound, rounded down."""
     for what in ("kinetic", "k"):
         lines = [log.get(*t) for t in tasks if t[0] == what and log.get(*t)]
         if lines:
             cpu = [x["cpu_s"] for x in lines]
             out(f"{what}: {len(lines)} results, {sum(cpu):.0f} CPU s, mean {np.mean(cpu):.2f}, largest {max(cpu):.2f}; peak memory "
                 f"{max(x['memory_gb'] for x in lines)} GB; smallest margin {kpoint.show(min(Fr(x['out']['margin']) for x in lines), up=False)} u")
+    for versions in sorted({x["versions"] for t in tasks if (x := log.get(*t))}):
+        out(f"computed with {versions}")
 
 
 def check(cert, path, jobs=2, recompute=False, out=print):
