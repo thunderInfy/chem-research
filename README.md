@@ -108,6 +108,10 @@ counts for a species that has several, and `--repair-columns` accepts a missing 
 direction has n = 0, E = 0 and A an exact power of ten with 0 < A <= 1. The certificates record these choices. The report and the
 checker print them, with every card that was repaired and every line that was left out.
 
+Beside each as-printed size the report gives a *resolution*: how much of the size rounding of the rate parameters can
+explain along the worst cycle found. A smaller as-printed size can be explained by rounding along that cycle. The
+resolution belongs to that cycle and is not a bound over all cycles. It is informational and changes no verdict.
+
 **How many entries are off.** The size is a maximum, so one bad line sets it. `chemcert.balance_count` bounds
 N(T, F), the smallest number of entries to leave out so that some thermo data bring every other tested entry within F at
 T. An entry is what the checker tests: a line, or a sum of duplicate lines. The lower bound comes from cycles that cannot

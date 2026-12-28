@@ -143,6 +143,19 @@ class Search:
         solution = np.linalg.lstsq(matrix, values, rcond=None)[0]
         return {"least_squares_distance": float(np.linalg.norm(values - matrix @ solution)), "reactions": len(rows)}
 
+    def resolution(self, cycle, t):
+        """sum |c_r| u_r / sum |c_r| as a float, with u_r how far rounding of the printed rate parameters can move L_r
+        in the direction that shrinks |sum c_r L_r|. None without a cycle or if some L_r is undefined."""
+        exact = check.read_cycle(self.problem, cycle) if cycle else {}
+        printed = self.problem.cycle_form(exact, PRINTED).at(t) if exact else None
+        if printed is not None and printed < 0:
+            exact = {i: -c for i, c in exact.items()}
+            printed = -printed
+        within = self.problem.cycle_form(exact, COMPATIBLE).at(t) if exact else None
+        if printed is None or within is None:
+            return None
+        return float((printed - within) / check.ball(sum(map(abs, exact.values()))))
+
     def own(self, mode, t):
         """(table, lower, upper) for the distance from the file's own thermo; upper is None if some L_r is undefined."""
         table, lower, upper = {}, Fraction(0), Fraction(0)
@@ -178,7 +191,8 @@ def certify(problem, first, last, factor, count):
         uppers = [search.upper(mode, g, t) for g, t in zip(potentials, nodes)]
         texts = [[str(x) for x in g] for g in potentials]
         for t, cycle, g, lower, upper in zip(nodes, cycles, texts, lowers, uppers):
-            extra = {"informational": search.least_squares(t)} if mode == PRINTED else {}
+            extra = {"informational": {**search.least_squares(t), "resolution": search.resolution(cycle, t)}
+                     } if mode == PRINTED else {}
             emit(AT, mode, lower, upper, {"cycle": cycle, "g": g}, T=str(t), **extra)
             table, lower, upper = search.own(mode, t)
             emit(OWN, mode, lower, upper, {"ln(kf/kr) - ln Kc": table}, T=str(t))

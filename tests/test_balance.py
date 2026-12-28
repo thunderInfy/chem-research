@@ -109,6 +109,30 @@ def test_rounding_budget(a, printed, compatible):
     assert size(two_ways(a), COMPATIBLE)[:2] == pytest.approx([compatible] * 2, abs=1e-9)
 
 
+@pytest.mark.parametrize("a, size, resolution", [
+    # L of the first line is ln(3) and must fall: to ln(2.5/1.05). The L = 0 of the second must rise, to ln(1.05/0.95).
+    ("3.", log(3) / 2, (log(3 / 2.5) + log(1.05) + log(1.05 / 0.95)) / 2),
+    # ln(0.3) must rise, to ln(0.35/0.95), and the second L must fall, to ln(0.95/1.05)
+    ("0.3", -log(0.3) / 2, (log(0.35 / 0.3) - log(0.95) - log(0.95 / 1.05)) / 2),
+    ("1.1", log(1.1) / 2, (log(1.1 / 1.05) + log(1.05) + log(1.05 / 0.95)) / 2)])  # larger than the size
+def test_resolution_uses_the_end_that_shrinks_the_sum(a, size, resolution):
+    """The other ends would give (ln(3.5/3) - ln(0.95) + ln(1.05/0.95))/2 for "3.", 0.153 and not 0.166."""
+    search = Search(problem(two_ways(a)))
+    cycle, _ = search.solve(PRINTED, F(1000))
+    assert float(search.lower(PRINTED, cycle, F(1000))) == pytest.approx(size, abs=1e-9)
+    assert search.resolution(cycle, F(1000)) == pytest.approx(resolution, abs=1e-12)
+    turned = {name: str(-F(c)) for name, c in cycle.items()}
+    assert search.resolution(turned, F(1000)) == pytest.approx(resolution, abs=1e-12)
+
+
+def test_resolution_is_informational(files, tmp_path):
+    certificates = copy.deepcopy(files[2])
+    found = [c["informational"] for c in certificates if "informational" in c]
+    assert len(found) == 4 and all(item.pop("resolution") > 0 for item in found)  # as in certificates of before
+    assert problems(files, certificates, tmp_path) == []
+    assert Search(problem(TRIANGLE)).resolution({}, F(1000)) is None  # no cycle, so size 0
+
+
 def test_rounding_of_n_and_e():
     low, high = problem("A=B 1E0 0.0 10.\nREV/1E0 1.0 0E0/").ends[COMPATIBLE][0]
     t = 1000  # A in 0.5 to 1.5, n within 0.05, the forward E within 0.5

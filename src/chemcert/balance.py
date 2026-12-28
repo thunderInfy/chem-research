@@ -88,16 +88,21 @@ def print_report(problem, certificates, factor, top):
         found.setdefault(CLAIMS[c["claim"]], []).append(c)
     print("\nsize(T): the smallest value, over all possible thermo data, of max |ln(kf/kr) - ln Kc|. Certified at each T "
           "listed.\nown: the same maximum with the file's thermo. least squares: Euclidean distance of the ln(kf/kr) to "
-          "the consistent set,\nas printed, in floats (informational).\n")
+          "the consistent set,\nas printed, in floats (informational).\nresolution: how much of the size as printed rounding "
+          "of the rate parameters can explain along the worst cycle found, as\nprinted (informational). An as-printed size "
+          "below it can be explained by rounding along that cycle, and the check could\nnot have seen a smaller "
+          "inconsistency there. It belongs to that cycle; it is not a bound over all cycles.\n")
     own = {(mode, c["T"]): c for mode in (PRINTED, COMPATIBLE) for c in found.get((OWN, mode), [])}
-    rows = [("T/K", "size as printed", "gap", "own as printed", "size within digits", "own within digits",
+    rows = [("T/K", "size as printed", "gap", "resolution", "own as printed", "size within digits", "own within digits",
              "least squares")]
     for a, b in zip(found[AT, PRINTED], found[AT, COMPATIBLE]):
         def shown(c, key="lower"):
             return "-" if c is None or c[key] is None else f"{number(c[key]):.6f}"
         gap = "-" if a["upper"] is None else f"{float(Fraction(a['upper']) - Fraction(a['lower'])):.0e}"
-        rows.append((f"{number(a['T']):g}", shown(a), gap, shown(own.get((PRINTED, a["T"]))), shown(b),
-                     shown(own.get((COMPATIBLE, a["T"]))), f"{a['informational']['least_squares_distance']:.6f}"))
+        resolution = a["informational"]["resolution"]
+        rows.append((f"{number(a['T']):g}", shown(a), gap, "-" if resolution is None else f"{resolution:.6f}",
+                     shown(own.get((PRINTED, a["T"]))),
+                     shown(b), shown(own.get((COMPATIBLE, a["T"]))), f"{a['informational']['least_squares_distance']:.6f}"))
     table(rows)
     print(f"least squares over {found[AT, PRINTED][0]['informational']['reactions']} entries.")
 
