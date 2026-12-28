@@ -5,7 +5,6 @@ replace the text between <!-- table NAME --> and <!-- end --> in the note, and w
 import csv
 import io
 import json
-import math
 import re
 import sys
 from fractions import Fraction
@@ -13,6 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mechanisms import FACTORS, MECHANISMS, RANGES, ROOT  # noqa: E402
+
+from chemcert.outward import below, exp  # noqa: E402
 
 RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "survey.md"
 F = [str(f) for f in FACTORS]
@@ -79,7 +80,7 @@ def findings_table(results, name, most=6):
         found = sorted((e for e in r["collision"][name]["exceeding"] if e["class"] != "PLOG"), key=lambda e: -Fraction(e["low"]))
         for e in found[:most]:
             rows.append([r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), e["class"],
-                         f"{float(Fraction(e['low'])):.3g}", f"{float(Fraction(e['T'])):.0f}"])
+                         below(e["low"], ".3g"), f"{float(Fraction(e['T'])):.0f}"])
         rows += [[r["name"], f"and {len(found) - most} more", "", "", "", ""]] if len(found) > most else []
         rows += [[r["name"], "none", "", "", "", ""]] if not found else []
     return markdown(["Mechanism", "direction", "line", "class", "k/k_lim at least", "at T (K)"], rows)
@@ -87,7 +88,7 @@ def findings_table(results, name, most=6):
 
 def plog_findings_table(results, name, above=10):
     """Every PLOG direction that is REFUTED at this factor."""
-    rows = [[r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), f"{float(Fraction(e['low'])):.3g}",
+    rows = [[r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), below(e["low"], ".3g"),
              f"{float(Fraction(e['T'])):.0f}", f"{float(e['P']):g}"]
             for r in results.values() for e in sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
             if e["class"] == "PLOG" and e["verdicts"][str(above)] == "REFUTED"]
@@ -156,7 +157,7 @@ def thermo_table(results):
         v = t["verdicts"]
         name, size = t["largest g/RT jumps"][0]
         rows.append([r["name"], t["species"], len(t["without thermo data"]), *(verdict(v.get(c)) for c in
-                     (CONTINUITY, POSITIVE, PRINTED, WITHIN)), t["g/RT jumps above"]["0.001"], f"{size:.3g} ({name})"])
+                     (CONTINUITY, POSITIVE, PRINTED, WITHIN)), t["g/RT jumps above"]["0.001"], f"{below(str(size), '.3g')} ({name})"])
     return markdown(["Mechanism", "species", "without thermo data", "continuity", "cp > 0", "cp/R >= 5/2 as printed",
                      "cp/R >= 5/2 within digits", "g/RT jump > 0.001", "largest g/RT jump"], rows)
 
@@ -175,7 +176,7 @@ def element_table(results):
 def balance_table(results, balance):
     rows = []
     for key, b in balance.items():
-        sizes = [f"{w['verdict']}, {math.exp(w['size'][0]):.3g}" for w in b["whole range"].values()]
+        sizes = [f"{w['verdict']}, {below(exp(w['size'][0]), '.3g')}" for w in b["whole range"].values()]
         rows.append([results[key]["name"] if key in results else MECHANISMS[key][0], b["lines"], b["lines tested"],
                      b["entries"], *sizes])
     return markdown(["Mechanism", "lines", "tested", "as entries", "at every T, as printed", "at some T, as printed",

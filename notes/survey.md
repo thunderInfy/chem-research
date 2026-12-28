@@ -180,18 +180,18 @@ asks whether cp, h and s of the two polynomials can be equal at Tmid for some co
 <!-- table thermo -->
 | Mechanism | species | without thermo data | continuity | cp > 0 | cp/R >= 5/2 as printed | cp/R >= 5/2 within digits | g/RT jump > 0.001 | largest g/RT jump |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LLNL hydrogen (Ó Conaire et al.) | 10 | 0 | 7 / 3 | 10 / 0 | 10 / 0 | 10 / 0 | 0 | 5.14e-06 (h2o) |
+| LLNL hydrogen (Ó Conaire et al.) | 10 | 0 | 7 / 3 | 10 / 0 | 10 / 0 | 10 / 0 | 0 | 5.13e-06 (h2o) |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 15 | 0 | 9 / 6 | 15 / 0 | 15 / 0 | 15 / 0 | 1 | 0.0364 (OH*) |
 | Galway syngas/NOx 2017 (Zhang et al.) | 44 | 0 | 42 / 2 | 44 / 0 | 43 / 1 | 43 / 1 | 1 | 0.0364 (OHV) |
 | San Diego mechanism | 59 | 0 | 32 / 27 | 59 / 0 | 58 / 1 | 59 / 0 | 7 | 0.00753 (OC3H5OOH) |
-| FFCM-1 | 38 | 0 | 36 / 2 | 38 / 0 | 37 / 1 | 37 / 1 | 0 | 9.12e-07 (CH3CHO) |
-| GRI-Mech 3.0 | 53 | 0 | 33 / 20 | 53 / 0 | 51 / 2 | 52 / 1 | 0 | 5.51e-06 (C3H8) |
-| LLNL ethanol (Marinov) | 57 | 0 | 25 / 32 | 57 / 0 | 57 / 0 | 57 / 0 | 0 | 0.000336 (nc3h7) |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 70 | 0 | 52 / 18 | 70 / 0 | 69 / 1 | 69 / 1 | 0 | 1.74e-05 (On-C4H8) |
+| FFCM-1 | 38 | 0 | 36 / 2 | 38 / 0 | 37 / 1 | 37 / 1 | 0 | 9.11e-07 (CH3CHO) |
+| GRI-Mech 3.0 | 53 | 0 | 33 / 20 | 53 / 0 | 51 / 2 | 52 / 1 | 0 | 5.5e-06 (C3H8) |
+| LLNL ethanol (Marinov) | 57 | 0 | 25 / 32 | 57 / 0 | 57 / 0 | 57 / 0 | 0 | 0.000335 (nc3h7) |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 70 | 0 | 52 / 18 | 70 / 0 | 69 / 1 | 69 / 1 | 0 | 1.73e-05 (On-C4H8) |
 | JetSurF 2.0 | 347 | 1 | 58 / 289 | 347 / 0 | 346 / 1 | 347 / 0 | 24 | 3.22 (CH3CHCHCHO) |
-| LLNL n-heptane 3.1 | 654 | 0 | 17 / 637 | 654 / 0 | 653 / 1 | 653 / 1 | 0 | 0.000152 (IC3H5CHO) |
-| AramcoMech 3.0 | 581 | 0 | 82 / 499 | 581 / 0 | 579 / 2 | 579 / 2 | 0 | 0.000316 (C4H3-I) |
-| LLNL iso-octane 3 | 874 | 0 | 18 / 856 | 874 / 0 | 873 / 1 | 873 / 1 | 1 | 0.69 (EC6H13O2) |
+| LLNL n-heptane 3.1 | 654 | 0 | 17 / 637 | 654 / 0 | 653 / 1 | 653 / 1 | 0 | 0.000151 (IC3H5CHO) |
+| AramcoMech 3.0 | 581 | 0 | 82 / 499 | 581 / 0 | 579 / 2 | 579 / 2 | 0 | 0.000315 (C4H3-I) |
+| LLNL iso-octane 3 | 874 | 0 | 18 / 856 | 874 / 0 | 873 / 1 | 873 / 1 | 1 | 0.689 (EC6H13O2) |
 | CRECK C1-C16 high temperature | 368 | 0 | 368 / 0 | 368 / 0 | 363 / 5 | 363 / 5 | 0 | 1.2e-06 (RTETRAOO) |
 <!-- end -->
 
@@ -218,10 +218,10 @@ the verdict is the smallest factor for which that is possible.
 | Mechanism | lines | tested | as entries | at every T, as printed | at some T, as printed | at every T, within digits | at some T, within digits |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 21 | 19 | 17 | VERIFIED, 1.04 | VERIFIED, 1.03 | VERIFIED, 1 | VERIFIED, 1 |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 50 | 25 | REFUTED, 7.21e+04 | REFUTED, 17.6 | REFUTED, 7.16e+04 | REFUTED, 17.4 |
-| LLNL n-heptane 3.1 | 2827 | 2019 | 2014 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.05e+13 | REFUTED, 1.5e+10 |
-| LLNL iso-octane 3 | 3796 | 3068 | 3063 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.08e+13 | REFUTED, 1.56e+10 |
-| CRECK C1-C16 high temperature | 14462 | 1065 | 528 | REFUTED, 17.3 | REFUTED, 3.15 | REFUTED, 17.2 | REFUTED, 3.13 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 50 | 25 | REFUTED, 7.21e+04 | REFUTED, 17.5 | REFUTED, 7.16e+04 | REFUTED, 17.4 |
+| LLNL n-heptane 3.1 | 2827 | 2019 | 2014 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.04e+13 | REFUTED, 1.5e+10 |
+| LLNL iso-octane 3 | 3796 | 3068 | 3063 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.07e+13 | REFUTED, 1.55e+10 |
+| CRECK C1-C16 high temperature | 14462 | 1065 | 528 | REFUTED, 17.2 | REFUTED, 3.15 | REFUTED, 17.1 | REFUTED, 3.12 |
 <!-- end -->
 
 REFUTED says that no choice of thermo data makes all these pairs agree within a factor 2, not which reaction is the cause.
@@ -239,59 +239,59 @@ which the balance program does not have.
 | LLNL hydrogen (Ó Conaire et al.) | none |  |  |  |  |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | `OH+OH*=>2 OH` | 180f | forward | 2.04 | 500 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | `H2O+OH*=>H2O+OH` | 177f | forward | 1.89 | 500 |
-| Galway syngas/NOx 2017 (Zhang et al.) | `H+N2H3=>2 NH2` | 666r | reverse from thermo | 94.9 | 500 |
-| Galway syngas/NOx 2017 (Zhang et al.) | `NO+NO3=>2 NO2` | 450r | reverse from thermo | 4.47 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `H+N2H3=>2 NH2` | 666r | reverse from thermo | 94.8 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `NO+NO3=>2 NO2` | 450r | reverse from thermo | 4.46 | 500 |
 | Galway syngas/NOx 2017 (Zhang et al.) | `OH+OHV=>2 OH` | 211f | forward | 2.04 | 500 |
 | Galway syngas/NOx 2017 (Zhang et al.) | `H2O+OHV=>H2O+OH` | 208f | forward | 1.89 | 500 |
 | San Diego mechanism | `C2H3+C2H5=>2 C2H4` | 161r | reverse from thermo | 254 | 500 |
 | San Diego mechanism | `2 C2H5(+M)=>C4H10(+M)` | 358r | high-pressure limit | 9.15 | 500 |
-| FFCM-1 | `H2O+OH*=>H2O+OH` | 451f | forward | 1.89 | 500 |
-| GRI-Mech 3.0 | `H2O2+OH=>H2O+HO2` | 159f + 161f | forward | 4.02 | 2000 |
-| GRI-Mech 3.0 | `C2H+OH=>C2H2+O` | 47r | reverse from thermo | 2.48 | 500 |
+| FFCM-1 | `H2O+OH*=>H2O+OH` | 451f | forward | 1.88 | 500 |
+| GRI-Mech 3.0 | `H2O2+OH=>H2O+HO2` | 159f + 161f | forward | 4.01 | 2000 |
+| GRI-Mech 3.0 | `C2H+OH=>C2H2+O` | 47r | reverse from thermo | 2.47 | 500 |
 | GRI-Mech 3.0 | `CH2+H(+M)=>CH3(+M)` | 78f | high-pressure limit | 1.1 | 500 |
-| LLNL ethanol (Marinov) | `c2h+oh=>c2h2+o` | 320r | reverse from thermo | 7.29e+04 | 500 |
+| LLNL ethanol (Marinov) | `c2h+oh=>c2h2+o` | 320r | reverse from thermo | 7.28e+04 | 500 |
 | LLNL ethanol (Marinov) | `c2h+ch4=>c2h2+ch3` | 321r | reverse from thermo | 44.7 | 500 |
-| LLNL ethanol (Marinov) | `c2h3+ch3=>c3h6` | 308f | forward | 10.7 | 528 |
+| LLNL ethanol (Marinov) | `c2h3+ch3=>c3h6` | 308f | forward | 10.6 | 528 |
 | LLNL ethanol (Marinov) | `c2h5+oh(+M)=>c2h5oh(+M)` | 211r | high-pressure limit | 3.45 | 817 |
-| LLNL ethanol (Marinov) | `ch2+co(+M)=>ch2co(+M)` | 355r | high-pressure limit | 2.73 | 500 |
+| LLNL ethanol (Marinov) | `ch2+co(+M)=>ch2co(+M)` | 355r | high-pressure limit | 2.72 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `CH3+H(+M)=>CH4(+M)` | 611r | high-pressure limit | 3.57e+23 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C3H2+HCO=>C4H2+OH` | 924r | reverse from thermo | 6.52e+16 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C3H2+H=>C3H+H2` | 1235r | reverse from thermo | 8.11e+12 | 500 |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C2O+H=>CH+CO` | 1220r | reverse from thermo | 3.12e+10 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C2O+H=>CH+CO` | 1220r | reverse from thermo | 3.11e+10 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `CH2+OH=>CH+H2O` | 498r | reverse from thermo | 7.72e+05 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `2 C2H3=>C4H6` | 928r | reverse from thermo | 4.4e+05 | 500 |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | and 20 more |  |  |  |  |
 | JetSurF 2.0 | `HO2+SXC5H11=>NC5H12+O2` | 2187r | reverse from thermo | 1.06e+12 | 500 |
-| JetSurF 2.0 | `H2O2+SXC5H11=>HO2+NC5H12` | 2190r | reverse from thermo | 1.51e+08 | 500 |
+| JetSurF 2.0 | `H2O2+SXC5H11=>HO2+NC5H12` | 2190r | reverse from thermo | 1.5e+08 | 500 |
 | JetSurF 2.0 | `OH+SXC5H11=>NC5H12+O` | 2196r | reverse from thermo | 7.41e+06 | 500 |
-| JetSurF 2.0 | `H2+SXC5H11=>H+NC5H12` | 2193r | reverse from thermo | 3.97e+05 | 500 |
-| JetSurF 2.0 | `CH4+SXC5H11=>CH3+NC5H12` | 2199r | reverse from thermo | 1.87e+03 | 500 |
+| JetSurF 2.0 | `H2+SXC5H11=>H+NC5H12` | 2193r | reverse from thermo | 3.96e+05 | 500 |
+| JetSurF 2.0 | `CH4+SXC5H11=>CH3+NC5H12` | 2199r | reverse from thermo | 1.86e+03 | 500 |
 | JetSurF 2.0 | `H2O+SXC5H11=>NC5H12+OH` | 2184r | reverse from thermo | 53.3 | 500 |
 | JetSurF 2.0 | and 14 more |  |  |  |  |
-| LLNL n-heptane 3.1 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1589r | high-pressure limit | 5.61e+03 | 500 |
-| LLNL n-heptane 3.1 | `C2H+H(+M)=>C2H2(+M)` | 765f | high-pressure limit | 177 | 500 |
+| LLNL n-heptane 3.1 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1589r | high-pressure limit | 5.6e+03 | 500 |
+| LLNL n-heptane 3.1 | `C2H+H(+M)=>C2H2(+M)` | 765f | high-pressure limit | 176 | 500 |
 | LLNL n-heptane 3.1 | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 948r | high-pressure limit | 65.4 | 500 |
-| LLNL n-heptane 3.1 | `2 C2H5(+M)=>C4H10(+M)` | 1585r | high-pressure limit | 27.6 | 500 |
-| LLNL n-heptane 3.1 | `OCHO+OH=>HO2CHO` | 247r | explicit reverse | 16.7 | 500 |
+| LLNL n-heptane 3.1 | `2 C2H5(+M)=>C4H10(+M)` | 1585r | high-pressure limit | 27.5 | 500 |
+| LLNL n-heptane 3.1 | `OCHO+OH=>HO2CHO` | 247r | explicit reverse | 16.6 | 500 |
 | LLNL n-heptane 3.1 | `OH+SC4H9O=>SC4H9O2H` | 2035r | explicit reverse | 11.4 | 500 |
 | LLNL n-heptane 3.1 | and 21 more |  |  |  |  |
-| AramcoMech 3.0 | `C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.29e+05 | 500 |
+| AramcoMech 3.0 | `C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.28e+05 | 500 |
 | AramcoMech 3.0 | `2 C3H5-S=>C6H10D24` | 6619r | reverse from thermo | 1.74e+03 | 500 |
 | AramcoMech 3.0 | `C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2` | 6620r | reverse from thermo | 425 | 2000 |
-| AramcoMech 3.0 | `C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 177 | 500 |
-| AramcoMech 3.0 | `O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 153 | 500 |
+| AramcoMech 3.0 | `C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 176 | 500 |
+| AramcoMech 3.0 | `O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 152 | 500 |
 | AramcoMech 3.0 | `H+HCCOH=>SC2H2OH` | 5141r | reverse from thermo | 134 | 500 |
 | AramcoMech 3.0 | and 20 more |  |  |  |  |
-| LLNL iso-octane 3 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1631r | high-pressure limit | 5.61e+03 | 500 |
-| LLNL iso-octane 3 | `C2H+H(+M)=>C2H2(+M)` | 807f | high-pressure limit | 177 | 500 |
+| LLNL iso-octane 3 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1631r | high-pressure limit | 5.6e+03 | 500 |
+| LLNL iso-octane 3 | `C2H+H(+M)=>C2H2(+M)` | 807f | high-pressure limit | 176 | 500 |
 | LLNL iso-octane 3 | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 990r | high-pressure limit | 65.4 | 500 |
-| LLNL iso-octane 3 | `2 C2H5(+M)=>C4H10(+M)` | 1627r | high-pressure limit | 27.6 | 500 |
+| LLNL iso-octane 3 | `2 C2H5(+M)=>C4H10(+M)` | 1627r | high-pressure limit | 27.5 | 500 |
 | LLNL iso-octane 3 | `BC8H17O+OH=>BC8H17O2H` | 7394r | explicit reverse | 21.6 | 500 |
-| LLNL iso-octane 3 | `OCHO+OH=>HO2CHO` | 289r | explicit reverse | 16.7 | 500 |
+| LLNL iso-octane 3 | `OCHO+OH=>HO2CHO` | 289r | explicit reverse | 16.6 | 500 |
 | LLNL iso-octane 3 | and 33 more |  |  |  |  |
 | CRECK C1-C16 high temperature | `CH2CHO+HCO=>CHOCH2CHO` | 7410r | reverse from thermo | 397 | 500 |
 | CRECK C1-C16 high temperature | `C18H10+OH=>C18H9+H2O` | 24180f | forward | 143 | 2000 |
-| CRECK C1-C16 high temperature | `CH3O+HO2=>CH3OH+O2` | 405r | reverse from thermo | 15 | 500 |
+| CRECK C1-C16 high temperature | `CH3O+HO2=>CH3OH+O2` | 405r | reverse from thermo | 14.9 | 500 |
 | CRECK C1-C16 high temperature | `CH3C6H4+HO2=>C7H8+O2` | 19863r | reverse from thermo | 10.3 | 500 |
 | CRECK C1-C16 high temperature | `C6H4OH+O2=>OOC6H4OH` | 19443f | forward | 2.81 | 500 |
 | CRECK C1-C16 high temperature | `CH3+NC3H7(+M)=>NC4H10(+M)` | 2197r | high-pressure limit | 1.69 | 547 |
@@ -463,11 +463,11 @@ PLOG lines above F = 10, at the pressure with the largest ratio:
 | AramcoMech 3.0 | `C4H71-3+CH3O2=>C4H71-3OOCH3` | 4786f | 1.11e+06 | 300 | 0.01 |
 | AramcoMech 3.0 | `C4H71-3+HO2=>C4H72-1OOH` | 4696f | 7.25e+04 | 300 | 0.01 |
 | AramcoMech 3.0 | `C4H71-3+CH3O2=>C4H72-1OOCH3` | 4813f | 2.66e+04 | 300 | 0.01 |
-| AramcoMech 3.0 | `C4H7O2-1+OH=>C4H72-1OOH` | 4723r | 85.6 | 300 | 0.01 |
-| AramcoMech 3.0 | `IC4H6Q2-II+OH=>IQC4H7OHTQ-P` | 5486r | 26.1 | 300 | 0.01 |
+| AramcoMech 3.0 | `C4H7O2-1+OH=>C4H72-1OOH` | 4723r | 85.5 | 300 | 0.01 |
+| AramcoMech 3.0 | `IC4H6Q2-II+OH=>IQC4H7OHTQ-P` | 5486r | 26 | 300 | 0.01 |
 | AramcoMech 3.0 | `C3H3+H=>C3H4-A` | 3072r | 12.1 | 300 | 1 |
 | AramcoMech 3.0 | `C3H6+HO2=>C3H6OOH1-2` | 2029r | 11.8 | 2500 | 0.1 |
-| CRECK C1-C16 high temperature | `CH3C6H4+O2=>O2C6H4CH3` | 19885f | 4.61e+07 | 300 | 0.01 |
+| CRECK C1-C16 high temperature | `CH3C6H4+O2=>O2C6H4CH3` | 19885f | 4.6e+07 | 300 | 0.01 |
 <!-- end -->
 
 What is proved is the ratio in the table, for the numbers as printed. The ratios at other pressures below are floating

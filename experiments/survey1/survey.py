@@ -17,6 +17,7 @@ from mechanisms import FACTORS, MECHANISMS, OUT, RANGES, options, paths  # noqa:
 
 from chemcert import check, collision, collision_check, collision_total_check, search  # noqa: E402
 from chemcert.mechanism import imbalance, read_mechanism  # noqa: E402
+from chemcert.outward import below  # noqa: E402
 from chemcert.reader import ReadError, read_thermo  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -70,7 +71,7 @@ def check_thermo(key):
     return {"species": len(thermo.species), "without thermo data": missing, "verdicts": counts, "not verified": refuted,
             "certificates": len(certificates), "remarks": list(thermo.remarks),
             "repeated": {n: d for n, d in thermo.repeated.items() if n in thermo.species},
-            "largest g/RT jumps": [[name, float(f"{float(size):.4g}")] for size, name in sorted(jumps)[:-6:-1]],
+            "largest g/RT jumps": [[name, float(below(size, ".4g"))] for size, name in sorted(jumps)[:-6:-1]],
             "g/RT jumps above": {str(limit): sum(size > Fraction(limit) for size, _ in jumps)
                                  for limit in ("0.0001", "0.001", "0.01", "0.1")}}
 
