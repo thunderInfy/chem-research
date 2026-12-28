@@ -112,6 +112,11 @@ then for all z in the strip and all ‖C‖ ≤ r exactly N eigenvalues of H(z) 
 axis with C = 0 this is the gap at every k that (2) needs. The largest |ζ| allowed is
 sqrt(2g + mu + v − r) − sqrt(g + mu + v), for r = 0 about g / (2 sqrt(g + mu + v)) when g is small.
 
+**The constant in (4) cannot be improved much [proven].** Take V = 0, N = 1 and n odd. The levels touch at k = ½, which is not a grid
+point. At the grid points the gap is 1/n, so g = 1/(2n) with mu = ¼ + 1/(4n²), and v = 0. Then phi(h, 0) is about −3/(4n²): (4) fails, as
+it must, but only by a relative O(1/n). With 2(1 − ε)|ζ| in place of 2|ζ| it would hold for large n and "prove" a gap that is not
+there. The tests contain this case.
+
 **Aliasing of the energy [proven].** Let f_C(z) be the sum of these N eigenvalues for C = c e^{−iGx}, |c| ≤ r. It is Tr((H+C)P)
 with P a Riesz projector, so it is analytic, and since C commutes with the shift of G it has period 1. By Lemma 2 all N
 eigenvalues lie in a rectangle with some centre c_0 and half-diagonal
@@ -170,7 +175,78 @@ with C not self-adjoint. No draw violated the count or the distance phi of Lemma
 
 ## 5. Results
 
-Not yet run.
+**Enclosures [proven]**, by the proof above and a checked certificate in [`experiments/rhf1k`](../experiments/rhf1k/). Units: ħ²/2m = 1,
+cell 2π. *insulator* (V_1 = −1, V_2 = 1/5, kappa = 1/4) and *strong* (V_1 = −10, V_2 = 1/5, kappa = 10) are the two gapped models of
+rhf-1d.md. *two-pairs* (V_1 = −1/2, V_2 = −1, kappa = 1/2, N = 2) is new here.
+
+| certificate | k-points | E_low | E_high | width | k-grid | density | linear problem |
+|---|---|---|---|---|---|---|---|
+| `insulator-8` | 8 | −1.45810 | −1.44401 | 1.4e-2 | 6.0e-3 | 8.1e-3 | 1.3e-19 |
+| `insulator-24` | 24 | −1.4551041461118 | −1.4551041455086 | 6.0e-10 | 6.0e-10 | 6.3e-16 | 1.9e-19 |
+| `insulator-64` | 64 | −1.4551041458102253143420 | −1.4551041458102253136173 | 7.2e-19 | 5.0e-27 | 5.2e-19 | 2.1e-19 |
+| `strong-32` | 32 | −9.61104038092 | −9.61104036829 | 1.3e-8 | 1.3e-8 | 2.5e-11 | 5.3e-24 |
+| `strong-64` | 64 | −9.61104037461350528368 | −9.61104037461350526602 | 1.8e-17 | 1.8e-17 | 1.1e-21 | 5.6e-24 |
+| `two-pairs-32` | 32 | −0.8338873575497 | −0.8338873568045 | 7.5e-10 | 7.5e-10 | 8.2e-15 | 1.7e-16 |
+| `two-pairs-64` | 64 | −0.833887357177134177 | −0.833887357177131777 | 2.4e-15 | 1.4e-20 | 2.2e-15 | 1.8e-16 |
+
+All seven are checked in about 4 s.
+
+**The k-grid error of the rhf1 certificates [proven].** On their own grid of 4 points they have a width below 1e-16. Against the full zone:
+
+| model | 4 k-points (rhf1) | full zone | error of the grid |
+|---|---|---|---|
+| insulator | −1.4551039743573 | −1.4551041458102 | +1.71e-7 |
+| strong | −9.6110078522292 | −9.6110403746135 | +3.25e-5 |
+
+So the grid error was larger than the certified width by twelve orders of magnitude or more. The rhf1 certificates are still correct: they are
+about the model with the grid.
+
+**Width against the number of k-points.** `make.py --table`; the bounds come from the checker's own function, the certificates are not
+kept. Each entry is the width, and in brackets k-grid / density. The linear problem is left out where it is below both.
+
+| n | insulator | strong | two-pairs |
+|---|---|---|---|
+| 4 | 1.4e2 (7.9e-1 / 1.4e2) | no strip | no strip |
+| 6 | 5.3e-1 (5.4e-2 / 4.7e-1) | 2.2e4 (8.0e-1 / 2.2e4) | 3.1e2 (1.0 / 3.1e2) |
+| 8 | 1.4e-2 (6.0e-3 / 8.1e-3) | 2.6e2 (1.2e-1 / 2.6e2) | 7.1 (1.5e-1 / 7.0) |
+| 12 | 9.9e-5 (9.5e-5 / 4.0e-6) | 1.0 (6.1e-3 / 1.0) | 1.9e-2 (5.0e-3 / 1.4e-2) |
+| 16 | 1.7e-6 (1.7e-6 / 2.2e-9) | 7.7e-3 (4.1e-4 / 7.3e-3) | 2.4e-4 (2.0e-4 / 3.8e-5) |
+| 24 | 6.0e-10 (6.0e-10 / 6.3e-16) | 2.6e-6 (2.2e-6 / 4.3e-7) | 3.7e-7 (3.7e-7 / 2.8e-10) |
+| 32 | 2.3e-13 (2.3e-13 / 5.0e-19) | 1.3e-8 (1.3e-8 / 2.5e-11) | 7.5e-10 (7.5e-10 / 8.2e-15) |
+| 48 | 7.4e-19 (3.3e-20 / 5.1e-19), linear 2.0e-19 | 4.6e-13 (4.6e-13 / 9.4e-20) | 5.6e-15 (3.2e-15 / 2.2e-15), linear 1.8e-16 |
+| 64 | 7.2e-19 (5.0e-27 / 5.2e-19), linear 2.1e-19 | 1.8e-17 (1.8e-17 / 1.1e-21) | 2.4e-15 (1.4e-20 / 2.2e-15), linear 1.8e-16 |
+
+- *Few points:* the density part dominates. It is the aliasing bound B, squared.
+- *More points:* the k-grid part dominates and falls like e^{−2πηn}, with η growing towards its limit as h shrinks.
+- *Enough points:* what is left does not depend on n. It is the plane-wave cutoff in the level bounds: directly in the linear part, and through α in
+  the density part. A larger Ecut would lower it.
+- *The bound is far from the true grid error.* For *strong* at n = 8 the true error is about 8e-9 **[tested]**, and the k-grid part is 0.12.
+
+**Independent check [tested].** `compare.py` runs the finite-difference solver of rhf1, which shares no code with the search or the checker, on finer
+and finer grids.
+
+| k-points, shift, x-points | insulator | strong | two-pairs |
+|---|---|---|---|
+| 4, 0, 64 | −1.4551039743907 | −9.6110078522027 | −0.8338438241718 |
+| 8, 0, 64 | −1.4551041458434 | −9.6110403663501 | −0.8338873521506 |
+| 16, 0, 64 | −1.4551041458436 | −9.6110403745870 | −0.8338873603579 |
+| 16, 1/50, 64 | −1.4551041458436 | −9.6110403745870 | −0.8338873603579 |
+| 12, 0, 128 | −1.4551041458100 | −9.6110403746098 | −0.8338873571868 |
+| distance of the last row to the 64-point certificate | +2e-13 | +4e-12 | −1e-11 |
+
+The k-sums have converged at 16 points: the shifted grid gives the same digits. What remains is the stencil, which 128 points reduce. The last row lies inside
+`insulator-24`, `strong-32` and `two-pairs-32`. It misses the 64-point intervals by the distances shown, which is the accuracy of the
+float calculation. So this supports the enclosures to about 1e-11 and cannot test the narrow ones further. The 4-point row shows the grid
+errors of the table above.
+
+**What this would cost in 3D [conjectured: a rough float estimate, nothing certified].** Lemmas 1 and 2 use only |ζ| and |D_k u|, so they hold for a complex
+vector ζ, and the aliasing sum runs over lattice vectors. One step does not carry over: the bound |x|² ≤ kappa sup|x_G|² sum 1/G² uses a sum
+that diverges in 3D, so the density part needs a bound on x_G that decays with G. We have not worked that out. For the energy part alone
+take the crystal of [rhf-3d.md](rhf-3d.md): gap 0.33 Ry on the 4×4×4 grid, v about 6.5 Ry. Then |ζ| may be at most about 0.029 bohr⁻¹, and the distance to the nearest
+grid point is up to 0.88/m bohr⁻¹ on an m×m×m grid. So nothing can be proven below about m = 30, and a k-grid part of 1e-6 Ry needs about
+m = 128: 2 million k-points, some 2e5 orbits, at 9 CPU-seconds each about 18 CPU-days, or a few times that at the higher cutoff. That is
+possible on a cluster but wasteful: the true grid error should be far smaller than the bound, as in 1D. The first thing to improve is v, the sum of
+all |W_G|. It enters Lemma 1 only as a bound on the kinetic energy of states near mu.
 
 ## 6. Prior art
 
