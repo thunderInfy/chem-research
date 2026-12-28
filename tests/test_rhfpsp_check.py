@@ -363,6 +363,15 @@ def test_wrong_gap_is_not_proven(floats, draft):
     assert q.job(at(np.argmax(first)))[1]
 
 
+def test_a_failure_of_the_float_solver_costs_one_k(draft, monkeypatch):
+    for error in (np.linalg.LinAlgError("no convergence"), RuntimeError("ARPACK")):
+        def solver(*args, **options):
+            raise error
+        q.setup(draft)
+        monkeypatch.setitem(q.STATE, "solver", solver)
+        assert "eigensolver failed" in q.job(("k", [0, 0, 0]))[1]
+
+
 # --- the log ----------------------------------------------------------------------------------------------------------------------
 
 def test_resume_after_a_kill(draft, full, log):

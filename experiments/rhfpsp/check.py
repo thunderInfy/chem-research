@@ -182,7 +182,10 @@ def one_k(p, pot, j):
     STATE["solver"] = STATE["solver"] or kpoint.Solver(pot, p.trial)
     for tol in (1e-5, 1e-8):                                                   # a second attempt with a better vector
         try:
-            x = STATE["solver"](j, p.m, tol=tol)
+            try:
+                x = STATE["solver"](j, p.m, tol=tol)
+            except (np.linalg.LinAlgError, RuntimeError) as e:                 # LAPACK, ARPACK: this k is lost, not the run
+                raise NotProven(f"the float eigensolver failed: {e}") from None
             out = kpoint.check(pot, j, p.m, x, p.trial, pairs=[(a, b) for a, (b, _, _) in p.pairs.items()], nu=p.nu, U=p.U,
                                c=p.c, E=p.E, F=p.F)
             break
