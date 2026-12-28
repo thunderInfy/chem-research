@@ -1,0 +1,295 @@
+"""Tests of experiments/rhfpsp/kpoint.py: what it proves agrees with independent float calculations, and false claims are rejected.
+
+Most run on a small model: the same potential cut at |G|^2 <= 48, for which every level can be found by full diagonalisation. The
+real cutoffs are used at one k-point, L. The count that proves (3)' at the real cutoffs takes minutes and is not run here."""
+import importlib.util
+from fractions import Fraction as Fr
+from pathlib import Path
+
+import numpy as np
+import pytest
+from flint import ctx
+from scipy.integrate import quad
+from scipy.special import erfc
+
+PATH = Path(__file__).parents[1] / "experiments" / "rhfpsp" / "kpoint.py"
+spec = importlib.util.spec_from_file_location("rhfpsp_kpoint", PATH)
+q = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(q)
+UNIT = (2 * np.pi / 7.4)**2
+Z, R0, C1, C2 = 2, 0.2, -9.11202340, 1.69836797
+
+
+def v_float(n2):
+    """V_G in Ry from a numerical radial transform of V(r), without formula (1)."""
+    K = (UNIT * n2)**0.5
+    f = quad(lambda r: 4 * np.pi * r * np.sin(K * r) / K * (Z / r * erfc(r / (2**0.5 * R0)) + np.exp(-(r / R0)**2 / 2) * (C1 + C2 * (r / R0)**2)),
+             0, 12 * R0, epsabs=1e-13, limit=400)[0]
+    return 2 * (f - 4 * np.pi * Z / K**2) / (7.4**3 / 4)
+
+
+# --- a small model with every level known in floats ---------------------------------------------------------------------------
+
+class Small:
+    j, m, trial = (5, 2, 1), 12, 120
+    options = {"E": 26, "F": 110, "c": 3}
+
+    def __init__(self):
+        self.rho = {G: x for G, x in q.read_rho().items() if sum(i * i for i in G) <= 48}
+        self.pot = q.Potential(self.rho, g2=48, far=None)
+        W = {}
+        for G in self.pot.G.tolist():
+            n2 = sum(i * i for i in G)
+            W[tuple(G)] = v_float(n2) + 8 / (np.pi * 7.4) * float(self.rho[tuple(sorted(map(abs, G), reverse=True))]) / n2
+        self.W = W
+        self.G, self.levels, self.U = self.solve(self.j, self.m, 1.0)
+        self.pairs = [(str(a), f"{0.01 - self.solve((0, 0, 0), 1, 1 - a)[1][0]:.4f}") for a in (0.35, 0.65)]
+        self.x = np.rint(self.U[:, 0] * 2.0**30).astype(np.int64)
+        self.nu, self.top = f"{self.levels[1] - 0.05:.5f}", f"{self.levels[0] + 0.01:.5f}"
+
+    def solve(self, j, m, kinetic):
+        G, t = q.waves(j, m, self.trial)
+        at = {tuple(g): i for i, g in enumerate(G.tolist())}
+        H = np.diag(kinetic * UNIT * t / m**2)
+        for d, w in self.W.items():
+            for i, g in enumerate(G.tolist()):
+                k = at.get((g[0] + d[0], g[1] + d[1], g[2] + d[2]))
+                if k is not None:
+                    H[k, i] = w
+        return G, *np.linalg.eigh(H)
+
+    def check(self, x=None, pot=None, **changes):
+        options = {**self.options, "pairs": self.pairs, "nu": self.nu, "U": self.top, **changes}
+        return q.check(pot or self.pot, self.j, self.m, self.x if x is None else x, self.trial, **options)
+
+
+@pytest.fixture(scope="module")
+def small():
+    return Small()
+
+
+@pytest.fixture(scope="module")
+def result(small):
+    return small.check()
+
+
+@pytest.fixture(scope="module")
+def real():
+    """The real cutoffs at L."""
+    pot = q.Potential(q.read_rho())
+    return pot, q.Solver(pot)((18, 18, 18), 36)
+
+
+# --- enclosures ---------------------------------------------------------------------------------------------------------------
+
+def test_enclosures_agree_with_floats(small, real):
+    for n2 in (3, 4, 8, 48):
+        assert float(small.pot.V[n2].mid()) == pytest.approx(v_float(n2), abs=1e-10)
+    pot = real[0]
+    n2 = np.array(list(pot.V))
+    far = q.estimate.v_loc((UNIT * n2)**0.5, 7.4**3 / 4, q.estimate.HELIUM)
+    assert np.allclose([float(x.mid()) for x in pot.V.values()], far, rtol=1e-11, atol=0)
+    assert float(pot.unit.mid()) == pytest.approx(UNIT, rel=1e-14) and pot.radius < 1e-30
+    assert len(pot.G) == 45910 and 0 < pot.delta * Fr(UNIT) < 1e-9
+
+
+def test_rational_operator_is_within_delta(small):
+    exact = sum(abs(small.W[tuple(G)] / UNIT - w / 2.0**q.WBITS) for G, w in zip(small.pot.G.tolist(), small.pot.W.tolist()))
+    assert exact < float(small.pot.delta) + 1e-9
+    worse = q.Potential(small.rho, g2=48, far=None, rational=[x + 2**20 for x in small.pot.rational])
+    assert float(worse.delta) == pytest.approx(len(small.pot.G) * 2.0**(20 - q.WBITS), rel=1e-4)
+
+
+def test_tail_is_above_the_direct_sum(real):
+    n2 = (q.estimate.ball(60**2 / UNIT)**2).sum(1)
+    sizes, counts = np.unique(n2[n2 > q.G2], return_counts=True)
+    direct = (counts * abs(q.estimate.v_loc((UNIT * sizes)**0.5, 7.4**3 / 4, q.estimate.HELIUM))).sum()
+    assert direct * (1 - 1e-9) <= float(real[0].tau) < direct * (1 + 1e-5)
+
+
+@pytest.mark.parametrize("R", [12, 28, 36])
+def test_tail_integral_against_quadrature(R):
+    ctx.prec = 128
+    p, c = {name: q.ball(x) for name, x in q.HELIUM.items()}, 5**0.5 / 2 * UNIT**0.5
+    f = lambda s: 2 * np.exp(-(s * R0)**2 / 2) * (4 * np.pi * Z / s**2 + (2 * np.pi)**1.5 * R0**3 * (abs(C1 + 3 * C2) + C2 * (s * R0)**2))
+    value = quad(lambda s: (s + c)**2 * f(s), R - 2 * c, R + 60, epsabs=0, epsrel=1e-11, limit=500)[0] / (2 * np.pi**2)
+    assert float(q.tail_integral(p, q.ball(Fr(UNIT)), q.ball(R)).mid()) == pytest.approx(value, rel=1e-8)
+    with pytest.raises(q.NotProven, match="tail"):
+        q.tail_integral(p, q.ball(Fr(UNIT)), q.ball(8))
+
+
+# --- pieces ---------------------------------------------------------------------------------------------------------------------
+
+def test_list_of_waves_is_counted_independently():
+    for j, m, cut in (((0, 0, 0), 1, 40), ((5, 2, 1), 12, 33), ((36, 18, 0), 36, 29)):
+        r = range(-12, 13)
+        brute = sum((x - y) % 2 == (y - z) % 2 == 0 and (m * x + j[0])**2 + (m * y + j[1])**2 + (m * z + j[2])**2 <= cut * m * m
+                    for x in r for y in r for z in r)
+        G, t = q.waves(j, m, cut)
+        assert len(G) == brute == q.count_waves(j, m, cut)
+
+
+def test_norm_of_a_rounded_block():
+    """E1 = E2 = 1: the norm of [[1, 1], [1, 0]] is 1.618, above |[E1 E2]|_F = 1.414 and below the bound 1.732."""
+    norm = np.linalg.norm([[1, 1], [1, 0]], 2)
+    assert norm == pytest.approx(1.618, abs=1e-3) and norm > 2**0.5
+    assert norm < q.rounding_norm(1, 1, Fr(1)) < 1.7321
+    rng = np.random.default_rng(0)
+    for n, k in ((3, 5), (6, 1), (4, 40)):
+        E = np.sign(rng.normal(size=(n, n)))
+        E = np.triu(E) + np.triu(E, 1).T
+        F = np.sign(rng.normal(size=(n, k)))
+        assert np.linalg.norm(np.block([[E, F], [F.T, np.zeros((k, k))]]), 2) <= q.rounding_norm(n, k, Fr(1))
+
+
+def test_cholesky_margin():
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(30, 60))
+    A = np.rint(X @ X.T * 2.0**40).astype(np.int64).astype(object) * 2**20
+    margin, _ = q.cholesky_margin(A, 60)
+    low = np.linalg.eigvalsh(X @ X.T)[0]
+    assert 0.99 * low < margin < low
+    shifted = A.copy()
+    shifted[np.diag_indices(30)] -= int(1.01 * low * 2**60)
+    with pytest.raises(q.NotProven, match="not positive"):
+        q.cholesky_margin(shifted, 60)
+    A[0, 1] += 1
+    with pytest.raises(q.NotProven, match="symmetric"):
+        q.cholesky_margin(A, 60)
+
+
+# --- true statements ------------------------------------------------------------------------------------------------------------
+
+def test_small_model_against_full_diagonalisation(small, result):
+    """The full matrix up to the cutoff of the trial vector: its lowest level is at most the Rayleigh quotient, and not below l."""
+    low, high = float(result["l"].lower()), float(result["rayleigh"].upper())
+    assert low <= small.levels[0] <= high + 1e-12
+    assert high - low == pytest.approx(float(result["excess"]), rel=1e-2) and high - low < 1e-2
+    assert high == pytest.approx(small.levels[0], abs=1e-9)
+    assert result["margin"] > 0 and result["lambda"] > 0
+
+
+def test_small_density_against_a_direct_sum(small, result):
+    at = {tuple(g): x for g, x in zip(small.G.tolist(), small.U[:, 0])}
+    for i in (0, 3, len(small.pot.orbits) - 1):
+        members = small.pot.G[small.pot.orbit == i].tolist()
+        direct = [2 * sum(x * at.get((g[0] + d[0], g[1] + d[1], g[2] + d[2]), 0) for g, x in at.items()) for d in members]
+        assert result["density"][i] / 2.0**60 == pytest.approx(np.mean(direct), abs=1e-8)
+
+
+def test_exact_quotient_does_not_depend_on_the_length_of_v(small, result):
+    short = small.check(x=np.rint(small.U[:, 0] * 0.9 * 2.0**30).astype(np.int64))
+    assert abs(float(short["l"].mid()) - float(result["l"].mid())) < 1e-6
+
+
+def test_real_cutoffs_at_L(real):
+    pot, x = real
+    out = q.check(pot, (18, 18, 18), 36, x, claim_l="-0.22976")
+    assert out["n"] == 272 and out["q"] == 8578 and float(out["excess"]) < 1e-6
+    assert float(out["lambda"]) * UNIT < 1e-3 and float(out["eps_B"]) < 1e-5 and float(out["cholesky"]) < 1e-5
+
+
+# --- false claims, each with the reason for which it has to fail ------------------------------------------------------------------
+
+def mixed(small, weight):
+    v = np.sqrt(1 - weight) * small.U[:, 0] + np.sqrt(weight) * small.U[:, 1]
+    return np.rint(v * 2.0**30).astype(np.int64)
+
+
+def test_rejects_nu_above_the_second_level(small):
+    with pytest.raises(q.NotProven, match="matrix not positive"):
+        small.check(nu=f"{small.levels[1] + 1e-3:.6f}")
+
+
+def test_rejects_b_that_leaves_nothing_positive(small):
+    a, b = small.pairs[1]
+    with pytest.raises(q.NotProven, match="not positive on Q"):
+        small.check(pairs=[(a, "16")], sigma=(Fr(a), Fr(9), Fr(0)))
+    with pytest.raises(q.NotProven, match="A_K is not positive"):
+        small.check(sigma=(Fr(a), Fr(b) / Fr(UNIT), Fr(1)))
+
+
+def test_kinetic_bound_accepts_a_true_b_and_rejects_a_false_one(small):
+    """b too small makes (3)' false."""
+    a, b = small.pairs[0]
+    true = Fr(b) - Fr(1, 100)
+    assert q.kinetic(small.pot, a, true + Fr(1, 5), 40, 130)["margin"] > 0
+    with pytest.raises(q.NotProven, match="matrix not positive"):
+        q.kinetic(small.pot, a, true - Fr(1, 100), 40, 130)
+
+
+def test_rejects_a_wrong_density(small, result):
+    G = small.pot.orbits[0]
+    value = Fr(result["density"][0], 2**60)
+    small.check(claim_density=[(G, value, Fr(1, 10**9))])
+    with pytest.raises(q.NotProven, match="density"):
+        small.check(claim_density=[(G, value + Fr(1, 10**6), Fr(1, 10**9))])
+
+
+def test_rejects_a_claim_that_a_perturbed_vector_does_not_support(small, result):
+    claim = Fr(float(result["l"].lower()) - 1e-9)
+    small.check(claim_l=claim)
+    noise = np.random.default_rng(2).normal(size=len(small.x)) * 1e-5 * 2**30
+    with pytest.raises(q.NotProven, match="claimed l"):
+        small.check(x=small.x + np.rint(noise).astype(np.int64), claim_l=claim)
+
+
+def test_rejects_too_much_of_the_second_level(small):
+    """With nu 0.05 below lambda_2, a weight w of the second level leaves lambda_2 - w (lambda_2 - lambda_1) on the vector
+    orthogonal to v."""
+    enough = 0.05 / (small.levels[1] - small.levels[0])
+    small.check(x=mixed(small, 0.3 * enough), U="0.1")
+    with pytest.raises(q.NotProven, match="matrix not positive"):
+        small.check(x=mixed(small, 1.2 * enough), U="0.1")
+
+
+def test_rejects_U_below_the_quotient(small):
+    with pytest.raises(q.NotProven, match="at most U"):
+        small.check(U=f"{small.levels[0] - 1e-5:.6f}")
+    with pytest.raises(q.NotProven, match="U < nu"):
+        small.check(U=small.nu)
+
+
+@pytest.mark.parametrize("change", ["missing", "twice", "wrong"])
+def test_rejects_a_wrong_list_of_waves(small, change):
+    G, t = q.waves(small.j, small.m, small.options["F"])
+    i = len(G) - 5                                                            # in Q_1
+    if change == "missing":
+        G, t = np.delete(G, i, 0), np.delete(t, i)
+    elif change == "twice":
+        G[i], t[i] = G[i - 1], t[i - 1]
+    else:
+        t[i] += 1
+    with pytest.raises(q.NotProven, match="wave"):
+        small.check(waves_=(G, t))
+
+
+def test_rejects_one_changed_coefficient(small, result):
+    """In the list of rationals: delta grows by 4e-3 times the number of G in the orbit, and the claims no longer follow."""
+    rational = list(small.pot.rational)
+    rational[2] += 2**(q.WBITS - 8)
+    wrong = q.Potential(small.rho, g2=48, far=None, rational=rational)
+    assert wrong.delta >= Fr(1, 256) * int(small.pot.sizes[2])
+    with pytest.raises(q.NotProven):
+        small.check(pot=wrong, claim_l=Fr(float(result["l"].lower()) - 1e-9))
+
+
+def test_rejects_a_matrix_that_disagrees_with_the_list(small):
+    def one(W):
+        W[0, 1] += 2**20
+        return W
+
+    def larger(W):
+        W[0, 1] = W[1, 0] = 2**46
+        return W
+
+    with pytest.raises(q.NotProven, match="symmetric"):
+        small.check(matrix=one)
+    with pytest.raises(q.NotProven, match="disagree"):
+        small.check(matrix=larger)
+
+
+@pytest.mark.parametrize("change", [{"c": 2.5}, {"F": 13}, {"pairs": [("1", "5")]}])
+def test_rejects_missing_hypotheses(small, change):
+    with pytest.raises(q.NotProven):
+        small.check(**change)
