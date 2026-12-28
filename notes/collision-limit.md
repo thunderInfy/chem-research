@@ -189,8 +189,22 @@ in these files. High-pressure limits are not in the sum.
 | incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative |
 
 The checker proves for each falloff line that k -> 0 as [M] -> 0 on the whole range. This holds for the Lindemann form, for
-SRI, and for TROE if Fcent(T) > 0. One line fails, JetSurF 1961 (`C6H5(+M)=o-C6H4+H(+M)`), and makes its pair incomplete.
-"No left-out rate is negative" means that no printed A is; the certificate states it. This held for every pair here.
+SRI, and for TROE if Fcent(T) > 0. It holds for every falloff line left out here whose numbers we can read. One we cannot
+read: JetSurF 1961, `C6H5(+M)=o-C6H4+H(+M)`, has commas between its TROE numbers (`TROE/ 0.902, 696., 358., 3856. /` on
+line 1963). We accept only blanks between numbers and do not guess, so the pair H + o-C6H4 is incomplete. The output
+names the line and the number. Read as the four numbers 0.902, 696, 358 and 3856, the line would vanish, on both ranges.
+All other LOW and TROE data in the four files can be read, and there is no SRI, HIGH or PLOG.
+
+"No left-out rate is negative" means that no printed A is, and that all auxiliary numbers can be read; the certificate
+states it. This held for every pair here except H + o-C6H4, which is VERIFIED at every F, so no REFUTED depends on it.
+
+**Why "incomplete" matters.** For JetSurF H + C5H5O(2,4) on 300-2500 K the only listed channel is 2052f. It is at most
+0.108 k_lim, so the pair is VERIFIED at F = 1. But 2035r, C5H5O(2,4)+H=>C5H5+OH, is left out, because the thermo data of
+C5H5 end at 2000 K. With both channels the total is 18.6 k_lim at 1032 K, and above k_lim from about 554 to 2275 K. These
+numbers are from Cantera, on a grid of 1 K. Cantera evaluates the thermo data beyond their range, so what it gives
+above 2000 K relies on extrapolated data, and so does the 2275 K. The maximum does not: on 500-2000 K the pair is
+complete, and there we prove that the largest total is between 18.61 and 18.80 k_lim. (Cantera does not read the commas
+of line 1963 either; we removed them in a scratch copy.)
 
 | Mechanism | T / K | complete | complete for [M] -> 0 | incomplete | REFUTED only in total |
 |---|---|---|---|---|---|
