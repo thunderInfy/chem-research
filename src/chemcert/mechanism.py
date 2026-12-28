@@ -172,6 +172,18 @@ def read_mechanism(text):
             outside.append((line, content))
         elif section == "thermo":
             thermo.append(line)
+        elif section == "elements":
+            tokens = content.split()[word in ("ELEMENTS", "ELEM"):]
+            upper = [token.upper() for token in tokens]
+            if "END" in upper:
+                section, position = None, upper.index("END")
+                if tokens[position + 1:]:
+                    outside.append((line, " ".join(tokens[position + 1:])))
+                tokens = tokens[:position]
+            for token in tokens:
+                if not re.fullmatch("[A-Za-z]{1,2}", token):  # above all an atomic weight, H /2.014/, which we do not use
+                    raise ReadError(line, None, "ELEMENTS", f"{token!r} is not an element symbol; atomic weights are not "
+                                                            "supported")
         elif section == "species":
             tokens = content.split()
             for position, token in enumerate(tokens, 1):

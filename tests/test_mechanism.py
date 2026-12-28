@@ -233,3 +233,14 @@ def test_two_energy_units():
     with pytest.raises(ReadError, match="several energy units: K, cal/mol"):
         read_mechanism(mechanism_text("A=B 1.0E10 0 100", "CAL/MOLE KELVINS"))
     assert read_mechanism(mechanism_text("A=B 1.0E10 0 100", "CAL/MOLE MOLES CAL/MOL")).energy_unit == "cal/mol"
+
+
+def test_elements_section():
+    """An atomic weight changes the collision limit; anything else that is not a symbol is a line that got lost."""
+    text = mechanism_text("A=B 1.0E10 0 0")
+    for wrong in ("H /2.014/ E", "H/2.014/ E", "H E\nA=C 1.0E10 0 0"):
+        with pytest.raises(ReadError, match="is not an element symbol"):
+            read_mechanism(text.replace("H E\n", wrong + "\n"))
+    (remark,) = read_mechanism(text.replace("H E\nEND", "H E END A=C 1 0 0")).remarks
+    assert "A=C 1 0 0" in remark
+    assert read_mechanism(text.replace("ELEMENTS\nH E\nEND", "ELEM h e")).remarks == ()
