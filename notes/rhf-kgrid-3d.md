@@ -177,3 +177,88 @@ of the 1D note, run in this script, reproduce its table at n = 8, 16 and 32 up t
 - (3) saves up to a quarter of the k-points, but almost nothing for *two-pairs*, where b is not much smaller than v.
 - The dual density part helps *strong* most, the model with the large kappa. For *two-pairs* it is about as good as the old one.
 - a was searched in steps of 0.05 up to 0.95. The best a sits at that edge in 1D, so a little more is available.
+
+## 6. Estimates for 3D [estimate]
+
+**The crystals.** All fcc with a_0 = 8 bohr. They are our choice:
+
+- *rhf-3d*: the crystal of rhf-3d.md, N = 4.
+- *wide*: the same with V doubled, N = 4.
+- *ionic*: V = −1/2 Ry on all (±1, ±1, ±1), −3/10 Ry on all (±2, 0, 0), N = 1. One attractive centre and one pair per cell, with 48 symmetry
+  operations instead of 12. **Chosen because it is easy:** the gap is about 19 times the width of the occupied band. It is not empty, since
+  the true grid error at m = 2 is 1e-3 Ry, but it is close to a lattice of separate pairs.
+
+Self-consistent on the 4×4×4 grid, levels from the 6×6×6 grid, Ecut 24, energies in Ry:
+
+| | rhf-3d | wide | ionic |
+|---|---|---|---|
+| gap | 0.330 | 0.799 | 1.370 |
+| occupied levels | −0.502 to 0.984 | −1.855 to −0.671 | −1.103 to −1.029 |
+| v = sum\|W_G\| | 6.47 | 14.53 | 4.94 |
+| best a, b | 0.85, 1.205 | 0.80, 3.189 | 0.85, 2.702 |
+| largest \|ζ\| (bohr⁻¹) with v | 0.029 | 0.052 | 0.145 |
+| largest \|ζ\| with a, b | 0.047 | 0.096 | 0.173 |
+| limit of the method | 0.088 | 0.192 | 0.400 |
+| true grid error of 2<f>, m = 4 against m = 6 | 1.0e-2 | 1.7e-3 | 1.1e-6 |
+
+"Limit of the method" is the |y| at which Re S(H(k + iy) − mu) stops being positive, over sampled k and directions. It limits every bound
+built on S = sgn(H − mu) with mu in the middle of the gap.
+
+**Grid size for the k-grid part 4A_f alone**, as m (orbits of k-points under the symmetries of the crystal):
+
+| 4A_f ≤ | constants | rhf-3d | wide | ionic |
+|---|---|---|---|---|
+| 1e-3 | v, as in 1D | 87 (56804) | 52 (12429) | 16 (145) |
+| 1e-3 | a, b | 50 (11076) | 25 (1469) | 13 (84) |
+| 1e-3 | limit of the method, infinitely fine gap mesh | 25 (1469) | 12 (189) | 5 (10) |
+| 1e-4 | a, b | 58 (17140) | 29 (2255) | 15 (120) |
+| 1e-6 | v, as in 1D | 127 (174784) | 74 (35188) | 24 (413) |
+| 1e-6 | a, b | 75 (36594) | 38 (4960) | 20 (256) |
+
+For 1e-3 the gain from (3) in orbits is a factor 5 for *rhf-3d*, 8 for *wide* and 1.7 for *ionic*. The 1D note's estimate "about m = 128 for
+1e-6" is confirmed. Proving the gap on a much finer mesh than the quadrature would save only 1 to 3 in m on top.
+
+**Width against the grid**, k-grid part / density part from B alone:
+
+| m | rhf-3d | wide | ionic |
+|---|---|---|---|
+| 12 | no strip | 5.0 / 2.8e5 | 1.5e-3 / 6.8e-3 |
+| 14 | no strip | 9.6e-1 / 8.2e3 | 1.7e-4 / 1.2e-4 |
+| 16 | no strip | 2.3e-1 / 4.9e2 | 2.2e-5 / 2.5e-6 |
+| 20 | above 40 | 1.8e-2 / 3.8 | 3.7e-7 / 1.0e-9 |
+| 24 | 4.8 / 9.4e5 | 1.7e-3 / 4.1e-2 | 6.6e-9 / 4.7e-13 |
+| 32 | 2.2e-1 / 1.6e3 | 1.7e-5 / 6.9e-6 | |
+| 48 | 1.7e-3 / 1.4e-1 | 2.3e-9 / 2.7e-13 | |
+| 64 | 1.8e-5 / 2.5e-5 | | |
+
+**The trial vectors are not negligible.** alpha²/2 is a large multiple of e = u − l:
+
+| alpha²/2 divided by e | rhf-3d | wide | ionic |
+|---|---|---|---|
+| from (9) | 330 | 204 | 72 |
+| from (10) | 36 | 22 | 8.5 |
+| from (10) with the true \|H − mu\|⁻¹ on the empty states | 3.9 | 2.6 | 1.7 |
+
+So a width of 1e-3 needs the linear problem solved to a few 1e-5 or better, which means a higher Ecut and larger matrices.
+
+**The whole cost for a width of at most 1e-3 Ry.** The linear part, |rho~ − rho|, time and size per k-point were measured with the unchanged
+checker of `experiments/rhf3` on the 2×2×2 grid (trial vectors with 5 digits) and carried over to m. Each k-point counts one matrix, N + 2
+inertia counts and the upper bound. m is the smallest grid that brings (11) below 1e-3; "none" means that the terms without the k-grid
+already exceed it.
+
+| crystal | Ecut | waves | linear part | one count | per k-point | alpha from | m | orbits | width | CPU-hours | MB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rhf-3d | 32 | 188 | 2.3e-4 | 0.16 s | 1.3 s | (10) | none | | ≥ 6.7e-3 | | |
+| rhf-3d | 40 | 273 | 3.7e-5 | 0.33 s | 3.0 s | (10) | 70 | 29856 | 9.9e-4 | 25 | 161 |
+| rhf-3d | 50 | 367 | 3.6e-6 | 0.55 s | 4.9 s | (10) | 59 | 18010 | 8.8e-4 | 24 | 118 |
+| wide | 50 | 367 | 2.2e-4 | 0.60 s | 5.2 s | (10) | none | | ≥ 3.6e-3 | | |
+| wide | 60 | 491 | 1.8e-5 | 1.3 s | 11.8 s | (10) | 30 | 2496 | 6.6e-4 | 8.2 | 22 |
+| wide | 70 | 604 | 2.5e-6 | 1.9 s | 16.6 s | (10) | 29 | 2255 | 5.2e-4 | 10 | 23 |
+| ionic | 26 | 143 | < 1e-5 | 0.12 s | 0.6 s | (9) | 15 | 120 | 8.7e-4 | 0.02 | 0.12 |
+| ionic | 32 | 188 | 2e-6 | 0.27 s | 1.5 s | (9) | 14 | 104 | 7.5e-4 | 0.04 | 0.11 |
+| ionic | 40 | 273 | 6.7e-7 | 0.32 s | 1.8 s | (9) | 14 | 104 | 4.5e-4 | 0.05 | 0.14 |
+
+For *ionic*, 1e-5 Ry would take m = 18, 195 orbits, 0.13 CPU-hours and 0.3 MB at Ecut 50 with (9).
+
+The times are CPU seconds on a shared machine and varied by up to a factor 2 between runs. Not counted: rounding, c_w, the count for (3), and
+assembling (10).
