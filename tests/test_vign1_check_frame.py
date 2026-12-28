@@ -222,6 +222,64 @@ def test_other_model(known):
         cf.examine(other, known, arb(1.5))
 
 
+# --- The proposal of w ---
+
+@pytest.fixture(scope="module")
+def results(known):
+    chain = cf.Chain(known, 2)
+    return chain, [cf.local(model(), chain, k) for k in range(len(chain.where))]
+
+
+def march(results, known, change, at):
+    """The march with the matrix `change(length of the part)` instead of M on subinterval `at`."""
+    chain, rows = results
+    piece, _, count = chain.part(at, 0)
+    rows = list(rows)
+    rows[at] = [dict(rows[at][0], m=change(float(chain.time_width(piece)) / count))]
+    return cf.march(chain, model().start, rows, arb(1.5), known["a"], known["b"])
+
+
+def exchange(length):
+    """Two variables that decay fast by the diagonal, 40 times per step, but together not at all: (1, 1) is constant."""
+    rate = 40 * cf.STEPS / length
+    return np.array([[-rate, rate], [rate, -rate]])
+
+
+def test_a_step_is_halved_where_no_w_is_found(known, results, monkeypatch):
+    """On the whole step, the update of the left ends one by one diverges. A valid w exists: any (v, v) with v' > g."""
+    with pytest.raises(Rejected, match="no bound found"):
+        cf.euler(exchange(cf.STEPS), np.array([1e-3, 1e-3]), np.array([1.0, 2.0]), 1.0)
+    steps, euler, at = [], cf.euler, len(results[1]) // 2
+
+    def recorded(a, d, left, h):
+        out = euler(a, d, left, h)
+        if a[0, 1] == -a[0, 0]:
+            steps.append(Fraction(h))
+        return out
+    monkeypatch.setattr(cf, "euler", recorded)
+    margins = march(results, known, exchange, at)
+    taken, where = margins["steps of w on one part: most"]
+    assert taken == len(steps) > cf.STEPS and f"subinterval {at}," in where
+    assert margins["w' - M w - g over |w'| + |M w + g|: smallest"][0] > 0
+    piece, _, count = results[0].part(at, 0)
+    assert sum(steps) == Fraction(float(results[0].time_width(piece))) / count  # powers of 2 apart, so the floats are exact here
+    monkeypatch.setattr(cf, "HALVINGS", 0)  # as it was before
+    with pytest.raises(Rejected, match=f"subinterval {at},.*no bound found"):
+        march(results, known, exchange, at)
+
+
+@pytest.mark.parametrize("growth", [100, 1e6])
+def test_where_no_w_exists_nothing_is_accepted(known, results, growth):
+    """M = c [[1, 1], [1, 1]] on the first part: w is at least the solution of z' = M z + g from 0, so at least
+    min(g) (exp(growth) - 1) / growth at the end of the part. That is outside of the tube, however the steps are chosen."""
+    chain, rows = results
+    row, (piece, _, count) = rows[0][0], chain.part(0, 0)
+    g = (row["inverse"] @ row["d"]).min() * float(chain.time_width(piece)) / count
+    assert math.log(g / growth) + growth - 1 > math.log(row["rho"].max())
+    with pytest.raises(Rejected, match="subinterval 0,.*(leave the tube|not positive|no bound found)"):
+        march(results, known, lambda length: np.full((2, 2), growth / 2 / length), 0)
+
+
 # --- Hydrogen ---
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")

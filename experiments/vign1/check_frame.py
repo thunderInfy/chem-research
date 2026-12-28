@@ -18,7 +18,8 @@ Checked, each subinterval being split into equal parts:
   2. on the tube the temperature is in the NASA range, and f and J are bounded;
   3. P is invertible; M is above that matrix on the diagonal, and above its absolute value elsewhere, for J~ at every point of the
      tube, so also for its average; g >= |P^-1| S^-1 |d|, all over the part;
-  4. w > 0, linear on STEPS steps of the part, has w' > M w + g at both ends of each step, and does not fall between steps;
+  4. w > 0, linear on each of the steps that divide the part, has w' > M w + g at both ends of each step, and does not fall between
+     steps. There are STEPS equal ones; where no w is found, a step is halved, up to HALVINGS times. In integers, they cover the part;
   5. where p jumps, and at t = 0, w grows at least by |P^-1| S^-1 |jump|. P itself has no jumps: it is given by its values at five
      points of each subinterval, exact numbers, and the last one is the first one of the next subinterval;
   6. S |P| w < rho, strictly, over each part.
@@ -57,7 +58,8 @@ from check import FINE, Model, ball, dyadic, mechanism_of, reactor_of, sha256, s
 BITS = 96  # for M
 ORDER = 10  # of the Taylor expansion of J
 INVERSE = 8  # degree of V
-STEPS = 8  # linear steps of w on a part
+STEPS = 8  # linear steps of w on a part, before any is halved
+HALVINGS = 12  # a step is at least 2^-12 of that
 DEGREE = 4  # of P
 DEEPEST = 60  # a subinterval is at least 2^-60 of its piece
 SPLITS = 4  # the defect is bounded on up to 2^4 pieces of a part
@@ -387,14 +389,17 @@ def march(chain, start, results, target, a, b):
                 margins.note("jumps of p: largest part of w", max(float(1 - v / t) if t > 0 else 0 for v, t in zip(before.entries(), w.entries())),
                              here, -1)
             g = inverse * column(row["d"])
-            h = chain.time_width(piece) / (count * STEPS)
-            widest = np.zeros(chain.n)
-            for _ in range(STEPS):
+            bound = np.array([up(v) for v in g.entries()])
+            widest, position, depth, taken = np.zeros(chain.n), 0, 0, 0  # position: in units of the smallest step
+            while position < STEPS << HALVINGS:
+                h = chain.time_width(piece) / ((count * STEPS) << depth)
                 left = np.array([up(v) for v in w.entries()])
                 try:
-                    left, right = euler(row["m"], np.array([up(v) for v in g.entries()]), left * (1 + 1e-12) + 1e-300, float(h))
-                except (Rejected, ValueError) as error:
-                    raise Rejected(f"{here}: {error}") from error
+                    left, right = euler(row["m"], bound, left * (1 + 1e-12) + 1e-300, float(h))
+                except (Rejected, ValueError) as error:  # a proposal is missing: try half the step
+                    depth += 1
+                    require(depth <= HALVINGS, f"{here}: {error}")
+                    continue
                 ends = column(left), column(right)
                 require(all(v > 0 for side in ends for v in side.entries()), f"{here}: a bound that is not positive")
                 require(all(v >= t for v, t in zip(ends[0].entries(), w.entries())), f"{here}: w falls, or does not cover the jump of p")
@@ -407,6 +412,11 @@ def march(chain, start, results, target, a, b):
                                      float((slope[i, 0] - ask[i, 0]) / (abs(slope[i, 0]) + abs(ask[i, 0]))), here)
                 widest = np.maximum(widest, np.maximum(left, right))
                 w = ends[1]
+                position, taken = position + (1 << (HALVINGS - depth)), taken + 1
+                while depth and position % (1 << (HALVINGS - depth + 1)) == 0:  # both halves are done: back to the longer step
+                    depth -= 1
+            require(position == STEPS << HALVINGS, f"{here}: the steps of w do not cover the part")
+            margins.note("steps of w on one part: most", taken, here, -1)
             error = [s * v for s, v in zip(chain.size, (matrix(row["shape"]) * column(widest)).entries())]
             for i, (v, rho) in enumerate(zip(error, row["rho"])):
                 require(v < arb(float(rho)), f"{here}: variable {i} may leave the tube")
