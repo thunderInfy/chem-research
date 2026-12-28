@@ -59,3 +59,5 @@ k (13, 7, 5): float levels [-0.149679 -0.092378  0.725114]
 k = (13/41, 7/41, 5/24): PROVEN under (3)': exactly 2 levels below the gap, none in (-0.083, 0.625); their sum is in [-0.2420578527, -0.2420576499], width 2.03e-7 Ry
    largest Ritz value <= -0.0923783110; (6N) a, sigma = 3/10, 27/64; (8N) a = 7/10, n 312, Q_1 17436, margin 0.0824, lambda 0.000325
    CPU s: solve 10.8, density 4.9, block (6) 16.1, block (8) 3.8, all 35.7; peak memory 0.67 GB; load 6.1
+
+2026-12-28, after `off_diagonal` was made to refuse a numpy integer as `last`: kinetic 0.3 0.7 and check 0,0,0 run again; all proven numbers are the same as above.

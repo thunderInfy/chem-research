@@ -262,6 +262,7 @@ def off_diagonal(pot, G, t, m, n, F, p, last):
     """The weighted Schur test. For the waves K with |K|^2 > E (rows n.. of the list, and all beyond F) and any p_K > 0,
     W_QQ >= -diag(r_K), r_K = sum over K' in Q of |W_(K-K')| p_K'/p_K. p: positive integers for the list, `last` beyond F.
     Returns integers r_K 2^RBITS for the rows of the list, and one that holds for all K beyond F. All rounded up."""
+    need(type(last) is int, "`last` must be a Python integer: with a numpy one the sum for K beyond F could wrap in 64 bits")
     need(p.dtype == np.int64 and p.shape == (len(G) - n,) and len(p) and p.min() > 0 and p.max() <= 2**PBITS and 0 < last <= 2**PBITS, "bad weights p")
     size = (np.abs(pot.W) + 2**(WBITS - CBITS) - 1) >> (WBITS - CBITS)        # |W_G/u| rounded up to multiples of 2^-CBITS
     whole = int(size.sum())
@@ -287,8 +288,9 @@ def kinetic(pot, a, X, E, F, floor, c, s, part, trial=TRIAL, claim=None, clock=N
     """Proves (1 - a) D^2 + W >= -b at k = 0, hence at every k, and returns b (Ry). X: N columns near the lowest states of this operator.
 
     1. On Q (|K|^2 > E): W_QQ >= -diag(r), so the operator is there at least alpha |K|^2 - beta, alpha = part (1 - a).
-    2. (8N) with that: the operator + c' X X^T >= floor =: nu' in the full space, so it is >= nu' on the complement of X.
-    3. With rho_1 the lowest Ritz value and R' its residual block: lowest level >= rho_1 - Tr Gamma^-1 R'^T R'/(nu' - rho_1)."""
+    2. (8N) with that: the operator + c' X X^T >= floor =: nu' in the full space, so it is >= nu' on the complement of X in L^2.
+    3. With f = `first`, proven to be below every Ritz value, f < nu', and R' the residual block: lowest level >= f - Tr Gamma^-1 R'^T R'/(nu' - f).
+    1 to 3 are for the operator with W_rat; delta, the norm of W - W_rat, enters once, in b."""
     a, floor, part, m, j, clock, start = Fr(a), Fr(floor), Fr(part), 12, (0, 0, 0), clock if clock is not None else {}, time.process_time()
     need(0 < a < 1 and 0 < part < 1, "need 0 < a < 1 and 0 < part < 1")
     slope = 1 - a
@@ -306,7 +308,7 @@ def kinetic(pot, a, X, E, F, floor, c, s, part, trial=TRIAL, claim=None, clock=N
     first = -block.top_of(g, [[-x for x in row] for row in k])[0]             # at most every Ritz value
     form, den = block.quadratic(block.inverse(g), v, y, scale)
     residual = Fr(int(form.sum()), den)
-    need(floor > first, "nu' is not above the lowest Ritz value")
+    need(floor > first, "nu' is not above the proven lower bound of the Ritz values")
     lowest = first - residual / (floor - first)
     lap("Ritz values")
 

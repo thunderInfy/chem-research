@@ -124,6 +124,8 @@ def test_kinetic(pot):
         kp.kinetic(pot, "0.3", X[:, :1], **options)                            # the second state is below nu'
     with pytest.raises(kp.NotProven):
         kp.kinetic(pot, "0.3", X, **{**options, "floor": Fr(round((e[2] + 0.02) * 1000), 1000)})
+    with pytest.raises(kp.NotProven, match="lower bound of the Ritz values"):
+        kp.kinetic(pot, "0.3", X, **{**options, "floor": Fr(round((e[0] - 0.02) * 1000), 1000)})
 
 
 def test_schur_bound(pot):
@@ -139,6 +141,18 @@ def test_schur_bound(pot):
     bound = np.concatenate([np.array(r, float), np.full(len(tb) - len(p), float(far))]) / 2.0**kp.RBITS
     assert (sums <= bound).all() and (big[:n + len(p)] == G).all()
     assert np.linalg.eigvalsh(W + np.diag(bound))[0] >= 0
+
+
+def test_schur_bound_needs_a_python_integer():
+    """Two coefficients of 8u and all weights 2^20: the sum beyond F is 2^52, and 2^52 * 2^12 is 0 in 64 bits. As a numpy integer `last` made the bound 0."""
+    orbits = kp.Potential({}, g2=2, far=None).orbits
+    pot = kp.Potential({}, g2=2, far=None, rational=[8 * 2**kp.WBITS * (G[:2] == (0, 0) and abs(G[2]) == 2) for G in orbits])
+    assert np.count_nonzero(pot.W) == 2
+    n, (G, t) = len(kp.HCP.waves((0, 0, 0), 12, 4)[0]), kp.HCP.waves((0, 0, 0), 12, 12)
+    p = np.full(len(G) - n, 2**20, np.int64)
+    assert kp.off_diagonal(pot, G, t, 12, n, 12, p, 2**20)[1] == 16 * 2**kp.RBITS
+    with pytest.raises(kp.NotProven, match="Python integer"):
+        kp.off_diagonal(pot, G, t, 12, n, 12, p, p[-1])
 
 
 def test_block_check(pot):
