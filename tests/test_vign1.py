@@ -195,6 +195,7 @@ REFUSED = {
     "TROE without LOW": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nTROE/0.5 100 1000/"),
     "TROE twice": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000/ TROE/0.6 100 1000/"),
     "orders": ("orders", "A+B=>B+B 1.0E13 0 3000\nFORD/A 2/"),
+    "T** = 0": ("Cantera leaves it out", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000 0/"),
     "T*** = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 0 1000/"),
     "T* = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 0/"),
 }

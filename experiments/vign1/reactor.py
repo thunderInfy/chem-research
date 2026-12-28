@@ -194,6 +194,9 @@ class Reactor:
             out["troe"] = numbers(data["TROE"])
             if len(out["troe"]) not in (3, 4) or not all(out["troe"][1:3]):
                 raise ValueError(f"line {r.line}: TROE needs three or four parameters, T*** and T* nonzero")
+            if out["troe"][3:] == [0]:
+                raise ValueError(f"line {r.line}: TROE with T** = 0 can be read in two ways: the formula has a term exp(-T**/T) = 1, "
+                                 "Cantera leaves it out. Write three parameters if there is no such term")
         out["third"] = ({n: r.efficiencies.get(n, Fraction(1)) for n in self.names}
                         if r.falloff or "M" in r.left else None)
         out["thermal"] = r.arrow != "=>" and not r.reverse
