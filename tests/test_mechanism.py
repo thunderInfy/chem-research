@@ -244,3 +244,10 @@ def test_elements_section():
     (remark,) = read_mechanism(text.replace("H E\nEND", "H E END A=C 1 0 0")).remarks
     assert "A=C 1 0 0" in remark
     assert read_mechanism(text.replace("ELEMENTS\nH E\nEND", "ELEM h e")).remarks == ()
+
+
+def test_negative_efficiency():
+    """[M] could be negative then, and a sum of rates smaller than one of them."""
+    with pytest.raises(ReadError, match="efficiency: negative"):
+        read("A+M=B+M 1.0E10 0 0\nC/-3/")
+    assert read("A+M=B+M 1.0E10 0 0\nC/0/").reactions[0].efficiencies == {"C": 0}

@@ -133,7 +133,9 @@ def _auxiliary(entry, content, names, line):
         elif word in names and key not in ("LOW", "REV"):
             if word in entry["efficiencies"]:
                 raise ReadError(line, word, "efficiency", "given twice for one reaction")
-            entry["efficiencies"][word] = _numbers(data.split(), line, "efficiency", 1)[0].value
+            value = entry["efficiencies"][word] = _numbers(data.split(), line, "efficiency", 1)[0].value
+            if value < 0:
+                raise ReadError(line, word, "efficiency", "negative")
         elif key == "REV":
             if entry["arrow"] == "=>" or entry["reverse"]:
                 raise ReadError(line, None, "REV", "given twice, or for an irreversible reaction")
