@@ -372,6 +372,14 @@ def test_a_failure_of_the_float_solver_costs_one_k(draft, monkeypatch):
         assert "eigensolver failed" in q.job(("k", [0, 0, 0]))[1]
 
 
+def test_sources_changed_during_the_run(draft):
+    """The workers load the sources again: what a changed file gives must not go into the log under the old hash."""
+    q.setup(draft, q.key(draft))
+    assert q.job(("k", [0, 0, 0]))[1] is None
+    q.setup(draft, "the hash before the change")
+    assert "changed during the run" in q.job(("k", [0, 0, 0]))[1]
+
+
 # --- the log ----------------------------------------------------------------------------------------------------------------------
 
 def test_resume_after_a_kill(draft, full, log):

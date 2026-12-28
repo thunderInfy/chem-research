@@ -155,11 +155,13 @@ def complete(listed, m):
 STATE = {}
 
 
-def setup(cert):
+def setup(cert, expected=None):
+    """`expected`: the hash of the log. A worker loads the sources anew, so they may have changed since the run began."""
     if parent := parent_process():                                             # leave no process behind if the main one is killed
         threading.Thread(target=lambda: (parent.join(), os._exit(1)), daemon=True).start()
     p = parse(cert)
-    STATE.update(p=p, pot=kpoint.Potential(p.rho, p.a, p.psp, p.g2, p.far), solver=None)
+    STATE.update(p=p, pot=kpoint.Potential(p.rho, p.a, p.psp, p.g2, p.far), solver=None,
+                 changed=expected is not None and key(cert) != expected)
 
 
 def job(task):
@@ -167,6 +169,7 @@ def job(task):
     what, arg = task
     p, pot, start = STATE["p"], STATE["pot"], time.process_time()
     try:
+        need(not STATE["changed"], "the source files of the checker changed during the run")
         if what == "kinetic":
             b, E, F = p.pairs[Fr(arg)]
             out = {"margin": str(kpoint.kinetic(pot, Fr(arg), b, E, F)["margin"])}
@@ -265,10 +268,10 @@ def work(cert, log, tasks, jobs, out):
                 out(f"   {i} of {len(todo)}, {time.time() - start:.0f} s")
 
     if jobs == 0:                                                              # in this process, for tests
-        setup(cert)
+        setup(cert, log.key)
         collect(map(job, todo))
     else:
-        with ProcessPoolExecutor(min(jobs, 2), get_context("spawn"), setup, (cert,)) as pool:
+        with ProcessPoolExecutor(min(jobs, 2), get_context("spawn"), setup, (cert, log.key)) as pool:
             collect(f.result() for f in as_completed([pool.submit(job, t) for t in todo]))
     return failed
 
