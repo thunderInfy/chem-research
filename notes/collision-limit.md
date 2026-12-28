@@ -9,7 +9,7 @@ for all reactions of A + B together.
 
 Other tools compare rate constants with the collision limit at sample temperatures, so finding rates above it is not a
 result in itself. What we add is the whole range and the certificate. We found no precedent for that in what we read
-([prior-art.md](prior-art.md)).
+([prior-art.md](prior-art.md)). For PLOG rates the answer holds [at every pressure](#plog-rates-at-every-pressure).
 
 **What a verdict means.** k_lim is a model, not a law of nature. Long-range attraction can make a true capture rate
 somewhat larger. REFUTED says "exceeds F times the Lennard-Jones collision rate", not that the rate is impossible or the
@@ -265,15 +265,92 @@ O+NC8H18 and O+NC9H20 because it stops before 2500 K, and 600, 900, ..., 1800 K 
 Arrhenius.jl and, by their description, Killingsworth et al. We could read only the abstract of the KAUST tool, and not
 Chen et al. (2017). In a short search we found no precedent for testing the sum, in what we read.
 
+## PLOG rates at every pressure
+
+A PLOG line prints a rate k_i(T) at pressures P_1 < ... < P_m. We ask whether k(T, P) <= F k_lim(T) at every T in the range
+and at **every** pressure.
+
+**The rule we assume**, stated in every certificate: between two printed pressures ln k is linear in ln P; below P_1 and
+above P_m the end rate holds. Several rates at one pressure are added before the interpolation. The A, n and E on the
+reaction line itself are not used. Pressures are in atm.
+
+**The argument.**
+- Between P_i and P_i+1, ln k lies between ln k_i and ln k_i+1. So if k_i(T) <= F k_lim(T) for every i and every T in the
+  range, the same holds at every P: VERIFIED. If one k_i(T*) > F k_lim(T*), the line is REFUTED at the printed pressure P_i
+  and at T*. The certificate names both.
+- The reverse rate is kf/Kc, and Kc does not depend on P. So the same holds for it. The thermo cards must cover the range,
+  as before.
+- DUPLICATE lines may have different pressures. We merge them. Between two neighbours of the merged list each term is the
+  exponential of a linear function of ln P, so it is convex in ln P. So is the sum, and its maximum is at an end. Hence the
+  merged pressures suffice.
+- At a merged pressure that one line does not print, its rate is an interpolated one. If both neighbours are single rates
+  with A > 0 this is again of the form A T^n exp(-E/RT), and we use it. Otherwise we bound it by the weighted mean of the
+  two neighbours, which is enough for VERIFIED and is never used for REFUTED. The verdict can then be UNKNOWN. It never was
+  in our runs.
+- If an A is not positive, the sum at that pressure could be zero or negative, and ln k would not exist. So VERIFIED
+  needs a proof that the sum is positive over the whole range; without it the verdict is not VERIFIED. Sums proved to be zero or negative somewhere are
+  reported by themselves. None of the files below has such an entry; hand-made tests cover the case.
+- Lines with PLOG are added only to other lines with PLOG. A plain or falloff duplicate of a PLOG line stays a direction of
+  its own.
+
+**What programs do.** The CHEMKIN theory manual [1] and Cantera's documentation and source [3] give this rule. They differ
+in details:
+- *Near a printed pressure.* CHEMKIN [1] uses the printed rate directly when P is within 1 % of it. Cantera has no such
+  step. For lines with the same pressures nothing changes. For duplicates with different pressures the sum can then exceed
+  its largest value at the merged pressures slightly: by our estimate at most by the factor by which one of the rates
+  changes over 1 % in P. Our proof is for the rule without this step. One tested sum has different pressures (AramcoMech
+  3.0, 4300 and 4307).
+- *Repeated pressures.* The theory manual [1] adds them. The input manual [2] says there should be only one entry per
+  pressure. Cantera adds them, and so do we. None of the files has one.
+- *Order and number.* CHEMKIN asks for ascending order [2] and at least two pressures [1]. Cantera sorts, and accepts one.
+  We test neither case and give the reason.
+- *Sign.* CHEMKIN [1] asks that a sum with negative A stays non-negative at all temperatures of the simulation. Cantera
+  tests the sum at six temperatures.
+
+**Results.** Three of the 13 files of our [survey](survey.md) have PLOG lines. Number REFUTED at F = 1 / 2 / 10 / 100; the
+rest are VERIFIED at every pressure.
+
+| Mechanism | PLOG lines | 500-2000 K | 300-2500 K |
+|---|---|---|---|
+| Galway syngas/NOx 2017 | 3 | 0/0/0/0 of 4 | 0/0/0/0 of 4 |
+| AramcoMech 3.0 | 504 | 7/5/0/0 of 501 | 13/13/8/4 of 482 |
+| CRECK C1-C16 high temperature | 306 | 3/2/1/0 of 208 | 5/3/1/1 of 208 |
+
+The separate checker accepted every certificate. The survey lists the findings above F = 10 by line, what was not tested and
+why, and a comparison of our k with Cantera's.
+
+**What the sums over a pair would take.** `--total` leaves PLOG channels out and calls such a pair incomplete. Two-molecule
+rates that do not depend on P are constant, hence convex, in ln P. So for plain and PLOG channels with positive A the
+argument above carries over: test the sum at the merged pressures of all channels of the pair. The program would have to
+take the channels of the pair at each merged pressure, with the interpolated rates described above, name the pressure in the
+certificate, and get a checker that rebuilds the same list. More terms mean more work per piece, but no new mathematics.
+Channels with (+M) are harder. At finite P they depend on the density and on the mixture, and we have no convexity argument
+for them. The high-pressure limit could serve as an upper bound where the broadening factor is at most 1, which is enough
+for VERIFIED but not for REFUTED. Until then such pairs would stay incomplete.
+
+**Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. The KAUST tool, by its
+abstract, compares PLOG rates with the collision limit and was applied to three AramcoMech versions. So screening PLOG rates
+is not a result in itself ([prior-art.md](prior-art.md)). A proof for all pressures and a whole temperature range is what we
+found no precedent for, in what we read.
+
+[1] Ansys Chemkin Theory Manual, 3.6.3, General Pressure Dependence Using Logarithmic Interpolation,
+<https://ansyshelp.ansys.com/public/Views/Secured/corp/v271/en/chemkin_th/i93561.html>. It names Miller and Lutz as the
+source of the method.
+[2] Ansys Chemkin Input Manual, Auxiliary Reaction Data, PLOG,
+<https://ansyshelp.ansys.com/public/views/secured/corp/v261/en/chemkin_in/i18070.html>.
+[3] Cantera 3.2, <https://cantera.org/3.2/reference/kinetics/rate-constants.html>; source of 3.2.0:
+`include/cantera/kinetics/PlogRate.h`, `src/kinetics/PlogRate.cpp`. All read on 2026-12-28.
+
 ## Limits
 
-- Only these four mechanisms, and only at F = 1, 2, 10, 100.
+- Only these four mechanisms, and for PLOG the three named there; only at F = 1, 2, 10, 100.
+- For PLOG, "every pressure" holds for the interpolation rule given above, and says nothing about how good that rule is.
 - The sum over all reactions of A + B covers two-molecule rates only. Where A + B (+M) or A + B + M is left out, we did not
-  test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the
-  third body.
-- Not supported, and listed in the output: PLOG, Chebyshev, other rate forms, FORD/RORD orders, non-integer coefficients,
-  charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for
-  one of these reasons.
+  test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
+  body.
+- Not supported, and listed in the output: PLOG channels in the sums of `--total`, Chebyshev, other rate forms, FORD/RORD
+  orders, non-integer coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms
+  had a direction left out for one of these reasons.
 - For falloff reactions only P -> infinity is tested, not a finite pressure.
 - We did not test whether any of this changes a computed ignition delay or flame speed.
 

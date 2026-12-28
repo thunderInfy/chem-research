@@ -129,11 +129,13 @@ uv run python -m chemcert.balance_count_check out/h2-count.json cache/h2_v1b_mec
 number within a factor 1.1, 2, 10 and 1000, and what the large ones have in common. It uses floats and proves nothing.
 
 Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
-Effect of the n-heptane reverse rates on a simulated ignition delay: [notes/ignition-delay.md](notes/ignition-delay.md).
+Effect of replacing the n-heptane reverse rates, or the forward rates, on a simulated ignition delay:
+[notes/ignition-delay.md](notes/ignition-delay.md).
 
 `python -m chemcert collision` decides, for each reaction direction with two reactant molecules, whether k(T) <= F k_lim(T)
 at every T of a range you give, with k_lim the Lennard-Jones collision rate, and writes a certificate that
-`chemcert.collision_check` re-checks. With `--total` it does the same for the sum of all reactions of the same two
+`chemcert.collision_check` re-checks. For PLOG rates the answer holds at every pressure, given the usual interpolation in
+ln P. With `--total` it does the same for the sum of all reactions of the same two
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
 
 What all these checks find in 13 public mechanisms, and what they do not cover: [notes/survey.md](notes/survey.md).
