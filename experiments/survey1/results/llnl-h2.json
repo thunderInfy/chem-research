@@ -1,0 +1,295 @@
+{
+ "name": "LLNL hydrogen (Ó Conaire et al.)",
+ "files": [
+  "h2_v1b_mech.txt",
+  "h2_v1a_therm.txt",
+  "h2_v1a_tran.txt"
+ ],
+ "reading": {},
+ "sha256": [
+  "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b",
+  "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58",
+  "cff4bd92fe559e507f6636fd20d2508e57e299eec683ee12a08b9524b199d081"
+ ],
+ "thermo": {
+  "species": 10,
+  "without thermo data": [],
+  "verdicts": {
+   "compatible with continuity": {
+    "VERIFIED": 7,
+    "REFUTED": 3
+   },
+   "cp/R>0": {
+    "VERIFIED": 10
+   },
+   "cp/R>=5/2 as printed": {
+    "VERIFIED": 10
+   },
+   "compatible with cp/R>=5/2": {
+    "VERIFIED": 10
+   }
+  },
+  "not verified": {},
+  "certificates": 50,
+  "remarks": [
+   "ignored a digit in column 79, which the format does not define: oh"
+  ],
+  "repeated": {},
+  "largest g/RT jumps": [
+   [
+    "h2o",
+    5.136e-06
+   ],
+   [
+    "h2o2",
+    3.674e-06
+   ],
+   [
+    "o2",
+    2.916e-06
+   ],
+   [
+    "n2",
+    2.665e-06
+   ],
+   [
+    "h2",
+    1.524e-06
+   ]
+  ],
+  "g/RT jumps above": {
+   "0.0001": 0,
+   "0.001": 0,
+   "0.01": 0,
+   "0.1": 0
+  }
+ },
+ "elements": {
+  "reactions": 21,
+  "unbalanced": [],
+  "undecided": [],
+  "with non-integer coefficients": 0
+ },
+ "collision": {
+  "500-2000": {
+   "lines": 21,
+   "directions tested": 28,
+   "verdicts": {
+    "forward": {
+     "tested": 13,
+     "1": {
+      "VERIFIED": 13
+     },
+     "2": {
+      "VERIFIED": 13
+     },
+     "10": {
+      "VERIFIED": 13
+     },
+     "100": {
+      "VERIFIED": 13
+     }
+    },
+    "explicit reverse": {
+     "tested": 13,
+     "1": {
+      "VERIFIED": 13
+     },
+     "2": {
+      "VERIFIED": 13
+     },
+     "10": {
+      "VERIFIED": 13
+     },
+     "100": {
+      "VERIFIED": 13
+     }
+    },
+    "high-pressure limit": {
+     "tested": 2,
+     "1": {
+      "VERIFIED": 2
+     },
+     "2": {
+      "VERIFIED": 2
+     },
+     "10": {
+      "VERIFIED": 2
+     },
+     "100": {
+      "VERIFIED": 2
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 8,
+    "one reactant molecule": 2
+   },
+   "thermo range": [],
+   "exceeding": [],
+   "total": {
+    "tested": 24,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 2,
+      "1": {
+       "VERIFIED": 2
+      },
+      "2": {
+       "VERIFIED": 2
+      },
+      "10": {
+       "VERIFIED": 2
+      },
+      "100": {
+       "VERIFIED": 2
+      }
+     },
+     "complete": {
+      "tested": 19,
+      "1": {
+       "VERIFIED": 19
+      },
+      "2": {
+       "VERIFIED": 19
+      },
+      "10": {
+       "VERIFIED": 19
+      },
+      "100": {
+       "VERIFIED": 19
+      }
+     }
+    },
+    "no limit": 0,
+    "only left out": 3,
+    "exceeding": []
+   }
+  },
+  "300-2500": {
+   "lines": 21,
+   "directions tested": 28,
+   "verdicts": {
+    "forward": {
+     "tested": 13,
+     "1": {
+      "VERIFIED": 13
+     },
+     "2": {
+      "VERIFIED": 13
+     },
+     "10": {
+      "VERIFIED": 13
+     },
+     "100": {
+      "VERIFIED": 13
+     }
+    },
+    "explicit reverse": {
+     "tested": 13,
+     "1": {
+      "VERIFIED": 13
+     },
+     "2": {
+      "VERIFIED": 13
+     },
+     "10": {
+      "VERIFIED": 13
+     },
+     "100": {
+      "VERIFIED": 13
+     }
+    },
+    "high-pressure limit": {
+     "tested": 2,
+     "1": {
+      "VERIFIED": 2
+     },
+     "2": {
+      "VERIFIED": 2
+     },
+     "10": {
+      "VERIFIED": 2
+     },
+     "100": {
+      "VERIFIED": 2
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 8,
+    "one reactant molecule": 2
+   },
+   "thermo range": [],
+   "exceeding": [],
+   "total": {
+    "tested": 24,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 2,
+      "1": {
+       "VERIFIED": 2
+      },
+      "2": {
+       "VERIFIED": 2
+      },
+      "10": {
+       "VERIFIED": 2
+      },
+      "100": {
+       "VERIFIED": 2
+      }
+     },
+     "complete": {
+      "tested": 19,
+      "1": {
+       "VERIFIED": 19
+      },
+      "2": {
+       "VERIFIED": 19
+      },
+      "10": {
+       "VERIFIED": 19
+      },
+      "100": {
+       "VERIFIED": 19
+      }
+     }
+    },
+    "no limit": 0,
+    "only left out": 3,
+    "exceeding": []
+   }
+  }
+ }
+}

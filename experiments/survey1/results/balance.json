@@ -1,0 +1,303 @@
+{
+ "llnl-h2": {
+  "range": [
+   "500",
+   "2000"
+  ],
+  "factor": "2",
+  "certificates": 100,
+  "lines": 21,
+  "lines tested": 19,
+  "entries": 17,
+  "excluded": {
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 2
+  },
+  "whole range": {
+   "kf/kr within F of some thermodynamic data at every T in the range, as printed": {
+    "verdict": "VERIFIED",
+    "size": [
+     0.043155404011,
+     0.043155404012
+    ]
+   },
+   "kf/kr within F of some thermodynamic data at some T in the range, as printed": {
+    "verdict": "VERIFIED",
+    "size": [
+     0.030918529843,
+     0.030918530844
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at every T in the range": {
+    "verdict": "VERIFIED",
+    "size": [
+     0.0,
+     0.0
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at some T in the range": {
+    "verdict": "VERIFIED",
+    "size": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "verdicts at the listed T": {
+   "kf/kr within F of some thermodynamic data at T, as printed": {
+    "VERIFIED": 24
+   },
+   "kf/kr within F of the file's thermo data at T, as printed": {
+    "VERIFIED": 24
+   },
+   "compatible with kf/kr within F of some thermodynamic data at T": {
+    "VERIFIED": 24
+   },
+   "compatible with kf/kr within F of the file's thermo data at T": {
+    "VERIFIED": 24
+   }
+  }
+ },
+ "dlr": {
+  "range": [
+   "500",
+   "2000"
+  ],
+  "factor": "2",
+  "certificates": 100,
+  "lines": 505,
+  "lines tested": 50,
+  "entries": 25,
+  "excluded": {
+   "reversible without REV: its reverse rate comes from the thermo data": 429,
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 15,
+   "one direction only: no reverse rate in the file": 11
+  },
+  "whole range": {
+   "kf/kr within F of some thermodynamic data at every T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     11.18587461802,
+     11.185874618022
+    ]
+   },
+   "kf/kr within F of some thermodynamic data at some T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     2.866550956867,
+     2.866550957868
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at every T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     11.179018704328,
+     11.179018704329
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at some T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     2.85839793402,
+     2.858397935021
+    ]
+   }
+  },
+  "verdicts at the listed T": {
+   "kf/kr within F of some thermodynamic data at T, as printed": {
+    "REFUTED": 24
+   },
+   "kf/kr within F of the file's thermo data at T, as printed": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of some thermodynamic data at T": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of the file's thermo data at T": {
+    "REFUTED": 24
+   }
+  }
+ },
+ "heptane": {
+  "range": [
+   "500",
+   "2000"
+  ],
+  "factor": "2",
+  "certificates": 100,
+  "lines": 2827,
+  "lines tested": 2019,
+  "entries": 2014,
+  "excluded": {
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 35,
+   "one direction only: REV with A = 0": 412,
+   "reversible without REV: its reverse rate comes from the thermo data": 185,
+   "one direction only: no reverse rate in the file": 176
+  },
+  "whole range": {
+   "kf/kr within F of some thermodynamic data at every T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     30.021310963996,
+     30.021310963997
+    ]
+   },
+   "kf/kr within F of some thermodynamic data at some T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     23.477573168357,
+     23.477573169358
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at every T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     29.979997867799,
+     29.979997867801
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at some T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     23.433551278992,
+     23.433551279994
+    ]
+   }
+  },
+  "verdicts at the listed T": {
+   "kf/kr within F of some thermodynamic data at T, as printed": {
+    "REFUTED": 24
+   },
+   "kf/kr within F of the file's thermo data at T, as printed": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of some thermodynamic data at T": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of the file's thermo data at T": {
+    "REFUTED": 24
+   }
+  }
+ },
+ "isooctane": {
+  "range": [
+   "500",
+   "2000"
+  ],
+  "factor": "2",
+  "certificates": 100,
+  "lines": 3796,
+  "lines tested": 3068,
+  "entries": 3063,
+  "excluded": {
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 32,
+   "one direction only: REV with A = 0": 658,
+   "reversible without REV: its reverse rate comes from the thermo data": 38
+  },
+  "whole range": {
+   "kf/kr within F of some thermodynamic data at every T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     30.021310963996,
+     30.021311963997
+    ]
+   },
+   "kf/kr within F of some thermodynamic data at some T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     23.477573168357,
+     23.477573169359
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at every T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     30.007963604242,
+     30.007964604244
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at some T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     23.46775534006,
+     23.467755341062
+    ]
+   }
+  },
+  "verdicts at the listed T": {
+   "kf/kr within F of some thermodynamic data at T, as printed": {
+    "REFUTED": 24
+   },
+   "kf/kr within F of the file's thermo data at T, as printed": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of some thermodynamic data at T": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of the file's thermo data at T": {
+    "REFUTED": 24
+   }
+  }
+ },
+ "creck": {
+  "range": [
+   "500",
+   "2000"
+  ],
+  "factor": "2",
+  "certificates": 100,
+  "lines": 14462,
+  "lines tested": 1065,
+  "entries": 528,
+  "excluded": {
+   "reversible without REV: its reverse rate comes from the thermo data": 1135,
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 357,
+   "one direction only: no reverse rate in the file": 11791,
+   "same rate law as a line whose reverse rate comes from the thermo data": 1,
+   "elements or charge do not balance exactly": 113
+  },
+  "whole range": {
+   "kf/kr within F of some thermodynamic data at every T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     2.849463221394,
+     2.849464221395
+    ]
+   },
+   "kf/kr within F of some thermodynamic data at some T in the range, as printed": {
+    "verdict": "REFUTED",
+    "size": [
+     1.147836051421,
+     1.147936051422
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at every T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     2.843193443021,
+     2.843194443022
+    ]
+   },
+   "compatible with kf/kr within F of some thermodynamic data at some T in the range": {
+    "verdict": "REFUTED",
+    "size": [
+     1.140204845609,
+     1.14030484561
+    ]
+   }
+  },
+  "verdicts at the listed T": {
+   "kf/kr within F of some thermodynamic data at T, as printed": {
+    "REFUTED": 24
+   },
+   "kf/kr within F of the file's thermo data at T, as printed": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of some thermodynamic data at T": {
+    "REFUTED": 24
+   },
+   "compatible with kf/kr within F of the file's thermo data at T": {
+    "REFUTED": 24
+   }
+  }
+ }
+}

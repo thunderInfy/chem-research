@@ -1,0 +1,543 @@
+{
+ "name": "Galway hydrogen/syngas 2013 (Kéromnès et al.)",
+ "files": [
+  "h2_co_nuig_chem.inp",
+  "h2_co_nuig_therm.dat",
+  "h2_co_nuig_tran.dat"
+ ],
+ "reading": {},
+ "sha256": [
+  "508fc2c22b64426ea8e4424059074be989b3898098276b776a668075a7e675de",
+  "b86908d5c6a42ebb0e96cdcc38bbaae753619f8c4f0efdb81fd61e7f1c3752d3",
+  "7596cf662b3b09e003772d709fbc3f3a8d3350be6f90ace98a38365b9a2bf2c8"
+ ],
+ "thermo": {
+  "species": 15,
+  "without thermo data": [],
+  "verdicts": {
+   "compatible with continuity": {
+    "VERIFIED": 9,
+    "REFUTED": 6
+   },
+   "cp/R>0": {
+    "VERIFIED": 15
+   },
+   "cp/R>=5/2 as printed": {
+    "VERIFIED": 15
+   },
+   "compatible with cp/R>=5/2": {
+    "VERIFIED": 15
+   }
+  },
+  "not verified": {},
+  "certificates": 75,
+  "remarks": [],
+  "repeated": {},
+  "largest g/RT jumps": [
+   [
+    "OH*",
+    0.0364
+   ],
+   [
+    "H2O",
+    5.136e-06
+   ],
+   [
+    "O2",
+    2.916e-06
+   ],
+   [
+    "N2",
+    2.665e-06
+   ],
+   [
+    "H2",
+    1.524e-06
+   ]
+  ],
+  "g/RT jumps above": {
+   "0.0001": 1,
+   "0.001": 1,
+   "0.01": 1,
+   "0.1": 0
+  }
+ },
+ "elements": {
+  "reactions": 48,
+  "unbalanced": [],
+  "undecided": [
+   {
+    "line": 190,
+    "equation": "OH*<=>OH+HV",
+    "reason": "line 190, species HV, field equation: no thermo data for a species of OH*<=>OH+HV"
+   }
+  ],
+  "with non-integer coefficients": 0
+ },
+ "collision": {
+  "500-2000": {
+   "lines": 48,
+   "directions tested": 65,
+   "verdicts": {
+    "forward": {
+     "tested": 32,
+     "1": {
+      "VERIFIED": 30,
+      "REFUTED": 2
+     },
+     "2": {
+      "VERIFIED": 31,
+      "REFUTED": 1
+     },
+     "10": {
+      "VERIFIED": 32
+     },
+     "100": {
+      "VERIFIED": 32
+     }
+    },
+    "reverse from thermo": {
+     "tested": 30,
+     "1": {
+      "VERIFIED": 30
+     },
+     "2": {
+      "VERIFIED": 30
+     },
+     "10": {
+      "VERIFIED": 30
+     },
+     "100": {
+      "VERIFIED": 30
+     }
+    },
+    "high-pressure limit": {
+     "tested": 3,
+     "1": {
+      "VERIFIED": 3
+     },
+     "2": {
+      "VERIFIED": 3
+     },
+     "10": {
+      "VERIFIED": 3
+     },
+     "100": {
+      "VERIFIED": 3
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 12,
+    "one reactant molecule": 6,
+    "irreversible: no reverse rate": 2,
+    "rate form other than Arrhenius": 2
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "180f"
+     ],
+     "direction": "OH+OH*=>2 OH",
+     "class": "forward",
+     "T": "500",
+     "low": "20440301e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "1496668e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "177f"
+     ],
+     "direction": "H2O+OH*=>H2O+OH",
+     "class": "forward",
+     "T": "500",
+     "low": "1890384e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "13841520e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 50,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "complete": {
+      "tested": 44,
+      "1": {
+       "VERIFIED": 42,
+       "REFUTED": 2
+      },
+      "2": {
+       "VERIFIED": 43,
+       "REFUTED": 1
+      },
+      "10": {
+       "VERIFIED": 44
+      },
+      "100": {
+       "VERIFIED": 44
+      }
+     }
+    },
+    "no limit": 1,
+    "only left out": 5,
+    "exceeding": [
+     {
+      "channels": [
+       "180f"
+      ],
+      "direction": "OH + OH*",
+      "class": "complete",
+      "T": "500",
+      "low": "20440301e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "1496668e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "177f"
+      ],
+      "direction": "H2O + OH*",
+      "class": "complete",
+      "T": "500",
+      "low": "1890384e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "13841520e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  },
+  "300-2500": {
+   "lines": 48,
+   "directions tested": 65,
+   "verdicts": {
+    "forward": {
+     "tested": 32,
+     "1": {
+      "VERIFIED": 28,
+      "REFUTED": 4
+     },
+     "2": {
+      "VERIFIED": 30,
+      "REFUTED": 2
+     },
+     "10": {
+      "VERIFIED": 32
+     },
+     "100": {
+      "VERIFIED": 32
+     }
+    },
+    "reverse from thermo": {
+     "tested": 30,
+     "1": {
+      "VERIFIED": 30
+     },
+     "2": {
+      "VERIFIED": 30
+     },
+     "10": {
+      "VERIFIED": 30
+     },
+     "100": {
+      "VERIFIED": 30
+     }
+    },
+    "high-pressure limit": {
+     "tested": 3,
+     "1": {
+      "VERIFIED": 3
+     },
+     "2": {
+      "VERIFIED": 3
+     },
+     "10": {
+      "VERIFIED": 3
+     },
+     "100": {
+      "VERIFIED": 3
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 12,
+    "one reactant molecule": 6,
+    "irreversible: no reverse rate": 2,
+    "rate form other than Arrhenius": 2
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "180f"
+     ],
+     "direction": "OH+OH*=>2 OH",
+     "class": "forward",
+     "T": "300",
+     "low": "3083931e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "23157394e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "177f"
+     ],
+     "direction": "H2O+OH*=>H2O+OH",
+     "class": "forward",
+     "T": "300",
+     "low": "27796240e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "20872105e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "183f"
+     ],
+     "direction": "CO2+OH*=>CO2+OH",
+     "class": "forward",
+     "T": "300",
+     "low": "14576550e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10945145e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "184f"
+     ],
+     "direction": "CO+OH*=>CO+OH",
+     "class": "forward",
+     "T": "300",
+     "low": "13849603e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10399524e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 50,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 3,
+      "1": {
+       "VERIFIED": 3
+      },
+      "2": {
+       "VERIFIED": 3
+      },
+      "10": {
+       "VERIFIED": 3
+      },
+      "100": {
+       "VERIFIED": 3
+      }
+     },
+     "complete": {
+      "tested": 44,
+      "1": {
+       "VERIFIED": 40,
+       "REFUTED": 4
+      },
+      "2": {
+       "VERIFIED": 42,
+       "REFUTED": 2
+      },
+      "10": {
+       "VERIFIED": 44
+      },
+      "100": {
+       "VERIFIED": 44
+      }
+     }
+    },
+    "no limit": 1,
+    "only left out": 5,
+    "exceeding": [
+     {
+      "channels": [
+       "180f"
+      ],
+      "direction": "OH + OH*",
+      "class": "complete",
+      "T": "300",
+      "low": "3083931e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "23157394e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "177f"
+      ],
+      "direction": "H2O + OH*",
+      "class": "complete",
+      "T": "300",
+      "low": "27796240e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "20872105e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "183f"
+      ],
+      "direction": "CO2 + OH*",
+      "class": "complete",
+      "T": "300",
+      "low": "14576550e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10945145e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "184f"
+      ],
+      "direction": "CO + OH*",
+      "class": "complete",
+      "T": "300",
+      "low": "13849603e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10399524e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

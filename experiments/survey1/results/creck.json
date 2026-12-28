@@ -1,0 +1,2871 @@
+{
+ "name": "CRECK C1-C16 high temperature",
+ "files": [
+  "CRECK_2003_TOT_HT.CKI",
+  "CRECK_2003_TOT_HT.CKT",
+  "CRECK_2003_TOT_HT.TRC"
+ ],
+ "reading": {},
+ "sha256": [
+  "7671a248d8771179cc80c7c68fdc4c5f3fcce8fedf64eeb65a4542ab0b74b370",
+  "38e5867a1837a343a73715c472f40b7d4307ab685dcac7216cbfef76ba7c5fc7",
+  "afcaa2c0bae54d7eab52c82a2da89c10b061cd2ccd4568412d545ccb2443c372"
+ ],
+ "thermo": {
+  "species": 368,
+  "without thermo data": [],
+  "verdicts": {
+   "compatible with continuity": {
+    "VERIFIED": 368
+   },
+   "cp/R>0": {
+    "VERIFIED": 368
+   },
+   "cp/R>=5/2 as printed": {
+    "REFUTED": 5,
+    "VERIFIED": 363
+   },
+   "compatible with cp/R>=5/2": {
+    "REFUTED": 5,
+    "VERIFIED": 363
+   }
+  },
+  "not verified": {
+   "cp/R>=5/2 as printed: REFUTED": [
+    "AR",
+    "HE",
+    "H",
+    "C",
+    "CH3OCHO"
+   ],
+   "compatible with cp/R>=5/2: REFUTED": [
+    "AR",
+    "HE",
+    "H",
+    "C",
+    "CH3OCHO"
+   ]
+  },
+  "certificates": 1840,
+  "remarks": [],
+  "repeated": {},
+  "largest g/RT jumps": [
+   [
+    "RTETRAOO",
+    1.204e-06
+   ],
+   [
+    "C18H10",
+    1.005e-06
+   ],
+   [
+    "C12H9",
+    8.373e-07
+   ],
+   [
+    "BIPHENYL",
+    8.193e-07
+   ],
+   [
+    "C14H10",
+    7.721e-07
+   ]
+  ],
+  "g/RT jumps above": {
+   "0.0001": 0,
+   "0.001": 0,
+   "0.01": 0,
+   "0.1": 0
+  }
+ },
+ "elements": {
+  "reactions": 14462,
+  "unbalanced": [
+   {
+    "line": 21556,
+    "equation": "C5H6+C16H10=>1.000000008158069H+1.000000019147528CH3+0.666666675047105BIN1B+0.333333323995519BIN1A",
+    "products minus reactants": {
+     "C": "1/125000000000000",
+     "H": "7/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21558,
+    "equation": "C5H6+C18H10=>0.999999995441259H+0.999999990049397CH3+0.933333328924989BIN1B+0.166666671572542BIN1A",
+    "products minus reactants": {
+     "C": "17/1000000000000000",
+     "H": "3/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21566,
+    "equation": "INDENE+C16H10=>1.000000000815807H+1.000000001914753CH3+0.866666667504710BIN1B+0.333333332399552BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21568,
+    "equation": "INDENE+C18H10=>0.999999995441259H+0.999999990049397CH3+1.133333328924989BIN1B+0.166666671572542BIN1A",
+    "products minus reactants": {
+     "C": "17/1000000000000000",
+     "H": "3/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21592,
+    "equation": "C6H4C2H+C12H9=>1.999999986842105H+0.666666664473685BIN1B+0.333333335526316BIN1A",
+    "products minus reactants": {
+     "C": "1/50000000000000",
+     "H": "11/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21631,
+    "equation": "C6H5C2H2+C12H9=>0.999999978260870H2+1.999999989130435H+0.666666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21649,
+    "equation": "CH3C6H4+C14H9=>0.133333333333333BIN1B+0.916666666666667BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21653,
+    "equation": "CH3C6H4+C18H9=>0.666666666666667BIN1B+0.583333333333333BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21697,
+    "equation": "C4H5+C16H9=>2.000000010526316H+0.666666668421053BIN1B+0.333333331578947BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21699,
+    "equation": "C4H5+C18H9=>1.999999989473684H+0.933333331578947BIN1B+0.166666668421053BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21769,
+    "equation": "C7H7+C14H9=>0.133333333333333BIN1B+0.916666666666667BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21773,
+    "equation": "C7H7+C18H9=>0.666666666666667BIN1B+0.583333333333333BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21789,
+    "equation": "INDENYL+C12H9=>0.133333333333333BIN1B+0.916666666666667BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21799,
+    "equation": "RXYLENE+C12H9=>1.999999978260870H2+1.999999989130435H+0.666666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21801,
+    "equation": "RXYLENE+C14H9=>0.999999991597495H+0.999999961552172CH3+0.466666651168712BIN1B+0.583333350753679BIN1A",
+    "products minus reactants": {
+     "C": "-1/125000000000000",
+     "H": "-1/200000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21835,
+    "equation": "C4H5+RXYLENE=>0.999999999722028H2+0.999999999861014H+0.999999999559452CH3+0.166666668652216C10H8+0.666666665279885C14H10",
+    "products minus reactants": {
+     "C": "1/500000000000000",
+     "H": "1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21897,
+    "equation": "C10H6CH3+BIPHENYL=>0.999998766192397CH3+0.266666214270546BIN1B+0.833333847419834BIN1A",
+    "products minus reactants": {
+     "C": "-3/1000000000000000",
+     "H": "-1/200000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21901,
+    "equation": "C10H6CH3+C6H5CH2C6H5=>0.999987661923976CH3+0.066662142705457BIN1B+1.083338474198344BIN1A",
+    "products minus reactants": {
+     "C": "-1/250000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21903,
+    "equation": "C10H6CH3+C14H10=>1.000000039286473CH3+0.533333347738373BIN1B+0.666666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21907,
+    "equation": "C10H8+C10H7=>1.000000013157895H+0.333333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21913,
+    "equation": "C10H7+BIPHENYL=>0.999999394736842H+0.266666565789474BIN1B+0.833333434210526BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21917,
+    "equation": "C10H7+C6H5CH2C6H5=>0.999993947368421H+0.066665657894736BIN1B+1.083334342105263BIN1A",
+    "products minus reactants": {
+     "C": "-1/50000000000000",
+     "H": "-11/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21919,
+    "equation": "C10H7+C14H10=>1.000000013157895H+0.533333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21921,
+    "equation": "C10H7+C6H5C2H4C6H5=>0.999987661923976CH3+0.066662142705457BIN1B+1.083338474198344BIN1A",
+    "products minus reactants": {
+     "C": "-1/250000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21925,
+    "equation": "C10H7CH3+C12H9=>0.999999868421053H+0.066666644736842BIN1B+1.083333355263158BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21927,
+    "equation": "C10H8+C10H6CH3=>1.000000039286473CH3+0.333333347738373BIN1B+0.666666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21931,
+    "equation": "C10H8+C12H9=>0.999993947368421H+0.266665657894736BIN1B+0.833334342105263BIN1A",
+    "products minus reactants": {
+     "C": "-1/50000000000000",
+     "H": "-11/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21933,
+    "equation": "C10H8+C14H9=>1.000000013157895H+0.533333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21935,
+    "equation": "C12H8+C12H7=>0.999999986842105H+0.866666664473684BIN1B+0.333333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21937,
+    "equation": "C12H7+BIPHENYL=>1.000000013157895H+0.533333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 21939,
+    "equation": "C12H8+C12H9=>1.000000013157895H+0.533333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22122,
+    "equation": "C5H6+C12H9=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22126,
+    "equation": "C5H6+C16H9=>0.999999986842105H+0.466666664473684BIN1B+0.583333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22128,
+    "equation": "C5H6+C18H9=>1.000000001315789H+0.733333333552632BIN1B+0.416666666447368BIN1A",
+    "products minus reactants": {
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22144,
+    "equation": "C6H4C2H+C12H8=>0.999999986842105H+0.666666664473685BIN1B+0.333333335526316BIN1A",
+    "products minus reactants": {
+     "C": "1/50000000000000",
+     "H": "11/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22146,
+    "equation": "C6H4C2H+BIPHENYL=>0.999999953947368H+0.333333325657895BIN1B+0.666666674342105BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22148,
+    "equation": "C6H4C2H+FLUORENE=>0.999999986842105H+0.466666664473684BIN1B+0.583333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22150,
+    "equation": "C6H4C2H+C6H5CH2C6H5=>0.999995394736842H+0.133332565789474BIN1B+0.916667434210526BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22154,
+    "equation": "C6H4C2H+C6H5C2H4C6H5=>0.999991983435974CH3+0.133330393926524BIN1B+0.916670006901678BIN1A",
+    "products minus reactants": {
+     "C": "7/500000000000000",
+     "H": "1/100000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22156,
+    "equation": "C6H4C2H+C16H10=>0.999999986842105H+0.866666664473684BIN1B+0.333333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22188,
+    "equation": "C6H5+FLUORENE=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22192,
+    "equation": "C6H5+C6H5C2H4C6H5=>0.999999999953662H2+0.999999999931598CH3+0.166666666646439BIN1B+0.333333333631014BIN1A+0.499999999695519C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22194,
+    "equation": "C6H5+C14H10=>1.000000013157895H+0.333333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22206,
+    "equation": "C6H5C2H+C12H9=>1.000000013157895H+0.333333335526316BIN1B+0.666666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22222,
+    "equation": "C6H5C2H2+C12H8=>0.999999978260870H2+0.999999989130435H+0.666666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22224,
+    "equation": "C6H5C2H2+BIPHENYL=>0.999999923913043H2+0.999999961956522H+0.333333301630435BIN1B+0.666666698369565BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22226,
+    "equation": "C6H5C2H2+FLUORENE=>0.999999978260870H2+0.999999989130435H+0.466666657608696BIN1B+0.583333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22228,
+    "equation": "C6H5C2H2+C6H5CH2C6H5=>0.999992391304348H2+0.999996195652174H+0.133330163043478BIN1B+0.916669836956522BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22232,
+    "equation": "C6H5C2H2+C6H5C2H4C6H5=>0.999993480036298H2+0.999993284936479CH3+0.133328697822142BIN1B+0.916671637931034BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22234,
+    "equation": "C6H5C2H2+C16H10=>0.999999978260870H2+0.999999989130435H+0.866666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22240,
+    "equation": "C6H5C2H3+C12H7=>0.999995394736842H+0.333332565789474BIN1B+0.666667434210526BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22244,
+    "equation": "C6H5C2H3+C14H9=>0.999999394736842H+0.266666565789474BIN1B+0.833333434210526BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22250,
+    "equation": "C6H5C2H5+C12H9=>0.999999999953662H2+0.999999999931598CH3+0.166666666646439BIN1B+0.333333333631014BIN1A+0.499999999695519C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22254,
+    "equation": "C6H5C2H5+C14H9=>1.000000039286473CH3+0.133333347738373BIN1B+0.916666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22270,
+    "equation": "C6H6+C14H9=>0.999999539473684H+0.333333256578947BIN1B+0.666666743421052BIN1A",
+    "products minus reactants": {
+     "C": "-1/50000000000000",
+     "H": "-7/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22274,
+    "equation": "C6H6+C18H9=>1.000000005315790H+0.866666667552632BIN1B+0.333333332447369BIN1A",
+    "products minus reactants": {
+     "C": "1/50000000000000",
+     "H": "7/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22276,
+    "equation": "C7H8+C10H7=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22280,
+    "equation": "C7H8+C12H7=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22288,
+    "equation": "C7H8+C14H9=>1.000000013157895H+0.133333335526316BIN1B+0.916666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22292,
+    "equation": "C7H8+C18H9=>1.000000000105263H+0.666666666684210BIN1B+0.583333333315790BIN1A",
+    "products minus reactants": {
+     "H": "3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22308,
+    "equation": "CH3C6H4+INDENE=>0.999999999999520H2+0.999999999999760H+0.181818181817692C16H10+0.727272727273163C18H14",
+    "products minus reactants": {
+     "C": "3/500000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22310,
+    "equation": "C10H8+CH3C6H4=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22314,
+    "equation": "CH3C6H4+C12H8=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22318,
+    "equation": "CH3C6H4+C6H5CH2C6H5=>0.999999999953662H2+0.999999999931598CH3+0.166666666646439BIN1B+0.333333333631014BIN1A+0.499999999695519C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22324,
+    "equation": "CH3C6H4+C14H10=>1.000000131578947H+0.133333355263158BIN1B+0.916666644736842BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22330,
+    "equation": "INDENE+C10H7=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22332,
+    "equation": "INDENE+C10H6CH3=>0.999999999923698CH3+0.166666666659353BIN1B+0.333333333623418BIN1A+0.499999999690049C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22334,
+    "equation": "INDENE+C12H7=>0.999999868421053H+0.466666644736842BIN1B+0.583333355263158BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22336,
+    "equation": "INDENE+C12H9=>1.000000013157895H+0.133333335526316BIN1B+0.916666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22344,
+    "equation": "XYLENE+C12H9=>0.999999999953662H2+0.999999999931598CH3+0.166666666646439BIN1B+0.333333333631014BIN1A+0.499999999695519C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22348,
+    "equation": "XYLENE+C14H9=>1.000000039286473CH3+0.133333347738373BIN1B+0.916666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22354,
+    "equation": "C10H7CH2+BIPHENYL=>0.999998766192397CH3+0.266666214270546BIN1B+0.833333847419834BIN1A",
+    "products minus reactants": {
+     "C": "-3/1000000000000000",
+     "H": "-1/200000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22358,
+    "equation": "C10H7CH2+C6H5CH2C6H5=>0.999987661923976CH3+0.066662142705457BIN1B+1.083338474198344BIN1A",
+    "products minus reactants": {
+     "C": "-1/250000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22360,
+    "equation": "C10H7CH2+C14H10=>1.000000039286473CH3+0.533333347738373BIN1B+0.666666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22364,
+    "equation": "C10H8+C10H7CH2=>1.000000039286473CH3+0.333333347738373BIN1B+0.666666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22518,
+    "equation": "C5H5+BIPHENYL=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22524,
+    "equation": "C5H5+C14H10=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22528,
+    "equation": "C5H5+C16H10=>0.999999986842105H+0.466666664473684BIN1B+0.583333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22546,
+    "equation": "C6H5C2H3+INDENYL=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22550,
+    "equation": "C6H5C2H5+INDENYL=>0.999999999999703H2+0.999999999999604CH3+0.181818181817578C16H10+0.727272727273286C18H14",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22570,
+    "equation": "C7H7+INDENE=>0.999999999999520H2+0.999999999999760H+0.181818181817692C16H10+0.727272727273163C18H14",
+    "products minus reactants": {
+     "C": "3/500000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22572,
+    "equation": "C10H8+C7H7=>0.999999999999444CH3+0.181818181817678C16H10+0.727272727273206C18H14",
+    "products minus reactants": {
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22576,
+    "equation": "C7H7+C12H8=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22580,
+    "equation": "C7H7+C6H5CH2C6H5=>0.999999999953662H2+0.999999999931598CH3+0.166666666646439BIN1B+0.333333333631014BIN1A+0.499999999695519C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22586,
+    "equation": "C7H7+C14H10=>1.000000131578947H+0.133333355263158BIN1B+0.916666644736842BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22602,
+    "equation": "INDENE+C10H7CH2=>0.999999999923698CH3+0.166666666659353BIN1B+0.333333333623418BIN1A+0.499999999690049C18H14",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22606,
+    "equation": "C10H8+INDENYL=>0.999999999966828H+0.166666666682601BIN1B+0.333333333607156BIN1A+0.499999999678047C18H14",
+    "products minus reactants": {
+     "C": "-7/500000000000000",
+     "H": "-1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22610,
+    "equation": "INDENYL+C12H8=>0.999999986842105H+0.466666664473684BIN1B+0.583333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22612,
+    "equation": "INDENYL+BIPHENYL=>1.000000013157895H+0.133333335526316BIN1B+0.916666664473684BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22614,
+    "equation": "INDENYL+FLUORENE=>0.999999986842105H+0.266666664473684BIN1B+0.833333335526316BIN1A",
+    "products minus reactants": {
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22616,
+    "equation": "INDENYL+C6H5CH2C6H5=>1.000000039286473CH3+0.133333347738373BIN1B+0.916666650297303BIN1A",
+    "products minus reactants": {
+     "C": "-7/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22620,
+    "equation": "INDENYL+C6H5C2H4C6H5=>0.999999985027223H2+0.999999963702359CH3+0.266666648366606BIN1B+0.833333353448276BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22632,
+    "equation": "RXYLENE+C12H8=>1.999999978260870H2+0.999999989130435H+0.666666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22634,
+    "equation": "RXYLENE+BIPHENYL=>1.999999923913043H2+0.999999961956522H+0.333333301630435BIN1B+0.666666698369565BIN1A",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22636,
+    "equation": "RXYLENE+FLUORENE=>1.999999978260870H2+0.999999989130435H+0.466666657608696BIN1B+0.583333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22638,
+    "equation": "RXYLENE+C6H5CH2C6H5=>1.999992391304348H2+0.999996195652174H+0.133330163043478BIN1B+0.916669836956522BIN1A",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22642,
+    "equation": "RXYLENE+C6H5C2H4C6H5=>1.999993480036298H2+0.999993284936479CH3+0.133328697822142BIN1B+0.916671637931034BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22644,
+    "equation": "RXYLENE+C16H10=>1.999999978260870H2+0.999999989130435H+0.866666657608696BIN1B+0.333333342391304BIN1A",
+    "products minus reactants": {
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 22646,
+    "equation": "XYLENE+INDENYL=>0.999999999999703H2+0.999999999999604CH3+0.181818181817578C16H10+0.727272727273286C18H14",
+    "products minus reactants": {
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24844,
+    "equation": "NC10H22=>0.500000085365856C2H5+0.500000060975612NC3H7+0.833332963414634NC7H15+0.166666890243901NC10H21",
+    "products minus reactants": {
+     "C": "-1/250000000000000",
+     "H": "-1/200000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24868,
+    "equation": "NC12H25=>0.299999998990228C2H5+0.900000004039088C2H4+0.700000001009772NC3H7+0.166666684136808NC7H14+0.633333320195440NC10H20",
+    "products minus reactants": {
+     "C": "1/250000000000000",
+     "H": "1/125000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24870,
+    "equation": "NC12H25=>0.200000003785489C3H6+0.499999999369085PC4H9+0.500000000630915NC5H11+0.833333308832808NC7H14+0.106666682618296NC10H20",
+    "products minus reactants": {
+     "C": "-1/500000000000000",
+     "H": "-1/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24886,
+    "equation": "NC16H34=>1.333333333333333NC7H15+0.666666666666667NC10H21",
+    "products minus reactants": {
+     "C": "1/1000000000000000",
+     "H": "1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24896,
+    "equation": "NC16H33=>0.499999980456026NC7H15+0.833333091205212NC7H14+0.500000019543974NC10H21+0.166666830293160NC10H20",
+    "products minus reactants": {
+     "C": "3/500000000000000",
+     "H": "3/250000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24906,
+    "equation": "OH+NC10H20=>0.500000100000003CH3CHO+0.499999899999997C2H5CHO+0.833333300000011NC7H15+0.166666699999992NC10H21",
+    "products minus reactants": {
+     "H": "-9/1000000000000000",
+     "C": "-3/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 24936,
+    "equation": "MCYC6=>0.999981818181818H2+0.333327272727273C7H8+0.666672727272727MCYC6",
+    "products minus reactants": {
+     "H": "-1/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25148,
+    "equation": "C12H9+RC9H11=>1.999999985552296H2+0.999999992776148H+0.999999964318550CH3+0.666666647563592BIN1B+0.333333354220481BIN1A",
+    "products minus reactants": {
+     "C": "1/100000000000000",
+     "H": "3/500000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25172,
+    "equation": "C12H8+RC9H11=>1.999999985027223H2+0.999999963702359CH3+0.666666648366606BIN1B+0.333333353448276BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25174,
+    "equation": "BIPHENYL+RC9H11=>1.999999934800363H2+0.999999932849365CH3+0.333333286978222BIN1B+0.666666716379310BIN1A",
+    "products minus reactants": {
+     "C": "1/200000000000000",
+     "H": "1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25176,
+    "equation": "FLUORENE+RC9H11=>1.999999985027223H2+0.999999963702359CH3+0.466666648366606BIN1B+0.583333353448276BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25178,
+    "equation": "C6H5CH2C6H5+RC9H11=>1.999993480036298H2+0.999993284936479CH3+0.133328697822142BIN1B+0.916671637931034BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-3/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25182,
+    "equation": "C6H5C2H4C6H5+RC9H11=>1.999994546559863H2+0.999994550135889CH3+0.499994553711915C2H4+0.133327338721213BIN1B+0.916673478400801BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   },
+   {
+    "line": 25184,
+    "equation": "C16H10+RC9H11=>1.999999985027223H2+0.999999963702359CH3+0.866666648366606BIN1B+0.333333353448276BIN1A",
+    "products minus reactants": {
+     "C": "-1/1000000000000000",
+     "H": "-1/1000000000000000"
+    },
+    "non-integer coefficients": true
+   }
+  ],
+  "undecided": [],
+  "with non-integer coefficients": 3202
+ },
+ "collision": {
+  "500-2000": {
+   "lines": 14462,
+   "directions tested": 11883,
+   "verdicts": {
+    "forward": {
+     "tested": 11138,
+     "1": {
+      "VERIFIED": 11135,
+      "REFUTED": 3
+     },
+     "2": {
+      "VERIFIED": 11136,
+      "REFUTED": 2
+     },
+     "10": {
+      "VERIFIED": 11137,
+      "REFUTED": 1
+     },
+     "100": {
+      "VERIFIED": 11137,
+      "REFUTED": 1
+     }
+    },
+    "reverse from thermo": {
+     "tested": 707,
+     "1": {
+      "VERIFIED": 703,
+      "REFUTED": 4
+     },
+     "2": {
+      "VERIFIED": 704,
+      "REFUTED": 3
+     },
+     "10": {
+      "VERIFIED": 704,
+      "REFUTED": 3
+     },
+     "100": {
+      "VERIFIED": 706,
+      "REFUTED": 1
+     }
+    },
+    "high-pressure limit": {
+     "tested": 38,
+     "1": {
+      "VERIFIED": 35,
+      "REFUTED": 3
+     },
+     "2": {
+      "VERIFIED": 38
+     },
+     "10": {
+      "VERIFIED": 38
+     },
+     "100": {
+      "VERIFIED": 38
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 23,
+    "one reactant molecule": 770,
+    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 575,
+    "irreversible: no reverse rate": 13007,
+    "transport data of a reactant: several transport entries that differ": 2644,
+    "three or more reactant molecules": 5
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "7410r"
+     ],
+     "direction": "CH2CHO+HCO=>CHOCH2CHO",
+     "class": "reverse from thermo",
+     "T": "500",
+     "low": "39702790e-5",
+     "within_digits": {
+      "T": "500",
+      "low": "39566934e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "24180f"
+     ],
+     "direction": "C18H10+OH=>C18H9+H2O",
+     "class": "forward",
+     "T": "2000",
+     "low": "14330235e-5",
+     "within_digits": {
+      "T": "2000",
+      "low": "14272757e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "405r"
+     ],
+     "direction": "CH3O+HO2=>CH3OH+O2",
+     "class": "reverse from thermo",
+     "T": "500",
+     "low": "14994166e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "1494316e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "19863r"
+     ],
+     "direction": "CH3C6H4+HO2=>C7H8+O2",
+     "class": "reverse from thermo",
+     "T": "500",
+     "low": "10348436e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "10313699e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "19443f"
+     ],
+     "direction": "C6H4OH+O2=>OOC6H4OH",
+     "class": "forward",
+     "T": "500",
+     "low": "28147546e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "28053201e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2197r"
+     ],
+     "direction": "CH3+NC3H7(+M)=>NC4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "546847/1000",
+     "low": "16901635e-7",
+     "within_digits": {
+      "T": "546847/1000",
+      "low": "16844305e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "20703f"
+     ],
+     "direction": "O+RCRESOLC=>C6H5CHO+OH",
+     "class": "forward",
+     "T": "500",
+     "low": "15216612e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "15165542e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "24620r"
+     ],
+     "direction": "H+RXYLENE(+M)=>XYLENE(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "13947665e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "1390021e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "389r"
+     ],
+     "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "11742683e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "11702027e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "7412r"
+     ],
+     "direction": "CH3CO+HCO=>CHOCH2CHO",
+     "class": "reverse from thermo",
+     "T": "500",
+     "low": "11048663e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "11010856e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 7291,
+    "verdicts": {
+     "complete": {
+      "tested": 7153,
+      "1": {
+       "VERIFIED": 7145,
+       "REFUTED": 8
+      },
+      "2": {
+       "VERIFIED": 7148,
+       "REFUTED": 5
+      },
+      "10": {
+       "VERIFIED": 7149,
+       "REFUTED": 4
+      },
+      "100": {
+       "VERIFIED": 7151,
+       "REFUTED": 2
+      }
+     },
+     "complete for [M] -> 0": {
+      "tested": 23,
+      "1": {
+       "VERIFIED": 23
+      },
+      "2": {
+       "VERIFIED": 23
+      },
+      "10": {
+       "VERIFIED": 23
+      },
+      "100": {
+       "VERIFIED": 23
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 36,
+      "1": {
+       "VERIFIED": 33,
+       "REFUTED": 3
+      },
+      "2": {
+       "VERIFIED": 36
+      },
+      "10": {
+       "VERIFIED": 36
+      },
+      "100": {
+       "VERIFIED": 36
+      }
+     },
+     "incomplete": {
+      "tested": 79,
+      "1": {
+       "VERIFIED": 77,
+       "REFUTED": 2
+      },
+      "2": {
+       "VERIFIED": 79
+      },
+      "10": {
+       "VERIFIED": 79
+      },
+      "100": {
+       "VERIFIED": 79
+      }
+     }
+    },
+    "no limit": 1585,
+    "only left out": 62,
+    "exceeding": [
+     {
+      "channels": [
+       "7410r"
+      ],
+      "direction": "CH2CHO + HCO",
+      "class": "complete",
+      "T": "500",
+      "low": "39702790e-5",
+      "within_digits": {
+       "T": "500",
+       "low": "39566934e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "20783f",
+       "20785f",
+       "24180f"
+      ],
+      "direction": "C18H10 + OH",
+      "class": "complete",
+      "T": "2000",
+      "low": "14330524e-5",
+      "within_digits": {
+       "T": "2000",
+       "low": "14273045e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "405r",
+       "449f"
+      ],
+      "direction": "CH3O + HO2",
+      "class": "complete",
+      "T": "500",
+      "low": "1499554e-5",
+      "within_digits": {
+       "T": "500",
+       "low": "1494453e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19863r"
+      ],
+      "direction": "CH3C6H4 + HO2",
+      "class": "complete",
+      "T": "500",
+      "low": "10348436e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "10313699e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19441f",
+       "19443f",
+       "19451f",
+       "19467f",
+       "19469f"
+      ],
+      "direction": "C6H4OH + O2",
+      "class": "complete",
+      "T": "500",
+      "low": "28870102e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "2877333e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2197r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "class": "with high-pressure limits",
+      "T": "546847/1000",
+      "low": "16901635e-7",
+      "within_digits": {
+       "T": "546847/1000",
+       "low": "16844305e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "20703f"
+      ],
+      "direction": "O + RCRESOLC",
+      "class": "complete",
+      "T": "500",
+      "low": "15216612e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "15165542e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "24620r"
+      ],
+      "direction": "H + RXYLENE",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "13947665e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "1390021e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19455r",
+       "19603f",
+       "19795f"
+      ],
+      "direction": "C6H5O + O",
+      "class": "incomplete",
+      "T": "500",
+      "low": "13096117e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "13051916e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "429f",
+       "389r"
+      ],
+      "direction": "CH2OH + H",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "11842682e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "11801680e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "25108f",
+       "25110f"
+      ],
+      "direction": "O + RC9H11",
+      "class": "complete",
+      "T": "500",
+      "low": "11093665e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "11056480e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "7412r"
+      ],
+      "direction": "CH3CO + HCO",
+      "class": "complete",
+      "T": "500",
+      "low": "11048663e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "11010856e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1400r",
+       "1522f",
+       "3001f",
+       "10386r"
+      ],
+      "direction": "C3H5-A + OH",
+      "class": "incomplete",
+      "T": "500",
+      "low": "10106210e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "10071799e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  },
+  "300-2500": {
+   "lines": 14462,
+   "directions tested": 11883,
+   "verdicts": {
+    "forward": {
+     "tested": 11138,
+     "1": {
+      "VERIFIED": 11130,
+      "REFUTED": 8
+     },
+     "2": {
+      "VERIFIED": 11133,
+      "REFUTED": 5
+     },
+     "10": {
+      "VERIFIED": 11137,
+      "REFUTED": 1
+     },
+     "100": {
+      "VERIFIED": 11137,
+      "REFUTED": 1
+     }
+    },
+    "reverse from thermo": {
+     "tested": 707,
+     "1": {
+      "VERIFIED": 694,
+      "REFUTED": 13
+     },
+     "2": {
+      "VERIFIED": 695,
+      "REFUTED": 12
+     },
+     "10": {
+      "VERIFIED": 700,
+      "REFUTED": 7
+     },
+     "100": {
+      "VERIFIED": 704,
+      "REFUTED": 3
+     }
+    },
+    "high-pressure limit": {
+     "tested": 38,
+     "1": {
+      "VERIFIED": 33,
+      "REFUTED": 5
+     },
+     "2": {
+      "VERIFIED": 35,
+      "REFUTED": 3
+     },
+     "10": {
+      "VERIFIED": 36,
+      "REFUTED": 2
+     },
+     "100": {
+      "VERIFIED": 37,
+      "REFUTED": 1
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 23,
+    "one reactant molecule": 770,
+    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 575,
+    "irreversible: no reverse rate": 13007,
+    "transport data of a reactant: several transport entries that differ": 2644,
+    "three or more reactant molecules": 5
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "7410r"
+     ],
+     "direction": "CH2CHO+HCO=>CHOCH2CHO",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "15250716e-1",
+     "within_digits": {
+      "T": "300",
+      "low": "15202361e-1"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "405r"
+     ],
+     "direction": "CH3O+HO2=>CH3OH+O2",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "4039785e-2",
+     "within_digits": {
+      "T": "300",
+      "low": "4027056e-2"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "19863r"
+     ],
+     "direction": "CH3C6H4+HO2=>C7H8+O2",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "9478113e-3",
+     "within_digits": {
+      "T": "300",
+      "low": "9448675e-3"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "24180f"
+     ],
+     "direction": "C18H10+OH=>C18H9+H2O",
+     "class": "forward",
+     "T": "2500",
+     "low": "23232787e-5",
+     "within_digits": {
+      "T": "2500",
+      "low": "2313703e-4"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "389r"
+     ],
+     "direction": "CH2OH+H(+M)=>CH3OH(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "18758562e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "18698319e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "7412r"
+     ],
+     "direction": "CH3CO+HCO=>CHOCH2CHO",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "9751778e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "9720858e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3431r"
+     ],
+     "direction": "C4H3+HO2=>C4H4+O2",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "5716772e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "5698994e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1022r"
+     ],
+     "direction": "CH2+CO(+M)=>CH2CO(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "5716381e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "5698419e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "13172r"
+     ],
+     "direction": "CH3+CH3COHCH3=>TC4H9OH",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "26133907e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "2605596e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "10386r"
+     ],
+     "direction": "C3H5-A+OH=>C3H5OH",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "10601721e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "10568282e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "21445r"
+     ],
+     "direction": "H+STILB=>RBBENZ",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "9197087e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "9168302e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "19361r"
+     ],
+     "direction": "BENZYNE+H(+M)=>C6H5(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "8899915e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "8871939e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "13738f"
+     ],
+     "direction": "IC4H7+OH=>IC4H7OH",
+     "class": "forward",
+     "T": "300",
+     "low": "7381875e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "7358515e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "13736f"
+     ],
+     "direction": "C4H71-4+OH=>NC4H7OH",
+     "class": "forward",
+     "T": "300",
+     "low": "7236103e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "7213222e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "14290f"
+     ],
+     "direction": "NC5H9-3+OH=>C5H9OH",
+     "class": "forward",
+     "T": "300",
+     "low": "6380451e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "63603784e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "16922r"
+     ],
+     "direction": "B1M3+H=>C4H8-2+CH3",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "4045128e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "40323745e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "19443f"
+     ],
+     "direction": "C6H4OH+O2=>OOC6H4OH",
+     "class": "forward",
+     "T": "446989/1000",
+     "low": "3552829e-6",
+     "within_digits": {
+      "T": "446989/1000",
+      "low": "3541117e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2939r"
+     ],
+     "direction": "CH3CO+HCCO=>2 CH2CO",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "30294474e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "30197557e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2115r"
+     ],
+     "direction": "CH3CHCO+H=>CH3CHCHO",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "27788320e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "27699760e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "22554r"
+     ],
+     "direction": "C6H5CH2C6H5+H=>C6H6+C7H7",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "26298810e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "26216974e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2197r"
+     ],
+     "direction": "CH3+NC3H7(+M)=>NC4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "546847/1000",
+     "low": "16901635e-7",
+     "within_digits": {
+      "T": "546847/1000",
+      "low": "16844305e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "20703f"
+     ],
+     "direction": "O+RCRESOLC=>C6H5CHO+OH",
+     "class": "forward",
+     "T": "300",
+     "low": "16134480e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "1608437e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "24620r"
+     ],
+     "direction": "H+RXYLENE(+M)=>XYLENE(+M)",
+     "class": "high-pressure limit",
+     "T": "220111/500",
+     "low": "14198326e-7",
+     "within_digits": {
+      "T": "220111/500",
+      "low": "14150912e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "18127r"
+     ],
+     "direction": "NC3H7+PC4H9=>NC7H16",
+     "class": "reverse from thermo",
+     "T": "300",
+     "low": "12269190e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "12231084e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1036f"
+     ],
+     "direction": "CH+CH2O=>CH2CO+H",
+     "class": "forward",
+     "T": "300",
+     "low": "10752075e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10717910e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "19795f"
+     ],
+     "direction": "C6H5O+O=>C4H5+2 CO",
+     "class": "forward",
+     "T": "300",
+     "low": "10630028e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10596905e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 7291,
+    "verdicts": {
+     "complete": {
+      "tested": 7153,
+      "1": {
+       "VERIFIED": 7131,
+       "REFUTED": 22
+      },
+      "2": {
+       "VERIFIED": 7137,
+       "REFUTED": 16
+      },
+      "10": {
+       "VERIFIED": 7146,
+       "REFUTED": 7
+      },
+      "100": {
+       "VERIFIED": 7149,
+       "REFUTED": 4
+      }
+     },
+     "complete for [M] -> 0": {
+      "tested": 23,
+      "1": {
+       "VERIFIED": 23
+      },
+      "2": {
+       "VERIFIED": 23
+      },
+      "10": {
+       "VERIFIED": 23
+      },
+      "100": {
+       "VERIFIED": 23
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 36,
+      "1": {
+       "VERIFIED": 31,
+       "REFUTED": 5
+      },
+      "2": {
+       "VERIFIED": 33,
+       "REFUTED": 3
+      },
+      "10": {
+       "VERIFIED": 34,
+       "REFUTED": 2
+      },
+      "100": {
+       "VERIFIED": 35,
+       "REFUTED": 1
+      }
+     },
+     "incomplete": {
+      "tested": 79,
+      "1": {
+       "VERIFIED": 77,
+       "REFUTED": 2
+      },
+      "2": {
+       "VERIFIED": 78,
+       "REFUTED": 1
+      },
+      "10": {
+       "VERIFIED": 78,
+       "REFUTED": 1
+      },
+      "100": {
+       "VERIFIED": 79
+      }
+     }
+    },
+    "no limit": 1585,
+    "only left out": 62,
+    "exceeding": [
+     {
+      "channels": [
+       "7410r"
+      ],
+      "direction": "CH2CHO + HCO",
+      "class": "complete",
+      "T": "300",
+      "low": "15250716e-1",
+      "within_digits": {
+       "T": "300",
+       "low": "15202361e-1"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "405r",
+       "449f"
+      ],
+      "direction": "CH3O + HO2",
+      "class": "complete",
+      "T": "300",
+      "low": "40397852e-3",
+      "within_digits": {
+       "T": "300",
+       "low": "4027057e-2"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "19863r"
+      ],
+      "direction": "CH3C6H4 + HO2",
+      "class": "complete",
+      "T": "300",
+      "low": "9478113e-3",
+      "within_digits": {
+       "T": "300",
+       "low": "9448675e-3"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "20783f",
+       "20785f",
+       "24180f"
+      ],
+      "direction": "C18H10 + OH",
+      "class": "complete",
+      "T": "2500",
+      "low": "23233201e-5",
+      "within_digits": {
+       "T": "2500",
+       "low": "2313744e-4"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "429f",
+       "389r"
+      ],
+      "direction": "CH2OH + H",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "18759609e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "18699363e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "7412r"
+      ],
+      "direction": "CH3CO + HCO",
+      "class": "complete",
+      "T": "300",
+      "low": "9751778e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "9720858e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3431r"
+      ],
+      "direction": "C4H3 + HO2",
+      "class": "complete",
+      "T": "300",
+      "low": "5716772e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "5698994e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "268r",
+       "924r",
+       "1022r"
+      ],
+      "direction": "CH2 + CO",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "5716381e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "56984197e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "13172r"
+      ],
+      "direction": "CH3 + CH3COHCH3",
+      "class": "complete",
+      "T": "300",
+      "low": "26133907e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "2605596e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1400r",
+       "1522f",
+       "3001f",
+       "10386r"
+      ],
+      "direction": "C3H5-A + OH",
+      "class": "incomplete",
+      "T": "300",
+      "low": "10646615e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "10613034e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "21445r",
+       "22166r",
+       "24488f"
+      ],
+      "direction": "H + STILB",
+      "class": "complete",
+      "T": "300",
+      "low": "9197087e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "9168302e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19361r"
+      ],
+      "direction": "BENZYNE + H",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "8899915e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "8871939e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2309r",
+       "3389f",
+       "8976f",
+       "13738f"
+      ],
+      "direction": "IC4H7 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "7399884e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "7376467e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2473r",
+       "13736f"
+      ],
+      "direction": "C4H71-4 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "7236103e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "7213222e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "14290f",
+       "16584f"
+      ],
+      "direction": "NC5H9-3 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "63921251e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "63720160e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "16922r",
+       "16926f",
+       "16984f"
+      ],
+      "direction": "B1M3 + H",
+      "class": "complete",
+      "T": "300",
+      "low": "40456145e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "4032859e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19441f",
+       "19443f",
+       "19451f",
+       "19467f",
+       "19469f"
+      ],
+      "direction": "C6H4OH + O2",
+      "class": "complete",
+      "T": "89251/200",
+      "low": "3646174e-6",
+      "within_digits": {
+       "T": "89251/200",
+       "low": "3634157e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2939r"
+      ],
+      "direction": "CH3CO + HCCO",
+      "class": "complete",
+      "T": "300",
+      "low": "30294474e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "30197557e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2115r",
+       "2162f"
+      ],
+      "direction": "CH3CHCO + H",
+      "class": "complete",
+      "T": "300",
+      "low": "27794023e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "27705446e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "22168r",
+       "22554r",
+       "24284f"
+      ],
+      "direction": "C6H5CH2C6H5 + H",
+      "class": "complete",
+      "T": "300",
+      "low": "2629881e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "26216982e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2197r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "class": "with high-pressure limits",
+      "T": "546847/1000",
+      "low": "16901635e-7",
+      "within_digits": {
+       "T": "546847/1000",
+       "low": "16844305e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "20703f"
+      ],
+      "direction": "O + RCRESOLC",
+      "class": "complete",
+      "T": "300",
+      "low": "16134480e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "1608437e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "24620r"
+      ],
+      "direction": "H + RXYLENE",
+      "class": "with high-pressure limits",
+      "T": "220111/500",
+      "low": "14198326e-7",
+      "within_digits": {
+       "T": "220111/500",
+       "low": "14150912e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "19455r",
+       "19603f",
+       "19795f"
+      ],
+      "direction": "C6H5O + O",
+      "class": "incomplete",
+      "T": "300",
+      "low": "14173371e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "14129089e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "18127r"
+      ],
+      "direction": "NC3H7 + PC4H9",
+      "class": "complete",
+      "T": "300",
+      "low": "12269190e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "12231084e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "25108f",
+       "25110f"
+      ],
+      "direction": "O + RC9H11",
+      "class": "complete",
+      "T": "300",
+      "low": "11893923e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "11857039e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1046f",
+       "2955f",
+       "2967r"
+      ],
+      "direction": "HCCO + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "10893296e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10857488e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1036f"
+      ],
+      "direction": "CH + CH2O",
+      "class": "complete",
+      "T": "300",
+      "low": "10752075e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10717910e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "21376f",
+       "21409f"
+      ],
+      "direction": "C10H7CH2 + O",
+      "class": "complete",
+      "T": "300",
+      "low": "10444601e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10412133e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

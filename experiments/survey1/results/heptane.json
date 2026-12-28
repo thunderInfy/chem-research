@@ -1,0 +1,2842 @@
+{
+ "name": "LLNL n-heptane 3.1",
+ "files": [
+  "nc7_ver3.1_mech.txt",
+  "n_heptane_v3.1_therm.dat.txt",
+  "n_heptane_v3.1_transport.txt"
+ ],
+ "reading": {
+  "duplicates": "first",
+  "repair_columns": true
+ },
+ "sha256": [
+  "ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089",
+  "8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a",
+  "5af79e31c8b993ae9b0825cd930184de38a541fc9a14f8a02b55935a90b272e7"
+ ],
+ "thermo": {
+  "species": 654,
+  "without thermo data": [],
+  "verdicts": {
+   "compatible with continuity": {
+    "VERIFIED": 17,
+    "REFUTED": 637
+   },
+   "cp/R>0": {
+    "VERIFIED": 654
+   },
+   "cp/R>=5/2 as printed": {
+    "VERIFIED": 653,
+    "REFUTED": 1
+   },
+   "compatible with cp/R>=5/2": {
+    "VERIFIED": 653,
+    "REFUTED": 1
+   }
+  },
+  "not verified": {
+   "cp/R>=5/2 as printed: REFUTED": [
+    "C"
+   ],
+   "compatible with cp/R>=5/2: REFUTED": [
+    "C"
+   ]
+  },
+  "certificates": 3270,
+  "remarks": [
+   "ignored a digit in column 79, which the format does not define: OH, CH2O, HO2CHO, O2CHO, HOCHO, HOCO, OCHO, HOCH2O2H, HOCH2O2, OCH2O2H and 1315 more",
+   "REPAIRED cards: C6H5C2H2 (line 5806: phase in column 44), CPDOO (line 5895: '4' not in column 80), C5H81OOH5-4 (line 5947: '4' not in column 80), C5H92O2-1 (line 5951: '4' not in column 80), C5H81OOH5-4O2 (line 5955: '4' not in column 80), C5H81OOH4-5O2 (line 5959: '4' not in column 80), C5H81OOH3-5O2 (line 5975: '4' not in column 80), NC5D1KET34 (line 6002: '4' not in column 80), CY3C5H8O (line 6006: '4' not in column 80)",
+   "86 species have several thermo entries, and the first one is used. The entries differ for 10: CH2O2H, XC7H13O-Z, PC7H13O-O, OCHO, HOCHO, HOCH2O, TC3H6OH, IC4H10, CH3OCO, C6H5C2H5"
+  ],
+  "repeated": {
+   "C5H11O-1": false,
+   "C5H11O-2": false,
+   "C5H11O-3": false,
+   "C6H103OOH1-2": false,
+   "C4H7CHO1-4": false,
+   "C4H7CO1-4": false,
+   "C4H6CHO1-43": false,
+   "C4H6CHO1-44": false,
+   "NC3H7COCH3": false,
+   "NC3H7COCH2": false,
+   "C3H6COCH3-1": false,
+   "C3H6COCH3-2": false,
+   "C3H6COCH3-3": false,
+   "AC3H5CHO": false,
+   "AC3H5CO": false,
+   "C2H3CHCHO": false,
+   "C5H10-1": false,
+   "C5H10-2": false,
+   "C5H91-3": false,
+   "C5H91-4": false,
+   "C5H91-5": false,
+   "C5H92-4": false,
+   "C5H92-5": false,
+   "C5H9O1-3": false,
+   "C5H9O2-4": false,
+   "C5H11-2": false,
+   "NC4H9CHO": false,
+   "NC4H9CO": false,
+   "C4H8CHO-1": false,
+   "C4H8CHO-2": false,
+   "C4H8CHO-3": false,
+   "C4H8CHO-4": false,
+   "C2H5COC2H5": false,
+   "C2H5COC2H4P": false,
+   "C2H5COC2H4S": false,
+   "C2H5COC2H3": false,
+   "PC2H4COC2H3": false,
+   "SC2H4COC2H3": false,
+   "C5H81-3": false,
+   "CH2O2H": true,
+   "OCHO": true,
+   "O2CHO": false,
+   "HOCHO": true,
+   "HO2CHO": false,
+   "HOCH2O": true,
+   "C2H3O1-2": false,
+   "C2H3CO": false,
+   "C2H3CHO": false,
+   "CH2CCH2OH": false,
+   "CH3COCH2O": false,
+   "CH3COCH2O2": false,
+   "C3H6OH": false,
+   "TC3H6OH": true,
+   "HOC3H6O2": false,
+   "C3H5OH": false,
+   "IC3H5OH": false,
+   "C4H8OH-2O2": false,
+   "C4H8OH-1O2": false,
+   "IO2C4H8OH": false,
+   "IC4H8OH": false,
+   "CH3CHOOCOCH3": false,
+   "CH2CHOOHCOCH3": false,
+   "IC3H5O2HCHO": false,
+   "TC3H6O2HCO": false,
+   "TC3H6O2CHO": false,
+   "IC4H6OH": false,
+   "C4H7O": false,
+   "IC4H7O": false,
+   "TC3H6OHCHO": false,
+   "IC4H7OH": false,
+   "IC4H7OOH": false,
+   "IC3H5CO": false,
+   "SC3H5CO": false,
+   "IC3H5CHO": false,
+   "SC3H5CHO": false,
+   "C2H3COCH3": false,
+   "IC4H10": true,
+   "CH3OCO": true,
+   "PC4H8OH": false,
+   "SC4H8OH": false
+  },
+  "largest g/RT jumps": [
+   [
+    "IC3H5CHO",
+    0.0001519
+   ],
+   [
+    "IC4H7OOH",
+    2.601e-05
+   ],
+   [
+    "C3H4-A",
+    1.696e-05
+   ],
+   [
+    "C3H3",
+    1.44e-05
+   ],
+   [
+    "C3H4-P",
+    1.249e-05
+   ]
+  ],
+  "g/RT jumps above": {
+   "0.0001": 1,
+   "0.001": 0,
+   "0.01": 0,
+   "0.1": 0
+  }
+ },
+ "elements": {
+  "reactions": 2827,
+  "unbalanced": [],
+  "undecided": [],
+  "with non-integer coefficients": 0
+ },
+ "collision": {
+  "500-2000": {
+   "lines": 2827,
+   "directions tested": 3814,
+   "verdicts": {
+    "forward": {
+     "tested": 1864,
+     "1": {
+      "VERIFIED": 1863,
+      "REFUTED": 1
+     },
+     "2": {
+      "VERIFIED": 1863,
+      "REFUTED": 1
+     },
+     "10": {
+      "VERIFIED": 1864
+     },
+     "100": {
+      "VERIFIED": 1864
+     }
+    },
+    "explicit reverse": {
+     "tested": 1866,
+     "1": {
+      "VERIFIED": 1846,
+      "REFUTED": 20
+     },
+     "2": {
+      "VERIFIED": 1852,
+      "REFUTED": 14
+     },
+     "10": {
+      "VERIFIED": 1864,
+      "REFUTED": 2
+     },
+     "100": {
+      "VERIFIED": 1866
+     }
+    },
+    "high-pressure limit": {
+     "tested": 34,
+     "1": {
+      "VERIFIED": 28,
+      "REFUTED": 6
+     },
+     "2": {
+      "VERIFIED": 29,
+      "REFUTED": 5
+     },
+     "10": {
+      "VERIFIED": 30,
+      "REFUTED": 4
+     },
+     "100": {
+      "VERIFIED": 32,
+      "REFUTED": 2
+     }
+    },
+    "reverse from thermo": {
+     "tested": 50,
+     "1": {
+      "VERIFIED": 50
+     },
+     "2": {
+      "VERIFIED": 50
+     },
+     "10": {
+      "VERIFIED": 50
+     },
+     "100": {
+      "VERIFIED": 50
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 22,
+    "one reactant molecule": 1112,
+    "three or more reactant molecules": 343,
+    "A = 0": 77,
+    "transport data of a reactant: several transport entries that differ": 100,
+    "irreversible: no reverse rate": 176
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "1589r"
+     ],
+     "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "5609633e-3",
+     "within_digits": {
+      "T": "500",
+      "low": "5562209e-3"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "765f"
+     ],
+     "direction": "C2H+H(+M)=>C2H2(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "17653248e-5",
+     "within_digits": {
+      "T": "500",
+      "low": "17583572e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "948r"
+     ],
+     "direction": "CH3+CH3O(+M)=>CH3OCH3(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "6544717e-5",
+     "within_digits": {
+      "T": "500",
+      "low": "6489474e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1585r"
+     ],
+     "direction": "2 C2H5(+M)=>C4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "27571612e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "27336758e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "247r"
+     ],
+     "direction": "OCHO+OH=>HO2CHO",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "16655470e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "16588041e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2035r"
+     ],
+     "direction": "OH+SC4H9O=>SC4H9O2H",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "11412441e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "11364860e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4871r"
+     ],
+     "direction": "C7H15O-2+OH=>C7H15O2H-2",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "8307481e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "8046943e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4873r"
+     ],
+     "direction": "C7H15O-3+OH=>C7H15O2H-3",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "8307481e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "8046943e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4875r"
+     ],
+     "direction": "C7H15O-4+OH=>C7H15O2H-4",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "8306608e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "8046097e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3835r"
+     ],
+     "direction": "C6H13O-1+OH=>C6H13O2H-1",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "7278857e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "7049184e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4194r"
+     ],
+     "direction": "H2O2+PC2H4COC2H3=>C2H5COC2H3+HO2",
+     "class": "explicit reverse",
+     "T": "2000",
+     "low": "65100121e-7",
+     "within_digits": {
+      "T": "2000",
+      "low": "6263734e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4869r"
+     ],
+     "direction": "C7H15O-1+OH=>C7H15O2H-1",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "62354917e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "6038734e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "892r"
+     ],
+     "direction": "CH3COCH2O+OH=>CH3COCH2O2H",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "6081674e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "60574891e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1006r"
+     ],
+     "direction": "OCH2OCHO+OH=>HO2CH2OCHO",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "5202015e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "51794544e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3837r"
+     ],
+     "direction": "C6H13O-2+OH=>C6H13O2H-2",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "4865684e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "4712924e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3839r"
+     ],
+     "direction": "C6H13O-3+OH=>C6H13O2H-3",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "4865684e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "4712924e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "208f",
+      "211f"
+     ],
+     "direction": "H2O2+OH=>H2O+HO2",
+     "class": "forward",
+     "T": "2000",
+     "low": "40181460e-7",
+     "within_digits": {
+      "T": "2000",
+      "low": "3995414e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2277r"
+     ],
+     "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "500",
+     "low": "28481325e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "28240924e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "732r"
+     ],
+     "direction": "C2H3+CH3O2H=>C2H4+CH3O2",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "21168350e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "21084975e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "772r"
+     ],
+     "direction": "C2H+OH=>C2H2+O",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "20935462e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "20850095e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4200r"
+     ],
+     "direction": "CH3O2H+PC2H4COC2H3=>C2H5COC2H3+CH3O2",
+     "class": "explicit reverse",
+     "T": "2000",
+     "low": "1951415e-6",
+     "within_digits": {
+      "T": "2000",
+      "low": "1877233e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "734r"
+     ],
+     "direction": "C2H3+C2H5O2H=>C2H4+C2H5O2",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "1808550e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "18014749e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2033r"
+     ],
+     "direction": "OH+PC4H9O=>PC4H9O2H",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "13582187e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "13524075e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "793r"
+     ],
+     "direction": "C2H5+OH(+M)=>C2H5OH(+M)",
+     "class": "high-pressure limit",
+     "T": "2000",
+     "low": "13494339e-7",
+     "within_digits": {
+      "T": "2000",
+      "low": "13419660e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3237r"
+     ],
+     "direction": "C5H11O-3+OH=>C5H11O2H-3",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "13003321e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "12950861e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1477r"
+     ],
+     "direction": "IC3H7O+OH=>IC3H7O2H",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "11141196e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "11094426e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1475r"
+     ],
+     "direction": "NC3H7O+OH=>NC3H7O2H",
+     "class": "explicit reverse",
+     "T": "500",
+     "low": "10447272e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "10402211e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 2663,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 28,
+      "1": {
+       "VERIFIED": 28
+      },
+      "2": {
+       "VERIFIED": 28
+      },
+      "10": {
+       "VERIFIED": 28
+      },
+      "100": {
+       "VERIFIED": 28
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 33,
+      "1": {
+       "VERIFIED": 27,
+       "REFUTED": 6
+      },
+      "2": {
+       "VERIFIED": 28,
+       "REFUTED": 5
+      },
+      "10": {
+       "VERIFIED": 29,
+       "REFUTED": 4
+      },
+      "100": {
+       "VERIFIED": 31,
+       "REFUTED": 2
+      }
+     },
+     "complete": {
+      "tested": 2602,
+      "1": {
+       "VERIFIED": 2581,
+       "REFUTED": 21
+      },
+      "2": {
+       "VERIFIED": 2587,
+       "REFUTED": 15
+      },
+      "10": {
+       "VERIFIED": 2600,
+       "REFUTED": 2
+      },
+      "100": {
+       "VERIFIED": 2602
+      }
+     }
+    },
+    "no limit": 77,
+    "only left out": 15,
+    "exceeding": [
+     {
+      "channels": [
+       "1589r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "5609633e-3",
+      "within_digits": {
+       "T": "500",
+       "low": "5562209e-3"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "765f"
+      ],
+      "direction": "C2H + H",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "17653248e-5",
+      "within_digits": {
+       "T": "500",
+       "low": "17583572e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "316f",
+       "948r"
+      ],
+      "direction": "CH3 + CH3O",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "6548505e-5",
+      "within_digits": {
+       "T": "500",
+       "low": "6493248e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1585r"
+      ],
+      "direction": "C2H5 + C2H5",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "27571612e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "27336758e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "247r"
+      ],
+      "direction": "OCHO + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "16655470e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "16588041e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2027r",
+       "2035r"
+      ],
+      "direction": "OH + SC4H9O",
+      "class": "complete",
+      "T": "500",
+      "low": "11412441e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "11364860e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4749r",
+       "4871r"
+      ],
+      "direction": "C7H15O-2 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "8307481e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "8046943e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4751r",
+       "4873r"
+      ],
+      "direction": "C7H15O-3 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "8307481e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "8046943e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4753r",
+       "4875r"
+      ],
+      "direction": "C7H15O-4 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "8306608e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "8046097e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3538r",
+       "3835r"
+      ],
+      "direction": "C6H13O-1 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "7278857e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "7049184e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4194r"
+      ],
+      "direction": "H2O2 + PC2H4COC2H3",
+      "class": "complete",
+      "T": "2000",
+      "low": "65100121e-7",
+      "within_digits": {
+       "T": "2000",
+       "low": "6263734e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4747r",
+       "4869r"
+      ],
+      "direction": "C7H15O-1 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "62354917e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "60387340e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "892r"
+      ],
+      "direction": "CH3COCH2O + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "6081674e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "60574891e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1006r"
+      ],
+      "direction": "OCH2OCHO + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "5202015e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "51794544e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3540r",
+       "3837r"
+      ],
+      "direction": "C6H13O-2 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "48656841e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "47129242e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3542r",
+       "3839r"
+      ],
+      "direction": "C6H13O-3 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "48656841e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "47129242e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "208f",
+       "211f"
+      ],
+      "direction": "H2O2 + OH",
+      "class": "complete",
+      "T": "2000",
+      "low": "40181460e-7",
+      "within_digits": {
+       "T": "2000",
+       "low": "3995414e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2277r"
+      ],
+      "direction": "CH3 + IC3H7",
+      "class": "with high-pressure limits",
+      "T": "500",
+      "low": "28481325e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "28240924e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "732r"
+      ],
+      "direction": "C2H3 + CH3O2H",
+      "class": "complete",
+      "T": "500",
+      "low": "21168350e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "21084975e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "772r"
+      ],
+      "direction": "C2H + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "20935462e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "20850095e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4200r"
+      ],
+      "direction": "CH3O2H + PC2H4COC2H3",
+      "class": "complete",
+      "T": "2000",
+      "low": "1951415e-6",
+      "within_digits": {
+       "T": "2000",
+       "low": "1877233e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "734r"
+      ],
+      "direction": "C2H3 + C2H5O2H",
+      "class": "complete",
+      "T": "500",
+      "low": "1808550e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "18014749e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2025r",
+       "2033r"
+      ],
+      "direction": "OH + PC4H9O",
+      "class": "complete",
+      "T": "500",
+      "low": "13582187e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "13524075e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "515r",
+       "793r"
+      ],
+      "direction": "C2H5 + OH",
+      "class": "with high-pressure limits",
+      "T": "2000",
+      "low": "13505470e-7",
+      "within_digits": {
+       "T": "2000",
+       "low": "13430741e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3159r",
+       "3237r"
+      ],
+      "direction": "C5H11O-3 + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "13003321e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "12950861e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1387r",
+       "1477r"
+      ],
+      "direction": "IC3H7O + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "11141196e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "11094426e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1385r",
+       "1475r"
+      ],
+      "direction": "NC3H7O + OH",
+      "class": "complete",
+      "T": "500",
+      "low": "10447272e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "10402211e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  },
+  "300-2500": {
+   "lines": 2827,
+   "directions tested": 3814,
+   "verdicts": {
+    "forward": {
+     "tested": 1864,
+     "1": {
+      "VERIFIED": 1861,
+      "REFUTED": 3
+     },
+     "2": {
+      "VERIFIED": 1862,
+      "REFUTED": 2
+     },
+     "10": {
+      "VERIFIED": 1863,
+      "REFUTED": 1
+     },
+     "100": {
+      "VERIFIED": 1864
+     }
+    },
+    "explicit reverse": {
+     "tested": 1866,
+     "1": {
+      "VERIFIED": 1841,
+      "REFUTED": 25
+     },
+     "2": {
+      "VERIFIED": 1845,
+      "REFUTED": 21
+     },
+     "10": {
+      "VERIFIED": 1850,
+      "REFUTED": 16
+     },
+     "100": {
+      "VERIFIED": 1855,
+      "REFUTED": 11
+     }
+    },
+    "high-pressure limit": {
+     "tested": 34,
+     "1": {
+      "VERIFIED": 28,
+      "REFUTED": 6
+     },
+     "2": {
+      "VERIFIED": 29,
+      "REFUTED": 5
+     },
+     "10": {
+      "VERIFIED": 29,
+      "REFUTED": 5
+     },
+     "100": {
+      "VERIFIED": 29,
+      "REFUTED": 5
+     }
+    },
+    "reverse from thermo": {
+     "tested": 50,
+     "1": {
+      "VERIFIED": 50
+     },
+     "2": {
+      "VERIFIED": 50
+     },
+     "10": {
+      "VERIFIED": 50
+     },
+     "100": {
+      "VERIFIED": 50
+     }
+    }
+   },
+   "not tested": {
+    "a third body takes part": 22,
+    "one reactant molecule": 1112,
+    "three or more reactant molecules": 343,
+    "A = 0": 77,
+    "transport data of a reactant: several transport entries that differ": 100,
+    "irreversible: no reverse rate": 176
+   },
+   "thermo range": [],
+   "exceeding": [
+    {
+     "channels": [
+      "1589r"
+     ],
+     "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "13272185e2",
+     "within_digits": {
+      "T": "300",
+      "low": "13119251e2"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "1585r"
+     ],
+     "direction": "2 C2H5(+M)=>C4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "6603670e-2",
+     "within_digits": {
+      "T": "300",
+      "low": "6527156e-2"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "732r"
+     ],
+     "direction": "C2H3+CH3O2H=>C2H4+CH3O2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "7027197e-4",
+     "within_digits": {
+      "T": "300",
+      "low": "69989587e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "734r"
+     ],
+     "direction": "C2H3+C2H5O2H=>C2H4+C2H5O2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "59939689e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "59700393e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "247r"
+     ],
+     "direction": "OCHO+OH=>HO2CHO",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "58893855e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "58650701e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "2277r"
+     ],
+     "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "51670970e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "5107625e-4"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "4871r"
+     ],
+     "direction": "C7H15O-2+OH=>C7H15O2H-2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "32694413e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "31739200e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "4873r"
+     ],
+     "direction": "C7H15O-3+OH=>C7H15O2H-3",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "32694413e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "31739200e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "4875r"
+     ],
+     "direction": "C7H15O-4+OH=>C7H15O2H-4",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "32690978e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "31735865e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "948r"
+     ],
+     "direction": "CH3+CH3O(+M)=>CH3OCH3(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "27928233e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "27606786e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "2035r"
+     ],
+     "direction": "OH+SC4H9O=>SC4H9O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "2348344e-4",
+     "within_digits": {
+      "T": "300",
+      "low": "2338365e-4"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "3835r"
+     ],
+     "direction": "C6H13O-1+OH=>C6H13O2H-1",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "22951819e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "2227696e-4"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "4869r"
+     ],
+     "direction": "C7H15O-1+OH=>C7H15O2H-1",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "19747048e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "19166298e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "3837r"
+     ],
+     "direction": "C6H13O-2+OH=>C6H13O2H-2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "19102846e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "18544194e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "3839r"
+     ],
+     "direction": "C6H13O-3+OH=>C6H13O2H-3",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "19102846e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "18544194e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "765f"
+     ],
+     "direction": "C2H+H(+M)=>C2H2(+M)",
+     "class": "high-pressure limit",
+     "T": "300",
+     "low": "19028053e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "18957786e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "892r"
+     ],
+     "direction": "CH3COCH2O+OH=>CH3COCH2O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "49854859e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "49652601e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1006r"
+     ],
+     "direction": "OCH2OCHO+OH=>HO2CH2OCHO",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "2994809e-5",
+     "within_digits": {
+      "T": "300",
+      "low": "2981560e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4194r"
+     ],
+     "direction": "H2O2+PC2H4COC2H3=>C2H5COC2H3+HO2",
+     "class": "explicit reverse",
+     "T": "2500",
+     "low": "16823297e-6",
+     "within_digits": {
+      "T": "2500",
+      "low": "16169223e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "208f",
+      "211f"
+     ],
+     "direction": "H2O2+OH=>H2O+HO2",
+     "class": "forward",
+     "T": "2500",
+     "low": "16298662e-6",
+     "within_digits": {
+      "T": "2500",
+      "low": "16208695e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2033r"
+     ],
+     "direction": "OH+PC4H9O=>PC4H9O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "11223532e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "11174612e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "772r"
+     ],
+     "direction": "C2H+OH=>C2H2+O",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "10492621e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "10448995e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3237r"
+     ],
+     "direction": "C5H11O-3+OH=>C5H11O2H-3",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "8845740e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "8809292e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1475r"
+     ],
+     "direction": "NC3H7O+OH=>NC3H7O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "7009094e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "6978256e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "542f"
+     ],
+     "direction": "C2H3+C2H5=>2 C2H4",
+     "class": "forward",
+     "T": "300",
+     "low": "5709167e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "5686307e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1477r"
+     ],
+     "direction": "IC3H7O+OH=>IC3H7O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "5636170e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "5612021e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "3235r"
+     ],
+     "direction": "C5H11O-2+OH=>C5H11O2H-2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "4437102e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "44180341e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4200r"
+     ],
+     "direction": "CH3O2H+PC2H4COC2H3=>C2H5COC2H3+CH3O2",
+     "class": "explicit reverse",
+     "T": "2500",
+     "low": "3100351e-6",
+     "within_digits": {
+      "T": "2500",
+      "low": "29792468e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "1323r"
+     ],
+     "direction": "C2H+CH3=>C3H4-P",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "16888247e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "16813280e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "793r"
+     ],
+     "direction": "C2H5+OH(+M)=>C2H5OH(+M)",
+     "class": "high-pressure limit",
+     "T": "2500",
+     "low": "15548355e-7",
+     "within_digits": {
+      "T": "2500",
+      "low": "15464474e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "4188r"
+     ],
+     "direction": "H2O+PC2H4COC2H3=>C2H5COC2H3+OH",
+     "class": "explicit reverse",
+     "T": "2500",
+     "low": "15045077e-7",
+     "within_digits": {
+      "T": "2500",
+      "low": "14444072e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "2591r"
+     ],
+     "direction": "IC4H9O+OH=>IC4H9O2H",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "11221955e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "11173253e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "704f"
+     ],
+     "direction": "CH+CH2O=>CH2CO+H",
+     "class": "forward",
+     "T": "300",
+     "low": "10752075e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10716592e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "728r"
+     ],
+     "direction": "C2H3+HO2=>C2H4+O2",
+     "class": "explicit reverse",
+     "T": "300",
+     "low": "10390502e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "10348549e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    }
+   ],
+   "total": {
+    "tested": 2663,
+    "verdicts": {
+     "complete for [M] -> 0": {
+      "tested": 28,
+      "1": {
+       "VERIFIED": 28
+      },
+      "2": {
+       "VERIFIED": 28
+      },
+      "10": {
+       "VERIFIED": 28
+      },
+      "100": {
+       "VERIFIED": 28
+      }
+     },
+     "with high-pressure limits": {
+      "tested": 33,
+      "1": {
+       "VERIFIED": 27,
+       "REFUTED": 6
+      },
+      "2": {
+       "VERIFIED": 28,
+       "REFUTED": 5
+      },
+      "10": {
+       "VERIFIED": 28,
+       "REFUTED": 5
+      },
+      "100": {
+       "VERIFIED": 28,
+       "REFUTED": 5
+      }
+     },
+     "complete": {
+      "tested": 2602,
+      "1": {
+       "VERIFIED": 2573,
+       "REFUTED": 29
+      },
+      "2": {
+       "VERIFIED": 2579,
+       "REFUTED": 23
+      },
+      "10": {
+       "VERIFIED": 2585,
+       "REFUTED": 17
+      },
+      "100": {
+       "VERIFIED": 2591,
+       "REFUTED": 11
+      }
+     }
+    },
+    "no limit": 77,
+    "only left out": 15,
+    "exceeding": [
+     {
+      "channels": [
+       "1589r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "13272185e2",
+      "within_digits": {
+       "T": "300",
+       "low": "13119251e2"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "1585r"
+      ],
+      "direction": "C2H5 + C2H5",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "6603670e-2",
+      "within_digits": {
+       "T": "300",
+       "low": "6527156e-2"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "732r"
+      ],
+      "direction": "C2H3 + CH3O2H",
+      "class": "complete",
+      "T": "300",
+      "low": "7027197e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "69989587e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "734r"
+      ],
+      "direction": "C2H3 + C2H5O2H",
+      "class": "complete",
+      "T": "300",
+      "low": "59939689e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "59700393e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "247r"
+      ],
+      "direction": "OCHO + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "58893855e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "58650701e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "2277r"
+      ],
+      "direction": "CH3 + IC3H7",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "51670970e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "5107625e-4"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "4749r",
+       "4871r"
+      ],
+      "direction": "C7H15O-2 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "32694413e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "31739200e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "4751r",
+       "4873r"
+      ],
+      "direction": "C7H15O-3 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "32694413e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "31739200e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "4753r",
+       "4875r"
+      ],
+      "direction": "C7H15O-4 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "3269097e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "31735865e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "316f",
+       "948r"
+      ],
+      "direction": "CH3 + CH3O",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "27932199e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "27610738e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "2027r",
+       "2035r"
+      ],
+      "direction": "OH + SC4H9O",
+      "class": "complete",
+      "T": "300",
+      "low": "2348344e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "2338365e-4"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "3538r",
+       "3835r"
+      ],
+      "direction": "C6H13O-1 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "2295181e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "22276968e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "4747r",
+       "4869r"
+      ],
+      "direction": "C7H15O-1 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "19747048e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "19166298e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "3540r",
+       "3837r"
+      ],
+      "direction": "C6H13O-2 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "1910284e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "18544194e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "3542r",
+       "3839r"
+      ],
+      "direction": "C6H13O-3 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "1910284e-4",
+      "within_digits": {
+       "T": "300",
+       "low": "18544194e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "765f"
+      ],
+      "direction": "C2H + H",
+      "class": "with high-pressure limits",
+      "T": "300",
+      "low": "19028053e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "18957786e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "892r"
+      ],
+      "direction": "CH3COCH2O + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "49854859e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "49652601e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1006r"
+      ],
+      "direction": "OCH2OCHO + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "2994809e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "2981560e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4194r"
+      ],
+      "direction": "H2O2 + PC2H4COC2H3",
+      "class": "complete",
+      "T": "2500",
+      "low": "16823297e-6",
+      "within_digits": {
+       "T": "2500",
+       "low": "16169223e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "208f",
+       "211f"
+      ],
+      "direction": "H2O2 + OH",
+      "class": "complete",
+      "T": "2500",
+      "low": "16298662e-6",
+      "within_digits": {
+       "T": "2500",
+       "low": "16208695e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2025r",
+       "2033r"
+      ],
+      "direction": "OH + PC4H9O",
+      "class": "complete",
+      "T": "300",
+      "low": "11223532e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "11174612e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "772r"
+      ],
+      "direction": "C2H + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "10492621e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "10448995e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3159r",
+       "3237r"
+      ],
+      "direction": "C5H11O-3 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "8845740e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "8809292e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1385r",
+       "1475r"
+      ],
+      "direction": "NC3H7O + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "7009094e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "6978256e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "542f",
+       "1701r"
+      ],
+      "direction": "C2H3 + C2H5",
+      "class": "complete",
+      "T": "300",
+      "low": "57386518e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "5715698e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1387r",
+       "1477r"
+      ],
+      "direction": "IC3H7O + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "5636170e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "56120214e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3157r",
+       "3235r"
+      ],
+      "direction": "C5H11O-2 + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "4437102e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "44180341e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4200r"
+      ],
+      "direction": "CH3O2H + PC2H4COC2H3",
+      "class": "complete",
+      "T": "2500",
+      "low": "3100351e-6",
+      "within_digits": {
+       "T": "2500",
+       "low": "29792468e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1323r"
+      ],
+      "direction": "C2H + CH3",
+      "class": "complete",
+      "T": "300",
+      "low": "16888247e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "16813280e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "515r",
+       "793r"
+      ],
+      "direction": "C2H5 + OH",
+      "class": "with high-pressure limits",
+      "T": "2500",
+      "low": "15576840e-7",
+      "within_digits": {
+       "T": "2500",
+       "low": "15492828e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4188r"
+      ],
+      "direction": "H2O + PC2H4COC2H3",
+      "class": "complete",
+      "T": "2500",
+      "low": "15045077e-7",
+      "within_digits": {
+       "T": "2500",
+       "low": "14444072e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "2359r",
+       "2591r",
+       "2597f"
+      ],
+      "direction": "IC4H9O + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "11902332e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "11851334e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "704f"
+      ],
+      "direction": "CH + CH2O",
+      "class": "complete",
+      "T": "300",
+      "low": "10752075e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10716592e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "235f",
+       "269r",
+       "283r"
+      ],
+      "direction": "HCO + OH",
+      "class": "complete",
+      "T": "300",
+      "low": "10516163e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10477701e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "728r"
+      ],
+      "direction": "C2H3 + HO2",
+      "class": "complete",
+      "T": "300",
+      "low": "10390502e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "10348549e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

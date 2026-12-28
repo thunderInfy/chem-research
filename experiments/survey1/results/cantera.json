@@ -1,0 +1,426 @@
+{
+ "llnl-h2": {
+  "repairs": [],
+  "differences": [],
+  "converted": true,
+  "species": [
+   10,
+   10
+  ],
+  "reactions": [
+   21,
+   40
+  ],
+  "unbalanced": [],
+  "balance checked": 21,
+  "k compared": 96,
+  "directions with another k": [],
+  "largest other relative difference": 1.409034849093942e-14
+ },
+ "galway-h2": {
+  "repairs": [
+   "h2_co_nuig_chem.inp line 95, 96, 102, 103: exponent without E",
+   "h2_co_nuig_chem.inp line 190: reaction with a photon taken out"
+  ],
+  "differences": [],
+  "converted": true,
+  "species": [
+   15,
+   15
+  ],
+  "reactions": [
+   48,
+   47
+  ],
+  "unbalanced": [],
+  "balance checked": 47,
+  "k compared": 222,
+  "directions with another k": [],
+  "largest other relative difference": 3.7918293611674796e-14
+ },
+ "galway-nox": {
+  "repairs": [],
+  "differences": [],
+  "converted": true,
+  "species": [
+   44,
+   44
+  ],
+  "reactions": [
+   251,
+   251
+  ],
+  "unbalanced": [],
+  "balance checked": 251,
+  "k compared": 1305,
+  "directions with another k": [],
+  "largest other relative difference": 3.8951224986833155e-14
+ },
+ "sandiego": {
+  "repairs": [],
+  "differences": [],
+  "converted": true,
+  "species": [
+   59,
+   59
+  ],
+  "reactions": [
+   271,
+   271
+  ],
+  "unbalanced": [],
+  "balance checked": 271,
+  "k compared": 1347,
+  "directions with another k": [],
+  "largest other relative difference": 5.4027952305608306e-14
+ },
+ "ffcm1": {
+  "repairs": [
+   "FFCM1_trandat-d.txt line 180, 184, 188, 192, 204, 208, 212, 216, 220, 224: fit of a binary diffusion coefficient taken out"
+  ],
+  "differences": [],
+  "converted": true,
+  "species": [
+   38,
+   38
+  ],
+  "reactions": [
+   291,
+   291
+  ],
+  "unbalanced": [],
+  "balance checked": 291,
+  "k compared": 1542,
+  "directions with another k": [],
+  "largest other relative difference": 6.085849115910383e-14
+ },
+ "gri30": {
+  "repairs": [],
+  "differences": [],
+  "converted": true,
+  "species": [
+   53,
+   53
+  ],
+  "reactions": [
+   325,
+   325
+  ],
+  "unbalanced": [],
+  "balance checked": 325,
+  "k compared": 1692,
+  "directions with another k": [],
+  "largest other relative difference": 4.2652671309032945e-14
+ },
+ "ethanol": {
+  "repairs": [
+   "ethanol_mech.txt line 24: empty THERMO section taken out",
+   "ethanol_v1b_therm.txt line 232, 236, 556, 1504, 1812, 2224, 2256, 2392, 2396, 2400: entry with Tmid = Thigh taken out"
+  ],
+  "differences": [],
+  "converted": true,
+  "species": [
+   57,
+   57
+  ],
+  "reactions": [
+   383,
+   383
+  ],
+  "unbalanced": [],
+  "balance checked": 383,
+  "k compared": 1932,
+  "directions with another k": [],
+  "largest other relative difference": 4.251122103273753e-14
+ },
+ "dlr": {
+  "repairs": [],
+  "differences": [],
+  "converted": true,
+  "species": [
+   70,
+   70
+  ],
+  "reactions": [
+   505,
+   505
+  ],
+  "unbalanced": [],
+  "balance checked": 505,
+  "k compared": 2496,
+  "directions with another k": [],
+  "largest other relative difference": 8.508511773990731e-14
+ },
+ "jetsurf": {
+  "repairs": [
+   "Mech_JetSurF2.0.txt line 1963: commas between TROE numbers",
+   "Mech_JetSurF2.0.txt line 189: HCCOH, which has no readable thermo card, taken out of SPECIES",
+   "Mech_JetSurF2.0.txt line 763, 838: reaction of HCCOH taken out",
+   "Mech_JetSurF2.0.txt from line 5326 on: the text after END taken out",
+   "Trandat.txt from line 459 on: the text after END taken out"
+  ],
+  "differences": [
+   "the species lists differ",
+   "line 763: C2H2+OH=HCCOH+H has a species that was taken out, and is not compared",
+   "line 838: HCCOH+H=CH2CO+H has a species that was taken out, and is not compared",
+   "no transport data to compare for iC4H5",
+   "no transport data to compare for C4H6"
+  ],
+  "converted": true,
+  "species": [
+   348,
+   347
+  ],
+  "reactions": [
+   2163,
+   2161
+  ],
+  "unbalanced": [],
+  "balance checked": 2161,
+  "k compared": 9438,
+  "directions with another k": [],
+  "largest other relative difference": 1.430211541713303e-13
+ },
+ "heptane": {
+  "repairs": [
+   "n_heptane_v3.1_therm.dat.txt line 5806: phase in column 44",
+   "n_heptane_v3.1_therm.dat.txt line 5895: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 5947: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 5951: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 5955: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 5959: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 5975: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 6002: '4' not in column 80",
+   "n_heptane_v3.1_therm.dat.txt line 6006: '4' not in column 80"
+  ],
+  "differences": [
+   "no transport data to compare for C5H11-1",
+   "no transport data to compare for C5H11-2",
+   "no transport data to compare for C5H11-3",
+   "no transport data to compare for C4H6CHO1-43",
+   "no transport data to compare for C4H6CHO1-44",
+   "no transport data to compare for NC4H9COCH3"
+  ],
+  "converted": true,
+  "species": [
+   654,
+   654
+  ],
+  "reactions": [
+   2827,
+   4846
+  ],
+  "unbalanced": [],
+  "balance checked": 2827,
+  "k compared": 11472,
+  "directions with another k": [],
+  "largest other relative difference": 5.484046632758043e-14
+ },
+ "aramco": {
+  "repairs": [],
+  "differences": [
+   "no transport data to compare for C4H71-O",
+   "no transport data to compare for C4H7O1-4",
+   "no transport data to compare for C4H64,2-1OH",
+   "no transport data to compare for CH2CHCHCHO"
+  ],
+  "converted": true,
+  "species": [
+   581,
+   581
+  ],
+  "reactions": [
+   3037,
+   3037
+  ],
+  "unbalanced": [],
+  "balance checked": 3037,
+  "k compared": 11661,
+  "directions with another k": [],
+  "largest other relative difference": 9.535021201552043e-14
+ },
+ "isooctane": {
+  "repairs": [
+   "prf_v3_therm_dat.txt line 5791: phase in column 44",
+   "prf_v3_therm_dat.txt line 5905: '4' not in column 80",
+   "prf_v3_therm_dat.txt line 5909: '4' not in column 80",
+   "prf_v3_therm_dat.txt line 5933: '4' not in column 80",
+   "prf_v3_therm_dat.txt line 5957: '4' not in column 80",
+   "prf_v3_therm_dat.txt line 5961: '4' not in column 80"
+  ],
+  "differences": [
+   "ck2yaml refuses the transport file: Error while reading transport data in prf_tran_dat_v1b.txt starting on line 1713:"
+  ],
+  "converted": true,
+  "species": [
+   874,
+   874
+  ],
+  "reactions": [
+   3796,
+   6864
+  ],
+  "unbalanced": [],
+  "balance checked": 3796,
+  "k compared": 15582,
+  "directions with another k": [],
+  "largest other relative difference": 1.1390923013266304e-13
+ },
+ "creck": {
+  "repairs": [],
+  "differences": [
+   "no transport data to compare for C2H6",
+   "no transport data to compare for C2H5",
+   "no transport data to compare for C2H4",
+   "no transport data to compare for C2H3",
+   "no transport data to compare for C2H2",
+   "no transport data to compare for C2H",
+   "no transport data to compare for C2H5OH",
+   "no transport data to compare for CH3CO3H",
+   "no transport data to compare for C3H5O",
+   "no transport data to compare for C3H5OH",
+   "no transport data to compare for C3H3",
+   "no transport data to compare for C2H5CHO",
+   "no transport data to compare for C2H3CHO",
+   "no transport data to compare for CH3COCH3",
+   "no transport data to compare for CH3COCH2",
+   "no transport data to compare for IC4H10",
+   "no transport data to compare for IC4H8",
+   "no transport data to compare for C4H6",
+   "no transport data to compare for C4H2",
+   "no transport data to compare for C6H5",
+   "no transport data to compare for IC3H5CHO",
+   "no transport data to compare for IC3H7CHO",
+   "no transport data to compare for IC5H11OH",
+   "no transport data to compare for C6H2"
+  ],
+  "converted": true,
+  "species": [
+   368,
+   368
+  ],
+  "reactions": [
+   14462,
+   14462
+  ],
+  "unbalanced": [
+   21556,
+   21558,
+   21566,
+   21568,
+   21592,
+   21631,
+   21649,
+   21653,
+   21697,
+   21699,
+   21769,
+   21773,
+   21789,
+   21799,
+   21801,
+   21835,
+   21897,
+   21901,
+   21903,
+   21907,
+   21913,
+   21917,
+   21919,
+   21921,
+   21925,
+   21927,
+   21931,
+   21933,
+   21935,
+   21937,
+   21939,
+   22122,
+   22126,
+   22128,
+   22144,
+   22146,
+   22148,
+   22150,
+   22154,
+   22156,
+   22188,
+   22192,
+   22194,
+   22206,
+   22222,
+   22224,
+   22226,
+   22228,
+   22232,
+   22234,
+   22240,
+   22244,
+   22250,
+   22254,
+   22270,
+   22274,
+   22276,
+   22280,
+   22288,
+   22292,
+   22308,
+   22310,
+   22314,
+   22318,
+   22324,
+   22330,
+   22332,
+   22334,
+   22336,
+   22344,
+   22348,
+   22354,
+   22358,
+   22360,
+   22364,
+   22518,
+   22524,
+   22528,
+   22546,
+   22550,
+   22570,
+   22572,
+   22576,
+   22580,
+   22586,
+   22602,
+   22606,
+   22610,
+   22612,
+   22614,
+   22616,
+   22620,
+   22632,
+   22634,
+   22636,
+   22638,
+   22642,
+   22644,
+   22646,
+   24844,
+   24868,
+   24870,
+   24886,
+   24896,
+   24906,
+   24936,
+   25148,
+   25172,
+   25174,
+   25176,
+   25178,
+   25182,
+   25184
+  ],
+  "balance checked": 14462,
+  "k compared": 35700,
+  "directions with another k": [],
+  "largest other relative difference": 1.1609696408715703e-13
+ }
+}
