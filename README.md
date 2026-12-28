@@ -167,7 +167,8 @@ Of five other crystals, float estimates left only hcp helium affordable, and mea
 
 [`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
 constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
-hydrogen. For methane with GRI-Mech 3.0 nothing is proved yet: [notes/validated-ignition.md](notes/validated-ignition.md).
+hydrogen. For one methane/air mixture (stoichiometric, 1500 K, 1 atm) with GRI-Mech 3.0 as printed, a second checker accepts an interval
+of relative width 2.8e-22. We have read that checker; no second engine has attacked it yet: [notes/validated-ignition.md](notes/validated-ignition.md).
 
 ## Merge check
 

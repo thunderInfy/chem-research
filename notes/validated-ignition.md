@@ -1,21 +1,27 @@
 # Can an ignition delay be proved?
 
-**For hydrogen, yes. For methane with GRI-Mech 3.0, not at a reasonable cost with this method.** For stoichiometric hydrogen/air at 1100 K and
+**Yes, for a hydrogen mechanism and for one methane mixture with GRI-Mech 3.0.** For stoichiometric hydrogen/air at 1100 K and
 1 atm in an adiabatic constant-volume reactor, the LLNL hydrogen mechanism as printed first reaches T0 + 400 K at a time in
 
     [7.8290331879886e-05, 7.8290331879888e-05] s
 
-which is a width of 5.3e-15 of the delay. A separate checker re-checks the certificate in 12 s. For methane/air at 1500 K the
-same kind of bound would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
-with about 40 correct digits and an estimated 26 CPU days with our code. Another bound (moving coordinates) grows by about 1.5e4 there, with
-its rates enclosed over whole steps and not only sampled. Around a better solution, with its defect and the joints included, that bound
-closes in a floating-point computation with a large margin and for 1.4 CPU hours. This proves nothing about methane: there is no checker yet.
+which is a width of 5.3e-15 of the delay. A separate checker re-checks the certificate in 12 s. For stoichiometric methane/air at 1500 K and 1 atm in the same reactor, GRI-Mech 3.0 as printed
+first reaches T0 + 400 K at a time in
 
-This is a statement about a model: a mechanism, its thermo data and an ideal reactor. It says nothing about how long real
-hydrogen takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than this width.
+    [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
+
+This needed another bound and another checker, which takes 78 CPU minutes and rejected the certificate at first (section 4). It has been read by us, and not yet attacked by a second engine.
+
+With the bound used for hydrogen, methane is out of reach at a reasonable cost: it would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
+with about 40 correct digits and an estimated 26 CPU days with our code. The bound in moving coordinates grows by
+about 1.5e4 there.
+
+These are statements about a model: a mechanism, its thermo data and an ideal reactor. They say nothing about how long real
+hydrogen or methane takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than these widths.
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
-[tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py).
+[tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py),
+[tests/test_vign1_check_frame.py](../tests/test_vign1_check_frame.py).
 
 ## 1. The claim and what it assumes
 
@@ -39,7 +45,7 @@ hydrogen intervals of section 4 have a rise of 400 K and a > 0, so they are not 
   the file prescribes it: between 1000 and 1710 K here (Tmid of OH is 1710 K). A run through a Tmid is refused. There the
   right-hand side can jump, so one would have to say what a solution is; with T' > 0 shown at the crossing the two halves
   could be joined. We did not need this for hydrogen.
-- **Trusted:** `check.py`, `reactor.py`, the readers `chemcert.mechanism` and `chemcert.reader`, Python's integers,
+- **Trusted:** `check.py` (for the certificates in the moving frame also `check_frame.py`), `reactor.py`, the readers `chemcert.mechanism` and `chemcert.reader`, Python's integers,
   and the ball arithmetic of python-flint. Not trusted: `search.py`, which makes the certificate.
 
 **Conservation.** The elements and the energy are eliminated exactly, not approximated. At a given T they are linear in the
@@ -196,7 +202,45 @@ checkers share the readers, the right-hand side and the enclosures of f and J, s
 
 The first margin is the difference of the two sides over the sum of their absolute values, so about 1.5e-9 of w'. It says little about the result: w is made so that the inequality holds with little to spare. The interval is 10 times wider than the bound needs, by choice.
 
-**How many bits P needs.** P is stored rounded to a fixed number of bits after the binary point; the checker uses the rounded P, so this costs sharpness and not rigour.
+### One methane mixture with GRI-Mech 3.0
+
+For CH4 : O2 : N2 = 1 : 2 : 7.52 at T0 = 1500 K and 101325 Pa, all other species exactly zero, `check_frame.py` accepts the certificate of `certify.py`: with GRI-Mech 3.0 as printed and the
+reactor of section 1, T first reaches T0 + 400 K at a time in
+
+    [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
+
+The width is 3.1e-25 s, 2.8e-22 of the delay. This holds for this mixture, temperature and pressure, and for no other. It is a statement about the model, as for hydrogen.
+The NASA range that the checker shows T to stay in is 1478 to 3000 K.
+
+The certificate has 132 pieces, 953 subintervals and 1285 parts, for 48 variables. It is 23.37 MB, so it is not committed; the first command in section 8 for it makes it again (89 CPU minutes; we did not test that the bytes come out the same).
+Its SHA-256 is `c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205`. The check took 78 CPU minutes (50 minutes with 2 processes on a busy machine). The smallest margins:
+
+| Check | Smallest margin | Where |
+|---|---|---|
+| w' > M w + g | 5.0e-10 of \|w'\| + \|M w + g\| | 5.8e-5 s |
+| Tube | bound is at most 1.2e-6 of ρ | HCCOH at 6.9e-5 s |
+| Event | 3.4e-18 K, with an error bound of 3.3e-19 K for T | the same at a and at b |
+| Joint | none needed: p has no jump except the rounding at t = 0 | |
+
+**The first run was rejected**, and we changed the checker after seeing that. It stopped at subinterval 409 of 0 to 952 (5.6e-4 s) with "no bound found on a subinterval". That message means that the checker
+found no w to test. No inequality had failed.
+
+The checker proposes w step by step. Where w' > M w + g fails at the left end of a step for a variable that decays fast (−h M_ii > 1, h the length of the step), it raises the left end of that variable by an amount that looks only at its own M_ii,
+for at most 200 rounds. This is a Jacobi iteration, and it converges only if the fast variables are coupled weakly. At subinterval 409 there are 20 of them. Each alone decays with h M_ii ≤ −1.50, but
+together they have a mode with only −0.023, mostly in three coordinates of the frame (numbers 28, 30 and 31, which are not single species). The iteration matrix has spectral radius 1.46, so the values grew
+until the rounds ran out. In the two subintervals before, it is 0.08 and 0.03. A w does exist there: a multiple of the leading eigenvector of M, growing slowly in time, satisfies the inequality at both ends of the
+whole step in ball arithmetic. (We tried this for the first step only, outside the checker, and did not compare that w with the tube.) The largest eigenvalue of h M is only 0.003.
+
+*The change.* Where no w is found, the step is halved, up to 12 times, and the longer step is tried again after both halves. Halved once at subinterval 409, the slowest mode is −1.25, the spectral radius 0.01, and 6 rounds are enough.
+The inequalities, their margins and the certificate are as before. Each step is checked with its own length, and the steps have to add up to the part in integers. Six of the 1285 parts needed it
+(in subintervals 409, 411, 414, 415, 423 and 456), with 16 steps instead of 8. For hydrogen no step is halved, and the interval and the margins are the same as before.
+
+**How far to trust it.** The argument and `check_frame.py` were read by us. No second engine has attacked them yet, and there is no second checker for the methane certificate. For hydrogen `check.py` proves a wider interval that contains this one.
+The unproved delays of section 5 agree: the solver's own is inside, and Cantera at its tightest tolerance differs by 1.6e-13.
+
+### Settings and tests
+
+**How many bits P needs.** For hydrogen. P is stored rounded to a fixed number of bits after the binary point; the checker uses the rounded P, so this costs sharpness and not rigour.
 
 | Bits | 12 | 20 | 30 | **36** | 42 | 48 |
 |---|---|---|---|---|---|---|
@@ -325,7 +369,7 @@ larger, still below the limit for GRI-Mech 3.0. That is an estimate, we did not 
 
 Enclosed here: M for the tube around x(t) rounded to floats, and the defect. In floats, so not proven: the largest |P| and |P⁻¹| (at 9 points per subinterval),
 the solution z, and its maximum inside a subinterval. As a check of `closing.py` we compared, for hydrogen at every third subinterval, the bound for the 1e-22 solution with its distance
-to the 1e-26 solution: the distance is at most 1e-4 of the bound. So the bound is not too small there, and far from sharp. The bound on the error of the delay that comes out (1.5e-26 s for GRI-Mech 3.0) is therefore an estimate.
+to the 1e-26 solution: the distance is at most 1e-4 of the bound. So the bound is not too small there, and far from sharp. The bound on the error of the delay that comes out (1.5e-26 s for GRI-Mech 3.0) is therefore an estimate. The checker of section 4 does these steps in ball arithmetic.
 
 The frame has a new difficulty. From about 8.3e-4 s on, a pair of eigenvalues of J near −6.7e6 /s is complex (looked at in the reduced case). Then no Q makes Qᵀ J Q triangular for long, and Q keeps
 turning, with a fast flip every 1e-5 s or so. There 29 subintervals (32 in the reduced case) stay above the exp(0.1) limit, up to exp(0.92). Splitting them for the enclosure was enough.
@@ -333,8 +377,8 @@ turning, with a fast flip every 1e-5 s or so. There 29 subintervals (32 in the r
 Changed after seeing results: the step control. It first looked at the defect only at the start of a piece. A test with a known solution showed that in the fast variables the defect between
 the nodes can be up to about 1e6 times larger. It now also looks at two points between nodes, and all solutions in the table were computed after that. The rule was not changed.
 
-So for methane one thing is missing: a checker for c), with x(t) and P in the certificate. It has to enclose P⁻¹(J P − P') as a function of time: an interval for J times an interval for P
-would lose the cancellation below the diagonal. `enclose.py` does this. The bounds of |P| and |P⁻¹|, the joints, z in ball arithmetic and the crossing of T0 + 400 K are missing.
+What was missing after this was a checker for c), with x(t) and P in the certificate, and with |P|, |P⁻¹|, the joints, z and the crossing of T0 + 400 K in ball arithmetic. `check_frame.py` is that checker;
+sections 2 and 4 have the argument and the results.
 
 Another limit is the NASA breakpoints. GRI-Mech 3.0 has a species with Tmid = 1478 K and most at 1000 K, so 1500 K was chosen to avoid
 crossings. A start below 1478 K needs the crossing argument of section 1.
@@ -379,16 +423,16 @@ delay but do not bound it; we saw only titles and abstracts.
 |---|---|---|
 | Hydrogen-size mechanisms, one NASA range | **Go** | Proved intervals at 1100 and 1200 K, checked in 12 s |
 | Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
-| Methane with bound c) | **Go** for a checker; no proof yet | Bound 3.6e-6 of the tube at r = 1e-10, around a solution with enclosed defect, 1.4 CPU hours; frame maxima and z in floating point; no checker |
+| Methane with bound c) | **Go**: proved for one mixture, temperature and pressure | Certificate accepted by `check_frame.py` in 78 CPU minutes, after a repair of how it proposes w |
 
-- **Proved**, given the trusted code: the intervals of section 4.
+- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the one methane case. For methane the trusted code includes `check_frame.py`, which no second engine has attacked yet.
 - **Tested:** f and J against Cantera and differences, the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
-- **Measured without proof:** both methane delays, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
+- **Measured without proof:** the delay of the reduced methane mechanism, the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
-- **Conjectured:** that a checker with the remaining steps in ball arithmetic closes too, at a similar cost.
+- **Conjectured:** nothing here. An earlier version conjectured that such a checker would close for methane at a similar cost; it does.
 
-Only one mechanism, one mixture, one pressure and two temperatures were tried. Near the explosion limits the growth can be much larger, and we have not looked.
+For hydrogen one mechanism, one mixture, one pressure and two temperatures were tried, for methane one of each. Near the explosion limits the growth can be much larger, and we have not looked.
 
 ## 8. Commands
 
@@ -399,6 +443,10 @@ Only one mechanism, one mixture, one pressure and two temperatures were tried. N
     uv run python experiments/vign1/enclose.py gri30 --all --parts 8 --nodes 32    # about 1.6 CPU hours; --nodes 0: first row
     uv run python experiments/vign1/collocation.py gri30    # also h2, gri30-c2; --degree 16 --tolerance 1e-22
     uv run python experiments/vign1/closing.py gri30    # 1.4 CPU hours together with the line before, 2 processes
+    uv run python experiments/vign1/certify.py gri30 out/gri30.json    # 89 CPU minutes, 23.37 MB
+    uv run python experiments/vign1/check_frame.py out/gri30.json cache/grimech30.dat cache/thermo30.dat --jobs 2    # 78 CPU minutes
+    uv run python experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+    uv run python experiments/vign1/stored.py store out/gri30.json gri30    # diagnosis only: keeps the enclosures, then `march` repeats the rest
     uv run python experiments/vign1/search.py out/h2.json
     uv run python experiments/vign1/check.py out/h2.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
     uv run python experiments/vign1/compare.py out/h2.json
@@ -407,4 +455,4 @@ Only one mechanism, one mixture, one pressure and two temperatures were tried. N
 The 16-node row is from an earlier `enclose.py` (commit "[Ignition] Let the frame follow the fitted solution"), before the second shortening; `--nodes 16` now shortens as well.
 
 "Wide" is `--tolerance 1e-12 --degree 24 --bits 60 --order 16 --growth-step 0.2`. "Cheap" is `--tolerance 1e-9 --degree 12 --bits 60
---order 12 --growth-step 0.4 --kelvin-step 8 --box 0.01`. The certificates (about 0.4 MB) are not committed; the search makes them again.
+--order 12 --growth-step 0.4 --kelvin-step 8 --box 0.01`. The certificates of `search.py` (about 0.4 MB) are not committed; the search makes them again.
