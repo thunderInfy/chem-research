@@ -7,13 +7,15 @@
 
 which is a width of 5.3e-15 of the delay. A separate checker re-checks the certificate in 12 s. For methane/air at 1500 K the
 same kind of bound would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
-with about 40 correct digits and an estimated 26 CPU days with our code. Another bound (moving coordinates) grows by about 7e4 there, in floating
-point, with the losses inside each step and between steps included. So a checker for it is worth building. We have not built it.
+with about 40 correct digits and an estimated 26 CPU days with our code. Another bound (moving coordinates) grows by about 1.5e4 there, with
+its rates enclosed over whole steps and not only sampled. The path and the product of the steps are still floating point, so this proves
+nothing about methane. It does make a checker worth building. We have not built it.
 
 This is a statement about a model: a mechanism, its thermo data and an ideal reactor. It says nothing about how long real
 hydrogen takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than this width.
 
-Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py).
+Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
+[tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py).
 
 ## 1. The claim and what it assumes
 
@@ -198,16 +200,34 @@ subintervals, half of that in a twentieth of them (near t = 0, and where C2H3, C
 (looked at for 29 variables). With 360 to 5040 equal steps GRI-Mech 3.0 gives 1e45 to 3e48 for constant coordinates, 2e12 to 3e20 for eigenvectors and
 2700 to 3400 for exact following. If S follows the solution too, exact following gives 4e5 to 2e6.
 
-We had set the limit for "worth building" at 1e6 before measuring. That is a judgement, not derived. 7.4e4 is below it. With J from every second
+We had set the limit for "worth building" at 1e6 before measuring. That is a judgement, not derived. 7.4e4 is below it. Equal subintervals alone did not
+meet the limit; we added the rule that shortens them after seeing that. With J from every second
 time it is 8.5e4, with 17 points instead of 9 the same, with 1684 subintervals 1.6e4.
 A relative width of 1e-7 in J costs a factor of 1.2, 1e-6 a factor of 4, and 1e-5 a factor of 450. So the tube must be thin; we estimate that
 tolerance 1e-16 is about enough, with little to spare.
-The bounds need 744 subintervals instead of 353, about 6 minutes if the products with P cost little (estimated).
+
+**Enclosed instead of sampled** (`enclose.py`). Here the matrix that bounds z' is enclosed in ball arithmetic for every time of a subinterval and
+every x with |x_i − x_i(t)| ≤ r |x_i|, |x_i| its largest value there or, if larger, at 3.7 µs. GRI-Mech 3.0; subintervals split in up to 8 parts where that helps:
+
+| Coordinates Q | Subintervals | Sampled | r = 0 | r = 1e-10 | r = 1e-8 | r = 1e-7 | CPU: frame + enclosure |
+|---|---|---|---|---|---|---|---|
+| As in the table above | 744 | 9.4e5 | 1.4e6 | **1.4e6** | 1.6e6 | 7.3e6 | 0.3 + 0.7 h |
+| Following J on the fitted x(t), 16 nodes | 744 | 1.4e5 | 2.6e5 | **3.3e5** | 8.6e6 | 3.2e8 | 0.5 + 0.7 h |
+| The same, 32 nodes, shortened again by the exp(0.1) rule | 750 | 1.3e4 | 1.5e4 | **1.5e4** | 4.7e4 | 1.2e6 | 0.7 + 0.7 h |
+
+The rule set before these runs was: build the checker if the growth at r = 1e-10 is below 1e6 for under about 2 CPU hours. **The last two rows meet it, the
+first does not.** Without splitting all three give more than 1e108. The first row starts at 9.4e5 because its Q follows a slightly different J. The last row
+changes two things at once, so we cannot say which one helped. The frame times are upper estimates from wall times. Finding the parts to split adds 0.2 h.
+
+What this does not show. x(t) is a fit to a floating-point trajectory (tolerance 1e-9) and its defect was not looked at. It jumps where subintervals meet,
+in the first two rows at 287 of 743 joints by more than 2e-10 of |x_i|, so no single solution stays in the tube r = 1e-10; a real certificate needs a better x(t). The growth is a
+floating-point product, and the change of P and x at the joints is not in it (for P it is rounding, about 1e-14). It is one mechanism, one temperature,
+pressure and mixture, and we chose the splitting, the 32 nodes and the second shortening after seeing earlier results.
 
 So for methane at a reasonable cost two things are missing:
 
 1. A checker for c), with P in the certificate. It has to enclose P⁻¹(J P − P') as a function of time: an interval for J times an interval for P would lose the
-   cancellation below the diagonal. That this works at a similar growth is a conjecture.
+   cancellation below the diagonal. The enclosure above does this; the joints, the defect and the growth in ball arithmetic are missing.
 2. A stiff solver of high order that gives polynomials with a defect small enough.
 
 A third limit is the NASA breakpoints. GRI-Mech 3.0 has a species with Tmid = 1478 K and most at 1000 K, so 1500 K was chosen to avoid
@@ -253,13 +273,14 @@ delay but do not bound it; we saw only titles and abstracts.
 |---|---|---|
 | Hydrogen-size mechanisms, one NASA range | **Go** | Proved intervals at 1100 and 1200 K, checked in 12 s |
 | Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
-| Methane with bound c) | **Go** for a checker; no proof yet | Growth 7.4e4 with a frame a certificate can hold, floating point; no checker, no stiff solver |
+| Methane with bound c) | **Go** for a checker; no proof yet | Growth 1.5e4 at r = 1e-10 with enclosed rates, about 1.6 CPU hours; path and product in floating point; no checker, no stiff solver |
 
 - **Proved**, given the trusted code: the intervals of section 4.
 - **Tested:** f and J against Cantera and differences, the small system against quadrature, rejection of damaged certificates.
+- **Enclosed**, but only around a fitted path: the matrices behind the second table on c) in section 5.
 - **Measured without proof:** all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
-- **Conjectured:** that a checker for c) keeps a growth of that order with enclosures in place of points.
+- **Conjectured:** that the growth for c) stays of that order around a true solution, with the joints and the defect included.
 
 Only one mechanism, one mixture, one pressure and two temperatures were tried. Near the explosion limits the growth can be much larger, and we have not looked.
 
@@ -269,9 +290,12 @@ Only one mechanism, one mixture, one pressure and two temperatures were tried. N
     uv run python experiments/vign1/boxes.py
     uv run python experiments/vign1/scaling.py gri30 --steps 600
     uv run python experiments/vign1/frames.py gri30     # also h2 and gri30-c2; 17 minutes the first time, on a busy machine
+    uv run python experiments/vign1/enclose.py gri30 --all --parts 8 --nodes 32    # about 1.6 CPU hours; --nodes 0: first row
     uv run python experiments/vign1/search.py out/h2.json
     uv run python experiments/vign1/check.py out/h2.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
     uv run python experiments/vign1/compare.py out/h2.json
+
+The 16-node row is from an earlier `enclose.py` (commit "[Ignition] Let the frame follow the fitted solution"), before the second shortening; `--nodes 16` now shortens as well.
 
 "Wide" is `--tolerance 1e-12 --degree 24 --bits 60 --order 16 --growth-step 0.2`. "Cheap" is `--tolerance 1e-9 --degree 12 --bits 60
 --order 12 --growth-step 0.4 --kelvin-step 8 --box 0.01`. The certificates (about 0.4 MB) are not committed; the search makes them again.
