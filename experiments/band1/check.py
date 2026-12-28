@@ -14,6 +14,7 @@ Per claim: VERIFIED, REFUTED (a bound is proven false) or UNKNOWN (these data
 decide neither). Exit status 0 only if everything is VERIFIED.
 """
 import json
+import re
 import sys
 import time
 from fractions import Fraction
@@ -31,9 +32,12 @@ class Undecided(Exception):
 
 
 def exact(s):
-    """An exact rational from a string; floats are refused."""
+    """An exact rational from a string of ASCII characters: an integer, a fraction, or a decimal with an exponent of at most two
+    digits. Floats are refused, and so is what Fraction would also read: 1_100, spaces, a newline, the digits of other scripts."""
     if not isinstance(s, str):
         raise ValueError(f"numbers must be strings, got {s!r}")
+    if not re.fullmatch(r"[+-]?[0-9]+(/0*[1-9][0-9]*|(\.[0-9]+)?([eE][+-]?[0-9]{1,2})?)", s):
+        raise ValueError(f"not an integer, a fraction or a decimal: {s!r}")
     return Fraction(s)
 
 

@@ -293,7 +293,8 @@ def split_product(X, half=15):
     doubles, in any order. X holds integers in doubles."""
     hi = np.rint(X / 2.0**half)
     lo = X - hi * 2.0**half
-    assert X.shape[1] * float(max(abs(hi).max(), abs(lo).max()))**2 < 2**53
+    if not X.shape[1] * float(max(abs(hi).max(), abs(lo).max()))**2 < 2**53:            # not an assert: python -O drops those
+        raise ValueError("the sums of products are not below 2^53")
     q = hi @ lo.T
     return hi @ hi.T, q + q.T, lo @ lo.T
 

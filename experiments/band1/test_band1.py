@@ -165,6 +165,30 @@ class Rejects(unittest.TestCase):
                     finally:
                         sys.stdout = old
 
+    def test_numbers(self):
+        """`exact` serves the checkers of rhf1, rhf1k, rhf3, rhf3k and rhfpsp as well."""
+        good = {"0": 0, "-7": -7, "+7": 7, "007": 7, "0.25": Fraction(1, 4), "-2/6": Fraction(-1, 3), "3/010": Fraction(3, 10),
+                "0/5": 0, "1e3": 1000, "-0.5e-12": Fraction(-1, 2 * 10**12), "66961216E-9": Fraction(66961216, 10**9),
+                "1e-99": Fraction(1, 10**99)}
+        for s, x in good.items():
+            with self.subTest(s):
+                self.assertEqual(check.exact(s), x)
+        bad = ["1_100", "1/1_0", "1e1_0", "1\n", "\n1", " 1", "1 ", "1 /2", "1/ 2", "1/+2", "1/-2", "1/2/3", "1/2e3", "1.5/2", ".5", "5.",
+               "", "-", "--1", "1e", "1e1.5", "0x10", "nan", "inf", "1,5", "\u0661", "\uff11", "1/\u0662", "1.\u0665", "\u22121",
+               "1/0", "0/0", "-1/00", "1e100", "1e-100", "1e00001", "1e99999", 1, 1.0, True, None, ["1"]]
+        for s in bad:
+            with self.subTest(s), self.assertRaises(ValueError):
+                check.exact(s)
+
+    def test_huge_exponent_is_refused_at_once(self):
+        """10**999999999 would take minutes and hundreds of megabytes, so this is a process that can be stopped."""
+        code = f"import sys; sys.path.insert(0, {str(Path(check.__file__).parent)!r}); import check; check.exact('1e999999999')"
+        try:
+            done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=10)
+        except subprocess.TimeoutExpired:
+            self.fail("still computing after 10 s")
+        self.assertIn("ValueError", done.stderr)
+
     def test_ambiguous_shell(self):
         cert = load("si-ecut16")
         cert["model"]["form_factors_ry"]["03"] = "0.5"

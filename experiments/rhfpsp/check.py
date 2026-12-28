@@ -109,6 +109,8 @@ def parse(cert):
              for G, x in c["rho"]["coefficients"].items()}
     if len(p.rho) != len(c["rho"]["coefficients"]):
         raise ValueError("a coefficient of rho is given twice")
+    if [" ".join(map(str, G)) for G in p.rho] != list(c["rho"]["coefficients"]):
+        raise ValueError("the names of the coefficients of rho must be plain integers with one space between them")
     p.pairs = {}
     for row in c["kinetic"]:
         fields(row, ["a", "b", "E", "F"])

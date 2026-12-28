@@ -307,8 +307,7 @@ def test_c_w_against_long_sums(parts, monkeypatch):
 
 
 def test_conditions_of_the_proof_are_not_asserts(draft, monkeypatch):
-    """python -O drops asserts. (12) needs r > 2c + |G|, which r = 4 violates for |G| = 2. The one assert that is left guards float
-    products in an estimate that the checker does not call."""
+    """python -O drops asserts. (12) needs r > 2c + |G|, which r = 4 violates for |G| = 2."""
     q.setup(draft)
     monkeypatch.setattr(q.rhf3k, "RADIUS", 4)
     with pytest.raises(q.Undecided, match="RADIUS"):
@@ -317,7 +316,7 @@ def test_conditions_of_the_proof_are_not_asserts(draft, monkeypatch):
     assert "RADIUS" in why and out is None
     found = [(path.parent.name, f.name) for path in q.SOURCES for f in ast.walk(ast.parse(path.read_text())) if isinstance(f, ast.FunctionDef)
              for x in ast.walk(f) if isinstance(x, ast.Assert)]
-    assert found == [("rhfpsp", "split_product")]
+    assert found == []
 
 
 def printed(text):
@@ -470,6 +469,29 @@ def test_command_line_refuses_what_it_would_ignore(monkeypatch, tmp_path):
         with pytest.raises(SystemExit) as stop:
             q.main()
         assert stop.value.code == 2
+
+
+@pytest.mark.parametrize("path", [("E_low",), ("model", "a_bohr"), ("model", "pseudopotential", "C1"), ("proof", "nu"), ("proof", "kinetic", 0, "b"),
+                                  ("proof", "energy", "eta")], ids=lambda path: ".".join(map(str, path)))
+@pytest.mark.parametrize("text", ["1/0", "1_100", "1\n", " 1", "\u0661", "1e100"])
+def test_command_line_calls_a_bad_number_malformed(draft, path, text, monkeypatch, tmp_path, capsys):
+    cert = draft if "E_low" in draft else {**draft, "E_low": "-2", "E_high": "0"}
+    q.parse(cert)
+    (tmp_path / "cert").write_text(json.dumps(changed(cert, text, *path)))
+    monkeypatch.setattr("sys.argv", ["check.py", "run", str(tmp_path / "cert"), str(tmp_path / "log")])
+    monkeypatch.setattr(q, "enclosure", None)                              # nothing is to be computed
+    monkeypatch.setattr(q, "job", None)
+    assert q.main() == 1
+    assert capsys.readouterr().out.startswith("MALFORMED ValueError: ")
+    assert not (tmp_path / "log").exists()
+
+
+@pytest.mark.parametrize("name", ["1_1 1 1", "+1 1 1", "01 1 1", "1 1 1\n", "\u0661 1 1", "1  1 1"])
+def test_names_of_coefficients_are_written_in_one_way(draft, name):
+    rho = dict(draft["proof"]["rho"]["coefficients"])
+    rho[name] = rho.pop("1 1 1")
+    with pytest.raises(ValueError):
+        q.parse(changed(draft, rho, "proof", "rho", "coefficients"))
 
 
 # --- the log ----------------------------------------------------------------------------------------------------------------------
