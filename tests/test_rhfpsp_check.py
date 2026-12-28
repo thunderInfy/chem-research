@@ -12,12 +12,12 @@ from fractions import Fraction as Fr
 from itertools import permutations, product
 from pathlib import Path
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 import numpy as np
 import pytest
 from scipy.integrate import quad
 from scipy.special import erfc
 
+pytestmark = pytest.mark.xdist_group("rhfpsp check")            # one process: the tests share a complete run of the checker
 HERE = Path(__file__).parents[1] / "experiments" / "rhfpsp"
 
 
