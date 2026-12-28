@@ -62,13 +62,16 @@ function levels(name, basis, V; more...)
                        basis.Ecut, basis.fft_size, kgrid=ks)
     seconds = @elapsed bands = compute_bands(b, ks; n_bands=2, tol=1e-10, maxiter=300, ρ=zeros(b.fft_size..., 1))
     solver = only(bands.diagonalization)
+    # The residual norms in `solver` are 0 for a vector that converged some steps before the last one, so we compute them here.
+    H = Hamiltonian(bands.basis; ρ=zeros(b.fft_size..., 1))
+    residuals = [norm(H[i] * ψ[:, 1:1] - bands.eigenvalues[i][1] * ψ[:, 1:1]) for (i, ψ) in enumerate(bands.ψ)]
     width(k, i) = (index = [G[i] for G in G_vectors(b, k)]; maximum(index) - minimum(index))
     spread = maximum(width(k, i) for k in bands.basis.kpoints for i in 1:3)
     results[name] = Dict{String,Any}(
         "Ecut_Ha" => basis.Ecut, "fft_size" => collect(b.fft_size), "largest_index_difference" => spread,
         "plane_waves" => [length(G_vectors(b, k)) for k in bands.basis.kpoints],
         "at_1_half_0" => RY * bands.eigenvalues[1][1], "at_L" => RY * bands.eigenvalues[2][1],
-        "residuals_Ha" => [r[1] for r in solver.residual_norms], "iterations" => solver.n_iter,
+        "residuals_Ha" => residuals, "iterations" => solver.n_iter,
         "converged" => solver.converged, "seconds" => round(seconds; digits=1), (String(k) => v for (k, v) in more)...)
     save()
     println(name, ": ", results[name]["at_1_half_0"], "  ", results[name]["at_L"], "  residuals ", results[name]["residuals_Ha"])

@@ -57,3 +57,7 @@ interval is about 6e-7 wide. If A lies in the interval and D does not, the two d
 
 **Changes after this plan was committed**, before any level was computed: the self-consistent run and the runs with our density are two processes at the
 same time, with one thread each, to save time. Nothing else in the plan changes.
+
+**Change after the levels of A and B at 300 Ha and of A at 350 Ha had been seen.** The residual norm that DFTK reports was exactly 0 at (1, ½, 0). The solver
+leaves a 0 there for a vector that converged some steps before the last one. So we compute the norm of Hψ − λψ in Ha ourselves and use it in s. This can only make
+s larger at that point; the rule is the same. All runs with our density were made again with this change, and only these are in `levels.toml`.

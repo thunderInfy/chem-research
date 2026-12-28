@@ -1,0 +1,124 @@
+[A_E300]
+Ecut_Ha = 300.0
+at_1_half_0 = -0.08325441462207703
+at_L = -0.14121856158041096
+converged = true
+fft_size = [90, 90, 90]
+iterations = [22, 11]
+largest_index_difference = 40
+plane_waves = [25116, 25108]
+residuals_Ha = [8.559313605414309e-11, 6.162398489079133e-11]
+seconds = 17.2
+
+    [A_E300.W]
+    at_G_0 = -9.356941376264693e-19
+    coefficients = 45910
+    largest_difference = 2.871809633104573e-17
+    largest_in_DFTK_beyond_cutoff = 7.217158414427529e-18
+    sum_of_differences = 1.4728901862026554e-13
+
+[A_E350]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08325448870758888
+at_L = -0.1412186276031072
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [3.5633445866524284e-11, 5.494944527750341e-11]
+seconds = 21.1
+
+    [A_E350.W]
+    at_G_0 = -2.826956775665908e-18
+    coefficients = 45910
+    largest_difference = 2.816378465068496e-17
+    largest_in_DFTK_beyond_cutoff = 1.6450833438026668e-17
+    sum_of_differences = 1.5161693935163084e-13
+
+[B_E300]
+Ecut_Ha = 300.0
+at_1_half_0 = -0.08325441462768517
+at_L = -0.14121856158538657
+converged = true
+fft_size = [90, 90, 90]
+iterations = [22, 11]
+largest_index_difference = 40
+plane_waves = [25116, 25108]
+residuals_Ha = [8.908179214314626e-11, 6.139666578666335e-11]
+seconds = 17.0
+
+[B_E350]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08325448871401081
+at_L = -0.1412186276088065
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [4.2416581179150284e-11, 5.472230888663665e-11]
+seconds = 17.7
+
+[C_E350]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08325506683380236
+at_L = -0.14121914770714555
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [2.1852011481640615e-11, 5.48437764022645e-11]
+seconds = 8.8
+
+[D_E350]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08325506683868679
+at_L = -0.1412191477114811
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [5.0877026554685946e-11, 5.463483596782031e-11]
+seconds = 6.6
+
+[control_W0]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08325548870758888
+at_L = -0.14121962760310702
+change = "W_0 = -1e-6 Ry"
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [1.765298036039702e-11, 5.46466888849048e-11]
+seconds = 17.2
+
+[control_hartree]
+Ecut_Ha = 350.0
+at_1_half_0 = -0.08324182742583228
+at_L = -0.14120725651556199
+change = "Hartree part times 1 + 1e-5"
+converged = true
+fft_size = [96, 96, 96]
+iterations = [22, 11]
+largest_index_difference = 43
+plane_waves = [31684, 31686]
+residuals_Ha = [2.6452324370000218e-11, 5.4643875626470296e-11]
+seconds = 15.4
+
+[intervals]
+at_1_half_0 = [-0.08325504738870261, -0.08325441415673514]
+at_L = [-0.14121912478453322, -0.1412185611155633]
+
+[scf]
+converged = true
+density_change = 7.496276091439494e-11
+energy = -1.4058217644797626
+
+[versions]
+DFTK = "0.8.2"
+Julia = "1.10.14"
