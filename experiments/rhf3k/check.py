@@ -73,7 +73,8 @@ def c_w_squared(model, k, ts):
                 total += x * y
             length = arb(norm2(G, (0, 0, 0))).sqrt()
             s, c = RADIUS - 2 * cover - length, cover + length
-            assert s > 0
+            if not s > 0:
+                raise Undecided("the tail (12) needs a larger RADIUS")
             return (total + arb.pi() / model.unit**2 * (1 / s + c / s**2 + c**2 / (3 * s**3))).upper()
 
         worst = L((0, 0, 0)) / 8                            # every G with |G|^2 >= 8
@@ -139,7 +140,10 @@ def job(task):
     why = rhf3.count_levels((bits, raw, rho, k, ecut, top, [*levels, top]))
     if why:
         return why, None
-    powers = [c.man_exp() for c in c_w_squared(rhf3.Model(raw), k, ts)]                         # exact, and can be pickled
+    try:
+        powers = [c.man_exp() for c in c_w_squared(rhf3.Model(raw), k, ts)]                     # exact, and can be pickled
+    except Undecided as e:                                  # it cannot be pickled
+        return str(e), None
     return None, [Fraction(int(man)) * Fraction(2) ** int(exp) for man, exp in powers]
 
 

@@ -2,6 +2,7 @@
 
 The energy is compared with a self-consistent calculation written here, by dense diagonalisation. What the checker proves is an interval;
 the float energy must lie in it, a claim around it is VERIFIED, and a false claim never is."""
+import ast
 import copy
 import importlib.util
 import json
@@ -288,6 +289,20 @@ def test_c_w_against_long_sums(parts, monkeypatch):
         assert best < c2 < 1.3 * best
     image = [float(c) for c in q.rhf3k.c_w_squared(pot, (-k[2], k[0], -k[1]), ts)]
     assert image == pytest.approx(got, rel=1e-12)
+
+
+def test_conditions_of_the_proof_are_not_asserts(draft, monkeypatch):
+    """python -O drops asserts. (12) needs r > 2c + |G|, which r = 4 violates for |G| = 2. The one assert that is left guards float
+    products in an estimate that the checker does not call."""
+    q.setup(draft)
+    monkeypatch.setattr(q.rhf3k, "RADIUS", 4)
+    with pytest.raises(q.Undecided, match="RADIUS"):
+        q.rhf3k.c_w_squared(q.STATE["pot"], (Fr(0),) * 3, [Fr(1)])
+    task, why, out, *_ = q.job(("k", [0, 0, 0]))
+    assert "RADIUS" in why and out is None
+    found = [(path.parent.name, f.name) for path in q.SOURCES for f in ast.walk(ast.parse(path.read_text())) if isinstance(f, ast.FunctionDef)
+             for x in ast.walk(f) if isinstance(x, ast.Assert)]
+    assert found == [("rhfpsp", "split_product")]
 
 
 def printed(text):

@@ -204,10 +204,12 @@ def projector_sums(waves, C):
     if det == 0:
         raise ValueError("the columns of C are linearly dependent: wrong electron number")
     adjugate = (A.inv() * det).numer_denom()
-    assert adjugate[1] == 1
+    if adjugate[1] != 1:                        # not an assert: python -O drops those
+        raise band1.Undecided("the adjugate of an integer matrix is not an integer matrix")
     X = C * adjugate[0]                         # gamma = X C^T / det
     diagonal = [sum(X[b, j] * C[b, j] for j in range(rank)) for b in range(size)]
-    assert sum(diagonal) == rank * det          # the trace is exactly the rank
+    if sum(diagonal) != rank * det:
+        raise band1.Undecided("the trace of a projector is not its rank")
     # sum_b X_{b+G} C_b is one coefficient of a product of two polynomials, with G written in base M
     R = max(max(map(abs, G)) for G in waves)
     M = 4 * R + 1
