@@ -1,7 +1,9 @@
 """Tests on third-party files from tools/fetch.py. Skipped, and reported as skipped, when they are not in cache/."""
 import hashlib
+import re
 import sys
 import tomllib
+from collections import Counter
 from fractions import Fraction as F
 from math import log
 from pathlib import Path
@@ -14,9 +16,9 @@ from made_up import compare_rates, ln_kc_differences
 
 from chemcert import balance_check, check, search
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
-from chemcert.balance_search import certify
-from chemcert.mechanism import PRESSURE, imbalance
-from chemcert.reader import read_reactions, read_thermo
+from chemcert.balance_search import Search, certify
+from chemcert.mechanism import FROM_THERMO, NO_REVERSE, PRESSURE, ZERO_REVERSE, imbalance
+from chemcert.reader import ReadError, read_reactions, read_thermo
 from test_cantera import GRI30, compare_stoichiometry, compare_thermo
 
 ROOT = Path(__file__).parent.parent
@@ -114,3 +116,76 @@ def test_llnl_hydrogen_sizes(hydrogen):
         "51: ho2+oh=h2o+o2": (-1, ln_k(2.89e13, 0, -497) - ln_k(5.861e13, 0.24, 69080))}
     assert {name: int(c) for name, c in first["witness"]["cycle"].items()} == {n: c for n, (c, _) in by_hand.items()}
     assert abs(sum(c * x for c, x in by_hand.values())) / 6 == pytest.approx(float(F(first["lower"])), abs=1e-10)
+
+
+HEPTANE = "nc7_ver3.1_mech.txt", "n_heptane_v3.1_therm.dat.txt"
+
+
+@pytest.fixture(scope="module")
+def heptane():
+    return balance_check.load(*map(cached, HEPTANE), duplicates="first", repair_columns=True)
+
+
+def test_llnl_heptane_is_not_read_without_the_options():
+    with pytest.raises(ReadError, match="already defined"):
+        read_thermo(cached(HEPTANE[1]))
+    with pytest.raises(ReadError) as error:
+        read_thermo(cached(HEPTANE[1]), duplicates="first")
+    assert (error.value.line, error.value.species) == (5806, "C6H5C2H2")
+
+
+def test_llnl_heptane_reactions(heptane):
+    """The counts in notes/detailed-balance.md."""
+    lines, repeated = heptane.mechanism.reactions, heptane.thermo.repeated
+    assert (len(lines), len(heptane.excluded), len(heptane.entries), len(heptane.species)) == (2827, 808, 2014, 488)
+    assert Counter(reason for _, _, reason in heptane.excluded) == {
+        ZERO_REVERSE: 412, FROM_THERMO: 185, NO_REVERSE: 176, PRESSURE: 35}
+    assert not any(imbalance(r, heptane.thermo) for r in lines)
+    used = [name for name in heptane.mechanism.species if name in repeated]
+    assert len(used) == 80 and {name for name in used if repeated[name]} == {
+        "HOCHO", "OCHO", "HOCH2O", "CH2O2H", "CH3OCO", "IC4H10", "TC3H6OH"}
+    assert len(re.findall("[(]line", next(r for r in heptane.thermo.remarks if "REPAIRED" in r))) == 9
+
+
+def test_llnl_heptane_size_at_1000_k(heptane):
+    """Search and check at one temperature, and the worst cycle from numbers copied out of the file by hand."""
+    search, t = Search(heptane), F(1000)
+    for mode, expected in ((PRINTED, 25.610876), (COMPATIBLE, 25.569028)):
+        cycle, g = search.solve(mode, t)
+        lower, upper = search.lower(mode, cycle, t), search.upper(mode, g, t)
+        assert float(lower) == pytest.approx(expected, abs=1e-6) and 0 <= upper - lower < 1e-9
+        balance_check.check_cycle(heptane, mode, {n: str(c) for n, c in cycle.items()}, lower, t, t)
+        balance_check.check_potentials(heptane, mode, [(t, g)], upper)
+        ln_kc = [heptane.own_ln_kc(entry, t) for entry in heptane.entries]
+        own = max(float(max((low.at(t) - x).mid(), (x - high.at(t)).mid()))
+                  for x, (low, high) in zip(ln_kc, heptane.ends[mode]))
+        assert own >= float(lower)
+    # Several cycles are equally bad as printed. This is one of them.
+    lower = search.lower(PRINTED, search.solve(PRINTED, t)[0], t)
+
+    def ln_k(a, n, e):
+        return log(a) + n * log(1000) - e * 4.184 / 8314.46261815324
+
+    by_hand = {
+        "2867: TC3H6CHO+O2<=>IC3H5CHO+HO2": (-1, ln_k(2.725e-19, 0, 7240) - ln_k(1.390e11, -0.2, 17310)),
+        "2873: TC3H6CHO+CH3<=>IC3H5CHO+CH4": (1, ln_k(3.010e12, -0.32, -131) - ln_k(2.207e15, -0.85, 67900)),
+        "5208: NC5H11CHO+O2<=>NC5H11CO+HO2": (1, ln_k(2e13, 0.5, 42200) - ln_k(1e7, 0, 40000)),
+        "5218: NC5H11CHO+CH3<=>NC5H11CO+CH4": (-1, ln_k(1.7e12, 0, 8440) - ln_k(1.5e13, 0, 28000))}
+    assert sum(c * x for c, x in by_hand.values()) / 4 == pytest.approx(float(lower), abs=1e-10)
+    balance_check.check_cycle(heptane, PRINTED, {n: str(c) for n, (c, _) in by_hand.items()}, lower - F(1, 10**9), t, t)
+
+
+def test_llnl_heptane_equals_cantera(heptane, tmp_path):
+    """ck2yaml rejects the original thermo file, because it skips cards without their card number. So it gets a copy
+    with exactly the repairs that our reader reports, and --permissive for the repeated entries."""
+    lines = cached(HEPTANE[1]).read_text("latin-1").splitlines()
+    repaired = next(r for r in heptane.thermo.remarks if "REPAIRED" in r)
+    for number, what in re.findall("[(]line ([0-9]+): ([^)]*)[)]", repaired):
+        card = lines[int(number) - 1]
+        lines[int(number) - 1] = card[:43] + " G" + card[45:] if "phase" in what else card[:60].ljust(79) + "4"
+    thermo, out = tmp_path / "thermo.dat", tmp_path / "heptane.yaml"
+    thermo.write_text("\n".join(lines), "latin-1")
+    ck2yaml.convert(cached(HEPTANE[0]), thermo, out_name=out, quiet=True, permissive=True)
+    compare_rates(heptane.mechanism, out)
+    for t in (500, 1391, 2000):
+        assert max(map(abs, ln_kc_differences(heptane, out, t))) < 1e-10

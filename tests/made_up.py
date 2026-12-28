@@ -35,22 +35,26 @@ def problem(reactions, units="KELVINS", **changes):
 
 def compare_rates(mechanism, path):
     """Species, stoichiometry, efficiencies and A, n, E of every line against a file written by ck2yaml, which turns
-    a reaction with REV into two irreversible ones."""
+    a reaction with REV into two irreversible ones, or into one if A = 0."""
     data, gas = YAML(typ="safe").load(path), ct.Solution(str(path))
     assert list(mechanism.species) == gas.species_names
     theirs = iter(zip(data["reactions"], gas.reactions(), strict=True))
     for ours in mechanism.reactions:
         channels = [(ours.forward, ours.left, ours.right)]
-        if ours.reverse:
+        if ours.reverse and ours.reverse.a.value:
             channels.append((ours.reverse, ours.right, ours.left))
         for rate, left, right in channels:
             entry, reaction = next(theirs)
+            # Cantera 3 takes a species that stands on both sides, as in A+OH=B+OH, for the third body
+            spectator = {reaction.third_body.name: 1} if reaction.third_body else {}
+            spectator.pop("M", None)
             for side, reference in ((left, reaction.reactants), (right, reaction.products)):
+                reference = {n: reference.get(n, 0) + spectator.get(n, 0) for n in {**reference, **spectator}}
                 assert {n: float(v) for n, v in side.items() if n != "M"} == reference, ours.equation
             constant = entry.get("rate-constant") or entry["high-P-rate-constant"]
             assert [float(x.value) for x in (rate.a, rate.n, rate.e)] == [constant[k] for k in ("A", "b", "Ea")]
             given = {n: float(v) for n, v in ours.efficiencies.items()}
-            assert given == entry.get("efficiencies", {}), ours.equation
+            assert given == (entry.get("efficiencies") or {}), ours.equation
     assert next(theirs, None) is None
 
 
