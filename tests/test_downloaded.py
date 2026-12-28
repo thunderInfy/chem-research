@@ -14,7 +14,8 @@ from cantera import ck2yaml
 from flint import fmpq, fmpq_mat
 from made_up import compare_rates, ln_kc_differences
 
-from chemcert import balance_check, balance_count_check, check, collision_check, search
+from chemcert import (balance_check, balance_count_check, check, collision_check, collision_total,
+                      collision_total_check, search)
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_count_search import certify_counts
 from chemcert.balance_search import Search, certify
@@ -268,6 +269,60 @@ def test_gri30_against_the_collision_limit(gri):
     assert float(max(items, key=lambda i: F(i["low"]))["low"]) == pytest.approx(k / 2.5910e14, rel=1e-4)
 
 
+@pytest.fixture(scope="module")
+def gri_totals(gri):
+    return collision_total_check.Totals(gri)
+
+
+def test_gri30_totals_equal_cantera(gri, gri_totals):
+    """Every main sum at three temperatures. Cantera's own reactions are grouped by reactants here, without our reader."""
+    gas = ct.Solution(str(GRI30))
+    ours = {tuple(p.label.split(" + ")): p for p in gri_totals.sums.values()
+            if p.kind != collision_total_check.AT_HIGH_PRESSURE}
+    for t in (500, 1100, 2000):
+        gas.TP = t, ct.one_atm
+        theirs = {}
+        for reaction, kc in zip(gas.reactions(), gas.equilibrium_constants, strict=True):
+            collider = reaction.third_body.name if reaction.third_body else None
+            if collider == "M" or hasattr(reaction.rate, "high_rate"):
+                continue
+            k = reaction.rate(t) * 1000  # m3/kmol = 1000 cm3/mol
+            for side, value in ((reaction.reactants, k), (reaction.products, k / kc if reaction.reversible else 0)):
+                names = [name for name, count in side.items() for _ in range(int(count))]
+                pair = tuple(sorted(names + [collider] * bool(collider)))  # Cantera takes AR out of H+O2+AR=HO2+AR
+                if len(pair) == 2 and value:
+                    theirs[pair] = theirs.get(pair, 0) + value
+        assert theirs.keys() == ours.keys() and len(ours) == 333
+        for pair, total in ours.items():
+            terms = collision_check.Ratio(total, gri).terms(F(t), F(t))
+            k = sum(float(x.a) * exp(float(x.exponent(collision_check.ball(F(t)), collision_check.log_ball(F(t)))))
+                    for x in terms)
+            assert k == pytest.approx(theirs[pair], rel=1e-9), (pair, t)
+
+
+def test_gri30_totals_against_the_collision_limit(gri, gri_totals):
+    items = collision_total.certificate(gri_totals, FACTORS)["items"]
+    for item in items:
+        collision_total_check.verify(item, gri_totals.sums["+".join(item["channels"])], gri, FACTORS)
+    counts = {kind: [sum(i["class"] == kind and i["verdicts"][str(f)] == "REFUTED" for i in items) for f in FACTORS]
+              for kind in collision_total_check.CLASSES}
+    assert counts == {"complete": [2, 2, 0, 0], "complete for [M] -> 0": [0] * 4, "incomplete": [0] * 4,
+                      "with high-pressure limits": [1, 0, 0, 0]}
+    assert Counter(i["class"] for i in items) == {
+        "complete": 297, "complete for [M] -> 0": 36, "with high-pressure limits": 28}
+    assert not any(collision_total.only_in_total(items, gri, FACTORS).values())
+
+    # CH+NO by hand: lines 352-354 have no temperature dependence, sigma and eps are in lines 37 and 105 of the transport
+    # file. k_lim falls with T here, so the largest ratio is at 500 K.
+    item = next(i for i in items if i["direction"] == "CH + NO")
+    kb, na = 1.380649e-23, 6.02214076e23
+    x, mu = 500 / (80 * 97.53)**0.5, 13.019 * 30.006 / (13.019 + 30.006) * 1e-3 / na
+    omega = 1.16145 * x**-0.14874 + 0.52487 * exp(-0.7732 * x) + 2.16178 * exp(-2.43787 * x)
+    limit = na * ((2.75 + 3.621) / 2 * 1e-10)**2 * (8 * 3.141592653589793 * kb * 500 / mu)**0.5 * omega * 1e6
+    assert item["channels"] == ["352f", "353f", "354f"] and item["T"] == "500"
+    assert float(item["low"]) == pytest.approx((4.1e13 + 1.62e13 + 2.46e13) / limit, rel=1e-4)
+
+
 def test_llnl_hydrogen_against_the_collision_limit(hydrogen):
     transport = read_transport(cached("h2_v1a_tran.txt").read_text("latin-1"))
     p = collision_check.Problem(hydrogen.mechanism, hydrogen.thermo, transport, F(300), F(2500))
@@ -308,3 +363,12 @@ def test_jetsurf_2_pentyl():
     assert 1e12 < float(item["low"]) < 1.1e12
     # and with a6 of its isomer S2XC5H11 the ratio would be far below 1
     assert k / 2.90277e14 * exp((3407.02366 - .18841402e5) / 500) < 0.1
+
+    # tC4H9+O is above the limit only as a sum: lines 1769 and 1770 have k = 1.8e14 each
+    total = collision_total_check.Totals(p).sums["1769f+1770f"]
+    item = collision_total.certify_total(total, p, FACTORS)
+    collision_total_check.verify(item, total, p, FACTORS)
+    assert (item["class"], item["left_out"], item["T"]) == ("complete", [], "500")
+    assert float(item["low"]) == pytest.approx(3.6e14 / 2.85295e14, rel=1e-3)
+    found = collision_total.only_in_total([item], p, FACTORS)
+    assert [len(pairs) for pairs in found.values()] == [1, 0, 0, 0]
