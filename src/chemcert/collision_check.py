@@ -253,6 +253,16 @@ class Ratio:
 
 # --- The directions to test ---
 
+def ways(r):
+    """Both directions of a reaction line: (f or r, reactants, products, class, the printed rate it is computed from)."""
+    yield "f", r.left, r.right, FORWARD, r.forward
+    yield "r", r.right, r.left, *((EXPLICIT, r.reverse) if r.reverse else (THERMAL, r.forward))
+
+
+def channel(r, way, kind, rate):
+    return Channel(f"{r.line}{way}", kind, rate, {name: -v for name, v in r.nu.items()} if kind == THERMAL else None)
+
+
 class Problem:
     def __init__(self, mechanism, thermo, transport, first, last, definition=None):
         self.mechanism, self.thermo, self.transport = mechanism, thermo, transport
@@ -264,17 +274,13 @@ class Problem:
         self.excluded = []  # (line, "f" or "r", equation, reason)
         groups = {}
         for r in mechanism.reactions:
-            for way in "fr":
-                left, right = (r.left, r.right) if way == "f" else (r.right, r.left)
-                kind = FORWARD if way == "f" else EXPLICIT if r.reverse else THERMAL
-                rate = r.reverse if kind == EXPLICIT else r.forward
+            for way, left, right, kind, rate in ways(r):
                 reason = self._reason(r, kind, rate, left)
                 if reason:
                     self.excluded.append((r.line, way, r.equation, reason))
                     continue
                 key = tuple(sorted(left.items())), tuple(sorted(right.items())), r.falloff
-                nu = {name: -v for name, v in r.nu.items()} if kind == THERMAL else None
-                groups.setdefault(key, []).append(Channel(f"{r.line}{way}", kind, rate, nu))
+                groups.setdefault(key, []).append(channel(r, way, kind, rate))
         self.directions = {}
         for (left, right, falloff), channels in groups.items():
             kinds = {c.kind for c in channels}
@@ -395,27 +401,47 @@ MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, Attr
 
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
-    with open(certificate_path, encoding="utf-8") as handle:
-        cert = json.load(handle)
+    cert = read_certificate(certificate_path)
     try:
-        for field, value in hashes(*paths).items():
-            require(cert[field] == value, f"different {field}")
-        first, last = map(temperature, cert["range"])
-        require(first < last, "the range is empty")
-        factors = [Fraction(x) for x in cert["factors"]]
-        require(factors and min(factors) > 0, "the factors must be positive")
-        problem = load(*paths, first, last, cert["definition"], **cert["reading"])
-        require(cert["claim"] == CLAIM, "unknown claim")
-        require(cert["assumptions"] == assumptions(problem.definition, problem.mechanism.energy_unit),
-                "the assumptions are not the ones used")
-        items = {"+".join(item["channels"]): item for item in cert["items"]}
-        require(len(items) == len(cert["items"]), "a direction is given twice")
+        problem, factors = check_header(cert, paths, CLAIM, assumptions)
+        items = by_channels(cert["items"])
     except (Rejected, *MALFORMED) as err:
         return [], [f"certificate: {type(err).__name__}: {err}"], None
+    return *check_items(items, problem.directions, problem, factors, verify), problem
+
+
+def read_certificate(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def check_header(cert, paths, claim, assumed):
+    """(Problem, factors) of a certificate with this claim and the assumptions that `assumed` returns."""
+    for field, value in hashes(*paths).items():
+        require(cert[field] == value, f"different {field}")
+    first, last = map(temperature, cert["range"])
+    require(first < last, "the range is empty")
+    factors = [Fraction(x) for x in cert["factors"]]
+    require(factors and min(factors) > 0, "the factors must be positive")
+    problem = load(*paths, first, last, cert["definition"], **cert["reading"])
+    require(cert["claim"] == claim, "unknown claim")
+    require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit),
+            "the assumptions are not the ones used")
+    return problem, factors
+
+
+def by_channels(items):
+    found = {"+".join(item["channels"]): item for item in items}
+    require(len(found) == len(items), "a direction is given twice")
+    return found
+
+
+def check_items(items, directions, problem, factors, verify):
+    """(accepted, problems) for items that must be those of these directions, both keyed by name."""
     accepted, problems = [], []
-    for name in items.keys() - problem.directions.keys():
+    for name in items.keys() - directions.keys():
         problems.append(f"{name}: not a direction that is tested")
-    for name, direction in problem.directions.items():
+    for name, direction in directions.items():
         label = f"{name}: {direction.label}"
         if name not in items:
             problems.append(f"{label}: no certificate")
@@ -428,7 +454,7 @@ def check_file(certificate_path, *paths):
             problems.append(f"{label}: malformed ({type(err).__name__}: {err})")
         else:
             accepted.append(items[name])
-    return accepted, problems, problem
+    return accepted, problems
 
 
 def columns(rows):
@@ -436,10 +462,10 @@ def columns(rows):
     return ["  ".join(text.rjust(width) for text, width in zip(row, widths)) for row in rows]
 
 
-def count_lines(items):
+def count_lines(items, classes=CLASSES):
     """Verdicts by class and F. The last column counts the REFUTED ones that stay so for all values within the digits."""
     rows = [("class", "F", "tested", *VERDICTS, "REFUTED within digits")]
-    for kind in CLASSES:
+    for kind in classes:
         found = [item for item in items if item["class"] == kind]
         for f in found[0]["verdicts"] if found else ():
             counts = Counter(item["verdicts"][f] for item in found)

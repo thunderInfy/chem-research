@@ -54,6 +54,7 @@ class RateLine:
     efficiencies: dict = field(default_factory=dict)
     keywords: tuple = ()
     orders: dict = field(default_factory=dict)  # (keyword, species) -> order
+    data: tuple = ()  # the text between the slashes, for each of the keywords
 
     @property
     def nu(self):
@@ -138,6 +139,7 @@ def _auxiliary(entry, content, names, line):
             entry["orders"][key, name] = _numbers(order, line, key, 1)[0].value
         elif key in PRESSURE_KEYWORDS | OTHER_RATE_FORMS:
             entry["keywords"] += (key,)
+            entry["data"] += (data,)
         else:
             raise ReadError(line, None, "auxiliary line", f"unknown keyword or species {word!r}")
 
@@ -177,7 +179,8 @@ def read_mechanism(text):
                 raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
             reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, falloff=falloff,
                                   forward=Arrhenius(*_numbers(match.groups()[1:], line, "rate parameters")),
-                                  reverse=None, duplicate=False, efficiencies={}, keywords=(), orders={}))
+                                  reverse=None, duplicate=False, efficiencies={}, keywords=(), orders={},
+                                  data=()))
         elif section == "reactions":
             if not reactions:
                 raise ReadError(line, None, "auxiliary line", "no reaction before it")
