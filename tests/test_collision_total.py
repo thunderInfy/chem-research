@@ -1,0 +1,262 @@
+"""All reactions of A + B together against the collision limit, on made-up mechanisms, and tampering with the certificates.
+
+Species as in test_collision: A, B and C have the mass of one H atom, D2 that of two, and every Kc of A+B=C+C is 1."""
+import copy
+import json
+from fractions import Fraction as F
+from math import exp
+
+import pytest
+from made_up import mechanism_text, thermo_text
+from test_collision import TRANSPORT, k_lim, problem, run
+
+from chemcert import collision_check
+from chemcert import collision_total_check as check
+from chemcert.collision import missed
+from chemcert.collision_total import certify_total, only_in_total, shares
+
+FALLOFF = "A+B(+M)=>D2(+M) {:.12E} 0E0 0E0\nLOW/1E16 0E0 0E0/"
+
+
+def flat(share):
+    """A rate constant that is this share of k_lim(A+B) at 1000 K, and nearly so from 900 to 1100 K."""
+    return f"{share * k_lim(1000):.12E} 0E0 0E0"
+
+
+def hump(peak, at):
+    """A rate constant with k/k_lim = peak at this T, near its maximum."""
+    return f"{peak * k_lim(at) / (at**-5 * exp(-5)):.12E} -5E0 {5 * at}E0"
+
+
+def totals(reactions, first=900, last=1100, **options):
+    return check.Totals(problem(reactions, first, last, **options))
+
+
+def items(sums, *factors):
+    """{(pair, class): item}, each accepted by the checker."""
+    factors, found = [F(f) for f in factors], {}
+    for pair in sums.sums.values():
+        item = certify_total(pair, sums.problem, factors)
+        check.verify(item, pair, sums.problem, factors)
+        found[item["direction"], item["class"]] = item
+    return found
+
+
+# --- The sum ---
+
+def test_two_channels_exceed_the_limit_only_together():
+    sums = totals(f"A+B=>D2 {flat(0.7)}\nB+A=>C+C {flat(0.7)}")
+    found = items(sums, 1, 2)
+    (item,) = found.values()
+    assert item["channels"] == ["8f", "9f"] and item["direction"] == "A + B" and item["class"] == check.COMPLETE
+    assert item["verdicts"] == {"1": "REFUTED", "2": "VERIFIED"}
+    new = only_in_total(list(found.values()), sums.problem, [F(1), F(2)])
+    ((total, singles),) = new["1"]
+    assert total is item and new["2"] == []
+    assert [s["verdicts"]["1"] for s in singles] == ["VERIFIED", "VERIFIED"]
+    assert dict(shares(sums.sums["8f+9f"], sums.problem, F(1000))) == pytest.approx({"8f": 0.7, "9f": 0.7})
+
+
+def test_not_new_if_one_direction_exceeds_it_alone():
+    sums = totals(f"A+B=>D2 {flat(1.2)}\nA+B=>C+C {flat(0.7)}")
+    assert only_in_total(list(items(sums, 1).values()), sums.problem, [F(1)]) == {"1": []}
+
+
+def test_above_only_between_two_peaks():
+    """The channels peak at 800 and 1250 K with 0.75 k_lim. The sum is above k_lim between them and below at both ends."""
+    sums = totals(f"A+B=>D2 {hump(0.75, 800)}\nA+B=>C+C {hump(0.75, 1250)}", 300, 3000)
+    (item,) = items(sums, 1, 2).values()
+    assert item["verdicts"] == {"1": "REFUTED", "2": "VERIFIED"} and 800 < F(item["T"]) < 1250
+    assert missed([item], sums.problem, [F(300), F(3000)], sums.sums) == {"1": ["8f+9f"]}
+    assert len(only_in_total([item], sums.problem, [F(1)])["1"]) == 1
+
+
+def test_a_reaction_written_both_ways_counts_once_per_line():
+    """Kc = 1, so each line gives its k in both directions."""
+    sums = totals(f"A+B=C+C {flat(0.3)}\nC+C=A+B {flat(0.1)}")
+    assert {pair.label: [c.name for c in pair.channels] for pair in sums.sums.values()} == {
+        "A + B": ["8f", "9r"], "C + C": ["8r", "9f"]}
+    for name, share in (("8f+9r", 0.4), ("8r+9f", 0.8)):  # C + C has the factor 1/2 in the limit
+        ratio = collision_check.Ratio(sums.sums[name], sums.problem).at(F(1000))
+        assert exp(float(ratio)) == pytest.approx(share, rel=1e-9)
+
+
+def test_two_identical_reactants():
+    """0.3 + 0.3 of k_lim(A+B) is 1.2 of the limit for A + A."""
+    (item,) = items(totals(f"A+A=>D2 {flat(0.3)}\nA+A=>C+C {flat(0.3)}"), 1).values()
+    assert item["direction"] == "A + A" and item["verdicts"] == {"1": "REFUTED"}
+    assert float(F(item["low"])) == pytest.approx(1.2, rel=0.05)
+
+
+def test_negative_duplicate_is_part_of_the_sum():
+    lines = f"A+B=>D2 {flat(0.9)}\nDUPLICATE\nA+B=>D2 {flat(-0.4)}\nDUPLICATE\nA+B=>C+C {flat(0.4)}"
+    (item,) = items(totals(lines), 1).values()
+    assert item["channels"] == ["8f", "10f", "12f"] and item["verdicts"] == {"1": "VERIFIED"}
+
+
+def test_a_direction_that_returns_its_reactants_is_listed():
+    sums = totals(f"A+B=>D2 {flat(0.7)}\nA+B=>B+A {flat(0.7)}")
+    (item,) = items(sums, 1).values()
+    assert item["channels"] == ["8f"] and item["class"] == check.COMPLETE
+    assert sums.not_reactions == [("9f", "A+B=>B+A")]
+
+
+# --- What is left out ---
+
+MAIN = f"A+B=>C+C {flat(0.7)}\n"
+
+
+@pytest.mark.parametrize("line, kind, reasons", [
+    ("", check.COMPLETE, []),
+    ("A+D2=>B+D2 1E0 0E0 0E0", check.COMPLETE, []),  # another pair
+    ("A+B=>C+C 0E0 0E0 0E0", check.COMPLETE, []),  # no rate
+    (FALLOFF.format(1e14), check.LOW_DENSITY, [check.FALLOFF]),
+    ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/", check.LOW_DENSITY, [check.FALLOFF]),
+    ("A+B+M=>D2+M 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
+    ("A+B+C=>D2+C 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
+    ("A+B+A=>D2+A 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", check.INCOMPLETE,
+     [collision_check.OTHER_PRESSURE]),
+    ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [collision_check.OTHER_PRESSURE]),
+    ("A+B=>D2 1E13 0E0 0E0\nFORD/A 0.5/", check.INCOMPLETE, None),
+    ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", check.INCOMPLETE, None),
+    (FALLOFF.format(1e14) + "\nTROE/2E0 1E30 1E-30/", check.INCOMPLETE, [check.FALLOFF_UNKNOWN])])
+def test_the_three_kinds(line, kind, reasons):
+    sums = totals(MAIN + line)
+    (pair,) = (p for p in sums.sums.values() if p.reactants == ("A", "B") and p.kind != check.AT_HIGH_PRESSURE)
+    assert (pair.kind, [c.name for c in pair.channels]) == (kind, ["8f"])
+    assert len(pair.left_out) == (kind != check.COMPLETE) and all(x[0][:-1] == "9" for x in pair.left_out)
+    assert reasons is None or [reason for *_, reason in pair.left_out] == reasons
+
+
+def test_missing_thermo_for_a_reverse_makes_the_pair_incomplete():
+    sums = totals(MAIN + "D2=A+B 1E10 0E0 0E0", first=200)  # the thermo data begin at 300 K
+    (pair,) = sums.sums.values()
+    assert pair.kind == check.INCOMPLETE and pair.left_out == (("9r", "D2=A+B", collision_check.THERMO_RANGE),)
+
+
+def test_a_collider_that_could_be_two_species_is_left_out_of_both_pairs():
+    sums = totals(f"A+C+D2=>A+C+B+B 1E16 0E0 0E0\nA+D2=>B+B+B {flat(0.1)}\nC+D2=>B+B+B {flat(0.1)}\nA+C=>D2 {flat(0.1)}")
+    assert {p.label: p.kind for p in sums.sums.values()} == {
+        "A + D2": check.LOW_DENSITY, "C + D2": check.LOW_DENSITY, "A + C": check.COMPLETE}
+    assert all(p.left_out == (("8f", "A+C+D2=>A+C+B+B", check.COLLIDER),) for p in sums.sums.values() if "D2" in p.label)
+
+
+def test_three_reactants_without_a_collider_belong_to_no_pair():
+    sums = totals(MAIN + "A+B+C=>D2 1E16 0E0 0E0\n0.5A+0.5B=>C 1E0 0E0 0E0\nA+M=>B+M 1E0 0E0 0E0")
+    assert sums.no_pair == [("9f", "A+B+C=>D2"), ("10f", "0.5A+0.5B=>C")] and len(sums.sums) == 1
+
+
+def test_pairs_without_a_verdict():
+    transport = TRANSPORT.replace("D2 ", "X  ", 1)
+    sums = totals(MAIN + "A+D2=>B+D2 1E0 0E0 0E0\nC+C+M=>D2+M 1E16 0E0 0E0", transport=transport)
+    assert sums.no_limit == [("A + D2", collision_check.TRANSPORT + "no transport data")]
+    assert sums.only_left_out == [("C + C", "10f")] and [p.label for p in sums.sums.values()] == ["A + B"]
+
+
+def test_falloff_counts_only_in_the_second_sum():
+    found = items(totals(MAIN + FALLOFF.format(0.7 * k_lim(1000))), 1)
+    main, second = found["A + B", check.LOW_DENSITY], found["A + B", check.AT_HIGH_PRESSURE]
+    assert (main["channels"], main["verdicts"]) == (["8f"], {"1": "VERIFIED"})
+    assert (second["channels"], second["verdicts"]) == (["8f", "9f"], {"1": "REFUTED"})
+    assert main["refuted_extends"] and not second["refuted_extends"] and second["left_out"] == []
+
+
+@pytest.mark.parametrize("line, extends", [
+    ("A+B+M=>D2+M 1E16 0E0 0E0", True), ("A+B+M=>D2+M -1E16 0E0 0E0", False),
+    (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 -1E13 0E0 0E0/", False),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", True),
+    ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False)])
+def test_refuted_extends_only_without_negative_rates(line, extends):
+    sums = totals(MAIN + line)
+    assert sums.sums["8f"].extends is extends
+
+
+@pytest.mark.parametrize("form, expected", [
+    ("", True),
+    ("TROE/0.7 100 2000 5000/", True), ("TROE/0.7 100 2000/", True), ("TROE/0 1E-30 1E30/", False),
+    ("TROE/-18.5 246 28 50000/", True),  # as in JetSurF: Fcent is up to 19.5 exp(-T/246), and positive
+    ("TROE/1.5 1000 100/", False),  # 1.5 exp(-T/100) - 0.5 exp(-T/1000) changes sign at 122 K, below the range
+    ("TROE/1.5 100 1000/", True),
+    ("SRI/0.5 100 1000/", True), ("SRI/-1 0 1000/", False), ("SRI/0.5 100 1000 1.2 0.1/", True)])
+def test_which_falloff_forms_vanish(form, expected):
+    (r,) = problem(FALLOFF.format(1e14) + "\n" + form).mechanism.reactions
+    assert check.vanishes(r, F(300), F(3000)) is expected
+
+
+# --- The command and its certificates ---
+
+@pytest.fixture(scope="module")
+def files(tmp_path_factory):
+    """One pair of each kind: A + B is complete for [M] -> 0, A + A complete, and B + B incomplete."""
+    folder = tmp_path_factory.mktemp("total")
+    mechanism = (f"A+B=>C+C {flat(0.7)}\nB+A=>D2 {flat(0.7)}\n{FALLOFF.format(1e14)}\nA+A=>D2 {flat(0.1)}\n"
+                 f"B+B=>D2 {flat(0.1)}\nB+B=>C+C 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/")
+    contents = {"mech.txt": mechanism_text(mechanism), "therm.txt": thermo_text(), "tran.txt": TRANSPORT}
+    for name, text in contents.items():
+        (folder / name).write_text(text)
+    return [folder / name for name in contents]
+
+
+@pytest.fixture(scope="module")
+def written(files):
+    out = files[0].with_name("certificate.json")
+    done = run("chemcert", "collision", *files, "--range", 900, 1100, "--factor", 1, 2, "--total", "--out", out)
+    assert done.returncode == 0, done.stderr
+    for text in ("F = 1: 1\n    A + B [complete for [M] -> 0]: at least 1.4", "8f: A+B=>C+C", "9f: B+A=>D2",
+                 "left out  10f: A+B(+M)=>D2(+M) (falloff, vanishes as [M] -> 0)",
+                 "the verdict is about the total in the limit [M] -> 0",
+                 "VERIFIED holds for the listed channels only, not for the total"):
+        assert text in done.stdout, text
+    return out
+
+
+def test_command_and_checker(files, written):
+    checked = run("chemcert.collision_total_check", written, *files)
+    assert checked.returncode == 0 and "OK: every certificate checks" in checked.stdout
+    cert = json.loads(written.read_text())
+    assert [(i["direction"], i["class"]) for i in cert["items"]] == [
+        ("A + B", check.LOW_DENSITY), ("A + B", check.AT_HIGH_PRESSURE), ("A + A", check.COMPLETE),
+        ("B + B", check.INCOMPLETE)]
+    other = run("chemcert.collision_check", written, *files)  # the checker for single directions refuses it
+    assert other.returncode == 1 and "unknown claim" in other.stdout
+
+
+def pair(cert, k=0):
+    return cert["items"][k]
+
+
+TAMPERING = {
+    "channel dropped": (lambda c: pair(c).update(channels=["8f"]), "not a direction that is tested"),
+    "channel added": (lambda c: pair(c)["channels"].append("12f"), "not a direction that is tested"),
+    "channel twice": (lambda c: pair(c)["channels"].append("9f"), "not a direction that is tested"),
+    "left out not declared": (lambda c: pair(c).update(left_out=[]), "left-out directions"),
+    "left out for another reason": (lambda c: pair(c, 3)["left_out"][0].__setitem__(2, check.FALLOFF), "left-out directions"),
+    "kind": (lambda c: pair(c).update({"class": check.COMPLETE}), "wrong direction or class"),
+    "kind and left out": (lambda c: pair(c, 3).update({"class": check.COMPLETE, "left_out": []}), "left-out directions"),
+    "pair": (lambda c: pair(c).update(direction="A + A"), "wrong direction or class"),
+    "extends": (lambda c: pair(c, 1).update(refuted_extends=True), "wrong refuted_extends"),
+    "meaning": (lambda c: c["meaning"].update({check.LOW_DENSITY: c["meaning"][check.COMPLETE]}), "meaning"),
+    "apart": (lambda c: c["apart"]["no_limit"].append(["A + C", "no data"]), "in no sum"),
+    "missing": (lambda c: c["items"].pop(), "no certificate"),
+    "twice": (lambda c: c["items"].append(copy.deepcopy(pair(c))), "given twice"),
+    "verdict": (lambda c: pair(c).update(verdicts={"1": "VERIFIED", "2": "VERIFIED"}), "do not follow"),
+    "upper bound": (lambda c: pair(c).update(high="14e-1", low="1"), "upper bound is not proved"),
+    "lower bound": (lambda c: pair(c).update(low="1.9", high="1.95"), "does not reach the lower bound"),
+    "gap": (lambda c: pair(c)["nodes"].pop(), "the pieces miss the range"),
+    "digits": (lambda c: pair(c)["within_digits"].update(low="1.6"), "within the digits"),
+    "assumptions": (lambda c: c["assumptions"].pop(), "assumptions"),
+    "claim": (lambda c: c.update(claim=collision_check.CLAIM), "unknown claim"),
+    "hash": (lambda c: c.update(reactions_sha256="0" * 64), "different reactions_sha256")}
+
+
+@pytest.mark.parametrize("name", TAMPERING)
+def test_altered_certificates_are_rejected(name, files, written, tmp_path):
+    alter, complaint = TAMPERING[name]
+    cert = json.loads(written.read_text())
+    alter(cert)
+    path = tmp_path / "altered.json"
+    path.write_text(json.dumps(cert))
+    _, problems, _ = check.check_file(path, *files)
+    assert problems and any(complaint in text for text in problems), problems
