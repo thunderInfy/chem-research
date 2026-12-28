@@ -17,6 +17,10 @@ def read_yaml(path) -> Thermo:
         where = f"species entry {number}"
         if thermo["model"] != "NASA7" or len(thermo["temperature-ranges"]) != 3 or len(thermo["data"]) != 2:
             raise ReadError(where, name, "thermo", "expected NASA7 with two temperature ranges")
+        if name in species:
+            raise ReadError(where, name, "name", "given twice")
+        if thermo.get("reference-pressure", "101325") not in ("101325", "101325.0", "1.01325e+05", "1 atm", "1.0 atm"):
+            raise ReadError(where, name, "reference-pressure", "only 101325 Pa, which the checkers assume, is supported")
         try:
             tlow, tmid, thigh = map(parse_number, thermo["temperature-ranges"])
             low, high = (tuple(map(parse_number, row)) for row in thermo["data"])

@@ -234,3 +234,27 @@ def test_reverse_parameters_anywhere_on_a_line(line):
 def test_reactions_are_read_as_strictly_as_mechanisms(line):
     with pytest.raises(ReadError):
         read_reactions(f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0\n{line}\nEND\n")
+
+
+ENTRY = """- name: {name}
+  composition: {{H: 1}}
+  thermo:
+    model: NASA7
+    temperature-ranges: [200.0, 1000.0, 6000.0]
+    data:
+    - [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [2.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+"""
+
+
+@pytest.mark.parametrize("extra, message", [
+    ("", None), ("    reference-pressure: 1 atm\n", None), ("    reference-pressure: 1 bar\n", "reference-pressure"),
+    ("    reference-pressure: 1.0e+05\n", "reference-pressure"), (ENTRY.format(name="H"), "given twice")])
+def test_yaml_that_says_something_else(tmp_path, extra, message):
+    path = tmp_path / "thermo.yaml"
+    path.write_text("species:\n" + ENTRY.format(name="H") + extra)
+    if message:
+        with pytest.raises(ReadError, match=message):
+            read_thermo(path)
+    else:
+        assert list(read_thermo(path).species) == ["H"]
