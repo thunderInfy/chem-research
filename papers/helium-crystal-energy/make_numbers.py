@@ -155,15 +155,19 @@ def from_log(cert, path, check):
     tex |= {f"Share{name}": f"{100 * float(x.mid()) / float(high - low):.1f}" for name, x in parts.items()}
     tex |= {"Alpha": up(alpha, 5), "TwoB": up(twoB, 5), "Mismatch": up(mismatch, 5), "Beyond": up(detail["beyond the cutoff"], 5),
             "TauSum": up(pot.tau, 6), "TauFar": up(pot.tau_far, 2), "DeltaRy": up(pot.unit * ball(pot.delta), 2),
-            "NormW": up(pot.unit * ball(pot.modulus), 3), "HalfAfTau": up(terms["4A_f"] / 2 + terms["4 tau"] / 2, 3),
+            "NormW": up(pot.unit * ball(pot.modulus + pot.delta), 3), "HalfAfTau": up(terms["4A_f"] / 2 + terms["4 tau"] / 2, 3),
             "Hartree": check.decimal(check.above(detail["D(rho,rho)/2"]), 8, up=True)}
+
+    # The part of the mismatch that `enclosure` adds for its rounding: 2^-61 in every coefficient up to |G|^2 = g2.
+    rounding = pot.kappa * ball(sum(Fr(int(n), sum(i * i for i in G)) for n, G in zip(pot.sizes, pot.orbits))) / 2**122
+    tex |= {"RhoRounding": up(rounding.sqrt(), 2), "MismatchCost": micro(inside["Mismatch"], 3)}
 
     def extreme(value, largest):
         order = sorted(range(len(outs)), key=lambda i: value(outs[i]), reverse=largest)
         return [(value(outs[i]), at(listed[i][0], p.m)) for i in order[:2]]
 
     unit = pot.unit
-    tex |= {"UnitRy": show(unit, 6), "Kappa": show(pot.kappa, 6), "Omega": show(pot.omega, 6)}
+    tex |= {"UnitRy": show(unit, 6), "CountCRy": show(ball(p.c) * unit, 3), "Kappa": show(pot.kappa, 6), "Omega": show(pot.omega, 6)}
     (margin, where), (second, where2) = extreme(lambda r: Fr(r["margin"]), False)
     tex |= {"Margin": show(margin, 3, up=False), "MarginRy": show(unit * ball(margin), 2, up=False), "MarginAt": where,
             "MarginSecond": show(second, 3, up=False), "MarginSecondAt": where2}

@@ -40,9 +40,9 @@
 \begin{abstract}
 \noindent
 A plane-wave calculation of the energy of a crystal has four numerical errors: the finite basis, the finite $k$-grid, the
-self-consistent iteration that is stopped, and rounding. We bound their sum for one model: reduced Hartree--Fock (no exchange, no
+self-consistent iteration that is stopped, and rounding. We enclose the exact energy, free of all four, for one model: reduced Hartree--Fock (no exchange, no
 correlation), one helium atom per cell of a face-centred cubic lattice with $a=\nAlat$ bohr, and the local pseudopotential GTH-PADE-q2. The
-energy per cell of the infinite crystal lies in $[\nElow,\nEhigh]$~Ry, an interval of width $\nWidth$~Ry. The proof is on paper, with all
+energy per cell of the infinite crystal, the infimum over all its states, lies in $[\nElow,\nEhigh]$~Ry, an interval of width $\nWidth$~Ry. This is not an error bar on the output of a self-consistent calculation. The proof is on paper, with all
 steps given here; its hypotheses are checked at $\nOrbits$ $k$-points by a program that uses exact integers and ball arithmetic. An independent
 plane-wave code gives an energy inside the interval. The numbers are about the model, not about solid helium.
 \end{abstract}
@@ -55,7 +55,7 @@ one parameter and looking at the change. That is usually a good estimate, but it
 the energy of the model, with a complete basis and all $k$, lies between them.
 
 We answer this for one simple model. The method takes a trial density and trial orbitals from an ordinary calculation, with no assumption about
-their quality, and proves an interval from them. Poor trial data make the interval wide, not wrong.
+their quality, and proves an interval from them. Poor trial data make the interval wide, or make a check fail so that there is no interval. They do not make it wrong.
 
 We label statements as follows. \status{proven}: there is a proof on paper, given here. \status{checked}: a program has verified the statement with
 exact or interval arithmetic. \status{tested}: compared with an independent calculation, without proof. \status{estimate}: neither.
@@ -80,7 +80,7 @@ $\zone\Tr(D_k^2\gamma_k)$, where $D_k=-i\nabla+k$. Its density has the coefficie
   (\rho_\gamma)_G=2\zone\Tr\bigl(e^{-iG\cdot x}\gamma_k\bigr),\qquad (\rho_\gamma)_0=2 ,
 \end{equation}
 that is, $\Omega$ times the Fourier coefficients of the density in space. We use this normalisation for all densities. The states have the period of the
-lattice; no larger period is allowed for.
+lattice; no larger period is allowed for. Here and below, a number added to an operator, or compared with one, means that multiple of the identity.
 
 \paragraph{Energy.} For densities $f,h$ let
 \begin{equation}\label{eq:coulomb}
@@ -91,8 +91,8 @@ The energy per cell of the state $\gamma$ in the potential $V$, and the quantity
   E_V(\gamma)=2\zone\Tr\bigl[(D_k^2+V)\gamma_k\bigr]+\tfrac12\mathcal D(\rho_\gamma,\rho_\gamma),\qquad
   \Einf=\inf_\gamma E_V(\gamma).
 \end{equation}
-This is the reduced Hartree--Fock (rHF) model. That $\Einf$ is also the limit of the energies per cell of large finite systems is known for rHF
-crystals \cite{cll,cdl}; we have this from the summary in \cite{gl}, and we do not use it. Here $\Einf$ is defined by \eqref{eq:energy}.
+This is the reduced Hartree--Fock (rHF) model. $\Einf$ is defined by \eqref{eq:energy}, and the proof is about this number. According to the
+summary in \cite{gl} it is known for rHF crystals that the energies per cell of large finite systems converge to it \cite{cll,cdl}. No step of the proof uses this limit.
 
 \paragraph{Pseudopotential.} We take the local part of the Goedecker--Teter--Hutter form \cite{gth}, with the helium parameters of \cite{hgh}:
 \begin{equation}\label{eq:V}
@@ -191,7 +191,7 @@ is where convexity is used. Three things remain: the hypothesis on $\mu$, the me
 
 \subsection{From all \texorpdfstring{$k$}{k} to a grid}\label{sec:kgrid}
 
-The grid consists of the $m^3$ points of $\frac1m\Rec$ in $B$, with $m=\nGrid$; it is a Monkhorst--Pack grid \cite{mp} that contains $k=0$. We write $\grid{f}$ for the mean of $f$ over it.
+The grid consists of $m^3$ points of $\frac1m\Rec$, with $m=\nGrid$, one from each class modulo $\Rec$ (we take $B$ half open, so that it contains one point of each class). It is a Monkhorst--Pack grid \cite{mp} that contains $k=0$. We write $\grid{f}$ for the mean of $f$ over it.
 Every real $k$ is within $h=d/m$ of a point of $\frac1m\Rec$.
 
 The mean of a smooth periodic function over a grid converges fast, and exponentially if the function is analytic in a strip around real $k$. The lowest level is analytic there as long
@@ -242,10 +242,10 @@ $\sum_{G\ne0}|w_G|^2L_k(G)\le c(k)^2\,\frac{\Omega}{8\pi}\sum_G|G|^2|w_G|^2\le c
 \emph{Remark.} $c(k)$ is bounded in $k$, since $L_k(G)\le L_k(0)$ by the Cauchy--Schwarz inequality and $L_k(0)$ is continuous and periodic in $k$. So
 $|2\zone\Tr(w\gamma_k)|\le2\sup_kc(k)\,\zone\Tr[(D_k^2+t)\gamma_k]$ for every state and every admissible $w$, and with \eqref{eq:dual} $\cnorm{\rho_\gamma}$ is finite.
 
-\paragraph{The gap around a grid point.} For $z\in\C^3$ let $H(z)=(-i\nabla+z)^2+W$, where the square means $\sum_j(-i\partial_j+z_j)^2$ without a complex conjugate. For complex $z$ it is not self-adjoint.
+\paragraph{The gap around a grid point.} For $p\in\C^3$ let $H(p)=(-i\nabla+p)^2+W$, where the square means $\sum_j(-i\partial_j+p_j)^2$ without a complex conjugate. For complex $p$ it is not self-adjoint.
 
 \begin{lemma}\label{lem:gap}
-Let $k_0$ be a grid point, $(\theta,b)$ as in lemma~\ref{lem:kinetic} and $t>0$. Let $\zeta\in\C^3$, $s=|\zeta|$, and let $C=\kappa w$ with $\kappa\in\C$, $w$ admissible, $q=|\kappa|c(k_0)$. Put $Y_g=(g+M)/\theta$. If
+Let $k_0$ be a grid point satisfying \eqref{eq:gap}, $(\theta,b)$ as in lemma~\ref{lem:kinetic} and $t>0$. Let $\zeta\in\C^3$, $s=|\zeta|$, and let $C=\kappa w$ with $\kappa\in\C$, $w$ admissible, $q=|\kappa|c(k_0)$. Put $Y_g=(g+M)/\theta$. If
 \begin{equation}\label{eq:phi}
   \varphi=g-s^2-2s\sqrt{Y_g}-q\,(Y_g+t)>0,
 \end{equation}
@@ -255,9 +255,9 @@ then $H(k_0+\zeta)+C$ has no spectrum on the line $\re z=\mu$, and exactly one e
 The proof is in appendix~\ref{app:gap}. We need in addition that this eigenvalue stays in a fixed box.
 
 \begin{lemma}\label{lem:box}
-In lemma~\ref{lem:gap} let $\zeta=x+iy$ with $|x|\le h$, $|y|\le\eta$ real vectors, and $A=\theta-q>0$. An eigenvalue $e$ of $H(k_0+\zeta)+C$ with $\re e\le\mu$ satisfies
+In lemma~\ref{lem:gap} let $\zeta=x+iy$ with $|x|\le h$, $|y|\le\eta$ real vectors, and $A=\theta-q>0$. An eigenvalue $\lambda$ of $H(k_0+\zeta)+C$ with $\re\lambda\le\mu$ satisfies
 \begin{equation}\label{eq:box}
-  -b-\eta^2-qt-\frac{h^2}{A}\le\re e\le\mu,\qquad |\im e|\le2\eta R_1+2h\eta+q(R_1^2+t),
+  -b-\eta^2-qt-\frac{h^2}{A}\le\re\lambda\le\mu,\qquad |\im\lambda|\le2\eta R_1+2h\eta+q(R_1^2+t),
 \end{equation}
 where $R_1=\bigl(h+\sqrt{h^2+A(M+\eta^2+qt)}\,\bigr)/A$. (Condition \eqref{eq:phi} implies $A>0$.)
 \end{lemma}
@@ -281,19 +281,19 @@ Assume \eqref{eq:gap}.
 Here $r_{\rm box}$ belongs to the parameters of (i) and of (ii), respectively.
 \end{proposition}
 \begin{proof}
-Let $C=\kappa w$ with $|\kappa|c_*\le q$, and let $z=k+iy$ with $k,y$ real and $|y|\le\eta$. Some grid point $k_0$ (up to a vector of $\Rec$, which changes nothing) has $|k-k_0|\le h$, so $z=k_0+\zeta$ with
-$|\zeta|^2\le h^2+\eta^2$. By lemma~\ref{lem:gap}, $H(z)+C$ has exactly one eigenvalue $f_\kappa(z)$ left of $\re z=\mu$, and none on the line. For $\kappa=0$ and $y=0$ this is the first
+Let $C=\kappa w$ with $|\kappa|c_*\le q$, and let $p=k+iy$ with $k,y$ real and $|y|\le\eta$. Some grid point $k_0$ (up to a vector of $\Rec$, which changes nothing) has $|k-k_0|\le h$, so $p=k_0+\zeta$ with
+$|\zeta|^2\le h^2+\eta^2$. By lemma~\ref{lem:gap}, $H(p)+C$ has exactly one eigenvalue $f_\kappa(p)$ left of $\re z=\mu$, and none on the line. For $\kappa=0$ and $y=0$ this is the first
 claim of (i), and $f_0(k)=\lambda_1(k)$.
 
-The operators depend analytically on $z$ and $\kappa$, and the eigenvalue is simple and isolated. So $f_\kappa(z)$ is analytic in both, in a neighbourhood of the
-strip because \eqref{eq:phi} is a strict inequality. It is periodic with respect to $\Rec$, because $e^{-iG\cdot x}H(z)e^{iG\cdot x}=H(z+G)$ and $C$ commutes with $e^{iG\cdot x}$. By lemma~\ref{lem:box} it stays in one rectangle, the same for all $z$, with
-centre $e_0$. So $|f_\kappa(z)-e_0|\le r_{\rm box}$.
+The operators depend analytically on $p$ and $\kappa$, and the eigenvalue is simple and isolated. So $f_\kappa(p)$ is analytic in both, in a neighbourhood of the
+strip because \eqref{eq:phi} is a strict inequality. It is periodic with respect to $\Rec$, because $e^{-iG\cdot x}H(p)e^{iG\cdot x}=H(p+G)$ and $C$ commutes with $e^{iG\cdot x}$. By lemma~\ref{lem:box} it stays in one rectangle, the same for all $p$, with
+centre $\lambda_*$. So $|f_\kappa(p)-\lambda_*|\le r_{\rm box}$.
 
 On real $k$ write $f_\kappa(k)=\sum_{R\in\Lat}\hat f_Re^{ik\cdot R}$. Let $R\ne0$ and $y=-\eta R/|R|$. The function
 $\sigma\mapsto\zone f_\kappa(k+\sigma y)e^{-i(k+\sigma y)\cdot R}\,dk$ is analytic for $\im\sigma$ in a neighbourhood of $[0,1]$. For real $\sigma$ it is constant, since the integrand is periodic in $k$. So it is constant, and at $\sigma=i$ it gives
 \[
   \hat f_R=e^{y\cdot R}\zone f_\kappa(k+iy)e^{-ik\cdot R}dk
-        =e^{-\eta|R|}\zone\bigl(f_\kappa(k+iy)-e_0\bigr)e^{-ik\cdot R}dk,\qquad |\hat f_R|\le r_{\rm box}e^{-\eta|R|}.
+        =e^{-\eta|R|}\zone\bigl(f_\kappa(k+iy)-\lambda_*\bigr)e^{-ik\cdot R}dk,\qquad |\hat f_R|\le r_{\rm box}e^{-\eta|R|}.
 \]
 The grid mean of $e^{ik\cdot R}$ is 1 if $R\in m\Lat$ and 0 otherwise. So $\grid{f_\kappa}-\zone f_\kappa=\sum_{R\in m\Lat,R\ne0}\hat f_R$, which is at most $r_{\rm box}S_m(\eta)$ in modulus. With $\kappa=0$ this is \eqref{eq:A}.
 
@@ -378,7 +378,7 @@ The bound is of the order of $\sqrt\epsilon$: an orbital with energy error $\eps
 \subsection{The interval, and where each error enters}\label{sec:final}
 
 \begin{theorem}\label{thm:formula}
-Assume that at every grid point the hypotheses of lemma~\ref{lem:second} hold and $\ub\le U$, that $(\theta,b)$ satisfies lemma~\ref{lem:kinetic}, and that the conditions \eqref{eq:phi} of proposition~\ref{prop:kgrid} hold. Then
+Assume that at every grid point the hypotheses of lemma~\ref{lem:second} hold and $\ub\le U$, that $l$ is formed as in lemma~\ref{lem:temple} with $0\le\sigma\le1$ and $A_K>0$ for all $K$, that $(\theta,b)$ satisfies lemma~\ref{lem:kinetic}, and that the conditions \eqref{eq:phi} of proposition~\ref{prop:kgrid} hold. Then
 \begin{equation}\label{eq:final}
 \begin{aligned}
   \Einf&\ \ge\ 2\grid l-2\mathcal A-\tfrac12\mathcal D(\rhos,\rhos)-2\tau,\\
@@ -409,7 +409,7 @@ orbit. As trial orbitals at the other points we take the images of $v$; $\ub$ an
 \section{The checker}\label{sec:checker}
 
 The program \code{check.py}, with \code{kpoint.py} for one $k$-point, reads a \emph{certificate}: a file of 34~kB with the model, $\rhos$ (its coefficients are integer multiples of $2^{-\nRhoBits}$, given for $\nRhoOrbits$ orbits of $G$), $m$, $\nu$, $U$, the constants of table~\ref{tab:constants}, the cutoffs, and the claimed interval. The program
-verifies the hypotheses of theorem~\ref{thm:formula} and evaluates \eqref{eq:final}. It prints VERIFIED if the claimed interval contains the one it finds.
+verifies the hypotheses of theorem~\ref{thm:formula} and evaluates \eqref{eq:final}. It prints PROVEN with the interval it finds. Then each of the two claimed bounds gets its own verdict: VERIFIED if it follows from the interval found, REFUTED if it contradicts it, UNKNOWN otherwise. So PROVEN does not refer to the claim, and it is printed also when a claimed bound is UNKNOWN. The exit status is 0 only if both bounds are VERIFIED.
 
 \begin{table}[t]
 \centering
@@ -422,12 +422,12 @@ levels & $\nu=\nNu$, $U=\nUcap$ & Ry\\
 $\mathcal A$ & $\theta=\nEnergyA$, $b=\nEnergyB$, $\eta=\nEnergyEta$, $q=0$ & prop.~\ref{prop:kgrid}(i)\\
 $\mathcal B$ & $\theta=\nDensityA$, $b=\nDensityB$, $\eta=\nDensityEta$, $t=\nDensityT$, $q=\nDensityRel$ & prop.~\ref{prop:kgrid}(ii)\\
 $\alpha$ & $\theta=\nVectorsA$, $b=\nVectorsB$, $t=\nVectorsT$ & lemma~\ref{lem:trial}\\
-$S$ of \eqref{eq:S} & $\theta=\nKinTwoA$, $b=\nKinTwoB$, $c=\nCountC$, $E=\nCountE\,e$, $F=\nCountF\,e$ & lemma~\ref{lem:schur}\\
+$S$ of \eqref{eq:S} & $\theta=\nKinTwoA$, $b=\nKinTwoB$, $c\approx\nCountC\,e$, $E=\nCountE\,e$, $F=\nCountF\,e$ & lemma~\ref{lem:schur}\\
 lemma~\ref{lem:kinetic} & $(\theta,b)=(\nKinOneA,\nKinOneB)$ and $(\nKinTwoA,\nKinTwoB)$, $E=\nKinOneE\,e$, $F=\nKinOneF\,e$ & at $k=0$\\
 trial orbitals & all $|K|^2\le\nTrial\,e$ & \\
 \bottomrule
 \end{tabular}
-\caption{The parameters of the certificate. $b$, $t$, $c$ are in Ry and $\eta$ in bohr$^{-1}$; $e=(2\pi/a)^2=\nUnitRy$~Ry. The parameters were chosen by floating-point calculations; the proof does not depend on how. In lemma~\ref{lem:temple} the program picks one of the two pairs $(\theta,b)$, and $\sigma$, for each $k$.}
+\caption{The parameters of the certificate. $b$ and $t$ are in Ry and $\eta$ in bohr$^{-1}$; $e=(2\pi/a)^2=\nUnitRy$~Ry. The program adds $\nCountC\,e\,2^{-60}xx^{\mathsf T}$ with the integer vector $x$ of the trial orbital, so the $c$ of lemma~\ref{lem:second} is $\nCountC\,e\,|x|^2/2^{60}$, close to $\nCountC\,e$, about $\nCountCRy$~Ry; any $c>0$ will do for the proof. The parameters were chosen by floating-point calculations; the proof does not depend on how. In lemma~\ref{lem:temple} the program picks one of the two pairs $(\theta,b)$, and $\sigma$, for each $k$.}
 \label{tab:constants}
 \end{table}
 
@@ -439,7 +439,7 @@ The trial orbitals, an approximate Cholesky factor of $S$, and the choice of $(\
 
 \paragraph{What the final sum trusts.}
 Each $k$-point is one task. Its results ($l$, $\ub$, the density, $c(k)$, the margin of $S$) are appended to a \emph{log}, and the energy is summed from the log. The line of each task carries a hash of the model, $\rhos$, $m$, the parameters and the six source files, and a seal over its content. These find accidents, such as a line from another version or a damaged line. They
-do not protect against forgery, and they do not cover the versions of the libraries. Whoever takes the energy from our log trusts the log; whoever runs the program with a new log does not need ours.
+do not protect against forgery, and they do not cover the versions of the libraries. Whoever takes the energy from our log trusts the log; whoever runs the program with a new log, in the way described in section~\ref{sec:repro}, does not need ours. Two conditions stand behind that recipe. No other program may write to the log, because the program uses what the log holds when it starts. And the source files must not be edited during the run, because the hash is taken from the files on disk and not from the code that is already loaded.
 
 \paragraph{What is trusted in addition.}
 The proofs here, the program, Python's integers and fractions, integer arrays of numpy, python-flint, FLINT, and the computer. The checker is ordinary code, with tests but without a formal proof.
@@ -475,17 +475,17 @@ width & & $\nWidthMicro$ & \\
 \end{table}
 
 The density term is a square of a sum, so its share cannot be divided uniquely between trial orbitals, $k$-grid and SCF. We show the squares and the cross terms separately. The three distances in it are $\alpha\le\nAlpha$, $2\mathcal B\le\nTwoB$ and $\cnorm{\rhot-\rhos}\le\nMismatch$ (in Ry$^{1/2}$). The last contains the part of $\rhot$ beyond $|G|=30$~bohr$^{-1}$, at
-most $\nBeyond$. The SCF error is thus negligible. The largest part of the width comes from $\alpha$, a worst-case bound for the density error of the trial orbitals that is proportional to the square root of a small energy error. All four terms of \eqref{eq:width} are bounds, and the true errors may be much smaller.
+most $\nBeyond$. This mismatch of the two densities, with its cross terms, costs at most $\nMismatchCost\cdot10^{-6}$~Ry of the width. It does not bound the distance from $\rhos$ to a self-consistent density. The largest part of the width comes from $\alpha$, a worst-case bound for the density error of the trial orbitals that is proportional to the square root of a small energy error. All four terms of \eqref{eq:width} are bounds, and the true errors may be much smaller.
 
 Rounding alone cannot be read off the table. Some of its pieces are known: replacing the coefficients of $W$ by multiples of $2^{-44}$ in units of $e$ shifts any level by at most $\nDeltaRy$~Ry.
 
 \section{Comparison with DFTK}\label{sec:dftk}
 
-DFTK \cite{dftk} is a plane-wave code in Julia that shares no code with ours. We ran version $\nDftkVersion$ on the same model (kinetic, local and Hartree terms, no temperature), with a $\nDftkGrid^3$ grid of $\nDftkPoints$ inequivalent $k$-points and a cutoff of $\nDftkCutoff$~Ha. The plan, with the rule for the error estimate, was committed before any DFTK energy was computed. The result is
+DFTK \cite{dftk} is a plane-wave code in Julia that shares no code with ours. We ran version $\nDftkVersion$ on the same model (kinetic, local and Hartree terms, no temperature), with a $\nDftkGrid^3$ grid of $\nDftkPoints$ inequivalent $k$-points and a cutoff of $\nDftkCutoff$~Ha. By the author dates of the commits, the plan with the rule for the error estimate (12:32 UTC on 28 December 2026) came before the script (12:43) and the results (13:02); the commit dates are all 13:07:55, after a rebase. The result is
 \[
   E_{\rm DFTK}=\nDftkE\ \text{Ry},\qquad\text{estimated error }\nDftkErr\ \text{Ry}.
 \]
-The error is an \status{estimate}: the last change with the cutoff, plus the larger difference between the $8^3$ grid and two $6^3$ grids, plus the last SCF change. The energy lies inside the interval \status{tested}. It is $\nDftkAbove$~Ry above the lower end and $\nDftkBelow$~Ry below the upper end. Table~\ref{tab:dftk} gives the parts.
+The error is an \status{estimate}: the change with the cutoff from 300 to 350~Ha, measured on the $4^3$ grid, plus the larger difference between the $8^3$ grid and two $6^3$ grids, measured at 300~Ha, plus the last SCF change. The energy lies inside the interval \status{tested}. It is $\nDftkAbove$~Ry above the lower end and $\nDftkBelow$~Ry below the upper end. Table~\ref{tab:dftk} gives the parts.
 
 \begin{table}[t]
 \centering
@@ -505,7 +505,7 @@ Hartree & $\nDftkHartree$ & SCF & $\nDftkErrScf$\\
 \paragraph{What this test would miss.} Suppose our program had an error that moves the interval. The test would miss an interval that is too high by up to $\nDftkAbove$~Ry, or too low by up to $\nDftkBelow$~Ry. (Here it is the interval that moves and the DFTK energy that stays.) It would also miss a misreading of the form of the pseudopotential that both programs share. We compared the
 potential of DFTK with \eqref{eq:V} at 200 values of $|G|$ between 1 and 30~bohr$^{-1}$; the largest difference is $\nDftkFormula$~Ry. As a control, DFTK with half the Hartree term gives an energy $\nDftkControlBelow$~Ry below the interval, so the test does see an error of that size.
 
-\paragraph{Why the energy is near the lower end.} \status{estimate} This explanation was found after the result. The upper bound contains the density term, which is large only because it is a worst case. The lower bound contains only $2\mathcal A+2\tau=\nHalfAfTau$~Ry and the small $\grid{\ub-l}$ term, and these are close to the distance found.
+\paragraph{Why the energy is near the lower end.} \status{estimate} This explanation was found after the result. The upper bound contains the density term, which is large only because it is a worst case. The lower bound contains only $2\mathcal A+2\tau=\nHalfAfTau$~Ry and $2\grid{\ub-l}$, at most $\nPartLevels\cdot10^{-6}$~Ry, and these are close to the distance found.
 
 \section{Related work}\label{sec:related}
 
@@ -521,8 +521,14 @@ Kohn--Sham equations, \cite{aposteriori} gives a posteriori error bounds for ban
 \begin{itemize}
 \item \emph{The model.} See section~\ref{sec:result}. Nothing here bounds the difference between the model and helium.
 \item \emph{The method.} It needs a gap at every $k$ and a convex energy. The cost grows with the number of electrons and with the hardness of the potential; we have not tried another crystal with this program.
-\item \emph{The proofs} are on paper and are not formally verified. They were written in notes in the repository, and each was read once by a second reader, a separate language model. That reading covered the proofs behind section~\ref{sec:bounds} and appendix~\ref{app:proofs}, and found no error in them. It did not cover the arithmetic, any program, or the older notes beyond the proofs used here. Two further readings by a
-  language model covered the arithmetic of appendix~\ref{app:arith} with the program for one $k$-point, and the program \code{check.py}. They found inputs for which the first program accepted a false statement, and a way in which the second could reuse old results. We repaired these; the repairs have not been read again. No reader ran the programs, and none read this paper. Nobody outside has reviewed this work.
+\item \emph{The proofs} are on paper and are not formally verified. They were written in notes in the repository, and each was read once by a second reader, a separate language model. That reading covered the proofs behind section~\ref{sec:bounds} and appendix~\ref{app:proofs}, and found no error in them. It did not cover the arithmetic, any program, or the older notes beyond the proofs used here.
+\item \emph{The programs.} One reading covered the arithmetic of appendix~\ref{app:arith} with \code{kpoint.py}, and one \code{check.py}. They found inputs for which the first program accepted a false statement, and a way in which the second could reuse old results. We repaired these, and both programs were then read again.
+
+  \code{check.py} was read in full, with the earlier findings at hand, by a model of another family. It found no defect that affects a single run with a new log and unchanged files. The reuse of old results is repaired, except for a small gap that the two conditions of section~\ref{sec:checker} exclude. This reader ran parts of the program with the numerical work replaced by stubs, and recomputed the hash of the run and the list of orbits. It did not run the solver or the tests.
+
+  \code{kpoint.py} was read twice. One reading, by a model of another family, was cut off after its own search for errors and before it compared with the earlier findings; it found no error on the path that this certificate takes. The other, in full, was by a model of the same family as the one that wrote the repairs. It found the earlier errors repaired and no input that gives a false bound. It had seen a summary of the earlier findings, so its own search was not blind. It bounded every 64-bit intermediate value for this certificate by about $4.61\cdot10^{18}$, half of $2^{63}$. It did not run the checker or its tests.
+\item \emph{This paper} was read once, from its text alone, by a model of another family. That reader rederived the lemmas and recomputed the lattice sums, the constants, the orbit counts and the budget in ordinary floating point. It found no contradiction to the interval and no error in the derivations, but some statements that were wrong or imprecise. This is not a proof check, and the reader has not seen the corrections made afterwards.
+\item \emph{All these readings} were done by language models. No reader reproduced the full run or saw its log. No person has yet refereed the proofs or the programs, and nothing is formally verified.
 \item \emph{An earlier run} was spoiled by a bug in the floating-point code that made $\rhos$: it squared a complex orbital instead of its modulus. The checker, which forms the density from integers, gave a valid but useless interval, 0.0283~Ry wide, on a $36^3$ grid.
 \end{itemize}
 
@@ -532,7 +538,7 @@ The repository is \url{https://github.com/thunderInfy/chem-research}; the result
 \begin{center}\small\code{1225a9ea2332b5ed88e5c7ac034fa1e43ff3d639}\end{center}
 The programs need \code{uv}, which fetches the libraries.
 
-\paragraph{The full run} is one command, where \code{LOG} is the name of a new file:
+\paragraph{The full run} is one command. Make a fresh checkout of this commit, take for \code{LOG} a name that does not exist yet, start one run on it, and edit nothing in the checkout until it ends:
 \begin{verbatim}
 uv run experiments/rhfpsp/check.py run \
     experiments/rhfpsp/certificates/helium-40.json LOG
@@ -541,7 +547,7 @@ After the earlier run there were two complete runs, run~1 and run~2, with two ve
 
 Run~2, on which all numbers here rest, took $\nCpuHours$ CPU hours (the sum over the tasks) and 6418~s by the clock, with two processes on a virtual machine with an AMD EPYC 7B12 processor (2 cores, 4 threads). The largest memory of one process was $\nPeakGB$~GB. The libraries were \nVersions. The log is not in the repository. It has $\nLogBytes$ bytes and the SHA-256 hash
 \begin{center}\small\code{\nLogShaA}\\\code{\nLogShaB}\end{center}
-The sum for the energy trusts this log (section~\ref{sec:checker}).
+The hash identifies our log only: the lines hold CPU times and memory, and their order depends on the scheduling, so another run gives another hash. The sum for the energy trusts this log (section~\ref{sec:checker}).
 
 \paragraph{A short check} of three $k$-points takes about 20~s on the same machine. \code{LOG} must again be a new file, not the log of a full run:
 \begin{verbatim}
@@ -549,7 +555,7 @@ uv run experiments/rhfpsp/check.py trial \
     experiments/rhfpsp/certificates/helium-40.json LOG \
     0,0,0 20,20,20 40,20,0
 \end{verbatim}
-A triple $j$ stands for $k=\frac{2\pi}a\,j/m$. These are $k=0$, the point with the smallest margin, and the point with the highest $\ub$. The command shows, for each, the enclosure of $\lambda_1$ and that $\lambda_2\ge\nu$, for the operator $H(k)$ of the certificate, provided that the hypothesis of lemma~\ref{lem:kinetic} holds, which it does not check. It says nothing about the other orbits and gives no energy.
+A triple $j$ stands for $k=\frac{2\pi}a\,j/m$. These are $k=0$, the point with the smallest margin, and the point with the highest $\ub$. The command prints for each, among other things, the enclosure of $\lambda_1$ and the margin of $S$; a margin that is not negative is what shows $\lambda_2\ge\nu$. This is for the operator $H(k)$ of the certificate, provided that the hypothesis of lemma~\ref{lem:kinetic} holds, which it does not check. It says nothing about the other orbits and gives no energy.
 
 \paragraph{The numbers in this paper} are written by \code{make\_numbers.py} in the directory of the paper, from the certificate, the log and the stored DFTK results. The DFTK runs are described in \code{experiments/rhfpsp/dftk}.
 
@@ -583,13 +589,13 @@ $\frac{-1}{2\pi i}\oint_\Gamma(H(k_0+\xi\zeta)+\xi C-z)^{-1}dz$ is continuous in
 
 \subsection{Proof of lemma \ref{lem:box}}\label{app:box}
 
-Let $u$ be a unit eigenvector for $e$, $D=D_{k_0}$ and $\kappa_u=\norm{Du}^2$. The vector $p=\ip u{Du}$ is real and $|p|\le\sqrt{\kappa_u}$. As $\zeta\cdot\zeta=|x|^2-|y|^2+2i\,x\cdot y$,
+Let $u$ be a unit eigenvector for $\lambda$, $D=D_{k_0}$ and $\kappa_u=\norm{Du}^2$. The vector $p=\ip u{Du}$ is real and $|p|\le\sqrt{\kappa_u}$. As $\zeta\cdot\zeta=|x|^2-|y|^2+2i\,x\cdot y$,
 \[
-  e=\ip u{Hu}+2(x+iy)\cdot p+|x|^2-|y|^2+2i\,x\cdot y+\ip u{Cu},\qquad |\ip u{Cu}|\le q(\kappa_u+t).
+  \lambda=\ip u{Hu}+2(x+iy)\cdot p+|x|^2-|y|^2+2i\,x\cdot y+\ip u{Cu},\qquad |\ip u{Cu}|\le q(\kappa_u+t).
 \]
 With $\ip u{Hu}\ge\theta\kappa_u-b$ from \eqref{eq:kinetic}, the real part gives
 \[
-  \mu\ \ge\ \re e\ \ge\ A\kappa_u-2h\sqrt{\kappa_u}-(b+\eta^2+qt).
+  \mu\ \ge\ \re\lambda\ \ge\ A\kappa_u-2h\sqrt{\kappa_u}-(b+\eta^2+qt).
 \]
 The right side is at least $-h^2/A-(b+\eta^2+qt)$, the lower end in \eqref{eq:box}. Read as a quadratic inequality for $\sqrt{\kappa_u}$, with $\mu+b=M$, it gives $\sqrt{\kappa_u}\le R_1$. The imaginary part is $2y\cdot p+2x\cdot y+\im\ip u{Cu}$, at most $2\eta R_1+2h\eta+q(R_1^2+t)$ in modulus. That \eqref{eq:phi} implies $A>0$ was shown in \ref{app:gap}. \qed
 
@@ -604,7 +610,7 @@ Let $Q=\tilde P-P$, $P^\perp=1-P$ and $|H-\mu|=:N$. Then $P$ commutes with $N$, 
 
 \emph{Kinetic energy.} With $T=D_k^2+t$, \eqref{eq:kinetic} gives $T\le(N+M)/\theta+t$. As $N\ge g$, $T\le\beta N$ with $\beta=\bigl(\frac{g+M}\theta+t\bigr)/g$. On the range of $P$, where $H=\lambda_1\le\mu-g$, $PTP\le\bigl(\frac{\mu-g+b}\theta+t\bigr)P=t'P$.
 
-\emph{Diagonal blocks.} For a finite-rank operator $Z\ge0$, lemma~\ref{lem:relative} gives $|\Tr(wZ)|\le c(k)\Tr(TZ)\le c(k)\beta\Tr(NZ)$. We use this for $Z=-PQP$ and for $Z=P^\perp QP^\perp$. By \eqref{eq:excess} the two together give at most $c(k)\beta\epsilon$.
+\emph{Diagonal blocks.} For a finite-rank operator $Z\ge0$, lemma~\ref{lem:relative} gives $|\Tr(wZ)|\le c(k)\Tr(TZ)\le c(k)\beta\Tr(NZ)$. This needs the range of $Z$ to lie in the form domain. We use it for $Z=-PQP$ and for $Z=P^\perp QP^\perp$. The range of the first is contained in the span of the eigenfunction, that of the second in the span of $P^\perp v$, which is the trigonometric polynomial $v$ minus a multiple of the eigenfunction. Both lie in the domain of $H$. By \eqref{eq:excess} the two together give at most $c(k)\beta\epsilon$.
 
 \emph{Off-diagonal blocks.} Let $X=P^\perp QP$. The other block is $X^*$, so both together contribute $2\re\Tr(wX)$. By lemma~\ref{lem:relative} and the Cauchy--Schwarz inequality for the Hilbert--Schmidt norm $\norm\cdot_{\rm HS}$, and with $X=XP$,
 \[
@@ -645,13 +651,13 @@ The program uses $r=20\cdot2\pi/a$. The supremum in \eqref{eq:cw} runs over infi
 
 This appendix gives the reductions that make the checks of section~\ref{sec:levels} exact. Energies here are in units of $e=(2\pi/a)^2$, so that $|K|^2$ is a rational number with denominator $m^2$.
 
-\paragraph{The potential.} The coefficients of $W/e$ are enclosed in balls. The program picks a multiple $w_G$ of $2^{-44}$ near each, equal on symmetry orbits, and bounds $\delta=\sum_G|W_G/e-w_G|$. The operator with $w$ in place of $W/e$ differs from $H/e$ by at most $\delta$ in norm. So all checks are made for the rational operator $D_k^2+w$ with $\nu+\delta$ in place of $\nu$, $b-\delta$ in place of $b$ where $b$ is to be proven, and $b+\delta$ where it
-is used; then $\delta$ is subtracted from $l$ and added to $\ub$. ($\nu$, $b$, $l$ and $\ub$ are here in units of $e$.) In Ry the shift is at most $\nDeltaRy$.
+\paragraph{The potential.} The coefficients of $W/e$ are enclosed in balls. The program picks a multiple $w_G$ of $2^{-44}$ near each, equal on symmetry orbits, and bounds $\delta=\sum_G|W_G/e-w_G|$. The operator with $w$ in place of $W/e$ differs from $H/e$ by at most $\delta$ in norm. So all checks are made for the rational operator $D_k^2+w$. The numbers $\theta$, $|K|^2/e$ and $w_G$ are rational and enter exactly. $\nu/e$ and $b/e$ are irrational, since $e$ contains $\pi^2$. They are enclosed in balls and, after the shift by $\delta$, replaced by
+fractions, each rounded in the safe direction: $\nu/e+\delta$ up; $b/e-\delta$ down where $b$ is to be proven; $b/e+\delta$ up where it is used. The Rayleigh quotient of the trial orbital is exact for the rational operator. Only at the end is $\delta$ added for $\ub$, and subtracted for $l$. From here on, $\nu$ and $b$ stand for these fractions. In Ry the shift is at most $\nDeltaRy$.
 
-\paragraph{The lists of waves.} The lists $P$, $Q_1$ and that of the trial orbital must be complete. The number of $K$ with $|K|^2\le E$ is counted a second time, line by line with exact integer square roots, and compared.
+\paragraph{The lists of waves.} The lists $P$, $Q_1$ and that of the trial orbital must be complete. The program tests that every wave on a list belongs to $k+\Rec$, has the stated $|K|^2$, lies within the cutoff and is listed once. It also counts all $K$ within the cutoff, line by line with exact integer square roots. A list of valid and distinct waves with as many entries as there are waves contains them all.
 
 \paragraph{The matrix $S$.} The entries of $X_{PP}$ and $X_{PQ_1}$ are rounded to multiples of $2^{-28}$. The change is a symmetric matrix with the blocks $PP$, $PQ_1$ and $Q_1P$. A bound $\varepsilon$ on its Frobenius norm is added to $\nu$, before $\Delta_1$ is formed: a symmetric change of norm at most $\varepsilon$ is compensated by the shift $\varepsilon$. $\Delta_1^{-1}$ is replaced by a diagonal matrix with entries $\iota^2/4^{16}$, where the integer $\iota$ is chosen with
-$\iota^2\delta_K\ge4^{16}$ (checked), so that $\iota^2/4^{16}\ge\delta_K^{-1}$ and $S$ becomes smaller. $S$ is then a matrix of integers with a common denominator, minus a multiple of the identity that is rounded up.
+$\iota^2\delta_K\ge4^{16}$ (checked), so that $\iota^2/4^{16}\ge\delta_K^{-1}$ and $S$ becomes smaller. On the diagonal, $\nu+\varepsilon$ and $\Lambda$ are first rounded up to multiples of $2^{-80}$; then $|K|^2-\nu-\varepsilon-\Lambda$ is rounded down to a multiple of $2^{-88}$. Both make $S$ smaller. $S$ is then a matrix of integers with the common denominator $2^{88}$.
 
 \paragraph{Positivity.} Let $S$ be symmetric, $L$ any real matrix and $s_0$ any number. Then $S-s_0-LL^{\mathsf T}=:\Theta$ gives
 \begin{equation}\label{eq:chol}
@@ -659,10 +665,10 @@ $\iota^2\delta_K\ge4^{16}$ (checked), so that $\iota^2/4^{16}\ge\delta_K^{-1}$ a
 \end{equation}
 since $LL^{\mathsf T}\ge0$ and the norm of a symmetric matrix is at most its largest row sum. $L$ is a floating-point Cholesky factor of $S-s_0$ rounded to multiples of $2^{-30}$, and $\Theta$ is computed in integers. The right side of \eqref{eq:chol} is the margin of section~\ref{sec:checker}.
 
-\paragraph{The residual and $l$.} The trial orbital is an integer vector, with entries up to $2^{30}$ in modulus; its norm is divided out as an exact fraction. The product of $w$ with it is a convolution of two finite integer arrays in three dimensions. It is computed exactly as one product of integer polynomials in one variable: a triple $n$ is mapped to the exponent $((n_1+h)N+n_2+h)N+n_3+h$, with $h$ the largest index of the
-array and $N$ so large that no digit of a sum of two exponents reaches $N$, so that the exponent determines the triple. In lemma~\ref{lem:temple} $r$ may be replaced by $Hv-u'v$ with any rational $u'$ near $\ub$, since only $\ip ry$ with $y\perp v$ enters. As $A_K$ increases with $|K|^2$, $A_K>0$ is checked at the smallest $|K|^2$.
+\paragraph{The residual and $l$.} The trial orbital is an integer vector, with entries up to $2^{30}$ in modulus; its squared norm, an integer, is divided out in exact fractions. The product of $w$ with it is a convolution of two finite integer arrays in three dimensions. It is computed exactly as one product of integer polynomials in one variable: a vector of $\Rec$ is written in a basis of $\Rec$, with integer coordinates $(j_1,j_2,j_3)$, which are not the triple $(n_1,n_2,n_3)$ of section~\ref{sec:model}. In array $i$, $i=1,2$, it is mapped to the exponent $((j_1+h_i)N+j_2+h_i)N+j_3+h_i$. Here $h_i$ is the largest modulus of a coordinate in
+that array, and $N=2(h_1+h_2)+1$. In a sum of two exponents every digit is at most $2(h_1+h_2)<N$, so the sum determines the coordinates. In lemma~\ref{lem:temple} $r$ may be replaced by $Hv-u'v$ with any rational $u'$ near $\ub$, since only $\ip ry$ with $y\perp v$ enters. As $A_K$ increases with $|K|^2$, $A_K>0$ is checked at the smallest $|K|^2$.
 
-\paragraph{The density.} The coefficients of $\rhot$ are ratios of integers from a convolution of the trial orbital with itself. They are averaged over the 48 operations and rounded to multiples of $2^{-60}$. The rounding, at most $2^{-61}$ per coefficient, is added to $\cnorm{\rhot-\rhos}$. The coefficients beyond $|G|=30$ bohr$^{-1}$ enter through an upper bound of their Coulomb norm per $k$-point. Averaging over the operations does not
+\paragraph{The density.} At one $k$ the density has the coefficients $2\sum_Kv_{K+G}v_K/|v|^2$, which are ratios of integers, as $v$ is the integer vector. The sum is the correlation of $v$ with itself, computed as the convolution with the reflected array. The coefficients are averaged over the 48 operations and rounded to multiples of $2^{-60}$. The rounding is at most $2^{-61}$ per coefficient. By \eqref{eq:coulomb} its Coulomb norm is at most $2^{-61}\bigl(\frac{8\pi}\Omega\sum_{0<|G|\le30}|G|^{-2}\bigr)^{1/2}\le\nRhoRounding$~Ry$^{1/2}$, and this is added to $\cnorm{\rhot-\rhos}$. Beyond $|G|=30$ bohr$^{-1}$, $\rhos$ is zero, and the coefficients of $\rhot$ enter through an upper bound of their Coulomb norm per $k$-point. Averaging over the operations does not
 increase the norm.
 
 \paragraph{Machine integers.} Where 64-bit integers are used for speed, a bound on the largest intermediate value is checked first. All other integers have arbitrary length. Decimal numbers are printed rounded outward.
