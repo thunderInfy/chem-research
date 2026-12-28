@@ -65,3 +65,18 @@ We also report the g, and separately the b, that would give a go with everything
 
 Only a guess, from knowing that the Li 1s level lies several Ry below the gap and that b must cover it: the strip is much narrower than helium's, so a no-go. We
 write it down so that the reader can judge whether it influenced the choices above.
+
+## Changes, 2026-12-28, after the first numbers
+
+The limits are unchanged. For each change we say what we had seen.
+
+- **Orbits** are counted exactly for every m with Burnside's lemma instead of a fitted cubic. It is exact, so no number of LiH could influence it; the ground state at 4^3 may have been known by then.
+- **Count (8)**: fewer pairs (a, b), 0.25 to 0.75 in steps of 0.1, and cutoffs 20 to 50 Ry only, because the first run was too slow. We had seen the gap, b(a)
+  and the strip. Fewer pairs can only make the count look harder.
+- **(6)**: the first run gave an infinite <u-l>. The code we import tries sigma >= 0.02, and at X, where the top of band 2 is 0.045 Ry below nu, no such sigma
+  leaves positive denominators. We now go down to 1e-4; (6) allows every sigma in (0, 1]. We had seen the low estimate (m = 922).
+- **Trial cutoff** of the rehearsal: 800 Ry instead of 600. At 600 Ry <u-l> = 1.3e-7, which (9)' multiplies by 2.8e4, so no m reached 1e-3 Ry. We had seen that the
+  central and high estimates did not exist at 600 Ry.
+- **An extra line**, `finest_gap_result`: the central estimate with the gap of the finest DFTK grid. We had seen the gap move by 0.0049 Ry from 4^3 to 8^3, just inside
+  the 0.005 Ry of the table.
+- The criterion "the last step in Ecut changes b by at most 1%" fails for a >= 0.85 (1.2, 2.3 and 4.9%). It holds at every a up to 0.8. The widest strip is at a = 0.45.

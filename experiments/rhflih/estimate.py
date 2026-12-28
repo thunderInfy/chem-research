@@ -491,6 +491,13 @@ def verdict():
     ideal = Problem(A_LIH, 2, top, third - 0.01, [(1.0, -z["band1"][0])], p.cs)
     m = smallest_m(ideal, 0.0)
     out["ideal_b"] = [m, orbits(m), hours(m, seconds)] if m else ["none"]
+    # The density above is that of the 4^3 grid. The gap (and its place) of the finest grid of DFTK, b unchanged:
+    x = tomllib.loads((HERE / "dftk" / "results.toml").read_text())
+    x = x[max((name for name in x if name.endswith("_E200")), key=lambda name: int(name[1:].split("_")[0]))]
+    finest = make(x["band3_min"] - 0.01, 1.01, x["band2"][1])
+    m = smallest_m(finest, 0.0)
+    out["finest_grid"], out["finest_grid_gap"], out["finest_gap_result"] = x["k_grid"], x["indirect_gap"], [m, orbits(m), hours(m, seconds)]
+    print("finest", out["finest_gap_result"], flush=True)
     # Gains
     q = Dense(A_LIH, 2, top, third, p.ab, p.cs)
     q.attach(moved(crystal(), 60))
