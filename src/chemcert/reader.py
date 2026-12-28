@@ -285,6 +285,7 @@ def _side(text, names, line, equation):
     """Net counts of one side of an equation. Species names may contain '+', so we match known names. The third body
     is M, or m unless a species has that name."""
     bodies = {"M", "m"} - names
+    text = re.sub(r"^(.+)(\(\+[Mm]\))(\+.+)$", r"\1\3\2", text)  # A(+M)+B, as JetSurF 2.0 has it once, is A+B(+M)
     collider = re.search(r"\(\+([^()]*(?:\([^()]*\))?[^()]*)\)$", text)
     if collider:
         if collider[1] not in names | bodies:

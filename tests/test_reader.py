@@ -164,6 +164,7 @@ def test_reactions():
     ("H++E=>H", {"H+": -1, "E": -1, "H": 1}),  # '+' inside a name
     ("2.5H=>E+H", {"H": F("-1.5"), "E": 1}),
     ("H+E(+H)=>H+H(+H)", {"E": -1, "H": 1}),
+    ("H(+M)+E=>H+(+M)", {"H": -1, "E": -1, "H+": 1}),  # as line 5004 of JetSurF 2.0
 ])
 def test_equation(equation, nu):
     text = f"SPECIES\nH H+ E\nEND\nREACTIONS\n{equation} 1.0 0 0\nEND\n"
