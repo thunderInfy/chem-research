@@ -159,6 +159,12 @@ exact and ball arithmetic, so basis truncation, unconverged iterations and round
 Limits: except in `rhf1k`, `rhf3k` and `rhfpsp`, the k-grid is fixed and nothing is said about the error of the grid itself. There is no exchange or correlation.
 Except in `rhfpsp`, the potentials are models with few Fourier coefficients. None of these numbers is the energy of a real material.
 
+## A certified ignition delay
+
+[`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
+constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
+hydrogen. Methane with GRI-Mech 3.0 is out of reach at a reasonable cost: [notes/validated-ignition.md](notes/validated-ignition.md).
+
 ## Merge check
 
 `python3 -I tools/check.py` is the merge check, run locally and on CI. It runs the tests with the locked dependencies.
