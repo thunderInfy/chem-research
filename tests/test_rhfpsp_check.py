@@ -290,6 +290,39 @@ def test_c_w_against_long_sums(parts, monkeypatch):
     assert image == pytest.approx(got, rel=1e-12)
 
 
+def printed(text):
+    """The numbers of `describe`: the width, the others by name, and the interval for D(rho, rho)/2."""
+    first, second = text.splitlines()[:2]
+    width, terms = first.removeprefix("width ").split(" = ")
+    rest, interval = second.removeprefix("with ").rsplit("; D(rho,rho)/2 ", 1)
+    x = {name: Fr(value) for name, value in (part.rsplit(" ", 1) for part in f"{terms}; {rest}".split("; "))}
+    return Fr(width), x, [Fr(value) for value in interval.split(" to ")]
+
+
+def test_printed_bounds_are_rounded_outward(full, parts):
+    """Made-up numbers that rounding to nearest gets wrong, then every number that the run printed, read back and compared."""
+    ball = q.ball
+    width, x, hartree = printed(q.describe(Fr(-1), Fr("-0.99942991"), {"4A_f": ball("1.00001e-6"), "4 tau": ball("4.40012e-5")},
+                                           {"2<l>": ball("-0.358211"), "2<u>": ball("-0.358209"), "alpha": ball("1.00001e-3"),
+                                            "D(rho,rho)/2": ball("1/3")}))
+    assert width == Fr("5.701e-4") and hartree == [Fr("0.33333333"), Fr("0.33333334")]
+    assert x == {"4A_f": Fr("1.0001e-6"), "4 tau": Fr("4.4002e-5"), "2<l>": Fr("-0.35822"), "2<u>": Fr("-0.3582"), "alpha": Fr("1.0001e-3")}
+    assert q.point({"l": "-0.1234567891", "u": "-0.1234567889", "margin": "0.03269", "c_w^2": ["2", "4"]}) == (
+        "lambda_1 in [-0.123456790, -0.123456788], u - l 2e-10, margin 0.0326 u, c_w 1.415, 2")
+
+    (low, up), out = full[2], "\n".join(full[3])
+    _, _, terms, detail = q.enclosure(*parts)
+    width, x, hartree = printed(out[out.index("width "):])
+    assert up - low <= width <= (up - low) * Fr(1001, 1000)
+    ends = {name: (q.kpoint.fraction(y.lower()), q.kpoint.fraction(y.upper())) for name, y in {**terms, **detail}.items()}
+    lower, upper = ends.pop("D(rho,rho)/2")
+    assert hartree[0] <= lower and upper <= hartree[1] and set(x) == set(ends)
+    for name, (lower, upper) in ends.items():
+        assert x[name] <= lower if name == "2<l>" else x[name] >= upper, name
+    margin = out[out.index("\nk: "):].split("smallest margin ")[1].split(" u")[0]
+    assert Fr(margin) <= min(Fr(r["margin"]) for r in parts[3])
+
+
 # --- what must be rejected --------------------------------------------------------------------------------------------------------
 
 def test_orbits_must_be_complete(parts):

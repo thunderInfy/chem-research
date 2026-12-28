@@ -332,7 +332,7 @@ def enclosure(p, pot, listed, results):
     low, high = (ball(sum(w * x for w, x in zip(weights, xs))) for xs in (ls, us))
     terms = {"4A_f": 4 * A, "(|rho~-rho| + alpha + 2B)^2/2": (mismatch + alpha + 2 * B)**2 / 2, "2<u-l>": 2 * (high - low), "4 tau": 4 * pot.tau}
     detail = {"2<l>": 2 * low, "2<u>": 2 * high, "D(rho,rho)/2": hartree, "|rho~-rho|": mismatch, "beyond the cutoff": far, "alpha": alpha,
-              "2B": 2 * B, "c_w": c_density.max(c_vectors), "mu": mu, "g": g}
+              "2B": 2 * B, "c_w": c_density.max(c_vectors)}
     lower = 2 * low - 2 * A - hartree - 2 * pot.tau
     upper = 2 * high + 2 * A - hartree + terms["(|rho~-rho| + alpha + 2B)^2/2"] + 2 * pot.tau
     return below(lower), above(upper), terms, detail
@@ -345,16 +345,32 @@ def decimal(x, digits=8, up=False):
     return f"{'-' if n < 0 else ''}{abs(n) // 10**digits}.{abs(n) % 10**digits:0{digits}d}"
 
 
+def describe(low, up, terms, detail):
+    """The width and every number behind it, each rounded away from what it bounds. D(rho, rho) enters both bounds: an interval."""
+    show = kpoint.show
+    rest = {name: show(x, 5, up=name != "2<l>") for name, x in detail.items() if name != "D(rho,rho)/2"}
+    rest["D(rho,rho)/2"] = " to ".join(show(detail["D(rho,rho)/2"], 8, up=up) for up in (False, True))
+    return (f"width {show(up - low, 4, up=True)} = " + "; ".join(f"{name} {show(x, 5, up=True)}" for name, x in terms.items())
+            + "\nwith " + "; ".join(f"{name} {x}" for name, x in rest.items()))
+
+
+def point(r):
+    """What is proven at one k, from its result in the log: l down, u and u - l up, margin down, c_w up."""
+    l, u, show = Fr(r["l"]), Fr(r["u"]), kpoint.show
+    return (f"lambda_1 in [{decimal(l, 9)}, {decimal(u, 9, True)}], u - l {show(u - l, up=True)}, margin {show(Fr(r['margin']), up=False)} u, "
+            "c_w " + ", ".join(show(ball(Fr(x)).sqrt(), 4, up=True) for x in r["c_w^2"]))
+
+
 # --- command line ---------------------------------------------------------------------------------------------------------------
 
 def summary(log, tasks, out):
-    """CPU time and memory of the results in use, from the log."""
+    """The results in use, from the log. CPU time and memory are diagnostics, rounded to nearest; the margin is a bound, rounded down."""
     for what in ("kinetic", "k"):
         lines = [log.get(*t) for t in tasks if t[0] == what and log.get(*t)]
         if lines:
             cpu = [x["cpu_s"] for x in lines]
             out(f"{what}: {len(lines)} results, {sum(cpu):.0f} CPU s, mean {np.mean(cpu):.2f}, largest {max(cpu):.2f}; peak memory "
-                f"{max(x['memory_gb'] for x in lines)} GB; smallest margin {min(float(Fr(x['out']['margin'])) for x in lines):.4f} u")
+                f"{max(x['memory_gb'] for x in lines)} GB; smallest margin {kpoint.show(min(Fr(x['out']['margin']) for x in lines), up=False)} u")
 
 
 def check(cert, path, jobs=2, recompute=False, out=print):
@@ -387,10 +403,9 @@ def check(cert, path, jobs=2, recompute=False, out=print):
         return ("UNKNOWN", "UNKNOWN"), None
     finally:
         log.file.close()
-    show = lambda d: "; ".join(f"{name} {kpoint.show(x, 5)}" for name, x in d.items())
-    out(f"proven: for every real k exactly one level of -Laplacian + V^c + V_rho lies below mu = {float(p.nu + p.U) / 2} Ry")
+    out(f"proven: for every real k exactly one level of -Laplacian + V^c + V_rho lies below mu = {(p.nu + p.U) / 2} Ry")
     out(f"PROVEN   {decimal(low)} <= E_inf <= {decimal(up, up=True)} Ry per cell   ({p.m}^3 k-grid, {len(listed)} orbits)")
-    out(f"width {float(up - low):.4g} = {show(terms)}\nwith {show(detail)}\ntime {time.time() - start:.0f} s")
+    out(f"{describe(low, up, terms, detail)}\ntime {time.time() - start:.0f} s")
     if not p.claim:
         out("DRAFT: the certificate claims no energy")
         return ("DRAFT", "DRAFT"), (low, up)
@@ -408,14 +423,12 @@ def trial(cert, path, js, out=print):
         raise ValueError("give k-points from the list of orbits: integers j1,j2,j3 with k = j/m")
     log = Log(path, key(cert))
     out("NO ENERGY is proven here. What is proven at these k-points holds if (3)' does, for the pairs "
-        + ", ".join(f"({float(a)}, {float(b)})" for a, (b, _, _) in p.pairs.items()))
+        + ", ".join(f"({a}, {b})" for a, (b, _, _) in p.pairs.items()))
     failed = work(cert, log, [("k", list(j)) for j in js], 1, out)
     for j in js:
         if line := log.get("k", list(j)):
-            r = line["out"]
-            out(f"k = {','.join(str(Fr(i, p.m)) for i in j)} ({listed[j]} points): lambda_1 in [{decimal(Fr(r['l']), 9)}, "
-                f"{decimal(Fr(r['u']), 9, True)}], u - l {float(Fr(r['u']) - Fr(r['l'])):.2e}, margin {float(Fr(r['margin'])):.4f} u, c_w "
-                + ", ".join(f"{float(Fr(x))**0.5:.4f}" for x in r["c_w^2"]) + f"; {line['cpu_s']} CPU s, {line['memory_gb']} GB")
+            out(f"k = {','.join(str(Fr(i, p.m)) for i in j)} ({listed[j]} points): {point(line['out'])}; "
+                f"{line['cpu_s']} CPU s, {line['memory_gb']} GB")
     summary(log, [("k", list(j)) for j in js], out)
     log.file.close()
     return not failed

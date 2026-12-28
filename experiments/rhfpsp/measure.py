@@ -23,9 +23,9 @@ estimate = kpoint.estimate
 TOP = -0.1819                       # top of the band in the estimate of section 3 (4^3 grid, 200 Ry)
 
 
-def width(mismatch, excess=5.7e-7, tail=1.1e-5):
+def width(mismatch, excess=5.7e-7, tail=1.1001e-5):
     e3, crystal = estimate.bounds(), estimate.Crystal(ecut=20)
-    print(f"<u-l> {excess}, |rho~-rho| {mismatch}, tail 4 tau {4 * tail:.1e}\nU, mu, g, m: 4A, alpha, 2B, density term, width")
+    print(f"<u-l> {excess}, |rho~-rho| {mismatch}, tail 4 tau {kpoint.show(4 * tail, up=True)}\nU, mu, g, m: 4A, alpha, 2B, density term, width")
     for top in (TOP, -0.1805, -0.180, -0.179, -0.175):
         p = estimate.Problem(crystal, top)                                    # mu = (nu + U)/2, g = (nu - U)/2
         alpha = e3.alpha(p, excess)
