@@ -129,6 +129,30 @@ def test_the_three_kinds(line, kind, reasons):
     assert reasons is None or [reason for *_, reason in pair.left_out] == reasons
 
 
+@pytest.mark.parametrize("data, complaint", [
+    ("TROE/0.9, 700 400/", "TROE, not a number: '0.9,'"),
+    ("TROE/0.9 700/", "TROE, expected 3 or 4 numbers, found 2"),
+    ("SRI/0.5 100 1000 1.2 x/", "SRI, not a number: 'x'")])
+def test_unreadable_falloff_data_are_named(data, complaint):
+    """Not the reason of a line that is read but not proved to vanish. The first is as in JetSurF, line 1963."""
+    sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
+    main = sums.sums["8f"]
+    assert main.kind == check.INCOMPLETE and not main.extends
+    reason = f"falloff with auxiliary data that we cannot read: {complaint}"
+    assert main.left_out == (("9f", "A+B(+M)=>D2(+M)", reason),)
+    assert f"Reader: cannot read the auxiliary data of line 9, A+B(+M)=>D2(+M): {complaint}" in check.input_lines(sums)
+
+
+@pytest.mark.parametrize("data", ["TROE/2 1E30 1E-30/", "TROE/0.9 0 400/", "SRI/0.5 100 0/"])
+def test_falloff_that_is_read_but_not_proved_to_vanish(data):
+    """Fcent < 0, T3 = 0 and c = 0: numbers that are read, so nothing to correct in the format."""
+    sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
+    main = sums.sums["8f"]
+    assert main.kind == check.INCOMPLETE and main.extends
+    assert [reason for *_, reason in main.left_out] == ["falloff that we read but cannot show to vanish as [M] -> 0"]
+    assert not any("cannot read" in line for line in check.input_lines(sums))
+
+
 def test_missing_thermo_for_a_reverse_makes_the_pair_incomplete():
     sums = totals(MAIN + "D2=A+B 1E10 0E0 0E0", first=200)  # the thermo data begin at 300 K
     (pair,) = sums.sums.values()
@@ -167,6 +191,8 @@ def test_falloff_counts_only_in_the_second_sum():
     (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 -1E13 0E0 0E0/", False),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", True),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0, 1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0/", False),
+    (FALLOFF.format(1e14).replace("0E0/", "0E0,/"), False), (FALLOFF.format(1e14) + "\nTROE/0.9, 700 400/", False),
     ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False)])
 def test_refuted_extends_only_without_negative_rates(line, extends):
     sums = totals(MAIN + line)
