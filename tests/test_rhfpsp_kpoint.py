@@ -2,6 +2,7 @@
 
 Most run on a small model: the same potential cut at |G|^2 <= 48, for which every level can be found by full diagonalisation. The
 real cutoffs are used at one k-point, L. The count that proves (3)' at the real cutoffs takes minutes and is not run here."""
+import copy
 import importlib.util
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -204,9 +205,9 @@ def test_rejects_nu_above_the_second_level(small):
 def test_rejects_b_that_leaves_nothing_positive(small):
     a, b = small.pairs[1]
     with pytest.raises(q.NotProven, match="not positive on Q"):
-        small.check(pairs=[(a, "16")], sigma=(Fr(a), Fr(9), Fr(0)))
+        small.check(pairs=[(a, "16")], sigma=(a, "16", 0))
     with pytest.raises(q.NotProven, match="A_K is not positive"):
-        small.check(sigma=(Fr(a), Fr(b) / Fr(UNIT), Fr(1)))
+        small.check(sigma=(a, b, 1))
 
 
 def test_kinetic_bound_accepts_a_true_b_and_rejects_a_false_one(small):
@@ -275,18 +276,16 @@ def test_rejects_one_changed_coefficient(small, result):
 
 
 def test_rejects_a_matrix_that_disagrees_with_the_list(small):
-    def one(W):
-        W[0, 1] += 2**20
-        return W
-
-    def larger(W):
-        W[0, 1] = W[1, 0] = 2**46
-        return W
-
+    """There is no way to pass a matrix, so the coefficients of a finished Potential are tampered with, and its sums are not."""
+    G = small.pot.G.tolist()
+    one, larger = copy.copy(small.pot), copy.copy(small.pot)
+    one.W, larger.W = small.pot.W.copy(), small.pot.W.copy()
+    one.W[G.index([1, 1, 1])] += 2**20
+    larger.W[[G.index([1, 1, 1]), G.index([-1, -1, -1])]] = 2**46
     with pytest.raises(q.NotProven, match="symmetric"):
-        small.check(matrix=one)
+        small.check(pot=one)
     with pytest.raises(q.NotProven, match="disagree"):
-        small.check(matrix=larger)
+        q.positive(larger, small.j, small.m, 26, 110, 1, 0, 1, 0)
 
 
 @pytest.mark.parametrize("change", [{"c": 2.5}, {"F": 13}, {"pairs": [("1", "5")]}])
@@ -381,3 +380,34 @@ def test_rational_needs_one_integer_per_orbit():
             made({(1, 1, 1): w / 2**44}, 3, rational=wrong)
     pot = made({}, 3, rational=np.array([2**38]))                             # squares of numpy integers would wrap
     assert pot.square == 8 * 2**76 and pot.modulus == Fr(1, 8) and type(pot.rational[0]) is int
+
+
+def test_only_sigma_is_free_in_the_choice_for_the_lower_bound(pair):
+    """a = 1/2, b = -100 is no pair of (3)': it gave l = 0.52942 Ry, above a quotient that is below 0.52936 Ry."""
+    with pytest.raises(q.NotProven, match="not one of the pairs"):
+        two_waves(pair, sigma=(Fr(1, 2), -100, 1))
+    with pytest.raises(q.NotProven, match="0 <= sigma <= 1"):
+        two_waves(pair, sigma=("0.95", "0.10", 2))
+    assert two_waves(pair, sigma=("0.95", "0.10", 0))["l"] < two_waves(pair)["rayleigh"]
+
+
+def test_unknown_options_and_matrices_are_refused(pair):
+    """A matrix could be passed as an option: a diagonal one gave a count for nu = 0.555, above two levels."""
+    for option in ({"matrix": lambda W: W * 0}, {"typo": 1}):
+        with pytest.raises(TypeError, match="unknown options"):
+            two_waves(pair, **option)
+
+
+def test_rejects_lists_whose_squares_do_not_fit():
+    """32^2 m^2 = 2^64 is 0 in 64 bits, so one wrong wave passed for G = 0, the only wave up to the cut."""
+    with pytest.raises(q.NotProven, match="so large"):
+        q.check_list(np.array([[32, 0, 0]]), np.array([0]), (0, 0, 0), 2**27, 1)
+    for G, t in ((np.zeros((1, 3)), np.zeros(1, np.int64)), (np.zeros((1, 3), np.int64), np.zeros((1, 1), np.int64))):
+        with pytest.raises(q.NotProven, match="int64 arrays"):
+            q.check_list(G, t, (0, 0, 0), 1, 1)
+
+
+def test_rejects_a_wrong_norm_of_the_trial_vector(pair):
+    G, _ = q.waves((1, 1, 1), 2, 7)
+    with pytest.raises(q.NotProven, match="norm of the trial vector"):
+        q.positive(pair, (1, 1, 1), 2, 1, 7, 1, 0, 1, 0, (G, np.full(len(G), 2**20), 2**60), 3)

@@ -158,6 +158,9 @@ def waves(j, m, cut):
 
 def check_list(G, t, j, m, cut):
     """The list holds every wave up to cut once: no repetition, right |K|^2, all inside, and as many as count_waves says."""
+    need(G.dtype == t.dtype == np.int64 and t.ndim == 1 and G.shape == (len(t), 3), "the waves must be int64 arrays, N x 3 and N")
+    largest = max(-int(G.min()), int(G.max())) if len(G) else 0
+    need((m * largest + max(map(abs, j)))**2 * 3 < 2**62, "a wave in the list is so large that |K|^2 may not fit into 64 bits")
     need(len(np.unique(G, axis=0)) == len(G) and ((G - G[:, :1]) % 2 == 0).all(), "repeated wave, or not a lattice vector")
     need((t == ((m * G + np.array(j))**2).sum(1)).all() and (t <= (Fr(cut) * m * m).__floor__()).all(), "wrong wave in the list")
     need(len(G) == count_waves(j, m, cut), "the list of plane waves is not complete")
@@ -282,12 +285,12 @@ def cholesky_margin(A, bits):
     return s - norm, norm
 
 
-def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=None, matrix=None):
+def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=None):
     """Proves gamma |K|^2 + W_rat + c' |v><v| - shift >= 0 in the full space at k = j/m, given that on every plane wave with |K|^2 > E
     the same form is at least alpha |K|^2 - beta - shift. Returns the margin and the sizes of the error terms, in units of u.
 
-    v = (G, integers, sum of squares) and c' = c 2^(-2 VBITS), so c'|v|^2 is c times about 1. F >= E splits Q; |K|^2 = E belongs to P
-    and |K|^2 = F to Q_1. `waves_` and `matrix` let a test replace the list of waves or tamper with the block of W."""
+    v = (G, integers, sum of squares), G distinct lattice vectors, and c' = c 2^(-2 VBITS), so c'|v|^2 is c times about 1. F >= E splits Q; |K|^2 = E belongs to P
+    and |K|^2 = F to Q_1. `waves_` replaces the list of waves, and is checked like any other."""
     E, F, gamma, shift, alpha, beta = map(Fr, (E, F, gamma, shift, alpha, beta))
     need(F >= E >= 0 and alpha > 0 and gamma > 0 and c >= 0, "need F >= E >= 0, alpha > 0, gamma > 0, c >= 0")
     G, t = waves_ or waves(j, m, F)
@@ -299,8 +302,6 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
     reach = int(max(abs(primitive(G)).max() * 2, abs(primitive(pot.G)).max()))
     box = Box(reach)
     W = box.table(pot.G, pot.W)[box.at(G[:n])[:, None] - box.at(G)[None] + box.zero]
-    if matrix:
-        W = matrix(W)
     outside = Fr(n * pot.square - square_sum(W), 4**WBITS)                    # w_2^2 of (8), exactly
     need(outside >= 0, "the matrix and the list of coefficients disagree: w_2^2 < 0")
     each, coupled = Fr(1, 2**(BBITS + 1)), arb(0)
@@ -309,6 +310,7 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
         Gv, x, norm = v
         need(isinstance(c, int) and c <= 4, "c must be an integer up to 4")
         need(x.dtype == np.int64 and within(x, 2**VBITS), "bad trial vector")     # so c x x <= 2^62
+        need(norm == sum(int(y)**2 for y in x), "the norm of the trial vector is wrong")
         wide = Box(int(max(abs(primitive(G)).max(), abs(primitive(Gv)).max())))
         x = wide.table(Gv, x)[wide.at(G)]
         half = 2 * VBITS - WBITS
@@ -428,9 +430,13 @@ def density(pot, G, x, norm):
     return values, (4 * pot.kappa * ball(Fr(far, norm**2))).upper()
 
 
-def check(pot, j, m, x, trial=TRIAL, claim_l=None, claim_density=(), clock=None, **options):
+def check(pot, j, m, x, trial=TRIAL, claim_l=None, claim_density=(), clock=None, sigma=None, waves_=None, **options):
     """Everything about one k-point k = j/m. x: integers on the waves with |K|^2 <= trial, in the order of `waves`.
-    claim_l: a claimed lower bound on lambda_1 in Ry. claim_density: triples (orbit, value, tolerance) for the density."""
+    claim_l: a claimed lower bound on lambda_1 in Ry. claim_density: triples (orbit, value, tolerance) for the density.
+    options: those of DEFAULT. sigma: (a, b, sigma) for (6) instead of the choice made here, with (a, b) one of the pairs.
+    waves_: the list for (8), see `positive`."""
+    if not set(options) <= set(DEFAULT):
+        raise TypeError(f"unknown options {sorted(set(options) - set(DEFAULT))}")
     p = {**DEFAULT, **options}
     clock = clock if clock is not None else {}
     start = time.process_time()
@@ -451,7 +457,12 @@ def check(pot, j, m, x, trial=TRIAL, claim_l=None, claim_density=(), clock=None,
     norm, energy, r, tr = residual(pot, j, m, G, t, x)
     rayleigh = pot.unit * (ball(energy) + ball(pot.delta) * arb(0, 1))         # of H: energy +- delta
     need(rayleigh <= ball(p["U"]), f"the Rayleigh quotient {rayleigh.str(8, radius=False)} is not proven to be at most U = {p['U']}")
-    a, b, sigma = p.get("sigma") or choose(r, tr, m, energy, pairs, nu, Fr(int(t[0]), m * m))
+    if sigma is None:
+        a, b, sigma = choose(r, tr, m, energy, pairs, nu, Fr(int(t[0]), m * m))
+    else:
+        given = [(Fr(a), Fr(b)) for a, b in p["pairs"]]
+        need((Fr(sigma[0]), Fr(sigma[1])) in given, "sigma: (a, b) is not one of the pairs")
+        (a, b), sigma = pairs[given.index((Fr(sigma[0]), Fr(sigma[1])))], Fr(sigma[2])
     l_rat = lower_bound(norm, energy, r, tr, j, m, a, b, sigma, nu)
     l = pot.unit * (ball(l_rat) - ball(pot.delta))
     lap("residual")
@@ -459,7 +470,7 @@ def check(pot, j, m, x, trial=TRIAL, claim_l=None, claim_density=(), clock=None,
     lap("density")
     E = Fr(p["E"])
     a8, b8 = max(((a * E - b, a, b) for a, b in pairs), key=lambda z: z[0])[1:]
-    count = positive(pot, j, m, E, p["F"], 1, nu, a8, b8, (G, x, norm), p["c"], p.get("waves_"), p.get("matrix"))
+    count = positive(pot, j, m, E, p["F"], 1, nu, a8, b8, (G, x, norm), p["c"], waves_)
     lap("positivity")
     # (6) uses (7), so nothing above is a statement before this line
     if claim_l is not None:
