@@ -10,7 +10,7 @@ pseudopotential that was fitted for LDA, not for this model; one atom per fcc ce
 **Answer: go**, for helium at a = 7.4 bohr. **[estimate]** A width of about 5.7e-4 Ry per cell for about 2.1 CPU-hours (1.6 to 3.0) and a certificate of
 34 kB. The time is extrapolated from the checker of section 8, with real enclosures, at 18 k-points. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
 
-- The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.4e-5 Ry of width and one line of proof.
+- The endless potential is the easy part. Cutting it at |G| = 30 bohr⁻¹ costs 4.41e-5 Ry of width (rounded up) and one line of proof.
 - The short core does need 600 Ry and 25,000 plane waves, but only for the trial vector, which never enters a matrix. The matrices have
   n ≈ 290 at each of 1240 k-points, and n = 2229 a few times in total. This needs two bounds that the earlier notes do not have,
   (6) and (8). With the lower bound of the 3D note it would be n ≈ 10,000 at every k-point.
@@ -82,7 +82,7 @@ disjoint and have volume (2π)³/Ω. ∎
 
 The checker sums up to |G| = 42.5 bohr⁻¹ directly and uses (2) beyond it, where it is 8.5e-12 Ry. The integral is a combination of Gaussians, error functions
 and, because (s + c)²/s² contains 2c/s, an exponential integral: the integral of e^{−s² r_loc²/2}/s from L = R − 2c is ½ E_1(r_loc² L²/2), so that
-part is c E_1(r_loc² L²/2). All of them are incomplete Gamma functions, which can be enclosed rigorously. **[estimate]**, energies in Ry:
+part is c E_1(r_loc² L²/2). All of them are incomplete Gamma functions, which can be enclosed rigorously. **[estimate]**, energies in Ry, rounded to nearest, so these are not bounds (at R = 30 the sum is 1.10003e-5):
 
 | R (bohr⁻¹) | 15 | 20 | 24 | 26 | 28 | **30** | 32 | 34 |
 |---|---|---|---|---|---|---|---|---|
@@ -247,7 +247,7 @@ So rho from an 8×8×8 grid at 300 Ry should do. This section assumes a density 
 | density, ½(\|rho~ − rho\| + alpha + 2B)² with 0.003, 0.018, 0.011 | 5.2e-4 |
 | of this, trial vectors alone, alpha²/2 | 1.6e-4 |
 | linear, 2⟨ū − l⟩ | 1.1e-6 |
-| tail of V, 4τ | 4.4e-5 |
+| tail of V, 4τ, rounded up | 4.41e-5 |
 | **width** | **6e-4** |
 
 For comparison, the energy itself moves by 2e-4 Ry between the 6³ and the 8³ grid at 80 Ry, so the k-grid error that is being bounded is real.
@@ -571,8 +571,11 @@ All levels are those of H(k) = D_k² + V^c + V_rho with the rho of the certifica
 ### Results are kept in a log
 
 The k-points go one by one, as exact fractions, into an append-only file with one line each. A killed run goes on from there; a line that was cut off is dropped. Each line carries a hash of the model, rho, m, every parameter and the source files of the checker, and a
-second one of the line itself. A line that does not match is computed again. The claimed energies are not in the hash, so they can be put in after the run. **The final sum trusts this file**: the hash is there against mistakes, not against someone who writes false lines. `--recompute` starts
-without it.
+second one of the line itself. A line that does not match is computed again. The hash does not say that a line makes sense, so every value is checked before it is used: l, ū, the margin, the norm beyond the cutoff and
+c_w² must be exact fractions written as text, with l ≤ ū, no negative margin or norm and c_w² > 0; the density must be a list of integers of the right length and size. Otherwise the result is UNKNOWN. The claimed energies are not in the hash, so they can be put in after the run. **The final sum trusts this file**: the hash is there against mistakes, not against someone who writes false lines. `--recompute` starts
+without it. The two worker processes load the source files anew; if these have changed since the run began, nothing more goes into the log.
+
+What the program prints as a bound is rounded outward from exact numbers: the width, its terms and c_w up, the margins and 2⟨l⟩ down. Times and memory are rounded to nearest.
 
 The conditions on which soundness depends raise an exception and are not `assert`s, in `kpoint.py` as well.
 
@@ -656,7 +659,7 @@ The log is not part of the certificate and would have about 25 MB.
 | term of the width, Ry | projected | rests on |
 |---|---|---|
 | 4A_f | 4.77e-5 | enclosure |
-| 4τ | 4.40e-5 | enclosure |
+| 4τ | 4.41e-5 | enclosure |
 | 2⟨ū − l⟩ | 1.1e-6 | mean over 18 orbits |
 | ½(\|rho~ − rho\| + alpha + 2B)² | 4.74e-4 | the next three |
 | alpha = 0.0183 | | mean over 18 orbits, c_w = 0.651 at Γ taken as the largest |
