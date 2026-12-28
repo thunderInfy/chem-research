@@ -116,8 +116,8 @@ MAIN = f"A+B=>C+C {flat(0.7)}\n"
     ("A+B+C=>D2+C 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
     ("A+B+A=>D2+A 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/\nPLOG/2E0 1E13 0E0 0E0/", check.INCOMPLETE,
-     [collision_check.OTHER_PRESSURE]),
-    ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [collision_check.OTHER_PRESSURE]),
+     [check.NOT_IN_SUMS]),
+    ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [check.NOT_IN_SUMS]),
     ("A+B=>D2 1E13 0E0 0E0\nFORD/A 0.5/", check.INCOMPLETE, None),
     ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", check.INCOMPLETE, None),
     (FALLOFF.format(1e14) + "\nTROE/2E0 1E30 1E-30/", check.INCOMPLETE, [check.FALLOFF_UNKNOWN])])

@@ -6,7 +6,7 @@ from fractions import Fraction
 
 import numpy as np
 
-from chemcert.collision_check import CLAIM, Ratio, assumptions, verdict
+from chemcert.collision_check import CLAIM, PLOG, Ratio, assumptions, sum_of_rates, verdict
 
 TOLERANCE = Fraction(1, 100)  # high/low - 1, for a ratio that is not far below every F
 COARSE = Fraction(1, 2)  # the same for one that is
@@ -72,15 +72,15 @@ def highest(ratio, parts, points=300):
     return best
 
 
-def cover(ratio, bound, a, b, depth=16):
-    """Nodes after a, up to b, on which the checker proves the bound, or None."""
-    if ratio.at_most(bound, a, b):
+def cover(holds, a, b, depth=16):
+    """Nodes after a, up to b, with holds(x, y) true on each piece, or None."""
+    if holds(a, b):
         return [b]
     middle = round((a + b) / 2 / STEP) * STEP
     if depth == 0 or not a < middle < b:
         return None
-    left = cover(ratio, bound, a, middle, depth - 1)
-    right = left and cover(ratio, bound, middle, b, depth - 1)
+    left = cover(holds, a, middle, depth - 1)
+    right = left and cover(holds, middle, b, depth - 1)
     return right and left + right
 
 
@@ -88,18 +88,39 @@ def prove(ratio, parts, bound):
     """Nodes from one end of the range to the other on which the checker proves the bound, or None."""
     nodes = [parts[0][0]]
     for a, b in parts:
-        more = cover(ratio, Fraction(bound), a, b)
+        more = cover(lambda x, y: ratio.at_most(Fraction(bound), x, y), a, b)
         if more is None:
             return None
         nodes += more
     return nodes
 
 
+def signs(doubtful, problem):
+    """({entry: nodes that prove a positive sum}, {entry: T where the sum is <= 0}) for these PLOG entries with an A <= 0."""
+    positive, not_positive = {}, {}
+    for key, rates in doubtful.items():
+        def value(a, b):
+            return sum_of_rates(rates, problem.kelvin, a, b)
+        grid = [problem.first + (problem.last - problem.first) * k / 200 for k in range(201)]
+        grid = [problem.first, *(Fraction(round(t)) for t in grid[1:-1]), problem.last]
+        t = min(grid, key=lambda t: float(value(t, t)))
+        if value(t, t) <= 0:
+            not_positive[key] = str(t)
+        elif more := cover(lambda a, b: value(a, b) > 0, problem.first, problem.last):
+            positive[key] = [str(x) for x in (problem.first, *more)]
+    return positive, not_positive
+
+
 def certify(direction, problem, factors):
     """The item for one direction."""
-    ratio = Ratio(direction, problem)
-    parts = segments(ratio, problem.first, problem.last)
-    _, t = highest(ratio, parts)
+    at, doubtful = direction.slices(), direction.doubtful() if direction.kind == PLOG else {}
+    positive, not_positive = signs(doubtful, problem)
+    bounded = set(positive) == set(doubtful)
+    ratios = {text: Ratio(d, problem) for text, (d, _) in at.items()}
+    parts = segments(next(iter(ratios.values())), problem.first, problem.last)
+    found = {text: highest(ratio, parts) for text, ratio in ratios.items() if at[text][1]}
+    pressure = max(found, key=lambda text: found[text][0])
+    ratio, t = ratios[pressure], found[pressure][1]
     value, digits = ratio.at(t), None
     if value is None:  # k is nowhere certainly positive, so any bound will do
         low, start, tolerance = "0", min(factors) / 2, Fraction(1)
@@ -108,26 +129,34 @@ def certify(direction, problem, factors):
         start, tolerance = Fraction(low), COARSE if 10 * Fraction(low) < min(factors) else TOLERANCE
 
     def attempt(tolerance):
-        bound = rounded(start * (1 + tolerance), up=True)
-        return bound, prove(ratio, parts, bound)
+        bound, nodes = rounded(start * (1 + tolerance), up=True), {}
+        for text, each in ratios.items():
+            pieces = prove(each, parts, bound)
+            if pieces is None:
+                return bound, None
+            nodes[text] = [str(x) for x in pieces]
+        return bound, nodes
 
-    high, nodes = attempt(tolerance)
-    while nodes is None:
+    high, nodes = attempt(tolerance) if bounded else (None, None)
+    while bounded and nodes is None:
         tolerance *= 2
         if tolerance > 1000:
             raise ArithmeticError(f"no upper bound found for {direction.name}")
         high, nodes = attempt(tolerance)
-    for f in sorted(factors, reverse=True):
+    for f in sorted(factors, reverse=True) if bounded else ():
         if value is not None and Fraction(low) <= f < Fraction(high) and f >= start * (1 + FINEST):
             finer = attempt((f / start - 1) / 2)
             high, nodes = finer if finer[1] else (high, nodes)
     if Fraction(low) > min(factors):
         smallest = ratio.within_digits(t)
         digits = {"T": str(t), "low": "0" if smallest is None else rounded_down(smallest)}
-    return {"channels": [c.name for c in direction.channels], "direction": direction.label, "class": direction.kind,
+    item = {"channels": [c.name for c in direction.channels], "direction": direction.label, "class": direction.kind,
             "T": str(t), "low": low, "high": high,
-            "verdicts": {str(f): verdict(Fraction(low), Fraction(high), f) for f in factors},
-            "within_digits": digits, "nodes": [str(x) for x in nodes]}
+            "verdicts": {str(f): verdict(Fraction(low), high and Fraction(high), f) for f in factors},
+            "within_digits": digits}
+    if direction.kind == PLOG:
+        return {**item, "P": pressure, "nodes": nodes, "positive": positive, "not_positive": not_positive}
+    return {**item, "nodes": nodes[None]}
 
 
 def certificate(problem, factors):

@@ -13,22 +13,23 @@ from pathlib import Path
 
 from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
-from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, Ratio, columns, count_lines, hashes, input_lines,
+from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, Ratio, columns, count_lines, hashes, input_lines,
                                       load)
 from chemcert.collision_search import certificate
 
 
 def missed(items, problem, temperatures, directions=None):
     """{F: names of the REFUTED directions for which k > F k_lim is not certain at any of these temperatures}. A
-    temperature equal to Tmid is taken with the data below it. directions: by name, if not those of the problem."""
+    temperature equal to Tmid is taken with the data below it. PLOG lines are tested at all their printed pressures.
+    directions: by name, if not those of the problem."""
     found = {}
     for item in items:
         refuted = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
         if not refuted:
             continue
         name = "+".join(item["channels"])
-        ratio = Ratio((directions or problem.directions)[name], problem)
-        values = [value for value in map(ratio.at, temperatures) if value is not None]
+        ratios = [Ratio(d, problem) for d, exact in (directions or problem.directions)[name].slices().values() if exact]
+        values = [value for ratio in ratios for value in map(ratio.at, temperatures) if value is not None]
         for f in refuted:
             if not any(value > log_ball(Fraction(f)) for value in values):
                 found.setdefault(f, []).append(name)
@@ -53,20 +54,29 @@ def print_report(items, problem, top):
     print("\n" + "\n".join(count_lines(items)))
     unknown = [(item, f) for item in items for f, v in item["verdicts"].items() if v == "UNKNOWN"]
     for item, f in unknown:
+        if item["high"] is None:
+            print(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: not every printed rate is shown to be positive, so "
+                  "k is not bounded between the printed pressures")
+            continue
         print(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: the largest ratio lies between {item['low']} and "
               f"{item['high']}, on both sides of F, and no sharper bound was found")
+    for item in items:
+        for entry, t in item.get("not_positive", {}).items():
+            print(f"PLOG {entry} atm: the sum of the printed rates is <= 0 at T = {float(Fraction(t)):g} K, so ln k is "
+                  "undefined there")
     outside = problem.outside_fit()
     print(f"{len(outside)} directions reach a T/eps outside 0.3 to 100, where the authors fitted Omega; there the "
           "printed formula is still our definition.")
     print_missed(items, problem)
-    for title, kinds in (("without the high-pressure limits", CLASSES[:-1]), ("high-pressure limits", CLASSES[-1:])):
+    for title, kinds in (("one rate at every pressure", CLASSES[:-2]), ("PLOG, at any pressure", [PLOG]),
+                         ("high-pressure limits", CLASSES[-1:])):
         found = sorted((item for item in items if item["class"] in kinds), key=lambda item: -Fraction(item["low"]))
         print(f"\nLargest k/k_lim, {title} ({min(top, len(found))} of {len(found)}):")
-        rows = [("at least", "at most", "T/K", "within digits", "class", "lines", "direction")]
+        rows = [("at least", "at most", "T/K", "P/atm", "within digits", "class", "lines", "direction")]
         for item in found[:top]:
             digits = item["within_digits"]
-            rows.append((f"{float(item['low']):.5g}", f"{float(item['high']):.5g}", f"{float(Fraction(item['T'])):g}",
-                         f"{float(digits['low']):.5g}" if digits else "-", item["class"], "+".join(item["channels"]),
+            rows.append((f"{float(item['low']):.5g}", f"{float(item['high']):.5g}" if item["high"] else "-",
+                         f"{float(Fraction(item['T'])):g}", item.get("P", "-"), f"{float(digits['low']):.5g}" if digits else "-", item["class"], "+".join(item["channels"]),
                          item["direction"]))
         print("\n".join("  " + line for line in columns(rows)))
         for item in found[:top]:

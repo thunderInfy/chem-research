@@ -13,6 +13,13 @@ halved if A = B. Omega is a printed fit of Neufeld, Janzen and Aziz, J. Chem. Ph
 channels, each A T^n exp(-E/RT), divided by Kc if the reverse rate comes from the thermo data. So
 k = sum_j A_j exp(p_j + q_j ln T + r_j/T + polynomial_j(T)) as long as no species passes its Tmid.
 
+A PLOG line prints k at some pressures P_1 < ... < P_m. Between two of them ln k is linear in ln P, below P_1 and above P_m
+it is constant. So at every P and T, k lies between two neighbouring k_i(T), if those are positive, and k_i <= F k_lim for
+every i gives k <= F k_lim at every pressure. For DUPLICATE lines take the pressures of all of them: between two
+neighbours the ln k of each line is linear in ln P, so each k is convex in ln P, the sum is too, and it is largest at one
+of the two. Kc does not depend on P. An item for PLOG lines therefore bounds k at each of these pressures, and shows that
+the rates are positive where an A <= 0 leaves that open.
+
 An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
 is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
 count."""
@@ -28,8 +35,8 @@ from flint import arb
 from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                     log_ball, temperature)
 from chemcert.check import Rejected, interval, require, sha256
-from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, _mass_action,
-                                imbalance, read_mechanism)
+from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
+                                _mass_action, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
@@ -43,14 +50,15 @@ OMEGA = {"(2,2)*": (Fraction("1.16145"), Fraction("0.14874"), ((Fraction("0.5248
                                                              (Fraction("1.76474"), Fraction("3.89411"))))}
 FIT_RANGE = Fraction("0.3"), Fraction(100)  # of T/eps, as given by the authors
 DEFINITION = {"integral": "(2,2)*", "half_for_identical": True}
-FORWARD, EXPLICIT, THERMAL, HIGH_PRESSURE, MIXED = (
-    "forward", "explicit reverse", "reverse from thermo", "high-pressure limit", "several kinds")
-CLASSES = (FORWARD, EXPLICIT, THERMAL, MIXED, HIGH_PRESSURE)
+FORWARD, EXPLICIT, THERMAL, HIGH_PRESSURE, MIXED, PLOG = (
+    "forward", "explicit reverse", "reverse from thermo", "high-pressure limit", "several kinds", "PLOG")
+CLASSES = (FORWARD, EXPLICIT, THERMAL, MIXED, PLOG, HIGH_PRESSURE)
 VERDICTS = ("VERIFIED", "REFUTED", "UNKNOWN")
 
 NO_REVERSE = "irreversible: no reverse rate"
 ZERO = "A = 0"
-OTHER_PRESSURE = "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit"
+PLOG_MIXED = "PLOG together with (+M) or REV"
+OTHER_PRESSURE = "Chebyshev or another pressure dependence without a printed high-pressure limit"
 THIRD_BODY = "a third body takes part"
 FRACTIONAL = "a reactant coefficient is not an integer"
 MOLECULES = "one reactant molecule", "three or more reactant molecules"
@@ -71,9 +79,13 @@ def assumptions(definition, energy_unit):
             "sigma is the arithmetic mean and eps the geometric mean of the two species, also for polar molecules.",
             "k_lim is a model of Lennard-Jones collisions, not a law of nature: a true capture rate can be larger.",
             "k is the sum of the channels listed. For the high-pressure limit it is k for P -> infinity only.",
+            "PLOG: ln k is linear in ln P between the printed pressures (atm) and constant beyond the first and the last; "
+            "entries of one line at one pressure are summed first; DUPLICATE lines are summed at each P. CHEMKIN also "
+            "uses a printed rate unchanged within 1% of its pressure; that is left out here, and matters only for "
+            "DUPLICATE lines with different pressures. The claim is then for every pressure.",
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
-            "a unit in their last printed digit; atomic weights and Tmid stay exact.",
+            "a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact.",
             f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J, energies in {energy_unit}, A in mol, cm3, s, K."]
 
 
@@ -83,8 +95,16 @@ class Channel:
     Kc of this one; nu is the net stoichiometry of this one."""
     name: str  # line number and f or r
     kind: str
-    rate: object  # Arrhenius
+    rate: object  # Arrhenius or Blend, or the table of a PLOG line
     nu: dict | None
+
+
+@dataclass(frozen=True)
+class Blend:
+    """scale k_1^(1 - w) k_2^w, for a pressure between two printed ones."""
+    rates: tuple  # two Arrhenius, with A > 0 unless they are the same
+    weight: object  # ball
+    scale: object = arb(1)  # ball
 
 
 @dataclass(frozen=True)
@@ -98,6 +118,80 @@ class Direction:
     def name(self):
         return "+".join(channel.name for channel in self.channels)
 
+    def pressures(self):
+        """For PLOG lines: {pressure as first printed: value in atm}, of all lines, in ascending order."""
+        found = {}
+        for channel in self.channels:
+            for pressure, _ in channel.rate:
+                found.setdefault(pressure.value, pressure.text)
+        return {found[value]: value for value in sorted(found)}
+
+    def at_pressure(self, pressure):
+        """(direction, exact) with plain rates in place of the PLOG tables. If exact is False, its k is an upper bound."""
+        channels, exact = [], True
+        for c in self.channels:
+            rates, is_exact = rates_at(c.rate, pressure)
+            exact = exact and is_exact
+            channels += [Channel(c.name, c.kind, rate, c.nu) for rate in rates]
+        return Direction(self.label, self.reactants, self.kind, tuple(channels)), exact
+
+    def slices(self):
+        """{printed pressure: at_pressure(...)} for PLOG lines, {None: (itself, True)} for others."""
+        if self.kind != PLOG:
+            return {None: (self, True)}
+        return {text: self.at_pressure(pressure) for text, pressure in self.pressures().items()}
+
+    def doubtful(self):
+        """{line and pressure: rates} of the PLOG entries whose sum may not be positive, because an A is not."""
+        return {f"{c.name} {pressure.text}": rates for c in self.channels for pressure, rates in c.rate
+                if any(rate.a.value <= 0 for rate in rates)}
+
+
+def rates_at(table, pressure):
+    """(rates whose sum is k of a PLOG line at this pressure, True), or (rates whose sum is at least k, False)."""
+    below = [entry for entry in table if entry[0].value <= pressure]
+    above = [entry for entry in table if entry[0].value >= pressure]
+    if not below or not above or below[-1] is above[0]:
+        return (below[-1] if below else above[0])[1], True
+    (p1, first), (p2, second) = below[-1], above[0]
+    weight = log_ball(pressure / p1.value) / log_ball(p2.value / p1.value)
+    if len(first) == len(second) == 1 and first[0].a.value > 0 and second[0].a.value > 0:
+        return (Blend((*first, *second), weight),), True
+    # k_1^(1 - w) k_2^w <= (1 - w) k_1 + w k_2 for positive sums k_1 and k_2
+    return tuple(Blend((rate, rate), arb(0), scale) for rates, scale in ((first, 1 - weight), (second, weight))
+                 for rate in rates), False
+
+
+def as_ball(x):
+    return x if isinstance(x, arb) else ball(x)
+
+
+def plus(x, y):
+    """x + y for a number or ball x and a number y."""
+    return x + ball(y) if isinstance(x, arb) else x + y
+
+
+def rate_numbers(rate, mode, kelvin):
+    """(A, n, E/R), the printed ones or those of the lowest k within the digits. They are balls for a Blend."""
+    if isinstance(rate, Arrhenius):
+        return _rate(rate, 0, mode, kelvin)
+    (a1, n1, e1), (a2, n2, e2) = ([ball(x) for x in _rate(r, 0, mode, kelvin)] for r in rate.rates)
+    w = rate.weight
+    a = a1 if rate.rates[0] is rate.rates[1] else ((1 - w) * a1.log() + w * a2.log()).exp()
+    return rate.scale * a, (1 - w) * n1 + w * n2, (1 - w) * e1 + w * e2
+
+
+def sum_of_rates(rates, kelvin, a, b):
+    """Ball around sum k_j / |k_1/A_1| on [a, b] for these printed rates. It has the sign of the sum."""
+    numbers = [_rate(rate, 0, PRINTED, kelvin) for rate in rates]
+    terms = [Term(x, n - numbers[0][1], numbers[0][2] - e, arb(0)) for x, n, e in numbers]
+    middle, t = ball((a + b) / 2), ball(a).union(ball(b))
+    centre = sum((term.a * term.exponent(middle, middle.log()).exp() for term in terms), arb(0))
+    if a == b:
+        return centre
+    slope = sum((term.a * term.exponent(t, t.log()).exp() * term.slope(t) for term in terms), arb(0))
+    return centre + slope * (t - middle)
+
 
 # --- ln of k/k_lim ---
 
@@ -110,7 +204,7 @@ class Term:
     """A exp(p + q ln T + r/T + c1 T + ... + c4 T^4)"""
 
     def __init__(self, a, q, r, p, c=()):
-        self.a, self.q, self.r, self.p, self.c = ball(a), ball(q), ball(r), p, [ball(x) for x in c]
+        self.a, self.q, self.r, self.p, self.c = as_ball(a), as_ball(q), as_ball(r), p, [ball(x) for x in c]
 
     def exponent(self, t, log_t):
         value = arb(0)
@@ -181,7 +275,7 @@ class Ratio:
         return self._terms[low]
 
     def _term(self, channel, low):
-        a, n, e = _rate(channel.rate, 0, PRINTED, self.problem.kelvin)
+        a, n, e = rate_numbers(channel.rate, PRINTED, self.problem.kelvin)
         if channel.nu is None:
             return Term(a, n, -e, arb(0))
         # ln Kc = -sum nu g + moles ln(p0/RT), in mol/cm3
@@ -193,7 +287,7 @@ class Ratio:
         moles = sum(channel.nu.values())
         p = ball(total[0] - total[6]) + ball(moles) * log_ball(STANDARD_PRESSURE / GAS_CONSTANT / 10**6)
         weights = g_weights(Fraction(1))  # at T = 1 these are the coefficients of the powers of T
-        return Term(a, n - total[0] - moles, total[5] - e, p, [total[i] * weights[i] for i in range(1, 5)])
+        return Term(a, plus(n, -total[0] - moles), plus(-e, total[5]), p, [total[i] * weights[i] for i in range(1, 5)])
 
     def at(self, t):
         """Ball around ln(k/k_lim) at T = t, or None if k is not certainly positive."""
@@ -231,10 +325,10 @@ class Ratio:
         point, log_t = ball(t), log_ball(t)
         terms = []
         for channel, term in zip(self.direction.channels, self.terms(t, t)):
-            _, n, e = _rate(channel.rate, 0, PRINTED, self.problem.kelvin)
-            a, n_low, e_low = _rate(channel.rate, 0, COMPATIBLE, self.problem.kelvin)
+            _, n, e = rate_numbers(channel.rate, PRINTED, self.problem.kelvin)
+            a, n_low, e_low = rate_numbers(channel.rate, COMPATIBLE, self.problem.kelvin)
             shift = self._kc_rounding(channel, t)
-            exponent = term.exponent(point, log_t) + ball(n_low - n) * log_t - ball((e_low - e) / t)
+            exponent = term.exponent(point, log_t) + as_ball(n_low - n) * log_t - as_ball(e_low - e) / point
             terms.append(Term(a, Fraction(0), Fraction(0), exponent - shift if a > 0 else exponent + shift))
         return self._log(terms, point, log_t, limit)
 
@@ -259,7 +353,12 @@ def ways(r):
     yield "r", r.right, r.left, *((EXPLICIT, r.reverse) if r.reverse else (THERMAL, r.forward))
 
 
+def is_plog(r):
+    return PLOG in r.keywords
+
+
 def channel(r, way, kind, rate):
+    """rate: a printed rate, or the table of a PLOG line."""
     return Channel(f"{r.line}{way}", kind, rate, {name: -v for name, v in r.nu.items()} if kind == THERMAL else None)
 
 
@@ -279,12 +378,13 @@ class Problem:
                 if reason:
                     self.excluded.append((r.line, way, r.equation, reason))
                     continue
-                key = tuple(sorted(left.items())), tuple(sorted(right.items())), r.falloff
-                groups.setdefault(key, []).append(channel(r, way, kind, rate))
+                form = PLOG if is_plog(r) else r.falloff
+                key = tuple(sorted(left.items())), tuple(sorted(right.items())), form
+                groups.setdefault(key, []).append(channel(r, way, kind, plog_table(r)[0] if is_plog(r) else rate))
         self.directions = {}
-        for (left, right, falloff), channels in groups.items():
-            kinds = {c.kind for c in channels}
-            kind = HIGH_PRESSURE if falloff else kinds.pop() if len(kinds) == 1 else MIXED
+        for (left, right, form), channels in groups.items():
+            kinds, falloff = {c.kind for c in channels}, form is True
+            kind = PLOG if form == PLOG else HIGH_PRESSURE if falloff else kinds.pop() if len(kinds) == 1 else MIXED
             reactants = tuple(name for name, count in left for _ in range(int(count)))
             tail = "(+M)" if falloff else ""
             label = "=>".join("+".join((f"{v} " if v != 1 else "") + n for n, v in side) + tail
@@ -299,7 +399,10 @@ class Problem:
         keywords = set(r.keywords)
         if keywords & OTHER_RATE_FORMS:
             return RATE_FORM
-        if keywords & PRESSURE_KEYWORDS and (not r.falloff or keywords - {"LOW", "TROE", "SRI"}):
+        if keywords & PRESSURE_KEYWORDS == {PLOG}:
+            if r.falloff or r.reverse:
+                return PLOG_MIXED
+        elif keywords & PRESSURE_KEYWORDS and (not r.falloff or keywords - {"LOW", "TROE", "SRI"}):
             return OTHER_PRESSURE
         if not _mass_action(r):
             return ORDERS
@@ -310,7 +413,11 @@ class Problem:
         molecules = sum(left.values())
         if molecules != 2:
             return MOLECULES[molecules > 2]
-        if rate.a.value == 0:
+        if is_plog(r):
+            unusable = plog_table(r)[1]
+            if unusable:
+                return unusable
+        elif rate.a.value == 0:
             return ZERO
         needed = {**left, **(r.nu if kind == THERMAL else {})}
         if any(name not in self.thermo.species for name in needed):
@@ -351,25 +458,35 @@ class Problem:
 # --- Verification ---
 
 def verdict(low, high, factor):
-    return "REFUTED" if low > factor else "VERIFIED" if high <= factor else "UNKNOWN"
+    """high is None if no upper bound is proved."""
+    return "REFUTED" if low > factor else "VERIFIED" if high is not None and high <= factor else "UNKNOWN"
+
+
+def check_pieces(texts, problem, holds, claim):
+    """Raise Rejected unless the nodes cut the range into pieces and holds(a, b) is true on each."""
+    nodes = [temperature(x) for x in texts]
+    require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
+    for a, b in zip(nodes, nodes[1:]):
+        require(a < b, "the nodes are not increasing")
+        require(holds(a, b), f"{claim} is not proved on [{float(a):g}, {float(b):g}] K")
 
 
 def verify(item, direction, problem, factors):
     """Raise Rejected unless the item proves its bounds and its verdicts follow from them."""
     require(item["direction"] == direction.label and item["class"] == direction.kind, "wrong direction or class")
-    ratio = Ratio(direction, problem)
-    low, high = Fraction(item["low"]), Fraction(item["high"])
-    require(0 <= low <= high and high > 0, "the bounds are not in order")
+    low, high = Fraction(item["low"]), None if item["high"] is None else Fraction(item["high"])
+    require(low >= 0 and (high is None or high >= low and high > 0), "the bounds are not in order")
     t = temperature(item["T"])
     require(problem.first <= t <= problem.last, "T is outside the range")
+    if direction.kind == PLOG:
+        ratio = verify_pressures(item, direction, problem, high)
+    else:
+        ratio = Ratio(direction, problem)
+        require(high is not None, "there is no upper bound")
+        check_pieces(item["nodes"], problem, lambda a, b: ratio.at_most(high, a, b), "the upper bound")
     if low > 0:
         value = ratio.at(t)
         require(value is not None and value >= log_ball(low), "k/k_lim at T does not reach the lower bound")
-    nodes = [temperature(x) for x in item["nodes"]]
-    require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
-    for a, b in zip(nodes, nodes[1:]):
-        require(a < b, "the nodes are not increasing")
-        require(ratio.at_most(high, a, b), f"the upper bound is not proved on [{float(a):g}, {float(b):g}] K")
     verdicts = {str(f): verdict(low, high, f) for f in factors}
     require(item["verdicts"] == verdicts, "the verdicts do not follow from the bounds")
     digits = item["within_digits"]
@@ -380,6 +497,31 @@ def verify(item, direction, problem, factors):
         if low > 0:
             value = ratio.within_digits(t)
             require(value is not None and value >= log_ball(low), "within the digits k/k_lim can be below the bound")
+
+
+def verify_pressures(item, direction, problem, high):
+    """Check what an item for PLOG lines says about each pressure. Returns the Ratio at item["P"], where low is reached."""
+    slices, doubtful = direction.slices(), direction.doubtful()
+    for key, text in item["not_positive"].items():
+        t = temperature(text)
+        require(key in doubtful and problem.first <= t <= problem.last
+                and sum_of_rates(doubtful[key], problem.kelvin, t, t) <= 0, f"{key}: the sum is not shown to be <= 0")
+    for key, nodes in item["positive"].items():
+        require(key in doubtful, f"{key}: not an entry with an A <= 0")
+        check_pieces(nodes, problem, lambda a, b: sum_of_rates(doubtful[key], problem.kelvin, a, b) > 0,
+                     f"{key}: a positive sum")
+    if high is None:
+        require(item["nodes"] is None, "pieces without an upper bound")
+    else:
+        require(set(item["nodes"]) == set(slices), "the pressures are not the printed ones")
+        require(set(item["positive"]) == set(doubtful), "it is not shown that every rate is positive")
+        for text, nodes in item["nodes"].items():
+            bounded = Ratio(slices[text][0], problem)
+            check_pieces(nodes, problem, lambda a, b: bounded.at_most(high, a, b), f"P = {text} atm: the upper bound")
+    require(item["P"] in slices, "P is not a printed pressure")
+    at_p, exact = slices[item["P"]]
+    require(exact, "at P only an upper bound of k is known")
+    return Ratio(at_p, problem)
 
 
 def load(reactions_path, thermo_path, transport_path, first, last, definition=None, **reading):

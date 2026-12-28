@@ -28,9 +28,9 @@ from flint import arb
 from chemcert import collision_check as single
 from chemcert.balance_check import ball
 from chemcert.check import Rejected, require
-from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_REVERSE, NO_THERMO, NO_WEIGHT, TRANSPORT, ZERO,
-                                      Direction, channel, ways)
-from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, parse_rate_number
+from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_REVERSE, NO_THERMO, NO_WEIGHT, OTHER_PRESSURE,
+                                      TRANSPORT, ZERO, Direction, channel, is_plog, ways)
+from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, _mass_action, parse_rate_number
 
 CLAIM = "the sum of k over the listed channels of A + B is <= F k_lim at every T in the range"
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
@@ -49,6 +49,7 @@ MEANING = {
 FALLOFF = "falloff, vanishes as [M] -> 0"
 COLLIDER = "third body, vanishes as [M] -> 0"
 FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
+NOT_IN_SUMS = "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit"
 UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by the keyword and what is wrong
 COUNTS = {"LOW": (3,), "HIGH": (3,), "PLOG": (4,), "TROE": (3, 4), "SRI": (3, 5)}  # how many numbers a keyword takes
 
@@ -178,6 +179,8 @@ class Totals:
         for r in problem.mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
+                if reason == OTHER_PRESSURE or is_plog(r) and reason not in (NO_REVERSE, RATE_FORM):
+                    reason = NOT_IN_SUMS
                 if reason in (NO_REVERSE, ZERO) or rate.a.value == 0 and not r.keywords:
                     continue
                 pairs = _pairs_of(left, right)
