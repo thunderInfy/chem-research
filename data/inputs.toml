@@ -65,3 +65,128 @@ sha256 = "d82af906dca690df033e6a3cf925dc249ccd584a99c74868b79499a9a838d66b"
 name = "Trandat.txt"
 url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Trandat.txt"
 sha256 = "97ef81c2011efabfe7f83a8f32cd0c3cc20aa0ea476588bdcc33016dbdc12fea"
+
+[[file]]  # Galway H2/syngas (Kéromnès et al. 2013), reactions. No licence stated.
+name = "h2_co_nuig_chem.inp"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_chem.inp"
+sha256 = "508fc2c22b64426ea8e4424059074be989b3898098276b776a668075a7e675de"
+
+[[file]]  # Galway H2/syngas (Kéromnès et al. 2013), thermo
+name = "h2_co_nuig_therm.dat"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_therm.dat"
+sha256 = "b86908d5c6a42ebb0e96cdcc38bbaae753619f8c4f0efdb81fd61e7f1c3752d3"
+
+[[file]]  # Galway H2/syngas (Kéromnès et al. 2013), transport
+name = "h2_co_nuig_tran.dat"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogenandsyngas/h2_co_nuig_tran.dat"
+sha256 = "7596cf662b3b09e003772d709fbc3f3a8d3350be6f90ace98a38365b9a2bf2c8"
+
+[[file]]  # Galway syngas/NOx (Zhang et al. 2017), reactions. No licence stated.
+name = "C0-C1_NOx.MECH"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.MECH"
+sha256 = "6d49de8dbce5e9704be9c3fe88fef546e446cfc7afb18645245a4451b3442610"
+
+[[file]]  # Galway syngas/NOx (Zhang et al. 2017), thermo
+name = "C0-C1_NOx.THERM"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.THERM"
+sha256 = "509538b3b1acb2d336c5a3a48d1084b591279686d39a84b5075acb7aed1e5274"
+
+[[file]]  # Galway syngas/NOx (Zhang et al. 2017), transport
+name = "C0-C1_NOx.TRAN"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/hydrogen-nox/C0-C1_NOx.TRAN"
+sha256 = "6f87142f53cbe2095505c1ff18839f8bc100076a7c56b6940c9cb80428ba1e7d"
+
+[[file]]  # FFCM-1 (2016), reactions. Licence: see data/mechanisms.toml.
+name = "FFCM1_mech.txt"
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/mech-FFCM1"
+sha256 = "a0ec06a8ed857a4eb5e4a844100515e5e113f6e45ebb88119f18b7794656a7cb"
+
+[[file]]  # FFCM-1 (2016), thermo
+name = "FFCM1_thermdat.txt"
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/thermdat"
+sha256 = "b346582aba5a59776f33e0c6188d271832278a89b55d9a6e2d62bf379ffc799e"
+
+[[file]]  # FFCM-1 (2016), transport
+name = "FFCM1_trandat-d.txt"
+url = "https://web.stanford.edu/group/haiwanglab/FFCM1/download/trandat-d"
+sha256 = "aaa4fd0f7f7af89be1f1a83b08fc6f58fe4d7fc550096ae384469d9f62460455"
+
+[[file]]  # San Diego mechanism, 2016-12-14, reactions. Licence: see data/mechanisms.toml.
+name = "sandiego20161214_mechCK.txt"
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20161214_mechCK.txt"
+sha256 = "728aa95e372aa71c59528850ac35511bf4c5f457954b9803c6ef823996163c73"
+
+[[file]]  # San Diego mechanism, 2016-12-14, thermo
+name = "sandiego20160815_therm.txt"
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20160815_therm.txt"
+sha256 = "ba9518b7007d007353ca6ac927f881b05d6b302bbb56bc32c9e1ee80d3333d92"
+
+[[file]]  # San Diego mechanism, 2016-12-14, transport
+name = "sandiego20160815_trans.txt"
+url = "https://web.eng.ucsd.edu/mae/groups/combustion/sdmech/sandiego20161214/sandiego20160815_trans.txt"
+sha256 = "dc8134f2c62cd54c7999d2428ac1de22743e2e331caef2da8286763bedd5ce94"
+
+[[file]]  # LLNL ethanol (Marinov), reactions. No licence stated.
+name = "ethanol_mech.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/2020-10/ethanol_mech.txt"
+sha256 = "31bbc35ad36f9762e1e1af50180e026346766ebaad051a58c70e862bb2d7edc2"
+
+[[file]]  # LLNL ethanol (Marinov), thermo
+name = "ethanol_v1b_therm.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/ethanol_v1b_therm.txt"
+sha256 = "60e961a3517ecc3fb9615a9feb26474714bde083779042d91ee1b3f5213e3e9d"
+
+[[file]]  # LLNL ethanol (Marinov), transport
+name = "ethanol_trandat.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/ethanol_trandat.txt"
+sha256 = "beceaac1cc385c1aa1fb9035eb73c63e2d699ba2f9a53b9f84e259d02f6eb08b"
+
+[[file]]  # DLR C1-C4 (Kathrotia et al. 2012), reactions, thermo and transport in one file. No licence stated.
+name = "DLR_Kathrotia2012_c1-c4.txt"
+url = "https://www.dlr.de/en/vt/about-us/departments/department-of-chemical-kinetics-and-analytics/reaction-mechanisms/mech-thermo-tran_kathrotiaetal2012_c1-c4-plus-chemlum-chemkinformat.txt/@@download/file"
+sha256 = "437a684b93cc6344cea779c12b93bb63186f28db9614ab058b4d0301249a7bda"
+
+[[file]]  # LLNL iso-octane 3, reactions. No licence stated.
+name = "ic8_ver3_mech.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/ic8_ver3_mech.txt"
+sha256 = "2fc57d65d8dd7b4e9793f09639f41aca114aa878624f4b93b726ba2f39a68d5f"
+
+[[file]]  # LLNL iso-octane 3, thermo
+name = "prf_v3_therm_dat.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/prf_v3_therm_dat.txt"
+sha256 = "acb98b7574d9568714b928444ebea8aae86e794168d1d597297dc2c00ff5ae4e"
+
+[[file]]  # LLNL iso-octane 3, transport
+name = "prf_tran_dat_v1b.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/prf_tran_dat_v1b.txt"
+sha256 = "db1bbaa374153de3806e3e1dc8bb5325ddf7d2e3d981ced4218201678b629629"
+
+[[file]]  # AramcoMech 3.0, reactions. No licence stated.
+name = "AramcoMech3.0.MECH"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/AramcoMech3.0.MECH"
+sha256 = "4c1bbcc0e9b7e5ef813628cc76f291acd202e7ed2976326090cf7a6292fadbd6"
+
+[[file]]  # AramcoMech 3.0, thermo
+name = "ARAMCOMECH30.THERM"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/ARAMCOMECH30.THERM"
+sha256 = "9782155c1d08213155e7278fac5c63258553c8836ca9ab4d78bd341b0f0c3187"
+
+[[file]]  # AramcoMech 3.0, transport
+name = "AramcoMech3.0.TRAN"
+url = "https://www.universityofgalway.ie/media/researchcentres/combustionchemistrycentre/files/mechanismdownloads/aramcomech30/AramcoMech3.0.TRAN"
+sha256 = "c3085f7e0ca6f830763aa2195888e63a897b76c16006074e8720d919a672b87a"
+
+[[file]]  # CRECK_2003_TOT_HT (March 2020), reactions. Licence: see data/mechanisms.toml.
+name = "CRECK_2003_TOT_HT.CKI"
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.CKI"
+sha256 = "7671a248d8771179cc80c7c68fdc4c5f3fcce8fedf64eeb65a4542ab0b74b370"
+
+[[file]]  # CRECK_2003_TOT_HT (March 2020), thermo
+name = "CRECK_2003_TOT_HT.CKT"
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.CKT"
+sha256 = "38e5867a1837a343a73715c472f40b7d4307ab685dcac7216cbfef76ba7c5fc7"
+
+[[file]]  # CRECK_2003_TOT_HT (March 2020), transport
+name = "CRECK_2003_TOT_HT.TRC"
+url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.TRC"
+sha256 = "afcaa2c0bae54d7eab52c82a2da89c10b061cd2ccd4568412d545ccb2443c372"
