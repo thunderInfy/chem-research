@@ -42,10 +42,20 @@ def print_input(problem):
     mechanism, entries, excluded = problem.mechanism, problem.entries, problem.excluded
     for remark in mechanism.remarks + problem.thermo.remarks:
         print(f"Reader: {remark}")
+    repeated = {name: differs for name, differs in problem.thermo.repeated.items() if name in mechanism.species}
+    if repeated:
+        different = [name for name, differs in repeated.items() if differs]
+        print(f"{len(repeated)} of the {len(mechanism.species)} species of the mechanism have several thermo entries; "
+              f"they differ for {len(different)}: {', '.join(different) or '-'}")
     lines = len(mechanism.reactions)
-    print(f"{lines} reaction lines: {lines - len(excluded)} tested, as {len(entries)} entries; {len(excluded)} excluded:")
+    print(f"{lines} reaction lines: {lines - len(excluded)} tested, as {len(entries)} entries; "
+          f"{len(excluded)} excluded:")
     for reason, count in Counter(reason for _, _, reason in excluded).most_common():
         print(f"  {count:5d}  {reason}")
+        if reason == check.LEFT_OUT:
+            for line, equation, why in excluded:
+                if why == reason:
+                    print(f"           {line}: {equation}")
     combined = [e for e in entries if e.members > 1]
     print(f"{len(combined)} entries combine several lines with the same rate law; only their sums are tested.")
     for name in undeclared(mechanism, entries):
@@ -67,7 +77,8 @@ def print_cycle(problem, certificate, mode):
     for name, c in cycle.items():
         ends = [float(form.at(t)) for form in problem.ends[mode][problem.index[name]]]
         value = f"{ends[0]:.6g}" if mode == PRINTED else f"{ends[0]:.6g} to {ends[1]:.6g}"
-        print(f"    {c:>5} x  {name}   ln(kf/kr) = {value}" + ("   (non-integer coefficients)" if name in lumped else ""))
+        mark = "   (non-integer coefficients)" if name in lumped else ""
+        print(f"    {c:>5} x  {name}   ln(kf/kr) = {value}{mark}")
     print("  Its net reaction is empty, so the ln Kc of any thermo data add up to 0 around it.")
 
 
@@ -154,13 +165,21 @@ def main():
     parser.add_argument("thermo", help="CHEMKIN thermo file")
     parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
     parser.add_argument("--factor", type=Fraction, required=True, help="the error in kf/kr that matters to you, e.g. 2")
+    parser.add_argument("--duplicates", choices=("first", "last"),
+                        help="which entry counts for a species with several in the thermo file (default: an error)")
+    parser.add_argument("--repair-columns", action="store_true",
+                        help="accept thermo cards with a missing or shifted card number or phase, and list them")
+    parser.add_argument("--leave-out", nargs="+", type=int, default=[], metavar="LINE",
+                        help="reactions not to test, by line number in the reaction file")
     parser.add_argument("--nodes", type=int, default=24, help="number of temperatures to list (default 24)")
     parser.add_argument("--top", type=int, default=20, help="entries to list for the own-thermo comparison")
     parser.add_argument("--out", type=Path, help="write the certificates here as JSON")
     args = parser.parse_args()
     if args.factor < 1 or args.nodes < 2 or not 1 <= args.range[0] < args.range[1]:
         parser.error("needs --factor >= 1, --nodes >= 2 and 1 <= LOW < HIGH")
-    problem = check.load(args.reactions, args.thermo)
+    options = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
+               "leave_out": sorted(set(args.leave_out))}
+    problem = check.load(args.reactions, args.thermo, **options)
     print_input(problem)
     if not problem.entries:
         print("\nUNKNOWN: there is no reaction to test.")
@@ -169,7 +188,7 @@ def main():
     if not low <= args.range[0] < args.range[1] <= high:
         parser.error(f"the thermo data of the tested species cover {float(low):g} to {float(high):g} K")
     certificates = certify(problem, *args.range, args.factor, args.nodes)
-    hashes = {"reactions_sha256": sha256(args.reactions), "input_sha256": sha256(args.thermo)}
+    hashes = {"reactions_sha256": sha256(args.reactions), "input_sha256": sha256(args.thermo), "reading": options}
     print_report(problem, certificates, args.factor, args.top)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

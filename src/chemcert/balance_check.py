@@ -33,6 +33,8 @@ CALORIE = Fraction("4.184")  # J, thermochemical
 ENERGY_IN_KELVIN = {"cal/mol": CALORIE / GAS_CONSTANT, "kcal/mol": 1000 * CALORIE / GAS_CONSTANT,
                     "J/mol": 1 / GAS_CONSTANT, "kJ/mol": 1000 / GAS_CONSTANT, "K": Fraction(1)}
 STANDARD_PRESSURE = Fraction(101325)  # Pa
+STRICT = {"duplicates": None, "repair_columns": False, "leave_out": []}  # how to read the files; see load()
+LEFT_OUT = "left out by the user"
 TIGHTNESS = Fraction(1, 10**9)  # how far the ends of a printed enclosure may lie outside the true ones
 AT, EVERY, SOME, OWN = ("kf/kr within F of some thermodynamic data at T",
                         "kf/kr within F of some thermodynamic data at every T in the range",
@@ -154,11 +156,20 @@ def _log_k(channels, end, mode, kelvin):
 
 
 class Problem:
-    """The testable reactions, with the two ends of every L_r in both modes."""
+    """The testable reactions, with the two ends of every L_r in both modes. leave_out lists line numbers of reactions
+    that the user does not want tested; an entry that combines several lines is left out as a whole."""
 
-    def __init__(self, mechanism, thermo):
-        self.mechanism, self.thermo = mechanism, thermo
+    def __init__(self, mechanism, thermo, leave_out=()):
+        self.mechanism, self.thermo, self._g = mechanism, thermo, {}
         self.entries, self.excluded = classify(mechanism, thermo)
+        lines = {entry.name: {int(k) for k in entry.name.split(":")[0].split("+")} for entry in self.entries}
+        unknown = set(leave_out).difference(*lines.values())
+        if unknown:
+            raise ValueError(f"cannot leave out line {min(unknown)}: no tested reaction starts there")
+        dropped = {line for found in lines.values() if found & set(leave_out) for line in found}
+        self.entries = [entry for entry in self.entries if not lines[entry.name] & dropped]
+        self.excluded = sorted(self.excluded + [(r.line, r.equation, LEFT_OUT) for r in mechanism.reactions
+                                                if r.line in dropped])
         self.index = {entry.name: i for i, entry in enumerate(self.entries)}
         self.species = sorted({name for entry in self.entries for name in entry.nu})
         kelvin = ENERGY_IN_KELVIN[mechanism.energy_unit]
@@ -177,17 +188,20 @@ class Problem:
         species = [self.thermo.species[name] for name in self.species]
         return max(s.tlow.value for s in species), min(s.thigh.value for s in species)
 
-    def own_ln_kc(self, entry, t):
-        """ln Kc from the thermo file, concentrations in mol/cm3. The low range is used up to and at Tmid."""
-        total, log_t = arb(0), log_ball(t)
-        for name, nu in entry.nu.items():
+    def _own_g(self, name, t):
+        """h/RT - s/R of a species from the thermo file."""
+        if (name, t) not in self._g:
             species = self.thermo.species[name]
             require(species.tlow.value <= t <= species.thigh.value, f"T is outside the thermo range of {name}")
             a = [x.value for x in (species.low if t <= species.tmid.value else species.high)]
-            # h/RT - s/R without the a1 ln T term
             rational = (a[0] + a[5] / t - a[6]
                         + sum(a[k] * t**k * (Fraction(1, k + 1) - Fraction(1, k)) for k in range(1, 5)))
-            total -= ball(nu) * (ball(rational) - ball(a[0]) * log_t)
+            self._g[name, t] = ball(rational) - ball(a[0]) * log_ball(t)
+        return self._g[name, t]
+
+    def own_ln_kc(self, entry, t):
+        """ln Kc from the thermo file, concentrations in mol/cm3. The low range is used up to and at Tmid."""
+        total = -sum((ball(nu) * self._own_g(name, t) for name, nu in entry.nu.items()), arb(0))
         moles = sum(entry.nu.values())
         return total + ball(moles) * log_ball(STANDARD_PRESSURE / (GAS_CONSTANT * t) / 10**6)
 
@@ -331,17 +345,19 @@ def verify(cert, problem):
     require(cert["verdict"] == verdict(lower, upper, factor), "the verdict does not follow from the bounds")
 
 
-def load(reactions_path, thermo_path):
+def load(reactions_path, thermo_path, duplicates=None, repair_columns=False, leave_out=()):
+    """duplicates and repair_columns: see chemcert.reader. leave_out: see Problem."""
     with open(reactions_path, encoding="latin-1") as handle:
         mechanism = read_mechanism(handle.read())
-    return Problem(mechanism, read_thermo(thermo_path))
+    return Problem(mechanism, read_thermo(thermo_path, duplicates, repair_columns), leave_out)
 
 
 def check_file(certificates_path, reactions_path, thermo_path):
     """Return (list of (certificate label, verdict), list of problems, Problem)."""
     with open(certificates_path, encoding="utf-8") as handle:
         certificates = json.load(handle)
-    problem = load(reactions_path, thermo_path)
+    options = certificates[0].get("reading", STRICT) if certificates else STRICT
+    problem = load(reactions_path, thermo_path, **options)
     hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
     accepted, problems, seen = [], [], set()
     settings = {(str(cert.get("factor")), str(cert.get("range"))) for cert in certificates}
@@ -352,6 +368,7 @@ def check_file(certificates_path, reactions_path, thermo_path):
         try:
             for field, value in hashes.items():
                 require(cert[field] == value, f"different {field}")
+            require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
             require(label not in seen, "given twice")
             verify(cert, problem)
         except Rejected as err:
@@ -380,6 +397,11 @@ def main():
             print(f"{result:<9} {label}")
     for result in ("VERIFIED", "REFUTED", "UNKNOWN"):
         print(f"{sum(v == result for _, v in accepted):5d} {result}")
+    for remark in problem.mechanism.remarks + problem.thermo.remarks:
+        print(f"Reader: {remark}")
+    left_out = [f"{line}: {equation}" for line, equation, reason in problem.excluded if reason == LEFT_OUT]
+    if left_out:
+        print(f"{len(left_out)} lines {LEFT_OUT}: {'; '.join(left_out)}")
     lines = len(problem.mechanism.reactions)
     print(f"{lines - len(problem.excluded)} of {lines} reaction lines tested, as {len(problem.entries)} entries; "
           f"{len(problem.excluded)} excluded")

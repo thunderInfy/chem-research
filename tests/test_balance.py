@@ -15,6 +15,8 @@ from made_up import mechanism_text, problem, thermo_text
 from chemcert import balance_check as check
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_search import NAMES, Search, certify
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import read_chemkin
 
 # L = 900/T, 0, 0 around A > B > C > A, so size(T) = 300/T. Every two of the three reactions agree with some thermo.
 TRIANGLE = """
@@ -221,6 +223,20 @@ def test_own_thermo_by_hand():
     assert bounds(c) == pytest.approx([1, 1], abs=1e-9) and c["verdict"] == "REFUTED"
 
 
+def test_leaving_out_reactions():
+    text = mechanism_text(TRIANGLE + "\n".join(["A+M=B+M 1E0 0E0 0E0\nREV/1E0 0E0 0E0/\nDUP"] * 2))
+    mechanism, thermo = read_mechanism(text), read_chemkin(thermo_text())
+    everything = check.Problem(mechanism, thermo)
+    assert [e.name for e in everything.entries] == ["8: A=B", "10: B=C", "12: A=C", "14+17: A+M=B+M"]
+    left = check.Problem(mechanism, thermo, [10, 17])  # 17 is half of a sum, so the whole sum goes
+    assert [e.name for e in left.entries] == ["8: A=B", "12: A=C"]
+    assert left.excluded == [(line, equation, check.LEFT_OUT)
+                             for line, equation in ((10, "B=C"), (14, "A+M=B+M"), (17, "A+M=B+M"))]
+    assert len(left.ends[PRINTED]) == 2
+    with pytest.raises(ValueError, match="cannot leave out line 11"):
+        check.Problem(mechanism, thermo, [8, 11])
+
+
 # --- the two commands, and tampering ---
 
 @pytest.fixture(scope="module")
@@ -352,6 +368,41 @@ def test_changed_rate_is_rejected(files, tmp_path):
     # With the hash updated as well, the witness itself must fail.
     updated = [{**c, "reactions_sha256": check.sha256(changed)} for c in files[2]]
     assert any("does not prove the lower bound" in p for p in problems(files, updated, tmp_path, changed))
+
+
+def test_options_are_recorded_and_used_by_the_checker(files, tmp_path):
+    thermo = thermo_text()
+    card = thermo.index("\n", thermo.index("\nB ") + 1) + 1  # the three data cards of B follow
+    again = thermo[thermo.index("\nB ") + 1:card + 3 * 81]
+    path = tmp_path / "thermo.dat"
+    path.write_text(thermo.replace("END", again.replace("0.00000000E+00", "1.00000000E+00") + "END")
+                    .replace("4\nE  ", " \nE  "))  # B twice, and P+ without its card number
+    out, mechanism = tmp_path / "certificates.json", files[0] / "mech.inp"
+    command = ["chemcert.balance", mechanism, path, "--range", 300, 1000, "--factor", 2, "--nodes", 2, "--out", out]
+    assert run(*command).returncode != 0 and not out.exists()
+    result = run(*command, "--duplicates", "first", "--repair-columns", "--leave-out", 12)
+    assert result.returncode == 0, result.stderr
+    assert "REPAIRED cards: P+" in result.stdout and "they differ for 1: B" in result.stdout
+    assert "1  left out by the user\n           12: A=C" in result.stdout
+    checked = run("chemcert.balance_check", out, mechanism, path)
+    assert checked.returncode == 0, checked.stdout
+    assert "REPAIRED cards: P+" in checked.stdout and "1 lines left out by the user: 12: A=C" in checked.stdout
+
+    certificates = json.loads(out.read_text())
+    assert certificates[0]["reading"] == {"duplicates": "first", "repair_columns": True, "leave_out": [12]}
+
+    def complaints(change, which=slice(None)):
+        changed = copy.deepcopy(certificates)
+        for c in changed[which]:
+            c["reading"].update(change)
+        out.write_text(json.dumps(changed))
+        return check.check_file(out, mechanism, path)[1]
+
+    assert complaints({}) == []
+    assert any("wrong enclosure" in text for text in complaints({"duplicates": "last"}))
+    assert any("by more than the upper bound" in text or "does not list every" in text
+               for text in complaints({"leave_out": []}))  # with line 12 the size is not 0
+    assert "read the files in different ways" in complaints({"leave_out": []}, slice(1, 2))[0]
 
 
 def test_checker_does_not_import_the_search():
