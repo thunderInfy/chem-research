@@ -222,3 +222,15 @@ def test_bad_equation(equation):
 def test_only_a_line_end_ends_a_comment(separator):
     text = f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0 ! was{separator}E=H 2 0 0\r\nEND\r"
     assert [(r.line, r.equation) for r in read_reactions(text)] == [(5, "H=E")]
+
+
+@pytest.mark.parametrize("line", ["REV/1 0 0/", "DUP REV/1 0 0/", "H/2/ REV/1 0 0/"])
+def test_reverse_parameters_anywhere_on_a_line(line):
+    text = f"SPECIES\nH E\nEND\nREACTIONS\nH+M=E+M 1 0 0\n{line}\nEND\n"
+    assert read_reactions(text)[0].explicit_reverse
+
+
+@pytest.mark.parametrize("line", ["FOO/1/", "REV/1 0/", "REACTIONS\nE=H 1 0 0"])
+def test_reactions_are_read_as_strictly_as_mechanisms(line):
+    with pytest.raises(ReadError):
+        read_reactions(f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0\n{line}\nEND\n")

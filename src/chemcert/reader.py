@@ -362,42 +362,5 @@ def _side(text, names, line, equation):
 
 
 def read_reactions(text: str) -> list:
-    names, reactions, section = set(), [], None
-    for line, content in _lines(text):
-        word = _keyword(content)
-        if word in ("SPECIES", "SPEC"):
-            section, content = "species", content.split(None, 1)[1] if len(content.split()) > 1 else ""
-        elif word in ("REACTIONS", "REAC"):
-            section = "reactions"
-            continue
-        elif word in ("ELEMENTS", "ELEM") or word.startswith("THER"):
-            section = None
-        if word == "END":
-            section = None
-        elif section == "species":
-            tokens = content.split()
-            if tokens and tokens[-1].upper() == "END":
-                tokens, section = tokens[:-1], None
-            names.update(tokens)
-        elif section == "reactions" and "=" in content:
-            match = RATE.fullmatch(content.strip())
-            if not match:
-                raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
-            for value in match.groups()[1:]:
-                _number(value, line, None, "rate parameters")
-            equation = "".join(match[1].split())
-            arrow = next(a for a in ("<=>", "=>", "=") if a in equation)
-            left, right = equation.split(arrow, 1)
-            (reactants, falloff_l), (products, falloff_r) = (_side(s, names, line, equation) for s in (left, right))
-            nu = {n: products.get(n, 0) - reactants.get(n, 0) for n in {**reactants, **products}}
-            if falloff_l != falloff_r or ("M" not in names and nu.pop("M", 0)):
-                raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
-            reactions.append(Reaction(line, equation, arrow != "=>", False, {n: v for n, v in nu.items() if v}))
-        elif section == "reactions" and re.match(r"\s*REV\s*/", content, re.I):
-            if not reactions:
-                raise ReadError(line, None, "REV", "no reaction before it")
-            last = reactions[-1]
-            reactions[-1] = Reaction(last.line, last.equation, last.reversible, True, last.nu)
-    if not reactions:
-        raise ReadError(0, None, "REACTIONS", "no reactions found")
-    return reactions
+    from chemcert.mechanism import read_mechanism  # here, because mechanism imports this module
+    return [Reaction(r.line, r.equation, r.arrow != "=>", r.reverse is not None, r.nu) for r in read_mechanism(text).reactions]
