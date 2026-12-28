@@ -136,6 +136,8 @@ at every T of a range you give, with k_lim the Lennard-Jones collision rate, and
 `chemcert.collision_check` re-checks. With `--total` it does the same for the sum of all reactions of the same two
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
 
+What all these checks find in 13 public mechanisms, and what they do not cover: [notes/survey.md](notes/survey.md).
+
 ## Certified energies of model solids
 
 Five experiments prove bounds on energies of periodic model systems. A small checker verifies each certificate with

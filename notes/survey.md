@@ -1,0 +1,483 @@
+# What our checks find in 13 public mechanisms, and what they do not cover
+
+2026-12-28. Made with the existing checks of `chemcert`; the scripts are in `experiments/survey1`, the commands at the end.
+
+We ran the same checks on every mechanism of `data/mechanisms.toml` that we could obtain: 13 of 14. USC Mech II is
+missing: its links for reactions and thermo data gave HTTP 400 again on 2026-12-28.
+
+The tables count verdicts, and next to them what was **not tested**. They are no ranking: the mechanisms differ in size, in
+purpose and in how much of them we can test. Checking published mechanisms against collision limits has been done before
+([prior-art.md](prior-art.md)). What we add is a proof for the whole temperature range, with a certificate that a separate
+program checks. We found no precedent for that in what we read.
+
+**What a verdict means.** k_lim is the Lennard-Jones collision rate, a model and not a law of nature. REFUTED says "k exceeds
+F times the Lennard-Jones collision rate at one exact temperature", and that is all that is proved. A reverse rate from
+thermo data is kf/Kc, so a large one can come from kf or from a thermo card. Where we name a likely cause below, it is marked
+as inferred. VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only. The definitions are in
+[collision-limit.md](collision-limit.md).
+
+**Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
+arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict is UNKNOWN.
+
+## Rates against the collision limit, 500-2000 K
+
+Each cell gives the number of directions REFUTED at F = 1 / 2 / 10 / 100, of the number tested. The rest are VERIFIED.
+"Not tested" counts directions too, high-pressure limits included; the reasons are in the next table. AramcoMech 3.0 has 504
+reactions with PLOG, whose rates we do not test, so its counts cover only part of the mechanism.
+
+<!-- table collision 500-2000 -->
+| Mechanism | forward | explicit reverse | reverse from thermo | high-pressure limit | not tested | of these, for the thermo range | REFUTED that rounding could undo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 1 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0 / 1 / 0 / 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 2 / 1 / 0 / 0 of 208 | - | 2 / 2 / 1 / 0 of 199 | 0 / 0 / 0 / 0 of 12 | 67, 6 of them PLOG | 0 | 0 |
+| San Diego mechanism | 0 / 0 / 0 / 0 of 217 | - | 1 / 1 / 1 / 1 of 203 | 1 / 1 / 0 / 0 of 23 | 93 | 0 | 0 |
+| FFCM-1 | 1 / 0 / 0 / 0 of 243 | - | 0 / 0 / 0 / 0 of 228 | 0 / 0 / 0 / 0 of 29 | 68 | 0 | 0 |
+| GRI-Mech 3.0 | 1 / 1 / 0 / 0 of 273 | - | 1 / 1 / 0 / 0 of 256 | 1 / 0 / 0 / 0 of 29 | 86 | 0 | 0 |
+| LLNL ethanol (Marinov) | 1 / 1 / 1 / 0 of 318 | - | 2 / 2 / 2 / 1 of 283 | 2 / 2 / 0 / 0 of 30 | 122 | 0 | 0 / 1 / 1 / 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 7 / 4 / 0 / 0 of 413 | - | 17 / 13 / 9 / 9 of 389 | 2 / 2 / 2 / 2 of 14 | 178 | 0 | 2 / 1 / 0 / 0 |
+| JetSurF 2.0 | 3 / 1 / 0 / 0 of 1545 | - | 13 / 9 / 7 / 5 of 1328 | 4 / 4 / 1 / 0 of 262 | 1179 | 0 | 0 |
+| LLNL n-heptane 3.1 | 1 / 1 / 0 / 0 of 1864 | 20 / 14 / 2 / 0 of 1866 | 0 / 0 / 0 / 0 of 50 | 6 / 5 / 4 / 2 of 34 | 1830 | 0 | 0 |
+| AramcoMech 3.0 | 7 / 2 / 1 / 0 of 2037 | - | 15 / 15 / 9 / 5 of 1766 | 4 / 2 / 1 / 1 of 54 | 2187, 983 of them PLOG | 0 | 0 |
+| LLNL iso-octane 3 | 1 / 1 / 0 / 0 of 2413 | 32 / 26 / 5 / 0 of 2715 | 0 / 0 / 0 / 0 of 24 | 6 / 5 / 4 / 2 of 32 | 2398 | 0 | 0 / 0 / 2 / 0 |
+| CRECK C1-C16 high temperature | 3 / 2 / 1 / 1 of 11138 | - | 4 / 3 / 3 / 1 of 707 | 3 / 0 / 0 / 0 of 38 | 17024, 575 of them PLOG | 0 | 0 |
+<!-- end -->
+
+The last column counts the REFUTED verdicts, at the same four factors, that would not hold for every set of numbers that
+rounds to the printed digits. They hold for the numbers as printed.
+
+## Not tested, by reason
+
+<!-- table not tested 500-2000 -->
+| Mechanism | one reactant | third body | 3 or more reactants | PLOG | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | all |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 22 | 30 | 0 | 6 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 67 |
+| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
+| FFCM-1 | 33 | 11 | 11 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
+| GRI-Mech 3.0 | 30 | 24 | 16 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
+| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 0 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
+| JetSurF 2.0 | 911 | 21 | 82 | 0 | 76 | 0 | 86 | 0 | 0 | 3 | 0 | 1179 |
+| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 0 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
+| AramcoMech 3.0 | 805 | 20 | 6 | 983 | 334 | 0 | 39 | 0 | 0 | 0 | 0 | 2187 |
+| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
+| CRECK C1-C16 high temperature | 770 | 23 | 5 | 575 | 13007 | 0 | 2644 | 0 | 0 | 0 | 0 | 17024 |
+<!-- end -->
+
+- **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
+  has no such limit at finite pressure. The high-pressure limit of a falloff reaction is tested as its own class.
+- **PLOG.** Rates given at several pressures, without a printed high-pressure limit.
+- **No reverse.** The direction does not exist in the file.
+- **Thermo range.** A reverse rate from thermo data is left out unless every card it needs covers the whole range
+  (`THERMO_RANGE` in `collision_check.py`). Forward and explicit reverse rates use no thermo data. So no violation here
+  rests on extrapolated thermo data. The directions left out are the ones where a violation could be missed: none on
+  500-2000 K, more on 300-2500 K (table below).
+- **A = 0.** The LLNL files switch a printed reverse rate off this way.
+- **No thermo data.** HCCOH in JetSurF 2.0, see below. **Other rate form.** The line with a photon (`HV`) in Galway 2013.
+- **Transport entries that differ.** A species with several different entries is not tested, since the format does not say
+  which one holds. For thermo data the format does (the first entry), and we follow it.
+
+## Sums over all channels of a pair, 500-2000 K
+
+All reactions of A + B together against the same limit (`--total`). Cells as above.
+
+<!-- table total 500-2000 -->
+| Mechanism | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
+| --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 1 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 4 / 3 / 1 / 0 of 235 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | 0 / 0 / 0 / 0 of 3 | 0 | 7 |
+| San Diego mechanism | 1 / 1 / 1 / 1 of 266 | 0 / 0 / 0 / 0 of 24 | 1 / 1 / 0 / 0 of 22 | - | 0 | 9 |
+| FFCM-1 | 1 / 0 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3 |
+| GRI-Mech 3.0 | 2 / 2 / 0 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4 |
+| LLNL ethanol (Marinov) | 3 / 3 / 3 / 1 of 359 | 0 / 0 / 0 / 0 of 35 | 2 / 2 / 0 / 0 of 27 | - | 0 | 6 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 25 / 16 / 8 / 8 of 509 | 0 / 0 / 0 / 0 of 16 | 2 / 2 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5 |
+| JetSurF 2.0 | 17 / 10 / 7 / 5 of 1607 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 1 / 0 of 237 | 0 / 0 / 0 / 0 of 2 | 38 | 94 |
+| LLNL n-heptane 3.1 | 21 / 15 / 2 / 0 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 33 | - | 77 | 15 |
+| AramcoMech 3.0 | 20 / 17 / 9 / 4 of 2587 | 0 / 0 / 0 / 0 of 31 | 4 / 2 / 1 / 1 of 48 | 1 / 1 / 1 / 1 of 112 | 33 | 101 |
+| LLNL iso-octane 3 | 33 / 27 / 5 / 0 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 31 | - | 238 | 13 |
+| CRECK C1-C16 high temperature | 8 / 5 / 4 / 2 of 7153 | 0 / 0 / 0 / 0 of 23 | 3 / 0 / 0 / 0 of 36 | 2 / 0 / 0 / 0 of 79 | 1585 | 62 |
+<!-- end -->
+
+"Complete" means that every channel of the pair in the file is in the sum. "No k_lim": transport data are missing or differ.
+
+## Element and charge balance of all reactions
+
+Exact, for every line, whatever its rate form: PLOG, falloff and one-way lines included. The composition comes from the
+thermo cards, so an imbalance can lie in the card or in the reaction. Reactions we cannot decide are counted apart, never as
+balanced.
+
+<!-- table elements -->
+| Mechanism | reactions | unbalanced | of these with non-integer coefficients | undecided | reactions with non-integer coefficients |
+| --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 21 | 0 | 0 | 0 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 48 | 0 | 0 | 1 | 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 251 | 0 | 0 | 0 | 0 |
+| San Diego mechanism | 271 | 0 | 0 | 0 | 0 |
+| FFCM-1 | 291 | 0 | 0 | 0 | 0 |
+| GRI-Mech 3.0 | 325 | 0 | 0 | 0 | 0 |
+| LLNL ethanol (Marinov) | 383 | 0 | 0 | 0 | 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 0 | 0 | 0 | 0 |
+| JetSurF 2.0 | 2163 | 0 | 0 | 2 | 0 |
+| LLNL n-heptane 3.1 | 2827 | 0 | 0 | 0 | 0 |
+| AramcoMech 3.0 | 3037 | 0 | 0 | 0 | 1 |
+| LLNL iso-octane 3 | 3796 | 0 | 0 | 0 | 0 |
+| CRECK C1-C16 high temperature | 14462 | 113 | 113 | 0 | 3202 |
+<!-- end -->
+
+In 12 mechanisms no reaction is unbalanced. In CRECK 113 of 14462 do not balance exactly. All 113 are lumped steps with
+coefficients printed to 15 decimals, such as `0.666666675047105BIN1B` in line 21556, and the largest imbalance is 2e-14 atoms.
+Inferred: that is the rounding of the coefficients, and nothing more. `results/unbalanced.csv` lists each by line with its
+elements and amounts. No reaction with integer coefficients is unbalanced in any mechanism.
+
+Undecided are line 190 of Galway 2013 (`HV`) and lines 763 and 838 of JetSurF 2.0 (HCCOH, whose card cannot be read). The
+separate count, from the compositions and coefficients that Cantera reads, finds the same 113 lines and no other.
+
+## Thermo data
+
+Only the species that the mechanism uses, each on its card's own temperature ranges. Cells: VERIFIED / REFUTED. "Continuity"
+asks whether cp, h and s of the two polynomials can be equal at Tmid for some coefficients that round to the printed ones.
+
+<!-- table thermo -->
+| Mechanism | species | without thermo data | continuity | cp > 0 | cp/R >= 5/2 as printed | cp/R >= 5/2 within digits | g/RT jump > 0.001 | largest g/RT jump |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 10 | 0 | 7 / 3 | 10 / 0 | 10 / 0 | 10 / 0 | 0 | 5.14e-06 (h2o) |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 15 | 0 | 9 / 6 | 15 / 0 | 15 / 0 | 15 / 0 | 1 | 0.0364 (OH*) |
+| Galway syngas/NOx 2017 (Zhang et al.) | 44 | 0 | 42 / 2 | 44 / 0 | 43 / 1 | 43 / 1 | 1 | 0.0364 (OHV) |
+| San Diego mechanism | 59 | 0 | 32 / 27 | 59 / 0 | 58 / 1 | 59 / 0 | 7 | 0.00753 (OC3H5OOH) |
+| FFCM-1 | 38 | 0 | 36 / 2 | 38 / 0 | 37 / 1 | 37 / 1 | 0 | 9.12e-07 (CH3CHO) |
+| GRI-Mech 3.0 | 53 | 0 | 33 / 20 | 53 / 0 | 51 / 2 | 52 / 1 | 0 | 5.51e-06 (C3H8) |
+| LLNL ethanol (Marinov) | 57 | 0 | 25 / 32 | 57 / 0 | 57 / 0 | 57 / 0 | 0 | 0.000336 (nc3h7) |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 70 | 0 | 52 / 18 | 70 / 0 | 69 / 1 | 69 / 1 | 0 | 1.74e-05 (On-C4H8) |
+| JetSurF 2.0 | 347 | 1 | 58 / 289 | 347 / 0 | 346 / 1 | 347 / 0 | 24 | 3.22 (CH3CHCHCHO) |
+| LLNL n-heptane 3.1 | 654 | 0 | 17 / 637 | 654 / 0 | 653 / 1 | 653 / 1 | 0 | 0.000152 (IC3H5CHO) |
+| AramcoMech 3.0 | 581 | 0 | 82 / 499 | 581 / 0 | 579 / 2 | 579 / 2 | 0 | 0.000316 (C4H3-I) |
+| LLNL iso-octane 3 | 874 | 0 | 18 / 856 | 874 / 0 | 873 / 1 | 873 / 1 | 1 | 0.69 (EC6H13O2) |
+| CRECK C1-C16 high temperature | 368 | 0 | 368 / 0 | 368 / 0 | 363 / 5 | 363 / 5 | 0 | 1.2e-06 (RTETRAOO) |
+<!-- end -->
+
+REFUTED for continuity says only that the printed digits do not allow it. Most of these jumps are far too small to matter,
+which is why the size of the jump in g/RT is printed: a jump of 0.001 changes an equilibrium constant by 0.1 %. In JetSurF 2.0
+four species jump by more than 0.1: CH3CHCHCHO (3.2), C2H3CHOCH2 (2.3), C4H5-2 (1.1) and C4H6-2 (0.73). A jump of 3.2 is a
+factor of 25 in Kc at Tmid. In LLNL iso-octane one species does: EC6H13O2 (0.69; line 2987 of its thermo file). There cp and h
+join and only the entropy jumps, by 0.689 R. Inferred: that is close to ln 2 = 0.693, so a factor 2 for symmetry or optical
+isomers may have been applied to one of the two polynomials. The n-heptane file has the same card but does not use the species.
+
+cp/R >= 5/2 is the value of a classical atom without electronic excitation. The species below it are mostly the atoms H, N and
+C, whose cards print values such as 2.4999, and AR and HE in CRECK. Two are molecules: C2H5CHCO in AramcoMech 3.0 and CH3OCHO
+in CRECK (line 239 of its thermo file). The CRECK card gives cp/R = 0.64 at 300 K and 2.6 at 500 K, where the AramcoMech card
+of the same name gives 7.8 and 11.0. For the GRI data see [gri30-thermo.md](gri30-thermo.md).
+
+## Explicit reverse rates against thermodynamics
+
+Five mechanisms give reverse rates themselves, as REV lines or as pairs of `=>` lines. `chemcert.balance` asks if kf/kr
+agrees within a factor 2 with *some* thermodynamic data, at every T, or at least at one T, in 500-2000 K. The number after
+the verdict is the smallest factor for which that is possible.
+
+<!-- table balance -->
+| Mechanism | lines | tested | as entries | at every T, as printed | at some T, as printed | at every T, within digits | at some T, within digits |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 21 | 19 | 17 | VERIFIED, 1.04 | VERIFIED, 1.03 | VERIFIED, 1 | VERIFIED, 1 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 50 | 25 | REFUTED, 7.21e+04 | REFUTED, 17.6 | REFUTED, 7.16e+04 | REFUTED, 17.4 |
+| LLNL n-heptane 3.1 | 2827 | 2019 | 2014 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.05e+13 | REFUTED, 1.5e+10 |
+| LLNL iso-octane 3 | 3796 | 3068 | 3063 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.08e+13 | REFUTED, 1.56e+10 |
+| CRECK C1-C16 high temperature | 14462 | 1065 | 528 | REFUTED, 17.3 | REFUTED, 3.15 | REFUTED, 17.2 | REFUTED, 3.13 |
+<!-- end -->
+
+REFUTED says that no choice of thermo data makes all these pairs agree within a factor 2, not which reaction is the cause.
+The iso-octane and n-heptane files share their C0-C7 part. [detailed-balance.md](detailed-balance.md) looks at n-heptane
+line by line. JetSurF 2.0 has one pair of `=>` lines (3447 and 3448). It is left out: the file needs `--skip-unreadable`,
+which the balance program does not have.
+
+## The largest ratios, 500-2000 K
+
+`f` is the line as written, `r` its reverse.
+
+<!-- table findings -->
+| Mechanism | direction | line | class | k/k_lim at least | at T (K) |
+| --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | none |  |  |  |  |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | `OH+OH*=>2 OH` | 180f | forward | 2.04 | 500 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | `H2O+OH*=>H2O+OH` | 177f | forward | 1.89 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `H+N2H3=>2 NH2` | 666r | reverse from thermo | 94.9 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `NO+NO3=>2 NO2` | 450r | reverse from thermo | 4.47 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `OH+OHV=>2 OH` | 211f | forward | 2.04 | 500 |
+| Galway syngas/NOx 2017 (Zhang et al.) | `H2O+OHV=>H2O+OH` | 208f | forward | 1.89 | 500 |
+| San Diego mechanism | `C2H3+C2H5=>2 C2H4` | 161r | reverse from thermo | 254 | 500 |
+| San Diego mechanism | `2 C2H5(+M)=>C4H10(+M)` | 358r | high-pressure limit | 9.15 | 500 |
+| FFCM-1 | `H2O+OH*=>H2O+OH` | 451f | forward | 1.89 | 500 |
+| GRI-Mech 3.0 | `H2O2+OH=>H2O+HO2` | 159f + 161f | forward | 4.02 | 2000 |
+| GRI-Mech 3.0 | `C2H+OH=>C2H2+O` | 47r | reverse from thermo | 2.48 | 500 |
+| GRI-Mech 3.0 | `CH2+H(+M)=>CH3(+M)` | 78f | high-pressure limit | 1.1 | 500 |
+| LLNL ethanol (Marinov) | `c2h+oh=>c2h2+o` | 320r | reverse from thermo | 7.29e+04 | 500 |
+| LLNL ethanol (Marinov) | `c2h+ch4=>c2h2+ch3` | 321r | reverse from thermo | 44.7 | 500 |
+| LLNL ethanol (Marinov) | `c2h3+ch3=>c3h6` | 308f | forward | 10.7 | 528 |
+| LLNL ethanol (Marinov) | `c2h5+oh(+M)=>c2h5oh(+M)` | 211r | high-pressure limit | 3.45 | 817 |
+| LLNL ethanol (Marinov) | `ch2+co(+M)=>ch2co(+M)` | 355r | high-pressure limit | 2.73 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `CH3+H(+M)=>CH4(+M)` | 611r | high-pressure limit | 3.57e+23 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C3H2+HCO=>C4H2+OH` | 924r | reverse from thermo | 6.52e+16 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C3H2+H=>C3H+H2` | 1235r | reverse from thermo | 8.11e+12 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `C2O+H=>CH+CO` | 1220r | reverse from thermo | 3.12e+10 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `CH2+OH=>CH+H2O` | 498r | reverse from thermo | 7.72e+05 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | `2 C2H3=>C4H6` | 928r | reverse from thermo | 4.4e+05 | 500 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | and 20 more |  |  |  |  |
+| JetSurF 2.0 | `HO2+SXC5H11=>NC5H12+O2` | 2187r | reverse from thermo | 1.06e+12 | 500 |
+| JetSurF 2.0 | `H2O2+SXC5H11=>HO2+NC5H12` | 2190r | reverse from thermo | 1.51e+08 | 500 |
+| JetSurF 2.0 | `OH+SXC5H11=>NC5H12+O` | 2196r | reverse from thermo | 7.41e+06 | 500 |
+| JetSurF 2.0 | `H2+SXC5H11=>H+NC5H12` | 2193r | reverse from thermo | 3.97e+05 | 500 |
+| JetSurF 2.0 | `CH4+SXC5H11=>CH3+NC5H12` | 2199r | reverse from thermo | 1.87e+03 | 500 |
+| JetSurF 2.0 | `H2O+SXC5H11=>NC5H12+OH` | 2184r | reverse from thermo | 53.3 | 500 |
+| JetSurF 2.0 | and 14 more |  |  |  |  |
+| LLNL n-heptane 3.1 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1589r | high-pressure limit | 5.61e+03 | 500 |
+| LLNL n-heptane 3.1 | `C2H+H(+M)=>C2H2(+M)` | 765f | high-pressure limit | 177 | 500 |
+| LLNL n-heptane 3.1 | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 948r | high-pressure limit | 65.4 | 500 |
+| LLNL n-heptane 3.1 | `2 C2H5(+M)=>C4H10(+M)` | 1585r | high-pressure limit | 27.6 | 500 |
+| LLNL n-heptane 3.1 | `OCHO+OH=>HO2CHO` | 247r | explicit reverse | 16.7 | 500 |
+| LLNL n-heptane 3.1 | `OH+SC4H9O=>SC4H9O2H` | 2035r | explicit reverse | 11.4 | 500 |
+| LLNL n-heptane 3.1 | and 21 more |  |  |  |  |
+| AramcoMech 3.0 | `C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.29e+05 | 500 |
+| AramcoMech 3.0 | `2 C3H5-S=>C6H10D24` | 6619r | reverse from thermo | 1.74e+03 | 500 |
+| AramcoMech 3.0 | `C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2` | 6620r | reverse from thermo | 425 | 2000 |
+| AramcoMech 3.0 | `C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 177 | 500 |
+| AramcoMech 3.0 | `O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 153 | 500 |
+| AramcoMech 3.0 | `H+HCCOH=>SC2H2OH` | 5141r | reverse from thermo | 134 | 500 |
+| AramcoMech 3.0 | and 20 more |  |  |  |  |
+| LLNL iso-octane 3 | `CH3+NC3H7(+M)=>C4H10(+M)` | 1631r | high-pressure limit | 5.61e+03 | 500 |
+| LLNL iso-octane 3 | `C2H+H(+M)=>C2H2(+M)` | 807f | high-pressure limit | 177 | 500 |
+| LLNL iso-octane 3 | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 990r | high-pressure limit | 65.4 | 500 |
+| LLNL iso-octane 3 | `2 C2H5(+M)=>C4H10(+M)` | 1627r | high-pressure limit | 27.6 | 500 |
+| LLNL iso-octane 3 | `BC8H17O+OH=>BC8H17O2H` | 7394r | explicit reverse | 21.6 | 500 |
+| LLNL iso-octane 3 | `OCHO+OH=>HO2CHO` | 289r | explicit reverse | 16.7 | 500 |
+| LLNL iso-octane 3 | and 33 more |  |  |  |  |
+| CRECK C1-C16 high temperature | `CH2CHO+HCO=>CHOCH2CHO` | 7410r | reverse from thermo | 397 | 500 |
+| CRECK C1-C16 high temperature | `C18H10+OH=>C18H9+H2O` | 24180f | forward | 143 | 2000 |
+| CRECK C1-C16 high temperature | `CH3O+HO2=>CH3OH+O2` | 405r | reverse from thermo | 15 | 500 |
+| CRECK C1-C16 high temperature | `CH3C6H4+HO2=>C7H8+O2` | 19863r | reverse from thermo | 10.3 | 500 |
+| CRECK C1-C16 high temperature | `C6H4OH+O2=>OOC6H4OH` | 19443f | forward | 2.81 | 500 |
+| CRECK C1-C16 high temperature | `CH3+NC3H7(+M)=>NC4H10(+M)` | 2197r | high-pressure limit | 1.69 | 547 |
+| CRECK C1-C16 high temperature | and 4 more |  |  |  |  |
+<!-- end -->
+
+## Mechanism by mechanism
+
+Energies are printed as in the file. dH is the reaction enthalpy at 500 K of the line as written, from the file's own thermo
+cards. Everything marked "inferred" is our reading, not a proved statement. Many large ratios have one pattern in common: the
+line is endothermic as written, its printed activation energy is far below dH, and so the reverse gets a large negative
+activation energy. That is a statement about kf and the cards together.
+
+**LLNL hydrogen.** Nothing above the limit, on either range, and all reverse rates agree with thermodynamics within 1.05.
+
+**Galway hydrogen/syngas 2013.** The two findings are quenching of OH* (lines 180 and 177), 2.04 and 1.89 times the limit at
+500 K. The printed digits allow 180f to be below 2. Collisions of an excited radical can be faster than the
+Lennard-Jones model says, so a factor of 2 here is weak evidence of anything.
+
+**Galway syngas/NOx 2017.** Line 666, `NH2+NH2<=>N2H3+H 1.2E12 -0.03 10084` (cal/mol), has dH = 16.9 kcal/mol; its reverse
+is 94.9 times the limit at 500 K. Line 450, `9.6E09 0.73 20900`, has dH = 26.8 kcal/mol; its reverse NO+NO3=>2 NO2 is 4.5
+times the limit. Inferred: both activation energies are below the endothermicity by about 6 kcal/mol, which is enough to
+explain the ratios. The OH* quenching lines are those of the 2013 file.
+
+**San Diego.** Line 161, `2 C2H4<=>C2H3+C2H5 5.010e+14 0.000 64700.05`, has dH = 75.2 kcal/mol; the reverse is 254 times the
+limit at 500 K. Line 358, C4H10(+M)=2 C2H5(+M), high-pressure limit `2.720e+15 0.000 75609.94` with dH = 86.7 kcal/mol; the
+reverse is 9.2 times the limit. The n-heptane file prints the same rate in its line 1585.
+
+**FFCM-1.** One finding: quenching of OH* by water (451f), 1.89 times the limit.
+
+**GRI-Mech 3.0.** Known from [collision-limit.md](collision-limit.md): H2O2+OH (159 and 161 together) 4.0 at 2000 K, and the
+reverse of line 47 2.5 at 500 K.
+
+**LLNL ethanol.** Line 320, c2h2+o=c2h+oh, `3.16E+15 -0.6 15000.0`, has dH = 30.5 kcal/mol; the reverse is 7.3e4 times the
+limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 45 times the limit. Inferred: again
+an activation energy below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`, is 10.7 times the limit at 528 K. Such an
+exponent is typical of a fit at one pressure over a limited range of T. We did not look for the range of the fit.
+
+**DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
+- Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.6e23 times the limit.
+  Inferred: a prefactor of 1e40 1/s with exponent 0 is not of the usual size (1e13 to 1e17), so a number or an exponent may
+  be missing in this line. The low-pressure line has the usual size, so the effect on a flame may be small.
+- Lines 924, 1235, 1220 and 498 have dH = 195, 149, 120 and 75 kJ/mol, but printed activation energies of -1.7, 4.2, 0 and
+  0 kJ/mol. Their reverses are between 8e5 and 7e16 times the limit at 500 K. Inferred: for 924 and 1235 the C3H2 card
+  matters. It gives a heat of formation of 651 kJ/mol; AramcoMech 3.0 has the same value, the other files 526 to 542. The
+  name may stand for another isomer.
+- Line 928, C4H6=2 C2H3, `4.030E+19 -1.000 411.000`, has dH = 484 kJ/mol; the reverse is 4.4e5 times the limit.
+- Line 433, H+O2(+M), high-pressure limit `1.746E+17 0 0`: 382 times the limit, as printed and without thermo data.
+- Its 25 pairs of `=>` lines need a factor 7.2e4 to agree with any thermo data.
+
+**JetSurF 2.0.** The six largest ratios, up to 1.1e12, are all abstractions from n-pentane that form SXC5H11. Inferred: the
+SXC5H11 card (line 635 of the thermo file) gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for
+S2XC5H11 in the same file. See [collision-limit.md](collision-limit.md).
+
+**LLNL n-heptane 3.1.** Line 1589, `C4H10(+M)<=>NC3H7+CH3(+M) 4.280E+14 0.000 6.990E+04`, has dH = 89.2 kcal/mol; the
+high-pressure reverse is 5610 times the limit at 500 K. Line 765, `C2H+H(+M)<=>C2H2(+M) 1.000E+17 0 0`, is 177 times the limit
+as printed, without thermo data. Among the printed reverse rates the largest are OH + alkoxy => hydroperoxide, 6 to 17 times
+the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /`.
+
+**AramcoMech 3.0.** Its PLOG reactions are not in the counts.
+- Line 4974, `C4H63,1-2OH<=>C4H612+OH 7.035E+16 -1.012 3.607E+04` (cal/mol), has dH = 60.1 kcal/mol; the reverse is 8.3e5
+  times the limit at 500 K. The next line, 4975, is a similar reaction with an activation energy of 1.06E+05.
+- Line 6619, `C6H10D24<=>C3H5-S+C3H5-S 2.5E+15 0 9.95E+04`, has dH = 116 kcal/mol; the reverse is 1740 times the limit.
+  Line 6594 prints the same three numbers with dH = 113 kcal/mol.
+- Line 6620 is 36 kcal/mol exothermic at 2000 K, with an entropy change of -157 J/(mol K) although it has two molecules on
+  each side; the reverse is 425 times the limit at 2000 K. Inferred: this points to the cards of the two C8 species.
+- Line 1397, C2H+H(+M), prints the same high-pressure rate as line 765 of n-heptane.
+
+**LLNL iso-octane 3.** Its four largest ratios are the lines it shares with n-heptane (1631, 807, 990, 1627 here; 1589, 765,
+948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 22 times at
+500 K: line 7394, BC8H17O2H, `REV/ 1.462E+07 1.969 -7.862E+03 /`. Lines 6793 and 6795 are 10.01 times the limit; within the
+printed digits they can be below 10. 124 directions could not be tested because 28 species have no usable transport entry.
+
+**CRECK C1-C16.** Most of it cannot be tested in both directions: 13007 lines are one-way, many of them lumped steps.
+- Line 7410, `CHOCH2CHO=HCO+CH2CHO 1.0000e+16 0.000 78000.00` (cal/mol), has dH = 91.1 kcal/mol; the reverse is 397 times the
+  limit at 500 K. Line 7412 prints the same three numbers for the products HCO+CH3CO, with dH = 85.4 kcal/mol: 1.1 times.
+- Line 24180, `OH+C18H10=>H2O+C18H9 4.2000e+10 2.000 2267.44`, is 143 times the limit at 2000 K, as printed and without thermo
+  data. The same reaction of C12H8, C14H10 and C16H10 (lines 24168, 24172, 24176) has the same exponent and activation energy
+  with A = 6.39e+06, 7.988e+06 and 1.118e+07. Inferred: the A of line 24180, 3800 to 6600 times larger, may have a wrong exponent.
+- Line 405, `O2+CH3OH=HO2+CH3O 3.5800e+04 2.270 42764.50`, has dH = 56.4 kcal/mol, and line 19863, `O2+C7H8=HO2+CH3C6H4
+  1.6720e+06 2.361 53670.69`, has dH = 65.7 kcal/mol. Their reverses are 15 and 10.3 times the limit at 500 K. Inferred: again
+  activation energies below dH.
+- Line 19443, `O2+C6H4OH=>OOC6H4OH 3.2100e+132 -38.080 33960.00`, is 2.8 times the limit at 500 K. Such an exponent is typical
+  of a fit at one pressure.
+- Its 528 entries of explicit reverse rates need a factor 17.3 to agree with any thermo data at every T.
+
+## The wider range, 300-2500 K
+
+Many rates are not meant for 300 K, so a finding here says less. The files do not state a range for most lines.
+
+<!-- table collision 300-2500 -->
+| Mechanism | forward | explicit reverse | reverse from thermo | high-pressure limit | not tested | of these, for the thermo range | REFUTED that rounding could undo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 2 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 4 / 2 / 0 / 0 of 208 | - | 3 / 2 / 2 / 2 of 199 | 0 / 0 / 0 / 0 of 12 | 67, 6 of them PLOG | 0 | 0 |
+| San Diego mechanism | 1 / 1 / 1 / 1 of 217 | - | 5 / 4 / 1 / 1 of 203 | 3 / 3 / 2 / 1 of 23 | 93 | 0 | 0 |
+| FFCM-1 | 4 / 1 / 0 / 0 of 243 | - | 0 / 0 / 0 / 0 of 228 | 0 / 0 / 0 / 0 of 29 | 68 | 0 | 0 |
+| GRI-Mech 3.0 | 2 / 1 / 1 / 0 of 273 | - | 1 / 1 / 1 / 0 of 256 | 1 / 0 / 0 / 0 of 29 | 86 | 0 | 0 |
+| LLNL ethanol (Marinov) | 3 / 1 / 1 / 0 of 318 | - | 2 / 2 / 2 / 2 of 283 | 3 / 3 / 2 / 2 of 30 | 122 | 0 | 2 / 0 / 1 / 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 13 / 6 / 3 / 0 of 413 | - | 24 / 21 / 16 / 13 of 389 | 3 / 3 / 2 / 2 of 14 | 178 | 0 | 2 / 0 / 3 / 0 |
+| JetSurF 2.0 | 8 / 3 / 0 / 0 of 1545 | - | 13 / 11 / 10 / 8 of 1309 | 4 / 4 / 4 / 3 of 262 | 1198 | 19 | 1 / 0 / 0 / 0 |
+| LLNL n-heptane 3.1 | 3 / 2 / 1 / 0 of 1864 | 25 / 21 / 16 / 11 of 1866 | 0 / 0 / 0 / 0 of 50 | 6 / 5 / 5 / 5 of 34 | 1830 | 0 | 0 |
+| AramcoMech 3.0 | 18 / 9 / 1 / 0 of 2037 | - | 24 / 19 / 13 / 10 of 1653 | 4 / 4 / 2 / 2 of 54 | 2304, 983 of them PLOG | 117 | 0 |
+| LLNL iso-octane 3 | 3 / 2 / 1 / 0 of 2413 | 37 / 33 / 29 / 19 of 2715 | 0 / 0 / 0 / 0 of 24 | 6 / 5 / 5 / 5 of 32 | 2398 | 0 | 0 |
+| CRECK C1-C16 high temperature | 8 / 5 / 1 / 1 of 11138 | - | 13 / 12 / 7 / 3 of 707 | 5 / 3 / 2 / 1 of 38 | 17024, 575 of them PLOG | 0 | 0 |
+<!-- end -->
+
+Not tested, by reason:
+
+<!-- table not tested 300-2500 -->
+| Mechanism | one reactant | third body | 3 or more reactants | PLOG | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | all |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 22 | 30 | 0 | 6 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 67 |
+| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
+| FFCM-1 | 33 | 11 | 11 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
+| GRI-Mech 3.0 | 30 | 24 | 16 | 0 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
+| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 0 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
+| JetSurF 2.0 | 911 | 21 | 82 | 0 | 76 | 19 | 86 | 0 | 0 | 3 | 0 | 1198 |
+| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 0 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
+| AramcoMech 3.0 | 805 | 20 | 6 | 983 | 334 | 117 | 39 | 0 | 0 | 0 | 0 | 2304 |
+| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
+| CRECK C1-C16 high temperature | 770 | 23 | 5 | 575 | 13007 | 0 | 2644 | 0 | 0 | 0 | 0 | 17024 |
+<!-- end -->
+
+Sums over a pair:
+
+<!-- table total 300-2500 -->
+| Mechanism | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
+| --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 2 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 7 / 4 / 2 / 2 of 235 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | 0 / 0 / 0 / 0 of 3 | 0 | 7 |
+| San Diego mechanism | 7 / 5 / 2 / 2 of 266 | 0 / 0 / 0 / 0 of 24 | 3 / 3 / 2 / 1 of 22 | - | 0 | 9 |
+| FFCM-1 | 5 / 1 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3 |
+| GRI-Mech 3.0 | 3 / 2 / 2 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4 |
+| LLNL ethanol (Marinov) | 4 / 3 / 3 / 2 of 359 | 0 / 0 / 0 / 0 of 35 | 3 / 3 / 2 / 2 of 27 | - | 0 | 6 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 34 / 25 / 18 / 12 of 509 | 0 / 0 / 0 / 0 of 16 | 3 / 3 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5 |
+| JetSurF 2.0 | 26 / 14 / 10 / 8 of 1591 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 4 / 3 of 237 | 1 / 0 / 0 / 0 of 6 | 38 | 106 |
+| LLNL n-heptane 3.1 | 29 / 23 / 17 / 11 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 33 | - | 77 | 15 |
+| AramcoMech 3.0 | 36 / 24 / 12 / 8 of 2502 | 1 / 0 / 0 / 0 of 31 | 5 / 4 / 2 / 2 of 48 | 4 / 3 / 2 / 2 of 126 | 33 | 172 |
+| LLNL iso-octane 3 | 41 / 35 / 30 / 19 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 31 | - | 238 | 13 |
+| CRECK C1-C16 high temperature | 22 / 16 / 7 / 4 of 7153 | 0 / 0 / 0 / 0 of 23 | 5 / 3 / 2 / 1 of 36 | 2 / 1 / 1 / 0 of 79 | 1585 | 62 |
+<!-- end -->
+
+## Is the reader right? Comparison with Cantera
+
+We converted every mechanism with Cantera's ck2yaml, on copies, and compared the species list, both sides of every reaction,
+the rate constants of every tested direction at 500, 1000 and 2000 K, and sigma and epsilon of every species.
+
+<!-- table cantera -->
+| Mechanism | repairs of the copy | species, ours / Cantera | reactions, ours / Cantera | k compared | directions with another k | largest other difference | unbalanced, Cantera's compositions | other differences |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 | 10 / 10 | 21 / 40 | 96 | 0 | 1e-14 | 0 of 21 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 | 15 / 15 | 48 / 47 | 222 | 0 | 4e-14 | 0 of 47 | 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 0 | 44 / 44 | 251 / 251 | 1305 | 0 | 4e-14 | 0 of 251 | 0 |
+| San Diego mechanism | 0 | 59 / 59 | 271 / 271 | 1347 | 0 | 5e-14 | 0 of 271 | 0 |
+| FFCM-1 | 1 | 38 / 38 | 291 / 291 | 1542 | 0 | 6e-14 | 0 of 291 | 0 |
+| GRI-Mech 3.0 | 0 | 53 / 53 | 325 / 325 | 1692 | 0 | 4e-14 | 0 of 325 | 0 |
+| LLNL ethanol (Marinov) | 2 | 57 / 57 | 383 / 383 | 1932 | 0 | 4e-14 | 0 of 383 | 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 0 | 70 / 70 | 505 / 505 | 2496 | 0 | 9e-14 | 0 of 505 | 0 |
+| JetSurF 2.0 | 5 | 348 / 347 | 2163 / 2161 | 9438 | 0 | 1e-13 | 0 of 2161 | 5 |
+| LLNL n-heptane 3.1 | 9 | 654 / 654 | 2827 / 4846 | 11472 | 0 | 5e-14 | 0 of 2827 | 6 |
+| AramcoMech 3.0 | 0 | 581 / 581 | 3037 / 3037 | 11661 | 0 | 1e-13 | 0 of 3037 | 4 |
+| LLNL iso-octane 3 | 6 | 874 / 874 | 3796 / 6864 | 15582 | 0 | 1e-13 | 0 of 3796 | 1 |
+| CRECK C1-C16 high temperature | 0 | 368 / 368 | 14462 / 14462 | 35700 | 0 | 1e-13 | 113 of 14462 | 24 |
+<!-- end -->
+
+No rate constant differs: the largest relative difference is about 1e-13, which is floating-point noise. The differences in
+the counts all have a known cause:
+
+- **Reactions.** Cantera turns a line with `REV` into two one-way reactions, so its number is higher for LLNL hydrogen, n-heptane
+  and iso-octane. In Galway 2013 the line with `HV` (190) had to be taken out of the copy. In JetSurF 2.0 HCCOH and its two
+  reactions had to be taken out, since no program can read its thermo card.
+- **Transport.** For species with several different entries (4 in AramcoMech, 6 in n-heptane, 24 in CRECK) our reader uses none, so
+  there is nothing to compare. JetSurF 2.0 has two such
+  species. ck2yaml refuses the transport file of iso-octane: line 1713 (IC5H7O) is cut short and 28 species
+  have no entry. We converted it without transport data, so sigma and epsilon were **not** compared for iso-octane.
+
+Repairs of the copies, needed by ck2yaml and not by our reader unless stated:
+
+- Galway 2013: exponents without E, such as `4.8749+04`, in four reaction lines (95, 96, 102, 103), and the `HV` line.
+- FFCM-1: ten lines of binary diffusion fits in the transport file (180 to 224) taken out.
+- LLNL ethanol: an empty THERMO section (line 24), and ten thermo entries with Tmid equal to the upper limit, none of them used by the mechanism.
+- JetSurF 2.0: commas between TROE numbers, HCCOH as above, and the text after `END` in the reaction and transport files.
+- LLNL n-heptane and iso-octane: 9 and 6 thermo cards with a phase or line number out of its column. Our reader repairs some of these
+  too (`--repair-columns`) and names each in the certificate.
+
+`results/cantera.json` lists every repair by line.
+
+Four things were added to our reader for this survey, each with a test: the TRANSPORT section of a combined file; `HV` in an
+equation as a photon (a rate form we do not test); element counts such as `1.`; and default temperatures between blanks. The
+energy unit of the DLR file was tested against a hand calculation. The number of species and reactions read is that of
+`data/mechanisms.toml` for all 13.
+
+What the reader could not read is reported by line and not guessed. In JetSurF 2.0 the card of HCCOH is unreadable, so lines
+763 and 838 are undecided. The LLNL files have cards with a digit out of its column; where we repaired one, the certificate
+says so. Repeated thermo entries that differ occur in the ethanol, JetSurF, n-heptane, iso-octane and AramcoMech files: the first is used.
+Four findings on 500-2000 K involve such a species: 2092r in JetSurF, 3406r, 4974r and 6594r in AramcoMech. We repeated both
+runs with the last entry (`--duplicates last`, accepted by the checker as well). One verdict changes: 2092r is then VERIFIED at
+F = 1.
+
+## Limits
+
+- k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules, ions and excited species.
+- Falloff reactions are tested only in the high-pressure limit, which no experiment may reach.
+- VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
+- A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
+- We did not tell the authors, and we did not check if newer versions of the files changed the lines named here.
+
+## Commands
+
+    python3 -I tools/fetch.py                                          # the files, into cache/
+    uv run --locked python experiments/survey1/survey.py search KEY    # certificates, into out/survey1/
+    uv run --locked python experiments/survey1/survey.py check KEY     # the separate checkers; writes results/KEY.json
+    uv run --locked python experiments/survey1/balance.py search KEY   # the same two steps for explicit reverse rates
+    uv run --locked python experiments/survey1/balance.py check KEY
+    uv run --locked python experiments/survey1/compare_cantera.py KEY
+    uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
+    uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
+
+KEY is one of the names in `experiments/survey1/mechanisms.py`. `results/survey.csv` has the verdict counts and
+`results/unbalanced.csv` every reaction that does not balance exactly or is undecided. The mechanism files and the
+certificates are not in the repository: no licence clearly allows us to pass the files on.
