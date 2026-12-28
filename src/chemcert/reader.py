@@ -26,6 +26,10 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 
+class OptionError(ValueError):
+    """An option that does not fit the file it is for."""
+
+
 class ReadError(ValueError):
     def __init__(self, line, species, field, message):
         super().__init__(f"line {line}, species {species or '-'}, field {field}: {message}")
@@ -310,7 +314,7 @@ def read_thermo(path, duplicates=None, repair_columns=False, skip_unreadable=Fal
     """Read a thermo file; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
     if str(path).endswith((".yaml", ".yml")):
         if duplicates or repair_columns or skip_unreadable:
-            raise ValueError("the options for defective files apply to CHEMKIN files only")
+            raise OptionError("the options for defective files apply to CHEMKIN files only")
         from chemcert.yaml_reader import read_yaml
         return read_yaml(path)
     with open(path, encoding="latin-1") as handle:  # one byte is one column

@@ -10,7 +10,8 @@ from fractions import Fraction as F
 from math import exp, log
 
 import pytest
-from made_up import get_at, mechanism_text, misspelt, problem, set_at, thermo_text
+from made_up import (BAD_READINGS, NOT_CERTIFICATES, get_at, mechanism_text, misspelt, problem, set_at,
+                     thermo_text)
 
 from chemcert import balance_check as check
 from chemcert.balance import is_placeholder
@@ -638,3 +639,33 @@ def test_an_extra_temperature_does_not_hide_a_verdict(files, tmp_path):
     result = run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat")
     assert result.returncode == 0 and f"{cert['verdict']:<9} {cert['claim']}\n" in result.stdout
     assert any("given twice" in text for text in problems(files, changed + [{**cert, "T": "999"}], tmp_path))
+
+
+@pytest.mark.parametrize("text, complaint", NOT_CERTIFICATES)
+def test_a_file_without_a_list_of_certificates_is_rejected(files, tmp_path, text, complaint):
+    path = tmp_path / "certificates.json"
+    path.write_text(text)
+    result = run("chemcert.balance_check", path, files[0] / "mech.inp", files[0] / "thermo.dat")
+    assert result.returncode == 1 and result.stderr == ""
+    assert f"REJECTED certificate file: {complaint}" in result.stdout and "\nFAILED: 1 problems\n" in result.stdout
+
+
+@pytest.mark.parametrize("options, complaint", BAD_READINGS)
+def test_bad_reading_options_are_rejected(files, tmp_path, options, complaint):
+    path = tmp_path / "certificates.json"
+    path.write_text(json.dumps([{**c, "reading": options} for c in files[2]]))
+    result = run("chemcert.balance_check", path, files[0] / "mech.inp", files[0] / "thermo.dat")
+    assert result.returncode == 1 and result.stderr == ""
+    assert f"REJECTED reading: {complaint}" in result.stdout and "\nFAILED: 1 problems\n" in result.stdout
+
+
+def test_a_fault_while_loading_is_not_reported_as_a_bad_certificate(files, tmp_path, monkeypatch):
+    path = tmp_path / "certificates.json"
+    path.write_text(json.dumps(files[2]))
+    for fault in (ValueError, TypeError, KeyError):
+        def broken(*args, **options):
+            raise fault("a fault in the checker")
+
+        monkeypatch.setattr("chemcert.balance_check.load", broken)
+        with pytest.raises(fault, match="a fault in the checker"):
+            check.check_file(path, files[0] / "mech.inp", files[0] / "thermo.dat")

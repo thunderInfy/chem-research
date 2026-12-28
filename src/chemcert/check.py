@@ -310,6 +310,18 @@ def sha256(path):
         return hashlib.sha256(handle.read()).hexdigest()
 
 
+def read_certificates(path):
+    """The certificates in a file. Rejected unless it is a JSON list of objects."""
+    with open(path, "rb") as handle:
+        data = handle.read()
+    try:
+        certificates = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise Rejected(f"not JSON ({err})") from None
+    require(type(certificates) is list and all(type(cert) is dict for cert in certificates), "not a list of objects")
+    return certificates
+
+
 def check_file(certificates_path, thermo_path, reactions_path=None):
     """Return (list of (label, verdict), list of problems)."""
     accepted, problems, _ = check_certificates(certificates_path, thermo_path, reactions_path)
@@ -318,8 +330,10 @@ def check_file(certificates_path, thermo_path, reactions_path=None):
 
 def check_certificates(certificates_path, thermo_path, reactions_path=None):
     """Return (accepted certificates, list of problems, remarks of the readers)."""
-    with open(certificates_path, encoding="utf-8") as handle:
-        certificates = json.load(handle)
+    try:
+        certificates = read_certificates(certificates_path)
+    except Rejected as err:
+        return [], [f"certificate file: {err}"], []
     thermo = read_thermo(thermo_path)
     thermo_hash, remarks = sha256(thermo_path), list(thermo.remarks)
     reactions = reactions_hash = None

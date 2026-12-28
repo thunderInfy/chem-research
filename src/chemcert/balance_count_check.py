@@ -14,13 +14,12 @@ In the "compatible" mode the same holds for every choice of L_r within the print
 
 Upper bound: a list of entries and g_k that bring every entry outside the list within F."""
 import argparse
-import json
 import sys
 from fractions import Fraction
 from math import ceil
 
-from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, load, log_ball,
-                                    read_cycle, temperature)
+from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
+                                    open_files, read_cycle, temperature)
 from chemcert.check import Rejected, exact, require, sha256
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
@@ -82,11 +81,10 @@ def verify(cert, problem):
 
 
 def check_file(certificates_path, reactions_path, thermo_path):
-    """Return (accepted certificates, list of problems, Problem)."""
-    with open(certificates_path, encoding="utf-8") as handle:
-        certificates = json.load(handle)
-    options = certificates[0].get("reading", STRICT) if certificates else STRICT
-    problem = load(reactions_path, thermo_path, **options)
+    """Return (accepted certificates, list of problems, Problem or None)."""
+    certificates, options, problem, complaint = open_files(certificates_path, reactions_path, thermo_path)
+    if complaint:
+        return [], [complaint], None
     hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
     accepted, problems, seen = [], [], set()
     if not certificates:
@@ -119,6 +117,9 @@ def main():
     accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
     for text in problems:
         print("REJECTED", text)
+    if problem is None:
+        print(f"FAILED: {len(problems)} problems")
+        return 1
     print(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
     for cert in accepted:
         print(f"  T = {cert['T']} K, F = {cert['factor']}, "

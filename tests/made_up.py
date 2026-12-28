@@ -88,3 +88,19 @@ def get_at(tree, path):
     for key in path:
         tree = tree[key]
     return tree
+
+
+# --- Certificate files that a checker must reject without a traceback ---
+
+NOT_CERTIFICATES = [("{}", "not a list of objects"), ("null", "not a list of objects"), ("3", "not a list of objects"),
+                    ('"text"', "not a list of objects"), ("[1]", "not a list of objects"),
+                    ("[null]", "not a list of objects"), ("[[]]", "not a list of objects"),
+                    ("", "not JSON"), ("[{}", "not JSON")]
+BAD_READINGS = [
+    (None, "not an object"), ([], "not an object"), ("first", "not an object"),
+    ({"skip_unreadable": True}, "unknown option skip_unreadable"),
+    ({"duplicates": "middle"}, "duplicates"), ({"duplicates": ["first"]}, "duplicates"), ({"duplicates": False}, "duplicates"),
+    ({"repair_columns": 1}, "repair_columns"), ({"repair_columns": "no"}, "repair_columns"),
+    ({"leave_out": None}, "leave_out"), ({"leave_out": 8}, "leave_out"), ({"leave_out": "8"}, "leave_out"),
+    ({"leave_out": ["8"]}, "leave_out"), ({"leave_out": [8.0]}, "leave_out"), ({"leave_out": [True]}, "leave_out"),
+    ({"leave_out": [[8]]}, "leave_out"), ({"leave_out": [9999]}, "cannot leave out line 9999")]

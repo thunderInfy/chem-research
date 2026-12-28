@@ -16,7 +16,6 @@ If sum_r c_r nu_r = 0, the g_k cancel, so size(T) >= |sum c_r L_r| / sum |c_r|. 
 
 At T >= 1 K every end of L_r is p + q ln T + r/T with rational q and r, except where duplicate lines are summed."""
 import argparse
-import json
 import sys
 from collections import Counter
 from fractions import Fraction
@@ -24,9 +23,9 @@ from functools import lru_cache
 
 from flint import arb, ctx, fmpq
 
-from chemcert.check import Rejected, exact, interval, require, sha256
+from chemcert.check import Rejected, exact, interval, read_certificates, require, sha256
 from chemcert.mechanism import classify, read_mechanism
-from chemcert.reader import ReadError, read_thermo
+from chemcert.reader import OptionError, read_thermo
 
 ctx.prec = 256
 GAS_CONSTANT = Fraction("8.31446261815324")  # J/(mol K), exact in the SI since 2019
@@ -167,7 +166,7 @@ class Problem:
         lines = {entry.name: {int(k) for k in entry.name.split(":")[0].split("+")} for entry in self.entries}
         unknown = set(leave_out).difference(*lines.values())
         if unknown:
-            raise ValueError(f"cannot leave out line {min(unknown)}: no tested reaction starts there")
+            raise OptionError(f"cannot leave out line {min(unknown)}: no tested reaction starts there")
         dropped = {line for found in lines.values() if found & set(leave_out) for line in found}
         self.entries = [entry for entry in self.entries if not lines[entry.name] & dropped]
         self.excluded = sorted(self.excluded + [(r.line, r.equation, LEFT_OUT) for r in mechanism.reactions
@@ -354,12 +353,42 @@ def load(reactions_path, thermo_path, duplicates=None, repair_columns=False, lea
     return Problem(mechanism, read_thermo(thermo_path, duplicates, repair_columns), leave_out)
 
 
-def check_file(certificates_path, reactions_path, thermo_path):
-    """Return (list of (certificate label, verdict), list of problems, Problem)."""
-    with open(certificates_path, encoding="utf-8") as handle:
-        certificates = json.load(handle)
+def check_options(options):
+    """Rejected unless these are values that `reading` can have, so that load() never sees any other."""
+    require(type(options) is dict, "not an object")
+    for name in options:
+        require(name in STRICT, f"unknown option {name}")
+    options = {**STRICT, **options}
+    require(options["duplicates"] in (None, "first", "last"), "duplicates is not null, first or last")
+    require(type(options["repair_columns"]) is bool, "repair_columns is not true or false")
+    lines = options["leave_out"]
+    require(type(lines) is list and all(type(line) is int for line in lines), "leave_out is not a list of line numbers")
+
+
+def open_files(certificates_path, reactions_path, thermo_path):
+    """(certificates, how they read the files, Problem, None), or a complaint as the last item. Only a defect of the
+    certificate file is a complaint. Any other error, also a ReadError in the two input files, is raised."""
+    try:
+        certificates = read_certificates(certificates_path)
+    except Rejected as err:
+        return None, None, None, f"certificate file: {err}"
     options = certificates[0].get("reading", STRICT) if certificates else STRICT
-    problem = load(reactions_path, thermo_path, **options)
+    try:
+        check_options(options)
+    except Rejected as err:
+        return None, None, None, f"reading: {err}"
+    try:
+        problem = load(reactions_path, thermo_path, **options)
+    except OptionError as err:
+        return None, None, None, f"reading: {err}"
+    return certificates, options, problem, None
+
+
+def check_file(certificates_path, reactions_path, thermo_path):
+    """Return (list of (certificate label, verdict), list of problems, Problem or None)."""
+    certificates, options, problem, complaint = open_files(certificates_path, reactions_path, thermo_path)
+    if complaint:
+        return [], [complaint], None
     hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
     accepted, problems, seen = [], [], set()
     settings = {(str(cert.get("factor")), str(cert.get("range"))) for cert in certificates}
@@ -413,6 +442,9 @@ def main():
     accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
     for text in problems:
         print("REJECTED", text)
+    if problem is None:
+        print(f"FAILED: {len(problems)} problems")
+        return 1
     if problem.settings:
         print("F = {}, range {} to {} K".format(*problem.settings))
     for label, result in accepted:

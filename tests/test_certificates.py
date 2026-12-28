@@ -11,7 +11,7 @@ import pytest
 
 from chemcert import check, search
 from chemcert.reader import parse_number, read_reactions, read_thermo
-from made_up import get_at, misspelt, set_at
+from made_up import NOT_CERTIFICATES, get_at, misspelt, set_at
 
 FILE = Path(__file__).parent / "data" / "synthetic.inp"
 
@@ -286,3 +286,12 @@ def test_checker_prints_what_the_readers_ignored(tmp_path):
     assert run("chemcert", file, "--reactions", file, "--out", path).returncode == 0
     result = run("chemcert.check", path, file, "--reactions", file)
     assert result.returncode == 0 and "Reader: " in result.stdout, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("text, complaint", NOT_CERTIFICATES)
+def test_a_file_without_a_list_of_certificates_is_rejected(tmp_path, text, complaint):
+    path = tmp_path / "certificates.json"
+    path.write_text(text)
+    result = run("chemcert.check", path, FILE, "--reactions", FILE)
+    assert result.returncode == 1 and result.stderr == ""
+    assert f"REJECTED certificate file: {complaint}" in result.stdout and "\nFAILED: 1 problems\n" in result.stdout

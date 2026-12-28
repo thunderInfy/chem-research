@@ -8,7 +8,8 @@ from fractions import Fraction as F
 from math import exp, log
 
 import pytest
-from made_up import get_at, mechanism_text, misspelt, problem, set_at, thermo_text
+from made_up import (BAD_READINGS, NOT_CERTIFICATES, get_at, mechanism_text, misspelt, problem, set_at,
+                     thermo_text)
 
 from chemcert import balance_count_check as check
 from chemcert.balance_check import COMPATIBLE, PRINTED
@@ -238,3 +239,48 @@ def test_a_temperature_in_another_form_does_not_count_twice(tmp_path):
     for change in ({"T": "1000.0"}, {"factor": "2.0"}, {"factor": "4/2"}):
         out.write_text(json.dumps(certificates + [{**certificates[0], **change}]))
         assert ["given twice" in text for text in check.check_file(out, mechanism, thermo)[1]] == [True]
+
+
+def run(module, *args):
+    return subprocess.run([sys.executable, "-m", module, *map(str, args)], capture_output=True, text=True)
+
+
+@pytest.fixture(scope="module")
+def files(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("count")
+    (folder / "m.inp").write_text(mechanism_text(reactions(*THREE_WAYS)))
+    (folder / "t.dat").write_text(thermo_text())
+    result = run("chemcert.balance_count", folder / "m.inp", folder / "t.dat", "--temperatures", 1000, "--factors", 2,
+                 "--out", folder / "c.json")
+    assert result.returncode == 0, result.stderr
+    return folder, json.loads((folder / "c.json").read_text())
+
+
+@pytest.mark.parametrize("text, complaint", NOT_CERTIFICATES)
+def test_a_file_without_a_list_of_certificates_is_rejected(files, tmp_path, text, complaint):
+    path = tmp_path / "certificates.json"
+    path.write_text(text)
+    result = run("chemcert.balance_count_check", path, files[0] / "m.inp", files[0] / "t.dat")
+    assert result.returncode == 1 and result.stderr == ""
+    assert f"REJECTED certificate file: {complaint}" in result.stdout and "\nFAILED: 1 problems\n" in result.stdout
+
+
+@pytest.mark.parametrize("options, complaint", BAD_READINGS)
+def test_bad_reading_options_are_rejected(files, tmp_path, options, complaint):
+    path = tmp_path / "certificates.json"
+    path.write_text(json.dumps([{**c, "reading": options} for c in files[1]]))
+    result = run("chemcert.balance_count_check", path, files[0] / "m.inp", files[0] / "t.dat")
+    assert result.returncode == 1 and result.stderr == ""
+    assert f"REJECTED reading: {complaint}" in result.stdout and "\nFAILED: 1 problems\n" in result.stdout
+
+
+def test_a_fault_while_loading_is_not_reported_as_a_bad_certificate(files, tmp_path, monkeypatch):
+    path = tmp_path / "certificates.json"
+    path.write_text(json.dumps(files[1]))
+    for fault in (ValueError, TypeError, KeyError):
+        def broken(*args, **options):
+            raise fault("a fault in the checker")
+
+        monkeypatch.setattr("chemcert.balance_check.load", broken)
+        with pytest.raises(fault, match="a fault in the checker"):
+            check.check_file(path, files[0] / "m.inp", files[0] / "t.dat")
