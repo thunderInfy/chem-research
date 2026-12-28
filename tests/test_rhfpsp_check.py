@@ -306,6 +306,14 @@ def test_orbits_must_be_complete(parts):
         q.enclosure(p, pot, listed, results[:-1])
 
 
+def test_orbits_far_out_do_not_wrap():
+    """In int64 the sums of two coordinates near 2^62 wrap; a float j is not a point at all."""
+    assert q.complete([((0, 0, 0), 1)], 1) is None and q.complete([((2**40, 0, 0), 1)], 1) is None
+    for j, why in (((2**62, 2**62, 0), "too large"), ((2**70, 0, 0), "too large"), ((0.0, 0.0, 0.0), "Python integers")):
+        with pytest.raises(q.NotProven, match=why):
+            q.complete([(j, 1)], 1)
+
+
 def test_results_of_another_certificate_are_not_used(draft, log, monkeypatch, tmp_path):
     def used(cert):
         x = q.Log(log, q.key(cert))

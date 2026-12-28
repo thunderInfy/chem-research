@@ -138,6 +138,8 @@ def complete(listed, m):
     """The orbits of the listed j under the 48 operations have the listed sizes, are disjoint, and fill the m^3 points of the grid."""
     seen = np.zeros(m**3, bool)
     for j, size in listed:
+        kpoint.need_k(j, m)
+        need(max(map(abs, j)) <= 2**40, "j is too large for 64-bit integers")   # the sums in `primitive` and `places` stay below 2^62
         images = np.array([[s[i] * j[p[i]] for i in range(3)] for p, s in OPERATIONS])
         need(((images - images[:, :1]) % 2 == 0).all(), f"{j}/{m} is not a point of the grid")
         n = kpoint.primitive(images) % m                                       # integer coordinates modulo m times the lattice
