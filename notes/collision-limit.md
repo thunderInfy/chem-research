@@ -380,9 +380,10 @@ thermo data end inside the range. "Incomplete" matters there too. For C4H6+OH on
 
 **Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. Yalamanchi et al.
 (2020) compare PLOG rates with the collision limit at each printed pressure, every 50 K from 300 to 2000 K. They report all
-PLOG rates of AramcoMech 1.3 within the limit (p. 604); their lists for 2.0 and 3.0 are in Supporting Information that we
-have not seen. So screening PLOG rates is not a result in itself ([prior-art.md](prior-art.md)). A proof for all pressures and a whole temperature range is what we
-found no precedent for, in what we read.
+PLOG rates of AramcoMech 1.3 within the limit (p. 604). The lists in their Supporting Information have PLOG directions above
+the limit: 11 for AramcoMech 2.0 and 13 for 3.0. So screening PLOG rates is not a result in itself
+([prior-art.md](prior-art.md)). A proof for all pressures and a whole temperature range is what we found no precedent for,
+in what we read.
 
 [1] Ansys Chemkin Theory Manual, 3.6.3, General Pressure Dependence Using Logarithmic Interpolation,
 <https://ansyshelp.ansys.com/public/Views/Secured/corp/v271/en/chemkin_th/i93561.html>. It names Miller and Lutz as the

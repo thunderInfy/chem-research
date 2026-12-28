@@ -2,7 +2,7 @@
 
 Searched and read on 2026-12-27. "None found" below means none in the sources and searches listed here. It does not
 mean nobody has done it. The two closest papers on collision limits (Chen et al. 2017, Yalamanchi et al. 2020) were read
-in full on 2026-12-28, but not the Supporting Information of the second.
+in full on 2026-12-28, and so were the lists in the Supporting Information of the second.
 
 A second search the same day covered thermodynamic consistency in biochemistry, surface catalysis, ion channels and
 atmospheric chemistry. It changed the answer to (c).
@@ -88,23 +88,25 @@ we did not use it. We found no public source code or licence.*
 ### KAUST CloudFlame tool
 
 *Paper and [code](https://github.com/kiranyalamanchi/CLC_script) (Apache-2.0) read: Yalamanchi, Tingas, Im & Sarathy (2020),
-Int. J. Chem. Kinet. 52:599-610, doi 10.1002/kin.21373. Not read: the Supporting Information, which the publisher's page
-links but we could not download, and Yalamanchi's thesis (KAUST 2022, doi 10.25781/KAUST-D3679), whose download failed.*
+Int. J. Chem. Kinet. 52:599-610, doi 10.1002/kin.21373, and the violation lists in its Supporting Information. Not read:
+Yalamanchi's thesis (KAUST 2022, doi 10.25781/KAUST-D3679), whose download failed.*
 
 - Screens bimolecular reactions against the collision limit, for pressure-independent, falloff and PLOG rates, and
   has a timescale analysis.
 - 300-2000 K in steps of 50 K (p. 603). Falloff rates in the high-pressure limit only, PLOG at each pressure of the file.
   Reverse rates are kf/Kc (p. 601). The code compares each reaction by itself and has no factor 1/2 for A + A.
 - AramcoMech 1.3, 2.0 and 3.0 and FFCM-1 each have one or more rates above the limit (p. 603). Table 1 names 11 directions
-  in AramcoMech 1.3, and pp. 603-604 discuss them. The lists for 2.0, 3.0 and FFCM-1 are in the Supporting Information.
+  in AramcoMech 1.3, and pp. 603-604 discuss them. The Supporting Information lists 51 directions in 2.0, 63 in
+  3.0 and 4 in FFCM-1. It has the modified 1.3 files, but no list for 1.3. The paper also announces timescale results for
+  other fuels there; the archive we have holds none.
 - By their account, some of these rates in 1.3 were corrected in 2.0 and 3.0, and some newly added reactions in recent
   models exceed the limit.
 - Lumped reactions (p. 602): the total of a lumped reaction should stay below the sum of the elementary reactions with the
   same reactants, and that sum is bounded by the collision limit. So a lumped reaction above the limit needs another look.
   No sum over the listed reactions of a pair is described or coded.
 - Also applied to biodiesel, tetrahydropyran and gasoline surrogates.
-- [survey.md](survey.md#which-of-these-were-known) compares Table 1 with AramcoMech 3.0, and our findings with their method
-  as we implemented it.
+- [survey.md](survey.md#which-of-these-were-known) compares Table 1 with AramcoMech 3.0, and their printed lists for 3.0 and
+  FFCM-1 with our findings and with their method as we implemented it.
 
 ### Ansys Chemkin Mechanism Inspector
 
@@ -294,17 +296,16 @@ Going from least squares to the max norm is standard linear programming, so in o
 ## What we could not get
 
 - Full text of the silane paper (2020).
-- The Supporting Information of Yalamanchi et al. (2020), with their lists for AramcoMech 2.0, 3.0 and FFCM-1, and
-  Yalamanchi's thesis (2022), which may have them.
+- Yalamanchi's thesis (2022).
 - The LLNL and KAUST web tools in use. The LLNL one needs an account, and we do not sign up for sites.
 - The default tolerances of the Ansys inspector.
 - Full text of Mhadeshwar et al. (2003), Tischer & Deutschmann (2026) and Feinberg (1989), the body of Yang et al. (2006),
   the additional files of Jenkinson et al. (2010) and Jenkinson & Goutsias (2011), and the DETCHEM manual.
 - USC Mech II: the official links answer HTTP 400. It is in `data/mechanisms.toml` without hashes or counts.
 
-Yalamanchi et al. (2020) say that AramcoMech 3.0 and FFCM-1 each have at least one rate above the limit, but the paper names
-none for these two. It names 11 for AramcoMech 1.3, which is not in `data/mechanisms.toml`. We found no other text that
-names a collision-limit violation in a version listed there.
+Yalamanchi et al. (2020) name collision-limit violations in two of the versions listed in `data/mechanisms.toml`: 63
+directions in AramcoMech 3.0 and 4 in FFCM-1, all in the Supporting Information. The 11 of their Table 1 are for AramcoMech
+1.3, which is not listed there. We found no other text that names a violation in a version listed there.
 
 ## Queries run
 
