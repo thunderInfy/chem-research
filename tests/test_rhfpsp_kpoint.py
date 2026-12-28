@@ -293,3 +293,50 @@ def test_rejects_a_matrix_that_disagrees_with_the_list(small):
 def test_rejects_missing_hypotheses(small, change):
     with pytest.raises(q.NotProven):
         small.check(**change)
+
+
+# --- inputs for which an earlier version accepted a false statement, or could have ------------------------------------------------
+
+def made(w, g2, **changes):
+    """The helium operator with a density that makes W_G/u equal to w on the given orbits and 0 elsewhere, up to 1e-24."""
+    base = q.Potential({}, g2=g2, far=None)
+    rho = {}
+    for G in base.orbits:
+        n2 = sum(i * i for i in G)
+        x = n2 * (base.unit * q.ball(w.get(G, 0)) - base.V[n2]) / base.kappa
+        rho[G] = Fr(round(q.fraction(x.mid()) * 10**30), 10**30)
+    return q.Potential(rho, g2=g2, far=None, **changes)
+
+
+def two_waves(pot, x=(2**29, 2**29), **changes):
+    """k = (1/2, 1/2, 1/2) with two plane waves in the trial vector and in P. With w = -1/64 on (1, 1, 1) the levels of this 2 x 2
+    block are 47/64 and 49/64 (times u: 0.52944 and 0.55196 Ry)."""
+    options = {"E": 1, "F": 7, "c": 3, "pairs": [("0.95", "0.10")], "nu": "0.54", "U": "0.535", **changes}
+    return q.check(pot, (1, 1, 1), 2, np.array(x, np.int64), 1, **options)
+
+
+@pytest.fixture(scope="module")
+def pair():
+    return made({(1, 1, 1): Fr(-1, 64)}, 3)
+
+
+def test_a_model_with_two_waves(pair):
+    out = two_waves(pair)
+    assert float(out["l"].lower()) < 47 / 64 * UNIT == pytest.approx(float(out["rayleigh"].mid()), abs=1e-12)
+
+
+def test_rejects_the_most_negative_integer(pair):
+    """Its square is 0 in 64 bits, and abs leaves it negative. Without a potential, at k = (1/3, 1/3, 1/3), v is almost the wave with
+    |K|^2 = 4/3. Orthogonal to it is the wave with 1/3 < 0.9, so the form is not positive."""
+    G, t = q.waves((1, 1, 1), 3, 4)
+    x = np.zeros(len(G), np.int64)
+    x[0], x[(G == -1).all(1)] = 2**30, -2**63
+    with pytest.raises(q.NotProven, match="bad trial vector"):
+        q.positive(made({}, 3), (1, 1, 1), 3, Fr(3, 2), 4, 1, Fr(9, 10), 1, 0, (G, x, 2**60 + 2**126), 3)
+    with pytest.raises(q.NotProven, match="bad trial vector"):
+        two_waves(pair, (-2**63, -2**63))
+
+
+def test_rejects_vectors_that_wrap_to_zero():
+    with pytest.raises(q.NotProven, match="outside the box"):
+        q.Box(3).at(np.array([[-2**63, -2**63, -2**63]]))

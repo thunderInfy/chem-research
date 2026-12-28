@@ -65,6 +65,11 @@ def need(condition, message):
         raise NotProven(message)
 
 
+def within(x, bound):
+    """Every entry of the integer array x is in [-bound, bound]. Without abs, which leaves -2^63 negative in int64."""
+    return x.size == 0 or (int(x.min()) >= -bound and int(x.max()) <= bound)
+
+
 # --- balls and safe rounding ----------------------------------------------------------------------------------------------
 
 def ball(x):
@@ -108,8 +113,9 @@ class Box:
         self.zero = ((h * self.n) + h) * self.n + h
 
     def at(self, G):
+        need(within(G, 2**61), "a lattice vector outside the box")            # so that the sums in primitive fit
         n = primitive(G)
-        need(len(n) == 0 or abs(n).max() <= self.h, "a lattice vector outside the box")
+        need(within(n, self.h), "a lattice vector outside the box")
         return (n[:, 0] * self.n + n[:, 1]) * self.n + n[:, 2] + self.zero
 
     def table(self, G, x):
@@ -240,7 +246,7 @@ def tail_integral(p, unit, R):
 def square_sum(X):
     """Sum of the squares of an int64 matrix with entries below 2^47 and rows shorter than 2^15, exactly."""
     hi, lo = X >> 24, X & (2**24 - 1)
-    need(X.shape[1] < 2**15 and abs(hi).max() < 2**23, "sum of squares: may not fit into 64 bits")
+    need(X.shape[1] < 2**15 and within(hi, 2**23 - 1), "sum of squares: may not fit into 64 bits")
     parts = [(s, (p * q).sum(1).tolist()) for s, p, q in ((48, hi, hi), (25, hi, lo), (0, lo, lo))]
     return sum(sum(x) << s for s, x in parts)
 
@@ -297,7 +303,8 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
     B = W
     if v is not None:
         Gv, x, norm = v
-        need(isinstance(c, int) and c <= 4 and abs(x).max() <= 2**VBITS, "c must be an integer up to 4")      # so c x x < 2^63
+        need(isinstance(c, int) and c <= 4, "c must be an integer up to 4")
+        need(x.dtype == np.int64 and within(x, 2**VBITS), "bad trial vector")     # so c x x <= 2^62
         wide = Box(int(max(abs(primitive(G)).max(), abs(primitive(Gv)).max())))
         x = wide.table(Gv, x)[wide.at(G)]
         half = 2 * VBITS - WBITS
@@ -323,7 +330,7 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
     lam = above((ball(outside).sqrt() + coupled)**2 / ball(edge))
     # S_1 - lambda in integers: multiples of 2^-(2 BBITS + 2 DBITS)
     bits = 2 * BBITS + 2 * DBITS
-    need(abs(B).max() < 2**(BBITS + 4) and (q == 0 or w.max() < 2**24), "B w may not fit into 64 bits")
+    need(within(B, 2**(BBITS + 4) - 1) and (q == 0 or w.max() < 2**24), "B w may not fit into 64 bits")
     total = fmpz_mat(n, n)
     for start in range(n, n + q, 2000):
         X = B[:, start:start + 2000] * w[start - n:start - n + 2000]
@@ -427,7 +434,7 @@ def check(pot, j, m, x, trial=TRIAL, claim_l=None, claim_density=(), clock=None,
 
     G, t = waves(j, m, trial)
     x = np.asarray(x)
-    need(x.dtype == np.int64 and x.shape == (len(G),) and x.any() and abs(x).max() <= 2**VBITS, "bad trial vector")
+    need(x.dtype == np.int64 and x.shape == (len(G),) and x.any() and within(x, 2**VBITS), "bad trial vector")
     pairs = [(Fr(a), above(ball(b) / pot.unit + ball(pot.delta))) for a, b in p["pairs"]]           # (3)' for H_rat
     nu = above(ball(p["nu"]) / pot.unit + ball(pot.delta))
     need(all(0 < a < 1 for a, _ in pairs), "need 0 < a < 1")
