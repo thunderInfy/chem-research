@@ -1,5 +1,6 @@
-"""The checker of check_frame.py: a stiff problem with a known solution, M against samples, and damaged certificates."""
+"""The checker of check_frame.py: a stiff problem with a known solution, M against samples, damaged certificates, and hydrogen."""
 import copy
+import json
 import math
 import sys
 from fractions import Fraction
@@ -22,6 +23,7 @@ try:
     import collocation
     import enclose
     from check import Model
+    from search import H2_FILES
 finally:
     sys.path.remove(str(HERE))
     for name in NAMES:
@@ -205,8 +207,8 @@ def test_other_choices_are_accepted(known):
     """Other cuts, P, tube and S for the same path and interval: the claim stays true, and is still proved."""
     noise = np.random.default_rng(1).integers(-9, 9, (4 * sum(len(p["cuts"]) for p in known["pieces"]) + 1, 2, 2))
     finer = edit(lambda c: c["pieces"][2]["cuts"].__setitem__(0, [DEPTH, 2]))
-    for change in (finer, frame(lambda m: m + noise), put("tube", lambda c: 2e-9), put("size", lambda c: [2.0, 0.5])):
-        examine(change(known))
+    examine(frame(lambda m: m + noise)(finer(known)))
+    examine(put("tube", lambda c: 2e-9)(put("size", lambda c: [2.0, 0.5])(known)))
 
 
 def test_other_model(known):
@@ -218,6 +220,47 @@ def test_other_model(known):
     other.t_high = arb(1.4)
     with pytest.raises(Rejected, match="NASA"):
         cf.examine(other, known, arb(1.5))
+
+
+# --- Hydrogen ---
+
+needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
+
+
+@pytest.fixture(scope="module")
+def hydrogen():
+    """The start of the committed certificate: T first falls, and is back at T0 + 1e-5 K after about a sixth of the delay."""
+    c = json.loads((HERE / "certificates" / "hydrogen-1100K.json").read_text())
+    now, rise = 0, Fraction(1, 10**5)
+    for k, piece in enumerate(c["pieces"]):
+        c["a"], now = now, now + piece["length"]
+        if Fraction(sum(piece["p"][0]), 2**c["e"][0]) - Fraction(c["problem"]["t0"]) > rise:
+            break
+    c["problem"]["rise"], c["b"] = "0.00001", now
+    count = sum(len(p["cuts"]) for p in c["pieces"])
+    c["pieces"] = c["pieces"][:k + 1]
+    kept = cf.DEGREE * sum(len(p["cuts"]) for p in c["pieces"]) + 1
+    c["frames"]["data"] = cf.pack(cf.unpack(c["frames"]["data"], cf.DEGREE * count + 1, len(c["size"]))[:kept])
+    return c
+
+
+@needs_h2
+def test_hydrogen_passes(hydrogen, monkeypatch):
+    monkeypatch.setitem(sys.modules, "check_frame", cf)
+    a, b, margins = cf.check(hydrogen, *H2_FILES, jobs=2)
+    assert 1e-5 < a < b < 2.1e-5
+    assert margins["bound of |x - p| over the tube: largest"][0] < 1e-9
+
+
+@needs_h2
+@pytest.mark.parametrize("key, value, message", [
+    ("mechanism", "0" * 64, "not the files"), ("thermo", "0" * 64, "not the files"), ("t0", "1100.001", "leave the tube"),
+    ("moles", {"h2": "2", "o2": "1.0001", "n2": "3.76"}, "leave the tube"), ("rise", "0", "rise"), ("rise", "NaN", "")])
+def test_another_hydrogen_problem_is_rejected(hydrogen, key, value, message):
+    c = copy.deepcopy(hydrogen)
+    c["problem"][key] = value
+    with pytest.raises(Rejected, match=message):
+        cf.check(c, *H2_FILES)
 
 
 # --- The parts ---
