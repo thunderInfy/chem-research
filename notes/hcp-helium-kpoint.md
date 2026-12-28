@@ -22,8 +22,8 @@ Energies in Ry, lengths in bohr, u = 4π²/27.38 = 1.44187 Ry. Plan, parameters 
 
 For the operator H = −∇² + W with W = V^c + V_rho of the density in `rho.json`: (3)' for two values of a, and at each of three k-points exactly two levels below 0.625 Ry, none in
 (−0.083, 0.625), and an enclosure of their sum. This rests on (6N) and (8N) of the block note, the argument for (3)' below, the checker `kpoint.py` with the parts it imports, and on FLINT, numpy's
-integer arithmetic and Python's integers. No proof is formally verified. The density, the trial vectors and all weights are inputs: a bad one can only cause a refusal or a wide
-enclosure. The cut tail of V is bounded but not contained in W; it belongs to the energy and enters the width there.
+integer arithmetic and Python's integers. No proof is formally verified. The trial vectors and all weights are inputs: a bad one can only cause a refusal or a wide
+enclosure. The density is an input of another kind: it defines the operator, and another density gives a valid enclosure for another operator (controls 6 and 7). The cut tail of V is bounded but not contained in W; it belongs to the energy and enters the width there.
 
 ## The lattice [proven]
 
@@ -45,23 +45,29 @@ Where the older code assumed something cubic, and what happens now:
 (6N) and (8N) use that W is a bounded real even function and that T is diagonal and grows with |K|, nothing cubic. `q.Potential.v` is the formula for one atom and takes our Ω. (3)' goes from k = 0 to every k by the diamagnetic
 inequality, for any lattice.
 
-**The operator [checked]:** |G|² ≤ 711u (32.0 bohr⁻¹), 112,322 coefficients in 5412 orbits, Σ|W_G| = 35.5 Ry, rounding δ = 2.14e-9 Ry, cut tail τ ≤ 1.25e-6 Ry.
+**The operator [checked]:** |G|² ≤ 711u (about 32.0 bohr⁻¹), 112,322 coefficients in 5412 orbits, Σ|W_G| about 35.5 Ry, cut tail τ ≤ 1.25e-6 Ry. The checker computes with W_rat, whose coefficients are rational; ‖W − W_rat‖ ≤ δ ≤ 2.14e-9 Ry.
 Our own density: self-consistent at 225 Ry, then four damped steps at 699 Ry; the last mismatch |rho~ − rho| is 1.8e-5 [estimate].
 
 ## (3)' at k = 0
 
 **The proof that the estimate had in mind fails.** That was one Schur complement with W ≥ −35.5 Ry on the far waves, and n ≈ 4500. In floats [tested], a = 0.7 is still short by 1.6 Ry at a cutoff of 110 Ry
-(n = 3971), and a = 0.3 by 0.06 Ry at 80 Ry (n = 2491). We did not look for the cutoff at which it would work. Instead [proven]:
+(n = 3971), and a = 0.3 by 0.06 Ry at 80 Ry (n = 2491). We did not look for the cutoff at which it would work. Instead [proven], with W_rat in the place of W in steps 1 to 3:
 
 1. **Far waves.** On Q = {|K|² > E}, for any weights p > 0, 2|q_K q_K'| ≤ |q_K|² p_K'/p_K + |q_K'|² p_K/p_K' gives W_QQ ≥ −diag(r), r_K = Σ_{K' ∈ Q} |W_{K−K'}| p_K'/p_K. With p falling like a power of |K| this r is large only
    for large |K|, where the kinetic energy pays for it. So (1 − a)|K|² + W ≥ α|K|² − β on Q. Waves beyond the list are covered by one bound that holds for all of them.
-2. **Count.** With this in the place of (3)', the unchanged `positive` shows (1 − a)T + W + c'XXᵀ ≥ ν' in the full space. X are the two lowest states, ν' lies between levels 2 and 3 of this operator. So it is ≥ ν' on the complement of X.
-3. **Temple.** With ρ₁ the lowest Ritz value and ρ² = Tr Γ⁻¹R*R the residual, the form on ran X ⊕ complement is at least that of the 2 × 2 matrix (ρ₁, ρ; ρ, ν'), so the lowest level is ≥ ρ₁ − ρ²/(ν' − ρ₁). Then b = −(this) + δ.
+2. **Count.** With this in the place of (3)', the unchanged `positive` shows (1 − a)T + W + c'XXᵀ ≥ ν' in the full space. X are two trial columns, meant to approximate the two lowest states.
+   So (1 − a)T + W is ≥ ν' on the complement of X, and its level 3 is ≥ ν'. X need not be orthonormal: the complement is taken in L², with the Gram matrix Γ = X*X. That level 2 lies below ν' is not proven and not needed; the three k-points below do have that extra test.
+3. **Temple.** Let f be a proven lower bound of the lowest Ritz value, R the residual block and ρ² = Tr Γ⁻¹R*R. On the norms of the two components, in ran X and in the complement, the form is at least that of the 2 × 2 matrix (f, −ρ; −ρ, ν').
+   If f < ν', which the checker requires, the lowest level is ≥ f − ρ²/(ν' − f).
 
-| a | b proven | b used | level in floats | Temple term | n / far waves | margin above ν' | CPU s | peak | load |
+δ enters once, at the end: b = −(f − ρ²/(ν' − f)) + δ.
+
+| a | b proven | b used | level in floats | Temple term ≤ | n / far waves | margin of the matrix ≥ | CPU s | peak | load |
 |---|---|---|---|---|---|---|---|---|---|
-| 0.3 | 1.163320 | 1.17 | −1.163167 | 1.5e-4 | 893 / 31,786 | 0.486u | 65 | 0.82 GB | 6.2 |
-| 0.7 | 5.756866 | 5.77 | −5.754147 | 2.7e-3 | 1653 / 31,026 | 0.439u | 149 | 1.41 GB | 5.7 |
+| 0.3 | 1.163320 | 1.17 | −1.163167 | 0.000153 | 893 / 31,786 | 0.486 | 65 | 0.82 GB | 6.2 |
+| 0.7 | 5.756866 | 5.77 | −5.754147 | 0.00272 | 1653 / 31,026 | 0.439 | 149 | 1.41 GB | 5.7 |
+
+In both tables the margin, in Ry, is that of the finite Schur matrix, not a distance in the spectrum.
 
 Growth: for 1.85 times as many waves the matrix part takes 3.1 times as long (39 and 119 s), about n^1.8, and memory grows 1.7 times. The small size that was to show this first was refused at E = 14u and at 20u, before any matrix was
 made: the bound of step 1 is not above ν' there.
@@ -70,11 +76,11 @@ made: the bound of step 1 is not above ν' there.
 
 ## Three k-points [checked]
 
-| k | sum of the 2 levels in | width | top Ritz value ≤ | margin of the count | CPU s: solve, density, (6N), (8N), all | load |
+| k | sum of the 2 levels in | width | top Ritz value ≤ | margin of the matrix ≥ | CPU s: solve, density, (6N), (8N), all | load |
 |---|---|---|---|---|---|---|
-| Γ | [−0.4719440361, −0.4719438677] | 1.69e-7 | −0.1412689 | 0.0097u | 8.0, 4.6, 16.0, 3.8, **32.3** | 5.2 |
-| (10/41, 10/41, 0) | [−0.2432208392, −0.2432206302] | 2.09e-7 | −0.0838765 | 0.088u | 14.1, 7.8, 18.7, 3.8, **44.4** | 5.7 |
-| (13/41, 7/41, 5/24) | [−0.2420578527, −0.2420576499] | 2.03e-7 | −0.0923783 | 0.082u | 11.0, 5.0, 16.3, 3.8, **36.1** | 5.4 |
+| Γ | [−0.4719440361, −0.4719438677] | 1.69e-7 | −0.1412688 | 0.00970 | 8.0, 4.6, 16.0, 3.8, **32.3** | 5.2 |
+| (10/41, 10/41, 0) | [−0.2432208392, −0.2432206302] | 2.09e-7 | −0.0838764 | 0.0884 | 14.1, 7.8, 18.7, 3.8, **44.4** | 5.7 |
+| (13/41, 7/41, 5/24) | [−0.2420578527, −0.2420576499] | 2.03e-7 | −0.0923783 | 0.0824 | 11.0, 5.0, 16.3, 3.8, **36.1** | 5.4 |
 
 n = 312 or 313, E = 14u, F = 208u, trial vectors up to 699 Ry; (6N) used a = 0.3, (8N) a = 0.7. Peak memory 0.67 GB. (10/41, 10/41, 0) is the grid point nearest to (1/4, 1/4, 0).
 
@@ -91,20 +97,20 @@ probably disturbed by the machine.
 | 900 Ry | −0.47194389188 | −0.24322065840 | −0.24205767832 |
 
 All six lie in the enclosures. In exact arithmetic the sums only fall with the cutoff. From 700 to 900 Ry they fall by 2.0e-8 to 2.4e-8, a seventh of the width or less, and even the 700 Ry value less twice this change is inside. That was the rule of the plan; it is evidence for
-the error of DFTK, not a bound. **The operator itself:** DFTK's own local pseudopotential and Hartree terms for our density agree with our W in all 112,322 coefficients to 4.1e-14 Ry, 2.1e-9 in the sum of the moduli, which is our rounding δ.
+the error of DFTK, not a bound. **The operator itself:** DFTK's own local pseudopotential and Hartree terms for our density agree with our W in all 112,322 coefficients to 4.1e-14 Ry, 2.14e-9 in the sum of the moduli, which is about our rounding δ.
 So structure factor, volume and pseudopotential are tested by code that is not ours; the density was handed over, so nothing is said about it.
 
-**Controls**, fixed in the plan:
+**Controls**, fixed in the plan. "Too small" and "above level 3" are relative to the float levels, so a refusal proves nothing about the spectrum; the matrix values are floats too:
 
 | | Wrong input | Result |
 |---|---|---|
 | 1 | one occupied vector left out at Γ | refused, matrix −0.61u |
 | 2 | nu 0.002 Ry above level 3 | refused, matrix −0.0019u |
 | 3 | b too small by 1e-4 (1.163067) | refused, "only 1.1633199" |
-| 4 | (3)' with one of its two vectors left out | refused, matrix −0.82u |
+| 4 | (3)' with one of its two vectors left out | refused, matrix −0.815u |
 | 5 | ν' 0.03 Ry above level 3 of (3)' | refused, matrix −0.046u |
-| 6 | one coefficient of rho changed by 1e-5 | proven for that operator; misses DFTK by 4.7e-6 Ry, as it must |
-| 7 | the same, 1e-6 | proven; misses DFTK by 4.5e-7 Ry |
+| 6 | one coefficient of rho changed by 1e-5 | proven for that operator; misses DFTK by 4.68e-6 Ry, as it must |
+| 7 | the same, 1e-6 | proven; misses DFTK by 4.47e-7 Ry |
 
 **What the comparison would not see.** At Γ the DFTK value is 2.4e-8 below the upper end and 1.44e-7 above the lower end. An error that moves the enclosure down by less than 2.4e-8 Ry, or up by less than 1.44e-7, passes.
 In the coefficient of controls 6 and 7 that is a change of about 5e-8 or 3e-7. An error that only makes the enclosure wider passes too.
@@ -129,6 +135,9 @@ In the central width, 1.0e-5 is the cut tail (8τ, proven bound) and 8e-7 the mi
 1. **The time per k-point.** Three points stand for 2093, they differ by a factor of 1.4, and the machine was busy (load 5 to 6 on 4 CPUs). The verdict sits 10% above its limit, and the second timing falls just below it.
 2. **The width.** 9.66e-4 against 1e-3 leaves 3%. For fcc helium the estimator gave 4.0e-4 where the certificate has 5.07e-4. An error of that size here would break the width at this grid and cost more k-points.
 3. **The mismatch** was measured on a 6-point grid per direction, not on 41. Even 10 times as much would cost only 8e-6 Ry.
-4. **The proof of (3)' above is new** and has been read by nobody else. Its controls (3 to 5) test the code, not the argument.
+4. **The proof of (3)' above is new.** It has now been read a second time, by a language model of another family, which found no error in the proof or in the values of b. It did not rerun the program. There is no formal proof and no outside reader. Controls 3 to 5 test the code, not the argument.
 
 **Not done:** Brillouin-zone run, energy, certificate file, a k-point where the count is tighter than at Γ, a search for better parameters, a formal proof.
+
+**Corrected on 28 December 2026**, after the second reading; no proven number changed. The count claimed that level 2 lies below ν' (so does the plan). The Temple step had the wrong sign off the diagonal and no condition, and W and W_rat were not kept apart.
+Margins in Ry were given in u, and two Ritz values were rounded the wrong way. The density was listed among the inputs that can only cause a refusal or a wide enclosure. In the code, one function now refuses a numpy integer that could have wrapped in 64 bits; the program never passed one.

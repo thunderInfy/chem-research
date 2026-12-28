@@ -166,7 +166,7 @@ If Γ is close to singular, the statements stay true but the proof attempt is li
 | overflow | c x² ≤ 2^62 | c sum_i x_{Ki}² ≤ 2^62 |
 
 *For N = 1 [proven]:* Γ = |v|², M = |v|²ū, θ_1 = ū; with s = ū and Λ' = u', (6N) is lambda_1 ≥ ū − |v|^{−2} sum_K |r'_K|²/A_K, which is (6) as the helium note uses it, and (7N), (8N) are (7), (8) with ‖X_P‖ = |v_P|. A test runs both programs on one k-point of
-the fcc cell: n, the number of waves, ε, a and σ are equal, λ and the margin agree to 1e-18 and 1e-9, and l to 1e-8 Ry or better, since our s is 2^−30 above ū **[tested]**.
+the fcc cell: n, the number of waves, ε, a and σ are equal, λ and the margin agree to 1e-18 and 1e-9, and l to 1e-8 Ry or better, since our s is about 2^−30 above ū **[tested]**.
 
 ## 7. The test case: folding
 
