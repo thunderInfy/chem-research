@@ -1,0 +1,148 @@
+"""The enclosure of the moving-frame bound contains what it should: a turning frame with a known answer, and a small reactor."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from flint import arb, arb_mat, ctx
+from made_up import mechanism_text, thermo_text
+
+HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
+NAMES = ("check", "search", "reactor", "growth", "scaling", "frames", "enclose")
+
+# Other experiments also have a module `check`: import ours, then put back what was there.
+saved = {name: sys.modules.pop(name, None) for name in NAMES}
+sys.path.insert(0, str(HERE))
+try:
+    import enclose
+    from check import ball, reactor_of
+    from search import problem_of
+finally:
+    sys.path.remove(str(HERE))
+    for name in NAMES:
+        sys.modules.pop(name, None)
+        if saved[name] is not None:
+            sys.modules[name] = saved[name]
+
+FAST, SPEED = 1e3, 0.3
+
+
+@pytest.fixture(scope="module")
+def reactor(tmp_path_factory):
+    """A + B => B + B and A + B => C + B, with a frame and a path that are only smooth, not a solution: x and P are data here."""
+    folder = tmp_path_factory.mktemp("small")
+    files = folder / "mech.txt", folder / "therm.txt"
+    files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000"))
+    files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
+    r = reactor_of(problem_of(files, 1100, 101325, {"A": "1", "B": "0.01"}, ["A", "C"]), *files)
+    b = float(r.start["B"])
+    x = np.array([[1200.0, 6.0, 0.9, 0.2], [40 * b, 1.5 * b, 0.3 * b, -0.1 * b]])
+    angles = 0.7 + 0.2 * np.linspace(-1, 1, 5) ** 2
+    c, s = np.cos(angles), np.sin(angles)
+    p = enclose.frame_polynomial(np.moveaxis(np.array([[c, -s], [s, c]]), -1, 0))
+    exact, floats = r.at(ball), r.at(float)
+    size = np.array([400.0, 50 * b])
+    return (lambda v: exact.f(v, True)[1]), (lambda v: floats.f(v, True)[1]), (x, p, 1e-7, size, np.array([0.0, b]))
+
+
+def cases(reactor):
+    turn = enclose.turning(FAST, SPEED)
+    yield turn, turn, enclose.turn_case(FAST, SPEED, 0.5, 1.0)
+    yield reactor
+
+
+def excess(found, exact):
+    """Smallest amount by which an entry is above, over the largest entry."""
+    return (found - exact).min() / np.abs(exact).max()
+
+
+def test_the_exact_answer_of_the_turn():
+    arguments = enclose.turn_case(FAST, 0.05, 0.5, 1.0)
+    (found,), sizes = enclose.enclose(enclose.turning(FAST, 0.05), *arguments, widths=(0,))
+    assert np.allclose(found, np.diag([1.0, -FAST]), atol=1e-6)
+    assert sizes["error"] < 1e-9
+
+
+def in_box(jacobian, x, p, half, size, floor, width, s, move):
+    """A sampled at time s with x moved by `move` (in -1 .. 1) times the width of the tube."""
+    grid = np.linspace(-1, 1, 201)
+    reach = width * np.maximum(np.abs(x @ np.vander(grid, x.shape[1], increasing=True).T).max(1), floor)
+    moved = x.copy()
+    moved[:, 0] += reach * move
+    return enclose.sampled(jacobian, moved, p, half, size, [s])[0]
+
+
+def test_random_times_and_points_of_the_tube_lie_inside(reactor):
+    rng = np.random.default_rng(5)
+    widths = 0, 1e-4, 1e-2
+    for balls, floats, arguments in cases(reactor):
+        found, _ = enclose.enclose(balls, *arguments, widths=widths)
+        largest = [np.full_like(found[0], -np.inf) for _ in widths]
+        for s in (-1.0, 1.0, *rng.uniform(-1, 1, 300)):
+            corner = rng.choice([-1.0, 1.0], len(found[0]))
+            for i, w in enumerate(widths):
+                for move in (corner, corner * rng.uniform(0, 1, len(corner))):
+                    largest[i] = np.maximum(largest[i], in_box(floats, *arguments, w, s, move))
+        for m, at in zip(found, largest):
+            assert excess(m, at) > -1e-12
+        # not far above either, and the tube is seen: its corners would not fit in M for r = 0
+        assert np.abs(found[0] - largest[0]).max() < 0.05 * np.abs(largest[0]).max()
+        assert excess(found[0], largest[2]) < -1e-4
+
+
+def test_the_remainder_is_needed(reactor, monkeypatch):
+    """What the kept terms miss is in the remainder: without it the enclosure misses sampled values."""
+    def cube(x):  # with order 3 every kept term of the first entry is 0
+        return [[x[0] * x[0] * x[0], 0 * x[0]], [0 * x[0], 0 * x[0] - 1]]
+    line = np.array([[0.0, 1.0], [1.0, 0.0]]), np.eye(2)[None], 1.0, np.ones(2), np.ones(2)
+    points = np.linspace(-1, 1, 41)
+    for balls, floats, arguments, order in ((cube, cube, line, 3), (*reactor, 1)):
+        at = enclose.sampled(floats, *arguments[:4], points).max(0)
+        (found,), _ = enclose.enclose(balls, *arguments, widths=(0,), order=order)
+        assert excess(found, at) > -1e-12
+        with monkeypatch.context() as patch:
+            patch.setattr(enclose, "remainder", lambda jacobian, x, size, order: arb_mat(len(x), len(x)))
+            (found,), _ = enclose.enclose(balls, *arguments, widths=(0,), order=order)
+        assert excess(found, at) < -1e-3
+
+
+def test_a_poor_inverse_is_paid_for_or_refused():
+    turn, arguments = enclose.turning(FAST, SPEED), enclose.turn_case(FAST, SPEED, 0.5, 1.0)
+    at = enclose.sampled(turn, *arguments[:4], np.linspace(-1, 1, 41)).max(0)
+    (good,), _ = enclose.enclose(turn, *arguments, widths=(0,))
+    (poor,), sizes = enclose.enclose(turn, *arguments, widths=(0,), degree=1)
+    assert sizes["error"] > 1e-2
+    assert excess(poor, at) > 0 and np.all(poor >= good - 1e-9)
+    with pytest.raises(enclose.Rejected):
+        enclose.enclose(enclose.turning(FAST, 3.0), *enclose.turn_case(FAST, 3.0, 0.5, 1.0), widths=(0,), degree=0)
+
+
+def test_splitting_keeps_the_enclosure():
+    turn, (x, p, half, size, floor) = enclose.turning(FAST, SPEED), enclose.turn_case(FAST, SPEED, 0.5, 1.0)
+    whole = enclose.sampled(turn, x, p, half, size, np.linspace(-1, 1, 41)).max(0)
+    parts = [enclose.enclose(turn, a, b, half / 4, size, floor, widths=(0,))[0][0] for a, b in enclose.split(x, p, 4)]
+    assert excess(np.max(parts, axis=0), whole) > -1e-12
+
+
+def test_ranges_and_the_precision_is_put_back():
+    before = ctx.prec, ctx.cap
+    middle, spread = enclose.ranges([arb_mat([[arb(c)]]) for c in (1, 0, 2, 0, -1)])  # 1 + 2 s^2 - s^4 is in [1, 2]
+    assert middle[0] - spread[0] <= 1 and middle[0] + spread[0] >= 2 and spread[0] < 0.63
+    enclose.enclose(enclose.turning(FAST, SPEED), *enclose.turn_case(FAST, SPEED, 0.5, 1.0), widths=(0,))
+    assert (ctx.prec, ctx.cap) == before
+
+
+def test_an_unbounded_jacobian_is_refused():
+    def pole(x):
+        return [[1 / x[0], arb(0)], [arb(0), arb(1)]]
+    x = np.array([[0.5, 1.0], [1.0, 0.0]])  # x_0 passes 0
+    with pytest.raises(enclose.Rejected):
+        enclose.enclose(pole, x, np.eye(2)[None], 1.0, np.ones(2), np.ones(2), widths=(0,))
+
+
+def test_the_rate_scale_is_the_length():
+    """The same x and P run through in half the time: P' doubles, J does not."""
+    x, p, half, size, floor = enclose.turn_case(FAST, SPEED, 0.5, 1.0)
+    (found,), _ = enclose.enclose(enclose.turning(FAST, 2 * SPEED), x, p, half / 2, size, floor, widths=(0,))
+    assert excess(found, enclose.sampled(enclose.turning(FAST, 2 * SPEED), x, p, half / 2, size, np.linspace(-1, 1, 41)).max(0)) > -1e-12
+    assert found[1, 0] < 1
