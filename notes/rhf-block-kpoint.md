@@ -47,7 +47,7 @@ Here Γ > 0 is needed: with dependent columns the dimension is smaller and the "
 
     β*(M + c Γ² − nu Γ)β ≥ 0   for all β.
 
-If Γ has a small eigenvalue γ, then c γ has to be about nu minus a level, and with c of order one that fails. So nearly dependent columns are refused, unless c is made large, and a large c makes λ below large. For Γ = 1 and
+If Γ has a small eigenvalue γ, then c γ has to be at least about nu minus a Ritz value, and with c of order one that fails. So nearly dependent columns are refused, unless c is made large, and a large c makes λ below large. For Γ = 1 and
 helium, c > (0.625 + 0.330)/0.7209 = 1.33 in units of u is necessary; we use 3.
 
 ## 3. The hypothesis of (7N) in the full space: block form of (8) [proven]
