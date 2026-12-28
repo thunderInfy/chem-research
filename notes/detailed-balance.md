@@ -13,6 +13,9 @@ A lower bound on size(T) is a cycle of reactions whose net reaction is empty: ln
 thermo data. An upper bound is a set of free energies, one number per species. These are free numbers, or free
 functions of T for a whole range. They are not a NASA fit, and their cp, h and s need not be realistic.
 
+A size is a maximum, so a single bad line sets it. For n-heptane the more useful number is how many entries are off:
+see [How many entries are off](#how-many-entries-are-off).
+
 ## What was known
 
 Cycle conditions that need no thermo data, including for combustion (Schmitz 2000), tests of published models, and the
@@ -99,7 +102,12 @@ At every sampled T the reverse rates are within a factor of 1.16 of the ones tha
 
 ## LLNL n-heptane, version 3.1
 
-**Result.** With F = 2, "kf/kr within F of some thermodynamic data" is REFUTED at every T from 500 to 2000 K, also when
+**Result, count.** At 1000 K, whatever the thermo data, at least 176 of the 2014 tested entries have a kf/kr that is off
+by more than a factor of 2, at least 67 by more than 10, and at least 11 by more than 1000. If rate parameters may be any
+values that round to the printed ones, these numbers are 174, 65 and 11. Nothing is left out by a rule. The table is in
+[How many entries are off](#how-many-entries-are-off).
+
+**Result, size.** With F = 2, "kf/kr within F of some thermodynamic data" is REFUTED at every T from 500 to 2000 K, also when
 the rate parameters may be any values that round to the printed ones. At any T in this range, whatever the thermo data,
 at least one tested reaction has a kf/kr that is off by a factor of 9000 or more. That bound leaves out 19 lines with a
 reverse or forward rate that is practically zero (see below). With them it is 1.5e10. All 200 certificates of the two
@@ -227,7 +235,73 @@ uv run python -m chemcert.balance_check out/c7-all.json cache/nc7_ver3.1_mech.tx
 The first two take about 2 minutes each and the check half a minute. They are not part of the merge check, which tests
 only 1000 K for this mechanism.
 
+## How many entries are off
+
+Fix T and a factor F. N(T, F) is the smallest number of entries to leave out so that some thermo data bring every other
+tested entry within F at T. An entry is what the checker tests: one line, or a sum of duplicate lines. Put differently,
+for any thermo data at all, at least N entries are off by more than F at this T.
+
+Certified bounds [lower, upper] on N, all entries included:
+
+| T/K | F | n-heptane as printed | n-heptane within digits | hydrogen, both |
+|---|---|---|---|---|
+| 500 | 2 | [217, 319] | [212, 309] | [0, 0] |
+| 500 | 10 | [115, 149] | [114, 146] | [0, 0] |
+| 500 | 1000 | [25, 28] | [25, 28] | [0, 0] |
+| 1000 | 2 | [176, 227] | [174, 222] | [0, 0] |
+| 1000 | 10 | [67, 81] | [65, 86] | [0, 0] |
+| 1000 | 1000 | [11, 11] | [11, 11] | [0, 0] |
+| 1500 | 2 | [154, 194] | [147, 194] | [0, 0] |
+| 1500 | 10 | [36, 50] | [35, 54] | [0, 0] |
+| 1500 | 1000 | [7, 8] | [8, 8] | [0, 0] |
+| 2000 | 2 | [138, 185] | [134, 175] | [0, 0] |
+| 2000 | 10 | [32, 41] | [30, 41] | [0, 0] |
+| 2000 | 1000 | [6, 7] | [6, 7] | [0, 0] |
+
+Each row is the output of a separate search. N within the digits cannot exceed N as printed, so the rows can be combined
+by hand: at 1000 K and F = 10 N within the digits is at most 81, at 1500 K and F = 10 at most 50, and at 1500 K and
+F = 1000 N as printed is 8. The 0 for hydrogen agrees with its size, which is below ln 2 at every T.
+
+What the numbers mean:
+
+- The lower bound holds for the whole file. Testing the 808 excluded lines too could only add cycles. The upper bound
+  holds for the tested entries only.
+- N belongs to one temperature. The entries to leave out may differ from one T to the next, so counts at different T
+  must not be added or otherwise combined.
+- The list behind an upper bound is one set that is sufficient. It does not say which reactions are wrong: other sets of
+  the same size may exist, and a cycle never says which of its reactions is off.
+- Where the interval is wide, neither end is known to be close to N. At F = 2 the gap is 21 to 32 % of the upper bound.
+
+**Why the bounds hold.** Let L_r = ln(kf_r/kr_r), and let S be a set of entries with thermo data that bring every entry
+outside S within F. Take a cycle c, so sum_r c_r nu_r = 0 and the ln Kc cancel. If c has no entry in S, then
+|sum c_r L_r| = |sum c_r (L_r - ln Kc_r)| <= ln F sum |c_r|. So every cycle that violates this inequality has an entry in
+S. Give the violating cycles C weights y_C >= 0 such that for every entry, the weights of the cycles that contain it add
+up to at most 1. Then sum_C y_C <= sum_C y_C |S and C| = sum_(r in S) sum_(C containing r) y_C <= |S|. As |S| is an
+integer, N >= ceil(sum_C y_C). Disjoint cycles are the case y = 1. Within the digits, the same argument holds for every
+choice of L in the box that rounds to the printed parameters; a cycle counts as violating only if it violates for all of
+them. For the upper bound each remaining entry must be within F for some L in its own interval, which is enough because
+the entries round independently.
+
+**How they were found.** The checker verifies closure and weights exactly, and the inequalities in ball arithmetic, so
+the search may use heuristics. At 1000 K and F = 2, disjoint cycles gave 54 to 57. Short cycles with weights gave 176. Leaving out
+what a plain L1 fit cannot bring within F took 368 entries. Reweighting the fit brought that to 233, and putting entries
+back one at a time to 227. All of these are as printed, and only the 176 and the 227 have certificates.
+
+```sh
+uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --temperatures 500 1000 --factors 2 10 1000 --out out/c7-count-a.json
+uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --temperatures 1500 2000 --factors 2 10 1000 --out out/c7-count-b.json
+uv run python -m chemcert.balance_count_check out/c7-count-a.json cache/nc7_ver3.1_mech.txt \
+    cache/n_heptane_v3.1_therm.dat.txt
+```
+
+The two searches took 13 and 10 minutes, side by side on a shared machine. They are not part of the merge check. Checking
+takes 5 s for each file. For hydrogen the search takes 3 s.
+
 ## What is certified and what is only sampled
+
+- Certified at each listed T and F, but not between them: the bounds on N.
 
 - Certified over the whole range, not only at samples: the numbers in the tables of largest and smallest sizes, and the
   verdicts for F.

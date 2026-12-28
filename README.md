@@ -107,6 +107,19 @@ counts for a species that has several, and `--repair-columns` accepts a missing 
 `--leave-out LINE...` leaves out reactions by line number. The certificates record these choices. The report and the
 checker print them, with every card that was repaired and every line that was left out.
 
+**How many entries are off.** The size is a maximum, so one bad line sets it. `chemcert.balance_count` bounds
+N(T, F), the smallest number of entries to leave out so that some thermo data bring every other tested entry within F at
+T. An entry is what the checker tests: a line, or a sum of duplicate lines. The lower bound comes from cycles that cannot
+have all their entries within F, with weights. The upper bound is a list of entries that is enough to leave out, with
+the free energies for the rest: one sufficient set, not "the wrong reactions". The output is an interval at each T,
+without a verdict. You do not have to trust `balance_count_search.py`; `balance_count_check.py` is a separate checker.
+
+```sh
+uv run python -m chemcert.balance_count cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt \
+    --temperatures 500 1000 1500 2000 --factors 2 10 1000 --out out/h2-count.json
+uv run python -m chemcert.balance_count_check out/h2-count.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+```
+
 Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
 
 ## Certified energies of model solids

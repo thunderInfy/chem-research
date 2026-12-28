@@ -14,8 +14,9 @@ from cantera import ck2yaml
 from flint import fmpq, fmpq_mat
 from made_up import compare_rates, ln_kc_differences
 
-from chemcert import balance_check, check, search
+from chemcert import balance_check, balance_count_check, check, search
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
+from chemcert.balance_count_search import certify_counts
 from chemcert.balance_search import Search, certify
 from chemcert.mechanism import FROM_THERMO, NO_REVERSE, PRESSURE, ZERO_REVERSE, imbalance
 from chemcert.reader import ReadError, read_reactions, read_thermo
@@ -123,6 +124,13 @@ one_process = pytest.mark.xdist_group("heptane")
 HEPTANE = "nc7_ver3.1_mech.txt", "n_heptane_v3.1_therm.dat.txt"
 
 
+def test_llnl_hydrogen_has_no_inconsistent_entry(hydrogen):
+    counted = certify_counts(hydrogen, [F(500), F(2000)], [F(2)])
+    for c in counted:
+        balance_count_check.verify(c, hydrogen)
+    assert [(c["lower"], c["upper"]) for c in counted] == [(0, 0)] * 4
+
+
 @pytest.fixture(scope="module")
 def heptane():
     return balance_check.load(*map(cached, HEPTANE), duplicates="first", repair_columns=True)
@@ -177,6 +185,14 @@ def test_llnl_heptane_size_at_1000_k(heptane):
         "5218: NC5H11CHO+CH3<=>NC5H11CO+CH4": (-1, ln_k(1.7e12, 0, 8440) - ln_k(1.5e13, 0, 28000))}
     assert sum(c * x for c, x in by_hand.values()) / 4 == pytest.approx(float(lower), abs=1e-10)
     balance_check.check_cycle(heptane, PRINTED, {n: str(c) for n, (c, _) in by_hand.items()}, lower - F(1, 10**9), t, t)
+
+
+def test_llnl_heptane_count_at_1000_k(heptane):
+    """Only F = 1000, where the search is fast and the bounds meet; the rest is in notes/detailed-balance.md."""
+    counted = certify_counts(heptane, [F(1000)], [F(1000)])
+    for c in counted:
+        balance_count_check.verify(c, heptane)
+    assert [(c["lower"], c["upper"]) for c in counted] == [(11, 11)] * 2
 
 
 @one_process
