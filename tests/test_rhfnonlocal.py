@@ -125,6 +125,24 @@ def test_strip_and_box_with_projectors(channels, kind):
             assert len(e) == N and np.hypot(np.ptp(e.real) / 2, np.abs(e.imag).max()) <= half
 
 
+@pytest.mark.parametrize("channels", [s.AR_NL, SOFT, HARD])
+def test_kinetic_bound_carried_from_a_mesh_point(channels):
+    """a' = (a - delta)/(1 + delta), b' = b + u delta (1 + a'): (3)' at k0 + q from (3)' at k0, for random steps and k0."""
+    rng = np.random.default_rng(3)
+    for k in [(0, 0, 0), (0.5, 0.5, 0), (0.1, 0.23, 0.37)]:
+        D = Dense(crystal(channels), k)
+        for length in (0.02, 0.06, 0.15):
+            q, a, u = rng.normal(size=3), rng.uniform(0.3, 0.8), rng.uniform(0.5, 4)
+            q *= length / np.linalg.norm(q)
+            b = -np.linalg.eigvalsh(D() - a * D.kinetic())[0]
+            T = (np.diag(D.kinetic()) + u)**-0.5
+            step = 2 * np.diag(D.K @ q) + D.nonlocal_(q) - D.nonlocal_()
+            delta = max(np.linalg.norm(T[:, None] * step * T, 2), length / u**0.5)
+            a2 = (a - delta) / (1 + delta)
+            assert a2 > 0
+            assert np.linalg.eigvalsh(D(q) - a2 * D.kinetic(q))[0] >= -(b + u * delta * (1 + a2))
+
+
 def test_argon_matrices_are_positive_definite():
     for _, _, h in s.AR_NL:
         assert np.linalg.eigvalsh(np.array(h))[0] > 0

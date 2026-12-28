@@ -52,3 +52,12 @@ three times finer in 1/bohr, and each k-point has twice the pairs in 2.5 times t
 the strip, and that term to be small next to the kinetic one. The trap is b without V_nl: the local part alone is about −46 Ry at the nucleus.
 
 ## Changes
+
+**2026-12-28, after the first cost numbers.**
+- *A second way to bound the step in k.* The first run bounded the kinetic and the nonlocal part of H(k+ζ) − H(k) one by one: strip 0.0194, 408 CPU h central. Having seen that, we
+  bounded them together: strip 0.0272, 156 CPU h. The headline uses the better one, and both are in the note. Neither is a go.
+- *b(a) at 160 Ry instead of 80.* The 80 Ry values are up to 0.4% lower for a ≤ 0.4, 5% at 0.5 and more above.
+- *Cutoffs.* 280 Ry for the trial vectors, because 200 Ry loses 7.9e-6 Ry per cell and 280 Ry 7e-8. The count was timed at the general k with 20 Ry; Γ needs about 40 Ry and is dearer.
+- *Projectors off.* Our own ground state without them did not converge. In argon's own W the four levels without V_nl lie elsewhere (−13.2 and three times −3.07 Ry) and the gap is 2.9 Ry.
+  So the fair comparison named in step 5 is used: same W, gap and b, only the new terms at zero.
+- *Added, not planned:* b carried from a coarse mesh (needed once the diamagnetic step had failed), and the widest strip the method could reach.
