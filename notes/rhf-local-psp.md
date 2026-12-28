@@ -11,7 +11,7 @@ has a checker for one k-point, section 8 the checker for the energy per cell and
 **What this number means.** It is about one stated model: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with
 experiment. Two constants that do not depend on the state are left out (section 1).
 
-**What it rests on.** The proofs in this note and the two older ones, which second readers have read but nobody has verified formally; the code of the checker; python-flint and FLINT; and the log of the run, which the final sum trusts. Section 8 has the details.
+**What it rests on.** The proofs in this note and the two older ones, which language models have read as second readers, but no person has refereed and nobody has verified formally; the code of the checker; python-flint and FLINT; and the log of the run, which the final sum trusts. Section 8 has the details.
 As a test from outside, the plane-wave code DFTK gives −1.4058218 Ry for the same model, inside the interval **[tested]** (end of section 8).
 
 It took 3.14 CPU-hours, with a certificate of 34 kB. The bar we had set was 1e-3 Ry, 4 CPU-hours and 5 MB. A second full run, with the present files and a new log, took 3.12 CPU-hours and gave the same result in every field (section 8). An earlier run, on a 36³ grid and with a trial density that a bug in our float code had spoiled, gave an enclosure 0.0283 Ry wide, which is of no use; section 8 tells that story too.
@@ -26,7 +26,8 @@ Sections 3 and 5 are the estimates that led to the run. We keep them, marked as 
 Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float numbers that nothing certifies, **[conjectured]** neither. The
 proofs have been read once by a second reader, a separate model (OpenAI gpt-6.3-astra, effort high) that saw this note, the k-grid note and the 3D
 note and nothing else of the repository. It found no error in the bounds (1), (2), (6) to (9); the points it raised are corrected below. That is a
-reading, not a formal proof, and it did not cover sections 3, 7 and 8, the older notes or any code. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py),
+reading, not a formal proof, and it did not cover sections 3, 7 and 8, the older notes or any code. The programs had readings of their own, before and after
+their repair (sections 7 and 8). The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py),
 the checker [`kpoint.py`](../experiments/rhfpsp/kpoint.py); **[checked]** marks what the checker proved in a run. A prime marks an equation of the
 k-grid note: (3)' is its (3).
 
@@ -342,7 +343,7 @@ with m = 40 (1661 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 4. **|rho~ − rho| against the 40³ grid** had not been computed. It was 1.05e-5 on the 8³, 12³ and 16³ grids, without the part beyond the cutoff. This is the term that spoiled the 36³ run. The full run on the 40³ grid gives 1.19e-5 with that part, against 1.2e-5 projected.
 5. **c_w and the band edges.** c_w does not depend on rho. Over all 1661 orbits it is largest at k = 0, ū is highest at (1, ½, 0) and the margin of (8) is smallest at L, as at the orbits we had looked at.
 6. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
-   sections 3, 7 and 8, the older notes and the code were not part of it. Sections 7 and 8 have had the second readings they mention, also by a model, and none since the repair.
+   sections 3, 7 and 8, the older notes and the code were not part of it. Sections 7 and 8 have had the second readings they mention, also by models; `kpoint.py` and `check.py` were read again after the repairs.
 7. (3)' is proven for a = 0.35 and 0.65 only. The k-grid part of the table in section 3 uses up to six values of a, the others with float estimates of b. The checker uses only 0.35 there.
 
 **Not covered:** exchange and correlation, nonlocal parts (which almost all other elements in these tables have), N > 1 for (6) and (8), anything about real helium.
@@ -451,6 +452,10 @@ None of this touches the runs reported below. We printed the largest integers of
 m²|K|² ≤ 5,335,587 in the residual, both far below 2^63 = 9.2·10^18. For the two counts at k = 0 we did not print them; they pass the same checks of B and w.
 
 After the repairs we ran the 12 k-points and both counts for (3)' again, and all pass. At L, rounding outward gives the same nine digits as before. In the tables below, some bounds changed in the last digit, because they had been rounded to nearest.
+
+**After the repairs** `kpoint.py` was read twice more, again by language models. One reader, of another model family, was cut off after its own search for errors and before it compared with the list above; it found no error on the path that the helium certificate takes. The other, of the same
+family as the model that wrote the repairs, read all of it. It found the errors above repaired and no input that gives a false bound or count. It had seen a summary of the list, so its own search was not blind. It bounded every 64-bit intermediate value for this certificate by about 4.61·10^18, half of 2^63.
+It had neither numpy nor python-flint and did not run the checker or its tests. It noted one label: the program prints "sum |W_G|" as an upper bound, but it is the sum of the rounded coefficients, and the true sum can be larger by up to δ. The proof needs the rounded sum, and nothing uses the print.
 
 ### Slack in g
 
@@ -626,13 +631,25 @@ second one of the line itself. A line that does not match is computed again. The
 c_w² must be exact fractions written as text, with l ≤ ū, no negative margin or norm and c_w² > 0; the density must be a list of integers of the right length and size. Otherwise the result is UNKNOWN. The claimed energies are not in the hash, so they can be put in after the run. **The final sum trusts this file**: hash and seal find accidents, not
 forgery. Of the program the hash covers the source files only: not the versions of Python and of the libraries, which each line notes and the report prints but nothing compares; not compiled files (.pyc) that do not match their sources; not changes in memory. `src/chemcert/outward.py`, which `rhf3/check.py` loads for its own printing, is not in it either; the helium checker does not use it.
 
-`--recompute` starts without the old log. It locks it, so the log of a run in progress stays where it is, renames it to LOG.old and creates the new one only if no file of that name exists. Otherwise it stops. The two worker processes load the source files anew; if these have changed since the run began, nothing more goes into the log.
+`--recompute` starts without the old log. It locks it, so the log of a run in progress stays where it is, renames it to LOG.old and creates the new one only if no file of that name exists. Otherwise it stops. The two worker processes load the source files anew, and each compares the files on disk with the hash of the run once, at its start. If they differ, it stops. A change after that is not noticed, nor one that was made and undone, nor one between the import of a file and the hash. So nothing may be edited during a run.
 
 What the program prints as a bound is rounded outward from exact numbers: the width, its terms and c_w up, the margins and 2⟨l⟩ down. Times and memory are rounded to nearest.
 
 The conditions on which soundness depends raise an exception and are not `assert`s, which `python -O` drops, in `kpoint.py` and the older checkers it imports as well. No `assert` is left in the six hashed files. The last one, in `split_product` of `estimate.py`, belonged to a float estimate that the checker does not call; it became an exception before the second full run.
 
 **Second reading.** This section and `check.py` have had a second reading. It found that `--recompute` could use old results: if LOG and LOG.old were two names of one file, the rename did nothing. This is repaired. The reader had no numpy and no python-flint and did not run the real program, so the numbers here have not been reproduced by that reading.
+
+After the repairs a language model of another family read `check.py` again in full, with the earlier findings at hand. It found no defect that affects a single run with a new log and unchanged files. The reuse of old results is repaired except for a small gap: `--recompute` creates the new log and then locks it, and uses what is in it by then, so
+another program that writes between the two steps can put results in. They would have to carry the same hash, or be forged, and the final sum trusts the log against forgery anyway. This reader ran parts of the program with the numerical work replaced by stubs, and recomputed the hash of the run and the list of orbits. It did not run the solver or the tests and did not see the log.
+
+A run that uses nothing old: a fresh checkout, a log name that does not exist yet, one run on it, and no edit until it ends.
+
+**When `check.py` or `kpoint.py` is next changed** for another reason, and so needs a full run anyway:
+
+- `Log.begin` should refuse a file that is not empty after locking it;
+- `--recompute` should start with an empty table and not read the log;
+- duplicate names in the JSON files should be rejected;
+- `kpoint.py` should add δ to the sum |W_G| it prints.
 
 ### U, and the pairs (a, b)
 
@@ -749,7 +766,7 @@ The program ran twice over all 1661 orbits of the 40³ grid. Both runs ended wit
 
 This is a statement about the model of section 1: reduced Hartree–Fock, so no exchange and no correlation; a pseudopotential fitted for LDA, not for this model; one atom per fixed fcc cell at a = 7.4 bohr; states with the period of the lattice. It is not the energy of solid helium and is not to be compared with experiment.
 
-**What the two runs were.** The first used the sources of commit 0e90142, before the claim was in the certificate, so it ended with DRAFT. The second used the present files, with the claim in the certificate, and began with a new, empty log. Between them we changed
+**What the two runs were.** The first used the sources of commit 0e90142, before the claim was in the certificate, so it ended with DRAFT. The second used the present files, with the claim in the certificate, and began with a new, empty log. It was made from a frozen export of commit 1521b0d. We did not edit the export during the run, and after it the source files had the committed hashes. Between them we changed
 
 - how numbers and names are read: only plain ASCII integers, fractions and decimals are accepted, and the names of the coefficients of rho must be plain integers with one space between them;
 - the defaults of `kpoint.py`, which are now the constants of `helium-40.json`, and its examples; `check.py` passes the values of its certificate, before and after;
@@ -803,7 +820,7 @@ and ended with exit code 0. VERIFIED means here that the claimed interval contai
 
 The machine was shared. By the clock the run took 6323 s. The second run took 3.12 CPU-hours and 6418 s by the clock. In both, the slowest orbit was slower than the slowest of the 24 looked at before.
 
-**What it rests on.** The proofs in this note, the k-grid note and the 3D note, which second readers have read (the top of this note says which parts) and nobody has verified formally; the code of the checker; python-flint and FLINT; and the log, which the final sum trusts.
+**What it rests on.** The proofs in this note, the k-grid note and the 3D note, which language models have read (the top of this note says which parts), but no person has refereed and nobody has verified formally; the code of the checker, read by language models too (above and section 7), none of which made the full run; python-flint and FLINT; and the log, which the final sum trusts.
 
 **Versions and files.** Python 3.12.15, numpy 2.5.5, python-flint 0.9.0, FLINT 3.6.0, in both runs. The log of the second run is the one that belongs to the present files. It is not in the repository because of its size, 33,882,797 bytes. Its sha256 is
 
@@ -824,7 +841,7 @@ It uses two processes for the k-points and one for (3)', and goes on where it st
 ### Compared with DFTK [tested]
 
 All earlier tests of the energy used our own code. A wrong convention, such as a factor 2, a unit or a sign, that is in both our proof and our program would pass them. So we computed the same energy with DFTK, a plane-wave code in Julia by Herbst, Levitt and Cancès (2021)
-that shares no code with ours. The runs, the error estimate and the rule for the verdict were committed before DFTK computed any energy, and were not changed afterwards: [`PLAN.md`](../experiments/rhfpsp/dftk/PLAN.md). The estimate uses DFTK's numbers only.
+that shares no code with ours. The runs, the error estimate and the rule for the verdict were fixed before DFTK computed any energy, and were not changed afterwards: [`PLAN.md`](../experiments/rhfpsp/dftk/PLAN.md). By the author dates of the commits the plan (12:32 UTC on 28 December 2026) came before the script (12:43) and the results (13:02); the commit dates are all 13:07:55, after a rebase. The estimate uses DFTK's numbers only.
 
     E_DFTK = −1.40582176 Ry per cell,   estimated error 1.7e-7 Ry.
 
