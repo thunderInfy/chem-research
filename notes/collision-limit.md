@@ -108,17 +108,17 @@ are left out: C(S), HCCOH, lC6H9, cC6H9. The output lists all of this.
 ### Ten largest ratios, 500-2000 K
 
 Lower bounds of the largest k/k_lim, without the high-pressure limits, at the temperature in K. The LLNL hydrogen
-mechanism stays below 0.3 (0.48 on 300-2500 K).
+mechanism stays below 0.3 (0.481 on 300-2500 K).
 
 | GRI-Mech 3.0 | LLNL n-heptane 3.1 | JetSurF 2.0 |
 |---|---|---|
 | 4.01 at 2000: OH+H2O2=>HO2+H2O, 159f+161f | 16.6 at 500: OCHO+OH=>HO2CHO, 247r | 1.06e12 at 500: HO2+SXC5H11=>NC5H12+O2, 2187r |
 | 2.47 at 500: C2H+OH=>C2H2+O, 47r | 11.4 at 500: OH+SC4H9O=>SC4H9O2H, 2035r | 1.50e8 at 500: H2O2+SXC5H11, 2190r |
 | 0.849 at 500: HCCO+O, 53f | 8.30 at 500: C7H15O-2+OH, 4871r | 7.41e6 at 500: OH+SXC5H11, 2196r |
-| 0.708 at 500: CH+CH2O, 214f | 8.30 at 500: C7H15O-3+OH, 4873r | 3.96e5 at 500: H2+SXC5H11, 2193r |
+| 0.707 at 500: CH+CH2O, 214f | 8.30 at 500: C7H15O-3+OH, 4873r | 3.96e5 at 500: H2+SXC5H11, 2193r |
 | 0.687 at 500: CH2CHO+O, 419f | 8.30 at 500: C7H15O-4+OH, 4875r | 1860 at 500: CH4+SXC5H11, 2199r |
 | 0.479 at 500: CH+H, 77f | 7.27 at 500: C6H13O-1+OH, 3835r | 53.3 at 500: H2O+SXC5H11, 2184r |
-| 0.461 at 500: C2H5+O, 393f | 6.51 at 2000: H2O2+PC2H4COC2H3, 4194r | 18.5 at 1032: C5H5O(2,4)+H=>C5H5+OH, 2035r |
+| 0.460 at 500: C2H5+O, 393f | 6.51 at 2000: H2O2+PC2H4COC2H3, 4194r | 18.5 at 1032: C5H5O(2,4)+H=>C5H5+OH, 2035r |
 | 0.408 at 500: CN+O, 316f | 6.23 at 500: C7H15O-1+OH, 4869r | 3.27 at 500: CH3TXcC6H10+HO2, 4598r |
 | 0.393 at 500: CH+HCCO, 215f | 6.08 at 500: CH3COCH2O+OH, 892r | 3.18 at 500: C5H5O(2,4)+O, 2030r |
 | 0.387 at 500: NNH+O, 306f | 5.20 at 500: OCH2OCHO+OH, 1006r | 2.70 at 2000: OH+cC6H12, 4880f |
@@ -222,8 +222,9 @@ one channel counts too: on 500-2000 K, 128 pairs of GRI, 8 of hydrogen, 665 of n
 several. Without a main sum are pairs whose every direction is left out (4, 3, 15 and 94), pairs without k_lim (0, 0, 77
 and 38), and directions with three or more molecules that belong to no pair (8, 0, 8 and 75). The output lists them.
 
-**Which pairs exceed k_lim only in total?** Seven, all complete, all at F = 1 only and by at most 38 %. None exceeds
-twice k_lim only in total. So the sum adds little to the list of violations in these files.
+**Which pairs exceed k_lim only in total?** Seven, all complete, all at F = 1 only. None of the seven totals is
+above 1.40 k_lim. None exceeds twice k_lim only in total. So the sum adds little to the list of violations in these
+files.
 
 | Pair | sum/k_lim, at least | every single direction is below | channels, k/k_lim at that T |
 |---|---|---|---|

@@ -53,8 +53,8 @@ data of all tested species are defined.
 
 | over 300-3500 K | as printed | within the printed digits |
 |---|---|---|
-| largest size(T) | 0.05645 to 0.05655 (factor 1.058) | 0 |
-| smallest size(T) | 0.03027 to 0.03038 (factor 1.031) | 0 |
+| largest size(T) | 0.05644 to 0.05655 (factor 1.058 to 1.059) | 0 |
+| smallest size(T) | 0.03027 to 0.03038 (factor 1.030 to 1.031) | 0 |
 
 So the printed kf/kr are not exactly consistent with any thermo data, at any T in the range: at least one is off by a
 factor of 1.030 or more. But they are compatible with zero inconsistency within the printed digits: at every T, some

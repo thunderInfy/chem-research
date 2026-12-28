@@ -161,14 +161,8 @@
    "source": "notes/detailed-balance.md, LLNL hydrogen, text",
    "round": "down",
    "values": {
+    "largest size, as printed, low": "0.05644",
     "smallest size, as printed, low": "0.03027"
-   }
-  },
-  {
-   "source": "notes/detailed-balance.md, LLNL hydrogen, text; this lower bound was not rounded down",
-   "round": "nearest",
-   "values": {
-    "largest size, as printed, low": "0.05645"
    }
   },
   {
@@ -818,17 +812,11 @@
    }
   },
   {
-   "source": "notes/collision-limit.md, ten largest ratios, text: below 0.3, and 0.48",
+   "source": "notes/collision-limit.md, ten largest ratios, text: below 0.3, and 0.481",
    "round": "up",
    "values": {
-    "500-2000, largest, high": "0.3"
-   }
-  },
-  {
-   "source": "notes/collision-limit.md, ten largest ratios, text: 0.48, which was not rounded up",
-   "round": "nearest",
-   "values": {
-    "300-2500, largest, high": "0.48"
+    "500-2000, largest, high": "0.3",
+    "300-2500, largest, high": "0.481"
    }
   },
   {
@@ -1117,25 +1105,25 @@
     "500-2000, 159f+161f, low": "4.01",
     "500-2000, 47r, low": "2.47",
     "500-2000, 53f, low": "0.849",
+    "500-2000, 214f, low": "0.707",
     "500-2000, 419f, low": "0.687",
     "500-2000, 77f, low": "0.479",
+    "500-2000, 393f, low": "0.460",
     "500-2000, 316f, low": "0.408",
     "500-2000, 215f, low": "0.393",
     "500-2000, 306f, low": "0.387"
    }
   },
   {
-   "source": "notes/collision-limit.md, ten largest ratios, T and two ratios below 1 that were not rounded down",
+   "source": "notes/collision-limit.md, ten largest ratios, T",
    "round": "nearest",
    "values": {
     "500-2000, 159f+161f, T": "2000",
     "500-2000, 47r, T": "500",
     "500-2000, 53f, T": "500",
-    "500-2000, 214f, low": "0.708",
     "500-2000, 214f, T": "500",
     "500-2000, 419f, T": "500",
     "500-2000, 77f, T": "500",
-    "500-2000, 393f, low": "0.461",
     "500-2000, 393f, T": "500",
     "500-2000, 316f, T": "500",
     "500-2000, 215f, T": "500",
@@ -1426,6 +1414,13 @@
    "values": {
     "300-2500, sums, O+tC4H9, low": "1.383",
     "500-2000, sums, O+tC4H9, low": "1.261"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text above the table of these pairs",
+   "round": "up",
+   "values": {
+    "300-2500, sums, O+tC4H9, high": "1.40"
    }
   },
   {
