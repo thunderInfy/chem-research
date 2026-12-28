@@ -1,0 +1,562 @@
+"""Attacks on experiments/vign1/check_frame.py: false claims, forged certificates, and problems that differ a little from the stated one.
+
+Two problems with a known solution, so that every verdict can be compared with the truth:
+  known    T = 2 - exp(-r t), a = exp(-2 r t), with a fast second direction (rate 1e8); r = 1 unless stated. T = 1.5 at ln(2)/r.
+  cubic    T = 1 + 3t/2 - 9t^2/8 + t^3/4, three variables, polynomials that are exact. T rises to 1.625 at t = 1, falls to 1.5 at
+           t = 2 and rises again, so it passes 1.5625 three times.
+What was tried and what came out is in notes/attack-moving-frame.md. The attacks of test_vign1_check_frame.py are not repeated."""
+import base64
+import copy
+import json
+import lzma
+import math
+import os
+import subprocess
+import sys
+from fractions import Fraction
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from flint import arb, arb_mat, arb_series, ctx
+
+HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
+NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
+
+# Other experiments also have a module `check`: import ours, then put back what was there.
+saved = {name: sys.modules.pop(name, None) for name in NAMES}
+sys.path.insert(0, str(HERE))
+try:
+    import certify
+    import check_frame as cf
+    import collocation
+    from check import Model
+finally:
+    sys.path.remove(str(HERE))
+    for name in NAMES:
+        sys.modules.pop(name, None)
+        if saved[name] is not None:
+            sys.modules[name] = saved[name]
+
+Rejected = cf.Rejected
+MALFORMED = (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, EOFError, lzma.LZMAError)  # as in `check`
+FAST, BITS, TOLERANCE, DEPTH = 10**8, 40, 1e-20, 3
+
+
+def problem(f, start, low, high):
+    out = Model.__new__(Model)
+    out.at, out.start, out.t_low, out.t_high = SimpleNamespace(f=f), [arb(v) for v in start], arb(low), arb(high)
+    return out
+
+
+def verdict(model, certificate, target):
+    """None if it passes, else the reason."""
+    try:
+        cf.examine(model, certificate, cf.ball(target))
+    except Rejected as error:
+        return str(error)
+    except MALFORMED as error:
+        return f"{type(error).__name__}: {error}"
+
+
+def changed(certificate, **values):
+    return {**copy.deepcopy(certificate), **values}
+
+
+# --- The two problems ---
+
+def rates(x, r=1):
+    t, a = x
+    b = 2 - t
+    return [r * b + b * b - a, (b * b - a) * FAST - 2 * r * a]
+
+
+def jacobian(x, r=1):
+    b = 2 - x[0]
+    return [[-r - 2 * b, -1 + 0 * b], [-2 * FAST * b, -FAST - 2 * r + 0 * b]]
+
+
+def floats(points):
+    j = jacobian(points.T)
+    return np.array(rates(points.T)).T, np.moveaxis(np.array([[np.broadcast_to(v, len(points)) for v in row] for row in j]), -1, 0)
+
+
+def stiff(r=1, b0=1):
+    return problem(lambda x, more=False: (rates(x, r), jacobian(x, r)) if more else rates(x, r), [2 - arb(b0), arb(b0)**2], 0.5, 1.9)
+
+
+@pytest.fixture(scope="module")
+def known():
+    target = arb(1.5)
+    path = collocation.solve(rates, floats, stiff().start, lambda t: np.array([2 - np.exp(-t), np.exp(-2 * t)]) * (1 + 1e-7),
+                             np.ones(2), np.ones(2), "known", 14, TOLERANCE, first=1e-6, target=target)
+    times = []
+    for begin, k in zip(path.times(), range(len(path))):
+        times += [begin + float(path.width(k)) * u / (4 << DEPTH) for u in range(4 << DEPTH)]
+    b = np.exp(-np.array([*times, begin + float(path.width(k))]))
+    one = np.ones(len(b))
+    nodes = np.rint(np.moveaxis(np.array([[one, one / FAST], [-2 * b, one]]), -1, 0) * 2.0**BITS).astype(np.int64)
+    ctx.prec = 160
+    middle, reach = certify.nearest(path.delay(target) * 2**certify.TICK), 2**certify.TICK // 10**15
+    pieces = [dict(length=p["length"], p=p["p"], cuts=[[DEPTH, 1]] * 2**DEPTH) for p in path.pieces]
+    return dict(tick=certify.TICK, order=15, a=middle - reach, b=middle + reach, e=path.e, size=[1.0, 1.0], floor=[0.0, 1e-3],
+                tube=1e-9, aim=100 * TOLERANCE, pieces=pieces, frames=dict(bits=BITS, data=cf.pack(nodes)))
+
+
+SHIFT = [[0, 1, 0], [0, 0, 1], [0, 0, 0]]
+CUBIC = [Fraction(1), Fraction(3, 2), Fraction(-9, 8), Fraction(1, 4)]
+E, TICK = 80, 60
+
+
+def integrators(low=-50.0, high=50.0):
+    """T' = y, y' = z, z' = 3/2."""
+    def f(x, more=False):
+        out = [x[1], x[2], 0 * x[0] + arb(1.5)]
+        return (out, [[arb(v) for v in row] for row in SHIFT]) if more else out
+    return problem(f, [1, 1.5, -2.25], low, high)
+
+
+def expand(coefficients, begin, length):
+    """Integers / 2^E: the polynomial in t as one in s, t = begin + length s."""
+    out = []
+    for k in range(len(coefficients)):
+        v = sum(c * math.comb(i, k) * begin**(i - k) for i, c in enumerate(coefficients) if i >= k) * length**k * 2**E
+        assert v.denominator == 1
+        out.append(int(v))
+    return out
+
+
+def derivative(c):
+    return [k * v for k, v in enumerate(c)][1:]
+
+
+def cubic(a, b, ends=(4,), depth=0, frame=None):
+    """a, b in seconds. frame: matrices (5, 3, 3) of integers / 2^10 for every subinterval, or the identity."""
+    pieces, begin = [], Fraction(0)
+    for end in map(Fraction, ends):
+        rows = [CUBIC, derivative(CUBIC), derivative(derivative(CUBIC))]
+        pieces.append(dict(length=int((end - begin) * 2**TICK), p=[expand(row, begin, end - begin) for row in rows],
+                           cuts=[[depth, 1]] * 2**depth))
+        begin = end
+    count = len(pieces) * 2**depth
+    nodes = np.broadcast_to(np.eye(3, dtype=np.int64) * 1024, (4 * count + 1, 3, 3)) if frame is None else frame
+    return dict(tick=TICK, order=6, a=int(Fraction(a) * 2**TICK), b=int(Fraction(b) * 2**TICK), e=[E] * 3, size=[1.0] * 3,
+                floor=[1.0] * 3, tube=1e-9, aim=1e-20, pieces=pieces, frames=dict(bits=10, data=cf.pack(nodes)))
+
+
+def temperature(t):
+    return sum(c * Fraction(t)**k for k, c in enumerate(CUBIC))
+
+
+def crossing(low, high, target):
+    """A time near the crossing between low and high, by bisection on exact numbers."""
+    low, high = Fraction(low), Fraction(high)
+    rising = temperature(low) < target
+    for _ in range(40):
+        middle = (low + high) / 2
+        low, high = (middle, high) if (temperature(middle) < target) == rising else (low, middle)
+    return low
+
+
+# --- The event ---
+
+LEVEL, NEAR = Fraction(25, 16), Fraction(1, 2**30)
+
+
+@pytest.mark.parametrize("ends, depth", [((4,), 0), ((4,), 3), ((4,), 6), ((1, 2, 4), 2)])
+def test_only_the_first_crossing_can_be_proved(ends, depth):
+    """Also when the whole bump lies inside one part."""
+    model = integrators()
+    first, second, third = (crossing(low, low + 1, LEVEL) for low in (0, 1, 2))
+    if depth == 6:  # shorter parts, so that the range of T on a part is not much overestimated
+        assert verdict(model, cubic(first - NEAR, first + NEAR, ends, depth), LEVEL) is None
+    for a, b in ((second - NEAR, second + NEAR), (third - NEAR, third + NEAR), (first + NEAR, third), (first + NEAR, 1), (second, 3)):
+        assert "before a" in verdict(model, cubic(a, b, ends, depth), LEVEL)
+    for b in (first - NEAR, second + NEAR, 2):  # T is below the target there
+        assert "at b" in verdict(model, cubic(0, b, ends, depth), LEVEL)
+    assert verdict(model, cubic(0, 4, ends, depth), LEVEL) is None  # true: it is above at 4, and [0, 4] holds the first crossing
+
+
+def test_a_maximum_that_only_touches():
+    """T reaches 1.625 at t = 1 without passing it, and passes it after 2."""
+    model, level = integrators(), Fraction(13, 8)
+    third = crossing(2, 3, level)
+    for a, b in ((1, 1), (third - NEAR, third + NEAR), (1, 4), (1 + NEAR, 4)):
+        assert verdict(model, cubic(a, b, depth=4), level) is not None
+    assert verdict(model, cubic(1 - Fraction(1, 2**5), 4, depth=8), level) is None
+
+
+def test_the_ends_of_pieces():
+    """a and b on a joint, b at the very end and one tick behind it, and the interval of one point."""
+    model, first = integrators(), crossing(0, 1, LEVEL)
+    c = cubic(0, 1, (Fraction(1, 2), 1), 2)
+    assert verdict(model, c, LEVEL) is None and "end before b" in verdict(model, changed(c, b=c["b"] + 1), LEVEL)
+    assert "at b" in verdict(model, cubic(Fraction(1, 2), Fraction(1, 2), (Fraction(1, 2), 1), 2), LEVEL)
+    assert verdict(model, cubic(first, first, (1,), 2), LEVEL) is not None
+    assert verdict(model, changed(c, a=2 * c["b"], b=2 * c["b"]), LEVEL)
+
+
+# --- P between its five points ---
+
+def scalar(q):
+    return np.array([[[int(q(Fraction(i, 2)) * 1024) if u == v else 0 for v in range(3)] for u in range(3)] for i in range(-2, 3)])
+
+
+def test_p_singular_between_the_nodes():
+    model = integrators()
+    forged = {"two roots": scalar(lambda s: s * s - Fraction(9, 16)), "double root": scalar(lambda s: (s - Fraction(1, 4))**2),
+              "almost": scalar(lambda s: (s - Fraction(1, 4))**2 + Fraction(1, 1024))}
+    determinant = scalar(lambda s: Fraction(1))
+    for i, s in enumerate((-1, -0.5, 0, 0.5, 1)):
+        determinant[i, 0, 1] = determinant[i, 1, 0] = int(1024 * s)
+        determinant[i, 1, 1] = 64
+    forged["determinant"] = determinant  # 1/16 - s^2, no entry of the diagonal is 0
+    for name, frame in forged.items():
+        assert all(round(np.linalg.det(m / 1024), 9) for m in frame), name
+        assert "V is not close" in verdict(model, cubic(0, Fraction(3, 4), (Fraction(3, 4),), 0, frame), LEVEL), name
+
+
+def test_random_p_against_samples():
+    """Whatever P is: where the bounds are given, det P has no change of sign on a fine grid, and they are above |P| and |P^-1|."""
+    rng, grid, passed, singular = np.random.default_rng(5), np.linspace(-1, 1, 801), 0, 0
+    powers = np.vander(grid, 5, increasing=True)
+    zero = [[arb(0), arb(0)], [arb(0), arb(0)]]
+    interpolation = np.array([[float(Fraction(int(v.p), int(v.q))) for v in row] for row in cf.INTERPOLATION.tolist()])
+    for _ in range(250):
+        nodes = np.eye(2) * 64 + rng.integers(-50, 51, (5, 2, 2))
+        nodes = nodes.astype(np.int64)
+        ctx.prec = 160
+        p = cf.frame_on(nodes, 6, 0, 1)
+        values = np.einsum("gk,kij->gij", powers, np.tensordot(interpolation, nodes / 64, 1))
+        changes = len(set(np.sign(np.linalg.det(values)))) > 1
+        singular += changes
+        try:
+            _, shape, inverse, _ = cf.frame_bounds(lambda x: zero, [[arb(1)], [arb(1)]], p, arb(1), [arb(1), arb(1)], [None])
+        except Rejected:
+            continue
+        passed += 1
+        assert not changes
+        assert (abs(values) <= shape * (1 + 1e-12)).all() and (abs(np.linalg.inv(values)) <= inverse * (1 + 1e-9)).all()
+    assert passed > 20 and singular > 20
+
+
+# --- The temperature range ---
+
+def test_a_breakpoint_inside_the_tube():
+    """T starts at 1 and ends at 5: a limit less than the radius of the tube away from the path must be noticed."""
+    c = cubic(0, 4, depth=4)
+    for low, high, passes in ((0.5, 6.0, True), (1 - 1e-10, 6.0, False), (1.0, 6.0, False), (0.5, float(temperature(4)) + 1e-10, False),
+                              (0.5, 1.55, False), (2.0, 6.0, False)):
+        found = verdict(integrators(low, high), c, LEVEL)
+        assert (found is None) == passes and (passes or "NASA" in found)
+
+
+# --- A slightly different problem ---
+
+SMALL = [sign * Fraction(1, 2**k) for k in (20, 48, 49, 50, 51) for sign in (1, -1)]
+
+
+@pytest.mark.parametrize("kind", ["rate", "start"])
+def test_the_certificate_of_a_problem_that_differs_a_little(known, kind):
+    """The strongest attack: path and frame belong to r = 1 and b(0) = 1, the problem has another r or b(0) that differs by d. The
+    truth is ln(2)/r or ln(2 b(0)). Whatever passes must hold it, and the interval, 1e-15 s on both sides, decides near d = 1e-15."""
+    passed = []
+    for d in SMALL:
+        value = cf.ball(1 + d)
+        found = verdict(stiff(r=value) if kind == "rate" else stiff(b0=value), known, Fraction(3, 2))
+        ctx.prec = 160
+        truth = (arb(2).log() / value if kind == "rate" else (2 * value).log()) * arb(2)**known["tick"]
+        inside = truth > known["a"] and truth < known["b"]
+        assert inside or truth < known["a"] or truth > known["b"]
+        assert inside or found, f"VERIFIED for a false claim, d = {float(d)}"
+        if found is None:
+            passed.append(abs(d))
+    assert Fraction(1, 2**51) in passed and Fraction(1, 2**48) not in passed
+
+
+def scaled(certificate, factor):
+    nodes = cf.unpack(certificate["frames"]["data"], 4 * sum(len(p["cuts"]) for p in certificate["pieces"]) + 1, 2)
+    return cf.pack(nodes * np.asarray(factor))
+
+
+CHOICES = {
+    "S small": dict(size=[1e-300, 1e-300]), "S large": dict(size=[1e300, 1e300]), "S apart": dict(size=[1e-300, 1e300]),
+    "S denormal": dict(size=[5e-324, 5e-324]), "S by 1e8": dict(size=[1e8, 1.0]),
+    "tube 1e300": dict(tube=1e300), "tube 1e-300": dict(tube=1e-300), "tube 1e-2": dict(tube=1e-2),
+    "floor 1e308": dict(floor=[1e308, 1e308]), "floor of a": dict(floor=[0.0, 1e300]),
+    "aim 1e300": dict(aim=1e300), "aim denormal": dict(aim=5e-324), "order 1": dict(order=1), "order 60": dict(order=60),
+}
+
+
+@pytest.mark.parametrize("name", CHOICES)
+def test_no_choice_proves_a_false_interval(known, name):
+    """The interval moved by 4e-15 s to either side, with S, tube, floor, aim and order free: powers of 2 near both ends of the doubles."""
+    c, move = changed(known, **CHOICES[name]), 4 * (known["b"] - known["a"]) // 2
+    for sign in (1, -1):
+        with np.errstate(all="ignore"):
+            assert verdict(stiff(), changed(c, a=c["a"] + sign * move, b=c["b"] + sign * move), Fraction(3, 2))
+
+
+@pytest.mark.parametrize("factor", [1, 2, [[1, -1], [1, -1]], [[-1, 0], [0, 1]], 2**22])
+def test_p_scaled_or_with_other_columns(known, factor):
+    """P times a constant matrix is as good a frame, if it stays invertible: true claims only. The last factor overflows 64 bits."""
+    c = changed(known)
+    c["frames"]["data"] = scaled(known, factor)
+    move = 2 * (known["b"] - known["a"])
+    for sign in (1, -1):
+        assert verdict(stiff(), changed(c, a=c["a"] + sign * move, b=c["b"] + sign * move), Fraction(3, 2))
+
+
+# --- Rounding ---
+
+def test_up_is_never_below():
+    ctx.prec = 160
+    values = [arb(0), arb((1, -5000)), arb((1, -1074)), arb((3, -1075)), arb((1, -1076)), arb((2**53 + 1, 0)), arb((2**54 + 1, -1)),
+              arb((2**53 - 1, 971)), arb((2**54 - 1, 970)), arb((1, 1024)), arb((1, 90000)), arb(1) / 3]
+    for v in [*values, *(-v for v in values)]:
+        with np.errstate(over="ignore"):
+            u = cf.up(v)
+        assert u > v.upper() or (u == math.inf and v > 1e308)
+        assert u >= float(v)
+    for v in (arb("nan"), arb("inf"), arb(0, "inf"), -arb("inf")):
+        with pytest.raises(Rejected):
+            cf.up(v)
+
+
+# --- The steps of w ---
+
+class March:
+    """`march` with chosen bounds on every part of the first subintervals, and every step it takes recorded."""
+
+    def __init__(self, monkeypatch, propose=None):
+        self.chain = cf.Chain(cubic(0, 4, (1, 4), 1), 3)
+        self.calls, self.monkeypatch, original = [], monkeypatch, cf.euler
+
+        def euler(a, d, left, h):
+            asked = left.copy()
+            try:
+                out = (propose or original)(a, d, left, h)
+            except (Rejected, ValueError):
+                self.calls.append((asked, None, h))
+                raise
+            self.calls.append((asked, [np.array(v) for v in out], h))
+            return out
+        monkeypatch.setattr(cf, "euler", euler)
+
+    def run(self, matrices, g=1e-18):
+        rows = [[dict(m=m, shape=np.eye(3), inverse=np.eye(3), d=np.full(3, g), rho=np.full(3, 1e-9), top=2.2, rises=False)]
+                for m in matrices]
+        start = [p(arb(0)) for p in self.chain.polynomials[0]]
+        return cf.march(self.chain, start, rows, arb(1.2), 0, 4 << TICK)
+
+
+LENGTHS = [Fraction(1, 2), Fraction(1, 2), Fraction(3, 2), Fraction(3, 2)]  # of the four parts
+
+
+def replay(calls, matrices, g):
+    """All the claims about w, again from the recorded calls and in exact fractions: the steps divide each part, w never falls between
+    them, and w' > M w + g at both ends of each. Returns the numbers of steps."""
+    calls, taken, last = iter(calls), [], [Fraction(0)] * 3
+    for m, length in zip(matrices, LENGTHS):
+        m, done, steps = [[Fraction(v) for v in row] for row in m], Fraction(0), 0
+        while done < length:
+            _, out, h = next(calls)
+            if out is None:
+                continue
+            h = Fraction(h)
+            assert (length / h / cf.STEPS).numerator.bit_count() == 1 and (length / h / cf.STEPS).denominator == 1 and done % h == 0
+            left, right = [[Fraction(v) for v in side] for side in out]
+            assert all(0 < v and u <= v for u, v in zip(last, left))
+            for side in (left, right):
+                for i in range(3):
+                    assert (right[i] - left[i]) / h > sum(m[i][k] * side[k] for k in range(3)) + Fraction(g)
+            done, last, steps = done + h, right, steps + 1
+        assert done == length
+        taken.append(steps)
+    assert next(calls, None) is None
+    return taken
+
+
+def fails(pattern):
+    """A proposal that fails where pattern(number of the call, h) says so."""
+    original, number = cf.euler, iter(range(10**9))
+
+    def propose(a, d, left, h):
+        if pattern(next(number), h):
+            left[:] = 1e9  # what a failed attempt leaves behind
+            raise Rejected("no bound found on a subinterval")
+        return original(a, d, left, h)
+    return propose
+
+
+def test_halved_steps_replayed_exactly(monkeypatch):
+    """Failures at random calls: steps of many lengths, each used once, and w goes on from the last accepted end."""
+    rng, most = np.random.default_rng(7), 0
+    for _ in range(12):
+        matrices = [np.where(np.eye(3) > 0, -10.0**rng.uniform(-2, 3, 3), 10.0**rng.uniform(-3, -1, (3, 3))) for _ in range(4)]
+        random = np.random.default_rng(rng.integers(10**9)).random(100000)
+        with monkeypatch.context() as patch:
+            run = March(patch, fails(lambda number, h: random[number] < 0.2))
+            run.run(matrices)
+        most = max(most, *replay(run.calls, matrices, 1e-18))
+    assert most > cf.STEPS + 4
+
+
+def test_a_part_without_w_is_rejected(monkeypatch):
+    """No proposal at all, or none in the last smallest step of a part: refused after 12 halvings, not skipped."""
+    for part in range(4):
+        where = Fraction(1, 2**cf.HALVINGS * cf.STEPS)
+        calls = []
+
+        def propose(a, d, left, h, original=cf.euler):
+            if a[0, 0] == -1 - part:
+                calls.append(h)
+                raise ValueError("Singular matrix")
+            return original(a, d, left, h)
+        with monkeypatch.context() as patch, pytest.raises(Rejected, match=rf"subinterval {part}.*Singular"):
+            March(patch, propose).run([-np.eye(3) * (1 + k) for k in range(4)])
+        assert [Fraction(h) for h in calls] == [LENGTHS[part] / cf.STEPS / 2**k for k in range(cf.HALVINGS + 1)]
+        assert Fraction(calls[-1]) == LENGTHS[part] * where
+
+
+LIES = {
+    "w falls at a joint": lambda left, right: (left / 2, right), "right end below left": lambda left, right: (left, left / 2),
+    "constant": lambda left, right: (left, left), "right end a little low": lambda left, right: (left, left + (right - left) * (1 - 1e-6)),
+    "zero": lambda left, right: (0 * left, right), "negative": lambda left, right: (-left, right),
+    "NaN": lambda left, right: (left, right * math.nan), "one NaN": lambda left, right: (np.where(np.eye(3)[0] > 0, math.nan, left), right),
+    "infinite": lambda left, right: (left, right + math.inf), "both infinite": lambda left, right: (left + math.inf, right + math.inf),
+    "huge": lambda left, right: (left, right + 1e300),
+}
+
+
+@pytest.mark.parametrize("name", LIES)
+def test_a_wrong_proposal_is_not_believed(monkeypatch, name):
+    original, number = cf.euler, iter(range(10**9))
+
+    def propose(a, d, left, h):
+        out = original(a, d, left, h)
+        return LIES[name](*out) if next(number) == 11 else out  # in the second part
+    with np.errstate(all="ignore"), pytest.raises(Rejected, match="subinterval 1"):
+        March(monkeypatch, propose).run([np.array([[1.0, .1, .1], [.1, 1.0, .1], [.1, .1, 1.0]])] * 4)
+
+
+# --- The file, through `main` ---
+
+@pytest.fixture
+def program(known, monkeypatch, tmp_path, capsys):
+    """main() on the text of a certificate of the problem `known`, with that problem in place of the reactor."""
+    monkeypatch.setattr(cf, "reactor_of", lambda *names: None)
+    monkeypatch.setattr(cf, "Model", lambda reactor: stiff())
+    monkeypatch.setattr(cf, "mechanism_of", lambda name: SimpleNamespace(remarks=[]))
+    monkeypatch.setattr(cf, "read_thermo", lambda name: SimpleNamespace(remarks=[]))
+    good = dict(known, problem=dict(t0="1", rise="0.5", pressure="1", moles={}, mechanism="", thermo=""))
+
+    def run(text):
+        path = tmp_path / "certificate.json"
+        path.write_bytes(text if isinstance(text, bytes) else text.encode())
+        monkeypatch.setattr(sys, "argv", ["check_frame.py", str(path), "mechanism", "thermo"])
+        with np.errstate(all="ignore"):
+            code = cf.main()
+        out = capsys.readouterr().out
+        assert out.startswith("VERIFIED:" if code == 0 else "UNKNOWN: rejected,")
+        return code == 0, out
+    return good, run
+
+
+def test_forged_files(program):
+    good, run = program
+    text = json.dumps(good)
+    data = good["frames"]["data"]
+    assert run(text)[0]
+    assert run(json.dumps(dict(good, unknown=[1], w=[[0]], pieces=[dict(p, w=0) for p in good["pieces"]])))[0]  # ignored, and never printed
+
+    def at(value, *keys):
+        c = copy.deepcopy(good)
+        inner = c
+        for key in keys[:-1]:
+            inner = inner[key]
+        inner[keys[-1]] = value
+        return json.dumps(c)
+    first = good["pieces"][0]
+    bad = [
+        *(at(value, key) for key in ("tick", "order", "a", "b", "e", "size", "floor", "tube", "aim", "pieces", "frames")
+          for value in (None, True, "1", -1, 1.5, [], {}, math.nan, math.inf, [math.nan] * 2, [None] * 2, 10**400)
+          if (key, value) not in (("tick", 10**400), ("aim", 1.5))),  # 2**tick would fill the memory: no verdict, but no quick end
+        *(at(value, "pieces", 1, "length") for value in (0, -first["length"], 1.0, True, None, math.nan, first["length"] + 1)),
+        *(at(value, "pieces", 1, "p") for value in ([], first["p"][:1], first["p"] * 2, [[], []], [[0] * 201] * 2, first["p"], None)),
+        *(at(value, "pieces", 1, "cuts") for value in ([], [[0, 0]], [[0, 3]], [[0, -1]], [[0, 2048]], [[-1, 1]], [[61, 1]], [[1, 1]], [[1, 1]] * 3,
+                                                     [[0, 1, 1]], [[0]], [[True, 1]], [[0, True]], [[1.0, 1]] * 2, None)),
+        *(at(value, "frames", "data") for value in ("", data[:-4], data[:40] + "\n" + data[40:], data[:40] + "\u00e9" + data[41:], 5, None,
+                                                  base64.b64encode(lzma.compress(bytes(10**7))).decode())),
+        *(at(value, "frames", "bits") for value in (-1, 63, 40.0, True, None)),
+        at(good["pieces"][1:], "pieces"), at(good["pieces"][:1] + good["pieces"], "pieces"), at(good["pieces"][::-1], "pieces"),
+        *(at(value, "problem", "rise") for value in ("0", "-0.5", "-0", "nan", "inf", 0.5, None, "0.5 ", "\u0660.5", "1/0", "0.50001", "0.49999")),
+        "", "[]", "null", "1", text[:-1], text + "1", text.encode("utf-16"), b"\xff" + text.encode(), text.replace('"tick"', '"Tick"'),
+        text[:-1] + ', "b": 1}', text[:-1] + ', "pieces": []}',  # duplicate names: the last one counts
+    ]
+    for number, forged in enumerate(bad):
+        passed, out = run(forged)
+        assert not passed, (number, out)
+    # These change only what is not trusted: the aim, bytes after the end of the frames, P times a power of 2. The true interval stays.
+    interval = run(text)[1].split("[")[1].split("]")[0]
+    for value, *keys in ((1.5, "aim"), (data + "AAAA", "frames", "data"), *((bits, "frames", "bits") for bits in (0, 39, 41, 60))):
+        passed, out = run(at(value, *keys))
+        assert passed and interval in out, (keys, out)
+
+
+def test_duplicate_names_are_read_and_printed_alike(program):
+    """JSON leaves the meaning of a repeated name open. Here the last one is checked, and the printed claim is about that one."""
+    good, run = program
+    text = json.dumps(good)
+    passed, out = run('{"b": 5, "a": 7,' + text[1:])
+    assert passed and f"[{Fraction(good['a'], 2**good['tick'])}, {Fraction(good['b'], 2**good['tick'])}]" in out
+
+
+# --- Processes ---
+
+SCRIPT = """
+import os, signal, sys
+sys.path[:0] = {paths!r}
+import test_vign1_attack_frame as t
+sys.modules["check_frame"] = t.cf
+original = t.cf.local
+def local(model, chain, k):
+    if k == {victim}:
+        os.kill(os.getpid(), signal.SIGKILL)
+    return original(model, chain, k)
+t.cf.local = local
+first = t.crossing(0, 1, t.LEVEL)
+c = t.cubic(first - t.NEAR + {move}, first + t.NEAR + {move}, (1,), 3)
+try:
+    print("VERIFIED", sorted(t.cf.examine(t.integrators(), c, t.cf.ball(t.LEVEL), {jobs}).items()), "optimized", not __debug__)
+except t.Rejected as error:
+    print("REJECTED", error)
+"""
+
+
+def script(flags=(), jobs=1, victim=-1, move=0, timeout=60):
+    text = SCRIPT.format(paths=[str(Path(__file__).parent), str(HERE.parents[1] / "src")], victim=victim, jobs=jobs, move=move)
+    # its own session, so that what a killed run leaves behind can be stopped
+    process = subprocess.Popen([sys.executable, *flags, "-c", text], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                               env=dict(os.environ, OPENBLAS_NUM_THREADS="1"), start_new_session=True)
+    try:
+        out, error = process.communicate(timeout=timeout)
+        assert process.returncode == 0, error
+        return out
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, 9)
+        return process.communicate()[0]
+
+
+def test_without_asserts_and_with_two_processes():
+    plain = script()
+    assert plain.startswith("VERIFIED") and "optimized False" in plain
+    assert script(jobs=2) == plain
+    assert script(["-O"]) == plain.replace("optimized False", "optimized True")
+    assert script(["-O"], jobs=2, move=0.001).startswith("REJECTED")
+
+
+def test_a_process_that_dies_gives_no_verdict():
+    """The pool never hears of the lost subinterval and waits: no verdict, but no end either (a finding, not a hole)."""
+    assert script(jobs=2, victim=3, timeout=15) == ""
