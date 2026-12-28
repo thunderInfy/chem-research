@@ -89,6 +89,28 @@ def test_exact_convolution():
     assert dict(zip(map(tuple, G.tolist()), x)) == {g: y for g, y in want.items() if y}
 
 
+def test_exact_convolution_at_the_corners():
+    """Full boxes in primitive coordinates, so the sums reach +-(h1 + h2) in all three digits at once, with the extreme 64-bit integers
+    at the corners. One less than N = 2(h1 + h2) + 1 as the base would give wrong sums."""
+    rng = np.random.default_rng(4)
+    lists = []
+    for h in (3, 2):
+        r = np.arange(-h, h + 1)
+        n = np.stack(np.meshgrid(r, r, r, indexing="ij"), -1).reshape(-1, 3)
+        x = rng.integers(-2**63, 2**63 - 1, len(n), endpoint=True)
+        corner = (abs(n) == h).all(1)
+        x[corner] = np.where(n[corner].prod(1) > 0, 2**63 - 1, -2**63)
+        lists += [e.triples(n), x]
+    want = {}
+    for g, x in zip(lists[0].tolist(), lists[1].tolist()):
+        for h, y in zip(lists[2].tolist(), lists[3].tolist()):
+            key = g[0] + h[0], g[1] + h[1], g[2] + h[2]
+            want[key] = want.get(key, 0) + x * y
+    G, x = e.convolve(*lists)
+    assert len(want) == 11**3 and min(want.values()) < 0
+    assert dict(zip(map(tuple, G.tolist()), x)) == {g: y for g, y in want.items() if y}
+
+
 def test_complement_count_is_below_the_lowest_level_in_a_finite_basis():
     k = (0.5, 0.5, 0.5)
     d = e.moved(e.Crystal(ecut=60).scf(2, tol=1e-5), 120)
