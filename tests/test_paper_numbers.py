@@ -27,7 +27,9 @@ CERTIFICATE = json.loads((make.CODE / "certificates" / "helium-40.json").read_te
 
 @pytest.mark.parametrize("numbers", [
     lambda: make.from_certificate(CERTIFICATE, make.load_checker()),
-    lambda: make.from_dftk(tomllib.loads(make.DFTK.read_text()), CERTIFICATE)], ids=["certificate", "dftk"])
+    lambda: make.from_dftk(tomllib.loads(make.DFTK.read_text()), CERTIFICATE),
+    lambda: make.from_levels(*(tomllib.loads(path.read_text()) for path in (make.DFTK, make.LEVELS)))],
+    ids=["certificate", "dftk", "levels"])
 def test_committed_numbers_are_the_recomputed_ones(numbers):
     fresh = numbers()
     assert fresh

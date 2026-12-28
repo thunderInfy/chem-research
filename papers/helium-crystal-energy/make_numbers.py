@@ -12,21 +12,22 @@ experiments/rhfpsp/check.py, and must give the interval of the certificate.
 Rounding: lower bounds down, upper bounds and every part of the width up. Rounded to nearest: the shares in per cent, the constants
 mu, g and units, times, memory, and everything from DFTK.
 
-numbers.tex holds only \\newcommand lines. `from_certificate` and `from_dftk` need no log; tests/test_paper_numbers.py calls them and
-compares the result with the committed file."""
+numbers.tex holds only \\newcommand lines. `from_certificate`, `from_dftk` and `from_levels` need no log; tests/test_paper_numbers.py
+calls them and compares the result with the committed file."""
 import hashlib
 import importlib.util
 import json
 import sys
 import tomllib
 from collections import Counter
-from decimal import Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CODE = HERE.parents[1] / "experiments" / "rhfpsp"
 DFTK = CODE / "dftk" / "results.toml"
+LEVELS = CODE / "dftk" / "levels.toml"
 
 
 def load_checker():
@@ -109,6 +110,21 @@ def from_dftk(results, cert):
         "DftkVersion": results["versions"]["DFTK"], "JuliaVersion": results["versions"]["Julia"],
         "PseudoVersion": results["versions"]["PseudoPotentialData"],
     }
+
+
+def from_levels(results, levels):
+    """Two levels: our intervals, rounded outward, the run k8_E350 of results.toml, and DFTK with our operator."""
+    near = lambda x, digits: scientific(f"{x:.{digits - 1}e}")
+    A, B, C = (levels[f"{name}_E350"] for name in "ABC")
+    tex, points = {}, {"Top": "at_1_half_0", "L": "at_L"}
+    for name, point in points.items():
+        low, high = map(Decimal, map(repr, levels["intervals"][point]))
+        old, digits = results["k8_E350"][f"levels_{point}"][0], Decimal("1e-9")
+        tex |= {f"Lv{name}Low": low.quantize(digits, ROUND_FLOOR), f"Lv{name}High": high.quantize(digits, ROUND_CEILING),
+                f"Lv{name}Dftk": f"{old:.9f}", f"Lv{name}Below": near(float(low) - old, 2), f"Lv{name}Ours": f"{A[point]:.9f}"}
+    mean = lambda X, Y: sum(X[point] - Y[point] for point in points.values()) / 2
+    return tex | {"LvSum": near(max(levels[run]["W"]["sum_of_differences"] for run in ("A_E300", "A_E350")), 1),
+                  "LvDensity": near(mean(A, C), 2), "LvBeyond": near(mean(A, B), 1)}
 
 
 # --- with the log --------------------------------------------------------------------------------------------------------------------
@@ -211,7 +227,8 @@ def main():
         raise SystemExit(__doc__)
     check = load_checker()
     cert = json.loads(Path(sys.argv[1]).read_text())
-    tex = from_certificate(cert, check) | from_dftk(tomllib.loads(DFTK.read_text()), cert) | from_log(cert, sys.argv[2], check)
+    dftk, levels = (tomllib.loads(path.read_text()) for path in (DFTK, LEVELS))
+    tex = from_certificate(cert, check) | from_dftk(dftk, cert) | from_levels(dftk, levels) | from_log(cert, sys.argv[2], check)
     (HERE / "numbers.tex").write_text(render(tex))
     print(f"wrote {len(tex)} numbers to {HERE / 'numbers.tex'}")
 

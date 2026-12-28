@@ -875,7 +875,44 @@ The reported energy is the sum of 3.91268673 (kinetic), −6.42089172 (local pot
 | highest occupied level, at (1, ½, 0) | −0.0832551 | ū = −0.0832544, an upper bound for our trial density |
 | second level at L | 0.635377 | 0.6354 |
 
-The two densities differ slightly and our potential is cut off at 30 bohr⁻¹, so the first row is not a test of the bound. We computed these levels at the two points only and did not search for the extrema with DFTK.
+The two densities differ slightly and our potential is cut off at 30 bohr⁻¹, so the first row does not test the bound. We computed these levels at the two points only and did not search for the extrema with DFTK.
+
+**These levels lie below our intervals.** With more digits, for the lowest level at the two points where we have both:
+
+| k, 2π/a | [l, ū] for our W, Ry | DFTK, its own W | below l by |
+|---|---|---|---|
+| (1, ½, 0) | [−0.083255048, −0.083254414] | −0.083255067 | 1.9e-8 |
+| L | [−0.141219125, −0.141218561] | −0.141219148 | 2.3e-8 |
+
+We noticed this only after the comparison of the energies was finished and written up. A finite cutoff in DFTK can only raise its levels, so it does not explain the sign. The operators differ, in the density and in the part of W beyond 30 bohr⁻¹, so this was not a contradiction, but it had to be tested.
+
+**With our operator DFTK's levels lie inside [tested].** We gave DFTK the W of `kpoint.py`, made from the certificate's density by DFTK's own local and Hartree terms and cut at the same |G|. The runs, the errors and the rule were fixed before any of these levels was computed, with the discrepancy above written down as known: [`PLAN-levels.md`](../experiments/rhfpsp/dftk/PLAN-levels.md). One change came after the first levels had been seen: the residual norm that DFTK reports was 0 at one point, which is not a residual, so we compute it ourselves. That widens the allowed error by less than 2e-10 Ry and decides nothing.
+
+| Ry | density | W beyond 30 bohr⁻¹ | cutoff, Ha | (1, ½, 0) | L | in [l, ū] |
+|---|---|---|---|---|---|---|
+| A, our operator | ours | no | 300 | −0.083254414622 | −0.141218561580 | yes |
+| A, our operator | ours | no | 350 | −0.083254488708 | −0.141218627603 | yes |
+| B | ours | yes | 350 | −0.083254488714 | −0.141218627609 | yes |
+| C | DFTK's | no | 350 | −0.083255066834 | −0.141219147707 | no, below |
+| D, DFTK's own | DFTK's | yes | 350 | −0.083255066839 | −0.141219147711 | no, below |
+
+- *Same operator.* The 45,910 coefficients of W in DFTK differ from those of `kpoint.py` by at most 2.9e-17 Ry, and by 1.5e-13 Ry in sum over the whole grid. At G = 0 `kpoint.py` has W_0 = 0; DFTK has 0 up to 3e-18 Ry.
+- *Errors.* The rule allows 0.8e-10 to 1.8e-10 Ry below l for the eigensolver and rounding, and above ū also the change from 300 to 350 Ha, 7.4e-8 and 6.6e-8 Ry. The levels lie in the intervals without these allowances.
+- *Negative controls*, A at 350 Ha. With W_0 = −1e-6 Ry the levels lie 4.4e-7 and 5.0e-7 Ry below l. With the Hartree part times 1 + 1e-5 they lie 1.26e-5 and 1.13e-5 Ry above ū. Both fail the rule at both points, as they should.
+
+**Which difference moves the levels**, at 350 Ha, in Ry:
+
+| | (1, ½, 0) | L | mean | half the difference |
+|---|---|---|---|---|
+| density, C − A | −5.781e-7 | −5.201e-7 | −5.491e-7 | −2.9e-8 |
+| W beyond 30 bohr⁻¹, B − A | −6.4e-12 | −5.7e-12 | −6.1e-12 | −4e-13 |
+| both, D − A | −5.781e-7 | −5.201e-7 | −5.491e-7 | −2.9e-8 |
+| left over, D − C − B + A | 1.5e-12 | 1.4e-12 | 1.5e-12 | 9e-14 |
+
+So it is the density. The part beyond 30 bohr⁻¹ does nothing at this accuracy. The shift by the density is more than 20 times the 2e-8 above, because that was measured from the lower end of an interval 6e-7 wide, while A lies near its upper end. About 95 % of the shift is common to both points.
+It does not come from G = 0, where both codes have zero. A narrow band of localised states would move almost rigidly when W changes near the atoms; that is a conjecture, from two points. We did not look into why the two densities differ. The bounds on the energy hold for any trial density, so nothing in them changes.
+
+*Seen afterwards, not in the plan.* At 300 Ha DFTK uses as many plane waves as our trial vector (25,116 and 25,108), and its level is 4.65e-10 Ry below ū at both points. `kpoint.py` adds 4.64e-10 Ry to ū for the rounding of W, so the two values agree to about 1e-12 Ry. This tests the kinetic term, W and ū. It does not test l, which lies 5.0e-7 to 5.6e-7 Ry below the levels at 350 Ha: an l that is too high by less than that would pass.
 
 **Why it lies near the lower end [estimate, made after the result].** The largest part of the width, 4.26e-4 Ry for the density, enters only the upper bound of (10). If our trial density is nearly exact, the energy should lie above the lower end by
 2A_f + 2τ, which is 4.04e-5 Ry, plus at most 1.1e-6 for 2⟨ū − l⟩. DFTK's energy is 4.13e-5 above it.
@@ -889,4 +926,4 @@ The two densities differ slightly and our potential is cut off at 30 bohr⁻¹, 
 - Errors in the proof or in the checker that move the bounds by less than the distances above, or that make the interval wider or narrower with DFTK's energy still inside.
 - Real helium. The model is that of section 1, with no exchange and no correlation.
 
-**Files.** DFTK 0.8.2, Julia 1.10.14, PseudoPotentialData 0.3.3. The script, its environment and all results are in [`experiments/rhfpsp/dftk`](../experiments/rhfpsp/dftk/README.md). The self-consistent runs took 17 minutes together on one thread, with 3.9 GB of memory at the peak. The merge check does not run Julia; a test applies the rules of the plan to the stored results.
+**Files.** DFTK 0.8.2, Julia 1.10.14, PseudoPotentialData 0.3.3. The script, its environment and all results are in [`experiments/rhfpsp/dftk`](../experiments/rhfpsp/dftk/README.md). The self-consistent runs took 17 minutes together on one thread, with 3.9 GB of memory at the peak. The merge check does not run Julia; a test applies the rules of the plan to the stored results. The two levels with our operator are in `levels.jl` and `levels.toml`, with their own plan and test.
