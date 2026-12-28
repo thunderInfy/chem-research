@@ -1,4 +1,4 @@
-"""The variant builder of experiments/ignition1 on a small made-up mechanism, against reverse rates computed by hand."""
+"""The variant builder of experiments/ignition1 on a small made-up mechanism, against rates computed by hand."""
 import sys
 from math import exp, log
 from pathlib import Path
@@ -55,6 +55,7 @@ def test_entries_and_selection(mechanism):
     assert worst[1] == pytest.approx(log(5 / 4), abs=1e-9)
     assert {v: mechanism.swapped(v, worst) for v in variants.VARIANTS} == {
         "A": set(), "B10": {0, 2}, "B2": {0, 2}, "C": {1}, "D": {0, 1, 2}, "E": {0, 1, 2}}
+    assert {v: mechanism.swapped(v, worst) for v in variants.FORWARD} == {"B10f": {0, 2}, "Cf": {1}}
 
 
 def test_swap_of_one_entry(mechanism):
@@ -83,6 +84,36 @@ def test_duplicates_third_body_and_zero_reverse(mechanism):
     assert gas.forward_rates_of_progress[4] == pytest.approx(1e12 * d2 * m, rel=1e-9)
     assert gas.reverse_rates_of_progress[4] == pytest.approx(1e12 / kc * a * a * m, rel=1e-8)
     assert variants.check_variant(mechanism, {0, 1, 2}, zero=True)[0] < 1e-9
+
+
+def test_forward_rates_replaced(mechanism):
+    gas, kept = mechanism.build({0, 1, 2}, forward=True)
+    assert kept == [1, 3, 5, 7, 8, 9, 10]  # the printed reverse directions B=A, C=A (twice) and A+A+M=D2+M stay
+    assert [r.reversible for r in gas.reactions()] == [True, True, True, True, False, False, True]
+    gas.TPX = 1000, ct.one_atm, "A:1, B:1, C:1, D2:2"
+    printed, new = gas.forward_rate_constants, gas.reverse_rate_constants
+    assert printed[:4] == pytest.approx([1e5, 1e5, 3e5, 1e6], rel=1e-12)  # the last one from cm6/mol2 to m6/kmol2
+    assert new[0] == pytest.approx(1e5 * exp(3), rel=1e-9)  # kr Kc of A=B
+    assert new[1] + new[2] == pytest.approx(4e5, rel=1e-9)  # Kc of A=C is 1, so the sum of the two printed kr
+    kc = 1000**2.5 * exp(-2.5) * 101325 / (8314.462618 * 1000)  # of D2=2A, as above
+    assert new[3] == pytest.approx(1e6 * kc, rel=1e-8)
+    d2, m = 2 * gas.density_mole / 5, gas.density_mole * 9 / 5
+    assert gas.reverse_rates_of_progress[3] == pytest.approx(1e6 * kc * d2 * m, rel=1e-8)
+    assert variants.check_variant(mechanism, {0, 1, 2}, forward=True)[0] < 1e-9
+    assert variants.check_variant(mechanism, {0}, forward=True)[0] < 1e-9
+    assert np.max(variants.imbalance_at_equilibrium(gas, 1000, "A:1")) < 1e-6
+
+
+def test_fast_rates(mechanism):
+    # A=B is off by exp(-2 - 1000/T), so kr Kc = 1e5 exp(2 + 1000/T) is largest at 500 K, and kf/Kc at 2000 K
+    (e, new, t, printed), = variants.fast_rates(mechanism, forward=True, order=1, limit=1e6)
+    assert (e, t) == (0, 500) and (new, printed) == pytest.approx((1e5 * exp(4), 1e5), rel=1e-9)
+    (_, new, t, _), = [x for x in variants.fast_rates(mechanism, order=1, limit=1e3) if x[0] == 0]
+    assert t == 2000 and new == pytest.approx(1e5 * exp(-2.5), rel=1e-9)
+    # D2+M=A+A+M has 2 reactants with the third body; kr = 1e12 cm6/(mol2 s) and Kc in mol/cm3
+    (e, new, t, printed), = variants.fast_rates(mechanism, forward=True, order=2, limit=1e6)
+    kc = 2000**2.5 * exp(-2.5) * 101325 / (8314.462618 * 2000) / 1000
+    assert (e, t) == (2, 2000) and (new, printed) == pytest.approx((1e12 * kc, 1e15), rel=1e-8)
 
 
 def test_equilibrium_stops_the_swapped_reactions(mechanism):
