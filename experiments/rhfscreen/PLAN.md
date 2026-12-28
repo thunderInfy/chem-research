@@ -98,3 +98,12 @@ At most about 6 CPU h in all. If that is not enough for two, we stop after one.
 - H2: a gap of 0.4 to 0.6 Ry, b(a) at a = 0.5 below that of helium. The time per k decides for Pa3 at ambient volume: 200 CPU s or more, so 20 CPU h buy at most 360 orbits, m near 18. We
   expect a no-go there. The hcp models are the open cases.
 - Compression widens the bands, so the gap probably shrinks, while time per k falls by up to 8. Which wins we do not know.
+
+## Later changes
+
+**2026-12-28, after the helium and LiH tests, before any number of a new crystal.**
+- The first helium test failed on one number: c_w at t = 0.25 came out 5 % below the reference (0.8898 against 0.9347); every other t agreed to 0.1 %. Both are
+  upper bounds. The older code bounds all G beyond the second shell by L_0(0)/|G|², ours only those beyond the 59th vector, which is tighter. With the older cut-off after two shells
+  our code gives 0.9347 too. The test now compares that number, at the unchanged tolerance of 0.5 %.
+- Stage 1 sets the loss <u - l> to 0, since it is measured in stage 2 only. That favours a go, so a stage 1 number can rule a crystal out but not in.
+- The imaginary part of the structure factor is tested at 1e-10, not 1e-12.

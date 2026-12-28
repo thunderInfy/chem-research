@@ -1,0 +1,23 @@
+# Float estimates written by estimate.py; Ry, bohr, CPU s. Nothing here is proven.
+
+[test-fcc]
+energy = -1.4044012
+top = -0.082955959
+b = [0.5953835, 0.93086325, 1.446357, 2.1895621, 3.2428398, 4.7494012]
+c_w_at_0 = [0.88980409, 0.7434313, 0.63721857, 0.54907782, 0.47010293, 0.39969982]
+c_w_two_shells = [0.93471501, 0.7434313, 0.63721857, 0.54907782, 0.47010293, 0.39969982]
+c_w_largest = [0.88980409, 0.7434313, 0.63721857, 0.54907782, 0.4702397, 0.39990092]
+strip = 0.071137826
+smallest_m = 38
+width_at_40 = [3.5948494e-05, 4.6489074e-05, 0.00040027994]
+orbits_at_40 = 1661
+smallest_m_largest_c_w = 38
+width_at_40_largest_c_w = [3.5948494e-05, 4.6489074e-05, 0.00040027994]
+operations = 48
+passed = true
+
+[test-lih]
+energy = -5.1812984
+energy_difference = 3.4454571e-08
+largest_level_difference = 2.5656457e-06
+passed = true
