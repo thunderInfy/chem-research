@@ -15,8 +15,9 @@ in what we read.
 **What a verdict means.** k_lim is the Lennard-Jones collision rate, a model and not a law of nature. REFUTED says "k exceeds
 F times the Lennard-Jones collision rate at one exact temperature", and that is all that is proved. A reverse rate from
 thermo data is kf/Kc, so a large one can come from kf or from a thermo card. Where we name a likely cause below, it is marked
-as inferred. VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only. The definitions are in
-[collision-limit.md](collision-limit.md).
+as inferred. For four places we compared the numbers with the literature and with other versions of the files:
+[survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
+The definitions are in [collision-limit.md](collision-limit.md).
 
 **Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
 arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict is UNKNOWN.
@@ -204,7 +205,8 @@ isomers may have been applied to one of the two polynomials. The n-heptane file 
 cp/R >= 5/2 is the value of a classical atom without electronic excitation. The species below it are mostly the atoms H, N and
 C, whose cards print values such as 2.4999, and AR and HE in CRECK. Two are molecules: C2H5CHCO in AramcoMech 3.0 and CH3OCHO
 in CRECK (line 239 of its thermo file). The CRECK card gives cp/R = 0.64 at 300 K and 2.6 at 500 K, where the AramcoMech card
-of the same name gives 7.8 and 11.0. For the GRI data see [gri30-thermo.md](gri30-thermo.md).
+of the same name gives 7.8 and 11.0. The files of the CRECK group for plastics print another card, with cp/R = 7.5 at 300 K
+([survey-sources.md](survey-sources.md)). For the GRI data see [gri30-thermo.md](gri30-thermo.md).
 
 ## Explicit reverse rates against thermodynamics
 
@@ -330,8 +332,11 @@ exponent is typical of a fit at one pressure over a limited range of T. We did n
 
 **DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
 - Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.6e23 times the limit.
-  Inferred: a prefactor of 1e40 1/s with exponent 0 is not of the usual size (1e13 to 1e17), so a number or an exponent may
-  be missing in this line. The low-pressure line has the usual size, so the effect on a flame may be small.
+  The A printed equals k_inf of Baulch et al. (2005), 2.4e16 1/s, times Avogadro's number. The other numbers of its three
+  lines agree with the same table row. Inferred: a conversion from molecules to moles was applied to a first-order constant,
+  which should not get it. With 2.4e16 in a scratch copy the reverse is at most 0.60 times the limit. Our estimate, in
+  floating point: the effective k as printed is about 1.6 times larger than with 2.4e16 at 1 atm, and more at higher
+  pressure (1000-2000 K). We did not compute a flame. Details: [survey-sources.md](survey-sources.md).
 - Lines 924, 1235, 1220 and 498 have dH = 195, 149, 120 and 75 kJ/mol, but printed activation energies of -1.7, 4.2, 0 and
   0 kJ/mol. Their reverses are between 8e5 and 7e16 times the limit at 500 K. Inferred: for 924 and 1235 the C3H2 card
   matters. It gives a heat of formation of 651 kJ/mol; AramcoMech 3.0 has the same value, the other files 526 to 542. The
@@ -368,7 +373,10 @@ printed digits they can be below 10. 124 directions could not be tested because 
   limit at 500 K. Line 7412 prints the same three numbers for the products HCO+CH3CO, with dH = 85.4 kcal/mol: 1.1 times.
 - Line 24180, `OH+C18H10=>H2O+C18H9 4.2000e+10 2.000 2267.44`, is 143 times the limit at 2000 K, as printed and without thermo
   data. The same reaction of C12H8, C14H10 and C16H10 (lines 24168, 24172, 24176) has the same exponent and activation energy
-  with A = 6.39e+06, 7.988e+06 and 1.118e+07. Inferred: the A of line 24180, 3800 to 6600 times larger, may have a wrong exponent.
+  with A = 6.39e+06, 7.988e+06 and 1.118e+07; the A of line 24180 is 3800 to 6600 times larger. All 13 files of the group's
+  repository that have the line print the same A. 44 species take an H atom from both C16H10 and C18H10, and for 42 of them
+  the two lines have identical numbers; only H and OH differ. Inferred: something may differ from what was intended in this
+  line. We found no source for the A, and the cause is open: [survey-sources.md](survey-sources.md).
 - Line 405, `O2+CH3OH=HO2+CH3O 3.5800e+04 2.270 42764.50`, has dH = 56.4 kcal/mol, and line 19863, `O2+C7H8=HO2+CH3C6H4
   1.6720e+06 2.361 53670.69`, has dH = 65.7 kcal/mol. Their reverses are 15 and 10.3 times the limit at 500 K. Inferred: again
   activation energies below dH.
@@ -562,7 +570,8 @@ F = 1.
 - PLOG channels are not in the sums over a pair.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
-- We did not tell the authors, and we did not check if newer versions of the files changed the lines named here.
+- We did not tell the authors. We looked at other versions of the files for four places only
+  ([survey-sources.md](survey-sources.md)), not for the other lines named here.
 
 ## Commands
 
