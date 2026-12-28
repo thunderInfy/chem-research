@@ -380,6 +380,14 @@ def test_sources_changed_during_the_run(draft):
     assert "changed during the run" in q.job(("k", [0, 0, 0]))[1]
 
 
+def test_command_line_refuses_what_it_would_ignore(monkeypatch, tmp_path):
+    for args in (["run", "cert", "log", "0,0,0"], ["trial", "cert", "log", "0,0,0", "--recompute"]):
+        monkeypatch.setattr("sys.argv", ["check.py", *(str(tmp_path / x) if x in ("cert", "log") else x for x in args)])
+        with pytest.raises(SystemExit) as stop:
+            q.main()
+        assert stop.value.code == 2
+
+
 # --- the log ----------------------------------------------------------------------------------------------------------------------
 
 def test_resume_after_a_kill(draft, full, log):

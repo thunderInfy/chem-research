@@ -422,3 +422,7 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+    if args.what == "run" and args.k:
+        parser.error("run takes no k-points: it does the full zone")
+    if args.what == "trial" and args.recompute:
+        parser.error("trial has no --recompute: give a new log")
