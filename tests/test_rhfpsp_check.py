@@ -462,6 +462,60 @@ def test_one_writer_and_recompute(draft, log):
     with pytest.raises(SystemExit, match="in use"):
         q.Log(log, q.key(draft))
     first.file.close()
+    before, backup = log.read_bytes(), log.with_name("log.old")
+    backup.write_text("an older backup\n")
     again = q.Log(log, q.key(draft), recompute=True)
-    assert not again.done and log.with_name("log.old").exists()
+    assert not again.done and not again.unused and log.read_bytes() == b"" and backup.read_bytes() == before
+    again.add(("k", [0, 0, 0]), {}, 0, 0)
     again.file.close()
+    resumed = q.Log(log, q.key(draft))
+    assert len(resumed.done) == 1
+    resumed.file.close()
+
+
+@pytest.mark.parametrize("link", [os.link, os.symlink])
+def test_recompute_when_the_backup_is_the_log_itself(draft, log, link):
+    """rename does nothing if both names are hard links to one file: the old results would be read as new ones."""
+    before = log.read_bytes()
+    link(log, log.with_name("log.old"))
+    with pytest.raises(SystemExit, match="same file"):
+        q.Log(log, q.key(draft), recompute=True)
+    assert log.read_bytes() == before
+
+
+def test_recompute_reads_no_log_that_appears_after_the_backup(draft, log, monkeypatch):
+    before, replace = log.read_bytes(), os.replace
+
+    def then_someone_writes(source, target):
+        replace(source, target)
+        Path(source).write_bytes(before)
+    monkeypatch.setattr(q.os, "replace", then_someone_writes)
+    with pytest.raises(SystemExit, match="exists again"):
+        q.Log(log, q.key(draft), recompute=True)
+    assert log.read_bytes() == before
+
+
+def test_recompute_leaves_a_run_in_progress_alone(draft, log):
+    before = log.read_bytes()
+    running = q.Log(log, q.key(draft))
+    with pytest.raises(SystemExit, match="in use"):
+        q.Log(log, q.key(draft), recompute=True)
+    assert not log.with_name("log.old").exists() and log.read_bytes() == before
+    running.add(("k", [0, 0, 0]), {}, 0, 0)
+    running.file.close()
+    assert log.read_bytes().startswith(before) and len(log.read_bytes()) > len(before)
+
+
+@pytest.mark.parametrize("recompute", [False, True])
+def test_log_moved_away_before_it_is_locked(draft, log, monkeypatch, recompute):
+    """Another --recompute between the opening of the file and its lock: the lock would be on LOG.old, or LOG.old be moved again."""
+    before, real = log.read_bytes(), q.fcntl.flock
+
+    def moved_first(file, how):
+        os.replace(log, log.with_name("log.old"))
+        log.write_text("the log of the other run\n")
+        real(file, how)
+    monkeypatch.setattr(q.fcntl, "flock", moved_first)
+    with pytest.raises(SystemExit, match="in use"):
+        q.Log(log, q.key(draft), recompute=recompute)
+    assert log.read_text() == "the log of the other run\n" and log.with_name("log.old").read_bytes() == before

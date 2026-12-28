@@ -225,18 +225,24 @@ def seal(line):
     return hashlib.sha256(json.dumps(line, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def lock(file, path):
+    """Makes this process the one writer, for as long as `file` is open. Another run may have moved the file away before it was locked."""
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if os.path.samestat(os.fstat(file.fileno()), os.stat(path)):
+            return file
+    except OSError:
+        pass
+    file.close()
+    raise SystemExit(f"{path} is in use by another run")
+
+
 class Log:
     """Append-only, one JSON object per line, one writer. A torn last line is cut off when the file is opened."""
 
     def __init__(self, path, key, recompute=False):
         self.key, self.done, self.unused = key, {}, 0
-        if recompute and Path(path).exists():
-            os.replace(path, f"{path}.old")
-        self.file = open(path, "a+b")
-        try:
-            fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            raise SystemExit(f"{path} is in use by another run") from None
+        self.file = self.begin(path) if recompute else lock(open(path, "a+b"), path)
         self.file.seek(0)
         data = self.file.read()
         end = data.rfind(b"\n") + 1
@@ -251,6 +257,25 @@ class Log:
                 self.done.setdefault(self.name(line["task"]), line)
             else:
                 self.unused += 1
+
+    @staticmethod
+    def begin(path):
+        """A new, empty log. An old one is renamed to LOG.old, unless a run is writing it; it stays locked until the new one is."""
+        backup, old = f"{path}.old", None
+        try:
+            if os.path.exists(path):
+                old = lock(open(path, "r+b"), path)
+                if os.path.exists(backup) and os.path.samefile(path, backup):              # rename would do nothing, or lose the data
+                    raise SystemExit(f"{path} and {backup} are the same file: remove one of the two names, or give a new log")
+                os.replace(path, backup)
+            try:
+                return lock(open(path, "x+b"), path)
+            except FileExistsError:
+                raise SystemExit(f"{path} exists again, or is a broken link: another program made it. Nothing was read from it. An old "
+                                 f"log, if there was one, is now {backup}") from None
+        finally:
+            if old:
+                old.close()
 
     @staticmethod
     def name(task):
