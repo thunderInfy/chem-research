@@ -1,6 +1,8 @@
-"""python -m chemcert THERMO [--reactions FILE] [--out FILE]: print the table and write certificates."""
+"""python -m chemcert THERMO [--reactions FILE] [--out FILE]: print the table and write certificates.
+python -m chemcert collision ...: rate constants against the collision limit, see chemcert.collision."""
 import argparse
 import json
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -75,6 +77,9 @@ def print_report(thermo, reactions, certificates, threshold):
 
 
 def main():
+    if sys.argv[1:2] == ["collision"]:
+        from chemcert import collision
+        return collision.main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="chemcert", description="Certify NASA-7 thermo data.")
     parser.add_argument("thermo", help="CHEMKIN thermo file, or Cantera .yaml (precision unreliable)")
     parser.add_argument("--reactions", help="CHEMKIN reaction file, to report jumps in ln Kc")
@@ -100,4 +105,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

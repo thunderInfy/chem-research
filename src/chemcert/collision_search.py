@@ -1,0 +1,138 @@
+"""Search for collision-limit certificates: where k/k_lim is largest, and pieces of the range that prove an upper bound.
+
+Floats find the maximum; every bound is then taken from the checker's ball arithmetic, so an item that is returned
+passes it. Not part of the trusted base."""
+from fractions import Fraction
+
+import numpy as np
+
+from chemcert.collision_check import CLAIM, Ratio, assumptions, verdict
+
+TOLERANCE = Fraction(1, 100)  # high/low - 1, for a ratio that is not far below every F
+COARSE = Fraction(1, 2)  # the same for one that is
+FINEST = Fraction(1, 10**6)  # where we give up when F lies between low and high
+STEP = Fraction(1, 1000)  # K; witnesses are rounded to it, and one lies this far above each Tmid
+
+
+def rounded(value, up, digits=7):
+    """A positive rational as a decimal string with so many digits, or one more, rounded up or down."""
+    value = Fraction(value)
+    power = digits - len(str(value.numerator)) + len(str(value.denominator))
+    scaled = value * Fraction(10)**power
+    return f"{-(-scaled // 1) if up else scaled // 1}e{-power}"
+
+
+def rounded_down(log_ball):
+    """A decimal string that is certainly below exp of every number in the ball."""
+    mantissa, exponent = log_ball.exp().lower().mid().man_exp()
+    return rounded(Fraction(int(mantissa)) * Fraction(2)**int(exponent), up=False)
+
+
+class Floats:
+    """ln(k/k_lim) on an array of T, from the balls of the checker's Ratio. k <= 0 gives -inf."""
+
+    def __init__(self, ratio, a, b):
+        self.terms = [(float(t.a), float(t.p), float(t.q), float(t.r), [float(c) for c in t.c])
+                      for t in ratio.terms(a, b)]
+        limit = ratio.limit
+        self.scale, self.eps, self.a, self.b = map(float, (limit.log_scale, limit.eps, limit.a, limit.b))
+        self.waves = [(float(c), float(d)) for c, d in limit.terms]
+
+    def __call__(self, t):
+        x, log_t = t / self.eps, np.log(t)
+        omega = self.a * x**-self.b + sum(c * np.exp(-d * x) for c, d in self.waves)
+        limit = self.scale + log_t / 2 + np.log(omega)
+        exponents = [p + q * log_t + r / t + np.polyval([*reversed(c), 0.0], t) - limit for _, p, q, r, c in self.terms]
+        top = np.max(exponents, axis=0)
+        total = sum(a * np.exp(e - top) for (a, *_), e in zip(self.terms, exponents))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(total > 0, top + np.log(np.where(total > 0, total, 1)), -np.inf)
+
+
+def segments(ratio, first, last):
+    cuts = [first, *sorted({t for t in ratio.tmid.values() if first < t < last}), last]
+    return list(zip(cuts, cuts[1:]))
+
+
+def highest(ratio, parts, points=300):
+    """(ln ratio, T) of the largest value found, with T a rational."""
+    best = -np.inf, parts[0][0]
+    for i, (a, b) in enumerate(parts):
+        function = Floats(ratio, a, b)
+        start = a + min(STEP, (b - a) / 2) if i else a  # at Tmid itself the data below it count
+        low, high = float(start), float(b)
+        for _ in range(4):
+            grid = np.linspace(low, high, points)
+            values = function(grid)
+            k = int(np.argmax(values))
+            low, high = grid[max(k - 1, 0)], grid[min(k + 1, points - 1)]
+        t = min(max(round(Fraction(float(grid[k])) / STEP) * STEP, start), b)
+        if values[k] > best[0]:
+            best = float(values[k]), t
+    return best
+
+
+def cover(ratio, bound, a, b, depth=16):
+    """Nodes after a, up to b, on which the checker proves the bound, or None."""
+    if ratio.at_most(bound, a, b):
+        return [b]
+    middle = round((a + b) / 2 / STEP) * STEP
+    if depth == 0 or not a < middle < b:
+        return None
+    left = cover(ratio, bound, a, middle, depth - 1)
+    right = left and cover(ratio, bound, middle, b, depth - 1)
+    return right and left + right
+
+
+def prove(ratio, parts, bound):
+    """Nodes from one end of the range to the other on which the checker proves the bound, or None."""
+    nodes = [parts[0][0]]
+    for a, b in parts:
+        more = cover(ratio, Fraction(bound), a, b)
+        if more is None:
+            return None
+        nodes += more
+    return nodes
+
+
+def certify(direction, problem, factors):
+    """The item for one direction."""
+    ratio = Ratio(direction, problem)
+    parts = segments(ratio, problem.first, problem.last)
+    _, t = highest(ratio, parts)
+    value, digits = ratio.at(t), None
+    if value is None:  # k is nowhere certainly positive, so any bound will do
+        low, start, tolerance = "0", min(factors) / 2, Fraction(1)
+    else:
+        low = rounded_down(value)
+        start, tolerance = Fraction(low), COARSE if 10 * Fraction(low) < min(factors) else TOLERANCE
+
+    def attempt(tolerance):
+        bound = rounded(start * (1 + tolerance), up=True)
+        return bound, prove(ratio, parts, bound)
+
+    high, nodes = attempt(tolerance)
+    while nodes is None:
+        tolerance *= 2
+        if tolerance > 1000:
+            raise ArithmeticError(f"no upper bound found for {direction.name}")
+        high, nodes = attempt(tolerance)
+    for f in sorted(factors, reverse=True):
+        if value is not None and Fraction(low) <= f < Fraction(high) and f >= start * (1 + FINEST):
+            finer = attempt((f / start - 1) / 2)
+            high, nodes = finer if finer[1] else (high, nodes)
+    if Fraction(low) > min(factors):
+        smallest = ratio.within_digits(t)
+        digits = {"T": str(t), "low": "0" if smallest is None else rounded_down(smallest)}
+    return {"channels": [c.name for c in direction.channels], "direction": direction.label, "class": direction.kind,
+            "T": str(t), "low": low, "high": high,
+            "verdicts": {str(f): verdict(Fraction(low), Fraction(high), f) for f in factors},
+            "within_digits": digits, "nodes": [str(x) for x in nodes]}
+
+
+def certificate(problem, factors):
+    """The certificate for all tested directions, without the hashes of the input files."""
+    return {"claim": CLAIM, "range": [str(problem.first), str(problem.last)], "factors": [str(f) for f in factors],
+            "definition": problem.definition,
+            "assumptions": assumptions(problem.definition, problem.mechanism.energy_unit),
+            "items": [certify(direction, problem, factors) for direction in problem.directions.values()]}

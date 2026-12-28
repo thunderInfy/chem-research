@@ -1,0 +1,119 @@
+"""python -m chemcert collision REACTIONS THERMO TRANSPORT --range LOW HIGH --factor F [F ...] [--out FILE]
+
+Which two-molecule rate constants exceed F times the Lennard-Jones collision rate somewhere in a temperature range.
+Prints a report and writes a certificate for chemcert.collision_check."""
+import argparse
+import json
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+from chemcert.balance_check import log_ball
+from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, Ratio, columns, count_lines, hashes, input_lines,
+                                      load)
+from chemcert.collision_search import certificate
+
+
+def missed(items, problem, temperatures):
+    """{F: names of the REFUTED directions for which k > F k_lim is not certain at any of these temperatures}. A
+    temperature equal to Tmid is taken with the data below it."""
+    found = {}
+    for item in items:
+        refuted = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
+        if not refuted:
+            continue
+        name = "+".join(item["channels"])
+        ratio = Ratio(problem.directions[name], problem)
+        values = [value for value in map(ratio.at, temperatures) if value is not None]
+        for f in refuted:
+            if not any(value > log_ball(Fraction(f)) for value in values):
+                found.setdefault(f, []).append(name)
+    return found
+
+
+def print_missed(items, problem):
+    first, last = problem.first, problem.last
+    grid = [Fraction(t) for t in range(300, int(last) + 1, 300) if t >= first]
+    for label, temperatures in (("the two ends of the range", [first, last]),
+                                (f"{', '.join(map(str, grid))} K", grid)):
+        found = missed(items, problem, temperatures)
+        print(f"\nREFUTED directions that a test at {label} would miss:")
+        for f in items[0]["verdicts"]:
+            names = found.get(f, [])
+            print(f"  F = {f}: {len(names)}" + (f"  ({', '.join(names[:12])}{', ...' if len(names) > 12 else ''})"
+                                                 if names else ""))
+
+
+def print_report(items, problem, top):
+    equations = {r.line: r.equation for r in problem.mechanism.reactions}
+    print("\n" + "\n".join(count_lines(items)))
+    unknown = [(item, f) for item in items for f, v in item["verdicts"].items() if v == "UNKNOWN"]
+    for item, f in unknown:
+        print(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: the largest ratio lies between {item['low']} and "
+              f"{item['high']}, on both sides of F, and no sharper bound was found")
+    outside = problem.outside_fit()
+    print(f"{len(outside)} directions reach a T/eps outside 0.3 to 100, where the authors fitted Omega; there the "
+          "printed formula is still our definition.")
+    print_missed(items, problem)
+    for title, kinds in (("without the high-pressure limits", CLASSES[:-1]), ("high-pressure limits", CLASSES[-1:])):
+        found = sorted((item for item in items if item["class"] in kinds), key=lambda item: -Fraction(item["low"]))
+        print(f"\nLargest k/k_lim, {title} ({min(top, len(found))} of {len(found)}):")
+        rows = [("at least", "at most", "T/K", "within digits", "class", "lines", "direction")]
+        for item in found[:top]:
+            digits = item["within_digits"]
+            rows.append((f"{float(item['low']):.5g}", f"{float(item['high']):.5g}", f"{float(Fraction(item['T'])):g}",
+                         f"{float(digits['low']):.5g}" if digits else "-", item["class"], "+".join(item["channels"]),
+                         item["direction"]))
+        print("\n".join("  " + line for line in columns(rows)))
+        for item in found[:top]:
+            for channel in item["channels"]:
+                line = int(channel[:-1])
+                if len(item["channels"]) > 1:
+                    print(f"    {channel}: {equations[line]}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="chemcert collision", description=__doc__.split("\n\n")[1])
+    parser.add_argument("reactions", help="CHEMKIN reaction file")
+    parser.add_argument("thermo", help="CHEMKIN thermo file")
+    parser.add_argument("transport", help="CHEMKIN transport file")
+    parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
+    parser.add_argument("--factor", nargs="+", type=Fraction, required=True, help="F, one or several")
+    parser.add_argument("--duplicates", choices=("first", "last"),
+                        help="which entry counts for a species with several in the thermo file (default: an error)")
+    parser.add_argument("--repair-columns", action="store_true",
+                        help="accept thermo cards with a missing or shifted card number or phase, and list them")
+    parser.add_argument("--skip-unreadable", action="store_true",
+                        help="leave out thermo entries that cannot be read, and list them")
+    parser.add_argument("--integral", choices=tuple(OMEGA), default=DEFINITION["integral"], help="which Omega to use")
+    parser.add_argument("--no-half", action="store_true", help="no factor 1/2 for two identical reactants")
+    parser.add_argument("--top", type=int, default=10, help="how many of the largest ratios to list")
+    parser.add_argument("--out", type=Path, help="write the certificate here as JSON")
+    args = parser.parse_args(argv)
+    if not 1 <= args.range[0] < args.range[1] or min(args.factor) <= 0:
+        parser.error("needs 1 <= LOW < HIGH and F > 0")
+    paths = args.reactions, args.thermo, args.transport
+    reading = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
+               "skip_unreadable": args.skip_unreadable}
+    problem = load(*paths, *args.range, {"integral": args.integral, "half_for_identical": not args.no_half}, **reading)
+    print("\n".join(input_lines(problem)))
+    if not problem.directions:
+        print("\nUNKNOWN: there is no direction to test.")
+        return 1
+    result = certificate(problem, sorted(set(args.factor)))
+    print_report(result["items"], problem, args.top)
+    print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
+          "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data."
+          "\n\nAssumptions:")
+    for text in result["assumptions"]:
+        print(f"  - {text}")
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps({**result, **hashes(*paths), "reading": reading}, separators=(",", ":")) + "\n",
+                            encoding="utf-8")
+        print(f"\nCertificate for {len(result['items'])} directions written to {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
