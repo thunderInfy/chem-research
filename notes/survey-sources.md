@@ -1,11 +1,12 @@
 # Four findings of the survey, compared with their sources
 
-2026-12-28. `notes/survey.md` lists rates far above the Lennard-Jones collision rate and guesses at some causes ("inferred").
-Here we compare four of these places with the literature and with other versions of the files. The certified results do not
-change; this note is only about causes. A difference between a file and a paper may be deliberate, and we have not asked the
+2026-12-28. [survey.md](survey.md) lists rates far above the Lennard-Jones collision rate and names some likely causes
+("inferred"). Here we compare four of these places with the literature and with other versions of the files. The first
+version of the survey had a guess for two of them; it now says what we found here. The certified results do not change; this
+note is only about causes. A difference between a file and a paper may be deliberate, and we have not asked the
 authors.
 
-| place | the guess in the survey | verdict |
+| place | first guess in the survey | verdict |
 |---|---|---|
 | DLR 2012, line 611, `CH4(+M)=CH3+H(+M)` | a number or an exponent may be missing | **contradicted.** The A printed is the evaluated k_inf of Baulch et al. (2005) times Avogadro's number; the other numbers of the line agree with that evaluation. That the authors took it from there is inferred |
 | CRECK 2003, line 24180, `OH+C18H10` | A may have a wrong exponent | **not settled.** Every version we found prints the same A; we found no source for it |
@@ -32,6 +33,8 @@ The head of the table gives the units: k_inf in 1/s, k0 in cm3 molecule-1 s-1. W
     k_inf  = 2.4e16 exp(-52800/T)                 1000-3000 K   +-0.3
     Fc(Ar) = exp(-T/1350) + exp(-7834/T)          1000-5000 K
 
+The row has a second k0(Ar), 7.5e-7 exp(-45700/T) for 1000-1700 K. The numbers in the file are those for 1700-5000 K.
+
 **The conversion**, with N_A = 6.02214e23 1/mol and R = 8.31446 J/(mol K):
 
 | number in the file | from the evaluation | result | printed |
@@ -51,7 +54,7 @@ k_inf multiplied by N_A as well.
 **Why we think this is more than two similar numbers.**
 - Seven numbers of the three lines agree with one row of one table, six of them as they should be and the seventh with
   exactly the factor used for its neighbour. Other k_inf in the literature do not fit: 2.46e16, which the data sheet (p. 962)
-  lists for Cobos and Troe (1992), would give 1.481e40.
+  lists for Cobos and Troe (1992) and for "CEC, 1992; 1994", would give 1.481e40.
 - Two other decompositions in the same file agree with the same table, and their k_inf have no factor N_A:
 
 | line of the file | k_inf in Table 4.3 | printed | k0(N2) in Table 4.3, x N_A / 0.40 | LOW printed |
@@ -60,14 +63,20 @@ k_inf multiplied by N_A as well.
 | 586, CH3O(+M)=CH2O+H(+M) | 6.8e13 exp(-13170/T) | 6.800E+13 0.000 109.490 | 31 T^-3.0: 4.667e25 | 4.660E+25 -3.0 |
 
   0.40 is the efficiency of N2 in the file. In line 611 the k0 is that for Ar, without a division by the efficiency of Ar
-  (0.35). (The TROE line of 586, a constant 0.45, is not the Fc of that table, 0.97 - T/1950.)
+  (0.35). The TROE lines agree less well. That of 541 prints 67.2 where the table has 67.6; its other numbers agree. That
+  of 586, a constant 0.45, is not the Fc of the table, 0.97 - T/1950.
 
 What is *not* established: neither the file nor a paper that we read says that line 611 was taken from this table. The
 manuscript of the 2012 paper refers for the base mechanism to a dissertation that we did not read (below).
 
 The earlier evaluation, Baulch et al. (1992), J. Phys. Chem. Ref. Data 21, 411, p. 674, has the same k_inf = 2.4e16
-exp(-52800/T) 1/s for 1000-3000 K, there with +-0.5, but another k0(Ar), 1.2e-6 exp(-47000/T), and another Fc. The LOW and
-TROE lines therefore point to the later one.
+exp(-52800/T) 1/s for 1000-3000 K, there with +-0.5, but another k0(Ar), 1.2e-6 exp(-47000/T), and another Fc. So
+the LOW and TROE lines rule out the 1992 paper as the source of all three lines.
+
+They do not rule out its supplement of 1994, which we have not read. For "CEC, 1992; 1994" the data sheet of 2005 (p. 962)
+lists the same two k0(Ar) and the same Fc(Ar), with k_inf = 2.46e16 exp(-52800/T). But p. 963 says that the recommended
+values "remain unchanged from our previous evaluation", with a reference to the same two publications, and recommends 2.4e16.
+We cannot tell which k_inf the supplement prints. On what we read, only the 2005 table has all seven numbers together.
 
 **k_inf of the dissociation, 1/s.** At 500 K the evaluation is used outside its range (1000-3000 K).
 
@@ -95,7 +104,7 @@ limits in our other files are of the same size (k at 1000 K in cm3 mol-1 s-1):
 | San Diego | 1.351e14 0.091 87.721 | 2.42e14 |
 | FFCM-1 | 1.801e14 0 0 | 1.80e14 |
 | LLNL n-heptane, iso-octane | 1.27e16 -0.6 383 | 1.66e14 |
-| value behind k_inf of Baulch et al. (p. 962, comment l) | 3.5e-10 cm3 molecule-1 s-1 | 2.1e14 |
+| value of the study in comment (l) of Baulch et al. (pp. 961-962), which has the same k_inf | 3.5e-10 cm3 molecule-1 s-1 | 2.1e14 |
 
 **What-if.** With `2.400E+16` in line 611, `chemcert collision` on 500-2000 K gives at most 0.60 times the limit for the
 reverse (at 500 K; at least 0.593), and VERIFIED for F = 1. As printed it is 3.6e23. The other findings for this file stay.
@@ -207,7 +216,8 @@ same counts and the same 40 largest ratios as with the published file. The findi
 ## Read and not read
 
 Read, as far as stated above:
-- Baulch et al. (2005), https://srd.nist.gov/jpcrdreprint/1.1748524.pdf, sha256 `8e536d01...`: pp. 800 and 962 as images.
+- Baulch et al. (2005), https://srd.nist.gov/jpcrdreprint/1.1748524.pdf, sha256 `8e536d01...`: pp. 800, 961, 962 and
+  963 as images.
 - Baulch et al. (1992), https://srd.nist.gov/jpcrdreprint/1.555908.pdf, sha256 `2bc35ea4...`: pp. 673 and 674 as images.
 - Author manuscript of the 2012 paper of the DLR group, https://elib.dlr.de/76454/1/Prabasena_Katrhotia2012apb561_manuscript.pdf,
   sha256 `85b4c726...`. It prints no rate for this reaction and gives the dissertation as the documentation of the base mechanism.
@@ -226,7 +236,10 @@ Not read:
   base mechanism and is the first place to look for item 1. The archive answers automated requests with a bot check, which we
   did not try to get around.
 - C. Hegheş, dissertation, Heidelberg 2006: only its catalogue record.
-- The published version of the 2012 paper; Cobos and Troe (1992), quoted here from the data sheet.
+- The 1994 supplement (Supplement I) to Baulch et al. (1992), "CEC, 1994" in the data sheet. It could have all seven numbers
+  of item 1.
+- The published version of the 2012 paper; Cobos and Troe (1990, the study in comment (l), and 1992), quoted here from the
+  data sheet.
 - DLR SynNG (2020): downloaded, archive not opened.
 - The supplement of the PAH paper above, and Ranzi et al. (2012, 2014), so we do not know what they print for items 2 to 4.
 - The NIST Chemical Kinetics Database.
