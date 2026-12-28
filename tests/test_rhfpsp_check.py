@@ -1,0 +1,380 @@
+"""Tests of experiments/rhfpsp/check.py on a small model: a soft, deep pseudopotential, for which a few waves and a coarse grid are enough.
+
+The energy is compared with a self-consistent calculation written here, by dense diagonalisation. What the checker proves is an interval;
+the float energy must lie in it, a claim around it is VERIFIED, and a false claim never is."""
+import copy
+import importlib.util
+import json
+import os
+import shutil
+from fractions import Fraction as Fr
+from itertools import permutations, product
+from pathlib import Path
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+import numpy as np
+import pytest
+from scipy.integrate import quad
+from scipy.special import erfc
+
+HERE = Path(__file__).parents[1] / "experiments" / "rhfpsp"
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(f"rhfpsp_{name}_under_test", HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+q, make = load("check"), load("make")
+q.rhf3k.RADIUS = 7           # shorter explicit sums in c_w, for speed: any value >= 7 is valid
+A = 7.4
+UNIT, KAPPA = (2 * np.pi / A)**2, 8 / (np.pi * A)
+PSP = {"Z": "12", "r": "0.8", "C1": "-0.5", "C2": "0.1"}                   # nothing real: one pair in a deep, soft well, so the gap is wide
+M, G2, WAVES = 8, 48, 40
+OPS = [np.array([[s[i] * (p[i] == j) for j in range(3)] for i in range(3)]) for p in permutations(range(3)) for s in product((1, -1), repeat=3)]
+
+
+# --- the same model in floats, with nothing from the checker --------------------------------------------------------------------
+
+def v_float(n2, psp=PSP):
+    """V_G in Ry from a numerical radial transform of V(r)."""
+    Z, r0, C1, C2 = (float(psp[x]) for x in ("Z", "r", "C1", "C2"))
+    K = (UNIT * n2)**0.5
+    f = quad(lambda r: 4 * np.pi * r * np.sin(K * r) / K * (Z / r * erfc(r / (2**0.5 * r0)) + np.exp(-(r / r0)**2 / 2) * (C1 + C2 * (r / r0)**2)),
+             0, 12 * r0, epsabs=1e-13, limit=400)[0]
+    return 2 * (f - 4 * np.pi * Z / K**2) / (A**3 / 4)
+
+
+TRIPLES = np.array([G for G in product(range(-9, 10), repeat=3) if (G[0] - G[1]) % 2 == (G[1] - G[2]) % 2 == 0])
+
+
+def lattice(cut, k=(0, 0, 0)):
+    return TRIPLES[((TRIPLES + np.array(k))**2).sum(1) <= cut]
+
+
+class Floats:
+    """Self-consistent field on the m^3 grid: rho as a table over G, symmetrised over the 48 operations."""
+
+    def __init__(self, m, cut=WAVES):
+        self.m, self.cut, self.G = m, cut, lattice(G2)
+        self.n2 = (self.G**2).sum(1)
+        v = {n: v_float(n) for n in set(self.n2.tolist()) - {0}}
+        self.v = np.array([v.get(n, 0.0) for n in self.n2.tolist()])
+        points = {}
+        for n in product(range(m), repeat=3):                                 # k = sum n_i b_i/m, with b_1 = (-1, 1, 1), ...
+            points[n] = np.array([-n[0] + n[1] + n[2], n[0] - n[1] + n[2], n[0] + n[1] - n[2]])
+        self.orbits, seen = [], set()
+        for n, j in points.items():
+            if n not in seen:
+                images = {tuple(int(x) for x in np.array([(i[1] + i[2]) // 2, (i[0] + i[2]) // 2, (i[0] + i[1]) // 2]) % m)
+                          for i in (R @ j for R in OPS)}
+                seen |= images
+                self.orbits.append((j / m, len(images)))
+        self.rho = np.zeros(len(self.G))
+
+    def table(self, x):
+        T = np.zeros((32,) * 3)
+        T[tuple(self.G.T)] = x
+        return T
+
+    def levels(self, k, kinetic=1.0):
+        G = lattice(self.cut, k)
+        d = G[:, None] - G[None]
+        W = self.table(self.v + KAPPA * self.rho / np.maximum(self.n2, 1))
+        H = W[tuple(np.moveaxis(d, 2, 0))] + np.diag(kinetic * UNIT * ((G + np.array(k))**2).sum(1))
+        return G, *np.linalg.eigh(H)
+
+    def step(self):
+        new, first, second = np.zeros((32,) * 3), [], []                       # 32 > 4 * 7: the product of two states does not wrap
+        for k, size in self.orbits:
+            G, e, U = self.levels(k)
+            x = np.zeros((32,) * 3)
+            x[tuple(G.T)] = U[:, 0]
+            new += 2 * size / self.m**3 * 32**3 * np.fft.fftn(abs(np.fft.ifftn(x))**2).real
+            first.append(e[0]), second.append(e[1])
+        new = sum(new[tuple((self.G @ R).T)] for R in OPS) / 48
+        new[self.n2 == 0] = 0
+        sizes = [size for _, size in self.orbits]
+        return new, np.array(first), np.array(second), 2 * np.dot(first, sizes) / self.m**3
+
+    def run(self, steps=8):
+        for _ in range(steps):
+            new, first, second, band = self.step()
+            old, self.rho = self.rho, new
+        self.change = self.hartree(new - old)
+        self.energy = band - self.hartree(old) + self.change                  # the energy of the state with density new, to second order
+        self.top, self.bottom = first.max(), second.min()
+        return self
+
+    def hartree(self, rho):
+        return KAPPA / 2 * (rho**2 / np.maximum(self.n2, 1)).sum()
+
+
+# --- the certificate of the small model, and one complete run ---------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def floats():
+    return Floats(M).run()
+
+
+@pytest.fixture(scope="module")
+def draft(floats):
+    rho = {tuple(G): round(x * 2**48) for G, x in zip(floats.G.tolist(), floats.rho) if G == sorted(map(abs, G), reverse=True) and any(G)}
+    b = 0.03 - floats.levels((0, 0, 0), 0.5)[1][0]
+    model = {"kind": "rhf-3d", "lattice": "fcc", "k": "full zone", "a_bohr": str(A), "pairs_per_cell": 1, "pseudopotential": PSP}
+    return make.certificate(model, rho, M, [("0.5", f"{b:.3f}", 30, 90)], f"{floats.bottom - 0.03:.3f}", f"{floats.top + 0.02:.3f}",
+                            {"c": 4, "E": 30, "F": 90}, WAVES, G2, 300)
+
+
+@pytest.fixture(scope="module")
+def full(draft, tmp_path_factory):
+    """(log, verdicts, enclosure, output) of an uninterrupted run."""
+    path, out = tmp_path_factory.mktemp("full") / "log", []
+    return path, *q.check(draft, path, jobs=0, out=out.append), out
+
+
+def rerun(cert, log):
+    """The same with an existing log, and how many results had to be computed."""
+    calls, real = [], q.job
+    q.job = lambda task: calls.append(task) or real(task)
+    try:
+        return *q.check(cert, log, jobs=0, out=lambda s: None), len(calls)
+    finally:
+        q.job = real
+
+
+@pytest.fixture
+def log(full, tmp_path):
+    return shutil.copy(full[0], tmp_path / "log")
+
+
+@pytest.fixture(scope="module")
+def parts(draft, full):
+    """What `enclosure` takes: the parsed certificate, the potential, the orbits and their results."""
+    p, listed, log = q.parse(draft), q.orbits(M), q.Log(full[0], q.key(draft))
+    log.file.close()
+    return p, q.kpoint.Potential(p.rho, p.a, p.psp, p.g2, p.far), listed, [log.get("k", list(j))["out"] for j, _ in listed]
+
+
+def changed(cert, value, *path):
+    cert = copy.deepcopy(cert)
+    *path, last = path
+    x = cert
+    for name in path:
+        x = x[name]
+    x[last] = value
+    return cert
+
+
+# --- the energy -------------------------------------------------------------------------------------------------------------------
+
+def test_draft_gives_an_enclosure_around_the_float_energy(floats, full):
+    _, verdicts, (low, up), _ = full
+    assert verdicts == ("DRAFT", "DRAFT") and floats.change < 1e-8
+    assert low < floats.energy < up and floats.energy - low < 0.05         # the upper bound is loose here: 2 B is large on so coarse a grid
+
+
+def test_claims(floats, draft, full, log):
+    _, _, (low, up), _ = full
+
+    def verdicts(E_low, E_high):
+        out = rerun({**draft, "E_low": str(E_low), "E_high": str(E_high)}, log)
+        assert out[2] == 0                                                 # a claim is not in the hash
+        return out[0]
+    E = Fr(float(floats.energy))
+    assert verdicts(q.decimal(low), q.decimal(up, up=True)) == ("VERIFIED", "VERIFIED")
+    assert verdicts(E + Fr(1, 100), up + 1) == ("UNKNOWN", "VERIFIED")
+    assert verdicts(low - 1, E - Fr(1, 100)) == ("VERIFIED", "UNKNOWN")
+    assert verdicts(up + 1, up + 2) == ("REFUTED", "VERIFIED")
+    assert verdicts(low - 2, low - 1) == ("VERIFIED", "REFUTED")
+
+
+def test_tail_of_the_potential_counts(draft, full, parts, log):
+    p, pot, listed, results = parts
+    low, up, *_ = q.enclosure(p, pot, listed, results)
+    without = copy.copy(pot)
+    without.tau = q.arb(0)
+    low0, up0, *_ = q.enclosure(p, without, listed, results)
+    tau = float(pot.tau)
+    assert float(low0 - low) == pytest.approx(2 * tau) and float(up - up0) == pytest.approx(2 * tau)
+    n2, count = np.unique((TRIPLES**2).sum(1), return_counts=True)         # the coefficients left out, as far as |G|^2 = 81
+    beyond = sum(abs(v_float(n)) * c for n, c in zip(n2.tolist(), count) if G2 < n <= 81)
+    assert 0 < beyond < tau
+    claim = {**draft, "E_low": str(low0), "E_high": str(up0)}
+    assert rerun(claim, log)[0] == ("UNKNOWN", "UNKNOWN")
+    with pytest.raises(ValueError):
+        q.parse(changed(draft, G2 - 1, "proof", "far"))
+    cut = copy.deepcopy(draft)
+    del cut["proof"]["far"]
+    with pytest.raises(ValueError):
+        q.parse(cut)
+
+
+def test_terms_against_floats(floats, parts):
+    """Every number in (11)' from the float states and from formulas written out again here."""
+    p, pot, listed, results = parts
+    low, up, terms, x = q.enclosure(p, pot, listed, results)
+    x, terms = ({name: float(y) for name, y in d.items()} for d in (x, terms))
+    new, _, _, band = floats.step()
+    assert x["2<l>"] - 1e-7 < band < x["2<u>"] + 1e-7 and x["2<u>"] - x["2<l>"] < 2e-3
+    assert x["D(rho,rho)/2"] == pytest.approx(floats.hartree(floats.rho), rel=1e-7)
+    n2 = (np.stack(np.meshgrid(*[np.fft.fftfreq(32, 1 / 32)] * 3, indexing="ij"))**2).sum(0)
+    far = 0
+    for k, size in floats.orbits:
+        G, _, U = floats.levels(k)
+        c = np.zeros((32,) * 3)
+        c[tuple(G.T)] = U[:, 0]
+        rho = 2 * 32**3 * np.fft.fftn(abs(np.fft.ifftn(c))**2).real
+        far += size / M**3 * (KAPPA * (rho**2 / np.maximum(n2, 1))[n2 > G2].sum())**0.5
+    assert x["beyond the cutoff"] == pytest.approx(far, rel=0.02)
+
+    # (7)', (8)', (9)', with the sums over R as far as |R| = 40 a/2
+    n = np.stack(np.meshgrid(*[np.arange(-40, 41)] * 3, indexing="ij")).reshape(3, -1)
+    R = A / 2 * np.sqrt((n**2).sum(0)[(n.sum(0) % 2 == 0) & n.any(0)])
+    mu, g, h2 = float(p.nu + p.U) / 2, float(p.nu - p.U) / 2, 1.25 * UNIT / M**2
+
+    def strip(a, eta, b, t=0.0, rel=0.0):
+        s2, Y, slope = h2 + eta**2, (g + mu + b) / a, a - rel
+        assert g - s2 - 2 * (s2 * Y)**0.5 - rel * (Y + t) > 0
+        root = (h2**0.5 + (h2 + slope * (mu + b + eta**2 + rel * t))**0.5) / slope
+        real, imaginary = mu + b + eta**2 + rel * t + h2 / slope, 2 * eta * root + 2 * h2**0.5 * eta + rel * (root**2 + t)
+        return np.hypot(real / 2, imaginary) * np.exp(-eta * M * R).sum()
+
+    energy, density, vectors = ({name: float(y) for name, y in d.items()} for d in (p.energy, p.density, p.vectors))
+    c_density, c_vectors = (max(float(Fr(r["c_w^2"][i])) for r in results)**0.5 for i in (0, 1))
+    assert terms["4A_f"] == pytest.approx(4 * strip(**energy), rel=1e-3)
+    assert x["2B"] == pytest.approx(2 * c_density / density["rel"] * strip(**density), rel=1e-3)
+    beta = ((g + mu + vectors["b"]) / vectors["a"] + vectors["t"]) / g
+    tau = (mu + vectors["b"] - g) / vectors["a"] + vectors["t"]
+    e = np.array([float(Fr(r["u"]) - Fr(r["l"])) for r in results])
+    w = np.array([size for _, size in listed]) / M**3
+    assert x["alpha"] == pytest.approx(2 * c_vectors * (w * (beta * e + 2 * (beta * tau * e)**0.5)).sum(), rel=1e-6)
+    assert float(up - low) == pytest.approx(sum(terms.values()), rel=1e-6)
+    assert float(low) == pytest.approx(x["2<l>"] - terms["4A_f"] / 2 - x["D(rho,rho)/2"] - terms["4 tau"] / 2, abs=1e-6)
+
+    # what A_f and 2 B are bounds for: the errors of the grid, here against a finer one with the same H
+    fine = Floats(10)
+    fine.rho = floats.rho
+    other, _, _, fine_band = fine.step()
+    assert abs(band - fine_band) < terms["4A_f"] / 2 and (2 * floats.hartree(new - other))**0.5 < x["2B"]
+
+
+def test_mismatch_of_the_density(floats, parts):
+    """rho is self-consistent up to what the trial states miss; a tenth more of it changes the norm by a tenth of its own."""
+    p, pot, listed, results = parts
+    x = q.enclosure(p, pot, listed, results)[3]
+    near = float(x["|rho~-rho|"] - x["beyond the cutoff"])
+    assert 0 < near < 0.01
+    p = copy.copy(p)
+    p.rho = {G: y * Fr(11, 10) for G, y in p.rho.items()}
+    after = float(q.enclosure(p, pot, listed, results)[3]["|rho~-rho|"] - x["beyond the cutoff"])
+    assert abs(after - 0.1 * (2 * floats.hartree(floats.rho))**0.5) <= near + 1e-9
+
+
+def test_c_w_against_long_sums(parts, monkeypatch):
+    """c_w^2 >= kappa L_k(G)/|G|^2, with L summed in floats over |K| <= 40; and equal at the images of k."""
+    monkeypatch.setattr(q.rhf3k, "RADIUS", 20)                             # as in check.py
+    pot, x = parts[1], np.arange(-41, 42)
+    K = np.concatenate([np.stack(np.meshgrid(*[x[x % 2 == i]] * 3, indexing="ij")).reshape(3, -1).T for i in (0, 1)])
+    K = K[(K**2).sum(1) <= 1600]
+    k, ts = (Fr(1, 4), Fr(1, 2), Fr(-1, 8)), [Fr(1, 2), Fr(3, 2)]
+    got = [float(c) for c in q.rhf3k.c_w_squared(pot, k, ts)]
+    k0 = np.array(k, float)
+    for t, c2 in zip(ts, got):
+        inverse = 1 / (UNIT * ((K + k0)**2).sum(1) + float(t))
+        best = max(KAPPA * (inverse / (UNIT * ((K + k0 + G)**2).sum(1) + float(t))).sum() / np.dot(G, G) for G in lattice(12) if any(G))
+        assert best < c2 < 1.3 * best
+    image = [float(c) for c in q.rhf3k.c_w_squared(pot, (-k[2], k[0], -k[1]), ts)]
+    assert image == pytest.approx(got, rel=1e-12)
+
+
+# --- what must be rejected --------------------------------------------------------------------------------------------------------
+
+def test_orbits_must_be_complete(parts):
+    p, pot, listed, results = parts
+    q.complete(listed, M)
+    i = next(i for i, (j, _) in enumerate(listed) if len({abs(x) for x in j}) == 3)
+    (j, size), rest = listed[i], listed[:i] + listed[i + 1:]
+    image = (-j[2], j[0], j[1])
+    for bad, why in ((rest, "missing"), (listed + [(j, size)], "twice"), (rest + [(image, size), (j, size)], "twice"),
+                     (rest + [(j, size + 1)], "points, not"), (rest + [((1, 0, 0), size)], "not a point")):
+        with pytest.raises(q.NotProven, match=why):
+            q.enclosure(p, pot, bad, results)
+    with pytest.raises(q.NotProven, match="every orbit"):
+        q.enclosure(p, pot, listed, results[:-1])
+
+
+def test_results_of_another_certificate_are_not_used(draft, log, monkeypatch, tmp_path):
+    def used(cert):
+        x = q.Log(log, q.key(cert))
+        x.file.close()
+        return len(x.done), x.unused
+    n = len(q.orbits(M)) + 1
+    assert used(draft) == (n, 0)
+    proof = draft["proof"]
+    G, x = next(iter(proof["rho"]["coefficients"].items()))
+    for value, *path in ((x + 1, "rho", "coefficients", G), (M + 1, "grid"), (str(Fr(proof["nu"]) + Fr(1, 1000)), "nu"),
+                         (str(Fr(proof["U"]) - Fr(1, 1000)), "U"), (proof["far"] + 1, "far"), ("0.9", "vectors", "t"),
+                         ("9", "kinetic", 0, "b"), (31, "count", "E")):
+        assert used(changed(draft, value, "proof", *path)) == (0, n), path
+    assert used(changed(draft, "7.5", "model", "a_bohr")) == (0, n)
+    source = tmp_path / "kpoint.py"
+    source.write_text((HERE / "kpoint.py").read_text() + "\n")
+    monkeypatch.setattr(q, "SOURCES", [source if path.name == "kpoint.py" else path for path in q.SOURCES])
+    assert used(draft) == (0, n)
+
+
+def test_the_sum_checks_U_again(parts):
+    p, pot, listed, results = parts
+    p = copy.copy(p)
+    p.U = max(Fr(r["u"]) for r in results) - Fr(1, 10**9)
+    with pytest.raises(q.NotProven, match="gap"):
+        q.enclosure(p, pot, listed, results)
+
+
+def test_a_pair_that_is_not_proven(draft, tmp_path):
+    b = Fr(draft["proof"]["kinetic"][0]["b"])
+    verdicts, bounds, computed = rerun(changed(draft, str(b - Fr(1, 10)), "proof", "kinetic", 0, "b"), tmp_path / "log")
+    assert (verdicts, bounds, computed) == (("UNKNOWN", "UNKNOWN"), None, 1)
+    for part in ("energy", "density", "vectors"):
+        with pytest.raises(ValueError, match="pairs that are proven"):
+            q.parse(changed(draft, "0.4", "proof", part, "a"))
+
+
+def test_wrong_gap_is_not_proven(floats, draft):
+    """nu above the second level at some k, or U below the first."""
+    first, second = ([floats.levels(k)[1][i] for k, _ in floats.orbits] for i in (0, 1))
+    at = lambda i: ("k", [round(x * M) for x in floats.orbits[i][0]])
+    q.setup(draft)
+    assert q.job(at(np.argmin(second)))[1] is None
+    q.setup(changed(draft, f"{min(second) + 0.01:.4f}", "proof", "nu"))
+    assert q.job(at(np.argmin(second)))[1]
+    q.setup(changed(draft, f"{max(first) - 0.001:.4f}", "proof", "U"))
+    assert q.job(at(np.argmax(first)))[1]
+
+
+# --- the log ----------------------------------------------------------------------------------------------------------------------
+
+def test_resume_after_a_kill(draft, full, log):
+    """Two results missing, a third torn, and a fourth damaged: four are computed again, and the enclosure is the same."""
+    lines = log.read_bytes().splitlines(keepends=True)
+    line = json.loads(lines[2])
+    line["out"]["l"] = line["out"]["u"]                                    # still JSON, still the right key
+    lines[2] = json.dumps(line).encode() + b"\n"
+    log.write_bytes(b"".join(lines[:-3]) + lines[-3][:200])
+    verdicts, bounds, computed = rerun(draft, log)
+    assert computed == 4 and bounds == full[2]
+    assert rerun(draft, log) == (verdicts, bounds, 0)
+    assert all(json.loads(x) for x in log.read_text().splitlines())
+
+
+def test_one_writer_and_recompute(draft, log):
+    first = q.Log(log, q.key(draft))
+    with pytest.raises(SystemExit, match="in use"):
+        q.Log(log, q.key(draft))
+    first.file.close()
+    again = q.Log(log, q.key(draft), recompute=True)
+    assert not again.done and log.with_name("log.old").exists()
+    again.file.close()
