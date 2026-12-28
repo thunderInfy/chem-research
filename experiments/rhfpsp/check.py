@@ -203,6 +203,24 @@ def one_k(p, pot, j):
 
 # --- the log --------------------------------------------------------------------------------------------------------------------
 
+def result(pot, what, out):
+    """The numbers of one result, read exactly. The seal shows that a line is what was written, not that it makes sense: a float here would
+    enter the sum, a negative norm would shrink it, and a short or long density would be cut to the length of the others."""
+    try:
+        fields(out, ["margin"] if what == "kinetic" else ["l", "u", "margin", "far", "c_w^2", "density"])
+        x = {name: exact(out[name]) for name in out if name not in ("c_w^2", "density")}
+        good = x["margin"] >= 0
+        if what == "k":
+            squares, density = out["c_w^2"], out["density"]
+            good = good and type(squares) is list and len(squares) == 2 and type(density) is list and len(density) == len(pot.orbits)
+            x["c_w^2"], x["density"] = [exact(c) for c in squares], [integer(d, -2**62, 2**62) for d in density]    # |rho_G| <= 2, in 2^-60
+            good = good and x["l"] <= x["u"] and x["far"] >= 0 and min(x["c_w^2"]) > 0
+    except (ValueError, TypeError, ZeroDivisionError) as e:
+        raise NotProven(f"a result in the log cannot be read: {e}") from None
+    need(good, "a result in the log is out of range")
+    return x
+
+
 def seal(line):
     return hashlib.sha256(json.dumps(line, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -282,14 +300,15 @@ def enclosure(p, pot, listed, results):
     """(11)' for V: proven lower and upper bound on E_inf in Ry and the terms. `results`: for each listed orbit, what `one_k` found."""
     complete(listed, p.m)
     need(len(results) == len(listed), "need a result for every orbit")
+    results = [result(pot, "k", r) for r in results]
     weights = [Fr(size, p.m**3) for _, size in listed]
-    ls, us = [Fr(r["l"]) for r in results], [Fr(r["u"]) for r in results]
+    ls, us = [r["l"] for r in results], [r["u"] for r in results]
     need(all(l <= u <= p.U for l, u in zip(ls, us)), "gap: a level is not proven to be at most U")
 
     mu, g = ball((p.nu + p.U) / 2), ball((p.nu - p.U) / 2)                     # one level <= mu - g, the others >= mu + g
     grid = SimpleNamespace(unit=pot.unit, m=p.m, pairs=1)
     energy, density, vectors = ({name: ball(x) for name, x in d.items()} for d in (p.energy, p.density, p.vectors))
-    c_density, c_vectors = (ball(max(Fr(r["c_w^2"][i]) for r in results)).sqrt() for i in (0, 1))
+    c_density, c_vectors = (ball(max(r["c_w^2"][i] for r in results)).sqrt() for i in (0, 1))
     A = rhf3k.strip_sum(grid, mu, g, **energy)                                                             # (7)'
     B = c_density / density["rel"] * rhf3k.strip_sum(grid, mu, g, **density)                                # (8)'
     a, t, M = vectors["a"], vectors["t"], mu + vectors["b"]
@@ -307,9 +326,8 @@ def enclosure(p, pot, listed, results):
 
     rho = [p.rho.get(G, Fr(0)) for G in pot.orbits]
     mean = [sum(w * x for w, x in zip(weights, column)) / 2**60 for column in zip(*(r["density"] for r in results))]
-    need(len(mean) == len(rho), "a density of the wrong length")
     near, rounding = norm([x - y for x, y in zip(mean, rho)]), norm([Fr(1, 2**61)] * len(rho))
-    far = ball(sum(w * Fr(r["far"]) for w, r in zip(weights, results)))
+    far = ball(sum(w * r["far"] for w, r in zip(weights, results)))
     mismatch, hartree = near + rounding + far, norm(rho)**2 / 2
     low, high = (ball(sum(w * x for w, x in zip(weights, xs))) for xs in (ls, us))
     terms = {"4A_f": 4 * A, "(|rho~-rho| + alpha + 2B)^2/2": (mismatch + alpha + 2 * B)**2 / 2, "2<u-l>": 2 * (high - low), "4 tau": 4 * pot.tau}
@@ -356,6 +374,9 @@ def check(cert, path, jobs=2, recompute=False, out=print):
         ks = [("k", list(j)) for j, _ in listed]
         failed = work(cert, log, tasks, min(jobs, 1), out)                     # one at a time: up to 2.4 GB each
         failed = failed or work(cert, log, ks, jobs, out)
+        for task in tasks + ks:
+            if line := log.get(*task):
+                result(pot, task[0], line["out"])
         summary(log, tasks + ks, out)
         need(not failed, f"{len(failed)} results are not proven, the first: {(failed or [''])[0]}")
         begin = time.process_time()
@@ -408,6 +429,10 @@ def main():
     parser.add_argument("k", nargs="*", help="for trial: j1,j2,j3")
     parser.add_argument("--recompute", action="store_true", help="use nothing from an old log")
     args = parser.parse_args()
+    if args.what == "run" and args.k:
+        parser.error("run takes no k-points: it does the full zone")
+    if args.what == "trial" and args.recompute:
+        parser.error("trial has no --recompute: give a new log")
     say = lambda s: print(s, flush=True)
     try:
         cert = json.loads(Path(args.certificate).read_text())
@@ -422,7 +447,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-    if args.what == "run" and args.k:
-        parser.error("run takes no k-points: it does the full zone")
-    if args.what == "trial" and args.recompute:
-        parser.error("trial has no --recompute: give a new log")

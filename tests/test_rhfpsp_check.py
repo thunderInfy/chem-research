@@ -363,6 +363,27 @@ def test_wrong_gap_is_not_proven(floats, draft):
     assert q.job(at(np.argmax(first)))[1]
 
 
+def test_results_from_the_log_are_checked(draft, full, parts, log):
+    """Lines with a valid seal and a value of the wrong type, sign or length. None may reach the sum."""
+    p, pot, listed, results = parts
+    r = results[3]
+    more = str(Fr(r["u"]) + 1)
+    for bad in ({**r, "l": float(Fr(r["l"]))}, {**r, "u": None}, {**r, "far": "-1"}, {**r, "margin": "-1/8"}, {**r, "c_w^2": ["-1", "1"]},
+                {**r, "c_w^2": r["c_w^2"][:1]}, {**r, "c_w^2": [0.01, 0.01]}, {**r, "density": r["density"] + [0]},
+                {**r, "density": r["density"][:-1]}, {**r, "density": [float(x) for x in r["density"]]},
+                {**r, "density": [2**70] + r["density"][1:]}, {**r, "density": [True] + r["density"][1:]}, {**r, "l": more}, {**r, "new": 1},
+                {name: x for name, x in r.items() if name != "margin"}, None):
+        with pytest.raises(q.NotProven, match="result in the log"):
+            q.enclosure(p, pot, listed, results[:3] + [bad] + results[4:])
+    lines = log.read_text().splitlines(keepends=True)
+    assert json.loads(lines[0])["task"][0] == "kinetic"
+    for out in ({"margin": "-1/8"}, {"margin": 0.5}, {}, None):                # (3)' itself, with a seal that fits
+        line = {**json.loads(lines[0]), "out": out}
+        line.pop("seal")
+        log.write_text(json.dumps({**line, "seal": q.seal(line)}) + "\n" + "".join(lines[1:]))
+        assert rerun(draft, log) == (("UNKNOWN", "UNKNOWN"), None, 0)
+
+
 def test_a_failure_of_the_float_solver_costs_one_k(draft, monkeypatch):
     for error in (np.linalg.LinAlgError("no convergence"), RuntimeError("ARPACK")):
         def solver(*args, **options):
