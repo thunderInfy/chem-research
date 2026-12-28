@@ -22,13 +22,15 @@ import pytest
 from flint import arb, arb_mat, arb_series, ctx
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify", "attack_cantera")
+NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify", "attack_cantera",
+         "attack_neighbours", "attack_two_readings")
 
 # Other experiments also have a module `check`: import ours, then put back what was there.
 saved = {name: sys.modules.pop(name, None) for name in NAMES}
 sys.path.insert(0, str(HERE))
 try:
     import attack_cantera
+    import attack_two_readings
     import certify
     import check_frame as cf
     import collocation
@@ -590,3 +592,18 @@ def test_a_coefficient_of_the_third_body_is_ignored(tmp_path):
         else:
             with pytest.raises(ValueError, match="orders other than mass action"):
                 reactor_of(stated, path, H2_FILES[1])
+
+
+@needs_h2
+@pytest.mark.xfail(strict=True, reason="a hole: the mechanism is read once for its SHA-256 and again for the reactions; the two can differ")
+def test_the_hash_is_that_of_the_mechanism_used(tmp_path):
+    """The file is a named pipe: first a mechanism with one prefactor doubled, for the hash, then the true one. The full run prints VERIFIED
+    with the hash of the doubled mechanism, whose delay is half as long (attack_two_readings.py)."""
+    true = H2_FILES[0].read_bytes()
+    doubled = true.replace(b"h+o2 = o+oh    1.915E+14", b"h+o2 = o+oh    3.830E+14")
+    (tmp_path / "doubled.txt").write_bytes(doubled)
+    stated = {**hydrogen(), "mechanism": sha256(tmp_path / "doubled.txt")}
+    expected = reactor_of(stated, tmp_path / "doubled.txt", H2_FILES[1]).reactions
+    assert expected != reactor_of(hydrogen(), *H2_FILES).reactions
+    attack_two_readings.serve(tmp_path / "pipe.txt", [doubled, true])
+    assert reactor_of(stated, tmp_path / "pipe.txt", H2_FILES[1]).reactions == expected
