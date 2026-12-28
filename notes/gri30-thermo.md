@@ -64,12 +64,12 @@ HCCO, HCCOH, N, NH, NH2, NH3, NNH, NO, NO2, N2O. That its 38 species were the fi
 With the digits really printed in the file, 8 of those 38 fail. Coefficients written with a leading zero have fewer
 significant digits, so their intervals are wider, and NH2, NNH and NO become compatible.
 
-Two differences remain:
+Two apparent differences are explained:
 
-- The prototype's largest g/RT jump was about 2e-6, for CH3O. Our CH3O value agrees (2.07e-6), but HCCO has 2.90e-6 and
-  is also among the first 38. We have not explained this.
-- It put the lowest cp/R of N near 2112 K, and we find 2115.17 K. A coarse temperature grid could cause this; we did
-  not check.
+- The prototype's summary gave its largest g/RT jump as CH3O. That was a misquotation: its largest jump, 2.90e-6, is that
+  of HCCO, the same as ours (CH3O has 2.07e-6).
+- It put the lowest cp/R of N near 2112 K, and we find 2115.17 K. It sampled every 12.5 K, and 2112.5 K is the point of
+  that grid nearest to 2115.17 K.
 
 ## Sources
 
