@@ -17,7 +17,7 @@ their reactants, which are no reactions; pairs without k_lim; and pairs of which
 
 A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M]/kinf and Fc stays finite as Pr -> 0:
   Lindemann   Fc = 1
-  TROE        Fc -> Fcent^(1/(1 + 1/0.14^2)), if Fcent(T) > 0
+  TROE        Fc -> Fcent^(1/(1 + 1/0.14^2)), if Fcent(T) > 0, whether T** = 0 means a term 1 or none
   SRI         Fc -> d T^e, if a exp(-b/T) + exp(-T/c) > 0, because its power 1/(1 + log10(Pr)^2) goes to zero
 The conditions on T are proved on the whole range for each line. A line for which that fails counts as "anything else".
 So does a line with an auxiliary number that we cannot read, but with a reason of its own."""
@@ -113,6 +113,7 @@ def vanishes(r, first, last):
     try:
         if "TROE" in data:
             a, t3, t1, *t2 = data["TROE"]
+            t2 = [x for x in t2 if x]  # T** = 0: a term exp(0) = 1, or none, as programs read it. None is the harder case
             left, middle, rates = ball(1 - a), ball(a), (ball(1 / t3), ball(1 / t1))
             return _positive(lambda t: left * (-t * rates[0]).exp() + middle * (-t * rates[1]).exp()
                              + sum(((-ball(x) / t).exp() for x in t2), arb(0)), first, last)

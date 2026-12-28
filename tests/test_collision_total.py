@@ -205,6 +205,7 @@ def test_refuted_extends_only_without_negative_rates(line, extends):
 @pytest.mark.parametrize("form, expected", [
     ("", True),
     ("TROE/0.7 100 2000 5000/", True), ("TROE/0.7 100 2000/", True), ("TROE/0 1E-30 1E30/", False),
+    ("TROE/0.7 100 2000 0/", True), ("TROE/1.5 1000 100 0/", False),  # positive only if T** = 0 adds exp(0) = 1
     ("TROE/-18.5 246 28 50000/", True),  # as in JetSurF: Fcent is up to 19.5 exp(-T/246), and positive
     ("TROE/1.5 1000 100/", False),  # 1.5 exp(-T/100) - 0.5 exp(-T/1000) changes sign at 122 K, below the range
     ("TROE/1.5 100 1000/", True),
