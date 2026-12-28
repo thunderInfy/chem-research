@@ -52,7 +52,7 @@
    ],
    [
     "c3h8",
-    2.327e-05
+    2.326e-05
    ],
    [
     "ac3h4",
@@ -60,11 +60,11 @@
    ],
    [
     "h2ccch",
-    1.44e-05
+    1.439e-05
    ],
    [
     "pc3h4",
-    1.249e-05
+    1.248e-05
    ]
   ],
   "g/RT jumps above": {
@@ -311,6 +311,23 @@
     },
     "no limit": 0,
     "only left out": 6,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 32,
+      "third body, vanishes as [M] -> 0": 12
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -707,6 +724,23 @@
     },
     "no limit": 0,
     "only left out": 6,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 32,
+      "third body, vanishes as [M] -> 0": 12
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [

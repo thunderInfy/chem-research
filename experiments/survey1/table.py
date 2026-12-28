@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mechanisms import FACTORS, MECHANISMS, RANGES, ROOT  # noqa: E402
 
-from chemcert.outward import below, exp  # noqa: E402
+from chemcert.outward import above, below, exp  # noqa: E402
 
 RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "survey.md"
 F = [str(f) for f in FACTORS]
@@ -86,12 +86,12 @@ def findings_table(results, name, most=6):
     return markdown(["Mechanism", "direction", "line", "class", "k/k_lim at least", "at T (K)"], rows)
 
 
-def plog_findings_table(results, name, above=10):
+def plog_findings_table(results, name, factor=10):
     """Every PLOG direction that is REFUTED at this factor."""
     rows = [[r["name"], f"`{e['direction']}`", " + ".join(e["channels"]), below(e["low"], ".3g"),
              f"{float(Fraction(e['T'])):.0f}", f"{float(e['P']):g}"]
             for r in results.values() for e in sorted(r["collision"][name]["exceeding"], key=lambda e: -Fraction(e["low"]))
-            if e["class"] == "PLOG" and e["verdicts"][str(above)] == "REFUTED"]
+            if e["class"] == "PLOG" and e["verdicts"][str(factor)] == "REFUTED"]
     return markdown(["Mechanism", "direction", "line", "k/k_lim at least", "at T (K)", "at P (atm)"], rows)
 
 
@@ -148,6 +148,46 @@ def total_table(results, name):
         t = r["collision"][name]["total"]
         rows.append([r["name"], *(exceeding(t["verdicts"].get(k)) for k in TOTALS), t["no limit"], t["only left out"]])
     return markdown(["Mechanism", *TOTALS, "no k_lim", "only channels left out"], rows)
+
+
+def total_plog_table(results):
+    """The sums that have PLOG lines, and what is still left out next to them or elsewhere."""
+    rows = []
+    for r in results.values():
+        for name, c in r["collision"].items():
+            t = c["total"]
+            if t["with PLOG"]:
+                left = "; ".join(f"{REASONS.get(reason, reason)} {n}" for reason, n in t["left out"].get("incomplete", {}).items())
+                rows.append([r["name"], name, *(t["with PLOG"].get(k, 0) for k in TOTALS),
+                             t["PLOG lines with different pressures"], left or "-"])
+    return markdown(["Mechanism", "T (K)", *TOTALS, "PLOG lines with different pressures", "left out of the incomplete sums"], rows)
+
+
+def only_total_table(results):
+    """Every pair REFUTED at a factor at which no single direction is."""
+    rows = []
+    for r in results.values():
+        for name, c in r["collision"].items():
+            found = {}
+            for f, items in c["total"]["REFUTED only as a sum"].items():
+                for e in items:
+                    found.setdefault((e["direction"], e["class"]), (e, []))[1].append(f)
+            for (pair, kind), (e, factors) in found.items():
+                rows.append([r["name"], name, pair, kind, " + ".join(e["channels"]), ", ".join(factors), below(e["low"], ".4g"),
+                             above(e["largest single, at most"], ".4g"), f"{float(Fraction(e['T'])):.0f}",
+                             f"{float(e['P']):g}" if "P" in e else "any"])
+    return markdown(["Mechanism", "T (K)", "pair", "kind", "lines", "F", "sum/k_lim at least", "each direction at most", "at T (K)",
+                     "at P (atm)"], rows)
+
+
+def cantera_total_table(results):
+    rows = []
+    for key, ranges in json.loads((RESULTS / "cantera-totals.json").read_text(encoding="utf-8")).items():
+        for name, c in ranges.items():
+            rows.append([results[key]["name"], name, c["sums"], c["REFUTED at F = 1"], above(str(c["largest relative difference"]), ".1e"),
+                         len(c["another number of channels"]), len(c["incomplete: k/k_lim listed, with the left-out channels, T, P"])])
+    return markdown(["Mechanism", "T (K)", "sums with PLOG", "of these REFUTED at F = 1", "largest relative difference",
+                     "sums with other channels", "incomplete, compared apart"], rows)
 
 
 def thermo_table(results):
@@ -207,7 +247,9 @@ def tables():
                   f"not tested {name}": not_tested_table(results, name)}
         found[f"findings PLOG {name}"] = plog_findings_table(results, name)
     found["findings"] = findings_table(results, "500-2000")
-    found |= {"PLOG": plog_table(results), "cantera PLOG": cantera_plog_table(results, cantera)}
+    found |= {"PLOG": plog_table(results), "cantera PLOG": cantera_plog_table(results, cantera),
+              "total PLOG": total_plog_table(results), "only in total": only_total_table(results),
+              "cantera total": cantera_total_table(results)}
     return found
 
 

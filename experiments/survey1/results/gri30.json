@@ -50,7 +50,7 @@
    ],
    [
     "CH2CHO",
-    5.453e-06
+    5.452e-06
    ],
    [
     "H2CN",
@@ -58,7 +58,7 @@
    ],
    [
     "HCCO",
-    2.905e-06
+    2.904e-06
    ],
    [
     "N2",
@@ -266,6 +266,23 @@
     },
     "no limit": 0,
     "only left out": 4,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 13,
+      "falloff, vanishes as [M] -> 0": 29
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -539,6 +556,23 @@
     },
     "no limit": 0,
     "only left out": 4,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 13,
+      "falloff, vanishes as [M] -> 0": 29
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [

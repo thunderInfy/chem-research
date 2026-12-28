@@ -91,7 +91,7 @@ All reactions of A + B together against the same limit (`--total`). Cells as abo
 | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 1 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
-| Galway syngas/NOx 2017 (Zhang et al.) | 4 / 3 / 1 / 0 of 235 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | 0 / 0 / 0 / 0 of 3 | 0 | 7 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 4 / 3 / 1 / 0 of 239 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | - | 0 | 6 |
 | San Diego mechanism | 1 / 1 / 1 / 1 of 266 | 0 / 0 / 0 / 0 of 24 | 1 / 1 / 0 / 0 of 22 | - | 0 | 9 |
 | FFCM-1 | 1 / 0 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3 |
 | GRI-Mech 3.0 | 2 / 2 / 0 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4 |
@@ -99,14 +99,93 @@ All reactions of A + B together against the same limit (`--total`). Cells as abo
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 25 / 16 / 8 / 8 of 509 | 0 / 0 / 0 / 0 of 16 | 2 / 2 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5 |
 | JetSurF 2.0 | 17 / 10 / 7 / 5 of 1607 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 1 / 0 of 237 | 0 / 0 / 0 / 0 of 2 | 38 | 94 |
 | LLNL n-heptane 3.1 | 21 / 15 / 2 / 0 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 33 | - | 77 | 15 |
-| AramcoMech 3.0 | 20 / 17 / 9 / 4 of 2587 | 0 / 0 / 0 / 0 of 31 | 4 / 2 / 1 / 1 of 48 | 1 / 1 / 1 / 1 of 112 | 33 | 101 |
+| AramcoMech 3.0 | 26 / 22 / 10 / 5 of 2773 | 0 / 0 / 0 / 0 of 40 | 4 / 2 / 1 / 1 of 48 | 0 / 0 / 0 / 0 of 3 | 33 | 15 |
 | LLNL iso-octane 3 | 33 / 27 / 5 / 0 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 31 | - | 238 | 13 |
-| CRECK C1-C16 high temperature | 8 / 5 / 4 / 2 of 7153 | 0 / 0 / 0 / 0 of 23 | 3 / 0 / 0 / 0 of 36 | 2 / 0 / 0 / 0 of 79 | 1585 | 62 |
+| CRECK C1-C16 high temperature | 13 / 7 / 5 / 2 of 7271 | 0 / 0 / 0 / 0 of 32 | 3 / 0 / 0 / 0 of 36 | - | 1585 | 14 |
 <!-- end -->
 
 "Complete" means that every channel of the pair in the file is in the sum. "No k_lim": transport data are missing or differ.
-PLOG channels are not in the sums, so a pair with one is "incomplete" or, if it has nothing else, in the last column.
-[collision-limit.md](collision-limit.md#plog-rates-at-every-pressure) says what adding them would take.
+PLOG channels are in the sums, which then hold at every pressure: VERIFIED for all P, REFUTED at one printed pressure. With
+high-pressure limits they count at their highest printed pressure
+([the argument](collision-limit.md#plog-rates-at-every-pressure), with the counts before PLOG was added). How many sums have a
+PLOG channel, and why some are still incomplete:
+
+<!-- table total PLOG -->
+| Mechanism | T (K) | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | PLOG lines with different pressures | left out of the incomplete sums |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 4 | 0 | 0 | 0 | 0 | - |
+| Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 4 | 0 | 0 | 0 | 0 | - |
+| AramcoMech 3.0 | 500-2000 | 186 | 9 | 8 | 1 | 17 | third body 3; falloff, vanishes as [M] -> 0 1 |
+| AramcoMech 3.0 | 300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 41; third body 3; falloff, vanishes as [M] -> 0 1 |
+| CRECK C1-C16 high temperature | 500-2000 | 118 | 9 | 9 | 0 | 12 | - |
+| CRECK C1-C16 high temperature | 300-2500 | 118 | 9 | 9 | 0 | 12 | - |
+<!-- end -->
+
+The last column counts directions, not pairs. For the pairs complete for [M] -> 0, falloff lines and third bodies are left
+out. No left-out rate has a negative A in a REFUTED pair of these tables, so each of these REFUTED holds for the total too.
+
+### Pairs REFUTED only in total
+
+Pairs whose sum exceeds F times the Lennard-Jones collision rate although no single direction does, at any temperature of the
+range or any pressure. "Any" pressure means that the pair has no PLOG channel. With high-pressure limits the sum can count
+collisions twice, so its cause is ambiguous.
+
+<!-- table only in total -->
+| Mechanism | T (K) | pair | kind | lines | F | sum/k_lim at least | each direction at most | at T (K) | at P (atm) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| San Diego mechanism | 300-2500 | CH3 + HCO | complete | 75f + 159r + 217r + 226r | 1 | 1.131 | 0.9801 | 300 | any |
+| FFCM-1 | 500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | any |
+| FFCM-1 | 300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | any |
+| FFCM-1 | 300-2500 | CH3CO + O | complete | 363f + 364f | 1 | 1.046 | 0.7929 | 300 | any |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 500-2000 | C2H + O2 | complete | 650f + 651f + 652f + 653f + 1124f + 1132f | 1 | 1.406 | 0.9287 | 500 | any |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 500-2000 | AC3H5 + CH3 | complete | 856f + 955r + 978r + 991r + 1061r | 1 | 1.021 | 0.4725 | 500 | any |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 300-2500 | C4H7 + H | complete | 940f + 957r + 977r + 990r | 2 | 2.364 | 1.579 | 300 | any |
+| JetSurF 2.0 | 500-2000 | O + tC4H9 | complete | 1769f + 1770f | 1 | 1.261 | 0.6373 | 500 | any |
+| JetSurF 2.0 | 300-2500 | O + tC4H9 | complete | 1769f + 1770f | 1 | 1.383 | 0.699 | 300 | any |
+| JetSurF 2.0 | 300-2500 | NC8H18 + O | complete | 2566f + 2567f + 2568f + 2569f | 1 | 1.059 | 0.2863 | 2500 | any |
+| JetSurF 2.0 | 300-2500 | NC9H20 + O | complete | 2703f + 2704f + 2705f + 2706f + 2707f | 1 | 1.146 | 0.2733 | 2500 | any |
+| JetSurF 2.0 | 300-2500 | NC10H22 + O | complete | 2849f + 2850f + 2851f + 2852f + 2853f | 1 | 1.226 | 0.2615 | 2500 | any |
+| JetSurF 2.0 | 300-2500 | NC11H24 + O | complete | 3002f + 3003f + 3004f + 3005f + 3006f + 3007f | 1 | 1.31 | 0.2529 | 2500 | any |
+| JetSurF 2.0 | 300-2500 | NC12H26 + O | complete | 3423f + 3424f + 3425f + 3426f + 3427f + 3428f | 1 | 1.374 | 0.242 | 2500 | any |
+| LLNL n-heptane 3.1 | 300-2500 | HCO + OH | complete | 235f + 269r + 283r | 1 | 1.051 | 0.5364 | 300 | any |
+| AramcoMech 3.0 | 500-2000 | C4H61-3OOH4 + HO2 | complete | 5815f + 5817f | 2 | 2.583 | 1.305 | 500 | any |
+| AramcoMech 3.0 | 300-2500 | IC4H8O + OH | complete | 3886f + 3985r + 4348r + 4353r | 1 | 1.294 | 0.9281 | 2500 | 0.013 |
+| LLNL iso-octane 3 | 300-2500 | HCO + OH | complete | 277f + 311r + 325r | 1 | 1.051 | 0.5364 | 300 | any |
+| CRECK C1-C16 high temperature | 500-2000 | C3H5-A + OH | complete | 1400r + 1522f + 1569f + 3001f + 10386r | 1 | 1.01 | 0.9797 | 500 | 0.1 |
+| CRECK C1-C16 high temperature | 500-2000 | C6H5O + O | complete | 19435r + 19455r + 19603f + 19795f | 1 | 1.309 | 0.9921 | 500 | 8.5 |
+| CRECK C1-C16 high temperature | 500-2000 | O + RC9H11 | complete | 25108f + 25110f | 1 | 1.109 | 0.8846 | 500 | any |
+| CRECK C1-C16 high temperature | 300-2500 | HCCO + OH | complete | 1046f + 2955f + 2967r | 1 | 1.089 | 0.9952 | 300 | any |
+| CRECK C1-C16 high temperature | 300-2500 | C10H7CH2 + O | complete | 21376f + 21409f | 1 | 1.044 | 0.8329 | 300 | any |
+| CRECK C1-C16 high temperature | 300-2500 | O + RC9H11 | complete | 25108f + 25110f | 1 | 1.189 | 0.9484 | 300 | any |
+<!-- end -->
+
+All of the REFUTED here in the three files with PLOG survive within the printed digits. In only one pair does the excess
+depend on a PLOG channel: IC4H8O + OH in AramcoMech 3.0, where 4348r gives 0.92 and 3985r 0.31. In C3H5-A + OH and C6H5O + O
+of CRECK the PLOG channels (1569f; 19435r) add less than 1e-4 k_lim. There 10386r gives 0.97 of 1.01, and 19795f and 19603f
+give 0.98 and 0.33.
+
+### Sums with PLOG against Cantera
+
+We took every sum with a PLOG channel at the T and P of its certificate, and added the rates of all two-molecule reactions of
+A + B that Cantera finds in its converted file. For high-pressure limits that includes kinf. The number of channels agrees
+for every sum.
+
+<!-- table cantera total -->
+| Mechanism | T (K) | sums with PLOG | of these REFUTED at F = 1 | largest relative difference | sums with other channels | incomplete, compared apart |
+| --- | --- | --- | --- | --- | --- | --- |
+| Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 4 | 0 | 1.7e-07 | 0 | 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 4 | 0 | 7.9e-08 | 0 | 0 |
+| AramcoMech 3.0 | 500-2000 | 204 | 7 | 4.0e-07 | 0 | 1 |
+| AramcoMech 3.0 | 300-2500 | 199 | 13 | 7.1e-07 | 0 | 16 |
+| CRECK C1-C16 high temperature | 500-2000 | 136 | 6 | 6.1e-07 | 0 | 0 |
+| CRECK C1-C16 high temperature | 300-2500 | 136 | 8 | 8.0e-07 | 0 | 0 |
+<!-- end -->
+
+The differences come from the certificates, which store the lower bound rounded down to seven or eight digits: apart from the
+incomplete sums, which we did not check for this, Cantera's value is always above it by less than one unit of the last stored
+digit. For the incomplete sums we also added the channels that we leave out. Most change little, but C4H6 + OH in AramcoMech
+on 300-2500 K goes from 0.17 to 4.0 k_lim at 399 K and 1 atm. Cantera uses thermo data outside their range for that, which we
+do not. It shows that VERIFIED for an incomplete pair is not a statement about the total.
 
 ## PLOG rates at every pressure
 
@@ -439,7 +518,7 @@ Sums over a pair:
 | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 2 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
-| Galway syngas/NOx 2017 (Zhang et al.) | 7 / 4 / 2 / 2 of 235 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | 0 / 0 / 0 / 0 of 3 | 0 | 7 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 7 / 4 / 2 / 2 of 239 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | - | 0 | 6 |
 | San Diego mechanism | 7 / 5 / 2 / 2 of 266 | 0 / 0 / 0 / 0 of 24 | 3 / 3 / 2 / 1 of 22 | - | 0 | 9 |
 | FFCM-1 | 5 / 1 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3 |
 | GRI-Mech 3.0 | 3 / 2 / 2 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4 |
@@ -447,9 +526,9 @@ Sums over a pair:
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 34 / 25 / 18 / 12 of 509 | 0 / 0 / 0 / 0 of 16 | 3 / 3 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5 |
 | JetSurF 2.0 | 26 / 14 / 10 / 8 of 1591 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 4 / 3 of 237 | 1 / 0 / 0 / 0 of 6 | 38 | 106 |
 | LLNL n-heptane 3.1 | 29 / 23 / 17 / 11 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 33 | - | 77 | 15 |
-| AramcoMech 3.0 | 36 / 24 / 12 / 8 of 2502 | 1 / 0 / 0 / 0 of 31 | 5 / 4 / 2 / 2 of 48 | 4 / 3 / 2 / 2 of 126 | 33 | 172 |
+| AramcoMech 3.0 | 46 / 32 / 17 / 10 of 2668 | 1 / 0 / 0 / 0 of 40 | 5 / 4 / 2 / 2 of 48 | 4 / 4 / 3 / 2 of 34 | 33 | 89 |
 | LLNL iso-octane 3 | 41 / 35 / 30 / 19 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 31 | - | 238 | 13 |
-| CRECK C1-C16 high temperature | 22 / 16 / 7 / 4 of 7153 | 0 / 0 / 0 / 0 of 23 | 5 / 3 / 2 / 1 of 36 | 2 / 1 / 1 / 0 of 79 | 1585 | 62 |
+| CRECK C1-C16 high temperature | 29 / 20 / 9 / 5 of 7271 | 0 / 0 / 0 / 0 of 32 | 5 / 3 / 2 / 1 of 36 | - | 1585 | 14 |
 <!-- end -->
 
 ### PLOG rates on the wider range
@@ -571,7 +650,8 @@ F = 1.
 - Falloff reactions are tested only in the high-pressure limit, which no experiment may reach.
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
-- PLOG channels are not in the sums over a pair.
+- The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested in the limits
+  [M] -> 0 and P -> infinity only.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
 - We did not tell the authors. We looked at other versions of the files for four places only, and
@@ -585,14 +665,19 @@ F = 1.
     uv run --locked python experiments/survey1/balance.py search KEY   # the same two steps for explicit reverse rates
     uv run --locked python experiments/survey1/balance.py check KEY
     uv run --locked python experiments/survey1/compare_cantera.py KEY
+    uv run --locked python experiments/survey1/compare_cantera_totals.py KEY     # sums with PLOG; needs the certificates
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
-    uv run --locked python experiments/survey1/compare_results.py c3d7c46        # verdicts now against those of a commit
+    uv run --locked python experiments/survey1/compare_results.py 62f465d        # verdicts now against those of a commit
 
 KEY is one of the names in `experiments/survey1/mechanisms.py`. `results/survey.csv` has the verdict counts and
 `results/unbalanced.csv` every reaction that does not balance exactly or is undecided. The mechanism files and the
 certificates are not in the repository: no licence clearly allows us to pass the files on.
 
-`c3d7c46` is the last commit before the PLOG test. For all 13 mechanisms, both ranges, single directions and sums, every
-verdict that existed then is the same now.
+`62f465d` is the last commit before PLOG was added to the sums, `c3d7c46` the last before any PLOG test. Against both, for all
+13 mechanisms and both ranges, every verdict on a single direction that existed then is the same now, and so is every sum over
+a pair without a PLOG channel. The sums that changed all have one.
+
+On our machine `survey.py search`, with single directions and sums on both ranges, takes 83 s for AramcoMech and 126 s for
+CRECK.

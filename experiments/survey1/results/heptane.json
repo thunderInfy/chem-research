@@ -133,11 +133,11 @@
   "largest g/RT jumps": [
    [
     "IC3H5CHO",
-    0.0001519
+    0.0001518
    ],
    [
     "IC4H7OOH",
-    2.601e-05
+    2.6e-05
    ],
    [
     "C3H4-A",
@@ -145,11 +145,11 @@
    ],
    [
     "C3H3",
-    1.44e-05
+    1.439e-05
    ],
    [
     "C3H4-P",
-    1.249e-05
+    1.248e-05
    ]
   ],
   "g/RT jumps above": {
@@ -834,6 +834,23 @@
     },
     "no limit": 77,
     "only left out": 15,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 23,
+      "third body, vanishes as [M] -> 0": 7
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -2170,6 +2187,46 @@
     },
     "no limit": 77,
     "only left out": 15,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 23,
+      "third body, vanishes as [M] -> 0": 7
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "235f",
+        "269r",
+        "283r"
+       ],
+       "direction": "HCO + OH",
+       "class": "complete",
+       "T": "300",
+       "low": "10516163e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "10477701e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "53632432e-8"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [

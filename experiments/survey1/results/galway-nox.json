@@ -57,11 +57,11 @@
    ],
    [
     "CO2",
-    2.495e-07
+    2.494e-07
    ],
    [
     "H2O",
-    1.443e-07
+    1.442e-07
    ]
   ],
   "g/RT jumps above": {
@@ -246,24 +246,24 @@
     }
    ],
    "total": {
-    "tested": 267,
+    "tested": 268,
     "verdicts": {
      "complete": {
-      "tested": 235,
+      "tested": 239,
       "1": {
-       "VERIFIED": 231,
+       "VERIFIED": 235,
        "REFUTED": 4
       },
       "2": {
-       "VERIFIED": 232,
+       "VERIFIED": 236,
        "REFUTED": 3
       },
       "10": {
-       "VERIFIED": 234,
+       "VERIFIED": 238,
        "REFUTED": 1
       },
       "100": {
-       "VERIFIED": 235
+       "VERIFIED": 239
       }
      },
      "complete for [M] -> 0": {
@@ -295,25 +295,29 @@
       "100": {
        "VERIFIED": 12
       }
-     },
-     "incomplete": {
-      "tested": 3,
-      "1": {
-       "VERIFIED": 3
-      },
-      "2": {
-       "VERIFIED": 3
-      },
-      "10": {
-       "VERIFIED": 3
-      },
-      "100": {
-       "VERIFIED": 3
-      }
      }
     },
     "no limit": 0,
-    "only left out": 7,
+    "only left out": 6,
+    "with PLOG": {
+     "complete": 4
+    },
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 8,
+      "falloff, vanishes as [M] -> 0": 11
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -621,24 +625,24 @@
     }
    ],
    "total": {
-    "tested": 267,
+    "tested": 268,
     "verdicts": {
      "complete": {
-      "tested": 235,
+      "tested": 239,
       "1": {
-       "VERIFIED": 228,
+       "VERIFIED": 232,
        "REFUTED": 7
       },
       "2": {
-       "VERIFIED": 231,
+       "VERIFIED": 235,
        "REFUTED": 4
       },
       "10": {
-       "VERIFIED": 233,
+       "VERIFIED": 237,
        "REFUTED": 2
       },
       "100": {
-       "VERIFIED": 233,
+       "VERIFIED": 237,
        "REFUTED": 2
       }
      },
@@ -671,25 +675,29 @@
       "100": {
        "VERIFIED": 12
       }
-     },
-     "incomplete": {
-      "tested": 3,
-      "1": {
-       "VERIFIED": 3
-      },
-      "2": {
-       "VERIFIED": 3
-      },
-      "10": {
-       "VERIFIED": 3
-      },
-      "100": {
-       "VERIFIED": 3
-      }
      }
     },
     "no limit": 0,
-    "only left out": 7,
+    "only left out": 6,
+    "with PLOG": {
+     "complete": 4
+    },
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 8,
+      "falloff, vanishes as [M] -> 0": 11
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [

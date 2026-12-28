@@ -1,0 +1,177 @@
+{
+ "galway-nox": {
+  "500-2000": {
+   "sums": 4,
+   "REFUTED at F = 1": 0,
+   "largest relative difference": 1.6883788705420908e-07,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": []
+  },
+  "300-2500": {
+   "sums": 4,
+   "REFUTED at F = 1": 0,
+   "largest relative difference": 7.809758571230234e-08,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": []
+  }
+ },
+ "aramco": {
+  "500-2000": {
+   "sums": 204,
+   "REFUTED at F = 1": 7,
+   "largest relative difference": 3.909878401490989e-07,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": [
+    [
+     "C2H3 + C2H3",
+     0.03085608,
+     0.030948345113182125,
+     "1268417/1000",
+     "+2.6300000E-002"
+    ]
+   ]
+  },
+  "300-2500": {
+   "sums": 199,
+   "REFUTED at F = 1": 13,
+   "largest relative difference": 7.010831244856595e-07,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": [
+    [
+     "CH2CHO + O",
+     0.0027813046,
+     0.0028794325780235447,
+     "2500",
+     "+3.1600000E+001"
+    ],
+    [
+     "CHOCHO + H",
+     1.0334833e-08,
+     1.110573290144856e-08,
+     "2500",
+     "+3.1600000E+001"
+    ],
+    [
+     "CH2CO + OH",
+     0.0568621,
+     0.05686210773876794,
+     "300",
+     "+1.0000000E-002"
+    ],
+    [
+     "CH2O + HCO",
+     3.8396988e-05,
+     3.8396995131196986e-05,
+     "2500",
+     "+1.0000000E+002"
+    ],
+    [
+     "C2H3 + C2H3",
+     0.03085608,
+     0.030948345113182125,
+     "1268417/1000",
+     "+2.6300000E-002"
+    ],
+    [
+     "C3H6 + HCO",
+     0.0011242201,
+     0.0011245449478091848,
+     "2500",
+     "+1.0000000E+003"
+    ],
+    [
+     "C2H3CHO + CH3",
+     0.0015259195,
+     0.001525936580939653,
+     "2500",
+     "+1.0000000E+002"
+    ],
+    [
+     "H + IC3H5CHO",
+     0.08567183,
+     0.08652200333729916,
+     "2500",
+     "+1.0000000E+003"
+    ],
+    [
+     "C3H5-T + CH2O",
+     0.003959834,
+     0.004713937509579368,
+     "2500",
+     "+1.0000000E+003"
+    ],
+    [
+     "C4H71-3 + HO2",
+     3094019.5,
+     3094019.533790889,
+     "300",
+     "+1.0000000E-002"
+    ],
+    [
+     "C4H7O2-1 + OH",
+     85.58247,
+     85.58247671223846,
+     "300",
+     "+1.0000000E-002"
+    ],
+    [
+     "H2O + SC3H5CHO",
+     1.066791e-13,
+     1.069032822733392e-13,
+     "2500",
+     "+5.0000000E+001"
+    ],
+    [
+     "C2H3COCH3 + H2O",
+     5.01992e-15,
+     5.0793599812229574e-15,
+     "2500",
+     "+5.0000000E+001"
+    ],
+    [
+     "C4H7O2-1 + CH3O",
+     7.824855e-05,
+     7.824856169977098e-05,
+     "300",
+     "+1.0000000E-002"
+    ],
+    [
+     "C4H6 + OH",
+     0.1739608,
+     4.019175962600464,
+     "99753/250",
+     "+1.0000000E+000"
+    ],
+    [
+     "C4H6 + H",
+     0.25172615,
+     0.2531607429588744,
+     "2500",
+     "+1.0000000E+002"
+    ]
+   ]
+  }
+ },
+ "creck": {
+  "500-2000": {
+   "sums": 136,
+   "REFUTED at F = 1": 6,
+   "largest relative difference": 6.094273970294746e-07,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": []
+  },
+  "300-2500": {
+   "sums": 136,
+   "REFUTED at F = 1": 8,
+   "largest relative difference": 7.996098960977028e-07,
+   "differ by more than 1e-6": [],
+   "another number of channels": [],
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": []
+  }
+ }
+}

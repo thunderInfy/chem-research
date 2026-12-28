@@ -52,11 +52,11 @@
   "largest g/RT jumps": [
    [
     "RTETRAOO",
-    1.204e-06
+    1.203e-06
    ],
    [
     "C18H10",
-    1.005e-06
+    1.004e-06
    ],
    [
     "C12H9",
@@ -1395,40 +1395,40 @@
     }
    ],
    "total": {
-    "tested": 7291,
+    "tested": 7339,
     "verdicts": {
      "complete": {
-      "tested": 7153,
+      "tested": 7271,
       "1": {
-       "VERIFIED": 7145,
-       "REFUTED": 8
+       "VERIFIED": 7258,
+       "REFUTED": 13
       },
       "2": {
-       "VERIFIED": 7148,
-       "REFUTED": 5
+       "VERIFIED": 7264,
+       "REFUTED": 7
       },
       "10": {
-       "VERIFIED": 7149,
-       "REFUTED": 4
+       "VERIFIED": 7266,
+       "REFUTED": 5
       },
       "100": {
-       "VERIFIED": 7151,
+       "VERIFIED": 7269,
        "REFUTED": 2
       }
      },
      "complete for [M] -> 0": {
-      "tested": 23,
+      "tested": 32,
       "1": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "2": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "10": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "100": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       }
      },
      "with high-pressure limits": {
@@ -1446,26 +1446,102 @@
       "100": {
        "VERIFIED": 36
       }
-     },
-     "incomplete": {
-      "tested": 79,
-      "1": {
-       "VERIFIED": 77,
-       "REFUTED": 2
-      },
-      "2": {
-       "VERIFIED": 79
-      },
-      "10": {
-       "VERIFIED": 79
-      },
-      "100": {
-       "VERIFIED": 79
-      }
      }
     },
     "no limit": 1585,
-    "only left out": 62,
+    "only left out": 14,
+    "with PLOG": {
+     "complete": 118,
+     "complete for [M] -> 0": 9,
+     "with high-pressure limits": 9
+    },
+    "PLOG lines with different pressures": 12,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 6,
+      "falloff, vanishes as [M] -> 0": 28
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "1400r",
+        "1522f",
+        "1569f",
+        "3001f",
+        "10386r"
+       ],
+       "direction": "C3H5-A + OH",
+       "class": "complete",
+       "T": "500",
+       "P": "1.000000e-01",
+       "low": "10106210e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "10071800e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "9796544e-7"
+      },
+      {
+       "channels": [
+        "19435r",
+        "19455r",
+        "19603f",
+        "19795f"
+       ],
+       "direction": "C6H5O + O",
+       "class": "complete",
+       "T": "500",
+       "P": "8.500000e+00",
+       "low": "13096320e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "13052119e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "9920306e-7"
+      },
+      {
+       "channels": [
+        "25108f",
+        "25110f"
+       ],
+       "direction": "O + RC9H11",
+       "class": "complete",
+       "T": "500",
+       "low": "11093665e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "11056480e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "8845738e-7"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -1505,6 +1581,29 @@
        "2": "REFUTED",
        "10": "REFUTED",
        "100": "REFUTED"
+      }
+     },
+     {
+      "channels": [
+       "19491f",
+       "19885f",
+       "19899f",
+       "20660f"
+      ],
+      "direction": "CH3C6H4 + O2",
+      "class": "complete",
+      "T": "500",
+      "P": "1.000000e-01",
+      "low": "3095233e-5",
+      "within_digits": {
+       "T": "500",
+       "low": "30944417e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "VERIFIED"
       }
      },
      {
@@ -1561,6 +1660,27 @@
       "within_digits": {
        "T": "500",
        "low": "2877333e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1544f",
+       "17392r"
+      ],
+      "direction": "C3H5-A + C3H5-A",
+      "class": "complete",
+      "T": "500",
+      "P": "1.000000e+00",
+      "low": "2016853e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "20163565e-7"
       },
       "verdicts": {
        "1": "REFUTED",
@@ -1628,17 +1748,17 @@
      },
      {
       "channels": [
-       "19455r",
-       "19603f",
-       "19795f"
+       "994f",
+       "999f"
       ],
-      "direction": "C6H5O + O",
-      "class": "incomplete",
-      "T": "500",
-      "low": "13096117e-7",
+      "direction": "CH3CO + O2",
+      "class": "complete",
+      "T": "2000",
+      "P": "1.000000e-01",
+      "low": "13341074e-7",
       "within_digits": {
-       "T": "500",
-       "low": "13051916e-7"
+       "T": "2000",
+       "low": "13337420e-7"
       },
       "verdicts": {
        "1": "REFUTED",
@@ -1649,16 +1769,41 @@
      },
      {
       "channels": [
+       "19435r",
+       "19455r",
+       "19603f",
+       "19795f"
+      ],
+      "direction": "C6H5O + O",
+      "class": "complete",
+      "T": "500",
+      "P": "8.500000e+00",
+      "low": "13096320e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "13052119e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "343r",
        "429f",
        "389r"
       ],
       "direction": "CH2OH + H",
       "class": "with high-pressure limits",
       "T": "500",
-      "low": "11842682e-7",
+      "P": "1.000000e+02",
+      "low": "12010561e-7",
       "within_digits": {
        "T": "500",
-       "low": "11801680e-7"
+       "low": "11969500e-7"
       },
       "verdicts": {
        "1": "REFUTED",
@@ -1710,16 +1855,18 @@
       "channels": [
        "1400r",
        "1522f",
+       "1569f",
        "3001f",
        "10386r"
       ],
       "direction": "C3H5-A + OH",
-      "class": "incomplete",
+      "class": "complete",
       "T": "500",
+      "P": "1.000000e-01",
       "low": "10106210e-7",
       "within_digits": {
        "T": "500",
-       "low": "10071799e-7"
+       "low": "10071800e-7"
       },
       "verdicts": {
        "1": "REFUTED",
@@ -2434,40 +2581,40 @@
     }
    ],
    "total": {
-    "tested": 7291,
+    "tested": 7339,
     "verdicts": {
      "complete": {
-      "tested": 7153,
+      "tested": 7271,
       "1": {
-       "VERIFIED": 7131,
-       "REFUTED": 22
+       "VERIFIED": 7242,
+       "REFUTED": 29
       },
       "2": {
-       "VERIFIED": 7137,
-       "REFUTED": 16
+       "VERIFIED": 7251,
+       "REFUTED": 20
       },
       "10": {
-       "VERIFIED": 7146,
-       "REFUTED": 7
+       "VERIFIED": 7262,
+       "REFUTED": 9
       },
       "100": {
-       "VERIFIED": 7149,
-       "REFUTED": 4
+       "VERIFIED": 7266,
+       "REFUTED": 5
       }
      },
      "complete for [M] -> 0": {
-      "tested": 23,
+      "tested": 32,
       "1": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "2": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "10": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       },
       "100": {
-       "VERIFIED": 23
+       "VERIFIED": 32
       }
      },
      "with high-pressure limits": {
@@ -2488,29 +2635,120 @@
        "VERIFIED": 35,
        "REFUTED": 1
       }
-     },
-     "incomplete": {
-      "tested": 79,
-      "1": {
-       "VERIFIED": 77,
-       "REFUTED": 2
-      },
-      "2": {
-       "VERIFIED": 78,
-       "REFUTED": 1
-      },
-      "10": {
-       "VERIFIED": 78,
-       "REFUTED": 1
-      },
-      "100": {
-       "VERIFIED": 79
-      }
      }
     },
     "no limit": 1585,
-    "only left out": 62,
+    "only left out": 14,
+    "with PLOG": {
+     "complete": 118,
+     "complete for [M] -> 0": 9,
+     "with high-pressure limits": 9
+    },
+    "PLOG lines with different pressures": 12,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 6,
+      "falloff, vanishes as [M] -> 0": 28
+     },
+     "incomplete": {}
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "1046f",
+        "2955f",
+        "2967r"
+       ],
+       "direction": "HCCO + OH",
+       "class": "complete",
+       "T": "300",
+       "low": "10893296e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "10857488e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "9951498e-7"
+      },
+      {
+       "channels": [
+        "21376f",
+        "21409f"
+       ],
+       "direction": "C10H7CH2 + O",
+       "class": "complete",
+       "T": "300",
+       "low": "10444601e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "10412133e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "8328196e-7"
+      },
+      {
+       "channels": [
+        "25108f",
+        "25110f"
+       ],
+       "direction": "O + RC9H11",
+       "class": "complete",
+       "T": "300",
+       "low": "11893923e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "11857039e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "94838384e-8"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
+     {
+      "channels": [
+       "19491f",
+       "19885f",
+       "19899f",
+       "20660f"
+      ],
+      "direction": "CH3C6H4 + O2",
+      "class": "complete",
+      "T": "300",
+      "P": "1.000000e-02",
+      "low": "46055452e0",
+      "within_digits": {
+       "T": "300",
+       "low": "46043941e0"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      }
+     },
      {
       "channels": [
        "7410r"
@@ -2592,16 +2830,18 @@
      },
      {
       "channels": [
+       "343r",
        "429f",
        "389r"
       ],
       "direction": "CH2OH + H",
       "class": "with high-pressure limits",
       "T": "300",
-      "low": "18759609e-5",
+      "P": "1.000000e+02",
+      "low": "18759697e-5",
       "within_digits": {
        "T": "300",
-       "low": "18699363e-5"
+       "low": "18699451e-5"
       },
       "verdicts": {
        "1": "REFUTED",
@@ -2692,12 +2932,14 @@
       "channels": [
        "1400r",
        "1522f",
+       "1569f",
        "3001f",
        "10386r"
       ],
       "direction": "C3H5-A + OH",
-      "class": "incomplete",
+      "class": "complete",
       "T": "300",
+      "P": "1.000000e-01",
       "low": "10646615e-6",
       "within_digits": {
        "T": "300",
@@ -2814,6 +3056,26 @@
      },
      {
       "channels": [
+       "21865r"
+      ],
+      "direction": "C7H7 + C7H7",
+      "class": "complete",
+      "T": "300",
+      "P": "1.000000e+03",
+      "low": "47673281e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "4766427e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
        "16922r",
        "16926f",
        "16984f"
@@ -2918,6 +3180,68 @@
      },
      {
       "channels": [
+       "1544f",
+       "17392r"
+      ],
+      "direction": "C3H5-A + C3H5-A",
+      "class": "complete",
+      "T": "484877/1000",
+      "P": "1.000000e+00",
+      "low": "20257605e-7",
+      "within_digits": {
+       "T": "484877/1000",
+       "low": "2025261e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "10310r"
+      ],
+      "direction": "CH3 + PC2H4OH",
+      "class": "complete",
+      "T": "300",
+      "P": "1.000000e+03",
+      "low": "1993502e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "1992990e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "994f",
+       "999f"
+      ],
+      "direction": "CH3CO + O2",
+      "class": "complete",
+      "T": "2500",
+      "P": "1.000000e-01",
+      "low": "19443489e-7",
+      "within_digits": {
+       "T": "2500",
+       "low": "1943816e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
        "2197r"
       ],
       "direction": "CH3 + NC3H7",
@@ -2975,13 +3299,15 @@
      },
      {
       "channels": [
+       "19435r",
        "19455r",
        "19603f",
        "19795f"
       ],
       "direction": "C6H5O + O",
-      "class": "incomplete",
+      "class": "complete",
       "T": "300",
+      "P": "8.500000e+00",
       "low": "14173371e-7",
       "within_digits": {
        "T": "300",

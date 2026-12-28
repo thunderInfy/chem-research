@@ -53,7 +53,7 @@
    ],
    [
     "C2*",
-    1.005e-05
+    1.004e-05
    ],
    [
     "CH2HCO",
@@ -61,7 +61,7 @@
    ],
    [
     "AC3H5",
-    1.031e-06
+    1.03e-06
    ]
   ],
   "g/RT jumps above": {
@@ -727,6 +727,76 @@
     },
     "no limit": 0,
     "only left out": 5,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 11,
+      "falloff, vanishes as [M] -> 0": 5
+     },
+     "incomplete": {
+      "falloff that we read but cannot show to vanish as [M] -> 0": 8,
+      "falloff, vanishes as [M] -> 0": 1
+     }
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "650f",
+        "651f",
+        "652f",
+        "653f",
+        "1124f",
+        "1132f"
+       ],
+       "direction": "C2H + O2",
+       "class": "complete",
+       "T": "500",
+       "low": "14064483e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "14009832e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "92864925e-8"
+      },
+      {
+       "channels": [
+        "856f",
+        "955r",
+        "978r",
+        "991r",
+        "1061r"
+       ],
+       "direction": "AC3H5 + CH3",
+       "class": "complete",
+       "T": "500",
+       "low": "10215995e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "10179337e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "47240074e-8"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -2183,6 +2253,50 @@
     },
     "no limit": 0,
     "only left out": 5,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "third body, vanishes as [M] -> 0": 11,
+      "falloff, vanishes as [M] -> 0": 5
+     },
+     "incomplete": {
+      "falloff that we read but cannot show to vanish as [M] -> 0": 8,
+      "falloff, vanishes as [M] -> 0": 1
+     }
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [],
+     "2": [
+      {
+       "channels": [
+        "940f",
+        "957r",
+        "977r",
+        "990r"
+       ],
+       "direction": "C4H7 + H",
+       "class": "complete",
+       "T": "300",
+       "low": "23642374e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "23560704e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "REFUTED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "15786370e-7"
+      }
+     ],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [

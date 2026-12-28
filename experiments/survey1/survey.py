@@ -109,6 +109,28 @@ def plog_facts(problem, accepted):
             "sign not shown": ["+".join(i["channels"]) for i in accepted if i["high"] is None]}
 
 
+def total_facts(sums, totals, singles):
+    """Which sums have PLOG lines, what is left out, and what is REFUTED only as a sum. sums, singles: accepted items."""
+    pairs = {item["direction"] + item["class"]: totals.sums["+".join(item["channels"])] for item in sums}
+    with_plog = [pair for pair in pairs.values() if pair.plog()]
+    single = {channel: item for item in singles for channel in item["channels"]}
+    refuted = [item for item in sums if item["verdicts"]["1"] == "REFUTED"]
+    alone = {str(f): [i for i in refuted if i["verdicts"][str(f)] == "REFUTED" and
+                      not any(single[c]["verdicts"][str(f)] == "REFUTED" for c in i["channels"])] for f in FACTORS}
+    return {"with PLOG": Counter(pair.kind for pair in with_plog),
+            "PLOG lines with different pressures": sum(
+                len({tuple(p.value for p, _ in c.rate) for c in pair.plog()}) > 1 for pair in with_plog),
+            "left out": {kind: Counter(reason for pair in pairs.values() if pair.kind == kind
+                                       for *_, reason in pair.left_out) for kind in collision_total_check.CLASSES[1:3]},
+            "REFUTED, not for the total": [i["direction"] for i in refuted if not i["refuted_extends"]
+                                           and i["class"] != collision_total_check.AT_HIGH_PRESSURE],
+            "[M] -> 0, REFUTED only above the lowest P": [
+                i["direction"] for i in refuted if i["class"] == collision_total_check.LOW_DENSITY and "P" in i
+                and i["P"] != next(iter(pairs[i["direction"] + i["class"]].pressures()))],
+            "REFUTED only as a sum": {f: [{**row(i), "largest single, at most": max(
+                (single[c]["high"] for c in i["channels"]), key=Fraction)} for i in items] for f, items in alone.items()}}
+
+
 def check_collisions(key, name):
     """One range: the singles, and the sums over all channels of a pair."""
     accepted, problems, problem = collision_check.check_file(OUT / f"{key}-{name}.json", *paths(key))
@@ -128,7 +150,7 @@ def check_collisions(key, name):
             "exceeding": [row(i) for i in sorted(accepted, key=lambda i: -Fraction(i["low"]))
                           if i["verdicts"]["1"] != "VERIFIED"],
             "total": {"tested": len(sums), "verdicts": verdict_table(sums), "no limit": len(totals.no_limit),
-                      "only left out": len(totals.only_left_out),
+                      "only left out": len(totals.only_left_out), **total_facts(sums, totals, accepted),
                       "exceeding": [row(i) for i in sorted(sums, key=lambda i: -Fraction(i["low"]))
                                     if i["verdicts"]["1"] != "VERIFIED"]}}
 

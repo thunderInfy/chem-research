@@ -45,6 +45,13 @@ for name in table.RANGES:
     for *row, _, size, T in rows(table.findings_table(results, name)):
         if size:
             compare(size, lows[*row, False], *row)
+ranges = {(r["name"], name): c["total"]["REFUTED only as a sum"] for r in results.values() for name, c in r["collision"].items()}
+for name, T_range, pair, kind, _, factors, low, high, *_ in rows(table.only_total_table(results)):
+    for f in factors.split(", "):
+        [e] = [e for e in ranges[name, T_range][f] if (e["direction"], e["class"]) == (pair, kind)]
+        compare(low, Fraction(e["low"]), name, pair)
+        assert Fraction(high) >= Fraction(e["largest single, at most"]), (name, pair, high)
+        assert Fraction(low) > int(f) >= Fraction(high), (name, pair, f)
 for row, r in zip(rows(table.thermo_table(results)), results.values(), strict=True):
     compare(row[-1].split()[0], Fraction(str(r["thermo"]["largest g/RT jumps"][0][1])), row[0], "g/RT")
 for row, b in zip(rows(table.balance_table(results, balance)), balance.values(), strict=True):

@@ -60,7 +60,7 @@
   "largest g/RT jumps": [
    [
     "CH3CHCHCHO",
-    3.221
+    3.22
    ],
    [
     "C2H3CHOCH2",
@@ -68,15 +68,15 @@
    ],
    [
     "C4H5-2",
-    1.108
+    1.107
    ],
    [
     "C4H6-2",
-    0.7333
+    0.7332
    ],
    [
     "CH2OCH",
-    0.04286
+    0.04285
    ]
   ],
   "g/RT jumps above": {
@@ -638,6 +638,50 @@
     },
     "no limit": 38,
     "only left out": 94,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 155,
+      "third body, vanishes as [M] -> 0": 7
+     },
+     "incomplete": {
+      "falloff, vanishes as [M] -> 0": 1,
+      "a species has no thermo data": 1,
+      "third body, vanishes as [M] -> 0": 1,
+      "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'": 1
+     }
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "1769f",
+        "1770f"
+       ],
+       "direction": "O + tC4H9",
+       "class": "complete",
+       "T": "500",
+       "low": "12618508e-7",
+       "within_digits": {
+        "T": "500",
+        "low": "12194759e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "6372347e-7"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
@@ -1710,6 +1754,172 @@
     },
     "no limit": 38,
     "only left out": 106,
+    "with PLOG": {},
+    "PLOG lines with different pressures": 0,
+    "left out": {
+     "complete for [M] -> 0": {
+      "falloff, vanishes as [M] -> 0": 155,
+      "third body, vanishes as [M] -> 0": 7
+     },
+     "incomplete": {
+      "falloff, vanishes as [M] -> 0": 1,
+      "a species has no thermo data": 1,
+      "third body, vanishes as [M] -> 0": 1,
+      "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'": 1,
+      "the thermo data do not cover the range": 4
+     }
+    },
+    "REFUTED, not for the total": [],
+    "[M] -> 0, REFUTED only above the lowest P": [],
+    "REFUTED only as a sum": {
+     "1": [
+      {
+       "channels": [
+        "1769f",
+        "1770f"
+       ],
+       "direction": "O + tC4H9",
+       "class": "complete",
+       "T": "300",
+       "low": "13839981e-7",
+       "within_digits": {
+        "T": "300",
+        "low": "13408963e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "69891899e-8"
+      },
+      {
+       "channels": [
+        "2566f",
+        "2567f",
+        "2568f",
+        "2569f"
+       ],
+       "direction": "NC8H18 + O",
+       "class": "complete",
+       "T": "2500",
+       "low": "10594142e-7",
+       "within_digits": {
+        "T": "2500",
+        "low": "10166458e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "2862135e-7"
+      },
+      {
+       "channels": [
+        "2703f",
+        "2704f",
+        "2705f",
+        "2706f",
+        "2707f"
+       ],
+       "direction": "NC9H20 + O",
+       "class": "complete",
+       "T": "2500",
+       "low": "11462671e-7",
+       "within_digits": {
+        "T": "2500",
+        "low": "10998705e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "27323454e-8"
+      },
+      {
+       "channels": [
+        "2849f",
+        "2850f",
+        "2851f",
+        "2852f",
+        "2853f"
+       ],
+       "direction": "NC10H22 + O",
+       "class": "complete",
+       "T": "2500",
+       "low": "12266329e-7",
+       "within_digits": {
+        "T": "2500",
+        "low": "11772233e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "26145398e-8"
+      },
+      {
+       "channels": [
+        "3002f",
+        "3003f",
+        "3004f",
+        "3005f",
+        "3006f",
+        "3007f"
+       ],
+       "direction": "NC11H24 + O",
+       "class": "complete",
+       "T": "2500",
+       "low": "13109014e-7",
+       "within_digits": {
+        "T": "2500",
+        "low": "12579737e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "25281229e-8"
+      },
+      {
+       "channels": [
+        "3423f",
+        "3424f",
+        "3425f",
+        "3426f",
+        "3427f",
+        "3428f"
+       ],
+       "direction": "NC12H26 + O",
+       "class": "complete",
+       "T": "2500",
+       "low": "13745768e-7",
+       "within_digits": {
+        "T": "2500",
+        "low": "13192898e-7"
+       },
+       "verdicts": {
+        "1": "REFUTED",
+        "2": "VERIFIED",
+        "10": "VERIFIED",
+        "100": "VERIFIED"
+       },
+       "largest single, at most": "24193133e-8"
+      }
+     ],
+     "2": [],
+     "10": [],
+     "100": []
+    },
     "exceeding": [
      {
       "channels": [
