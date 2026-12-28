@@ -93,7 +93,8 @@ variable and part of a subinterval. The checker shows:
 2. on the tube the temperature is in the NASA range and f and J are defined and bounded;
 3. P is invertible on the part, since |I − V P| < 1 in the row-sum norm for some V; M_ii is above the diagonal and M_ij above the absolute value of the other entries of
    P⁻¹(S⁻¹ J(y) S P − P') for every y in the tube and every time of the part; g ≥ |P⁻¹| S⁻¹ |d| there;
-4. w is positive and linear on 8 steps of each part, w' > M w + g at both ends of each step, and w does not fall from one step to the next;
+4. w is positive and linear on each of the steps that divide a part, w' > M w + g at both ends of each step, and w does not fall from one step to the next. There are 8 equal steps, and where the
+   checker finds no w a step is halved, up to 12 times; it checks in integers that they cover the part;
 5. where a piece starts, and at t = 0, w grows by at least |P⁻¹| S⁻¹ |jump of p|. (P does not jump: neighbouring subintervals share the value of P at the joint, so |P_new⁻¹ P_old| = I.
    With exact joints, only the start has a jump, the rounding of x(0).)
 6. S_i Σ_j max|P_ij| max w_j < ρ_i for every i on every part.
@@ -188,12 +189,12 @@ checkers share the readers, the right-hand side and the enclosures of f and J, s
 
 | Check | Smallest margin | Where |
 |---|---|---|
-| w' > M w + g | 7.3e-10 of w' | 2.6e-6 s |
+| w' > M w + g | 7.3e-10 of \|w'\| + \|M w + g\| | 2.6e-6 s |
 | Tube | bound is at most 3.1e-11 of ρ | OH at 2.6e-8 s |
 | Event | 1.4e-18 K, with an error bound of 1.9e-19 K for T | the same at a and at b |
 | Joint | none needed: p has no jump except the rounding at t = 0 | |
 
-The first margin says little about the result: w is made so that the inequality holds with little to spare. The interval is 10 times wider than the bound needs, by choice.
+The first margin is the difference of the two sides over the sum of their absolute values, so about 1.5e-9 of w'. It says little about the result: w is made so that the inequality holds with little to spare. The interval is 10 times wider than the bound needs, by choice.
 
 **How many bits P needs.** P is stored rounded to a fixed number of bits after the binary point; the checker uses the rounded P, so this costs sharpness and not rigour.
 
