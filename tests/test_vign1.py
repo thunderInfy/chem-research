@@ -1,6 +1,7 @@
 """Proven ignition delays (experiments/vign1): the model against Cantera and differences, a small system against a quadrature
 that uses none of our code, a cheap hydrogen certificate, and certificates that have to be rejected."""
 import copy
+import hashlib
 import json
 import math
 import re
@@ -154,6 +155,18 @@ def test_interval_from_zero(small, tmp_path, monkeypatch, capsys):
         out = capsys.readouterr().out
         assert out.startswith("VERIFIED") and ("relative" in out) == relative
     assert "[0/1, " in out
+
+
+def test_verdict_names_what_it_rests_on(small, tmp_path, monkeypatch, capsys):
+    certificate, files = small
+    path = tmp_path / "certificate.json"
+    path.write_text(json.dumps(certificate))
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
+    assert main() == 0
+    out = capsys.readouterr().out
+    for text in ("adiabatic", "constant volume", "ideal gas", "mass-action", "R = 8.31446261815324 J/(mol K)", "1 cal = 4.184 J",
+                 "standard pressure 101325 Pa", *(f"{f.name}, SHA-256 {hashlib.sha256(f.read_bytes()).hexdigest()}" for f in files)):
+        assert text in out
 
 
 ALL_ZERO = " ".join(f"{n}/0/" for n in ("A", "B", "C", "D2", "P+", "E"))

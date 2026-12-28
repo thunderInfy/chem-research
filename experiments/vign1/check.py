@@ -28,6 +28,7 @@ from pathlib import Path
 from flint import arb, arb_poly, arb_series, ctx, fmpq
 
 sys.path.insert(0, str(Path(__file__).parent))
+from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE  # noqa: E402
 from chemcert.check import Rejected, require  # noqa: E402
 from chemcert.mechanism import read_mechanism  # noqa: E402
 from chemcert.outward import above, below  # noqa: E402
@@ -209,6 +210,11 @@ def main():
           f"[{below(a, '.13e')}, {above(b, '.13e')}] s, width {above(b - a, '.2e')} s{relative}")
     print(f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
           f"{time.perf_counter() - begin:.1f} s")
+    print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
+          f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
+          f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
+    for name in ("mechanism", "thermo"):
+        print(f"  {name.capitalize()} {Path(getattr(args, name)).name}, SHA-256 {problem[name]}")
     return 0
 
 
