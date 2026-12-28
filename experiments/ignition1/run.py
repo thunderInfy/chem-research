@@ -205,10 +205,14 @@ def main():
         jobs = [("keep:" + g, t, p, "") for g in (KETONES, f"{KETONES},{ALKENES}") for t, p in conditions]
         jobs += [("swap:" + g, t, p, "") for g in (KETONES, ALKENES, FAST) for t, p in RANKED]
         jobs += [("keep:" + BARELY, t, p, "") for t, p in RANKED[:2]]
-        jobs += [("keepf:fast", t, p, "") for t, p in conditions] + [("swapf:fast", t, p, "") for t, p in RANKED]
+        jobs += [("keepf:" + g, t, p, "") for g in ("fast", ALLYLOXY, PEROXY, f"{ALLYLOXY},{PEROXY}")
+                 for t, p in conditions]
+        jobs += [("swapf:" + g, t, p, "") for g in ("fast", ALLYLOXY, PEROXY) for t, p in RANKED + PEAKS]
+        jobs += [(way + ACETONYL, t, p, "") for way in ("swapf:", "keepf:") for t, p in conditions]
     elif args.what == "checks":
         jobs = [(v, t, p, "tight") for v in ("A", "B10", "B10f") for t, p in CHECKED]
         jobs += [(v, t, p, "tight") for v in ("A", "C", "Cf") for t, p in CONTROL]
+        jobs += [(v, t, p, "tight") for v in ("A", "B10f") for t, p in PEAKS]
         jobs += [(v, t, p, "dense") for v in ("A", "B10") for t, p in CHECKED[1:3]]
         jobs += [(v, t, p, "end") for v in ("A", "D", "E") for t, p in CHECKED[2:]]
     else:
@@ -219,11 +223,15 @@ def main():
 
 CHECKED = ((700, 13.5), (825, 13.5), (1200, 13.5), (850, 41))  # low, NTC, high T, high pressure
 CONTROL = ((975, 13.5), (1025, 41))  # where C changes the delay most
-RANKED = ((825, 13.5), (875, 41), (1100, 13.5), (1225, 41))  # where singles.py ranks the entries of B10
+RANKED = ((825, 13.5), (875, 41), (1100, 13.5), (1225, 41))  # where singles.py ranks the entries of B10 and B10f
+PEAKS = ((900, 13.5), (950, 41))  # where B10f changes the delay most; its entries are ranked here too
 KETONES = "4132,4140,5314,5324"  # methyl ketones + HO2 or CH3O2
 BARELY = "4132,5314"  # the two of these with HO2; their largest factors are 10.2 and 10.4
 ALKENES = "3582,3584,3586,1809"  # hexenes = two radicals, C4H71-3 = C4H6 + H
 FAST = "1323,1841,2573,2253,1026,3586"  # kf/Kc above 1e15 cm3/(mol s) and far above the printed reverse rate
+ACETONYL = "882"  # CH3COCH2 = CH2CO + CH3
+ALLYLOXY = "1549"  # C3H5O + O2 = C2H3CHO + HO2
+PEROXY = ",".join(map(str, range(4337, 4368, 2)))  # the 16 lines NC7H16 + C7H15O2 = C7H15 + C7H15O2H
 
 if __name__ == "__main__":
     sys.exit(main())
