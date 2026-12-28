@@ -119,6 +119,8 @@ class Reactor:
         """t0 in K, pressure in Pa, moles: relative initial amounts, base: the base species, all exact."""
         self.t0 = Fraction(t0)
         species = [n for n in mechanism.species]
+        if {"T", "m"} & set(species):  # keys and spellings of the temperature and of the third body, (+m)
+            raise ValueError("a species named T or m is not supported")
         active = {n for r in mechanism.reactions for n in r.nu}
         self.active = [n for n in species if n in active]
         self.base = list(base)
@@ -183,6 +185,8 @@ class Reactor:
             raise ValueError(f"line {r.line}: this rate form is not supported")
         if r.falloff and r.equation.count("(+M)") + r.equation.count("(+m)") != 2:
             raise ValueError(f"line {r.line}: a falloff reaction with one named collider is not supported")
+        if r.falloff and ("M" in r.left or "M" in r.right):
+            raise ValueError(f"line {r.line}: a falloff reaction with a third body besides (+M) is not supported")
         if "LOW" in data:
             a, n, e = numbers(data["LOW"])
             out["low"] = (a, n, e * kelvin)
@@ -218,7 +222,7 @@ class Evaluator:
                 if x[key]:
                     y[key] = (log(q(x[key][0])), q(x[key][1]), q(x[key][2]))
             y["nu"] = {n: q(v) for n, v in x["nu"].items()}
-            y["third"] = x["third"] and {n: q(v) for n, v in x["third"].items() if v}
+            y["third"] = None if x["third"] is None else {n: q(v) for n, v in x["third"].items() if v}  # {}: [M] = 0
             y["kc"] = sum(x["nu"].values())
             self.rates.append(y)
         self.ln_c0 = log(q(STANDARD_PRESSURE / R / 10**6))  # standard concentration times T
@@ -301,10 +305,12 @@ class Evaluator:
             # rate constant, with derivatives by T and by M
             value, slope = self._arrhenius(y["forward"], ln_t, i)
             kf = D(value, {"T": value * slope})
-            m = y["third"] and D(sum((e * c[n] for n, e in y["third"].items()), zero), {"M": q(Fraction(1))})
+            m = None
+            if y["third"] is not None:
+                m = D(sum((e * c[n] for n, e in y["third"].items()), zero), {"M": q(Fraction(1))})
             if y["low"]:
                 kf = self._falloff(y, kf, m, t, ln_t, i)
-            elif m:
+            elif m is not None:
                 kf = kf * m
             terms = [(kf, y["left"], False)]
             if y["thermal"]:
@@ -320,7 +326,7 @@ class Evaluator:
             elif y["reverse"]:
                 value, slope = self._arrhenius(y["reverse"], ln_t, i)
                 kr = D(value, {"T": value * slope})
-                terms.append((kr * m if m else kr, y["right"], True))
+                terms.append((kr if m is None else kr * m, y["right"], True))
             for rate, side, backwards in terms:
                 for n, order in side.items():
                     for _ in range(int(order)):

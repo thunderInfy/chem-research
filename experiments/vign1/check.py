@@ -3,7 +3,7 @@
     uv run python experiments/vign1/check.py CERTIFICATE.json MECHANISM THERMO
 
 Claim: for the mechanism and thermo files with the given SHA-256, read as printed, the reactor model of reactor.py and the
-initial state in the certificate, the temperature reaches T0 + rise, and does so for the first time in [a, b].
+initial state in the certificate, the temperature reaches T0 + rise (rise > 0), and does so for the first time in [a, b].
 
 The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w(t), one per
 variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
@@ -19,6 +19,7 @@ Trusted: this file, reactor.py, chemcert.mechanism and chemcert.reader, Python i
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from fractions import Fraction
@@ -52,12 +53,22 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def exact(text, name):
+    """The exact value of a decimal or a fraction n/d. Only plain strings, so that what `main` prints is what was checked."""
+    require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]+)?)", text),
+            f"{name} is not a string with a decimal or a fraction")
+    return Fraction(text)
+
+
 def reactor_of(problem, mechanism, thermo):
     require(problem["mechanism"] == sha256(mechanism) and problem["thermo"] == sha256(thermo),
             "not the files of the certificate")
-    return Reactor(read_mechanism(Path(mechanism).read_text(encoding="latin-1")), read_thermo(thermo),
-                   Fraction(problem["t0"]), Fraction(problem["pressure"]),
-                   {n: Fraction(v) for n, v in problem["moles"].items()}, problem["base"])
+    t0, pressure, base = exact(problem["t0"], "t0"), exact(problem["pressure"], "pressure"), problem["base"]
+    moles = {n: exact(v, f"the amount of {n}") for n, v in problem["moles"].items()}
+    require(t0 > 0 and pressure > 0, "t0 or pressure is not positive")
+    require(all(v >= 0 for v in moles.values()) and any(moles.values()), "a negative amount, or no amounts")
+    require(type(base) is list and len(set(base)) == len(base), "base is not a list of different species")
+    return Reactor(read_mechanism(Path(mechanism).read_text(encoding="latin-1")), read_thermo(thermo), t0, pressure, moles, base)
 
 
 class Model:
@@ -131,7 +142,9 @@ def _check(certificate, mechanism, thermo):
     require(type(tick) is int and type(order) is int and 1 <= order <= 60, "tick or order")
     a, b = certificate["a"], certificate["b"]
     require(type(a) is int and type(b) is int and 0 <= a <= b, "the interval [a, b]")
-    target = ball(Fraction(problem["t0"]) + Fraction(problem["rise"]))
+    rise = exact(problem["rise"], "rise")
+    require(rise > 0, "rise is not positive: T0 + rise is reached at the start")  # with a = 0 nothing below would notice
+    target = ball(Fraction(problem["t0"]) + rise)
     now, last, w_last, reached = 0, model.start, [arb(0)] * n, False
     for number, piece in enumerate(certificate["pieces"]):
         length, parts = piece["length"], len(piece["w"])
@@ -190,9 +203,10 @@ def main():
         print(f"UNKNOWN: rejected, {error}")
         return 1
     problem = certificate["problem"]
+    relative = f", relative {above((b - a) / a, '.2e')}" if a else ""
     print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
           f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
-          f"[{below(a, '.13e')}, {above(b, '.13e')}] s, width {above(b - a, '.2e')} s, relative {above((b - a) / a, '.2e')}")
+          f"[{below(a, '.13e')}, {above(b, '.13e')}] s, width {above(b - a, '.2e')} s{relative}")
     print(f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
           f"{time.perf_counter() - begin:.1f} s")
     return 0

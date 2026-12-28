@@ -1,7 +1,9 @@
 """Proven ignition delays (experiments/vign1): the model against Cantera and differences, a small system against a quadrature
 that uses none of our code, a cheap hydrogen certificate, and certificates that have to be rejected."""
 import copy
+import json
 import math
+import re
 import sys
 from fractions import Fraction as F
 from pathlib import Path
@@ -18,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OURS = "check", "search", "reactor"
 theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
 sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
-from check import GUARD, check, reactor_of  # noqa: E402
+from check import GUARD, check, main, reactor_of  # noqa: E402
 from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
 sys.path.remove(str(ROOT / "experiments" / "vign1"))
 for name in OURS:
@@ -102,21 +104,77 @@ def tampered(certificate):
 
     def fraction(c, piece):
         piece["p"][0][0] = float(piece["p"][0][0])
+
+    def no_rise(rise):  # with a = 0 nothing is checked before a, and T0 + rise is passed at the end of the first piece
+        def change(c, piece):
+            del c["pieces"][1:]
+            c["problem"]["rise"], c["a"], c["b"] = rise, 0, c["pieces"][0]["length"]
+        return change
+
+    def problem(**fields):
+        return lambda c, piece: c["problem"].update(fields)
     return [changed("one coefficient", "too slowly", coefficient), changed("one bound", "too slowly", shrink),
             changed("all bounds", "jump|too slowly", shrink_all), changed("a piece dropped", "jump", drop),
             changed("a negative bound", "not positive", negative), changed("a too late", "before a", later),
             changed("b too early", "at b", earlier), changed("last piece missing", "before", short),
             changed("another initial state", "jump", state), changed("another file", "files", mechanism),
-            changed("a float", "integer", fraction)]
+            changed("a float", "integer", fraction),
+            changed("rise below 0", "rise", no_rise("-10")), changed("rise 0", "rise", no_rise("0")),
+            # the same numbers for the checker, but not what a reader takes the printed claim for
+            changed("t0 a float", "string", problem(t0=1100.0)), changed("rise a float", "string", problem(rise=400.0)),
+            changed("moles a bool", "string", problem(moles={"A": True, "B": "0.000001"})),
+            changed("a line break", "string", problem(t0="1100\n")), changed("an underscore", "string", problem(t0="1_100")),
+            changed("negative moles", "negative", problem(moles={"A": "-1", "B": "-0.000001"})),
+            changed("negative pressure", "pressure", problem(pressure="-101325")),
+            changed("base a string", "base", problem(base="AC")), changed("base twice", "base", problem(base=["A", "A"]))]
 
 
 def test_tampered_certificates_are_rejected(small):
     certificate, files = small
     check(certificate, *files)
+    wrong = []
     for name, other, message in tampered(certificate):
-        with pytest.raises(Rejected, match=message):
+        try:
             check(other, *files)
-            pytest.fail(name)
+            wrong.append(f"{name}: accepted")
+        except Rejected as error:
+            if not re.search(message, str(error)):
+                wrong.append(f"{name}: {error}")
+    assert not wrong
+
+
+def test_interval_from_zero(small, tmp_path, monkeypatch, capsys):
+    """a = 0 is a weaker claim, and true; its interval has no relative width to print."""
+    certificate, files = small
+    path = tmp_path / "certificate.json"
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
+    for a, relative in ((certificate["a"], True), (0, False)):
+        path.write_text(json.dumps({**certificate, "a": a}))
+        assert main() == 0
+        out = capsys.readouterr().out
+        assert out.startswith("VERIFIED") and ("relative" in out) == relative
+    assert "[0/1, " in out
+
+
+ALL_ZERO = " ".join(f"{n}/0/" for n in ("A", "B", "C", "D2", "P+", "E"))
+
+
+def test_third_body_forms(tmp_path):
+    """[M] is 0 if every efficiency is 0, and forms whose rate the model would get wrong are refused."""
+    def reactor(line, names=""):
+        files = tmp_path / "mech.txt", tmp_path / "therm.txt"
+        text = mechanism_text(line + "\nA+B=>C+B 2.5E12 0 3000")
+        files[0].write_text(text.replace("SPECIES\n", f"SPECIES\n{names} "))
+        files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
+        return reactor_of(problem_of(files, 1100, 101325, {"A": "1"}, ["A", "C"]), *files)
+    assert reactor("A+M=>B+M 1.0E13 0 3000").at(float).f([1100.0, 0.0])[1] > 0
+    assert reactor("A+M=>B+M 1.0E13 0 3000\n" + ALL_ZERO).at(float).f([1100.0, 0.0]) == [0, 0]
+    reactor("A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/")
+    with pytest.raises(ValueError, match="besides"):
+        reactor("A+M(+M)=>B+M(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/")
+    for name, line in (("T", "A+T=>B+T 1.0E13 0 3000"), ("m", "A(+m)=>B(+m) 1.0E13 0 3000\nLOW/1E16 0 3000/")):
+        with pytest.raises(ValueError, match="named T or m"):
+            reactor(line, name)
 
 
 def test_species_that_only_collides(tmp_path):
