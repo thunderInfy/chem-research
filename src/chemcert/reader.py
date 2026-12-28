@@ -363,4 +363,8 @@ def _side(text, names, line, equation):
 
 def read_reactions(text: str) -> list:
     from chemcert.mechanism import read_mechanism  # here, because mechanism imports this module
-    return [Reaction(r.line, r.equation, r.arrow != "=>", r.reverse is not None, r.nu) for r in read_mechanism(text).reactions]
+    return reactions_of(read_mechanism(text))
+
+
+def reactions_of(mechanism) -> list:
+    return [Reaction(r.line, r.equation, r.arrow != "=>", r.reverse is not None, r.nu) for r in mechanism.reactions]

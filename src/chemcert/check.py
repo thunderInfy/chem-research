@@ -2,7 +2,7 @@
 
 Usage: python -m chemcert.check CERTIFICATES.json THERMO [--reactions FILE]
 
-Trusted base: this file, chemcert.reader (and yaml_reader for YAML input), Python integers and fractions, and
+Trusted base: this file, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), Python integers and fractions, and
 python-flint's ball arithmetic, which is used only for ln(Tmid).
 
 Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps at Tmid are J = A c with rows cp/R,
@@ -13,12 +13,14 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from fractions import Fraction
 from math import comb
 
 from flint import arb, ctx, fmpq
 
-from chemcert.reader import ReadError, read_reactions, read_thermo
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import ReadError, reactions_of, read_thermo
 
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
@@ -310,14 +312,22 @@ def sha256(path):
 
 def check_file(certificates_path, thermo_path, reactions_path=None):
     """Return (list of (label, verdict), list of problems)."""
+    accepted, problems, _ = check_certificates(certificates_path, thermo_path, reactions_path)
+    return [(f"{cert['species'] or 'reactions'}: {cert['claim']}", cert["verdict"]) for cert in accepted], problems
+
+
+def check_certificates(certificates_path, thermo_path, reactions_path=None):
+    """Return (accepted certificates, list of problems, remarks of the readers)."""
     with open(certificates_path, encoding="utf-8") as handle:
         certificates = json.load(handle)
     thermo = read_thermo(thermo_path)
-    thermo_hash = sha256(thermo_path)
+    thermo_hash, remarks = sha256(thermo_path), list(thermo.remarks)
     reactions = reactions_hash = None
     if reactions_path:
         with open(reactions_path, encoding="latin-1") as handle:
-            reactions = read_reactions(handle.read())
+            mechanism = read_mechanism(handle.read())
+        reactions = reactions_of(mechanism)
+        remarks += mechanism.remarks
         reactions_hash = sha256(reactions_path)
     accepted, problems = [], []
     missing = {(name, claim) for name, species in thermo.species.items() for claim in claims_for(species)}
@@ -337,9 +347,13 @@ def check_file(certificates_path, thermo_path, reactions_path=None):
             problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
         else:
             missing.discard((cert["species"], cert["claim"]))
-            accepted.append((label, cert["verdict"]))
+            accepted.append(cert)
     problems += [f"{name or 'reactions'}: {claim}: no accepted certificate" for name, claim in sorted(missing, key=str)]
-    return accepted, problems
+    if len({str(cert.get("rounding")) for cert in certificates}) > 1:
+        problems.append("the certificates mix several rounding rules")
+    if len({str(cert.get("threshold")) for cert in certificates if cert.get("claim") in (G_JUMP, LN_KC)}) > 1:
+        problems.append("the certificates mix several thresholds")
+    return accepted, problems, remarks
 
 
 def main():
@@ -348,11 +362,24 @@ def main():
     parser.add_argument("thermo")
     parser.add_argument("--reactions")
     args = parser.parse_args()
-    accepted, problems = check_file(args.certificates, args.thermo, args.reactions)
+    accepted, problems, remarks = check_certificates(args.certificates, args.thermo, args.reactions)
     for problem in problems:
         print("REJECTED", problem)
+    for claim in dict.fromkeys(cert["claim"] for cert in accepted):
+        same = [cert for cert in accepted if cert["claim"] == claim]
+        counts = Counter(cert["verdict"] for cert in same)
+        print(f"{claim}: " + ", ".join(f"{counts[v]} {v}" for v in ("VERIFIED", "REFUTED", "UNKNOWN") if counts[v]))
+        if claim in (G_JUMP, LN_KC) and same[0].get("threshold") is not None:
+            entries = [entry for cert in same if cert["verdict"] == "VERIFIED"
+                       for entry in cert["witness"].get("jumps", [cert["witness"]])]
+            above = sum(entry["exceeds_threshold"] == "YES" for entry in entries)
+            print(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size")
+        for text in same[0]["assumptions"]:
+            print(f"  {text}")
+    for remark in remarks:
+        print(f"Reader: {remark}")
     for verdict in ("VERIFIED", "REFUTED", "UNKNOWN"):
-        count = sum(v == verdict for _, v in accepted)
+        count = sum(cert["verdict"] == verdict for cert in accepted)
         print(f"{count:5d} {verdict}" + (" (no claim made)" if verdict == "UNKNOWN" else " certificates accepted"))
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0

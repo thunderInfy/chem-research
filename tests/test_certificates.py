@@ -220,6 +220,8 @@ def test_checker_command_line(certificates, tmp_path):
     path.write_text(json.dumps(certificates))
     good = run("chemcert.check", path, FILE, "--reactions", FILE)
     assert good.returncode == 0 and "OK: every certificate checks" in good.stdout
+    for text in ("g/RT-jump: ", "rounded to nearest", "exact as printed", "jumps exceed 3/500000000 in size"):
+        assert text in good.stdout
     path.write_text(json.dumps(certificates[1:]))
     assert run("chemcert.check", path, FILE, "--reactions", FILE).returncode == 1
 
@@ -262,3 +264,25 @@ def test_negative_threshold_is_rejected(certificates, tmp_path):
     assert sum("the threshold is negative" in text for text in problems(changed, tmp_path)) == 2
     assert run("chemcert", FILE, "--threshold=-1").returncode == 2
 
+
+
+@pytest.mark.parametrize("claim, change, message", [
+    (check.CP_POSITIVE, {"rounding": "truncate"}, "rounding rules"), (check.G_JUMP, {"threshold": "1000"}, "thresholds"),
+    (check.G_JUMP, {"threshold": None}, "thresholds")])
+def test_certificates_share_their_settings(certificates, tmp_path, claim, change, message):
+    """One certificate with a looser setting than the others would be counted with them."""
+    changed = copy.deepcopy(certificates)
+    cert = find(changed, "JOINT", claim)
+    cert.update(change)
+    if "threshold" in change:
+        cert["witness"]["exceeds_threshold"] = None if change["threshold"] is None else "NO"
+    (found,) = problems(changed, tmp_path)
+    assert message in found
+
+
+def test_checker_prints_what_the_readers_ignored(tmp_path):
+    path, file = tmp_path / "certificates.json", tmp_path / "remark.inp"
+    file.write_text(FILE.read_text() + "\nH2=2H 1 0 0\n")
+    assert run("chemcert", file, "--reactions", file, "--out", path).returncode == 0
+    result = run("chemcert.check", path, file, "--reactions", file)
+    assert result.returncode == 0 and "Reader: " in result.stdout, result.stdout + result.stderr
