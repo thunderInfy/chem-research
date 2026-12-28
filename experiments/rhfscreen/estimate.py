@@ -10,7 +10,7 @@ NOTHING HERE IS A PROOF, and nothing here is a certificate. PLAN.md says what is
     uv run experiments/rhfscreen/estimate.py table he-hcp     # stage 1 for one crystal of CRYSTALS
     uv run experiments/rhfscreen/estimate.py converge he-hcp  # the gap at other grids and cutoffs
     uv run experiments/rhfscreen/estimate.py constants he-hcp # stage 2: gap, b(a), c_w; then, with cutoffs in Ry:
-    ... loss he-hcp 400 600;  size he-hcp;  rehearse he-hcp 20 600 0.5;  verdict he-hcp
+    ... loss he-hcp 400 600;  size he-hcp;  rehearse he-hcp 20 600 0.5;  verdict he-hcp;  gaps he-hcp
 Each writes its section of results.toml. A prime marks equations of notes/rhf-kgrid-3d.md; (6N) and (8N) are the forms of
 notes/rhf-block-kpoint.md. Energies in Ry, lengths in bohr, K in 1/bohr. k and G are in units of the reciprocal basis B.
 """
