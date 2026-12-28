@@ -411,3 +411,14 @@ def test_rejects_a_wrong_norm_of_the_trial_vector(pair):
     G, _ = q.waves((1, 1, 1), 2, 7)
     with pytest.raises(q.NotProven, match="norm of the trial vector"):
         q.positive(pair, (1, 1, 1), 2, 1, 7, 1, 0, 1, 0, (G, np.full(len(G), 2**20), 2**60), 3)
+
+
+def test_hypotheses_on_k_and_on_the_potential():
+    for j, m in (((0, 0, 0), -2), ((0, 0, 0), 0), ((0, 0, 0), 2.0), ((0.5, 0, 0), 2), ((np.int64(1), 0, 0), 2), ((True, 0, 0), 2), ((1, 0), 2)):
+        with pytest.raises(q.NotProven, match="three Python integers"):
+            q.waves(j, m, 3)
+        with pytest.raises(q.NotProven, match="three Python integers"):
+            q.count_waves(j, m, 3)
+    for wrong in ({"a": "-7.4"}, {"psp": {**q.HELIUM, "r": "-0.2"}}, {"psp": {**q.HELIUM, "Z": "-2"}}):
+        with pytest.raises(q.NotProven, match="r_loc > 0"):
+            q.Potential({}, g2=3, far=None, **wrong)

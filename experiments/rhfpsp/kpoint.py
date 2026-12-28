@@ -21,6 +21,10 @@ numpy for integer arrays (int64 with stated bounds, and arrays of Python integer
 which is of the same kind. Not trusted, and never used in a statement: scipy, BLAS, LAPACK, the trial vector, the Cholesky factor, the
 choice of sigma, the weights w, the density rho, the rational coefficients. A statement that cannot be proven raises NotProven.
 
+Hypotheses on the input: k = j/m with Python integers, m > 0; a > 0, r_loc > 0, Z >= 0; all three are checked. Parameters are exact:
+strings, integers or Fractions, and a float means its exact binary value. The attributes of a Potential are not changed after it is
+made. The convolution is exact (section 7).
+
 Units: everything after the enclosures is divided by u, so kinetic energies are |K|^2, K = G + j/m with integer triples j. E and F
 are bounds on |K|^2. Energies that are given or printed (a has none; b, nu, U, l) are in Ry. "Rayleigh" is what the note calls u in (6).
 """
@@ -124,8 +128,13 @@ class Box:
         return out
 
 
+def need_k(j, m):
+    need(len(j) == 3 and all(type(i) is int for i in (*j, m)) and m > 0, "k = j/m needs three Python integers j and a Python integer m > 0")
+
+
 def count_waves(j, m, cut):
     """Number of K = G + j/m with |K|^2 <= cut, without listing them: an interval of z for each x, y, by integer square roots."""
+    need_k(j, m)
     top, total = (Fr(cut) * m * m).__floor__(), 0
     reach = isqrt(top) // m + max(map(abs, j)) // m + 2
     for x in range(-reach, reach + 1):
@@ -140,6 +149,7 @@ def count_waves(j, m, cut):
 
 def waves(j, m, cut):
     """All G with |G + j/m|^2 <= cut and the integers m^2 |G + j/m|^2, in increasing order, checked against count_waves."""
+    need_k(j, m)
     top = (Fr(cut) * m * m).__floor__()
     reach = isqrt(top) // m + max(map(abs, j)) // m + 2
     need((m * (reach + 1) + max(map(abs, j)))**2 * 3 < 2**62, "|K|^2 may not fit into 64 bits")
@@ -158,6 +168,7 @@ def waves(j, m, cut):
 
 def check_list(G, t, j, m, cut):
     """The list holds every wave up to cut once: no repetition, right |K|^2, all inside, and as many as count_waves says."""
+    need_k(j, m)
     need(G.dtype == t.dtype == np.int64 and t.ndim == 1 and G.shape == (len(t), 3), "the waves must be int64 arrays, N x 3 and N")
     largest = max(-int(G.min()), int(G.max())) if len(G) else 0
     need((m * largest + max(map(abs, j)))**2 * 3 < 2**62, "a wave in the list is so large that |K|^2 may not fit into 64 bits")
@@ -180,6 +191,7 @@ class Potential:
     whatever they are, delta is measured against the enclosures, so a wrong list costs a larger delta and never a wrong statement."""
 
     def __init__(self, rho, a=A_HE, psp=HELIUM, g2=G2, far=G2_FAR, rational=None):
+        need(Fr(a) > 0 and Fr(psp["r"]) > 0 and Fr(psp["Z"]) >= 0, "need a > 0, r_loc > 0, Z >= 0")
         ctx.prec = 128
         self.a, self.g2, self.psp = ball(a), g2, {name: ball(x) for name, x in psp.items()}
         self.unit, self.kappa, self.omega = (2 * arb.pi() / self.a)**2, 8 / (arb.pi() * self.a), self.a**3 / 4
@@ -199,7 +211,7 @@ class Potential:
         if rational is None:
             rational = [round(fraction(x.mid()) * 2**WBITS) for x in W]
         rational = list(rational)
-        need(len(rational) == len(W) and all(isinstance(i, (int, np.integer)) for i in rational), "`rational` needs one integer per orbit")
+        need(len(rational) == len(W) and all(type(i) is int or isinstance(i, np.integer) for i in rational), "`rational` needs one integer per orbit")
         rational = [int(i) for i in rational]                                 # delta, W, square and modulus all come from this list
         delta = sum((int(size) * abs(x - ball(Fr(i, 2**WBITS))) for x, i, size in zip(W, rational, self.sizes)), arb(0))
         self.delta = above(delta)                                             # norm of H/u - H_rat, at every k
