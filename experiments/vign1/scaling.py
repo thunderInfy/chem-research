@@ -17,7 +17,7 @@ from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import numpy as np  # noqa: E402
-from flint import arb, arb_series, ctx  # noqa: E402
+from flint import arb, arb_poly, arb_series, ctx  # noqa: E402
 from scipy.integrate import solve_ivp  # noqa: E402
 from scipy.linalg import expm  # noqa: E402
 
@@ -27,7 +27,7 @@ from chemcert.mechanism import read_mechanism  # noqa: E402
 from chemcert.reader import read_thermo  # noqa: E402
 from growth import comparison  # noqa: E402
 from reactor import Reactor  # noqa: E402
-from search import AIR, CACHE, H2_FILES, step, taylor  # noqa: E402
+from search import AIR, CACHE, H2_FILES, taylor  # noqa: E402
 
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
 CASES = {  # files, T0, moles, base species
@@ -44,11 +44,28 @@ def seconds(function, repeat):
     return (time.perf_counter() - begin) / repeat
 
 
+def step(rows, tolerance, h):
+    """The rule of search.step. The last coefficients of a high degree are beyond the range of a float."""
+    degree = len(rows[0]) - 1
+    for _ in range(30):
+        size = [1.0] + [max(float(abs(c)) * h**k for k, c in enumerate(row[:4])) for row in rows[1:]]
+        new = min(float((arb(tolerance * s) / abs(row[k])).root(k)) for row, s in zip(rows, size) for k in (degree - 1, degree)
+                  if row[k] != 0)
+        done, h = abs(new / h - 1) < 0.01, new
+        if done:
+            break
+    return h
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("case", choices=CASES)
     parser.add_argument("--points", type=int, default=8, help="where the step size is measured")
     parser.add_argument("--steps", type=int, default=1500, help="of the growth measurement")
+    parser.add_argument("--tolerance", type=float, default=1e-16, help="of the Taylor pieces, as in search.py")
+    parser.add_argument("--degree", type=int, default=24, help="of the Taylor pieces")
+    parser.add_argument("--settle", type=int, default=5, help="Taylor steps before a step size is measured: they damp the error "
+                        "of the float trajectory in the fast directions, which shortens the steps")
     args = parser.parse_args()
     files, t0, moles, base = CASES[args.case]
     mechanism, thermo = read_mechanism(files[0].read_text(encoding="latin-1")), read_thermo(files[1], skip_unreadable=True)
@@ -104,21 +121,27 @@ def main():
                   + " ".join(f"{v:9.2e}" for v in local), flush=True)
 
     model = Model(reactor)
+    bits = max(COARSE, 30 - int(np.log2(args.tolerance) * 1.5))
     middle = [arb(float(v)) for v in path.sol(times[args.steps // 2])]
     ctx.prec = COARSE
     jacobian = seconds(lambda: model.at.f(middle, True), 3)
-    ctx.prec, ctx.cap = FINE, 13
-    series = [arb_series([v, *[v / 3**k for k in range(1, 13)]]) for v in middle]
+    terms = args.degree // 2
+    ctx.prec, ctx.cap = max(FINE, bits), terms + 1
+    series = [arb_series([v, *[v / 3**k for k in range(1, terms + 1)]]) for v in middle]
     defect = 2 * seconds(lambda: model.at.f(series), 2)
 
     where = np.linspace(0, args.steps, args.points + 1).astype(int)
     where = (where[1:] + where[:-1]) // 2
-    ctx.prec = COARSE
+    ctx.prec = bits
     steps, h, begin = [], 1e-7, time.perf_counter()
     for k in where:
-        h = step(taylor(model, [arb(float(v)) for v in path.sol(times[k])], 24), 1e-16, h)[0]
+        x = [arb(float(v)) for v in path.sol(times[k])]
+        for _ in range(args.settle + 1):
+            rows = taylor(model, x, args.degree)
+            h = step(rows, args.tolerance, h)
+            x = [arb_poly(row)(arb(h)).mid() for row in rows]
         steps.append(h)
-    expand = (time.perf_counter() - begin) / args.points
+    expand = (time.perf_counter() - begin) / args.points / (args.settle + 1)
     widths = np.diff(times)
     count = float((widths / np.interp(np.arange(args.steps), where, steps)).sum())
     parts = float(np.maximum(widths * rates / 0.05, np.diff(path.sol(times)[0]) / 2).sum())
