@@ -248,11 +248,22 @@ def count_exact(d, k, G, X, u, nu, a, b, ecut, far=300.0):
     return s - base.factor_residual(S, 30) - loss, n
 
 
+def weighted(r2, T, rho, nu, ab):
+    """`weighted` of ../rhfpsp/estimate.py with sigma down to 1e-4. Its smallest sigma, 0.02, leaves no positive denominator when rho is
+    as close to nu as at X here (0.045 Ry)."""
+    best = np.inf
+    for (a, b), sigma in product(ab, np.geomspace(1e-4, 1, 60)):
+        A = sigma * (a * T - b) + (1 - sigma) * nu - rho
+        if A.min() > 0:
+            best = min(best, (r2 / A).sum())
+    return best
+
+
 def residual_loss(T, HX, X, nu, ab):
     """(6) with one residual per band. Assumed: the losses add, with the larger u in every denominator. Returns u and the loss."""
     u = (X * HX).sum(0)
     R = HX - X @ (X.T @ HX)
-    return u, sum(base.weighted(R[:, j]**2, T, u.max(), nu, ab) for j in range(X.shape[1]))
+    return u, sum(weighted(R[:, j]**2, T, u.max(), nu, ab) for j in range(X.shape[1]))
 
 
 # --- results --------------------------------------------------------------------------------------------------------------
@@ -341,7 +352,7 @@ def constants():
 def linear():
     c, z = crystal(), stored()["constants"]
     nu, ab, out = z["band3_min"] - 0.01, list(zip(z["a"], 1.01 * np.array(z["b_400Ry"]))), {"cutoff": [], "waves": [], "u_minus_l": []}
-    for ecut in (200, 300, 400, 500, 600):
+    for ecut in (200, 300, 400, 500, 600, 700, 800):
         d, total = moved(c, ecut), 0.0
         W_r = d.real_space(d.W)
         for k, w in zip(*base.grid(2)):
@@ -369,9 +380,9 @@ def sample(d, m=40, count=3):
 
 def size():
     z = stored()["constants"]
-    nu, ab = z["band3_min"] - 0.01, list(zip(z["a"], 1.01 * np.array(z["b_400Ry"])))
+    nu, ab = z["band3_min"] - 0.01, list(zip(z["a"], 1.01 * np.array(z["b_400Ry"])))[4:15:2]    # a = 0.25, 0.35, ..., 0.75
     d = moved(crystal(), 300)
-    W_r, cuts = d.real_space(d.W), (20, 25, 30, 35, 40, 50, 60, 80)
+    W_r, cuts = d.real_space(d.W), (20, 25, 30, 35, 40, 50)
     margins, waves, best_a = [np.inf] * len(cuts), [0] * len(cuts), [0.0] * len(cuts)
     for k in sample(d):
         G, _, e, U = d.solve(k, W_r, count=1, tol=1e-6)
@@ -421,7 +432,7 @@ def rehearse():
     z, s, l = (stored()[x] for x in ("constants", "size", "linear"))
     nu, ab = z["band3_min"] - 0.01, list(zip(z["a"], 1.01 * np.array(z["b_400Ry"])))
     ecut = next(E for E, x in zip(s["cutoff"], s["worst_margin"]) if x > 0)
-    trial = int(sys.argv[2]) if len(sys.argv) > 2 else 600
+    trial = int(sys.argv[2]) if len(sys.argv) > 2 else 800       # the loss at 600 Ry is too large: (9)' multiplies it by 3e4
     d = moved(crystal(), trial)
     W_r, near = d.real_space(d.W), base.ball(base.R_CUT**2 / d.unit)
     W_int = np.rint(d.W.ravel()[d.index(near)] * 2.0**40).astype(np.int64)

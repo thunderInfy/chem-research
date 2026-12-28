@@ -37,5 +37,12 @@ def test_orbits_against_the_grid(m):
     assert lih.orbits(m) == len(lih.base.grid(m)[0])
 
 
+def test_residual_bound_close_to_nu():
+    """rho 0.045 Ry below nu, as at X: only sigma < 0.02 leaves positive denominators, and (6) must still give a number."""
+    T, ab = np.linspace(0.66, 600, 50), [(0.05, 1.87), (0.45, 5.59)]
+    got = lih.weighted(np.full(50, 1e-6), T, 0.7585, 0.8038, ab)
+    assert 50e-6 / 600 < got < 50e-6 / 0.01
+
+
 def test_orbits_of_helium():
     assert lih.orbits(40) == 1661
