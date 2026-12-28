@@ -4,7 +4,8 @@
 
 For each reaction direction with two reactant molecules we ask: is k(T) <= F k_lim(T) at every T in [Ta, Tb]? The user
 gives F, Ta and Tb. The answer is VERIFIED (proved on pieces that cover the range), REFUTED (proved false at one exact
-temperature) or UNKNOWN. Each comes with a certificate that a separate small program checks.
+temperature) or UNKNOWN. Each comes with a certificate that a separate small program checks. A later section asks the same
+for all reactions of A + B together.
 
 Other tools compare rate constants with the collision limit at sample temperatures, so finding rates above it is not a
 result in itself. What we add is the whole range and the certificate. We found no precedent for that in what we read
@@ -168,12 +169,94 @@ violations.
   n-heptane 1 and 2, JetSurF 3 and 3. All had a ratio within 12 % of F. Example: GRI 53f, HCCO+O, at F = 1 on
   300-2500 K, 0.969 becomes 1.060.
 
+## All reactions of A + B together
+
+k_lim bounds what A + B can do in total, so with `--total` we compare the sum of k over all reactions that consume A + B,
+whatever the products, with F k_lim. The verdicts and the certificate are of the same kind; `chemcert.collision_total_check`
+checks them. It reads the input files and works out the pairs, their channels, what is left out and the kind of each
+pair itself.
+
+**What is summed.** Every direction tested above with these reactants: forward, explicit reverse and reverse from thermo,
+each line and direction once. A direction that gives back its own reactants would be left out and listed; there is none
+in these files. High-pressure limits are not in the sum.
+
+**What is left out decides what a verdict means**, so there are three kinds of pair:
+
+| Kind | Left out | VERIFIED | REFUTED |
+|---|---|---|---|
+| complete | nothing | the total is within F k_lim | the total exceeds it |
+| complete for [M] -> 0 | only A + B (+M) and A + B + M, whose rates vanish as [M] -> 0 | the same, but only in the limit [M] -> 0 | the same in that limit; at every pressure if no left-out rate is negative |
+| incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative |
+
+The checker proves for each falloff line that k -> 0 as [M] -> 0 on the whole range. This holds for the Lindemann form, for
+SRI, and for TROE if Fcent(T) > 0. One line fails, JetSurF 1961 (`C6H5(+M)=o-C6H4+H(+M)`), and makes its pair incomplete.
+"No left-out rate is negative" means that no printed A is; the certificate states it. This held for every pair here.
+
+| Mechanism | T / K | complete | complete for [M] -> 0 | incomplete | REFUTED only in total |
+|---|---|---|---|---|---|
+| GRI-Mech 3.0 | 500-2000 | 2/2/0/0 of 297 | 0 of 36 | - | 0 |
+| | 300-2500 | 3/2/2/0 of 297 | 0 of 36 | - | 0 |
+| LLNL hydrogen | both | 0 of 19 | 0 of 3 | - | 0 |
+| LLNL n-heptane 3.1 | 500-2000 | 21/15/2/0 of 2602 | 0 of 28 | - | 0 |
+| | 300-2500 | 29/23/17/11 of 2602 | 0 of 28 | - | 1/0/0/0 |
+| JetSurF 2.0 | 500-2000 | 17/10/7/5 of 1607 | 0 of 149 | 0 of 2 | 1/0/0/0 |
+| | 300-2500 | 26/14/10/8 of 1591 | 0 of 149 | 1/0/0/0 of 6 | 6/0/0/0 |
+
+Each cell gives the number of pairs REFUTED at F = 1 / 2 / 10 / 100. The rest are VERIFIED; none is UNKNOWN. A sum with
+one channel counts too: on 500-2000 K, 128 pairs of GRI, 8 of hydrogen, 665 of n-heptane and 618 of JetSurF have
+several. Without a main sum are pairs whose every direction is left out (4, 3, 15 and 94), pairs without k_lim (0, 0, 77
+and 38), and directions with three or more molecules that belong to no pair (8, 0, 8 and 75). The output lists them.
+
+**Which pairs exceed k_lim only in total?** Seven, all complete, all at F = 1 only and by at most 38 %. None exceeds
+twice k_lim only in total. So the sum adds little to the list of violations in these files.
+
+| Pair | sum/k_lim, at least | every single direction is below | channels, k/k_lim at that T |
+|---|---|---|---|
+| JetSurF O+tC4H9 | 1.384 at 300 K; 1.262 at 500 K | 0.699; 0.637 | 1769f and 1770f, 0.69 each |
+| JetSurF O+NC12H26 | 1.375 at 2500 K | 0.242 | 3424f-3428f, 0.24 each; 3423f, 0.18 |
+| JetSurF O+NC11H24 | 1.311 at 2500 K | 0.253 | 3003f-3006f, 0.25 each; 3002f, 0.18; 3007f, 0.12 |
+| JetSurF O+NC10H22 | 1.227 at 2500 K | 0.262 | 2850f-2853f, 0.26 each; 2849f, 0.19 |
+| JetSurF O+NC9H20 | 1.146 at 2500 K | 0.273 | 2704f-2706f, 0.27 each; 2703f, 0.20; 2707f, 0.13 |
+| JetSurF O+NC8H18 | 1.059 at 2500 K | 0.286 | 2567f-2569f, 0.28 each; 2566f, 0.21 |
+| n-heptane HCO+OH | 1.052 at 300 K | 0.536 | 235f, 0.53; 283r, 0.52; 269r, 7e-16 |
+
+O+tC4H9 is the only one on 500-2000 K. In every case the excess is spread over several channels of similar size; none is
+one channel just below k_lim with small additions. All seven survive within the printed digits. That bound is
+conservative, since it takes all rate, thermo and transport numbers at their worst together. We recomputed O+tC4H9,
+O+NC12H26 and HCO+OH with separate code from typed-in numbers and got the same ratios.
+
+- **O+tC4H9.** Lines 1769 (iC4H8+OH) and 1770 (CH3COCH3+CH3) have the same rate, `1.80E+14 0.00 0.0`. For the other
+  butyl radicals and for propyl the file has 9.60E+13 on one line. Perhaps 1.8e14 was meant as the total and entered
+  for both products. That is a guess: we did not read the source of the rate.
+- **O + n-alkane.** The channels remove H at different sites, so they are different reactions and none is listed twice.
+  Every two equivalent CH2 groups add the same rate (`3.65E+01 3.75 825`), while k_lim grows slowly with the chain
+  length.
+- **HCO+OH.** 283r is HCO+OH=>HOCHO, printed without (+M). It may be a high-pressure value; see the caveat below.
+
+**With high-pressure limits.** The output has a second sum that adds the high-pressure limit of A + B (+M). For a
+chemically activated system the two-product channels vanish as P -> infinity, so this sum can count the same collisions
+twice. A REFUTED there is true of the mechanism as written, but its cause is ambiguous. We base nothing on it. On
+500-2000 K it is REFUTED for 1/0/0/0 of 28 pairs in GRI, 0 of 2 in hydrogen, 6/5/4/2 of 33 in n-heptane and 4/4/1/0 of
+237 in JetSurF. Each of these also has a single direction REFUTED at that F, on 300-2500 K too.
+
+The same ambiguity is in some main sums. An association A + B = AB printed without (+M) is a two-molecule reaction for
+us, although it may be a high-pressure value. On 500-2000 K, 510 pairs in n-heptane, 204 in JetSurF, 1 in GRI and none in
+hydrogen have one, including 15 of the 21 and 4 of the 17 REFUTED at F = 1.
+
+**Sampling.** For the seven pairs, testing the two ends of the range misses none. The grid 300, 600, ..., 2400 K misses
+O+NC8H18 and O+NC9H20 because it stops before 2500 K, and 600, 900, ..., 1800 K misses O+tC4H9 because it starts after
+500 K.
+
+**Prior art.** RMG and ChemCheck compare each reaction with the limit separately, by their code and paper. So do
+Arrhenius.jl and, by their description, Killingsworth et al. We could read only the abstract of the KAUST tool, and not
+Chen et al. (2017). In a short search we found no precedent for testing the sum, in what we read.
+
 ## Limits
 
 - Only these four mechanisms, and only at F = 1, 2, 10, 100.
-- We did not test the sum over all reactions of A + B, whatever the products, which the collision rate also bounds. The
-  certificate format allows it: an item is a sum of channels with the same reactants. Of the tools we read, RMG and
-  ChemCheck test each reaction separately, and we saw none that tests this sum.
+- The sum over all reactions of A + B covers two-molecule rates only. Where A + B (+M) or A + B + M is left out, we did not
+  test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the
+  third body.
 - Not supported, and listed in the output: PLOG, Chebyshev, other rate forms, FORD/RORD orders, non-integer coefficients,
   charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for
   one of these reasons.
@@ -193,6 +276,13 @@ violations.
 | LLNL hydrogen | `h2_v1b_mech.txt h2_v1a_therm.txt h2_v1a_tran.txt` | |
 | LLNL n-heptane 3.1 | `nc7_ver3.1_mech.txt n_heptane_v3.1_therm.dat.txt n_heptane_v3.1_transport.txt` | `--duplicates first --repair-columns` |
 | JetSurF 2.0 | `Mech_JetSurF2.0.txt Thermdat.txt Trandat.txt` | `--duplicates first --skip-unreadable` |
+
+For all reactions of A + B together, add `--total` and use the other checker:
+
+    uv run --locked python -m chemcert collision cache/grimech30.dat cache/thermo30.dat cache/transport.dat \
+        --range 500 2000 --factor 1 2 10 100 --total --out out/gri-total.json
+    uv run --locked python -m chemcert.collision_total_check out/gri-total.json \
+        cache/grimech30.dat cache/thermo30.dat cache/transport.dat
 
 `--no-half` and `--integral "(1,1)*"` give the other definitions. The certificates are 9 kB to 1.1 MB, so they are not in
 the repository. The sources of the input files, with hashes, are in `data/inputs.toml`.
