@@ -97,14 +97,15 @@ def check_file(certificates_path, reactions_path, thermo_path):
             for field, value in hashes.items():
                 require(cert[field] == value, f"different {field}")
             require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
-            require(label not in seen, "given twice")
+            key = cert["claim"], temperature(cert["T"]), exact(cert["factor"], "the factor")
+            require(key not in seen, "given twice")
             verify(cert, problem)
         except Rejected as err:
             problems.append(f"{label}: {err}")
         except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
             problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
         else:
-            seen.add(label)
+            seen.add(key)
             accepted.append(cert)
     return accepted, problems, problem
 

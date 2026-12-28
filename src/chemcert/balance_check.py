@@ -364,21 +364,24 @@ def check_file(certificates_path, reactions_path, thermo_path):
     if len(settings) != 1:
         problems.append("the certificates mix several factors or ranges")
     for cert in certificates:
-        label = f"{cert.get('claim')}" + (f", T = {cert['T']} K" if cert.get("T") else "")
+        # Only these two claims are about one T. An extra "T" in another certificate must not hide its verdict.
+        single = CLAIMS.get(str(cert.get("claim")), (None,))[0] in (AT, OWN)
+        label = f"{cert.get('claim')}" + (f", T = {cert.get('T')} K" if single else "")
         try:
             for field, value in hashes.items():
                 require(cert[field] == value, f"different {field}")
             require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
-            require(label not in seen, "given twice")
+            key = cert["claim"], temperature(cert["T"]) if single else None
+            require(key not in seen, "given twice")
             verify(cert, problem)
         except Rejected as err:
             problems.append(f"{label}: {err}")
         except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
             problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
         else:
-            seen.add(label)
+            seen.add(key)
             accepted.append((label, cert["verdict"]))
-    claims = {label.split(", T = ")[0] for label in seen}
+    claims = {claim for claim, _ in seen}
     problems += [f"{claim}: no accepted certificate" for claim in CLAIMS if claim not in claims]
     return accepted, problems, problem
 

@@ -614,3 +614,23 @@ def test_checker_does_not_import_the_search():
             "'scipy', 'numpy', 'cantera', 'ruamel.yaml') if m in sys.modules])")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.stdout.strip() == "[]", result.stderr
+
+
+def test_a_temperature_in_another_form_does_not_count_twice(files, tmp_path):
+    again = next(copy.deepcopy(c) for c in files[2] if c["claim"].startswith(AT))
+    again["T"] += ".0"
+    assert any("given twice" in text for text in problems(files, files[2] + [again], tmp_path))
+
+
+def test_an_extra_temperature_does_not_hide_a_verdict(files, tmp_path):
+    """The verdict lines are those of the claims about the range. With a "T" the line was not printed, and the same
+    claim could be given once for every T."""
+    folder, _, certificates = files
+    changed = copy.deepcopy(certificates)
+    cert = next(c for c in changed if c["claim"].startswith(EVERY))
+    cert["T"] = "1000"
+    path = tmp_path / "changed.json"
+    path.write_text(json.dumps(changed))
+    result = run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat")
+    assert result.returncode == 0 and f"{cert['verdict']:<9} {cert['claim']}\n" in result.stdout
+    assert any("given twice" in text for text in problems(files, changed + [{**cert, "T": "999"}], tmp_path))

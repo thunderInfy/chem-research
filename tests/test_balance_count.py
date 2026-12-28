@@ -211,3 +211,16 @@ def test_checker_does_not_import_the_search():
     code = ("import sys, chemcert.balance_count_check; print([m for m in ('chemcert.search', 'chemcert.balance_search', "
             "'chemcert.balance_count_search', 'scipy', 'numpy', 'cantera', 'ruamel.yaml') if m in sys.modules])")
     assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout.strip() == "[]"
+
+
+def test_a_temperature_in_another_form_does_not_count_twice(tmp_path):
+    mechanism, thermo, out = tmp_path / "m.inp", tmp_path / "t.dat", tmp_path / "c.json"
+    mechanism.write_text(mechanism_text(reactions(*THREE_WAYS)))
+    thermo.write_text(thermo_text())
+    command = [sys.executable, "-m", "chemcert.balance_count", mechanism, thermo, "--temperatures", "1000", "--factors", "2",
+               "--out", out]
+    subprocess.run([str(x) for x in command], check=True, capture_output=True)
+    certificates = json.loads(out.read_text())
+    for change in ({"T": "1000.0"}, {"factor": "2.0"}, {"factor": "4/2"}):
+        out.write_text(json.dumps(certificates + [{**certificates[0], **change}]))
+        assert ["given twice" in text for text in check.check_file(out, mechanism, thermo)[1]] == [True]

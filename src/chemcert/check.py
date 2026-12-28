@@ -373,7 +373,9 @@ def main():
             entries = [entry for cert in same if cert["verdict"] == "VERIFIED"
                        for entry in cert["witness"].get("jumps", [cert["witness"]])]
             above = sum(entry["exceeds_threshold"] == "YES" for entry in entries)
-            print(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size")
+            open_ = sum(entry["exceeds_threshold"] == "UNKNOWN" for entry in entries)
+            print(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size"
+                  + (f", {open_} undecided" if open_ else ""))
         for text in same[0]["assumptions"]:
             print(f"  {text}")
     for remark in remarks:
