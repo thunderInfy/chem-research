@@ -3,15 +3,18 @@ python experiments/priorart2/their_method.py --table1            the 11 directio
 
 The collision-limit screening of Yalamanchi, Tingas, Im and Sarathy, Int. J. Chem. Kinet. 52 (2020) 599-610, doi
 10.1002/kin.21373, as we implemented it from the description, in floating point. It is not their code, and what it prints
-is not their result.
+is not their result. their_list.py compares it with the list they printed.
 
-Their rule: k_lim with the (2,2)* fit of Neufeld et al. and no factor 1/2 for A + A; T = 300, 350, ..., 2000 K; every
+Their rule: k_lim with the (2,2)* fit of Neufeld et al. (the paper writes (1,1)*, but their code and the k_coll they
+printed are those of (2,2)*) and no factor 1/2 for A + A; T = 300, 350, ..., 2000 K; every
 reaction line and direction by itself; the high-pressure limit for (+M); a PLOG line at each pressure printed in it; the
 reverse rate is kf/Kc, or the printed one; a violation is k > k_lim.
 
 Our choices where the description leaves something open: the first of several transport entries of one species counts;
 thermo polynomials are used outside the temperatures of their cards; Kc has the standard pressure 1 atm. Only lines with
-mass-action rates that our certified check can read are screened.
+mass-action rates that our certified check can read are screened. The M of a PLOG line is dropped, since its rate depends on
+the pressure already. That adds the reverse of C4H6+M=A+B+M, three lines of AramcoMech 3.0. With them we screen as many
+directions as they count in the Supporting Information, in each of their six classes; until 2026-12-28 we left them out.
 
 The comparison is with the REFUTED directions at F = 1 in experiments/survey1/results/KEY.json. --table1 also needs the
 certificates in out/survey1/ (experiments/survey1/survey.py search aramco)."""
@@ -138,6 +141,8 @@ def directions(problem, **settings):
             continue
         for way, left, rate, thermal in (("f", r.left, r.forward, False),
                                          ("r", r.right, r.reverse or r.forward, not r.reverse)):
+            if "PLOG" in r.keywords:
+                left = {name: n for name, n in left.items() if name != "M"}
             if "M" in left or sum(left.values()) != 2 or any(n not in (1, 2) for n in left.values()):
                 continue
             if way == "r" and thermal and r.arrow == "=>":

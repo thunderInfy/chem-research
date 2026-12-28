@@ -75,16 +75,22 @@ def rounding(rows):
 
 
 def known(key, channels):
-    """A mark behind the name of the mechanism: whether a finding was published before, or is found by the published method of
-    experiments/priorart2. Empty where we did not compare. The other cells stay as tools/published.json has them."""
-    if not (PRIOR / f"{key}.json").exists():
+    """A mark behind the name of the mechanism: whether a finding is in the list that Yalamanchi et al. (2020) printed for this
+    mechanism, and in their Table 1 for AramcoMech 1.3. Empty where we have no list. The list is not in the repository: it is
+    what their method as we implemented it finds, with the differences in results/printed.json. The other cells stay as
+    tools/published.json has them."""
+    lists = json.loads((PRIOR / "printed.json").read_text(encoding="utf-8"))
+    if key not in lists:
         return ""
+    ours = json.loads((PRIOR / f"{key}.json").read_text(encoding="utf-8"))["exceeding"]
+    differences = lists[key]["their method as we implemented it"]
+    listed = ({name for row in ours for name in row["channels"]} - set(differences["only in our implementation"])
+              | {row["line"] for row in differences["only in their list"]})
+    if not listed & set(channels):
+        return " [not in their list]"
     rows = json.loads((PRIOR / "table1.json").read_text(encoding="utf-8")) if key == "aramco" else []
     published = {row["number"] for row in rows if row["line"] in channels}
-    if published:
-        return f" [published for 1.3, row {min(published)}]"
-    theirs = json.loads((PRIOR / f"{key}.json").read_text(encoding="utf-8"))["exceeding"]
-    return " [their method]" if any(set(row["channels"]) & set(channels) for row in theirs) else " [neither]"
+    return f" [their list; Table 1, row {min(published)}]" if published else " [their list]"
 
 
 def findings_table(results, name, most=6):

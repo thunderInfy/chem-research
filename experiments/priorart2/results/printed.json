@@ -1,0 +1,92 @@
+{
+ "aramco": {
+  "file": "Violations_Aramco_3_300_2000K.txt",
+  "sha256": "0e1d0d19b4f4e2e94acf7c594489c8cd909b470dcf6128ed457afe9fca36636f",
+  "directions": 63,
+  "screened, by their count": 4524,
+  "screened by our implementation": 4524,
+  "their method as we implemented it": {
+   "in both": 62,
+   "only in their list": [
+    {
+     "line": "4768r",
+     "direction": "C4H71-O+OH=>C4H71-3OOH",
+     "ours, largest": 0.81
+    }
+   ],
+   "only in our implementation": [],
+   "in both, at other points": [],
+   "largest relative difference": {
+    "k": 0.0042,
+    "k_coll": 0.0046,
+    "k/k_coll": 0.0078
+   }
+  },
+  "500-2000": {
+   "certified": 33,
+   "in both": 33,
+   "only in their list": {
+    "only at temperatures outside our range": 25,
+    "transport data of a reactant: several transport entries that differ": 4
+   },
+   "only ours": []
+  },
+  "300-2500": {
+   "certified": 59,
+   "in both": 54,
+   "only in their list": {
+    "transport data of a reactant: several transport entries that differ": 4,
+    "the thermo data do not cover the range": 4
+   },
+   "only ours": [
+    [
+     "2029r"
+    ],
+    [
+     "2053r"
+    ],
+    [
+     "5790r"
+    ],
+    [
+     "5794r"
+    ],
+    [
+     "5943r"
+    ]
+   ]
+  }
+ },
+ "ffcm1": {
+  "file": "Violations_FFCM_v1_300_2000K.txt",
+  "sha256": "346c91a02864849d8ca37fc43cfada4bc80a39538bd8f2e12f52c6d0f6afb7df",
+  "directions": 4,
+  "screened, by their count": 514,
+  "screened by our implementation": 514,
+  "their method as we implemented it": {
+   "in both": 4,
+   "only in their list": [],
+   "only in our implementation": [],
+   "in both, at other points": [],
+   "largest relative difference": {
+    "k": 0.0021,
+    "k_coll": 0.003,
+    "k/k_coll": 0.0049
+   }
+  },
+  "500-2000": {
+   "certified": 1,
+   "in both": 1,
+   "only in their list": {
+    "only at temperatures outside our range": 3
+   },
+   "only ours": []
+  },
+  "300-2500": {
+   "certified": 4,
+   "in both": 4,
+   "only in their list": {},
+   "only ours": []
+  }
+ }
+}

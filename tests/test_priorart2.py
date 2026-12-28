@@ -9,10 +9,13 @@ import pytest
 from made_up import mechanism_text, thermo_text
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "experiments" / "priorart2"))
+sys.path[:0] = [str(ROOT / "experiments" / "priorart2"), str(ROOT / "experiments" / "survey1")]
+import table  # noqa: E402
+import their_list  # noqa: E402
 import their_method  # noqa: E402
 
 from chemcert import collision, collision_check  # noqa: E402
+from chemcert.mechanism import read_mechanism  # noqa: E402
 
 TRANSPORT = "\n".join(f"{name} 1 100.0 3.0 0.0 0.0 1.0" for name in ("A", "B", "C", "D2"))
 
@@ -85,6 +88,82 @@ def test_reverse_falloff_and_plog(made):
     assert ways["8r"].ratio(900.0) == pytest.approx(1 / kc / limit_at(900.0), rel=1e-9)
     assert {n: x[300] for n, x in theirs.items()} == {
         "9f": (pytest.approx(2, rel=1e-5), None), "12f": (pytest.approx(3, rel=1e-5), 10.0)}
+
+
+def test_plog_line_with_m(made):
+    """Its rate has the pressure in it already, so M is no reactant: D2+M=A+B+M has a reverse of two molecules. The same
+    line without PLOG has a third body and is not screened."""
+    ways, _, _ = made("D2+M=A+B+M 1.0 0 0\nPLOG / 1 1.0 0 0 /\nPLOG / 10 2.0 0 0 /\nD2+M=A+C+M 1.0 0 0\n"
+                      "A+B=>D2 1.0 0 0")
+    assert list(ways) == ["8r", "12f"]
+    kc = 900**2.5 * exp(-2.5) * 101325 / (8.31446261815324 * 900) * 1e-6
+    assert ways["8r"].ratio(900.0, 10.0) == pytest.approx(2 / kc / limit_at(900.0), rel=1e-9)
+
+
+# In the layout of their files, with made-up reactions and numbers
+LIST = """elementary and forward
+rxn no., rxn, Temperatures
+1 ['A + B => D2'] 300 350
+# of rxns, # of violations
+3 1
+
+plog and reverse
+rxn no., rxn, Pressure, Temperatures
+2 ["D2 + M <=> 2 A + M"] 101325.0 300
+# of rxns, # of violations(counting violation at each pressure)
+1 1
+
+Info for reactions violating at temperature 300.0
+elementary and forward
+rxn no   reaction   k   k_coll
+1 ['A + B => D2'] 4.00e+11 2.00e+11
+plog and reverse
+rxn no   reaction   pressure   k   k_coll   k_f   k_eq
+2 ["D2 + M <=> 2 A + M"] 101325.0 6.00e+11 2.00e+11 1.0 1.0
+Info for reactions violating at temperature 350.0
+elementary and forward
+rxn no   reaction   k   k_coll
+1 ['A + B => D2'] 3.00e+11 2.00e+11
+"""
+
+
+def test_reading_a_list():
+    rows, counts = their_list.read(LIST)
+    assert counts == {"elementary and forward": (3, 1), "plog and reverse": (1, 1)}
+    reactions = read_mechanism(mechanism_text(
+        "A+C=>D2 1.0 0 0\nB+A=>D2 1.0 0 0\nD2+M=2A+M 1.0 0 0\nPLOG / 1 1.0 0 0 /")).reactions
+    assert their_list.match(rows, reactions) == {
+        "9f": {(300.0, None): (4e11, 2e11), (350.0, None): (3e11, 2e11)}, "10r": {(300.0, 101325.0): (6e11, 2e11)}}
+    with pytest.raises(ValueError, match="another one"):
+        their_list.match(rows, reactions[1:] + reactions[:1])
+    with pytest.raises(ValueError, match="differ"):
+        their_list.read(LIST.replace("300 350", "300"))
+    with pytest.raises(ValueError, match="not understood"):
+        their_list.read(LIST + "something else\n")
+
+
+def test_stored_comparison_with_the_printed_lists():
+    """The counts of printed.json add up with KEY.json, and the marks of the survey follow the list."""
+    printed = json.loads(their_list.PRINTED.read_text(encoding="utf-8"))
+    assert {key: x["directions"] for key, x in printed.items()} == {"aramco": 63, "ffcm1": 4}
+    for key, x in printed.items():
+        ours = json.loads((their_method.RESULTS / f"{key}.json").read_text(encoding="utf-8"))
+        rows = x["their method as we implemented it"]
+        only = rows["only in their list"]
+        assert x["screened, by their count"] == x["screened by our implementation"] == ours["screened"]
+        assert rows["in both"] + len(only) == x["directions"]
+        assert rows["in both"] + len(rows["only in our implementation"]) == sum(len(r["channels"]) for r in ours["exceeding"])
+        assert not rows["in both, at other points"] and max(rows["largest relative difference"].values()) < 0.01
+        assert [row["line"] for row in only] == (["4768r"] if key == "aramco" else [])
+        # none of the numbers they printed is stored: our own ratio, counts of directions and differences only
+        assert all(row.keys() == {"line", "direction", "ours, largest"} for row in only) and "points" not in x
+        for name in their_method.RANGES:
+            assert x[name]["certified"] == ours[name]["certified"] == x[name]["in both"] + len(x[name]["only ours"])
+            assert not any("not explained" in reason for reason in x[name]["only in their list"])
+    assert table.known("gri30", ["1f"]) == ""
+    assert table.known("ffcm1", ["451f"]) == table.known("aramco", ["4768r"]) == " [their list]"
+    assert table.known("aramco", ["1397f"]) == " [their list; Table 1, row 6]"
+    assert table.known("aramco", ["2029r"]) == table.known("aramco", ["1646r"]) == " [not in their list]"
 
 
 def test_stored_results():
