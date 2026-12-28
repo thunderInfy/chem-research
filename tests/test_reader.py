@@ -70,11 +70,12 @@ def test_malformed_record_is_reported(offset, column, text, field):
     assert error.value.field.startswith(field)
 
 
-def twice(changed="2.50000000E+00", to="2.50000000E+00"):
-    """The file with a second JOINT entry before END, in which `changed` reads `to`."""
+def twice(changed="", to="", third=()):
+    """The file with a second JOINT entry before END, in which `changed` reads `to`, and with the lines `third`."""
     again = [line.replace(changed, to) for line in LINES[JOINT:JOINT + 4]]
+    assert not changed or again != LINES[JOINT:JOINT + 4]
     end = next(i for i, line in enumerate(LINES) if i > JOINT and line.strip() == "END")
-    return "\n".join(LINES[:end] + again + LINES[end:])
+    return "\n".join([*LINES[:end], *again, *third, *LINES[end:]])
 
 
 def test_repeated_entries():
@@ -92,8 +93,15 @@ def test_repeated_entries():
 
 
 def test_repeated_entries_that_say_the_same():
-    thermo = read_chemkin(twice("1000.000", "1000.00 "), duplicates="first")  # as in LLNL n-heptane 3.1
+    thermo = read_chemkin(twice(" 1000.00", "1000.000"), duplicates="first")  # as in LLNL n-heptane 3.1
     assert thermo.repeated == {"JOINT": False} and "The entries differ for 0: -" in thermo.remarks[-1]
+
+
+@pytest.mark.parametrize("changed, to, third", [
+    ("H   1", "H   2", ()), ("-7.45375000E+02", "-7.00000000E+02", LINES[JOINT:JOINT + 4])])
+def test_repeated_entries_that_differ(changed, to, third):
+    """In the composition only, or only in the second of three."""
+    assert read_chemkin(twice(changed, to, third), duplicates="first").repeated == {"JOINT": True}
 
 
 @pytest.mark.parametrize("offset, column, text, repaired", [
