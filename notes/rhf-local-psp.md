@@ -16,8 +16,10 @@ some 20 kB. The bar was 1e-3 Ry, 4 CPU-hours and 5 MB.
   (6) and (8). With the lower bound of the 3D note it would be n ≈ 10,000 at every k-point.
 - The k-grid is what costs: m = 36.
 
-Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float numbers that nothing certifies, **[conjectured]** neither. No
-second reader has read the proofs. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py). A prime marks an equation of the
+Labels: **[proven]** on paper here, **[tested]** in floats, **[estimate]** float numbers that nothing certifies, **[conjectured]** neither. The
+proofs have been read once by a second reader, a separate model (OpenAI gpt-6.3-astra, effort high) that saw this note, the k-grid note and the 3D
+note and nothing else of the repository. It found no error in the bounds (1), (2), (6) to (9); the points it raised are corrected below. That is a
+reading, not a formal proof, and it did not cover section 3, the older notes or any code. The float script is [`estimate.py`](../experiments/rhfpsp/estimate.py). A prime marks an equation of the
 k-grid note: (3)' is its (3).
 
 ## 1. The model
@@ -62,7 +64,8 @@ Let V^c be the part of V with |G| ≤ R, V^t the rest, and τ = sum_{|G|>R} |V_G
 bounded, and an infimum moves by no more than the functional does. ∎
 
 So an enclosure for V^c, widened by 2Nτ on each side, holds for V, and V^c is a finite sum: **every step of both notes applies to it as it
-stands.** The price is 4Nτ of width. V_G has a sign change and decays like K² e^{−x²/2}, and the sum of the moduli converges.
+stands.** The price is 4Nτ of width. V_G decays like K² e^{−x²/2}, so the sum of the moduli converges.
+Here C1 + 3C2 = −4.0169 < 0 and C2 > 0, so both terms of (1) are negative for every K > 0: V_G has no sign change.
 
 **Tail bound [proven].** Let c = (√5/2)(2π/a), the covering radius of the reciprocal lattice, and
 
@@ -72,12 +75,13 @@ If (R − 2c) r_loc ≥ √2, then
 
     sum_{|G|>R} |V_G|  ≤  (2π)^{−3} ∫_{|y|>R−c} f(|y| − c) dy  =  (1/2π²) ∫_{R−2c}^∞ (s + c)² f(s) ds.      (2)
 
-*Proof.* By (1), |V_G| ≤ f(|G|)/Ω. f decreases for s r_loc ≥ √2: the first two terms always do, and X e^{−X/2} does for X = s² r_loc² ≥ 2.
+*Proof.* By (1), |V_G| ≤ f(|G|)/Ω, with equality here because both terms of (1) have the same sign. f decreases for s r_loc ≥ √2: the first two terms always do, and X e^{−X/2} does for X = s² r_loc² ≥ 2.
 For y in the Voronoi cell of G, |y| − c ≤ |G|, so |V_G| ≤ f(|y| − c)/Ω there, provided |y| − c ≥ √2/r_loc, which holds because |y| > R − c. The cells are
 disjoint and have volume (2π)³/Ω. ∎
 
-A checker would sum up to a larger radius directly and use (2) beyond it. The integral is a combination of error functions, or can be bounded
-term by term. **[estimate]**, energies in Ry:
+A checker would sum up to a larger radius directly and use (2) beyond it. The integral is a combination of Gaussians, error functions
+and, because (s + c)²/s² contains 2c/s, an exponential integral: the integral of e^{−s² r_loc²/2}/s from L = R − 2c is ½ E_1(r_loc² L²/2), so that
+part is c E_1(r_loc² L²/2). All of them are incomplete Gamma functions, which can be enclosed rigorously. **[estimate]**, energies in Ry:
 
 | R (bohr⁻¹) | 15 | 20 | 24 | 26 | 28 | **30** | 32 | 34 |
 |---|---|---|---|---|---|---|---|---|
@@ -109,17 +113,17 @@ What does have to change is the **cost** of step 3 and of the lower bound. The t
 
 ### At most one level below nu [proven]
 
-Fix k. Let v be a unit vector (finitely many plane waves), c > 0 and nu a real number.
+Fix k. Let v be a unit vector (finitely many plane waves), c > 0 and nu a real number. From here on ū = ⟨v, H v⟩ is the Rayleigh quotient; u stays (2π/a)².
 
     H + c |v⟩⟨v| − nu ≥ 0   ⟹   ⟨y, H y⟩ ≥ nu |y|² for y ⊥ v   ⟹   lambda_2 ≥ nu.      (7)
 
 *Proof.* The rank-one term vanishes on v^⊥. Every 2-dimensional subspace contains a unit vector orthogonal to v, so the min-max formula gives
 lambda_2 ≥ nu. ∎
 
-With nu = mu + g and u = ⟨v, H v⟩ ≤ mu − g, exactly one level lies below mu and none in (mu − g, mu + g): lambda_1 ≤ u ≤ mu − g gives the "at least one". That is
+With nu = mu + g, g > 0 and ū ≤ mu − g, exactly one level lies below mu and none in (mu − g, mu + g): lambda_1 ≤ ū ≤ mu − g gives the "at least one". That is
 the hypothesis of Lemma 1 of the k-grid note.
 
-**The hypothesis of (7) in the full space.** Let T = D_k², with entries T_K = u|K|² for K ∈ k + Λ*. P is the set T_K ≤ E, with n elements, and Q the rest. Take a, b from (3)' with
+**The hypothesis of (7) in the full space.** Let T = D_k², with entries T_K = u|K|² for K ∈ k + Λ*. P is the set T_K ≤ E, with n elements, and Q the rest. Take 0 < a < 1 and b from (3)' with
 aE − b − nu > 0. By (3)', H ≥ aT − b at every k, so on Q
 
     (H + c|v⟩⟨v| − nu)_QQ  ≥  aT − b − nu  =:  D  >  0,
@@ -128,7 +132,8 @@ a diagonal. With B = W_PQ + c v_P v_Q* the splitting of the 3D note, step 3, giv
 
     S = (H − nu)_PP + c v_P v_P* − B D⁻¹ B*  ≥  0.
 
-B has thousands of columns that matter little. Split Q at T_K = F into Q_1 (below) and Q_2 (above). Then S ≥ S_1 − λ, with
+B has thousands of columns that matter little. Split Q at some F ≥ E into Q_1 (E < T_K ≤ F) and Q_2 (T_K > F), so that the shell T_K = F belongs to Q_1 only;
+aF − b − nu > 0 follows from F ≥ E. Then S ≥ S_1 − λ, with
 
     S_1 = (H − nu)_PP + c v_P v_P* − B_1 D_1⁻¹ B_1*,      λ = (w_2 + c |v_P| |v_{Q_2}|)² / (aF − b − nu),
 
@@ -142,22 +147,22 @@ spare; (3)' takes its place, with b at most 5.1 Ry. The count of (3)' itself sti
 
 ### A sharp lower bound on lambda_1 [proven]
 
-Let v and u be as above, r = Hv − u v, and let nu satisfy (7), and a, b (3)'. For 0 ≤ σ ≤ 1 put
+Let v and ū be as above, r = Hv − ū v, let nu satisfy (7) and ū < nu, and let a, b satisfy (3)' with 0 < a < 1. For 0 ≤ σ ≤ 1 put
 
-    A_K = σ (a T_K − b) + (1 − σ) nu − u.
+    A_K = σ (a T_K − b) + (1 − σ) nu − ū.
 
 If A_K > 0 for all K, then
 
-    lambda_1  ≥  l := u − sum_K |r_K|² / A_K.      (6)
+    lambda_1  ≥  l := ū − sum_K |r_K|² / A_K.      (6)
 
-*Proof.* Let x = αv + y with y ⊥ v, |x| = 1, x in the form domain. r ⊥ v by the choice of u, so ⟨v, H y⟩ = ⟨r, y⟩. On y both ⟨y, Hy⟩ ≥ nu|y|² and
+*Proof.* Let x = αv + y with y ⊥ v, |x| = 1, x in the form domain. r ⊥ v by the choice of ū, so ⟨v, H y⟩ = ⟨r, y⟩. On y both ⟨y, Hy⟩ ≥ nu|y|² and
 ⟨y, Hy⟩ ≥ ⟨y, (aT − b) y⟩ hold, hence also their average with weights 1 − σ and σ. With |α|² + |y|² = 1,
 
-    ⟨x, Hx⟩ − u  =  2 Re(ᾱ⟨r, y⟩) + ⟨y, (H − u) y⟩  ≥  −2|α| |⟨r, y⟩| + ⟨y, A y⟩  ≥  −|α|² ⟨r, A⁻¹ r⟩  ≥  −⟨r, A⁻¹ r⟩,
+    ⟨x, Hx⟩ − ū  =  2 Re(ᾱ⟨r, y⟩) + ⟨y, (H − ū) y⟩  ≥  −2|α| |⟨r, y⟩| + ⟨y, A y⟩  ≥  −|α|² ⟨r, A⁻¹ r⟩  ≥  −⟨r, A⁻¹ r⟩,
 
 because 2|α||⟨r, y⟩| ≤ |α|² ⟨r, A⁻¹r⟩ + ⟨y, A y⟩. ∎
 
-σ = 0 is Temple's inequality, u − |r|²/(nu − u). The residual of a plane-wave vector sits at high |K|, where A_K is large, so σ > 0 gains a factor 40 to 110 here. r has finitely
+σ = 0 is Temple's inequality, ū − |r|²/(nu − ū). The residual of a plane-wave vector sits at high |K|, where A_K is large, so σ > 0 gains a factor 40 to 110 here. r has finitely
 many entries because V^c and rho are finite sums. It is a convolution, so its cost is about linear in the number of waves. A test checks (6) on random matrices **[tested]**.
 
 So per k-point a checker needs: v and r by an exact convolution, one positive-definiteness proof for (8), and (6).
@@ -178,13 +183,14 @@ So per k-point a checker needs: v and r by an exact convolution, one positive-de
 So the energy still moves by 3e-3 Ry between 160 and 200 Ry. The reason to doubt was right: the core needs hundreds of Ry.
 
 **Levels** (4×4×4 grid, 200 Ry): E = −1.420356, occupied −0.395 to −0.182, lowest empty level 0.647 (at L), gap 0.83 Ry. The occupied band is 0.21 Ry wide. That is not narrow, contrary
-to what we expected, though it is a quarter of the gap. We ask for lambda_2 ≥ nu = 0.617, which leaves room for (8), so mu = 0.217 and g = 0.400.
+to what we expected, though it is a quarter of the gap. We ask for lambda_2 ≥ nu = 0.617, which leaves room for (8), so mu = 0.217 and g = 0.400. Rounded like this, mu − g = −0.183 lies below the top of
+the band, −0.182, so ū ≤ mu − g fails there: a checker has to take g slightly smaller.
 
 **b(a)** from one Schur complement at k = 0, Ecut 120 (n = 2229), as (3)' needs it, and rounded up for use:
 
 | a | 0.15 | 0.25 | 0.35 | 0.45 | 0.55 | 0.65 |
 |---|---|---|---|---|---|---|
-| lowest level at 300 Ry | 0.694 | 1.047 | 1.572 | 2.319 | 3.373 | 4.878 |
+| minus the lowest level of (1 − a)T + W at 300 Ry | 0.694 | 1.047 | 1.572 | 2.319 | 3.373 | 4.878 |
 | from the Schur complement | 0.697 | 1.053 | 1.585 | 2.348 | 3.444 | 5.082 |
 | used | 0.70 | 1.06 | 1.60 | 2.36 | 3.45 | 5.1 |
 
@@ -192,7 +198,7 @@ The largest |ζ| in Lemma 1 is 0.078 bohr⁻¹, at a = 0.35. **c_w** for t = 0.2
 
 **The linear part against the cutoff of the trial vector.** Mean over the 2×2×2 grid:
 
-| Ecut | waves | ⟨u⟩ | ⟨u − l⟩ from (6) | from Temple |
+| Ecut | waves | ⟨ū⟩ | ⟨ū − l⟩ from (6) | from Temple |
 |---|---|---|---|---|
 | 200 | 4824 | −0.23518258 | 5.1e-3 | 2.0e-1 |
 | 300 | 8904 | −0.23587713 | 3.9e-4 | 2.2e-2 |
@@ -207,9 +213,9 @@ The largest |ζ| in Lemma 1 is 0.078 bohr⁻¹, at a = 0.35. **c_w** for t = 0.2
 | waves at Γ | 821 | 1687 | 3143 | 4909 | 6735 | 8873 | 13635 |
 | ⟨lambda_1 − l⟩ with sum\|W_G\| on Q | 1.7e-2 | 2.6e-3 | 3.9e-4 | 7.3e-5 | 1.6e-5 | 3.7e-6 | 2.6e-7 |
 
-It converges faster with Ecut than (6), but alpha²/2 = 284 ⟨u − l⟩ by (9)', so 1e-3 needs about 1e-6: n ≈ 10,000, dense, at some 1000 k-points. That is a no-go by itself.
+It converges faster with Ecut than (6), but alpha²/2 = 284 ⟨ū − l⟩ by (9)', so 1e-3 needs about 1e-6: n ≈ 10,000, dense, at some 1000 k-points. That is a no-go by itself.
 
-**The k-grid.** Orbits under the 48 operations; the last columns are the width (11)' for four values of ⟨u − l⟩:
+**The k-grid.** Orbits under the 48 operations; the last columns are the width (11)' for four values of ⟨ū − l⟩:
 
 | m | orbits | 4A_f | 2B² | 4e-6 | 2e-6 | 1e-6 | 5e-7 |
 |---|---|---|---|---|---|---|---|
@@ -239,7 +245,7 @@ So rho from an 8×8×8 grid at 300 Ry should do. We assume a density term of 5e-
 | k-grid, 4A_f | 4.5e-5 |
 | density, ½(\|rho~ − rho\| + alpha + 2B)² with 0.003, 0.018, 0.011 | 5.2e-4 |
 | of this, trial vectors alone, alpha²/2 | 1.6e-4 |
-| linear, 2⟨u − l⟩ | 1.1e-6 |
+| linear, 2⟨ū − l⟩ | 1.1e-6 |
 | tail of V, 4τ | 4.4e-5 |
 | **width** | **6e-4** |
 
@@ -250,7 +256,7 @@ For comparison, the energy itself moves by 2e-4 Ry between the 6³ and the 8³ g
 
 | | at L | the four others |
 |---|---|---|
-| u − l from (6) | 5.6e-7 | 4.5e-7 to 6.3e-7 |
+| ū − l from (6) | 5.6e-7 | 4.5e-7 to 6.3e-7 |
 | n in (8) | 272 | 276 to 289 |
 | plane waves in Q_1 | 8578 | similar |
 | margin of S_1 − λ | 0.030 | 0.10 to 0.25 |
@@ -265,11 +271,13 @@ found. Listing the trial vectors would take hundreds of MB.
 
 ## 4. Positive definiteness without trusting a factorisation
 
-**Bound [proven].** Let A be the true real symmetric matrix, Â a rational approximation with |A − Â| ≤ Δ entrywise, L any rational matrix, s real, and R = Â − sI − L Lᵀ. L Lᵀ ≥ 0 whatever L is, so
+**Bound [proven].** Let A be the true real symmetric matrix, Â a rational approximation with |A − Â| ≤ Δ entrywise, L any rational matrix, s real, and R = Â − sI − L Lᵀ. L Lᵀ ≥ 0 whatever L is, so for symmetric Â
 
     lambda_min(A)  ≥  s − ‖R‖_∞ − ‖Δ‖_∞.      (9)
 
-*Proof.* A = sI + L Lᵀ + R + (A − Â), and for a symmetric matrix the spectral norm is at most the largest row sum of moduli. For A − Â it is at most that of Δ. ∎
+*Proof.* A = sI + L Lᵀ + X with X = R + (A − Â). X = A − sI − L Lᵀ is symmetric, so its spectral norm is at most its largest row sum of moduli, and that is at most
+‖R‖_∞ + ‖Δ‖_∞. The row sums are taken of X as a whole: if Â is not symmetric, neither are R and A − Â, and the bound on the spectral norm does not hold for each of
+them by itself. ∎
 
 L is a float Cholesky factor of Â − sI rounded to multiples of 2^−bits. The product L Lᵀ and R are computed in integers.
 
@@ -319,7 +327,8 @@ with m = 36 (1240 orbits), trial vectors at 600 Ry (25,000 waves), matrices of n
 3. **|rho~ − rho| against the 36³ grid** was guessed. The room is a factor 4 in the norm.
 4. **c_w and the band edges.** The table has c_w at k = 0 with its tail as a plain integral, and the band edges from the 4×4×4 grid. A side check, not in the script, at every 12th orbit of the 36³ grid and the points of high symmetry
    found c_w largest at k = 0 up to 1e-4, no occupied level above the one at (1, ½, 0), and no second level below the one at L. The other orbits were not looked at.
-5. **The proofs of (2), (6), (7), (8)** have had no second reader.
+5. **The proofs of (1), (2), (6) to (9)** have been read once, by a separate model (see the top); no error was found in the bounds. That is not a formal proof, and
+   section 3, the older notes and the code were not part of it.
 6. The rehearsal ran at 5 of the 1240 orbits. The margin was smallest, 0.03, at L, where the second level is lowest.
 
 **Not covered:** exchange and correlation, nonlocal parts (which almost all other elements in these tables have), N > 1 for (6) and (8), anything about real helium.
