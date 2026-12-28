@@ -4,16 +4,19 @@
 # ///
 """Write the certificate for check.py. Nothing here is trusted: check.py decides.
 
-    uv run experiments/rhfpsp/make.py rho 600 16 24        # rho.json: one step from the present one on each of these grids, at 600 Ry
-    uv run experiments/rhfpsp/make.py draft 36             # certificates/helium-36.json, from rho.json, with no claim about the energy
+    uv run experiments/rhfpsp/make.py start 300 4          # rho.json: the self-consistent density of estimate.py, 4^3 grid at 300 Ry
+    uv run experiments/rhfpsp/make.py rho 600 8 12         # rho.json: one damped step from the present one on each of these grids, at 600 Ry
+    uv run experiments/rhfpsp/make.py draft 40             # certificates/helium-40.json, from rho.json, with no claim about the energy
     uv run experiments/rhfpsp/make.py claim CERT LOW HIGH  # puts in E_low and E_high, as printed by check.py after the full run
 
-A step takes the density of the lowest states in the potential of rho.json. A step passes on about a
-third of an error in rho (floats, 8^3 grid at 300 Ry), so the steps converge without mixing.
+A step takes the density rho~ of the lowest states in the potential of rho.json, and puts rho + MIX (rho~ - rho) in rho.json.
+An undamped step turns the slowest part of an error in rho into -0.89 times itself (floats, 4^3 grid at 300 Ry). If all
+factors lie in [-0.89, 0], a damped step leaves at most 0.35 of each part.
 The free constants (a, eta, t, rel) come from the scan in ../rhf3k/make.py.
 """
 import importlib.util
 import json
+import os
 import sys
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -29,23 +32,36 @@ def load(name, path):
     return module
 
 
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")                             # before numpy is loaded
 measure = load("rhfpsp_measure", HERE / "measure.py")
 import numpy as np
 from flint import ctx
 
 kpoint, scan = measure.kpoint, load("rhf3k_make", HERE.parent / "rhf3k" / "make.py")
 MODEL = {"kind": "rhf-3d", "lattice": "fcc", "k": "full zone", "a_bohr": kpoint.A_HE, "pairs_per_cell": 1, "pseudopotential": kpoint.HELIUM}
-PAIRS = [("0.35", "1.60", 166, 624), ("0.65", "5.1", 166, 624)]                # (3)': a, b in Ry, E and F in units of u; the second is for (8)
+PAIRS = [("0.35", "1.48", 166, 624), ("0.65", "5.0", 166, 624)]                # (3)': a, b in Ry, E and F in units of u; the second is for (8)
+NU, U = "0.625", "-0.082"                                                      # Ry: below the second level at L, above the top of the band
+
+MIX = Fr(65, 100)
 
 
-def write_rho(ecut, *grids):
+def write_rho(rho, text):
+    rho = {" ".join(map(str, G)): int(x * 2**48) for G, x in rho.items()}
+    text = f"Trial density, floats from make.py: {text}. One coefficient per orbit of G, times 2^-bits. Nothing depends on where it comes from."
+    (HERE / "rho.json").write_text(json.dumps({"description": text, "bits": 48, "rho": rho}, indent=0) + "\n")
+
+
+def start(ecut, m):
+    crystal = measure.estimate.Crystal(ecut=ecut).scf(m, log=print)
+    write_rho(measure.orbits(crystal, crystal.rho), f"self-consistent on the {m}^3 grid at {ecut} Ry")
+
+
+def steps(ecut, *grids):
     for m in grids:
-        d, new = measure.step(ecut, m)
-        where = kpoint.waves((0, 0, 0), 1, kpoint.G2)[0][1:]
-        rho = {" ".join(map(str, G)): round(x * 2.0**48) for G, x in zip(kpoint.shape(where).tolist(), new.ravel()[d.index(where)])}
-        text = (f"Trial density, floats from make.py: the last step on the {m}^3 grid at {ecut} Ry. One coefficient per orbit of G, times "
-                "2^-bits. Nothing depends on where it comes from.")
-        (HERE / "rho.json").write_text(json.dumps({"description": text, "bits": 48, "rho": rho}, indent=0) + "\n")
+        rho = kpoint.read_rho()
+        new = measure.orbits(*measure.step(ecut, m, pot=kpoint.Potential(rho, far=None)))
+        write_rho({G: Fr(round((rho.get(G, 0) + MIX * (x - rho.get(G, 0))) * 2**48), 2**48) for G, x in new.items()},
+                  f"the last damped step was on the {m}^3 grid at {ecut} Ry")
 
 
 def constants(model, pairs, nu, U, m):
@@ -71,9 +87,9 @@ def certificate(model, rho, m, pairs, nu, U, count, trial, g2=kpoint.G2, far=kpo
                       "rho": {"bits": 48, "coefficients": {" ".join(map(str, G)): x for G, x in rho.items()}}}}
 
 
-def draft(m, U=kpoint.DEFAULT["U"]):
+def draft(m, U=U):
     d, rho = kpoint.DEFAULT, {G: int(x * 2**48) for G, x in kpoint.read_rho().items()}
-    cert = certificate(MODEL, rho, m, PAIRS, d["nu"], U, {name: d[name] for name in ("c", "E", "F")}, kpoint.TRIAL)
+    cert = certificate(MODEL, rho, m, PAIRS, NU, U, {name: d[name] for name in ("c", "E", "F")}, kpoint.TRIAL)
     path = HERE / "certificates" / f"helium-{m}.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(cert, indent=1) + "\n")
@@ -90,6 +106,8 @@ if __name__ == "__main__":
     if what == "claim":
         claim(*rest)
     elif what == "rho":
-        write_rho(*map(int, rest))
+        steps(*map(int, rest))
+    elif what == "start":
+        start(*map(int, rest))
     else:
         draft(int(rest[0]), *rest[1:])

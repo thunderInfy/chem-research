@@ -185,7 +185,7 @@ def test_exact_quotient_does_not_depend_on_the_length_of_v(small, result):
 
 def test_real_cutoffs_at_L(real):
     pot, x = real
-    out = q.check(pot, (18, 18, 18), 36, x, claim_l="-0.22976")
+    out = q.check(pot, (18, 18, 18), 36, x, claim_l="-0.14122", pairs=[("0.35", "1.48"), ("0.65", "5.0")], nu="0.625", U="-0.082")
     assert out["n"] == 272 and out["q"] == 8578 and float(out["excess"]) < 1e-6
     assert float(out["lambda"]) * UNIT < 1e-3 and float(out["eps_B"]) < 1e-5 and float(out["cholesky"]) < 1e-5
 
@@ -237,9 +237,9 @@ def test_rejects_a_claim_that_a_perturbed_vector_does_not_support(small, result)
 
 def test_rejects_too_much_of_the_second_level(small):
     """With nu 0.05 below lambda_2, a weight w of the second level leaves lambda_2 - w (lambda_2 - lambda_1) on the vector
-    orthogonal to v."""
+    orthogonal to v. The bounds of the proof use up 0.022 u = 0.016 Ry of the 0.05 before that, so only a fifth of it is accepted."""
     enough = 0.05 / (small.levels[1] - small.levels[0])
-    small.check(x=mixed(small, 0.3 * enough), U="0.1")
+    small.check(x=mixed(small, 0.2 * enough), U="0.1")
     with pytest.raises(q.NotProven, match="matrix not positive"):
         small.check(x=mixed(small, 1.2 * enough), U="0.1")
 

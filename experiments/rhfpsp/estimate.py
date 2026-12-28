@@ -14,7 +14,7 @@ NOTHING HERE IS A PROOF, and nothing here is a certificate.
     uv run experiments/rhfpsp/estimate.py mismatch         # density term when rho comes from a lower cutoff
     uv run experiments/rhfpsp/estimate.py lowest           # b(a) from one Schur complement in the full space
     uv run experiments/rhfpsp/estimate.py exact 1000 30    # exact residual of a rounded Cholesky factor: size, bits
-    uv run experiments/rhfpsp/estimate.py kpoint 36 4      # rehearsal of a checker at 4 k-points of the 36^3 grid, timed
+    uv run experiments/rhfpsp/estimate.py kpoint 40 4      # rehearsal of a checker at 4 k-points of the 40^3 grid, timed
 
 Equation numbers are those of the note; a prime marks those of notes/rhf-kgrid-3d.md.
 
@@ -43,9 +43,9 @@ warnings.filterwarnings("ignore", message="Exited", category=UserWarning)      #
 HELIUM = (2, 0.2, -9.11202340, 1.69836797)
 A_HE = 7.4
 R_CUT = 30.0        # 1/bohr: V and rho are cut off here
-NU = 0.617          # Ry: lower bound asked for on the complement of the trial vector
+NU = 0.625          # Ry: lower bound asked for on the complement of the trial vector
 # a and b of (3)', b rounded up from `lowest`
-A_B = ((0.15, 0.70), (0.25, 1.06), (0.35, 1.60), (0.45, 2.36), (0.55, 3.45), (0.65, 5.1))
+A_B = ((0.15, 0.61), (0.25, 0.95), (0.35, 1.48), (0.45, 2.24), (0.55, 3.35), (0.65, 5.0))
 
 
 def v_loc(K, omega, psp):
@@ -402,7 +402,7 @@ def constants():
     print(f"alpha^2/2 over u - l from (9)': {e3.alpha(p, 1e-6)**2 / 2e-6:.0f}")
     losses = (4e-6, 2e-6, 1e-6, 5e-7)
     print("m, orbits, 4A, 2B^2, whole width (11)' for <u-l> = " + ", ".join(map(str, losses)))
-    for m in (24, 28, 30, 32, 33, 34, 35, 36, 38, 40):
+    for m in (28, 32, 34, 36, 37, 38, 39, 40, 41, 42, 44, 48):
         A, B = e3.energy_part(p, m)[0], e3.density_part(p, m)
         print(f"{m} {e3.orbits(m, True)} {4 * A:.1e} {2 * B * B:.1e}  "
               + " ".join(f"{4 * A + (e3.alpha(p, e) + 2 * B)**2 / 2 + 2 * e:.1e}" for e in losses), flush=True)

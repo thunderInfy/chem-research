@@ -534,3 +534,24 @@ def test_log_moved_away_before_it_is_locked(draft, log, monkeypatch, recompute):
     with pytest.raises(SystemExit, match="in use"):
         q.Log(log, q.key(draft), recompute=recompute)
     assert log.read_text() == "the log of the other run\n" and log.with_name("log.old").read_bytes() == before
+
+
+def test_density_of_the_checker_and_of_the_float_step_agree(draft, full):
+    """rho~ of the complete grid from two sides: exact convolutions of the trial vectors in check.py, and the Fourier transforms of
+    measure.py, from which rho is made. With psi^2 for |psi|^2 there, the two were 0.2 apart for helium and no test compared them."""
+    p, log = q.parse(draft), [json.loads(line) for line in full[0].read_text().splitlines()]
+    pot, listed = q.kpoint.Potential(p.rho, p.a, p.psp, p.g2, p.far), q.orbits(M)
+    out = {tuple(line["task"][1]): line["out"] for line in log if line["task"][0] == "k"}
+    theirs = np.array([[float(x) for x in out[j]["density"]] for j, _ in listed]) / 2.0**60
+    theirs = np.array([size for _, size in listed]) @ theirs / M**3
+    measure = make.measure
+    d, new = measure.step(WAVES * UNIT, M, pot=measure.kpoint.Potential(p.rho, p.a, p.psp, p.g2, None))
+    mine = new.ravel()[d.index(np.array(pot.orbits))]
+    assert abs(theirs).max() > 0.5
+    assert mine == pytest.approx(theirs, abs=1e-5)
+    rho = np.array([float(p.rho.get(G, 0)) for G in pot.orbits])
+    x = q.enclosure(p, pot, listed, [out[j] for j, _ in listed])[3]
+    near, far = float((x["|rho~-rho|"] - x["beyond the cutoff"]).mid()), float(x["beyond the cutoff"].mid())
+    assert near < 1e-4 and measure.dual(pot, mine - rho) == pytest.approx(near, abs=1e-5)
+    beyond = np.where(d.inside & (d.G2 > p.g2), new, 0)                       # the small model keeps so few G that this part is the larger
+    assert d.dual2(beyond)**0.5 == pytest.approx(far, rel=1e-2)
