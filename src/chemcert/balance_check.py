@@ -18,6 +18,7 @@ At T >= 1 K every end of L_r is p + q ln T + r/T with rational q and r, except w
 import argparse
 import json
 import sys
+from collections import Counter
 from fractions import Fraction
 from functools import lru_cache
 
@@ -161,6 +162,7 @@ class Problem:
 
     def __init__(self, mechanism, thermo, leave_out=()):
         self.mechanism, self.thermo, self._g = mechanism, thermo, {}
+        self.settings = None  # factor and range of the accepted certificates, see check_file()
         self.entries, self.excluded = classify(mechanism, thermo)
         lines = {entry.name: {int(k) for k in entry.name.split(":")[0].split("+")} for entry in self.entries}
         unknown = set(leave_out).difference(*lines.values())
@@ -380,10 +382,26 @@ def check_file(certificates_path, reactions_path, thermo_path):
             problems.append(f"{label}: malformed certificate ({type(err).__name__}: {err})")
         else:
             seen.add(key)
+            problem.settings = cert["factor"], *cert["range"]
             accepted.append((label, cert["verdict"]))
     claims = {claim for claim, _ in seen}
     problems += [f"{claim}: no accepted certificate" for claim in CLAIMS if claim not in claims]
     return accepted, problems, problem
+
+
+def input_lines(problem, assumed):
+    """What the verdicts rest on, and what the claims about "all reactions" leave out."""
+    result = [f"Assumed: {text}" for text in assumed]
+    result += [f"Reader: {remark}" for remark in problem.mechanism.remarks + problem.thermo.remarks]
+    left_out = [f"{line}: {equation}" for line, equation, reason in problem.excluded if reason == LEFT_OUT]
+    if left_out:
+        result.append(f"{len(left_out)} lines {LEFT_OUT}: {'; '.join(left_out)}")
+    reasons = Counter(reason for *_, reason in problem.excluded if reason != LEFT_OUT)
+    result += [f"{count} lines excluded: {reason}" for reason, count in reasons.items()]
+    lines = len(problem.mechanism.reactions)
+    result.append(f"{lines - len(problem.excluded)} of {lines} reaction lines tested, as {len(problem.entries)} entries; "
+                  f"{len(problem.excluded)} excluded")
+    return result
 
 
 def main():
@@ -395,19 +413,23 @@ def main():
     accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
     for text in problems:
         print("REJECTED", text)
+    if problem.settings:
+        print("F = {}, range {} to {} K".format(*problem.settings))
     for label, result in accepted:
         if ", T = " not in label:
             print(f"{result:<9} {label}")
+    single = {}
+    for label, result in accepted:
+        if ", T = " in label:
+            claim, t = label.split(", T = ")
+            single.setdefault((claim, result), []).append(t.removesuffix(" K"))
+    for (claim, result), found in single.items():
+        print(f"{result:<9} {claim}, at {len(found)} T: {', '.join(found)} K")
     for result in ("VERIFIED", "REFUTED", "UNKNOWN"):
         print(f"{sum(v == result for _, v in accepted):5d} {result}")
-    for remark in problem.mechanism.remarks + problem.thermo.remarks:
-        print(f"Reader: {remark}")
-    left_out = [f"{line}: {equation}" for line, equation, reason in problem.excluded if reason == LEFT_OUT]
-    if left_out:
-        print(f"{len(left_out)} lines {LEFT_OUT}: {'; '.join(left_out)}")
-    lines = len(problem.mechanism.reactions)
-    print(f"{lines - len(problem.excluded)} of {lines} reaction lines tested, as {len(problem.entries)} entries; "
-          f"{len(problem.excluded)} excluded")
+    items = [assumptions(claim, problem.mechanism.energy_unit) for claim in CLAIMS]
+    for line in input_lines(problem, dict.fromkeys(text for texts in items for text in texts)):
+        print(line)
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

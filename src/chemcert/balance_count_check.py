@@ -19,7 +19,7 @@ import sys
 from fractions import Fraction
 from math import ceil
 
-from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, load, log_ball,
+from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, load, log_ball,
                                     read_cycle, temperature)
 from chemcert.check import Rejected, exact, require, sha256
 
@@ -121,8 +121,11 @@ def main():
         print("REJECTED", text)
     print(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
     for cert in accepted:
-        print(f"  T = {float(Fraction(cert['T'])):g} K, F = {float(Fraction(cert['factor'])):g}, "
+        print(f"  T = {cert['T']} K, F = {cert['factor']}, "
               f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}")
+    items = [count_assumptions(claim, problem.mechanism.energy_unit) for claim in COUNT_CLAIMS]
+    for line in input_lines(problem, dict.fromkeys(text for texts in items for text in texts)):
+        print(line)
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

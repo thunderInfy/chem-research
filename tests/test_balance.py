@@ -440,6 +440,10 @@ def test_checker_command_line(files, tmp_path):
     assert good.returncode == 0 and "OK: every certificate checks" in good.stdout
     counts = [sum(c["verdict"] == verdict for c in certificates) for verdict in ("VERIFIED", "REFUTED")]
     assert f"{counts[0]:5d} VERIFIED\n{counts[1]:5d} REFUTED\n    0 UNKNOWN" in good.stdout
+    first = certificates[0]
+    assert "F = {}, range {} to {} K\n".format(first["factor"], *first["range"]) in good.stdout
+    for text in ("Assumed: Ideal gas and mass action", "Assumed: Rate parameters are exact as printed", f"{AT}, as printed, at "):
+        assert text in good.stdout
     path = tmp_path / "changed.json"
     path.write_text(json.dumps([{**c, "input_sha256": "0" * 64} for c in certificates]))
     assert run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat").returncode == 1

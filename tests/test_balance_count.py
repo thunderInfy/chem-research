@@ -197,6 +197,7 @@ def test_command_and_checker(tmp_path):
     checked = run("chemcert.balance_count_check", out, mechanism, thermo)
     assert checked.returncode == 0 and "OK: every certificate checks" in checked.stdout
     assert checked.stdout.count("2 <= N <= 2") == 4
+    assert "Assumed: Ideal gas and mass action" in checked.stdout and "reaction lines tested" in checked.stdout
 
     certificates = json.loads(out.read_text())
     out.write_text(json.dumps(certificates + certificates[:1]))
@@ -205,6 +206,19 @@ def test_command_and_checker(tmp_path):
     mechanism.write_text(mechanism.read_text() + "! changed\n")
     failed = run("chemcert.balance_count_check", out, mechanism, thermo)
     assert failed.returncode == 1 and "different reactions_sha256" in failed.stdout
+
+
+def test_checker_prints_the_factor_it_checked(tmp_path):
+    """Rounded for print, F = 1.9999999 was "2"."""
+    mechanism, thermo, out = tmp_path / "m.inp", tmp_path / "t.dat", tmp_path / "c.json"
+    mechanism.write_text(mechanism_text(reactions(*THREE_WAYS)) + "A=B 1 0 0\n")
+    thermo.write_text(thermo_text())
+    for module, *args in (("balance_count", mechanism, thermo, "--temperatures", "1000", "--factors", "1.9999999", "--out", out),
+                          ("balance_count_check", out, mechanism, thermo)):
+        result = subprocess.run([sys.executable, "-m", f"chemcert.{module}", *map(str, args)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+    assert "F = 2," not in result.stdout and "Reader: " in result.stdout
+    assert f"F = {json.loads(out.read_text())[0]['factor']}," in result.stdout
 
 
 def test_checker_does_not_import_the_search():
