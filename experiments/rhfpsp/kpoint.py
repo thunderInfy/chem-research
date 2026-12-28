@@ -109,7 +109,7 @@ class Box:
 
     def at(self, G):
         n = primitive(G)
-        assert len(n) == 0 or abs(n).max() <= self.h
+        need(len(n) == 0 or abs(n).max() <= self.h, "a lattice vector outside the box")
         return (n[:, 0] * self.n + n[:, 1]) * self.n + n[:, 2] + self.zero
 
     def table(self, G, x):
@@ -136,7 +136,7 @@ def waves(j, m, cut):
     """All G with |G + j/m|^2 <= cut and the integers m^2 |G + j/m|^2, in increasing order, checked against count_waves."""
     top = (Fr(cut) * m * m).__floor__()
     reach = isqrt(top) // m + max(map(abs, j)) // m + 2
-    assert (m * (reach + 1) + max(map(abs, j)))**2 * 3 < 2**62
+    need((m * (reach + 1) + max(map(abs, j)))**2 * 3 < 2**62, "|K|^2 may not fit into 64 bits")
     out = []
     for parity in (0, 1):
         r = np.arange(-reach, reach + 1)
@@ -193,7 +193,7 @@ class Potential:
         self.delta = above(delta)                                             # norm of H/u - H_rat, at every k
         self.radius = max(float(x.rad()) for x in W)                          # for display
         self.rational = rational
-        assert max(map(abs, rational)) < 2**(WBITS + 4)
+        need(max(map(abs, rational)) < 2**(WBITS + 4), "a coefficient W_G/u is too large")
         self.W = np.array(rational, np.int64)[self.orbit]
         self.square = sum(int(s) * x * x for s, x in zip(self.sizes, rational))                       # times 4^-WBITS
         self.rho = rho
@@ -240,7 +240,7 @@ def tail_integral(p, unit, R):
 def square_sum(X):
     """Sum of the squares of an int64 matrix with entries below 2^47 and rows shorter than 2^15, exactly."""
     hi, lo = X >> 24, X & (2**24 - 1)
-    assert X.shape[1] < 2**15 and abs(hi).max() < 2**23
+    need(X.shape[1] < 2**15 and abs(hi).max() < 2**23, "sum of squares: may not fit into 64 bits")
     parts = [(s, (p * q).sum(1).tolist()) for s, p, q in ((48, hi, hi), (25, hi, lo), (0, lo, lo))]
     return sum(sum(x) << s for s, x in parts)
 
@@ -323,7 +323,7 @@ def positive(pot, j, m, E, F, gamma, shift, alpha, beta, v=None, c=0, waves_=Non
     lam = above((ball(outside).sqrt() + coupled)**2 / ball(edge))
     # S_1 - lambda in integers: multiples of 2^-(2 BBITS + 2 DBITS)
     bits = 2 * BBITS + 2 * DBITS
-    assert abs(B).max() < 2**(BBITS + 4) and (q == 0 or w.max() < 2**24)
+    need(abs(B).max() < 2**(BBITS + 4) and (q == 0 or w.max() < 2**24), "B w may not fit into 64 bits")
     total = fmpz_mat(n, n)
     for start in range(n, n + q, 2000):
         X = B[:, start:start + 2000] * w[start - n:start - n + 2000]
