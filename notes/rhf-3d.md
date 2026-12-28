@@ -24,9 +24,9 @@ Reduced Hartree–Fock (rHF: Hartree term, no exchange or correlation) in a peri
 - *Lattice.* fcc with cubic lattice constant a, so the cell volume is Ω = a³/4. Reciprocal vectors are written as integer triples G, all even or
   all odd, in units of 2π/a. The plane wave k+G has kinetic energy u|k+G|², u = (2π/a)². The smallest nonzero |G|² is 3.
 - *Potential.* V(x) = sum_G V_G e^{iGx} with finitely many V_G, all rational, V_0 = 0.
-- *Symmetry.* The group S has 12 elements: the permutations of the three coordinates, times ±1. V_G is given on one member of each orbit of S and
-  copied to the rest, so V is invariant under S by construction, and real and even because −1 is in S.
-- *Grid.* The Γ-centred m×m×m grid of the fcc reciprocal lattice, n = m³ points with weights 1/n. S maps it to itself.
+- *Symmetry.* The group R has 12 elements: the permutations of the three coordinates, times ±1. V_G is given on one member of each orbit of R and
+  copied to the rest, so V is invariant under R by construction, and real and even because −1 is in R.
+- *Grid.* The Γ-centred m×m×m grid of the fcc reciprocal lattice, n = m³ points with weights 1/n. R maps it to itself.
 - *States.* gamma = (gamma_k), 0 ≤ gamma_k ≤ 1 on the k-Bloch functions, finite kinetic energy, (1/n) sum_k Tr gamma_k = N electron pairs per cell. As in
   1D only the total trace is fixed.
 
@@ -61,7 +61,7 @@ The filling argument is independent of the dimension, as the sketch said: it use
 
 ## 3. Proof
 
-Let rho be a real trial density with finitely many nonzero coefficients, invariant under S, and H_rho = −Δ + V + V_rho, where V_rho has coefficients
+Let rho be a real trial density with finitely many nonzero coefficients, invariant under R, and H_rho = −Δ + V + V_rho, where V_rho has coefficients
 kappa rho_G/|G|² (and 0 at G = 0). Nothing else is asked of rho. It may be negative, may have the wrong mean, and may be cut off anywhere.
 
 **Step 1: the density is in L² [proven].** *If gamma is a state as above then rho_gamma ∈ L¹ ∩ L³ ⊂ L² on the cell, and D(rho_gamma, rho_gamma) < ∞.*
@@ -108,7 +108,7 @@ operators, so W((H_rho)_QQ − mu)⁻¹Wᵀ ≤ W D⁻¹ Wᵀ, and that matrix i
 W has finitely many nonzero columns because V + V_rho has finitely many coefficients, so S is a finite computation. S does not depend on mu, so further levels at the same k cost one inertia count each. The price is that D is
 taken at m instead of mu, which makes the bounds on the lower levels slightly weaker.
 
-**Step 4: one k-point per orbit [proven].** For g ∈ S let (U_g f)(x) = f(g⁻¹x). U_g maps k-Bloch functions to gk-Bloch functions, and commutes with −Δ and with V + V_rho. So H_rho has the same
+**Step 4: one k-point per orbit [proven].** For g ∈ R let (U_g f)(x) = f(g⁻¹x). U_g maps k-Bloch functions to gk-Bloch functions, and commutes with −Δ and with V + V_rho. So H_rho has the same
 levels at k and at every k' with k' − gk in the reciprocal lattice. The checker works out the orbits of the grid itself, requires each to be listed exactly once, and counts its
 levels as often as the orbit has points.
 
@@ -118,10 +118,10 @@ levels as often as the orbit has points.
   No trace is read off a ball.
 - *The other k-points.* For k' in the orbit of k let gamma_k' be the average of U_g gamma_k U_g⁻¹ over all g with gk ≡ k'. This is a convex combination of projectors, so
   0 ≤ gamma_k' ≤ 1 and Tr gamma_k' = N. (For k' = k this replaces the projector by its average over the g that fix k.)
-- *Energy.* The averaged state has the same kinetic energy at every point of the orbit. Each point is reached by equally many g, so the density of the whole orbit is the average over S of the density of
+- *Energy.* The averaged state has the same kinetic energy at every point of the orbit. Each point is reached by equally many g, so the density of the whole orbit is the average over R of the density of
   gamma_k, times the number of points. Hence, with w the fraction of the grid in the orbit,
 
-      rho_gamma,G = sum_orbits 2w · (average over g ∈ S of r_gG),        r_G = sum_b (gamma_k)_{b+G, b}.
+      rho_gamma,G = sum_orbits 2w · (average over g ∈ R of r_gG),        r_G = sum_b (gamma_k)_{b+G, b}.
 
 - E(gamma) = kinetic term + sum_G V_G rho_gamma,G + ½ D(rho_gamma, rho_gamma). The sums are finite and rational. Only the factors u and kappa are balls. ∎
 
@@ -137,7 +137,7 @@ related problem of a full zone, with nuclei, existence is due to Catto, Le Bris 
 
 ## 4. Results
 
-**Model.** a = 8 bohr, N = 4 pairs per cell, and seven rational coefficients (Ry), one per orbit of S:
+**Model.** a = 8 bohr, N = 4 pairs per cell, and seven rational coefficients (Ry), one per orbit of R:
 
 | G | 111 | 11−1 | 220 | 2−20 | 311 | 31−1 | 3−1−1 |
 |---|---|---|---|---|---|---|---|
