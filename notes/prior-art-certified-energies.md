@@ -6,10 +6,10 @@ lists what others have done that is close, and what we may say about it. All sea
 **Answer.**
 
 - We may not claim a certified reduced Hartree–Fock (rHF) crystal energy with the basis limit and rounding included as ours. Wang and Yang (2026)
-  report one for a silicon model, with an interval about as wide as ours, and their checkers are proved correct in Lean.
-- What we found nowhere is a bound on the **k-grid error** joined to the other error parts. That is the part of our result we can point at, in the
-  words of section 4.
-- The conclusion leans on what we could not see: their data are not released, and one paper, Janes and Rendell (2011), is behind a paywall.
+  report one for a silicon model on a fixed set of k-points, with an interval about as wide as ours, and their checkers are proved correct in Lean.
+- What we found nowhere is a bound on the **k-grid error** joined to the other error parts. Wang and Yang (2026) say in their paper that they do not bound it. That is the
+  part of our result we can point at, in the words of section 4.
+- One paper that matters less, Janes and Rendell (2011), is behind a paywall. Section 5 lists what else is unread.
 
 **Words.** *rHF*: Hartree–Fock without exchange, which is Kohn–Sham with the exchange-correlation (xc) term set to zero. *Basis*: the error of a finite
 set of plane waves or Gaussians. *k-grid*: the error of replacing the integral over the Brillouin zone by a finite sum. *SCF*: the error of stopping
@@ -24,9 +24,9 @@ Labels: **[theirs]** the source says it; **[ours]** we infer it from the source 
 | Work | Model | What is bounded | Basis | k-grid | SCF | Rounding | Largest system | How we read it |
 |---|---|---|---|---|---|---|---|---|
 | Our result, rhf-local-psp.md | rHF, published local pseudopotential, 3D crystal | energy per cell, both sides, width 2.54e-4 Ha | yes | yes | yes | yes, but the checker itself is not formally verified | fcc He, 1 atom, 2 electrons per cell | — |
-| Wang and Yang (2026), [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284), the rHF claims C29–C33 | rHF, model local pseudopotential, 3D | infimum over all finite plane-wave sets, both sides, width 2.2e-4 Ha | yes | no [ours] | yes | yes, checker proved in Lean | fcc Si, 411 plane waves | in part, see section 2 |
-| same, claims W80–W89 | LDA, published nonlocal pseudopotential | energy of a self-consistent solution of the discrete model, width 8.1e-8 Ha | no | no, fixed 8×8×8 mesh | yes, the solution is only locally unique | yes, same | fcc Si, cutoff about 10 Ha | in part |
-| same, claims C02, C09 | rHF in one dimension | energy with the cutoff limit | yes | no, fixed grid | yes | yes, same | 1D model | in part |
+| Wang and Yang (2026), [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284), the rHF claims C29–C33 | rHF, model local pseudopotential, 3D | infimum of the discrete energy over all finite plane-wave sets, both sides, width 2.2e-4 Ha | yes | no [theirs]; fixed k-points, Γ only [ours] | yes | yes, checker proved in Lean | fcc Si, 411 plane waves | in full; proofs and data not released |
+| same, claims W80–W89 | LDA, published nonlocal pseudopotential | energy per cell of a self-consistent solution of the discrete model, width 8.0e-8 Ha | no | no [theirs], fixed 8×8×8 mesh | yes, the solution is only locally unique | yes, same | fcc Si, cutoff about 10 Ha | in full, as above |
+| same, claims C02, C09 | rHF in one dimension | energy with the cutoff limit | yes | no, fixed grid | yes | yes, same | 1D model | in full, as above |
 | Bordignon et al. (2025), [arXiv 2409.11769v2](https://arxiv.org/abs/2409.11769), [doi 10.1137/25M1735676](https://doi.org/10.1137/25M1735676) | convex mean-field models, rHF among them; periodic | distance from a computed energy to the minimum | yes, given a bound on the gap | no | yes | no | Si (xc potential frozen), 8 k-points; HF molecule in a box | nearly in full, with appendices A and B |
 | Gontier and Lahbabi (2016), [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316) | rHF, 3D insulators | k-grid error of energy and density | no | yes, exponential rate; constants see section 3 | — | no | theorem, no certified number | sections 1–4 and 6, and 5 up to Lemma 5.5 |
 | Cancès et al. (2020), [arXiv 1805.07144v2](https://arxiv.org/abs/1805.07144) | given potential, metals | k-grid and smearing error | no | yes, constants exist but are not computed | — | no | theorem and float tests | in part |
@@ -45,20 +45,37 @@ Labels: **[theirs]** the source says it; **[ours]** we infer it from the source 
 
 ### Wang and Yang (2026), "Machine-Checked Triple Correctness of Scientific Simulations"
 
-We read sections 1, 2, 3.1, 3.3, the start of 4, and parts of appendices B, J and K, and searched the rest by keyword. We also read the parts of
-their [programme page](https://smu-diga.github.io/formal-in-silico-programme/) that concern rHF.
+We read all 95 pages of version 1, main text and appendices, as text extracted from the PDF; of the figures we read only captions and labels. We also read the parts of
+their [programme page](https://smu-diga.github.io/formal-in-silico-programme/) that concern rHF. Page numbers are those of the PDF.
 
-**What they prove.** Section 3.3: "For the reduced Hartree–Fock silicon model the infimum of the discrete energy over all finite plane-wave sets
-lies in an interval 2.2·10⁻⁴ Ha wide (C29–C33)". Appendix K repeats it "for the rHF Si model at 411 plane waves" and calls it "the first continuum result".
-Their evidence label for it in appendix K is a Lean theorem about the checker that ran, with exact or outward-rounded arithmetic.
+**k-grid: not bounded, in their own words.** Appendix R, p. 82: "the error of Brillouin-zone quadrature (Cancès et al., 2020), the k-mesh part of the discretisation, is not bounded
+by our three-dimensional certificates, which certify the problem on a fixed mesh." The rest of the paper agrees with this:
 
-**Which model.** Appendix K, "First SCF Certificates", describes "fcc Si with a model local pseudopotential (not a fitted one), reduced Hartree–Fock at
-the Γ point and Fermi–Dirac smearing T = 0.01 Ha", and says that "the same Si model" was certified up to 411 plane waves. So we take C29–C33 to be about this
-model, at Γ [ours]. The text we read does not say the k-points or the temperature at the claim itself. It does not give the energy there either, only the width.
+- The work list of proof obligations names "Brillouin-zone k-point integration error" (p. 29). Nothing in the paper discharges it.
+- Their continuous LDA model still has the same "k quadrature" as the discrete one and "differs from it only by the cutoff" (p. 57).
+- In one dimension a supercell energy "equals the k-sampled ground-state energy" (p. 42). That is an identity at a fixed grid, with no step to the infinite crystal.
+- Band gaps are bounded over the whole zone, but for the potential found on the fixed 8×8×8 mesh. The effect of refining that mesh, about 1 meV for silicon, is floating point only (p. 58).
 
-**k-grid.** We found no bound on it. The programme page lists "Brillouin-zone k-point integration error" in its table of proof obligations, which it calls "the project’s work list", and appendix K.2 says that the
-continuous LDA model "with the same pseudopotential, functional and k quadrature" differs from their discrete one only by the cutoff. The mesh refinements
-we saw are floating point.
+**The rHF claims C29–C33.** The paper always cites them as one block and never says what each one states. The claim appears four times:
+
+- Section 3.3, p. 12: "For the reduced Hartree–Fock silicon model the infimum of the discrete energy over all finite plane-wave sets lies in an interval 2.2 · 10⁻⁴ Ha wide (C29–C33)". Table 2, p. 25, repeats it, with level T4.
+- Appendix K, p. 50: "the first continuum result is a T4 certificate: for the rHF Si model at 411 plane waves the infimum of the discrete ground-state energy over all finite plane-wave sets lies in
+  an interval 2.2 · 10⁻⁴ Ha wide (C29–C33)". T4 is their highest level, a Lean proof that reaches down to the checker that ran.
+- Appendix K.2, p. 59: "for reduced Hartree–Fock, which is convex, the continuum limit is certified (C29–C33, T3–T4)". T3 is a Lean proof of the mathematics.
+
+None of these places gives the k-points, the temperature, the value of the energy, or whether it is per cell.
+
+- *Model.* "fcc Si with a model local pseudopotential (not a fitted one), reduced Hartree–Fock at the Γ point and Fermi–Dirac smearing T = 0.01 Ha" (p. 48), certified up to 411 plane waves, a cutoff of about 10 Ha.
+- *k-points: Γ only [ours].* Every other result for 411 plane waves is at Γ, and table 13 (p. 92) says "Γ, up to 411 plane waves"; the runs on k-meshes use other sizes.
+- *Temperature: zero [ours].* The words are "ground-state energy", and the same model is also certified at zero temperature with 411 plane waves (p. 49).
+- *Infimum of what.* Of the "discrete energy", not of a free energy, which the paper names as such elsewhere.
+- *Is it the continuum energy?* In one dimension they prove that the infimum over cutoffs "equals the continuum infimum" (p. 41), for a model written in Fourier space. In three dimensions they say "continuum", but state no such theorem
+  for the energy. Either way "continuum" means no cutoff, at the same k-points.
+
+**DFTK in their audit.** They ran ABINIT, Quantum ESPRESSO and DFTK 0.8.0 on four discrete problems with "every numerical setting at the program defaults or as in the official tutorials", and "all 33 such runs that gave numbers are outside" (p. 11).
+A run counts as outside if any of its plane-wave counts, eigenvalues, gap or energies leaves a very narrow interval, "with no tolerance"; they give no cause specific to DFTK, and with aligned inputs the codes agree with
+the certified problem "wherever they converge, apart from energies at the 10⁻⁸ Ha level and below".
+This does not affect section 8 of [rhf-local-psp.md](rhf-local-psp.md) [ours]: our runs used DFTK 0.8.2 with stated settings (cutoff 350 Ha, 8³ grid, density change below 1e-10) and a convergence study, and our interval is 5.07e-4 Ry wide.
 
 **They do, we do not:**
 
@@ -67,10 +84,10 @@ we saw are floating point.
 - eight valence electrons per cell and small gaps, which are harder than ours, and several materials;
 - band gaps over the whole zone for the discrete model, and positive temperature.
 
-**We do, they do not (as far as we read):**
+**We do, they do not:**
 
 - the step from a finite k-grid to the infinite crystal;
-- a published pseudopotential, with its endless Fourier series, in a statement that includes the basis limit;
+- a published pseudopotential, with its endless Fourier series, in an energy bound that includes the basis limit;
 - the energy interval itself is written down, and its certificate can be inspected. Their code and data are announced for release "upon publication", at https://github.com/SMU-DIGA/formal-in-silico; that address gave "not found" on 28 December.
 
 **Fairness.** Our crystal is easy: one occupied band, a wide gap, two electrons, no xc. Our k-grid bound needs that gap. The widths, 2.2e-4 and 2.54e-4 Ha,
@@ -140,7 +157,9 @@ The sentence:
 
 > In what we read (searches of 28 December 2026), we found no earlier enclosure of the energy per cell of an infinite crystal that covers the k-grid error together
 > with basis truncation, self-consistency and rounding. The closest work is Wang and Yang (2026), whose machine-checked interval for a reduced Hartree–Fock
-> silicon model covers the basis limit and rounding, for a model potential and, as far as we could tell, a fixed set of k-points.
+> silicon model covers the basis limit, self-consistency and rounding, for a model potential on a fixed set of k-points; they state that the k-grid error is not bounded.
+
+The words on the k-grid rest on their p. 82, quoted in section 2. Do not write "at Γ" or "at zero temperature" as their statement: we infer both.
 
 The two sentences belong together. The first alone would hide the nearest work. A paper should also say that the model is rHF for a wide-gap crystal with one occupied band.
 
@@ -156,17 +175,17 @@ What we may **not** say:
 
 Most important first.
 
-1. **The certificates and Lean statements behind C29–C33.** Not released. If the claim includes a bound on the k-grid error, the sentence in section 4 falls. Look again when they
-   are out, and before any paper.
-2. **The parts of Wang and Yang (2026) we only searched by keyword.** A k-grid bound under another name could be there.
-3. **Janes and Rendell (2011)**, in full. It could matter for "rounding" and "self-consistency", but hardly for crystals. Someone with library access should read it.
+1. **The certificates and Lean statements behind C29–C33.** Not released. They would settle the k-points, the temperature, the value of the energy and what "continuum" means there. The k-grid is settled for version 1 of the
+   paper, but it is on the authors' work list, so a later version could bound it. Look again before any paper.
+2. **Janes and Rendell (2011)**, in full. It could matter for "rounding" and "self-consistency", but hardly for crystals. Someone with library access should read it.
    Two companions are unread as well: Gaussian integrals with intervals (2008), [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and global optimisation of closed-shell
    Hartree–Fock (2013), [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5).
-4. **Gontier and Lahbabi (2016), section 5 after Lemma 5.5.** The self-consistent constants might be more explicit than we say.
-5. **Lower bounds for few-electron atoms**, for example [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018), and Bazley (1960). These concern the full Schrödinger equation, not crystals.
-6. The journal version of Chaykin et al., [doi 10.1021/acs.jctc.0c00497](https://doi.org/10.1021/acs.jctc.0c00497).
-7. Seen only as search hits or abstracts: [arXiv 2511.06957](https://arxiv.org/abs/2511.06957) and [arXiv 2410.04943](https://arxiv.org/abs/2410.04943), which cite Bordignon et al. (2025);
+3. **Gontier and Lahbabi (2016), section 5 after Lemma 5.5.** The self-consistent constants might be more explicit than we say.
+4. **Lower bounds for few-electron atoms**, for example [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018), and Bazley (1960). These concern the full Schrödinger equation, not crystals.
+5. The journal version of Chaykin et al., [doi 10.1021/acs.jctc.0c00497](https://doi.org/10.1021/acs.jctc.0c00497).
+6. Seen only as search hits or abstracts: [arXiv 2511.06957](https://arxiv.org/abs/2511.06957) and [arXiv 2410.04943](https://arxiv.org/abs/2410.04943), which cite Bordignon et al. (2025);
    [arXiv 2111.01470](https://arxiv.org/abs/2111.01470); [arXiv 2104.09575](https://arxiv.org/abs/2104.09575); McBee (2026, Zenodo), an enclosure for the 8×8 Hubbard model; Dusson and Maday (2017); Maday and Turinici (2003).
+   Wang and Yang (2026) also cite Cancès, Chakir and Maday (2012) and Cancès et al. (2017), unread too. They cite nothing on k-grid bounds beyond Cancès et al. (2020), which is in the table.
 
 ## 6. The searches
 
