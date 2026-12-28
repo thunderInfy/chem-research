@@ -1,6 +1,7 @@
 """Cantera's ignition delay at several tolerances against the interval of a hydrogen certificate. Run check.py on it first.
 
     uv run python experiments/vign1/compare.py out/h2.json [more certificates]
+    uv run python experiments/vign1/compare.py {gri30-c2,gri30} DELAY    against a delay in seconds, for example of collocation.py
 
 Each delay is the root of T(t) = T0 + rise by Newton steps, with a new integration from t = 0 for every step."""
 import json
@@ -13,6 +14,7 @@ import cantera as ct
 from cantera import ck2yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+from scaling import CASES  # noqa: E402
 from search import H2_FILES  # noqa: E402
 
 TOLERANCES = [(1e-9, 1e-15, "default"), (1e-12, 1e-20, "tight"), (1e-14, 1e-24, "tightest")]
@@ -22,7 +24,7 @@ def delay(path, problem, rtol, atol, guess):
     target = float(Fraction(problem["t0"]) + Fraction(problem["rise"]))
     t = guess
     for _ in range(5):
-        gas = ct.Solution(path)
+        gas = ct.Solution(path) if isinstance(path, str) else path()
         gas.TPX = float(problem["t0"]), float(problem["pressure"]), {n: float(v) for n, v in problem["moles"].items()}
         reactor = ct.IdealGasReactor(gas, clone=False) if ct.__version__ >= "3.2" else ct.IdealGasReactor(gas)
         net = ct.ReactorNet([reactor])
@@ -37,7 +39,34 @@ def delay(path, problem, rtol, atol, guess):
     return t
 
 
+def methane(case, reference):
+    """The cases of scaling.py. Only AR, which is absent, has its Tmid above 1500 K, so Cantera uses the same NASA range as we do.
+    As in case_reactor, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
+    files, t0, moles, _ = CASES[case]
+    with tempfile.TemporaryDirectory() as folder:
+        name = str(Path(folder) / "gri30.yaml")
+        ck2yaml.convert(*map(str, files), out_name=name, quiet=True, permissive=True)
+        whole = ct.Solution(name)
+
+    def small(species):
+        atoms = whole.species(species).composition
+        return not atoms.get("N") and atoms.get("C", 0) < 3
+    kept = [r for r in whole.reactions() if case == "gri30" or all(
+        small(s) for s in {*r.reactants, *r.products} if r.reactants.get(s, 0) != r.products.get(s, 0))]
+
+    def gas():
+        return ct.Solution(thermo="ideal-gas", kinetics="gas", species=whole.species(), reactions=kept)
+    print(f"{case}: {len(kept)} reactions, reference {reference:.15e} s; Cantera {ct.__version__}; Tmid at most "
+          f"{max(s.thermo.coeffs[0] for s in whole.species() if s.name != 'AR'):g} K")
+    problem = dict(t0=t0, rise=400, pressure=101325, moles=moles)
+    for rtol, atol, label in TOLERANCES:
+        t = delay(gas, problem, rtol, atol, reference)
+        print(f"  {label:9} rtol {rtol:.0e} atol {atol:.0e}: {t:.15e} s, relative distance {(t - reference) / reference:+.1e}", flush=True)
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] in ("gri30-c2", "gri30"):
+        return methane(sys.argv[1], float(sys.argv[2]))
     with tempfile.TemporaryDirectory() as folder:
         path = str(Path(folder) / "h2.yaml")
         ck2yaml.convert(*map(str, H2_FILES), out_name=path, quiet=True, permissive=True)
