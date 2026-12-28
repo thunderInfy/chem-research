@@ -10,9 +10,9 @@ per core. A test may start processes of its own: the largest certificate of expe
 fixtures ("setup") are listed at the end, so that a jump in the time shows in the log of the run that caused it.
 
 Beside the tests, every papers/*/main.tex is built with tectonic, from a copy of its directory alone, so a file from elsewhere in the
-repo is not found (one given by an absolute path would be). The build must leave no undefined reference or citation. If there is a paper,
-tectonic must be installed. It downloads the TeX files it does not have in its cache. Built with another version than TECTONIC, a paper
-still counts, but the version is printed."""
+repo is not found (one given by an absolute path would be). The build must leave no undefined reference or citation and no label
+defined twice. If there is a paper, tectonic must be installed. It downloads the TeX files it does not have in its cache. Built with
+another version than TECTONIC, a paper still counts, but the version is printed."""
 import os
 import pathlib
 import re
@@ -24,15 +24,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TECTONIC = "0.17.0"
-UNDEFINED = re.compile(r"(?:Reference|Citation) `.*?' (?:on page .*? )?undefined|There were undefined \w+")
+COMPLAINT = re.compile(r"(?:Reference|Citation) `.*?' (?:on page .*? )?undefined|There were undefined \w+|"
+                       r"Label `.*?' multiply defined|There were multiply-defined labels")
 DOWNLOAD = re.compile(r"failed to (?:download|fetch|get|retrieve)|error sending request|couldn't (?:get|probe|connect)|connection refused|"
                       r"dns error|timed out|HTTP status", re.I)
 
 
-def undefined(log):
-    """The complaints of LaTeX about undefined references and citations. TeX breaks the lines of its log after 79 characters, also inside
-    a word, and adds nothing, so the line ends are taken out first."""
-    return UNDEFINED.findall(log.replace("\r", "").replace("\n", ""))
+def complaints(log):
+    """The complaints of LaTeX about undefined references and citations and about labels defined twice. TeX breaks the lines of its log
+    after 79 characters, also inside a word, and adds nothing, so the line ends are taken out first."""
+    return COMPLAINT.findall(log.replace("\r", "").replace("\n", ""))
 
 
 def build_paper(directory, env=None):
@@ -56,8 +57,8 @@ def build_paper(directory, env=None):
             return f"tectonic exit code {run.returncode}\n{said[-3000:]}"
         if not (work / "main.pdf").exists() or not log.exists():
             return f"tectonic wrote no PDF or no log\n{said[-3000:]}"
-        found = undefined(log.read_text(errors="replace"))
-        return "\n".join(["undefined references or citations:", *dict.fromkeys(found)]) if found else None
+        found = complaints(log.read_text(errors="replace"))
+        return "\n".join(["undefined references or citations, or labels defined twice:", *dict.fromkeys(found)]) if found else None
 
 
 def build_papers(root):
@@ -68,7 +69,8 @@ def build_papers(root):
 def report_papers(results):
     """Prints the results. True if every paper was built."""
     for name, problem in results.items():
-        print(f"check FAILED: papers/{name}: {problem}" if problem else f"papers/{name}: built, no undefined reference or citation")
+        print(f"check FAILED: papers/{name}: {problem}" if problem else
+              f"papers/{name}: built, no undefined reference or citation, no label defined twice")
     if results and shutil.which("tectonic"):
         version = subprocess.run(["tectonic", "--version"], capture_output=True, text=True).stdout.strip()
         if TECTONIC not in version:

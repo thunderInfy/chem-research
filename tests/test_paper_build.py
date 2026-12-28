@@ -36,9 +36,12 @@ def test_good_paper_leaves_nothing_behind(tmp_path):
     (rf"See \ref{{{LONG}}}.", f"Reference `{LONG}' on page 1 undefined"),
     (r"See \cite{nobody}.", "Citation `nobody' on page 1 undefined"),
     (rf"See \cite{{{LONG}}}.", f"Citation `{LONG}' on page 1 undefined"),
+    (r"\section{Two}\label{s}", "Label `s' multiply defined"),
+    (rf"\section{{Two}}\label{{{LONG}}}\section{{Three}}\label{{{LONG}}}", f"Label `{LONG}' multiply defined"),
+    (r"\begin{thebibliography}{1}\bibitem{k} A.\bibitem{k} B.\end{thebibliography}", "Label `k' multiply defined"),
     (r"\nosuchcommand", "Undefined control sequence"),
     (r"\input{../../outside}", "outside"),
-], ids=["ref", "long ref", "cite", "long cite", "command", "input from outside"])
+], ids=["ref", "long ref", "cite", "long cite", "label", "long label", "bibitem", "command", "input from outside"])
 def test_faults_are_refused(tmp_path, body, message):
     paper(tmp_path, body)
     problem = check.build_papers(tmp_path)["tiny"]
@@ -69,8 +72,13 @@ def test_missing_tectonic_fails_only_if_there_is_a_paper(tmp_path, monkeypatch, 
     assert "check FAILED: papers/tiny: tectonic is not installed" in capsys.readouterr().out
 
 
-def test_message_broken_over_lines_is_found():
-    text = "LaTeX Warning: Reference `s' on page 1 undefined on input line 3."
+@pytest.mark.parametrize("text", [
+    "LaTeX Warning: Reference `s' on page 1 undefined on input line 3.", "LaTeX Warning: Label `s' multiply defined.",
+    "LaTeX Warning: There were multiply-defined labels."])
+def test_message_broken_over_lines_is_found(text):
     for i in range(len(text)):
-        assert check.undefined(text[:i] + "\n" + text[i:]), i
-    assert not check.undefined("LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.")
+        assert check.complaints(text[:i] + "\n" + text[i:]), i
+
+
+def test_harmless_message_is_not_a_complaint():
+    assert not check.complaints("LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.")
