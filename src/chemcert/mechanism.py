@@ -31,6 +31,9 @@ ZERO_FORWARD = "one direction only: forward A = 0"
 COLLIDERS = "the two directions are separate lines with different third-body efficiencies"
 ORDERS = "FORD/RORD orders differ from mass action"
 UNBALANCED = "elements or charge do not balance exactly"
+PLOG_UNREADABLE = "PLOG data that cannot be read as a pressure and three rate parameters"
+PLOG_ORDER = "PLOG pressures not in ascending order, which the CHEMKIN manual asks for"
+PLOG_ONE = "PLOG with a single pressure, where the CHEMKIN manual asks for two"
 
 
 @dataclass(frozen=True)
@@ -196,6 +199,30 @@ def read_mechanism(text):
             raise ReadError(r["line"], None, "efficiency", f"no third body in {r['equation']}")
     remarks = (f"listed twice under SPECIES, counted once: {', '.join(twice)}",) if twice else ()
     return Mechanism(energy, tuple(names), tuple(RateLine(**r) for r in reactions), remarks)
+
+
+def plog_table(reaction):
+    """(table, None), or (None, reason) if it cannot be used. table: ((P, (Arrhenius, ...)), ...) in ascending order of P,
+    a Number in atm. Entries at one pressure are kept together: k at that pressure is their sum. A, n and E have the
+    units of the reaction line, whose own three numbers do not count."""
+    table = []
+    for key, text in zip(reaction.keywords, reaction.data):
+        if key != "PLOG":
+            continue
+        try:
+            pressure, *numbers = map(parse_rate_number, text.split())
+            rate = Arrhenius(*numbers)
+        except (ValueError, TypeError):
+            return None, PLOG_UNREADABLE
+        if pressure.value <= 0:
+            return None, PLOG_UNREADABLE
+        if table and pressure.value < table[-1][0].value:
+            return None, PLOG_ORDER
+        if table and pressure.value == table[-1][0].value:
+            table[-1] = table[-1][0], (*table[-1][1], rate)
+        else:
+            table.append((pressure, (rate,)))
+    return (tuple(table), None) if len(table) > 1 else (None, PLOG_ONE)
 
 
 def imbalance(reaction, thermo):
