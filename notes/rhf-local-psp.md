@@ -355,6 +355,9 @@ about precedent. (6) is a weighted form of Temple's inequality and (7) a standar
 nothing is left assumed. All of it is about V^c with that density. It trusts Python integers, python-flint (balls and exact products) and numpy's integer arrays,
 and no result of BLAS, LAPACK or scipy.
 
+**Hypotheses.** k = j/m with Python integers j and m > 0; a > 0, r_loc > 0, Z ≥ 0 (the bound (2) for the tail needs the signs). The checker tests these. Parameters are exact: a string, an integer or a fraction means itself, and a float
+means its exact binary value.
+
 ### The steps that keep the arithmetic exact [proven]
 
 All energies are divided by u, so |K|² is rational for rational k. H/u = |K|² + W/u.
@@ -370,6 +373,8 @@ All energies are divided by u, so |K|² is rational for rational k. H/u = |K|² 
 - (6) for H_rat gives l_rat ≤ lambda_1(H_rat), so lambda_1(H)/u ≥ l_rat − δ. The true quotient is at most the one of H_rat plus δ.
 - In the energy, replacing V costs 4N · uδ of width, by the argument for the tail.
 
+This holds for any integers 2^44 w_G. There must be exactly one per orbit, converted once, because δ, the matrix, w_2 and sum|w_G| all have to describe the same operator.
+
 Every matrix below is exact, so Δ = 0 in (9).
 
 **Rounding B.** B holds the rows of P, for the columns of P and Q_1, and is rounded to multiples of 2^−28. In the full space this adds the symmetric operator [[E_1, E_2], [E_2ᵀ, 0]] with E_1 the P–P block. Its norm
@@ -379,7 +384,7 @@ is at most its Frobenius norm,
 
 It is not in general at most |[E_1 E_2]|_F: for E_1 = E_2 = 1 it is 1.618 against 1.414 **[tested]**. The rounded operator minus (nu/u + δ + ε) ≥ 0 implies the claim for H_rat, so ε is added to nu before the Schur
 complement, and D contains it. After that S_1 is computed exactly, except that its diagonal is rounded down, which only makes it smaller. D^{−1} is replaced by w²/4^16 with integers w. The inequality w²D ≥ 4^16
-is checked exactly, so w²/4^16 ≥ D^{−1}, and S_1 only gets smaller.
+is checked exactly, so w²/4^16 ≥ D^{−1}, and S_1 only gets smaller. The w come from floats, and 0 < w < 2^24 is checked before they become 64-bit integers.
 
 **No clipping.** w_2² = n sum_G w_G² − ‖W_{P,P∪Q_1}‖_F² and |v_{Q_2}|² = |v|² − |v_{P∪Q_1}|² are differences of integers. A negative one means that the matrix and the list disagree, and the checker fails.
 
@@ -394,12 +399,43 @@ the z in an interval found with integer square roots.
 
 **(9)** is applied to an exactly symmetric integer matrix; the symmetry is tested.
 
+**64-bit integers.** Arrays in numpy's int64 are used only where a bound that is checked first excludes an overflow: |x_K| ≤ 2^30 in v, |B| < 2^32 with w < 2^24, m²|K|² < 2^62 in a list of waves
+(for the trial vector even 3m²|K|² < 2^62, so |G|² ≤ 4 max |K|² in its density fits too). The bounds are checked from both sides, since −2^63 is its own absolute value in 64 bits. The sums of squares and products behind ū, r', w_2 and the density are formed in Python integers, or from halves of 24 bits. So is m²|K|² for r'.
+
+**The convolution is exact.** `convolve` in [`estimate.py`](../experiments/rhfpsp/estimate.py) forms sum x_G y_{G'} over G + G' = H. Let h_1 and h_2 bound the primitive coordinates n of the two lists, and N = 2(h_1 + h_2) + 1.
+The vector n goes to the exponent ((n_1 + h_i)N + n_2 + h_i)N + n_3 + h_i. In a sum of two exponents each digit is between 0 and 2(h_1 + h_2) = N − 1, so nothing is carried, and the exponent determines the three digits, hence n + n'.
+The coefficient of the product of the two integer polynomials at that exponent is therefore the sum we want. FLINT multiplies integer polynomials exactly. The code needs three things for this:
+
+- The vectors in each list are distinct, since a repeated one would overwrite the first. They come from the checked lists of waves.
+- The primitive coordinates are integers. Only lattice vectors pass the check of the lists.
+- The values fit into int64, in which the two tables are filled before they become Python integers. Those of v are at most 2^30 and those of w below 2^48.
+
+A comparison with a dictionary sum over two full boxes, with negative numbers, ±2^63 (less one on the positive side) at the corners and all three digits at their extremes at once, agrees **[tested]**. The checker also compares the sum of all coefficients with the product of the two sums.
+
 **The tail.** With s = |y| − c the integral in (2) is a sum of moments ∫_L^∞ sⁿ e^{−s²r_loc²/2} ds = ½ (2/r_loc²)^{(n+1)/2} Γ((n+1)/2, r_loc²L²/2), n = −2, ..., 4, and arb encloses the incomplete Gamma function. n = −1 is the exponential integral.
 
 **The density.** rho~_G = 2 sum_K v_{K+G} v_K/|v|² is a ratio of integers, averaged over each orbit of the 48 operations and rounded to multiples of 2^−60, so with an error of at most 2^−61. The part beyond |G| = 30 bohr⁻¹ is an exact finite
 sum too, and enters (11)' through its dual norm, which is returned as an upper bound. Averaging over the operations does not increase that norm.
 
 **(3)' at k = 0.** The Schur argument of (8) without v, for (1 − a)|K|² + w + b/u − δ, with sum|w_G| as the bound for w on Q.
+
+**Printed numbers.** A printed bound is the exact end of the ball rounded outward in decimal: l and margins down, ū, widths and error terms up. The times, the memory and the largest radius are diagnostics.
+
+### A second reading
+
+An independent reading by another language model (Codex), from the note and the code only, went through this section and `kpoint.py`. It did not run the checker; it had neither numpy nor python-flint. It took (1), (2) and (6) to (9) as given and derived the reductions above again. It found no
+error in them. It did find inputs for which the code accepted a false statement, or could have. We ran its examples on the code, all of them reproduced, and we repaired:
+
+- m²|K|² in the residual was computed in 64 bits. With m = 3·10^8 it wrapped, and the checker returned l = +1.7e-5 Ry for an operator with lambda_1 ≤ 0.
+- A weight w above 2^63 became −2^63 in the cast to integers, and a shell of Q_1 dropped out. A nu above two levels passed.
+- Options meant for tests could replace the matrix, or the pair (a, b) in (6), and give a false count or a false l. The matrix can no longer be passed, and (a, b) must be one of the given pairs. A list of waves with |K|² beyond 64 bits passed its check.
+- A list of w_G with a half-integer was used in two different ways, and the ball for ū missed the quotient.
+- The bounds used an absolute value that leaves −2^63 negative, the hypotheses on k, a, r_loc and Z were not checked, and the printed ends of an interval were rounded to nearest, which can put both on one side of lambda_1.
+
+None of this touches the runs reported below. We printed the largest integers of the 12 k-points **[checked]**: |B| ≤ 5.7·10^8, with 2^32 = 4.3·10^9 allowed; w ≤ 14,886, with 2^24 = 1.7·10^7 allowed; |B w| ≤ 6.5·10^11 and
+m²|K|² ≤ 5,335,587 in the residual, both far below 2^63 = 9.2·10^18. For the two counts at k = 0 we did not print them; they pass the same checks of B and w.
+
+After the repairs we ran the 12 k-points and both counts for (3)' again, and all pass. At L, rounding outward gives the same nine digits as before. In the tables below, some bounds changed in the last digit, because they had been rounded to nearest.
 
 ### Slack in g
 
@@ -437,9 +473,9 @@ A `rho.json` from a finer grid would remove most of it.
 | k | ū − l, with 2δ | margin of (8) | CPU s |
 |---|---|---|---|
 | L | 5.7e-7 | 0.029 | 5.4 |
-| Γ | 3.6e-7 | 0.21 | 6.8 |
-| (1, ½, 0) | 6.2e-7 | 0.37 | 6.5 |
-| nine random orbits | 3.9e-7 to 6.3e-7 | 0.083 to 0.20 | 5.7 to 10.2 |
+| Γ | 3.6e-7 | 0.20 | 6.8 |
+| (1, ½, 0) | 6.3e-7 | 0.36 | 6.5 |
+| nine random orbits | 4.0e-7 to 6.4e-7 | 0.082 to 0.20 | 5.7 to 10.2 |
 
 **CPU seconds per k-point**, 12 points, one process with 2 BLAS threads:
 
@@ -450,7 +486,8 @@ A `rho.json` from a finer grid would remove most of it.
 | range | 1.7 to 4.4 | 1.2 to 2.0 | 0.5 to 0.9 | 1.7 to 2.8 | 5.4 to 10.2 |
 
 The rehearsal had 5.5 s. At L, the one point we ran twice, the checker took 5.2 and 5.4 s, so the enclosures themselves cost next to nothing. Other jobs were running on the same 4 processors (load about 7), which raises CPU times; we did not
-separate that from the differences between k-points. Peak memory: 0.29 GB. The enclosures of all V_G, once: 0.5 s.
+separate that from the differences between k-points. The run after the repairs took 5.5 to 7.5 s, 6.10 on average, so the added checks cost nothing visible; we keep the older times in the tables, which the extrapolation uses. The two counts below
+took 112 and 118 s this time. Peak memory: 0.29 GB. The enclosures of all V_G, once: 0.5 s.
 
 **Extrapolated** to 1240 orbits **[estimate]**: 2.3 CPU-hours at the mean, 1.9 if every point were as fast as the fastest, 3.5 if as slow as the slowest. Six counts for (3)' add 0.16.
 
@@ -458,23 +495,23 @@ separate that from the differences between k-points. Peak memory: 0.29 GB. The e
 
 | a | b, Ry | margin | λ | CPU s | peak memory |
 |---|---|---|---|---|---|
-| 0.35 | 1.60 | 0.023 | 4.0e-3 | 98 | 2.4 GB |
-| 0.65 | 5.1 | 0.031 | 8.0e-3 | 96 | 2.4 GB |
+| 0.35 | 1.60 | 0.022 | 4.1e-3 | 98 | 2.4 GB |
+| 0.65 | 5.1 | 0.030 | 8.1e-3 | 96 | 2.4 GB |
 
 **Every new error term**, in Ry:
 
 | term | size | added to | to compare with |
 |---|---|---|---|
 | largest radius of W_G/u (no unit) | 3.0e-38 | δ | |
-| δ, times u | 4.5e-10 | nu, b, l, ū | ū − l = 3.6e-7 to 6.3e-7 |
-| 4N · uδ | 1.8e-9 | width of the energy | 6e-4 |
-| tail τ; of this, (2) beyond 42.5 bohr⁻¹ | 1.1e-5; 8.5e-12 | 4Nτ = 4.4e-5 of width | 6e-4 |
-| λ | 5.3e-4 to 5.9e-4 | S_1 | margin 0.029, after all three |
-| ε, rounding of B | 3.0e-6 | nu | the same |
-| ‖R‖_∞ of (9) | 2.5e-7 | S_1 | the same |
+| δ, times u | 4.6e-10 | nu, b, l, ū | ū − l = 3.6e-7 to 6.4e-7 |
+| 4N · uδ | 1.9e-9 | width of the energy | 6e-4 |
+| tail τ; of this, (2) beyond 42.5 bohr⁻¹ | 1.11e-5; 8.5e-12 | 4Nτ = 4.5e-5 of width | 6e-4 |
+| λ | 5.3e-4 to 6.0e-4 | S_1 | margin 0.029, after all three |
+| ε, rounding of B | 3.1e-6 | nu | the same |
+| ‖R‖_∞ of (9) | 2.6e-7 | S_1 | the same |
 | density beyond 30 bohr⁻¹, dual norm | 1.1e-6 to 1.7e-6 | \|rho~ − rho\| | 1.5e-3 |
 | rounding of the density | 2^−61 per coefficient | rho~_G | |
 
 **False claims are rejected** **[tested]** in [`test_rhfpsp_kpoint.py`](../tests/test_rhfpsp_kpoint.py): nu above lambda_2, a b that leaves D or A_K not positive, a false b in the count for (3)', a wrong density, a claimed l that a perturbed trial vector does not support, too much of the
-second level in v, U below ū, a wave missing from Q_1 or listed twice, one changed w_G, a matrix that is not symmetric. Most of these run on a small model with the potential cut at |G|² = 48, where all levels are known from a full diagonalisation. The counts at n = 2229 take
+second level in v, U below ū, a wave missing from Q_1 or listed twice, one changed w_G, a coefficient changed on one side only (so that the matrix is not symmetric), and each input of the second reading. Most of these run on a small model with the potential cut at |G|² = 48, where all levels are known from a full diagonalisation. The counts at n = 2229 take
 minutes and are not in the test suite.
