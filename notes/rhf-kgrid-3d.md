@@ -4,8 +4,9 @@
 has a certificate for one of them, *ionic*, which was chosen because it is easy: its gap is about 19 times its band width.
 
 Labels: **[proven]** on paper here, **[tested]** in floats on random draws, **[estimate]** float numbers that nothing certifies,
-**[conjectured]** neither. The float script is [`estimate3d.py`](../experiments/rhf1k/estimate3d.py). A second reader has read
-sections 1 to 3, without the additions at the end of section 3, and found no error.
+**[conjectured]** neither. The float script is [`estimate3d.py`](../experiments/rhf1k/estimate3d.py). Sections 1 to 3
+have had a second reader, who found no error. The additions at the end of section 3 were read separately, line by line and together
+with the checker `check.py`, again with no error found. These readings were done within the team; there has been no outside review.
 
 ## 1. The problem
 
@@ -151,7 +152,8 @@ takes some work to assemble.
 
 ### Additions for the checker
 
-Written after the second reading, so nobody else has read them. Vectors of Λ* and k are now in units of 2π/a_0 and unit = (2π/a_0)², so
+Written after the second reading of the rest, and read separately by a second reader, who found no error.
+Vectors of Λ* and k are now in units of 2π/a_0 and unit = (2π/a_0)², so
 the kinetic energy is unit |K|². Λ* is the set of integer triples that are all even or all odd: volume 4 per point, covering radius
 c = √5/2.
 
@@ -333,7 +335,7 @@ So a complete energy enclosure for an infinite 3D crystal looks affordable, but 
 
 **Least certain:**
 
-1. The additions at the end of section 3 have had no second reader. One has read the rest of sections 1 to 3 and found no error.
+1. Sections 1 to 3 and the checker have each had only one second reader, from the team, and no outside review.
 2. The linear part comes from the 2×2×2 grid and is assumed equal on finer ones. For the two no-go crystals it decides Ecut.
 3. g comes from the 6×6×6 grid. The gap over a finer grid can only be smaller. *ionic* has room for this, the others do not.
 4. In the estimates of section 6 (not in section 8), c_P is computed with 0 < |G|² ≤ 20 and Ecut 40, and c_w with four short G and three k. Both can be slightly low.

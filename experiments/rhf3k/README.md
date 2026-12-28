@@ -50,8 +50,10 @@ about.
 
 ## What you trust when `check.py` says VERIFIED
 
-- the proof in sections 1 to 3 of the note, and steps 1 to 4 of [notes/rhf-3d.md](../../notes/rhf-3d.md) for the levels. Nobody
-  but the author has read the "Additions for the checker" in section 3;
+- the proof in sections 1 to 3 of the note, and steps 1 to 4 of [notes/rhf-3d.md](../../notes/rhf-3d.md) for the levels. A second
+  reader from the team has read the "Additions for the checker" in section 3 and `check.py` line by line and found no error, and
+  reran the complete check of `certificates/ionic.json`: ALL VERIFIED, same interval, 793 s with 2 processes on a busy machine.
+  There has been no outside review;
 - `check.py` (about 300 lines); the matrices, symmetries, inertia counts and trial-state sums of `../rhf3/check.py`, and
   `negatives` and the number parsers of `../band1/check.py`, both unchanged;
 - python-flint 0.9.0 and FLINT, CPython and the hardware.

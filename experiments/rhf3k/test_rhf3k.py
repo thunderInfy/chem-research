@@ -381,9 +381,9 @@ class Rejects(unittest.TestCase):
 
 
 class Slow(unittest.TestCase):
+    """Edits after which every k-point passes, but the bounds no longer follow or the last k-point fails."""
     refuse = Rejects.refuse
 
-    """Edits after which every k-point passes, but the bounds no longer follow or the last k-point fails."""
     def test_true_at_every_k(self):
         p = "proof"
         self.refuse({"V up": at("model", "V_ry", "1 1 1", plus("1e-6")), "density t": at(p, "density", "t", plus("0.1")),
