@@ -5,7 +5,7 @@ import sys
 import tomllib
 from collections import Counter
 from fractions import Fraction as F
-from math import log
+from math import exp, log
 from pathlib import Path
 
 import cantera as ct
@@ -14,12 +14,15 @@ from cantera import ck2yaml
 from flint import fmpq, fmpq_mat
 from made_up import compare_rates, ln_kc_differences
 
-from chemcert import balance_check, balance_count_check, check, search
+from chemcert import balance_check, balance_count_check, check, collision_check, search
 from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_count_search import certify_counts
 from chemcert.balance_search import Search, certify
+from chemcert.collision import missed
+from chemcert.collision_search import certificate, certify as certify_ratio
 from chemcert.mechanism import FROM_THERMO, NO_REVERSE, PRESSURE, ZERO_REVERSE, imbalance
 from chemcert.reader import ReadError, read_reactions, read_thermo
+from chemcert.transport import read_transport
 from test_cantera import GRI30, compare_stoichiometry, compare_thermo
 
 ROOT = Path(__file__).parent.parent
@@ -210,3 +213,98 @@ def test_llnl_heptane_equals_cantera(heptane, tmp_path):
     compare_rates(heptane.mechanism, out)
     for t in (500, 1391, 2000):
         assert max(map(abs, ln_kc_differences(heptane, out, t))) < 1e-10
+
+
+# --- The collision limit, notes/collision-limit.md ---
+
+FACTORS = [F(1), F(2), F(10), F(100)]
+
+
+def refuted(items):
+    """{class: numbers of REFUTED directions at each F}. Nothing is UNKNOWN."""
+    assert not any("UNKNOWN" in item["verdicts"].values() for item in items)
+    return {kind: [sum(i["class"] == kind and i["verdicts"][str(f)] == "REFUTED" for i in items) for f in FACTORS]
+            for kind in collision_check.CLASSES if any(i["class"] == kind for i in items)}
+
+
+@pytest.fixture(scope="module")
+def gri():
+    return collision_check.load(cached("grimech30.dat"), cached("thermo30.dat"), cached("transport.dat"), F(500), F(2000))
+
+
+def test_gri30_rate_constants_equal_cantera(gri):
+    """k of every tested direction of every line, without k_lim, at five temperatures. Cantera counts in kmol and m3."""
+    reactions = ct.Solution(str(GRI30)).reactions()
+    gas, lines, compared = ct.Solution(str(GRI30)), [r.line for r in gri.mechanism.reactions], 0
+    for t in (500, 800, 1000, 1400, 2000):  # 1000 K is Tmid of most species
+        gas.TP = t, ct.one_atm
+        kc = gas.equilibrium_constants
+        for direction in gri.directions.values():
+            terms = collision_check.Ratio(direction, gri).terms(F(t), F(t))
+            for channel, term in zip(direction.channels, terms, strict=True):
+                k = lines.index(int(channel.name[:-1]))
+                rate = reactions[k].rate
+                theirs = rate.high_rate(t) if hasattr(rate, "high_rate") else rate(t)
+                if channel.name.endswith("r"):
+                    theirs /= kc[k]
+                ours = float(term.a) * exp(float(term.exponent(collision_check.ball(F(t)), collision_check.log_ball(F(t)))))
+                assert ours == pytest.approx(theirs * 1000, rel=1e-9), (channel.name, t)  # m3/kmol = 1000 cm3/mol
+                compared += 1
+    assert compared == 5 * 564
+
+
+def test_gri30_against_the_collision_limit(gri):
+    items = certificate(gri, FACTORS)["items"]
+    for item in items:
+        collision_check.verify(item, gri.directions["+".join(item["channels"])], gri, FACTORS)
+    assert len(items) == 558 and len(gri.excluded) == 86
+    assert refuted(items) == {collision_check.FORWARD: [1, 1, 0, 0], collision_check.THERMAL: [1, 1, 0, 0],
+                              collision_check.HIGH_PRESSURE: [1, 0, 0, 0]}
+    # A test every 300 K leaves out 500 and 2000 K, where these two are largest
+    assert missed(items, gri, [F(t) for t in range(600, 2000, 300)])["2"] == ["47r", "159f+161f"]
+    assert missed(items, gri, [F(500), F(2000)]) == {}
+    # OH+H2O2=HO2+H2O at 2000 K from the numbers in lines 159 and 161
+    k = 2e12 * exp(-427 / 1.987204 / 2000) + 1.7e18 * exp(-29410 / 1.987204 / 2000)
+    assert float(max(items, key=lambda i: F(i["low"]))["low"]) == pytest.approx(k / 2.5910e14, rel=1e-4)
+
+
+def test_llnl_hydrogen_against_the_collision_limit(hydrogen):
+    transport = read_transport(cached("h2_v1a_tran.txt").read_text("latin-1"))
+    p = collision_check.Problem(hydrogen.mechanism, hydrogen.thermo, transport, F(300), F(2500))
+    items = certificate(p, FACTORS)["items"]
+    assert len(items) == 28 and all(set(i["verdicts"].values()) == {"VERIFIED"} for i in items)
+
+
+@one_process
+def test_llnl_heptane_against_the_collision_limit(heptane):
+    """Only the directions with the largest ratios."""
+    transport = read_transport(cached("n_heptane_v3.1_transport.txt").read_text("latin-1"))
+    p = collision_check.Problem(heptane.mechanism, heptane.thermo, transport, F(500), F(2000))
+    assert (len(p.directions), len(p.excluded)) == (3814, 1830) and p.outside_fit() == []
+    for name, t, low in (("247r", 500, 16.655), ("765f", 500, 176.5), ("4194r", 2000, 6.51), ("1589r", 500, 5610)):
+        item = certify_ratio(p.directions[name], p, FACTORS)
+        assert item["T"] == str(t) and float(item["low"]) == pytest.approx(low, rel=2e-3), name
+
+
+def test_jetsurf_2_pentyl():
+    """HO2+SXC5H11=>NC5H12+O2 is far above the limit because of a6 of SXC5H11. All numbers here are copied from the
+    files: line 2187 of the mechanism, and lines 27, 47, 627 and 635 of the thermo file."""
+    paths = [cached(name) for name in ("Mech_JetSurF2.0.txt", "Thermdat.txt", "Trandat.txt")]
+    p = collision_check.load(*paths, F(500), F(2000), duplicates="first", skip_unreadable=True)
+    assert (len(p.directions), len(p.excluded)) == (3135, 1179) and p.outside_fit() == []
+    item = certify_ratio(p.directions["2187r"], p, FACTORS)
+    collision_check.verify(item, p.directions["2187r"], p, FACTORS)
+
+    def g(a, t=500):
+        return (a[0] * (1 - log(t)) - a[1] * t / 2 - a[2] * t**2 / 6 - a[3] * t**3 / 12 - a[4] * t**4 / 20 + a[5] / t
+                - a[6])
+
+    radical = [-.47920683, .57435397e-1, -.48409318e-4, .25387028e-7, -.61655381e-11, .18841402e5, 30.043011]
+    pentane = [-.736766122, 6.07200973e-2, -3.57592761e-5, 1.04907042e-8, -1.21487315e-12, -1.98934934e4, 29.5358287]
+    ho2 = [4.30179801, -4.74912051e-3, 2.11582891e-5, -2.42763894e-8, 9.29225124e-12, 294.80804, 3.71666245]
+    o2 = [3.78245636, -2.99673416e-3, 9.84730201e-6, -9.68129509e-9, 3.24372837e-12, -1063.94356, 3.65767573]
+    k = 8e13 * exp(-47590 / 1.987204 / 500 + g(radical) + g(ho2) - g(pentane) - g(o2))
+    assert item["T"] == "500" and float(item["low"]) == pytest.approx(k / 2.90277e14, rel=1e-3)
+    assert 1e12 < float(item["low"]) < 1.1e12
+    # and with a6 of its isomer S2XC5H11 the ratio would be far below 1
+    assert k / 2.90277e14 * exp((3407.02366 - .18841402e5) / 500) < 0.1
