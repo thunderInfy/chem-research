@@ -120,6 +120,9 @@ uv run python -m chemcert.balance_count cache/h2_v1b_mech.txt cache/h2_v1a_therm
 uv run python -m chemcert.balance_count_check out/h2-count.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
 ```
 
+`chemcert.balance_residuals` prints how far each entry is from the mechanism's own thermo file: a histogram with signs, the
+number within a factor 1.1, 2, 10 and 1000, and what the large ones have in common. It uses floats and proves nothing.
+
 Results for LLNL hydrogen and n-heptane, with the commands: [notes/detailed-balance.md](notes/detailed-balance.md).
 
 ## Certified energies of model solids

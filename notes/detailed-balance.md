@@ -299,6 +299,86 @@ uv run python -m chemcert.balance_count_check out/c7-count-a.json cache/nc7_ver3
 The two searches took 13 and 10 minutes, side by side on a shared machine. They are not part of the merge check. Checking
 takes 5 s for each file. For hydrogen the search takes 3 s.
 
+## Residuals of n-heptane against its own thermo file
+
+This section is informational. It uses floats, has no certificates, and describes patterns without proving a cause. The
+residual is ln(kf/kr) - ln Kc with the thermo file that comes with the mechanism. All 2014 entries are included.
+
+| Entries with kf/kr within | 500 K | 1000 K | 1500 K | 2000 K |
+|---|---|---|---|---|
+| a factor 1.1 | 925 | 1092 | 1095 | 1139 |
+| 2 | 1263 | 1556 | 1628 | 1654 |
+| 10 | 1722 | 1827 | 1850 | 1867 |
+| 1000 | 1884 | 1926 | 1978 | 1982 |
+
+With signs, "high" meaning that kf/kr is larger than Kc:
+
+| kf/kr | 500 K | 1000 K | 1500 K | 2000 K |
+|---|---|---|---|---|
+| low by more than 1e12 | 5 | 1 | 1 | 1 |
+| low by 1e3 to 1e12 | 27 | 13 | 7 | 6 |
+| low by 10 to 1e3 | 71 | 35 | 28 | 23 |
+| low by 2 to 10 | 128 | 122 | 110 | 98 |
+| low by 1.1 to 2 | 86 | 166 | 220 | 258 |
+| within 1.1 | 925 | 1092 | 1095 | 1139 |
+| high by 1.1 to 2 | 252 | 298 | 313 | 257 |
+| high by 2 to 10 | 331 | 149 | 112 | 115 |
+| high by 10 to 1e3 | 91 | 64 | 100 | 92 |
+| high by 1e3 to 1e12 | 80 | 66 | 23 | 22 |
+| high by more than 1e12 | 18 | 8 | 5 | 3 |
+
+There is no shift common to all entries. The median residual is 0.049, 0.001, -0.011 and -0.006, and about half of the
+entries agree within 10 %. The rest is a long tail, longer on the high side. So most of these reverse rates look as if
+they were computed from this thermo file or a very similar one, and a minority do not.
+
+We tried three explanations for the minority. "Large" means off by more than a factor of 10: 292 entries at 500 K, 187
+at 1000 K, 164 at 1500 K and 147 at 2000 K.
+
+**Different thermo versions: fits some entries, not most.**
+
+- For: the 17 entries of alkanes and isobutene from C3 up with O2CHO = HO2CHO are off by similar amounts, all but one by
+  a factor of about 10 to 75 at 1000 K (line 2737 is the exception). The three entries of the same pair with CH2O and CH3OCH3,
+  and as HO2CHO = OCHO + OH, agree within 1.1. That is what older data for this pair would do. It is not a clean shift:
+  the residuals at 1000 K are about 3.3 for some of these entries and 2.3 for others.
+- Against: `--duplicates last` makes the agreement worse, not better. 882 instead of 925 entries are within 1.1 at 500 K,
+  and 317 instead of 292 are large. At 1000 K it is 1045 instead of 1092, and 205 instead of 187. The 13 entries of
+  CH3OCO are within a factor of 1.4 at 1000 K with the first thermo entry, and off by 200 to 300 with the last. Two entries improve
+  strongly (lines 303 and 1026). So the file's `REV` rates mostly go with the first entries.
+- Against: for most species with a high share of large residuals, the others agree well. Of the 22 entries with C3H3,
+  11 are large at 1000 K, and 10 of the other 11 are within 1.1. Wrong data for C3H3 would move them all.
+- The authors' section comments do not help. From line 4256 on, some comments name a source, but before it, where 159 of
+  the 187 are, we found none. By line number, the share at 1000 K is 17 to 19 % at lines 1000 to 1999 and 4000 to 4499,
+  and at most 11 % elsewhere.
+
+**A narrow fit range: fits few of the large ones.** Of 12 temperatures from 300 to 3000 K, 1590 entries are within a factor
+of 10 at all, 106 at none and 318 at some. If a fit were good in a window and bad outside, we would see entries within 1.1
+at three neighbouring temperatures and far off elsewhere. 113 entries do this with "far off" meaning more than 2: 110
+below the window and 3 above it. With "far off" meaning more than 10, only 4 do. So a limited range may explain moderate
+deviations at low T, but not the large ones. Most residuals shrink as T rises: of the 301 entries off by more than 10
+somewhere from 500 to 2000 K, 237 do so at every step. That is also what a wrong reverse activation energy looks like.
+
+**Reverse rates set by hand: fits the most entries, but not all.**
+
+- All 7 steps with three or more molecules on one side are large at 500, 1000 and 2000 K, and 5 of 7 at 1500 K. Six of
+  them have the reverse rate 1.000E+00 with n = E = 0, and one has 1.000E-30.
+- At 1000 K, 79 of the 451 entries (18 %) whose `REV` has n = 0 and a round A (one or two digits) are large, 81 of the
+  424 (19 %) whose `REV` occurs on 5 or more lines, and 69 of the 1405 (5 %) with none of these traits.
+- A few rates account for much of it. `REV` 1.440E+10 with E = 15000 cal/mol occurs 34 times, all for RO2 + RH = RO2H + R
+  or the like, and all 34 are high by about 2000 to 5000 at 1000 K. All 9 with 2.000E+10 and E = 15000 are large as well.
+- Repetition alone is no sign of trouble. Of the 42 rates that occur on 5 or more lines, 32 have no large entry at
+  1000 K. For example, 7.540E+12 with E = 0 for RO2 = R + O2 agrees within 2 %. There the forward
+  rate looks computed from the reverse one.
+- 68 large entries at 1000 K have a `REV` that occurs only once, and 69 have none of the three traits. These hypotheses
+  leave them unexplained.
+
+```sh
+uv run python -m chemcert.balance_residuals cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --duplicates first --repair-columns --temperatures 500 1000 1500 2000
+```
+
+It takes a few seconds. The numbers on single species, single rates and windows come from one-off scripts on the same
+residuals.
+
 ## What is certified and what is only sampled
 
 - Certified at each listed T and F, but not between them: the bounds on N.
