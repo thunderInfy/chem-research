@@ -1042,7 +1042,7 @@
  "collision": {
   "500-2000": {
    "lines": 14462,
-   "directions tested": 11883,
+   "directions tested": 12091,
    "verdicts": {
     "forward": {
      "tested": 11138,
@@ -1097,14 +1097,48 @@
      "100": {
       "VERIFIED": 38
      }
+    },
+    "PLOG": {
+     "tested": 208,
+     "1": {
+      "VERIFIED": 205,
+      "REFUTED": 3
+     },
+     "2": {
+      "VERIFIED": 206,
+      "REFUTED": 2
+     },
+     "10": {
+      "VERIFIED": 207,
+      "REFUTED": 1
+     },
+     "100": {
+      "VERIFIED": 208
+     }
     }
+   },
+   "PLOG": {
+    "lines": 306,
+    "single directions": 247,
+    "not tested": {
+     "one reactant molecule": 189,
+     "transport data of a reactant: several transport entries that differ": 139,
+     "irreversible: no reverse rate": 37
+    },
+    "tested": 208,
+    "several lines": 39,
+    "lines with different pressures": [],
+    "also as a line of another form": [
+     "1330r+1338r"
+    ],
+    "not positive": {},
+    "sign not shown": []
    },
    "not tested": {
     "a third body takes part": 23,
-    "one reactant molecule": 770,
-    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 575,
+    "one reactant molecule": 959,
     "irreversible: no reverse rate": 13007,
-    "transport data of a reactant: several transport entries that differ": 2644,
+    "transport data of a reactant: several transport entries that differ": 2783,
     "three or more reactant molecules": 5
    },
    "thermo range": [],
@@ -1145,6 +1179,26 @@
       "2": "REFUTED",
       "10": "REFUTED",
       "100": "REFUTED"
+     }
+    },
+    {
+     "channels": [
+      "19885f"
+     ],
+     "direction": "CH3C6H4+O2=>O2C6H4CH3",
+     "class": "PLOG",
+     "T": "500",
+     "P": "1.000000e-01",
+     "low": "30909217e-6",
+     "within_digits": {
+      "T": "500",
+      "low": "3090130e-5"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "VERIFIED"
      }
     },
     {
@@ -1206,6 +1260,26 @@
     },
     {
      "channels": [
+      "17392r"
+     ],
+     "direction": "2 C3H5-A=>DIALLYL",
+     "class": "PLOG",
+     "T": "500",
+     "P": "1.000000e+00",
+     "low": "20167668e-7",
+     "within_digits": {
+      "T": "500",
+      "low": "20162702e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
       "2197r"
      ],
      "direction": "CH3+NC3H7(+M)=>NC4H10(+M)",
@@ -1253,6 +1327,26 @@
      "within_digits": {
       "T": "500",
       "low": "1390021e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "999f"
+     ],
+     "direction": "CH3CO+O2=>CH2CO+HO2",
+     "class": "PLOG",
+     "T": "2000",
+     "P": "1.000000e-01",
+     "low": "13341074e-7",
+     "within_digits": {
+      "T": "2000",
+      "low": "13337420e-7"
      },
      "verdicts": {
       "1": "REFUTED",
@@ -1639,7 +1733,7 @@
   },
   "300-2500": {
    "lines": 14462,
-   "directions tested": 11883,
+   "directions tested": 12091,
    "verdicts": {
     "forward": {
      "tested": 11138,
@@ -1697,18 +1791,73 @@
       "VERIFIED": 37,
       "REFUTED": 1
      }
+    },
+    "PLOG": {
+     "tested": 208,
+     "1": {
+      "VERIFIED": 203,
+      "REFUTED": 5
+     },
+     "2": {
+      "VERIFIED": 205,
+      "REFUTED": 3
+     },
+     "10": {
+      "VERIFIED": 207,
+      "REFUTED": 1
+     },
+     "100": {
+      "VERIFIED": 207,
+      "REFUTED": 1
+     }
     }
+   },
+   "PLOG": {
+    "lines": 306,
+    "single directions": 247,
+    "not tested": {
+     "one reactant molecule": 189,
+     "transport data of a reactant: several transport entries that differ": 139,
+     "irreversible: no reverse rate": 37
+    },
+    "tested": 208,
+    "several lines": 39,
+    "lines with different pressures": [],
+    "also as a line of another form": [
+     "1330r+1338r"
+    ],
+    "not positive": {},
+    "sign not shown": []
    },
    "not tested": {
     "a third body takes part": 23,
-    "one reactant molecule": 770,
-    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 575,
+    "one reactant molecule": 959,
     "irreversible: no reverse rate": 13007,
-    "transport data of a reactant: several transport entries that differ": 2644,
+    "transport data of a reactant: several transport entries that differ": 2783,
     "three or more reactant molecules": 5
    },
    "thermo range": [],
    "exceeding": [
+    {
+     "channels": [
+      "19885f"
+     ],
+     "direction": "CH3C6H4+O2=>O2C6H4CH3",
+     "class": "PLOG",
+     "T": "300",
+     "P": "1.000000e-02",
+     "low": "46055451e0",
+     "within_digits": {
+      "T": "300",
+      "low": "4604394e1"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "REFUTED",
+      "100": "REFUTED"
+     }
+    },
     {
      "channels": [
       "7410r"
@@ -1996,6 +2145,26 @@
     },
     {
      "channels": [
+      "21865r"
+     ],
+     "direction": "2 C7H7=>C6H5C2H4C6H5",
+     "class": "PLOG",
+     "T": "300",
+     "P": "1.000000e+03",
+     "low": "47673281e-7",
+     "within_digits": {
+      "T": "300",
+      "low": "4766427e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
       "16922r"
      ],
      "direction": "B1M3+H=>C4H8-2+CH3",
@@ -2085,6 +2254,66 @@
      "verdicts": {
       "1": "REFUTED",
       "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "17392r"
+     ],
+     "direction": "2 C3H5-A=>DIALLYL",
+     "class": "PLOG",
+     "T": "48487/100",
+     "P": "1.000000e+00",
+     "low": "20256826e-7",
+     "within_digits": {
+      "T": "48487/100",
+      "low": "20251835e-7"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "REFUTED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "10310r"
+     ],
+     "direction": "CH3+PC2H4OH=>NC3H7OH",
+     "class": "PLOG",
+     "T": "300",
+     "P": "1.000000e+03",
+     "low": "1993502e-6",
+     "within_digits": {
+      "T": "300",
+      "low": "1992990e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
+      "10": "VERIFIED",
+      "100": "VERIFIED"
+     }
+    },
+    {
+     "channels": [
+      "999f"
+     ],
+     "direction": "CH3CO+O2=>CH2CO+HO2",
+     "class": "PLOG",
+     "T": "2500",
+     "P": "1.000000e-01",
+     "low": "1944348e-6",
+     "within_digits": {
+      "T": "2500",
+      "low": "1943816e-6"
+     },
+     "verdicts": {
+      "1": "REFUTED",
+      "2": "VERIFIED",
       "10": "VERIFIED",
       "100": "VERIFIED"
      }

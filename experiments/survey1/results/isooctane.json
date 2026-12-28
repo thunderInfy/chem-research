@@ -237,6 +237,17 @@
      }
     }
    },
+   "PLOG": {
+    "lines": 0,
+    "single directions": 0,
+    "not tested": {},
+    "tested": 0,
+    "several lines": 0,
+    "lines with different pressures": [],
+    "also as a line of another form": [],
+    "not positive": {},
+    "sign not shown": []
+   },
    "not tested": {
     "a third body takes part": 22,
     "one reactant molecule": 1388,
@@ -1894,6 +1905,17 @@
       "VERIFIED": 24
      }
     }
+   },
+   "PLOG": {
+    "lines": 0,
+    "single directions": 0,
+    "not tested": {},
+    "tested": 0,
+    "several lines": 0,
+    "lines with different pressures": [],
+    "also as a line of another form": [],
+    "not positive": {},
+    "sign not shown": []
    },
    "not tested": {
     "a third body takes part": 22,

@@ -80,7 +80,7 @@
  "collision": {
   "500-2000": {
    "lines": 251,
-   "directions tested": 419,
+   "directions tested": 423,
    "verdicts": {
     "forward": {
      "tested": 208,
@@ -131,12 +131,39 @@
      "100": {
       "VERIFIED": 12
      }
+    },
+    "PLOG": {
+     "tested": 4,
+     "1": {
+      "VERIFIED": 4
+     },
+     "2": {
+      "VERIFIED": 4
+     },
+     "10": {
+      "VERIFIED": 4
+     },
+     "100": {
+      "VERIFIED": 4
+     }
     }
+   },
+   "PLOG": {
+    "lines": 3,
+    "single directions": 4,
+    "not tested": {
+     "one reactant molecule": 2
+    },
+    "tested": 4,
+    "several lines": 0,
+    "lines with different pressures": [],
+    "also as a line of another form": [],
+    "not positive": {},
+    "sign not shown": []
    },
    "not tested": {
     "a third body takes part": 30,
-    "one reactant molecule": 22,
-    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 6,
+    "one reactant molecule": 24,
     "irreversible: no reverse rate": 9
    },
    "thermo range": [],
@@ -370,7 +397,7 @@
   },
   "300-2500": {
    "lines": 251,
-   "directions tested": 419,
+   "directions tested": 423,
    "verdicts": {
     "forward": {
      "tested": 208,
@@ -422,12 +449,39 @@
      "100": {
       "VERIFIED": 12
      }
+    },
+    "PLOG": {
+     "tested": 4,
+     "1": {
+      "VERIFIED": 4
+     },
+     "2": {
+      "VERIFIED": 4
+     },
+     "10": {
+      "VERIFIED": 4
+     },
+     "100": {
+      "VERIFIED": 4
+     }
     }
+   },
+   "PLOG": {
+    "lines": 3,
+    "single directions": 4,
+    "not tested": {
+     "one reactant molecule": 2
+    },
+    "tested": 4,
+    "several lines": 0,
+    "lines with different pressures": [],
+    "also as a line of another form": [],
+    "not positive": {},
+    "sign not shown": []
    },
    "not tested": {
     "a third body takes part": 30,
-    "one reactant molecule": 22,
-    "PLOG, Chebyshev or another pressure dependence without a printed high-pressure limit": 6,
+    "one reactant molecule": 24,
     "irreversible: no reverse rate": 9
    },
    "thermo range": [],

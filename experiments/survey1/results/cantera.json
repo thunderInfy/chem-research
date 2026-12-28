@@ -54,7 +54,19 @@
   "balance checked": 251,
   "k compared": 1305,
   "directions with another k": [],
-  "largest other relative difference": 3.8951224986833155e-14
+  "largest other relative difference": 3.8951224986833155e-14,
+  "PLOG": {
+   "lines": 3,
+   "directions": 6,
+   "k compared": {
+    "printed": 186,
+    "between two": 18,
+    "below the lowest": 18,
+    "above the highest": 18
+   },
+   "largest relative difference": 2.2180792546707642e-14,
+   "directions with another k": []
+  }
  },
  "sandiego": {
   "repairs": [],
@@ -237,7 +249,19 @@
   "balance checked": 3037,
   "k compared": 11661,
   "directions with another k": [],
-  "largest other relative difference": 9.535021201552043e-14
+  "largest other relative difference": 9.535021201552043e-14,
+  "PLOG": {
+   "lines": 504,
+   "directions": 983,
+   "k compared": {
+    "printed": 17385,
+    "between two": 2949,
+    "below the lowest": 2949,
+    "above the highest": 2949
+   },
+   "largest relative difference": 8.716443215707815e-14,
+   "directions with another k": []
+  }
  },
  "isooctane": {
   "repairs": [
@@ -421,6 +445,18 @@
   "balance checked": 14462,
   "k compared": 35700,
   "directions with another k": [],
-  "largest other relative difference": 1.1609696408715703e-13
+  "largest other relative difference": 1.1609696408715703e-13,
+  "PLOG": {
+   "lines": 306,
+   "directions": 575,
+   "k compared": {
+    "printed": 9120,
+    "between two": 1725,
+    "below the lowest": 1725,
+    "above the highest": 1725
+   },
+   "largest relative difference": 7.926182371599856e-14,
+   "directions with another k": []
+  }
  }
 }
