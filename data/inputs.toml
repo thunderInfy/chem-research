@@ -35,3 +35,33 @@ sha256 = "ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089"
 name = "n_heptane_v3.1_therm.dat.txt"
 url = "https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_therm.dat.txt"
 sha256 = "8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a"
+
+[[file]]  # GRI-Mech 3.0 transport, same source. Retrieved 2026-12-28, as are the files below.
+name = "transport.dat"
+url = "http://combustion.berkeley.edu/gri-mech/version30/files30/transport.dat"
+sha256 = "e2ef4437568311ad0ba6c2311a564966c9accb2b43ea3157b764c1e8febc5825"
+
+[[file]]  # LLNL hydrogen, transport v1a. No licence stated.
+name = "h2_v1a_tran.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/h2_v1a_tran.txt"
+sha256 = "cff4bd92fe559e507f6636fd20d2508e57e299eec683ee12a08b9524b199d081"
+
+[[file]]  # LLNL n-heptane 3.1, transport. No licence stated.
+name = "n_heptane_v3.1_transport.txt"
+url = "https://combustion.llnl.gov/sites/combustion/files/n_heptane_v3.1_transport.txt"
+sha256 = "5af79e31c8b993ae9b0825cd930184de38a541fc9a14f8a02b55935a90b272e7"
+
+[[file]]  # JetSurF 2.0 (Wang et al. 2010), reactions. No licence stated.
+name = "Mech_JetSurF2.0.txt"
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Mech_JetSurF2.0.txt"
+sha256 = "5dbb5e87bd7baa68fd0b8aa332868012c4ff91cd4f03cde6bdcde1873480ae66"
+
+[[file]]  # JetSurF 2.0, thermo
+name = "Thermdat.txt"
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Thermdat.txt"
+sha256 = "d82af906dca690df033e6a3cf925dc249ccd584a99c74868b79499a9a838d66b"
+
+[[file]]  # JetSurF 2.0, transport
+name = "Trandat.txt"
+url = "https://web.stanford.edu/group/haiwanglab/JetSurF/JetSurF2.0/Trandat.txt"
+sha256 = "97ef81c2011efabfe7f83a8f32cd0c3cc20aa0ea476588bdcc33016dbdc12fea"
