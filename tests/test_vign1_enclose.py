@@ -11,12 +11,13 @@ from flint import arb, arb_mat, ctx
 from made_up import mechanism_text, thermo_text
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "search", "reactor", "growth", "scaling", "frames", "enclose")
+NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose")
 
 # Other experiments also have a module `check`: import ours, then put back what was there.
 saved = {name: sys.modules.pop(name, None) for name in NAMES}
 sys.path.insert(0, str(HERE))
 try:
+    import check_frame as checker
     import enclose
     from check import ball, reactor_of
     from search import problem_of
@@ -104,7 +105,7 @@ def test_the_remainder_is_needed(reactor, monkeypatch):
         (found,), _ = enclose.enclose(balls, *arguments, widths=(0,), order=order)
         assert excess(found, at) > -1e-12
         with monkeypatch.context() as patch:
-            patch.setattr(enclose, "remainder", lambda jacobian, x, size, order: arb_mat(len(x), len(x)))
+            patch.setattr(checker, "remainder", lambda jacobian, x, size, order: arb_mat(len(x), len(x)))
             (found,), _ = enclose.enclose(balls, *arguments, widths=(0,), order=order)
         assert excess(found, at) < -1e-3
 

@@ -20,6 +20,7 @@ from flint import arb, arb_poly, arb_series, ctx  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 from chemcert.check import Rejected  # noqa: E402
 from check import GUARD, Model, ball, dyadic, reactor_of, sha256, shifted, subinterval  # noqa: E402
+from check_frame import euler  # noqa: E402
 
 CACHE = Path(__file__).resolve().parents[2] / "cache"
 H2_FILES = CACHE / "h2_v1b_mech.txt", CACHE / "h2_v1a_therm.txt"
@@ -126,28 +127,6 @@ def bounds(model, chain, order, growth_step, kelvin_step, box):
         piece["w"] = rows
         last = end
     return worst
-
-
-def euler(a, d, left, h):
-    """w at both ends of a step with slope > a w + d at both. The slope is the one asked for at the right end, or a larger number
-    `given` where the left end asks for more. A fast variable that is asked to jump gets a larger left end instead."""
-    left = np.maximum(left, h * d)
-    n = len(a)
-    fast = -h * np.diag(a) > 1
-    stiff = np.maximum(-h * np.diag(a), 1)
-    fixed, given = np.zeros(n, bool), np.zeros(n)
-    for _ in range(200):
-        right = np.linalg.solve(np.eye(n) - h * np.where(fixed[:, None], 0, a), left + h * np.where(fixed, given, d))
-        ask_left, ask_right = (a @ w + d + 1e-9 * (abs(a) @ w) for w in (left, right))
-        slope = (right - left) / h
-        jump = fast & (ask_left > slope)
-        low = np.where(fixed, np.maximum(ask_left, ask_right) > slope, ~fast & (ask_left > slope))
-        if not jump.any() and not low.any():
-            return left, right * (1 + 1e-12)
-        given = np.where(low, np.maximum(ask_left, ask_right) + 1e-9 * (abs(a) @ right), given)
-        fixed |= low
-        left = np.where(jump, left * (1 + 1e-6) + (ask_left - slope) * h * (1 + stiff) / stiff**2, left)
-    raise Rejected("no bound found on a subinterval")
 
 
 def interval(chain, target):

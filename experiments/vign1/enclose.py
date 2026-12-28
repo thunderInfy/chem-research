@@ -40,147 +40,33 @@ import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
-from flint import arb, arb_mat, arb_poly, arb_series, ctx  # noqa: E402
-from numpy.polynomial import chebyshev  # noqa: E402
+from flint import arb, arb_series, ctx  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import frames  # noqa: E402
 from check import ball  # noqa: E402
-from chemcert.check import Rejected, require  # noqa: E402
+from chemcert.check import Rejected  # noqa: E402
+from check_frame import BITS, INVERSE, ORDER, boxes, frame_bounds, matrix, ranges  # noqa: E402, F401
 from growth import comparison  # noqa: E402
 from scaling import CASES, case_reactor, trajectory  # noqa: E402
 
-BITS = 96
-ORDER = 10  # of the Taylor expansion of J
-INVERSE = 8  # degree of V
 FIT = 8  # degree of x
 WIDTHS = (0, 1e-10, 1e-8, 1e-7)
-
-
-def matrix(rows):
-    return arb_mat([[arb(v) for v in row] for row in rows])
-
-
-def up(x):
-    """A float that is not below the ball x."""
-    require(x.is_finite(), "a bound that is not finite")
-    return np.nextafter(float(x.upper()), np.inf)
-
-
-def absolute(m):
-    return arb_mat(m.nrows(), m.ncols(), [abs(v).upper() for v in m.entries()])
-
-
-def product(a, b):
-    """Coefficients of the product of two matrix polynomials."""
-    out = [None] * (len(a) + len(b) - 1)
-    for i, u in enumerate(a):
-        for j, v in enumerate(b):
-            out[i + j] = u * v if out[i + j] is None else out[i + j] + u * v
-    return out
-
-
-def to_chebyshev(coefficients):
-    """The sums of `coefficients` (numbers or matrices) that multiply T_0, T_1, ... The weights are dyadic, so floats are exact."""
-    out = [0 * coefficients[0] for _ in coefficients]
-    for k, c in enumerate(coefficients):
-        for i, w in enumerate(chebyshev.poly2cheb([0] * k + [1])):
-            if w:
-                out[i] = out[i] + c * arb(float(w))
-    return out
-
-
-def ranges(coefficients):
-    """For each entry of a matrix polynomial on [-1, 1]: the middle c_0 and the bound sum |c_k|, k > 0, of the distance from it."""
-    first, *rest = [m.entries() for m in to_chebyshev(coefficients)]
-    spread = [sum((abs(v) for v in vs), arb(0)) for vs in zip(*rest)] if rest else [arb(0)] * len(first)
-    return first, spread
-
-
-def largest(coefficients):
-    n, m = coefficients[0].nrows(), coefficients[0].ncols()
-    return arb_mat(n, m, [(abs(c) + d).upper() for c, d in zip(*ranges(coefficients))])
-
-
-def series(jacobian, x, size, cap):
-    """The coefficients of J~ along x (lists of coefficients), as `cap` matrices."""
-    ctx.cap = cap
-    try:
-        rows = jacobian([arb_series(row[:cap]) for row in x])
-    except (ArithmeticError, ValueError) as error:  # a denominator, or the argument of a logarithm, contains 0
-        raise Rejected(f"J is not bounded: {error}") from error
-    n, out = len(rows), []
-    for row in rows:
-        for v in row:
-            require(not isinstance(v, arb_series) or v.prec == cap, "a series lost terms")
-    for k in range(cap):
-        out.append(arb_mat([[(v[k] if isinstance(v, arb_series) else v if k == 0 else arb(0)) * size[j] / size[i]
-                             for j, v in enumerate(row)] for i, row in enumerate(rows)]))
-        require(all(v.is_finite() for v in out[-1].entries()), "J is not bounded")
-    assert out[0].nrows() == n
-    return out
-
-
-def remainder(jacobian, x, size, order):
-    """Bounds of the coefficient `order` of the series of J~ about any point of [-1, 1]."""
-    around = arb_poly([arb(0, 1), 1])
-    return absolute(series(jacobian, [arb_poly(row)(around).coeffs() for row in x], size, order + 1)[order])
-
-
-def tube(jacobian, x, size, floor, width):
-    """Bounds of |J~(y) - J~(x(s))| for |y_i - x_i(s)| <= width max(|x_i| on [-1, 1], floor_i)."""
-    box = []
-    for row, low in zip(x, floor):
-        first, *rest = to_chebyshev(row)
-        value = first + arb(0, up(sum((abs(v) for v in rest), arb(0))))
-        w = arb(width) * arb(max(up(abs(value)), low))
-        move = arb(0, up(w))
-        box.append([value + move, move])
-    return absolute(series(jacobian, box, size, 2)[1])
-
-
-def inverse_polynomial(p, degree):
-    """Float coefficients of a polynomial near P^-1."""
-    nodes = np.cos(np.pi * (np.arange(degree + 1) + 0.5) / (degree + 1))
-    values = np.linalg.inv(np.tensordot(np.vander(nodes, len(p), increasing=True), p, 1))
-    return np.tensordot(np.linalg.inv(np.vander(nodes, increasing=True)), values, 1)
 
 
 def enclose(jacobian, x, p, half, size, floor, widths=WIDTHS, order=ORDER, degree=INVERSE):
     """M for each width, float matrices, and a dict with the sizes of the parts (times 1/s, norms). All arguments are exact floats.
 
     jacobian: rows of J from a list of arb_series. x[i], p[k]: coefficients of x_i and coefficient matrices of P, in s. half: half
-    of the length in seconds. size: the diagonal of S. floor: see `tube`. Raises Rejected if it cannot."""
-    saved = ctx.prec, ctx.cap
-    ctx.prec = BITS
+    of the length in seconds. size: the diagonal of S. floor: see `boxes`. Raises Rejected if it cannot."""
+    x, size = [[arb(float(c)) for c in row] for row in x], [arb(float(v)) for v in size]
+    saved, ctx.prec = ctx.prec, BITS
     try:
-        n = len(x)
-        x, size = [[arb(float(c)) for c in row] for row in x], [arb(float(v)) for v in size]
-        v = [matrix(m) for m in inverse_polynomial(p, degree)]
-        p = [matrix(m) for m in p]
-        slope = [k * m / arb(float(half)) for k, m in enumerate(p)][1:]
-        inner = product(series(jacobian, x, size, order), p)
-        for k, m in enumerate(slope):
-            inner[k] = inner[k] - m
-        middle, spread = ranges(product(v, inner))
-        error = [-m for m in product(v, p)]
-        error[0] = error[0] + matrix(np.eye(n))
-        error, v, p = largest(error), largest(v), largest(p)
-        norm = max(up(sum((error[i, j] for j in range(n)), arb(0))) for i in range(n))
-        require(norm < 0.5, "V is not close to the inverse of P")
-        inverse = absolute((matrix(np.eye(n)) - error).inv())  # nonnegative, and above |(I - E)^-1|
-        rest = v * remainder(jacobian, x, size, order) * p
-        polynomial = arb_mat(n, n, [abs(a) + b for a, b in zip(middle, spread)])
-        extra = rest + inverse * (error * (polynomial + rest))
-        plain = [a + b if k % (n + 1) == 0 else abs(a) + b for k, (a, b) in enumerate(zip(middle, spread))]
-        plain = [a + b for a, b in zip(plain, extra.entries())]
-        found = []
-        for width in widths:
-            more = inverse * (v * tube(jacobian, x, size, floor, width) * p) if width else arb_mat(n, n)
-            found.append(np.array([up(a + b) for a, b in zip(plain, more.entries())]).reshape(n, n))
-        return found, dict(error=norm, remainder=max(map(up, rest.entries())), extra=max(map(up, extra.entries())))
+        tubes = [boxes(x, floor, width) if width else None for width in widths]
     finally:
-        ctx.prec, ctx.cap = saved
+        ctx.prec = saved
+    found, _, _, sizes = frame_bounds(jacobian, x, [matrix(m) for m in p], arb(float(half)), size, tubes, order, degree)
+    return found, sizes
 
 
 def sampled(jacobian, x, p, half, size, points):
@@ -377,9 +263,8 @@ def measured(problem, name, jobs, parts):
         with multiprocessing.get_context("fork").Pool(2) as pool:
             rows = list(pool.imap(_measure, [(k, parts) for k in jobs]))
         return {key: np.array([row[key] for row in rows]) for key in rows[0]}
-    code = [matrix, up, absolute, product, to_chebyshev, ranges, largest, series, remainder, tube, inverse_polynomial, enclose, sampled,
-            frame_polynomial, split, comparison, Problem]
-    rows = frames.kept(f"{name}-{parts}", [*problem.sources, *code, BITS, ORDER, INVERSE, WIDTHS, [int(k) for k in jobs], parts], run)
+    code = [Path(__file__).parent / "check_frame.py", enclose, sampled, frame_polynomial, split, comparison, Problem]
+    rows = frames.kept(f"{name}-{parts}", [*problem.sources, *code, WIDTHS, [int(k) for k in jobs], parts], run)
     return {k: {key: v[i] for key, v in rows.items()} for i, k in enumerate(jobs)}
 
 

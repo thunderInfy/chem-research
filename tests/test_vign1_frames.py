@@ -7,7 +7,7 @@ import pytest
 from scipy.linalg import expm
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "search", "reactor", "growth", "scaling", "frames")
+NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames")
 
 # Other experiments also have a module `check`: import ours, then put back what was there.
 saved = {name: sys.modules.pop(name, None) for name in NAMES}
