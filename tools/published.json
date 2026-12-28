@@ -1,0 +1,2142 @@
+{
+ "thermo-gri30": [
+  {
+   "source": "notes/gri30-thermo.md, first line",
+   "values": {
+    "certificates": "266"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, table under Results",
+   "values": {
+    "compatible with continuity": "33 VERIFIED, 20 REFUTED",
+    "cp/R>0": "53 VERIFIED",
+    "cp/R>=5/2 as printed": "51 VERIFIED, 2 REFUTED",
+    "cp/R>=5/2 as printed: not verified": "H, N",
+    "compatible with cp/R>=5/2": "52 VERIFIED, 1 REFUTED",
+    "compatible with cp/R>=5/2: not verified": "N",
+    "largest g/RT jump, species": "C3H8",
+    "largest ln Kc jump, reaction": "HO2+C3H7<=>O2+C3H8"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, table under Results",
+   "round": "nearest",
+   "values": {
+    "largest g/RT jump": "5.51e-6",
+    "largest ln Kc jump": "-7.26e-6"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, table under Continuity",
+   "round": "nearest",
+   "values": {
+    "box of HOCN": "1.14e3",
+    "g/RT jump of HOCN": "3.93e-8",
+    "box of N2": "4.02",
+    "g/RT jump of N2": "-2.43e-6",
+    "box of HNCO": "276",
+    "g/RT jump of HNCO": "-5.00e-8",
+    "box of NCO": "2.36",
+    "g/RT jump of NCO": "1.84e-7",
+    "box of HCNO": "208",
+    "g/RT jump of HCNO": "2.97e-8",
+    "box of NH": "2.30",
+    "g/RT jump of NH": "1.23e-6",
+    "box of C3H7": "54.3",
+    "g/RT jump of C3H7": "-1.72e-6",
+    "box of N2O": "2.01",
+    "g/RT jump of N2O": "1.05e-7",
+    "box of C3H8": "51.8",
+    "g/RT jump of C3H8": "5.51e-6",
+    "box of NO2": "1.68",
+    "g/RT jump of NO2": "-1.07e-6",
+    "box of HCCOH": "21.9",
+    "g/RT jump of HCCOH": "6.05e-7",
+    "box of NH3": "1.47",
+    "g/RT jump of NH3": "-2.88e-7",
+    "box of HCCO": "16.1",
+    "g/RT jump of HCCO": "2.90e-6",
+    "box of HNO": "1.19",
+    "g/RT jump of HNO": "1.63e-6",
+    "box of CH2CHO": "12.3",
+    "g/RT jump of CH2CHO": "-5.45e-6",
+    "box of CN": "1.07",
+    "g/RT jump of CN": "2.22e-7",
+    "box of H2CN": "10.8",
+    "g/RT jump of H2CN": "5.26e-6",
+    "box of N": "1.04",
+    "g/RT jump of N": "-1.22e-6",
+    "box of CH3O": "10.2",
+    "g/RT jump of CH3O": "2.07e-6",
+    "box of HCNN": "4.21",
+    "g/RT jump of HCNN": "8.98e-7"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, text under Continuity",
+   "values": {
+    "reactions with ln Kc": "309"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, text on cp/R >= 5/2",
+   "round": "nearest",
+   "values": {
+    "cp/R of H below 5/2 by": "1.74e-9",
+    "cp/R of H below 5/2 at": "1456.31",
+    "cp/R of N below 5/2 by": "1.36e-3",
+    "cp/R of N below 5/2 at": "2115.17"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, Zeros",
+   "values": {
+    "continuity, REFUTED also with wide zeros": "19"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, Truncation",
+   "round": "nearest",
+   "values": {
+    "box of NO": "0.957"
+   }
+  }
+ ],
+ "thermo-h2o2": [
+  {
+   "source": "notes/gri30-thermo.md, first line",
+   "values": {
+    "certificates": "46"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, table under Results",
+   "values": {
+    "compatible with continuity": "9 VERIFIED",
+    "cp/R>0": "9 VERIFIED",
+    "cp/R>=5/2 as printed": "8 VERIFIED, 1 REFUTED",
+    "cp/R>=5/2 as printed: not verified": "H",
+    "compatible with cp/R>=5/2": "9 VERIFIED",
+    "largest g/RT jump, species": "H2O2",
+    "largest ln Kc jump, reaction": "H+H2O2<=>OH+H2O"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, table under Results",
+   "round": "nearest",
+   "values": {
+    "largest g/RT jump": "9.28e-8",
+    "largest ln Kc jump": "1.69e-7"
+   }
+  },
+  {
+   "source": "notes/gri30-thermo.md, text under Continuity",
+   "values": {
+    "reactions with ln Kc": "28"
+   }
+  }
+ ],
+ "thermo-gri30-truncated": [
+  {
+   "source": "notes/gri30-thermo.md, Truncation",
+   "values": {
+    "compatible with continuity": "32 VERIFIED, 21 REFUTED",
+    "continuity of NO": "REFUTED"
+   }
+  }
+ ],
+ "balance-hydrogen": [
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, text",
+   "values": {
+    "certificates": "100",
+    "verdicts": "100 VERIFIED",
+    "lines": "21",
+    "lines tested": "19",
+    "entries": "17"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, text",
+   "round": "down",
+   "values": {
+    "smallest size, as printed, low": "0.03027"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, text; this lower bound was not rounded down",
+   "round": "nearest",
+   "values": {
+    "largest size, as printed, low": "0.05645"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, text",
+   "round": "up",
+   "values": {
+    "largest size, as printed, high": "0.05655",
+    "smallest size, as printed, high": "0.03038"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, table by T",
+   "round": "nearest",
+   "values": {
+    "300 K, size, as printed": "0.056445",
+    "300 K, resolution": "0.116017",
+    "300 K, own thermo, as printed": "0.144244",
+    "300 K, own thermo, compatible": "0.002964",
+    "300 K, least squares": "0.130059",
+    "512 K, size, as printed": "0.042708",
+    "512 K, resolution": "0.097033",
+    "512 K, own thermo, as printed": "0.112966",
+    "512 K, own thermo, compatible": "0.001283",
+    "512 K, least squares": "0.088650",
+    "1081 K, size, as printed": "0.033645",
+    "1081 K, resolution": "0.086391",
+    "1081 K, own thermo, as printed": "0.055392",
+    "1081 K, least squares": "0.064676",
+    "2052 K, size, as printed": "0.030862",
+    "2052 K, resolution": "0.085087",
+    "2052 K, own thermo, as printed": "0.042789",
+    "2052 K, least squares": "0.059984",
+    "3500 K, size, as printed": "0.030376",
+    "3500 K, resolution": "0.086873",
+    "3500 K, own thermo, as printed": "0.128167",
+    "3500 K, own thermo, compatible": "0.039000",
+    "3500 K, least squares": "0.060564"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, table of the own thermo",
+   "round": "nearest",
+   "values": {
+    "37, own thermo, as printed": "-0.144244",
+    "37, own thermo, as printed, T": "300",
+    "37, own thermo, compatible": "0.039000",
+    "37, own thermo, compatible, T": "3500",
+    "34, own thermo, as printed": "0.114972",
+    "34, own thermo, as printed, T": "460",
+    "34, own thermo, compatible": "0.024559",
+    "34, own thermo, compatible, T": "3500",
+    "28, own thermo, as printed": "0.108092",
+    "28, own thermo, as printed, T": "3500",
+    "28, own thermo, compatible": "0.018746",
+    "28, own thermo, compatible, T": "3500",
+    "31, own thermo, as printed": "-0.078102",
+    "31, own thermo, as printed, T": "300",
+    "70+73, own thermo, as printed": "-0.074087",
+    "70+73, own thermo, as printed, T": "3500",
+    "26, own thermo, as printed": "-0.068397",
+    "26, own thermo, as printed, T": "300",
+    "26, own thermo, compatible": "0.001623",
+    "26, own thermo, compatible, T": "300",
+    "53+56, own thermo, as printed": "-0.067398",
+    "53+56, own thermo, as printed, T": "3500",
+    "45, own thermo, as printed": "-0.057850",
+    "45, own thermo, as printed, T": "300",
+    "24, own thermo, as printed": "0.057698",
+    "24, own thermo, as printed, T": "300",
+    "49, own thermo, as printed": "-0.057179",
+    "49, own thermo, as printed, T": "300",
+    "68, own thermo, as printed": "-0.056264",
+    "68, own thermo, as printed, T": "300",
+    "47, own thermo, as printed": "-0.054356",
+    "47, own thermo, as printed, T": "300",
+    "66, own thermo, as printed": "-0.052175",
+    "66, own thermo, as printed, T": "300",
+    "20, own thermo, as printed": "0.046599",
+    "20, own thermo, as printed, T": "460",
+    "64, own thermo, as printed": "-0.040844",
+    "64, own thermo, as printed, T": "300",
+    "51, own thermo, as printed": "0.016264",
+    "51, own thermo, as printed, T": "1657",
+    "22, own thermo, as printed": "-0.013771",
+    "22, own thermo, as printed, T": "413"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, table of the own thermo",
+   "values": {
+    "ten largest, own thermo, as printed": "37, 34, 28, 31, 70+73, 26, 53+56, 45, 24, 49"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL hydrogen, tables: zero",
+   "values": {
+    "1081 K, own thermo, compatible": "0",
+    "2052 K, own thermo, compatible": "0",
+    "31, own thermo, compatible": "0",
+    "70+73, own thermo, compatible": "0",
+    "53+56, own thermo, compatible": "0",
+    "45, own thermo, compatible": "0",
+    "24, own thermo, compatible": "0",
+    "49, own thermo, compatible": "0",
+    "68, own thermo, compatible": "0",
+    "47, own thermo, compatible": "0",
+    "66, own thermo, compatible": "0",
+    "20, own thermo, compatible": "0",
+    "64, own thermo, compatible": "0",
+    "51, own thermo, compatible": "0",
+    "22, own thermo, compatible": "0",
+    "largest size, compatible": "0",
+    "smallest size, compatible": "0"
+   }
+  }
+ ],
+ "balance-survey-heptane": [
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, all 2014 entries: largest size(T)",
+   "round": "nearest",
+   "values": {
+    "largest size, as printed": "30.021",
+    "largest size, compatible": "29.980"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, all 2014 entries: smallest size(T)",
+   "round": "nearest",
+   "values": {
+    "smallest size, as printed": "23.478",
+    "smallest size, compatible": "23.434"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, text",
+   "values": {
+    "entries": "2014",
+    "certificates": "100",
+    "verdicts": "100 REFUTED",
+    "lines": "2827"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table of lines",
+   "values": {
+    "lines tested": "2019",
+    "lines excluded, by reason": "412, 185, 176, 35"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table by T with all entries",
+   "round": "nearest",
+   "values": {
+    "500 K, size, as printed": "30.0213",
+    "500 K, resolution": "0.0413",
+    "500 K, size, compatible": "29.9800",
+    "500 K, own thermo, as printed": "98.156",
+    "500 K, least squares": "216.26",
+    "1031 K, size, as printed": "25.480",
+    "1031 K, resolution": "0.0419",
+    "1031 K, size, compatible": "25.438",
+    "1031 K, own thermo, as printed": "69.500",
+    "1031 K, least squares": "131.60",
+    "1480 K, size, as printed": "24.2152",
+    "1480 K, resolution": "0.0429",
+    "1480 K, size, compatible": "24.1722",
+    "1480 K, own thermo, as printed": "69.376",
+    "1480 K, least squares": "113.98",
+    "2000 K, size, as printed": "23.4776",
+    "2000 K, resolution": "0.0440",
+    "2000 K, size, compatible": "23.4336",
+    "2000 K, own thermo, as printed": "69.273",
+    "2000 K, least squares": "106.18"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table of the own thermo",
+   "round": "nearest",
+   "values": {
+    "1339, own thermo, as printed": "98.156",
+    "1339, own thermo, as printed, T": "500",
+    "1339, own thermo, compatible": "98.149",
+    "1325, own thermo, as printed": "82.288",
+    "1325, own thermo, as printed, T": "500",
+    "1325, own thermo, compatible": "82.276",
+    "2867, own thermo, as printed": "-69.892",
+    "2867, own thermo, as printed, T": "500",
+    "2867, own thermo, compatible": "69.880",
+    "1845, own thermo, as printed": "62.921",
+    "1845, own thermo, as printed, T": "500",
+    "1845, own thermo, compatible": "62.909",
+    "5208, own thermo, as printed": "52.086",
+    "5208, own thermo, as printed, T": "500",
+    "5208, own thermo, compatible": "52.013",
+    "4064, own thermo, as printed": "52.085",
+    "4064, own thermo, as printed, T": "500",
+    "4064, own thermo, compatible": "52.012",
+    "1329, own thermo, as printed": "-49.012",
+    "1329, own thermo, as printed, T": "500",
+    "1329, own thermo, compatible": "49.000",
+    "1363, own thermo, as printed": "-47.444",
+    "1363, own thermo, as printed, T": "500",
+    "1363, own thermo, compatible": "47.432",
+    "1229, own thermo, as printed": "45.258",
+    "1229, own thermo, as printed, T": "2000",
+    "1229, own thermo, compatible": "45.249",
+    "4192, own thermo, as printed": "41.806",
+    "4192, own thermo, as printed, T": "500",
+    "4192, own thermo, compatible": "41.742"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table of the own thermo",
+   "values": {
+    "ten largest, own thermo, as printed": "1339, 1325, 2867, 1845, 5208, 4064, 1329, 1363, 1229, 4192"
+   }
+  },
+  {
+   "source": "notes/survey.md, table balance",
+   "values": {
+    "balance": [
+     "2827 | 2019 | 2014 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.04e+13 | REFUTED, 1.5e+10"
+    ]
+   }
+  }
+ ],
+ "balance-heptane-placeholders": [
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, without the 8 placeholder lines (2006 entries): largest size(T)",
+   "round": "nearest",
+   "values": {
+    "largest size, as printed": "30.021",
+    "largest size, compatible": "29.980"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, without the 8 placeholder lines (2006 entries): smallest size(T)",
+   "round": "nearest",
+   "values": {
+    "smallest size, as printed": "23.478",
+    "smallest size, compatible": "23.434"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, text",
+   "values": {
+    "entries": "2006",
+    "certificates": "100",
+    "verdicts": "100 REFUTED",
+    "lines": "2827"
+   }
+  }
+ ],
+ "balance-heptane-without-19": [
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, without the 19 lines (1995 entries): largest size(T)",
+   "round": "nearest",
+   "values": {
+    "largest size, as printed": "24.419",
+    "largest size, compatible": "24.401"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, table over 500-2000 K, without the 19 lines (1995 entries): smallest size(T)",
+   "round": "nearest",
+   "values": {
+    "smallest size, as printed": "9.139",
+    "smallest size, compatible": "9.109"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, text",
+   "values": {
+    "entries": "1995",
+    "certificates": "100",
+    "verdicts": "100 REFUTED",
+    "lines": "2827"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table by T without the 19 lines",
+   "round": "nearest",
+   "values": {
+    "500 K, size, as printed": "24.4191",
+    "500 K, resolution": "0.0192",
+    "500 K, size, compatible": "24.4011",
+    "500 K, own thermo, as printed": "82.288",
+    "500 K, least squares": "193.41",
+    "762 K, size, as printed": "16.7174",
+    "762 K, resolution": "0.0413",
+    "762 K, size, compatible": "16.6761",
+    "762 K, own thermo, as printed": "59.394",
+    "762 K, least squares": "132.64",
+    "1031 K, size, as printed": "13.4840",
+    "1031 K, resolution": "0.0419",
+    "1031 K, size, compatible": "13.4421",
+    "1031 K, own thermo, as printed": "48.201",
+    "1031 K, least squares": "104.90",
+    "1480 K, size, as printed": "10.7252",
+    "1480 K, resolution": "0.0429",
+    "1480 K, size, compatible": "10.6823",
+    "1480 K, own thermo, as printed": "38.926",
+    "1480 K, least squares": "84.06",
+    "2000 K, size, as printed": "9.1390",
+    "2000 K, resolution": "0.0303",
+    "2000 K, size, compatible": "9.1087",
+    "2000 K, own thermo, as printed": "33.727",
+    "2000 K, least squares": "73.99"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, LLNL n-heptane, table of the own thermo",
+   "round": "nearest",
+   "values": {
+    "1325, own thermo, as printed": "82.288",
+    "1325, own thermo, as printed, T": "500",
+    "1325, own thermo, compatible": "82.276",
+    "1845, own thermo, as printed": "62.921",
+    "1845, own thermo, as printed, T": "500",
+    "1845, own thermo, compatible": "62.909",
+    "5208, own thermo, as printed": "52.086",
+    "5208, own thermo, as printed, T": "500",
+    "5208, own thermo, compatible": "52.013",
+    "4064, own thermo, as printed": "52.085",
+    "4064, own thermo, as printed, T": "500",
+    "4064, own thermo, compatible": "52.012",
+    "1329, own thermo, as printed": "-49.012",
+    "1329, own thermo, as printed, T": "500",
+    "1329, own thermo, compatible": "49.000",
+    "1363, own thermo, as printed": "-47.444",
+    "1363, own thermo, as printed, T": "500",
+    "1363, own thermo, compatible": "47.432",
+    "4192, own thermo, as printed": "41.806",
+    "4192, own thermo, as printed, T": "500",
+    "4192, own thermo, compatible": "41.742"
+   }
+  }
+ ],
+ "count-heptane-500-1000": [
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 2",
+   "values": {
+    "500 K, F = 2, as printed": "[217, 319]",
+    "500 K, F = 2, compatible": "[212, 309]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 10",
+   "values": {
+    "500 K, F = 10, as printed": "[115, 149]",
+    "500 K, F = 10, compatible": "[114, 146]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 1000",
+   "values": {
+    "500 K, F = 1000, as printed": "[25, 28]",
+    "500 K, F = 1000, compatible": "[25, 28]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 2",
+   "values": {
+    "1000 K, F = 2, as printed": "[176, 227]",
+    "1000 K, F = 2, compatible": "[174, 222]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 10",
+   "values": {
+    "1000 K, F = 10, as printed": "[67, 81]",
+    "1000 K, F = 10, compatible": "[65, 86]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 1000",
+   "values": {
+    "1000 K, F = 1000, as printed": "[11, 11]",
+    "1000 K, F = 1000, compatible": "[11, 11]"
+   }
+  }
+ ],
+ "count-hydrogen": [
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 2",
+   "values": {
+    "500 K, F = 2, as printed": "[0, 0]",
+    "500 K, F = 2, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 10",
+   "values": {
+    "500 K, F = 10, as printed": "[0, 0]",
+    "500 K, F = 10, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 500 K, F = 1000",
+   "values": {
+    "500 K, F = 1000, as printed": "[0, 0]",
+    "500 K, F = 1000, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 2",
+   "values": {
+    "1000 K, F = 2, as printed": "[0, 0]",
+    "1000 K, F = 2, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 10",
+   "values": {
+    "1000 K, F = 10, as printed": "[0, 0]",
+    "1000 K, F = 10, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1000 K, F = 1000",
+   "values": {
+    "1000 K, F = 1000, as printed": "[0, 0]",
+    "1000 K, F = 1000, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 2",
+   "values": {
+    "1500 K, F = 2, as printed": "[0, 0]",
+    "1500 K, F = 2, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 10",
+   "values": {
+    "1500 K, F = 10, as printed": "[0, 0]",
+    "1500 K, F = 10, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 1000",
+   "values": {
+    "1500 K, F = 1000, as printed": "[0, 0]",
+    "1500 K, F = 1000, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 2",
+   "values": {
+    "2000 K, F = 2, as printed": "[0, 0]",
+    "2000 K, F = 2, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 10",
+   "values": {
+    "2000 K, F = 10, as printed": "[0, 0]",
+    "2000 K, F = 10, compatible": "[0, 0]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 1000",
+   "values": {
+    "2000 K, F = 1000, as printed": "[0, 0]",
+    "2000 K, F = 1000, compatible": "[0, 0]"
+   }
+  }
+ ],
+ "count-heptane-1500-2000": [
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 2",
+   "values": {
+    "1500 K, F = 2, as printed": "[154, 194]",
+    "1500 K, F = 2, compatible": "[147, 194]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 10",
+   "values": {
+    "1500 K, F = 10, as printed": "[36, 50]",
+    "1500 K, F = 10, compatible": "[35, 54]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 1500 K, F = 1000",
+   "values": {
+    "1500 K, F = 1000, as printed": "[7, 8]",
+    "1500 K, F = 1000, compatible": "[8, 8]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 2",
+   "values": {
+    "2000 K, F = 2, as printed": "[138, 185]",
+    "2000 K, F = 2, compatible": "[134, 175]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 10",
+   "values": {
+    "2000 K, F = 10, as printed": "[32, 41]",
+    "2000 K, F = 10, compatible": "[30, 41]"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, 2000 K, F = 1000",
+   "values": {
+    "2000 K, F = 1000, as printed": "[6, 7]",
+    "2000 K, F = 1000, compatible": "[6, 7]"
+   }
+  }
+ ],
+ "count-heptane-placeholders": [
+  {
+   "source": "notes/detailed-balance.md, How many entries are off, secondary number",
+   "values": {
+    "entries": "2006",
+    "1000 K, F = 1000, as printed": "[7, 7]",
+    "1000 K, F = 1000, compatible": "[7, 7]"
+   }
+  }
+ ],
+ "residuals-heptane": [
+  {
+   "source": "notes/detailed-balance.md, Residuals, first table",
+   "values": {
+    "entries": "2014",
+    "500 K, within 1.1": "925",
+    "1000 K, within 1.1": "1092",
+    "1500 K, within 1.1": "1095",
+    "2000 K, within 1.1": "1139",
+    "500 K, within 2": "1263",
+    "1000 K, within 2": "1556",
+    "1500 K, within 2": "1628",
+    "2000 K, within 2": "1654",
+    "500 K, within 10": "1722",
+    "1000 K, within 10": "1827",
+    "1500 K, within 10": "1850",
+    "2000 K, within 10": "1867",
+    "500 K, within 1000": "1884",
+    "1000 K, within 1000": "1926",
+    "1500 K, within 1000": "1978",
+    "2000 K, within 1000": "1982"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, Residuals, table with signs",
+   "values": {
+    "500 K, by signed residual": "5 27 71 128 86 925 252 331 91 80 18",
+    "1000 K, by signed residual": "1 13 35 122 166 1092 298 149 64 66 8",
+    "1500 K, by signed residual": "1 7 28 110 220 1095 313 112 100 23 5",
+    "2000 K, by signed residual": "1 6 23 98 258 1139 257 115 92 22 3"
+   }
+  },
+  {
+   "source": "notes/detailed-balance.md, Residuals, text",
+   "round": "nearest",
+   "values": {
+    "500 K, median": "0.049",
+    "1000 K, median": "0.001",
+    "1500 K, median": "-0.011",
+    "2000 K, median": "-0.006"
+   }
+  }
+ ],
+ "residuals-heptane-last": [
+  {
+   "source": "notes/detailed-balance.md, Residuals, --duplicates last",
+   "values": {
+    "500 K, within 1.1": "882",
+    "500 K, off by more than 10": "317",
+    "1000 K, within 1.1": "1045",
+    "1000 K, off by more than 10": "205"
+   }
+  }
+ ],
+ "survey-llnl-h2": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10"
+    ],
+    "total 500-2000": [
+     "0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3"
+    ],
+    "total PLOG": [],
+    "only in total": [],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "21 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "10 | 0 | 7 / 3 | 10 / 0 | 10 / 0 | 10 / 0 | 0 | 5.13e-06 (h2o)"
+    ],
+    "findings": [
+     "none |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10"
+    ],
+    "total 300-2500": [
+     "0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
+   "values": {
+    "500-2000, forward": "0 of 13",
+    "500-2000, explicit reverse": "0 of 13",
+    "500-2000, reverse from thermo": "-",
+    "500-2000, high-pressure limit": "0 of 2"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 300-2500",
+   "values": {
+    "300-2500, forward": "0 of 13",
+    "300-2500, explicit reverse": "0 of 13",
+    "300-2500, reverse from thermo": "-",
+    "300-2500, high-pressure limit": "0 of 2"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "0 of 19",
+    "500-2000, sums, complete for [M] -> 0": "0 of 3",
+    "500-2000, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "0 of 19",
+    "300-2500, sums, complete for [M] -> 0": "0 of 3",
+    "300-2500, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios, text: below 0.3, and 0.48",
+   "round": "up",
+   "values": {
+    "500-2000, largest, high": "0.3"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios, text: 0.48, which was not rounded up",
+   "round": "nearest",
+   "values": {
+    "300-2500, largest, high": "0.48"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the counts of pairs",
+   "values": {
+    "500-2000, sums of several channels": "8"
+   }
+  }
+ ],
+ "survey-galway-h2": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "2 / 1 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | - | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0 / 1 / 0 / 0"
+    ],
+    "not tested 500-2000": [
+     "6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22"
+    ],
+    "total 500-2000": [
+     "2 / 1 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5"
+    ],
+    "total PLOG": [],
+    "only in total": [],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "48 | 0 | 0 | 1 | 0"
+    ],
+    "thermo": [
+     "15 | 0 | 9 / 6 | 15 / 0 | 15 / 0 | 15 / 0 | 1 | 0.0364 (OH*)"
+    ],
+    "findings": [
+     "`OH+OH*=>2 OH` | 180f | forward | 2.04 | 500",
+     "`H2O+OH*=>H2O+OH` | 177f | forward | 1.89 | 500"
+    ],
+    "collision 300-2500": [
+     "4 / 2 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | - | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22"
+    ],
+    "total 300-2500": [
+     "4 / 2 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  }
+ ],
+ "survey-galway-nox": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "2 / 1 / 0 / 0 of 208 | - | 2 / 2 / 1 / 0 of 199 | 0 / 0 / 0 / 0 of 4 | 0 / 0 / 0 / 0 of 12 | 63 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 63"
+    ],
+    "total 500-2000": [
+     "4 / 3 / 1 / 0 of 239 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | - | 0 | 6"
+    ],
+    "total PLOG": [
+     "500-2000 | 4 | 0 | 0 | 0 | 0 | -",
+     "300-2500 | 4 | 0 | 0 | 0 | 0 | -"
+    ],
+    "only in total": [],
+    "PLOG": [
+     "500-2000 | 3 | 6 | 4 | 4 | 0 | 0 | 0 / 0 / 0 / 0 of 4 | one reactant 2",
+     "300-2500 | 3 | 6 | 4 | 4 | 0 | 0 | 0 / 0 / 0 / 0 of 4 | one reactant 2"
+    ],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "251 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "44 | 0 | 42 / 2 | 44 / 0 | 43 / 1 | 43 / 1 | 1 | 0.0364 (OHV)"
+    ],
+    "findings": [
+     "`H+N2H3=>2 NH2` | 666r | reverse from thermo | 94.8 | 500",
+     "`NO+NO3=>2 NO2` | 450r | reverse from thermo | 4.46 | 500",
+     "`OH+OHV=>2 OH` | 211f | forward | 2.04 | 500",
+     "`H2O+OHV=>H2O+OH` | 208f | forward | 1.89 | 500"
+    ],
+    "collision 300-2500": [
+     "4 / 2 / 0 / 0 of 208 | - | 3 / 2 / 2 / 2 of 199 | 0 / 0 / 0 / 0 of 4 | 0 / 0 / 0 / 0 of 12 | 63 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 63"
+    ],
+    "total 300-2500": [
+     "7 / 4 / 2 / 2 of 239 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | - | 0 | 6"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the PLOG results",
+   "values": {
+    "500-2000, PLOG": "0 of 4",
+    "300-2500, PLOG": "0 of 4"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "4/3/1/0 of 239",
+    "500-2000, sums, complete for [M] -> 0": "0 of 17",
+    "500-2000, sums, incomplete": "-",
+    "500-2000, sums, with high-pressure limits": "0 of 12"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "7/4/2/2 of 239",
+    "300-2500, sums, complete for [M] -> 0": "0 of 17",
+    "300-2500, sums, incomplete": "-",
+    "300-2500, sums, with high-pressure limits": "0 of 12"
+   }
+  }
+ ],
+ "survey-sandiego": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "0 / 0 / 0 / 0 of 217 | - | 1 / 1 / 1 / 1 of 203 | - | 1 / 1 / 0 / 0 of 23 | 93 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93"
+    ],
+    "total 500-2000": [
+     "1 / 1 / 1 / 1 of 266 | 0 / 0 / 0 / 0 of 24 | 1 / 1 / 0 / 0 of 22 | - | 0 | 9"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "300-2500 | CH3 + HCO | complete | 75f + 159r + 217r + 226r | 1 | 1.131 | 0.9801 | 300 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "271 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "59 | 0 | 32 / 27 | 59 / 0 | 58 / 1 | 59 / 0 | 7 | 0.00753 (OC3H5OOH)"
+    ],
+    "findings": [
+     "`C2H3+C2H5=>2 C2H4` | 161r | reverse from thermo | 254 | 500",
+     "`2 C2H5(+M)=>C4H10(+M)` | 358r | high-pressure limit | 9.15 | 500"
+    ],
+    "collision 300-2500": [
+     "1 / 1 / 1 / 1 of 217 | - | 5 / 4 / 1 / 1 of 203 | - | 3 / 3 / 2 / 1 of 23 | 93 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93"
+    ],
+    "total 300-2500": [
+     "7 / 5 / 2 / 2 of 266 | 0 / 0 / 0 / 0 of 24 | 3 / 3 / 2 / 1 of 22 | - | 0 | 9"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  }
+ ],
+ "survey-ffcm1": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "1 / 0 / 0 / 0 of 243 | - | 0 / 0 / 0 / 0 of 228 | - | 0 / 0 / 0 / 0 of 29 | 68 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68"
+    ],
+    "total 500-2000": [
+     "1 / 0 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | any",
+     "300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | any",
+     "300-2500 | CH3CO + O | complete | 363f + 364f | 1 | 1.046 | 0.7929 | 300 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "291 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "38 | 0 | 36 / 2 | 38 / 0 | 37 / 1 | 37 / 1 | 0 | 9.11e-07 (CH3CHO)"
+    ],
+    "findings": [
+     "`H2O+OH*=>H2O+OH` | 451f | forward | 1.88 | 500"
+    ],
+    "collision 300-2500": [
+     "4 / 1 / 0 / 0 of 243 | - | 0 / 0 / 0 / 0 of 228 | - | 0 / 0 / 0 / 0 of 29 | 68 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68"
+    ],
+    "total 300-2500": [
+     "5 / 1 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  }
+ ],
+ "survey-gri30": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "1 / 1 / 0 / 0 of 273 | - | 1 / 1 / 0 / 0 of 256 | - | 1 / 0 / 0 / 0 of 29 | 86 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86"
+    ],
+    "total 500-2000": [
+     "2 / 2 / 0 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4"
+    ],
+    "total PLOG": [],
+    "only in total": [],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "325 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "53 | 0 | 33 / 20 | 53 / 0 | 51 / 2 | 52 / 1 | 0 | 5.5e-06 (C3H8)"
+    ],
+    "findings": [
+     "`H2O2+OH=>H2O+HO2` | 159f + 161f | forward | 4.01 | 2000",
+     "`C2H+OH=>C2H2+O` | 47r | reverse from thermo | 2.47 | 500",
+     "`CH2+H(+M)=>CH3(+M)` | 78f | high-pressure limit | 1.1 | 500"
+    ],
+    "collision 300-2500": [
+     "2 / 1 / 1 / 0 of 273 | - | 1 / 1 / 1 / 0 of 256 | - | 1 / 0 / 0 / 0 of 29 | 86 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86"
+    ],
+    "total 300-2500": [
+     "3 / 2 / 2 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
+   "values": {
+    "500-2000, forward": "1/1/0/0 of 273",
+    "500-2000, explicit reverse": "-",
+    "500-2000, reverse from thermo": "1/1/0/0 of 256",
+    "500-2000, high-pressure limit": "1/0/0/0 of 29"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 300-2500",
+   "values": {
+    "300-2500, forward": "2/1/1/0 of 273",
+    "300-2500, explicit reverse": "-",
+    "300-2500, reverse from thermo": "1/1/1/0 of 256",
+    "300-2500, high-pressure limit": "1/0/0/0 of 29"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "2/2/0/0 of 297",
+    "500-2000, sums, complete for [M] -> 0": "0 of 36",
+    "500-2000, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "3/2/2/0 of 297",
+    "300-2500, sums, complete for [M] -> 0": "0 of 36",
+    "300-2500, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "round": "down",
+   "values": {
+    "500-2000, 159f+161f, low": "4.01",
+    "500-2000, 47r, low": "2.47",
+    "500-2000, 53f, low": "0.849",
+    "500-2000, 419f, low": "0.687",
+    "500-2000, 77f, low": "0.479",
+    "500-2000, 316f, low": "0.408",
+    "500-2000, 215f, low": "0.393",
+    "500-2000, 306f, low": "0.387"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios, T and two ratios below 1 that were not rounded down",
+   "round": "nearest",
+   "values": {
+    "500-2000, 159f+161f, T": "2000",
+    "500-2000, 47r, T": "500",
+    "500-2000, 53f, T": "500",
+    "500-2000, 214f, low": "0.708",
+    "500-2000, 214f, T": "500",
+    "500-2000, 419f, T": "500",
+    "500-2000, 77f, T": "500",
+    "500-2000, 393f, low": "0.461",
+    "500-2000, 393f, T": "500",
+    "500-2000, 316f, T": "500",
+    "500-2000, 215f, T": "500",
+    "500-2000, 306f, T": "500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "values": {
+    "500-2000, ten largest": "159f+161f, 47r, 53f, 214f, 419f, 77f, 393f, 316f, 215f, 306f"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the counts of pairs",
+   "values": {
+    "500-2000, sums of several channels": "128"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "round": "nearest",
+   "values": {
+    "300-2500, 53f, low": "0.969"
+   }
+  }
+ ],
+ "survey-ethanol": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "1 / 1 / 1 / 0 of 318 | - | 2 / 2 / 2 / 1 of 283 | - | 2 / 2 / 0 / 0 of 30 | 122 | 0 | 0 / 1 / 1 / 0"
+    ],
+    "not tested 500-2000": [
+     "51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122"
+    ],
+    "total 500-2000": [
+     "3 / 3 / 3 / 1 of 359 | 0 / 0 / 0 / 0 of 35 | 2 / 2 / 0 / 0 of 27 | - | 0 | 6"
+    ],
+    "total PLOG": [],
+    "only in total": [],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "383 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "57 | 0 | 25 / 32 | 57 / 0 | 57 / 0 | 57 / 0 | 0 | 0.000335 (nc3h7)"
+    ],
+    "findings": [
+     "`c2h+oh=>c2h2+o` | 320r | reverse from thermo | 7.28e+04 | 500",
+     "`c2h+ch4=>c2h2+ch3` | 321r | reverse from thermo | 44.7 | 500",
+     "`c2h3+ch3=>c3h6` | 308f | forward | 10.6 | 528",
+     "`c2h5+oh(+M)=>c2h5oh(+M)` | 211r | high-pressure limit | 3.45 | 817",
+     "`ch2+co(+M)=>ch2co(+M)` | 355r | high-pressure limit | 2.72 | 500"
+    ],
+    "collision 300-2500": [
+     "3 / 1 / 1 / 0 of 318 | - | 2 / 2 / 2 / 2 of 283 | - | 3 / 3 / 2 / 2 of 30 | 122 | 0 | 2 / 0 / 1 / 0"
+    ],
+    "not tested 300-2500": [
+     "51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122"
+    ],
+    "total 300-2500": [
+     "4 / 3 / 3 / 2 of 359 | 0 / 0 / 0 / 0 of 35 | 3 / 3 / 2 / 2 of 27 | - | 0 | 6"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "down",
+   "values": {
+    "500-2000, 320r, low": "7.28e4",
+    "500-2000, 321r, low": "44.7",
+    "500-2000, 308f, low": "10.6"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 320r, T": "500",
+    "500-2000, 321r, T": "500",
+    "500-2000, 308f, T": "528"
+   }
+  }
+ ],
+ "survey-dlr": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "7 / 4 / 0 / 0 of 413 | - | 17 / 13 / 9 / 9 of 389 | - | 2 / 2 / 2 / 2 of 14 | 178 | 0 | 2 / 1 / 0 / 0"
+    ],
+    "not tested 500-2000": [
+     "73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178"
+    ],
+    "total 500-2000": [
+     "25 / 16 / 8 / 8 of 509 | 0 / 0 / 0 / 0 of 16 | 2 / 2 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "500-2000 | C2H + O2 | complete | 650f + 651f + 652f + 653f + 1124f + 1132f | 1 | 1.406 | 0.9287 | 500 | any",
+     "500-2000 | AC3H5 + CH3 | complete | 856f + 955r + 978r + 991r + 1061r | 1 | 1.021 | 0.4725 | 500 | any",
+     "300-2500 | C4H7 + H | complete | 940f + 957r + 977r + 990r | 2 | 2.364 | 1.579 | 300 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "505 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "70 | 0 | 52 / 18 | 70 / 0 | 69 / 1 | 69 / 1 | 0 | 1.73e-05 (On-C4H8)"
+    ],
+    "findings": [
+     "`CH3+H(+M)=>CH4(+M)` | 611r | high-pressure limit | 3.57e+23 | 500",
+     "`C3H2+HCO=>C4H2+OH` | 924r | reverse from thermo | 6.52e+16 | 500",
+     "`C3H2+H=>C3H+H2` | 1235r | reverse from thermo | 8.11e+12 | 500",
+     "`C2O+H=>CH+CO` | 1220r | reverse from thermo | 3.11e+10 | 500",
+     "`CH2+OH=>CH+H2O` | 498r | reverse from thermo | 7.72e+05 | 500",
+     "`2 C2H3=>C4H6` | 928r | reverse from thermo | 4.4e+05 | 500",
+     "and 20 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "13 / 6 / 3 / 0 of 413 | - | 24 / 21 / 16 / 13 of 389 | - | 3 / 3 / 2 / 2 of 14 | 178 | 0 | 2 / 0 / 3 / 0"
+    ],
+    "not tested 300-2500": [
+     "73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178"
+    ],
+    "total 300-2500": [
+     "34 / 25 / 18 / 12 of 509 | 0 / 0 / 0 / 0 of 16 | 3 / 3 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "down",
+   "values": {
+    "500-2000, 611r, low": "3.57e23",
+    "500-2000, 928r, low": "4.4e5",
+    "500-2000, 433f, low": "381"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 611r, T": "500",
+    "500-2000, 928r, T": "500",
+    "500-2000, 433f, T": "500"
+   }
+  }
+ ],
+ "survey-jetsurf": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "3 / 1 / 0 / 0 of 1545 | - | 13 / 9 / 7 / 5 of 1328 | - | 4 / 4 / 1 / 0 of 262 | 1179 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "911 | 21 | 82 | 76 | 0 | 86 | 0 | 0 | 3 | 0 | 1179"
+    ],
+    "total 500-2000": [
+     "17 / 10 / 7 / 5 of 1607 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 1 / 0 of 237 | 0 / 0 / 0 / 0 of 2 | 38 | 94"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "500-2000 | O + tC4H9 | complete | 1769f + 1770f | 1 | 1.261 | 0.6373 | 500 | any",
+     "300-2500 | O + tC4H9 | complete | 1769f + 1770f | 1 | 1.383 | 0.699 | 300 | any",
+     "300-2500 | NC8H18 + O | complete | 2566f + 2567f + 2568f + 2569f | 1 | 1.059 | 0.2863 | 2500 | any",
+     "300-2500 | NC9H20 + O | complete | 2703f + 2704f + 2705f + 2706f + 2707f | 1 | 1.146 | 0.2733 | 2500 | any",
+     "300-2500 | NC10H22 + O | complete | 2849f + 2850f + 2851f + 2852f + 2853f | 1 | 1.226 | 0.2615 | 2500 | any",
+     "300-2500 | NC11H24 + O | complete | 3002f + 3003f + 3004f + 3005f + 3006f + 3007f | 1 | 1.31 | 0.2529 | 2500 | any",
+     "300-2500 | NC12H26 + O | complete | 3423f + 3424f + 3425f + 3426f + 3427f + 3428f | 1 | 1.374 | 0.242 | 2500 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "2163 | 0 | 0 | 2 | 0"
+    ],
+    "thermo": [
+     "347 | 1 | 58 / 289 | 347 / 0 | 346 / 1 | 347 / 0 | 24 | 3.22 (CH3CHCHCHO)"
+    ],
+    "findings": [
+     "`HO2+SXC5H11=>NC5H12+O2` | 2187r | reverse from thermo | 1.06e+12 | 500",
+     "`H2O2+SXC5H11=>HO2+NC5H12` | 2190r | reverse from thermo | 1.5e+08 | 500",
+     "`OH+SXC5H11=>NC5H12+O` | 2196r | reverse from thermo | 7.41e+06 | 500",
+     "`H2+SXC5H11=>H+NC5H12` | 2193r | reverse from thermo | 3.96e+05 | 500",
+     "`CH4+SXC5H11=>CH3+NC5H12` | 2199r | reverse from thermo | 1.86e+03 | 500",
+     "`H2O+SXC5H11=>NC5H12+OH` | 2184r | reverse from thermo | 53.3 | 500",
+     "and 14 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "8 / 3 / 0 / 0 of 1545 | - | 13 / 11 / 10 / 8 of 1309 | - | 4 / 4 / 4 / 3 of 262 | 1198 | 19 | 1 / 0 / 0 / 0"
+    ],
+    "not tested 300-2500": [
+     "911 | 21 | 82 | 76 | 19 | 86 | 0 | 0 | 3 | 0 | 1198"
+    ],
+    "total 300-2500": [
+     "26 / 14 / 10 / 8 of 1591 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 4 / 3 of 237 | 1 / 0 / 0 / 0 of 6 | 38 | 106"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
+   "values": {
+    "500-2000, forward": "3/1/0/0 of 1545",
+    "500-2000, explicit reverse": "-",
+    "500-2000, reverse from thermo": "13/9/7/5 of 1328",
+    "500-2000, high-pressure limit": "4/4/1/0 of 262"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 300-2500",
+   "values": {
+    "300-2500, forward": "8/3/0/0 of 1545",
+    "300-2500, explicit reverse": "-",
+    "300-2500, reverse from thermo": "13/11/10/8 of 1309",
+    "300-2500, high-pressure limit": "4/4/4/3 of 262"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "17/10/7/5 of 1607",
+    "500-2000, sums, complete for [M] -> 0": "0 of 149",
+    "500-2000, sums, incomplete": "0 of 2"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "26/14/10/8 of 1591",
+    "300-2500, sums, complete for [M] -> 0": "0 of 149",
+    "300-2500, sums, incomplete": "1/0/0/0 of 6"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "round": "down",
+   "values": {
+    "500-2000, 2187r, low": "1.06e12",
+    "500-2000, 2190r, low": "1.50e8",
+    "500-2000, 2196r, low": "7.41e6",
+    "500-2000, 2193r, low": "3.96e5",
+    "500-2000, 2199r, low": "1.86e3",
+    "500-2000, 2184r, low": "53.3",
+    "500-2000, 2035r, low": "18.5",
+    "500-2000, 4598r, low": "3.27",
+    "500-2000, 2030r, low": "3.18",
+    "500-2000, 4880f, low": "2.70"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, 2187r, T": "500",
+    "500-2000, 2190r, T": "500",
+    "500-2000, 2196r, T": "500",
+    "500-2000, 2193r, T": "500",
+    "500-2000, 2199r, T": "500",
+    "500-2000, 2184r, T": "500",
+    "500-2000, 2035r, T": "1032",
+    "500-2000, 4598r, T": "500",
+    "500-2000, 2030r, T": "500",
+    "500-2000, 4880f, T": "2000"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "values": {
+    "500-2000, ten largest": "2187r, 2190r, 2196r, 2193r, 2199r, 2184r, 2035r, 4598r, 2030r, 4880f"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the counts of pairs",
+   "values": {
+    "500-2000, sums of several channels": "618"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, O+tC4H9, low": "1.383",
+    "500-2000, sums, O+tC4H9, low": "1.261"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, O+tC4H9, T": "300",
+    "500-2000, sums, O+tC4H9, T": "500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, NC12H26+O, low": "1.374"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, NC12H26+O, T": "2500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, NC11H24+O, low": "1.310"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, NC11H24+O, T": "2500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, NC10H22+O, low": "1.226"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, NC10H22+O, T": "2500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, NC9H20+O, low": "1.146"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, NC9H20+O, T": "2500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, NC8H18+O, low": "1.059"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, NC8H18+O, T": "2500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, why \"incomplete\" matters",
+   "round": "down",
+   "values": {
+    "500-2000, sums, C5H5O(2,4)+H, low": "18.61"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, why \"incomplete\" matters",
+   "round": "up",
+   "values": {
+    "500-2000, sums, C5H5O(2,4)+H, high": "18.80",
+    "300-2500, 2052f, high": "0.108"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, why \"incomplete\" matters",
+   "round": "nearest",
+   "values": {
+    "500-2000, sums, C5H5O(2,4)+H, T": "1032"
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table thermo",
+   "round": "nearest",
+   "values": {
+    "g/RT jump of CH3CHCHCHO": "3.2",
+    "g/RT jump of C2H3CHOCH2": "2.3",
+    "g/RT jump of C4H5-2": "1.1",
+    "g/RT jump of C4H6-2": "0.73"
+   }
+  }
+ ],
+ "survey-heptane": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "1 / 1 / 0 / 0 of 1864 | 20 / 14 / 2 / 0 of 1866 | 0 / 0 / 0 / 0 of 50 | - | 6 / 5 / 4 / 2 of 34 | 1830 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830"
+    ],
+    "total 500-2000": [
+     "21 / 15 / 2 / 0 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 33 | - | 77 | 15"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "300-2500 | HCO + OH | complete | 235f + 269r + 283r | 1 | 1.051 | 0.5364 | 300 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "2827 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "654 | 0 | 17 / 637 | 654 / 0 | 653 / 1 | 653 / 1 | 0 | 0.000151 (IC3H5CHO)"
+    ],
+    "findings": [
+     "`CH3+NC3H7(+M)=>C4H10(+M)` | 1589r | high-pressure limit | 5.6e+03 | 500",
+     "`C2H+H(+M)=>C2H2(+M)` | 765f | high-pressure limit | 176 | 500",
+     "`CH3+CH3O(+M)=>CH3OCH3(+M)` | 948r | high-pressure limit | 65.4 | 500",
+     "`2 C2H5(+M)=>C4H10(+M)` | 1585r | high-pressure limit | 27.5 | 500",
+     "`OCHO+OH=>HO2CHO` | 247r | explicit reverse | 16.6 | 500",
+     "`OH+SC4H9O=>SC4H9O2H` | 2035r | explicit reverse | 11.4 | 500",
+     "and 21 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "3 / 2 / 1 / 0 of 1864 | 25 / 21 / 16 / 11 of 1866 | 0 / 0 / 0 / 0 of 50 | - | 6 / 5 / 5 / 5 of 34 | 1830 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830"
+    ],
+    "total 300-2500": [
+     "29 / 23 / 17 / 11 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 33 | - | 77 | 15"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
+   "values": {
+    "500-2000, forward": "1/1/0/0 of 1864",
+    "500-2000, explicit reverse": "20/14/2/0 of 1866",
+    "500-2000, reverse from thermo": "0 of 50",
+    "500-2000, high-pressure limit": "6/5/4/2 of 34"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts under Results, 300-2500",
+   "values": {
+    "300-2500, forward": "3/2/1/0 of 1864",
+    "300-2500, explicit reverse": "25/21/16/11 of 1866",
+    "300-2500, reverse from thermo": "0 of 50",
+    "300-2500, high-pressure limit": "6/5/5/5 of 34"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "21/15/2/0 of 2602",
+    "500-2000, sums, complete for [M] -> 0": "0 of 28",
+    "500-2000, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "29/23/17/11 of 2602",
+    "300-2500, sums, complete for [M] -> 0": "0 of 28",
+    "300-2500, sums, incomplete": "-"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "round": "down",
+   "values": {
+    "500-2000, 247r, low": "16.6",
+    "500-2000, 2035r, low": "11.4",
+    "500-2000, 4871r, low": "8.30",
+    "500-2000, 4873r, low": "8.30",
+    "500-2000, 4875r, low": "8.30",
+    "500-2000, 3835r, low": "7.27",
+    "500-2000, 4194r, low": "6.51",
+    "500-2000, 4869r, low": "6.23",
+    "500-2000, 892r, low": "6.08",
+    "500-2000, 1006r, low": "5.20"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, 247r, T": "500",
+    "500-2000, 2035r, T": "500",
+    "500-2000, 4871r, T": "500",
+    "500-2000, 4873r, T": "500",
+    "500-2000, 4875r, T": "500",
+    "500-2000, 3835r, T": "500",
+    "500-2000, 4194r, T": "2000",
+    "500-2000, 4869r, T": "500",
+    "500-2000, 892r, T": "500",
+    "500-2000, 1006r, T": "500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, ten largest ratios",
+   "values": {
+    "500-2000, ten largest": "247r, 2035r, 4871r, 4873r, 4875r, 3835r, 4194r, 4869r, 892r, 1006r"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, high-pressure limits, text",
+   "round": "down",
+   "values": {
+    "500-2000, 1589r, low": "5.6e3",
+    "300-2500, 1589r, low": "1.3e9",
+    "500-2000, 765f, low": "176"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, high-pressure limits, text",
+   "round": "nearest",
+   "values": {
+    "500-2000, 1589r, T": "500",
+    "300-2500, 1589r, T": "300",
+    "500-2000, 765f, T": "500"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the counts of pairs",
+   "values": {
+    "500-2000, sums of several channels": "665"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "down",
+   "values": {
+    "300-2500, sums, HCO+OH, low": "1.051"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs that exceed k_lim only in total",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, HCO+OH, T": "300"
+   }
+  }
+ ],
+ "survey-aramco": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "7 / 2 / 1 / 0 of 2037 | - | 15 / 15 / 9 / 5 of 1766 | 7 / 5 / 0 / 0 of 501 | 4 / 2 / 1 / 1 of 54 | 1601 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "1174 | 30 | 15 | 334 | 0 | 48 | 0 | 0 | 0 | 0 | 1601"
+    ],
+    "total 500-2000": [
+     "26 / 22 / 10 / 5 of 2773 | 0 / 0 / 0 / 0 of 40 | 4 / 2 / 1 / 1 of 48 | 0 / 0 / 0 / 0 of 3 | 33 | 15"
+    ],
+    "total PLOG": [
+     "500-2000 | 186 | 9 | 8 | 1 | 17 | third body 3; falloff, vanishes as [M] -> 0 1",
+     "300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 41; third body 3; falloff, vanishes as [M] -> 0 1"
+    ],
+    "only in total": [
+     "500-2000 | C4H61-3OOH4 + HO2 | complete | 5815f + 5817f | 2 | 2.583 | 1.305 | 500 | any",
+     "300-2500 | IC4H8O + OH | complete | 3886f + 3985r + 4348r + 4353r | 1 | 1.294 | 0.9281 | 2500 | 0.013"
+    ],
+    "PLOG": [
+     "500-2000 | 504 | 1008 | 586 | 501 | 85 | 1 | 7 / 5 / 0 / 0 of 501 | one reactant 369; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9; third body 10",
+     "300-2500 | 504 | 1008 | 561 | 482 | 79 | 1 | 13 / 13 / 8 / 4 of 482 | one reactant 369; thermo range 25; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9; third body 10"
+    ],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "3037 | 0 | 0 | 0 | 1"
+    ],
+    "thermo": [
+     "581 | 0 | 82 / 499 | 581 / 0 | 579 / 2 | 579 / 2 | 0 | 0.000315 (C4H3-I)"
+    ],
+    "findings": [
+     "`C4H612+OH=>C4H63,1-2OH` | 4974r | reverse from thermo | 8.28e+05 | 500",
+     "`2 C3H5-S=>C6H10D24` | 6619r | reverse from thermo | 1.74e+03 | 500",
+     "`C8H131-5,3,TAO+OH=>C8H131-5,3,TA+HO2` | 6620r | reverse from thermo | 425 | 2000",
+     "`C2H+H(+M)=>C2H2(+M)` | 1397f | high-pressure limit | 176 | 500",
+     "`O-OC6H5OJ+OH=>C6H5O+HO2` | 6716r | reverse from thermo | 152 | 500",
+     "`H+HCCOH=>SC2H2OH` | 5141r | reverse from thermo | 134 | 500",
+     "and 20 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "18 / 9 / 1 / 0 of 2037 | - | 24 / 19 / 13 / 10 of 1653 | 13 / 13 / 8 / 4 of 482 | 4 / 4 / 2 / 2 of 54 | 1743 | 142 | 0"
+    ],
+    "not tested 300-2500": [
+     "1174 | 30 | 15 | 334 | 142 | 48 | 0 | 0 | 0 | 0 | 1743"
+    ],
+    "total 300-2500": [
+     "46 / 32 / 17 / 10 of 2668 | 1 / 0 / 0 / 0 of 40 | 5 / 4 / 2 / 2 of 48 | 4 / 4 / 3 / 2 of 34 | 33 | 89"
+    ],
+    "findings PLOG 300-2500": [
+     "`C4H71-3+HO2=>C4H71-3OOH` | 4741f | 3.02e+06 | 300 | 0.01",
+     "`C4H71-3+CH3O2=>C4H71-3OOCH3` | 4786f | 1.11e+06 | 300 | 0.01",
+     "`C4H71-3+HO2=>C4H72-1OOH` | 4696f | 7.25e+04 | 300 | 0.01",
+     "`C4H71-3+CH3O2=>C4H72-1OOCH3` | 4813f | 2.66e+04 | 300 | 0.01",
+     "`C4H7O2-1+OH=>C4H72-1OOH` | 4723r | 85.5 | 300 | 0.01",
+     "`IC4H6Q2-II+OH=>IQC4H7OHTQ-P` | 5486r | 26 | 300 | 0.01",
+     "`C3H3+H=>C3H4-A` | 3072r | 12.1 | 300 | 1",
+     "`C3H6+HO2=>C3H6OOH1-2` | 2029r | 11.8 | 2500 | 0.1"
+    ]
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the PLOG results",
+   "values": {
+    "500-2000, PLOG": "7/5/0/0 of 501",
+    "300-2500, PLOG": "13/13/8/4 of 482"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "26/22/10/5 of 2773",
+    "500-2000, sums, complete for [M] -> 0": "0 of 40",
+    "500-2000, sums, incomplete": "0 of 3",
+    "500-2000, sums, with high-pressure limits": "4/2/1/1 of 48"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "46/32/17/10 of 2668",
+    "300-2500, sums, complete for [M] -> 0": "1/0/0/0 of 40",
+    "300-2500, sums, incomplete": "4/4/3/2 of 34",
+    "300-2500, sums, with high-pressure limits": "5/4/2/2 of 48"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the table of the pairs with PLOG",
+   "round": "down",
+   "values": {
+    "300-2500, sums, IC4H8O+OH, low": "1.294"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the table of the pairs with PLOG",
+   "round": "nearest",
+   "values": {
+    "300-2500, sums, IC4H8O+OH, T": "2500",
+    "300-2500, sums, IC4H8O+OH, P": "0.013"
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table findings PLOG 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, 3072r, low": "3.48",
+    "500-2000, 3069r, low": "3.27"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "down",
+   "values": {
+    "500-2000, 4974r, low": "8.28e5",
+    "500-2000, 6619r, low": "1.74e3",
+    "500-2000, 6620r, low": "425"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 4974r, T": "500",
+    "500-2000, 6619r, T": "500",
+    "500-2000, 6620r, T": "2000"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, text below the table of the pairs with PLOG",
+   "round": "up",
+   "values": {
+    "300-2500, 4348r, high": "0.929"
+   }
+  }
+ ],
+ "survey-isooctane": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "1 / 1 / 0 / 0 of 2413 | 32 / 26 / 5 / 0 of 2715 | 0 / 0 / 0 / 0 of 24 | - | 6 / 5 / 4 / 2 of 32 | 2398 | 0 | 0 / 0 / 2 / 0"
+    ],
+    "not tested 500-2000": [
+     "1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398"
+    ],
+    "total 500-2000": [
+     "33 / 27 / 5 / 0 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 31 | - | 238 | 13"
+    ],
+    "total PLOG": [],
+    "only in total": [
+     "300-2500 | HCO + OH | complete | 277f + 311r + 325r | 1 | 1.051 | 0.5364 | 300 | any"
+    ],
+    "PLOG": [],
+    "findings PLOG 500-2000": [],
+    "elements": [
+     "3796 | 0 | 0 | 0 | 0"
+    ],
+    "thermo": [
+     "874 | 0 | 18 / 856 | 874 / 0 | 873 / 1 | 873 / 1 | 1 | 0.689 (EC6H13O2)"
+    ],
+    "findings": [
+     "`CH3+NC3H7(+M)=>C4H10(+M)` | 1631r | high-pressure limit | 5.6e+03 | 500",
+     "`C2H+H(+M)=>C2H2(+M)` | 807f | high-pressure limit | 176 | 500",
+     "`CH3+CH3O(+M)=>CH3OCH3(+M)` | 990r | high-pressure limit | 65.4 | 500",
+     "`2 C2H5(+M)=>C4H10(+M)` | 1627r | high-pressure limit | 27.5 | 500",
+     "`BC8H17O+OH=>BC8H17O2H` | 7394r | explicit reverse | 21.6 | 500",
+     "`OCHO+OH=>HO2CHO` | 289r | explicit reverse | 16.6 | 500",
+     "and 33 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "3 / 2 / 1 / 0 of 2413 | 37 / 33 / 29 / 19 of 2715 | 0 / 0 / 0 / 0 of 24 | - | 6 / 5 / 5 / 5 of 32 | 2398 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398"
+    ],
+    "total 300-2500": [
+     "41 / 35 / 30 / 19 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 5 / 5 of 31 | - | 238 | 13"
+    ],
+    "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "down",
+   "values": {
+    "500-2000, 7394r, low": "21.6",
+    "500-2000, 6793r, low": "10.01",
+    "500-2000, 6795r, low": "10.01"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 7394r, T": "500",
+    "500-2000, 6793r, T": "500",
+    "500-2000, 6795r, T": "500"
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table thermo",
+   "round": "nearest",
+   "values": {
+    "g/RT jump of EC6H13O2": "0.689"
+   }
+  }
+ ],
+ "survey-creck": [
+  {
+   "source": "notes/survey.md, the tables of these names",
+   "values": {
+    "collision 500-2000": [
+     "3 / 2 / 1 / 1 of 11138 | - | 4 / 3 / 3 / 1 of 707 | 3 / 2 / 1 / 0 of 208 | 3 / 0 / 0 / 0 of 38 | 16777 | 0 | 0"
+    ],
+    "not tested 500-2000": [
+     "959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777"
+    ],
+    "total 500-2000": [
+     "13 / 7 / 5 / 2 of 7271 | 0 / 0 / 0 / 0 of 32 | 3 / 0 / 0 / 0 of 36 | - | 1585 | 14"
+    ],
+    "total PLOG": [
+     "500-2000 | 118 | 9 | 9 | 0 | 12 | -",
+     "300-2500 | 118 | 9 | 9 | 0 | 12 | -"
+    ],
+    "only in total": [
+     "500-2000 | C3H5-A + OH | complete | 1400r + 1522f + 1569f + 3001f + 10386r | 1 | 1.01 | 0.9797 | 500 | 0.1",
+     "500-2000 | C6H5O + O | complete | 19435r + 19455r + 19603f + 19795f | 1 | 1.309 | 0.9921 | 500 | 8.5",
+     "500-2000 | O + RC9H11 | complete | 25108f + 25110f | 1 | 1.109 | 0.8846 | 500 | any",
+     "300-2500 | HCCO + OH | complete | 1046f + 2955f + 2967r | 1 | 1.089 | 0.9952 | 300 | any",
+     "300-2500 | C10H7CH2 + O | complete | 21376f + 21409f | 1 | 1.044 | 0.8329 | 300 | any",
+     "300-2500 | O + RC9H11 | complete | 25108f + 25110f | 1 | 1.189 | 0.9484 | 300 | any"
+    ],
+    "PLOG": [
+     "500-2000 | 306 | 612 | 247 | 208 | 39 | 0 | 3 / 2 / 1 / 0 of 208 | one reactant 189; transport entries differ 139; no reverse (=>) 37",
+     "300-2500 | 306 | 612 | 247 | 208 | 39 | 0 | 5 / 3 / 1 / 1 of 208 | one reactant 189; transport entries differ 139; no reverse (=>) 37"
+    ],
+    "findings PLOG 500-2000": [
+     "`CH3C6H4+O2=>O2C6H4CH3` | 19885f | 30.9 | 500 | 0.1"
+    ],
+    "elements": [
+     "14462 | 113 | 113 | 0 | 3202"
+    ],
+    "thermo": [
+     "368 | 0 | 368 / 0 | 368 / 0 | 363 / 5 | 363 / 5 | 0 | 1.2e-06 (RTETRAOO)"
+    ],
+    "findings": [
+     "`CH2CHO+HCO=>CHOCH2CHO` | 7410r | reverse from thermo | 397 | 500",
+     "`C18H10+OH=>C18H9+H2O` | 24180f | forward | 143 | 2000",
+     "`CH3O+HO2=>CH3OH+O2` | 405r | reverse from thermo | 14.9 | 500",
+     "`CH3C6H4+HO2=>C7H8+O2` | 19863r | reverse from thermo | 10.3 | 500",
+     "`C6H4OH+O2=>OOC6H4OH` | 19443f | forward | 2.81 | 500",
+     "`CH3+NC3H7(+M)=>NC4H10(+M)` | 2197r | high-pressure limit | 1.69 | 547",
+     "and 4 more |  |  |  | "
+    ],
+    "collision 300-2500": [
+     "8 / 5 / 1 / 1 of 11138 | - | 13 / 12 / 7 / 3 of 707 | 5 / 3 / 1 / 1 of 208 | 5 / 3 / 2 / 1 of 38 | 16777 | 0 | 0"
+    ],
+    "not tested 300-2500": [
+     "959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777"
+    ],
+    "total 300-2500": [
+     "29 / 20 / 9 / 5 of 7271 | 0 / 0 / 0 / 0 of 32 | 5 / 3 / 2 / 1 of 36 | - | 1585 | 14"
+    ],
+    "findings PLOG 300-2500": [
+     "`CH3C6H4+O2=>O2C6H4CH3` | 19885f | 4.6e+07 | 300 | 0.01"
+    ]
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the PLOG results",
+   "values": {
+    "500-2000, PLOG": "3/2/1/0 of 208",
+    "300-2500, PLOG": "5/3/1/1 of 208"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
+   "values": {
+    "500-2000, sums, complete": "13/7/5/2 of 7271",
+    "500-2000, sums, complete for [M] -> 0": "0 of 32",
+    "500-2000, sums, incomplete": "-",
+    "500-2000, sums, with high-pressure limits": "3/0/0/0 of 36"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
+   "values": {
+    "300-2500, sums, complete": "29/20/9/5 of 7271",
+    "300-2500, sums, complete for [M] -> 0": "0 of 32",
+    "300-2500, sums, incomplete": "-",
+    "300-2500, sums, with high-pressure limits": "5/3/2/1 of 36"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "down",
+   "values": {
+    "500-2000, 7410r, low": "397",
+    "500-2000, 7412r, low": "1.1",
+    "500-2000, 24180f, low": "143",
+    "500-2000, 405r, low": "14.9",
+    "500-2000, 19863r, low": "10.3",
+    "500-2000, 19443f, low": "2.8",
+    "500-2000, 19885f, low": "30.9"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 7410r, T": "500",
+    "500-2000, 7412r, T": "500",
+    "500-2000, 24180f, T": "2000",
+    "500-2000, 405r, T": "500",
+    "500-2000, 19863r, T": "500",
+    "500-2000, 19443f, T": "500",
+    "500-2000, 19885f, T": "500"
+   }
+  },
+  {
+   "source": "notes/survey.md, Mechanism by mechanism",
+   "round": "nearest",
+   "values": {
+    "500-2000, 19885f, P": "0.1"
+   }
+  }
+ ],
+ "balance-survey-llnl-h2": [
+  {
+   "source": "notes/survey.md, table balance",
+   "values": {
+    "balance": [
+     "21 | 19 | 17 | VERIFIED, 1.04 | VERIFIED, 1.03 | VERIFIED, 1 | VERIFIED, 1"
+    ]
+   }
+  }
+ ],
+ "balance-survey-dlr": [
+  {
+   "source": "notes/survey.md, table balance",
+   "values": {
+    "balance": [
+     "505 | 50 | 25 | REFUTED, 7.21e+04 | REFUTED, 17.5 | REFUTED, 7.16e+04 | REFUTED, 17.4"
+    ]
+   }
+  }
+ ],
+ "balance-survey-isooctane": [
+  {
+   "source": "notes/survey.md, table balance",
+   "values": {
+    "balance": [
+     "3796 | 3068 | 3063 | REFUTED, 1.09e+13 | REFUTED, 1.57e+10 | REFUTED, 1.07e+13 | REFUTED, 1.55e+10"
+    ]
+   }
+  }
+ ],
+ "balance-survey-creck": [
+  {
+   "source": "notes/survey.md, table balance",
+   "values": {
+    "balance": [
+     "14462 | 1065 | 528 | REFUTED, 17.2 | REFUTED, 3.15 | REFUTED, 17.1 | REFUTED, 3.12"
+    ]
+   }
+  }
+ ],
+ "definition-gri30": [
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "values": {
+    "500-2000, --no-half, verdicts changed": "0",
+    "500-2000, (1,1)*, verdicts changed": "0",
+    "500-2000, (1,1)*, not VERIFIED -> REFUTED": "0",
+    "300-2500, --no-half, verdicts changed": "0",
+    "300-2500, (1,1)*, verdicts changed": "1",
+    "300-2500, (1,1)*, not VERIFIED -> REFUTED": "0"
+   }
+  },
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "round": "nearest",
+   "values": {
+    "300-2500, (1,1)*, 53f, low": "1.060"
+   }
+  }
+ ],
+ "definition-llnl-h2": [
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "values": {
+    "500-2000, --no-half, verdicts changed": "0",
+    "500-2000, (1,1)*, verdicts changed": "0",
+    "500-2000, (1,1)*, not VERIFIED -> REFUTED": "0",
+    "300-2500, --no-half, verdicts changed": "0",
+    "300-2500, (1,1)*, verdicts changed": "0",
+    "300-2500, (1,1)*, not VERIFIED -> REFUTED": "0"
+   }
+  }
+ ],
+ "definition-heptane": [
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "values": {
+    "500-2000, --no-half, verdicts changed": "0",
+    "500-2000, (1,1)*, verdicts changed": "1",
+    "500-2000, (1,1)*, not VERIFIED -> REFUTED": "0",
+    "300-2500, --no-half, verdicts changed": "0",
+    "300-2500, (1,1)*, verdicts changed": "2",
+    "300-2500, (1,1)*, not VERIFIED -> REFUTED": "0"
+   }
+  }
+ ],
+ "definition-jetsurf": [
+  {
+   "source": "notes/collision-limit.md, how the two choices change the verdicts",
+   "values": {
+    "500-2000, --no-half, verdicts changed": "0",
+    "500-2000, (1,1)*, verdicts changed": "3",
+    "500-2000, (1,1)*, not VERIFIED -> REFUTED": "0",
+    "300-2500, --no-half, verdicts changed": "0",
+    "300-2500, (1,1)*, verdicts changed": "3",
+    "300-2500, (1,1)*, not VERIFIED -> REFUTED": "0"
+   }
+  }
+ ],
+ "last-aramco": [
+  {
+   "source": "notes/survey.md, text on repeated thermo entries",
+   "values": {
+    "500-2000, verdicts changed": "none"
+   }
+  }
+ ],
+ "last-jetsurf": [
+  {
+   "source": "notes/survey.md, text on repeated thermo entries",
+   "values": {
+    "500-2000, verdicts changed": "2092r at F = 1: REFUTED -> VERIFIED"
+   }
+  }
+ ]
+}

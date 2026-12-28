@@ -171,3 +171,7 @@ hydrogen. Methane with GRI-Mech 3.0 is out of reach at a reasonable cost: [notes
 CI runs `tools/fetch.py` first. Tests whose downloaded file is missing are skipped and listed with the reason, so a
 download failure does not fail the build. A file with the wrong sha256 is never used: it is set aside as
 `NAME.unverified`.
+
+After any change to a checker or reader in `src/chemcert`, before the merge, also run `uv run python tools/recheck.py --all`
+(`--quick` while working). It repeats the published runs and compares them with the numbers in the notes. CI does not run it,
+because it is too slow.
