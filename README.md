@@ -154,9 +154,9 @@ exact and ball arithmetic, so basis truncation, unconverged iterations and round
 | [`experiments/rhf3`](experiments/rhf3/) | The same in 3D, for a model crystal with a gap: width 1.3e-8 Ry per cell on a 2×2×2 k-grid | [notes/rhf-3d.md](notes/rhf-3d.md) |
 | [`experiments/rhf1k`](experiments/rhf1k/) | The 1D energy per cell of the infinite crystal, integrated over the full Brillouin zone, for models with a gap | [notes/rhf-kgrid-1d.md](notes/rhf-kgrid-1d.md) |
 | [`experiments/rhf3k`](experiments/rhf3k/) | The same in 3D for one model crystal, chosen because it is easy (gap about 19 times the band width): width 5.1e-4 Ry per cell | [notes/rhf-kgrid-3d.md](notes/rhf-kgrid-3d.md) |
-| [`experiments/rhfpsp`](experiments/rhfpsp/) | For the same with a published pseudopotential (fcc helium): bounds on the lowest level, and at most one level below a given energy, at one k-point at a time (12 run). No total energy yet; we estimate it is affordable | [notes/rhf-local-psp.md](notes/rhf-local-psp.md) |
+| [`experiments/rhfpsp`](experiments/rhfpsp/) | A checker for the same with a published pseudopotential (fcc helium), k-grid error and the endless tail of the potential included. It has run in full on a small model, and at 18 of the 1240 k-points for helium. No energy for helium yet; we estimate a width of 5.7e-4 Ry per cell for about 2 CPU-hours | [notes/rhf-local-psp.md](notes/rhf-local-psp.md) |
 
-Limits: except in `rhf1k` and `rhf3k`, the k-grid is fixed and nothing is said about the error of the grid itself. There is no exchange or correlation.
+Limits: except in `rhf1k`, `rhf3k` and `rhfpsp`, the k-grid is fixed and nothing is said about the error of the grid itself. There is no exchange or correlation.
 Except in `rhfpsp`, the potentials are models with few Fourier coefficients. None of these numbers is the energy of a real material.
 
 ## Merge check
