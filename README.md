@@ -159,6 +159,7 @@ exact and ball arithmetic, so basis truncation, unconverged iterations and round
 
 Limits: except in `rhf1k`, `rhf3k` and `rhfpsp`, the k-points are fixed and nothing is said about the error of the grid itself. There is no exchange or correlation.
 Except in `rhfpsp` and `rhfblock`, the potentials are models with few Fourier coefficients. None of these numbers is the energy of a real material.
+For LiH, with two occupied bands, float estimates say that the method of `rhfpsp` is far too expensive, because the gap is small: [notes/lih-scoping.md](notes/lih-scoping.md).
 
 ## A certified ignition delay
 
