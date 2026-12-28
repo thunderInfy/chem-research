@@ -3,11 +3,12 @@
 Format: R. J. Kee et al., "A Fortran computer code package for the evaluation of gas-phase multicomponent transport
 properties", Sandia report SAND86-8246 (1986). One line per species: name, shape (0 atom, 1 linear, 2 nonlinear),
 eps/kB in K, sigma in Angstrom, dipole moment, polarizability, rotational relaxation number. Only eps/kB and sigma are
-used, but all six numbers must be there. Text after them is ignored, as is everything after "!"."""
+used, but all six numbers must be there. Text after them is ignored, as is everything after "!". In a file that also
+holds other sections, the entries follow a line TRANSPORT or TRANSPORT ALL."""
 from dataclasses import dataclass
 from fractions import Fraction
 
-from chemcert.reader import Number, _lines, _listed, _number
+from chemcert.reader import Number, ReadError, _lines, _listed, _number
 
 # Standard atomic weights in g/mol, conventional or abridged values: T. Prohaska et al., "Standard atomic weights of the
 # elements 2021 (IUPAC Technical Report)", Pure Appl. Chem. 94 (2022) 573-600, doi 10.1515/pac-2019-0603.
@@ -51,8 +52,12 @@ class Transport:
 def read_transport(text):
     """Reads up to END. A line that is not an entry is skipped and listed: some files hold notes between the entries. A
     species whose entry was skipped has no transport data, so nothing is claimed about it."""
-    entries, skipped = {}, []
-    for line, content in _lines(text):
+    entries, skipped, lines = {}, [], list(_lines(text))
+    starts = [i for i, (_, content) in enumerate(lines)
+              if content.upper().split() in (["TRANSPORT"], ["TRANSPORT", "ALL"])]
+    if len(starts) > 1:
+        raise ReadError(lines[starts[1]][0], None, "TRANSPORT", "a second TRANSPORT section")
+    for line, content in lines[starts[0] + 1 if starts else 0:]:
         name, *data = content.split()
         if name.upper() == "END":
             break

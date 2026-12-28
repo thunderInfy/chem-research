@@ -16,7 +16,7 @@ from chemcert import collision_check as check
 from chemcert.collision import missed
 from chemcert.collision_search import certificate, certify
 from chemcert.mechanism import ORDERS, RATE_FORM, UNBALANCED, read_mechanism
-from chemcert.reader import read_chemkin
+from chemcert.reader import ReadError, read_chemkin
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
 TRANSPORT = """A   0  100.0  3.0  0.0  0.0  0.0
@@ -272,8 +272,17 @@ F 2 80. 2.5 0 0 0
     assert data.find("B")[0].eps.value == 90  # case is ignored if one name fits
     assert [data.find(name)[1] for name in "CDEF"] == [
         "no transport data", "no transport data", "several transport entries that differ", "no transport data"]
-    assert "4 lines are not transport entries" in data.remarks[0]
+    assert "3 lines are not transport entries" in data.remarks[0]
     assert "2 species with several transport entries: A, E" in data.remarks[1] and data.remarks[1].endswith(": E")
+
+
+def test_transport_section_of_a_combined_file():
+    """Nothing before TRANSPORT counts, not even a line that looks like an entry, and nothing after END."""
+    text = "SPECIES\nA B\nEND\nA 0 1. 1. 0 0 0\nTRANSPORT ALL\nA 0 100. 3. 0 0 0\nEND\nREACTIONS\nA=B 1 0 0\nEND\n"
+    data = read_transport(text)
+    assert [(e.line, e.eps.value) for e in data.entries["A"]] == [(6, 100)] and not data.remarks
+    with pytest.raises(ReadError, match="second TRANSPORT"):
+        read_transport("TRANSPORT\n" + text)
 
 
 # --- Certificates ---
