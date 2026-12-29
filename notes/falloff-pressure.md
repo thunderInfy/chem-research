@@ -166,7 +166,7 @@ above F k_lim too, so there (U) is false in the float estimate, not only out of 
 at F = 1 reads differently for the rate: kinf is VERIFIED on 300-2500 K, but at 300 K k is 1.04 k_lim at each of our five pressures.
 
 A caution: JetSurF 1961r has commas between its TROE numbers. The float program reads them, the checkers' reader does not. As the checkers
-are, that direction would get no U, and each printed count above would be one lower.
+are, that direction would get no U, and each count in the rows "bound below" would be one lower (525 and 519 at F = 1).
 
 ### kinf-REFUTED directions: from which pressure on?
 
@@ -259,7 +259,7 @@ law, so values above some 100 atm are only a measure of how far away the limit i
 | CRECK | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 8.9 (300) | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.89 (300)** | <= 1e-6 |
 | CRECK | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1.42 (440) | **1.4 (432)** | **1.41 (435)** | **1.41 (437)** | **1.42 (438)** | **1.42 (439)** | <= 1e-6 |
 
-The two zeros are not findings. In DLR 433f and 728r, `TROE/0.5 0 0 0/`, Cantera's reading gives Fcent = 1e-300 and a rate of zero. In a side run
+The three rows of zeros are not findings. In DLR 433f and 728r, `TROE/0.5 0 0 0/`, Cantera's reading gives Fcent = 1e-300 and a rate of zero. In a side run
 (not stored) we gave them F = 1 or a constant Fcent = 0.5, all efficiencies 1:
 
 | Direction, range / K | reading | 1 atm | 100 atm | above 1 from | in N2 |
