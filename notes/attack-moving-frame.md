@@ -213,8 +213,14 @@ HCCOH lines that are taken out. Forged files, reactions read:
 
 So Cantera sees the reaction that the old reader dropped, but only with the thermo cards in the mechanism file; otherwise it stops with an error.
 
-*Not compared:* efficiencies, LOW and TROE parameters, DUPLICATE marks, and rate constants of directions that the collision check does not test. `forged_cantera.py` compares species and
-equations only, no rate numbers.
+*Compared field by field* (`experiments/survey1/compare_fields.py`, 13 survey files): A, b and Ea of every printed rate, of REV and LOW, PLOG rows, TROE and SRI, all efficiencies,
+DUPLICATE marks, NASA-7 data and compositions. For GRI-Mech 3.0 these are 4,210 comparisons with one difference, explained: Tmid of AR, whose two ranges are identical, so ck2yaml drops it.
+No reader error in any file, nothing unexplained; the causes are in [survey.md](survey.md). Six changes made by hand in a GRI-Mech 3.0 copy (an efficiency, a LOW A, a TROE T\*, an Ea, a DUPLICATE mark,
+a NASA coefficient) are each reported in the right field.
+
+*Still not compared:* the forged files, for which `forged_cantera.py` compares species and equations only; the three numbers on the first line of a PLOG reaction; REV with A = 0; lines
+taken out of the copies; HIGH, Chebyshev, FORD and RORD, which occur in none of the 13 files. Our reader keeps LOW, TROE, SRI and PLOG as text, so how other code turns them into numbers is not tested here.
+ck2yaml may share blind spots with our reader: agreement is a test, not a proof.
 
 *Limit of the comparison* (tested on a small file): ck2yaml can lose reactions too. With a species named THERM or THERMO and the thermo data in a file of their own, it
 drops the reaction that starts with this name and all after it, without a word. There only our own account protects.

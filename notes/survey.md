@@ -748,6 +748,24 @@ Repairs of the copies, needed by ck2yaml and not by our reader unless stated:
 
 `results/cantera.json` lists every repair by line.
 
+**The numbers field by field.** `compare_fields.py` compares the parameters themselves, for every reaction and both printed directions: A, b and Ea of the
+rate, of REV and of LOW; every PLOG row with its pressure; TROE and SRI; every efficiency both ways, the default efficiency and a named collider; DUPLICATE,
+reversible or not; the 14 NASA-7 coefficients, their three temperatures and the composition of every species. Over the 13 files these are 361,517
+comparisons, 4,210 of them for GRI-Mech 3.0. We found no reader error, and no difference is unexplained. The largest relative difference after unit conversion is
+1.7e-15 (floats; allowed: 1e-12). Three kinds of difference have a known cause:
+
+- *NASA Tmid*, 25 species in 12 files (AR in GRI-Mech 3.0): both ranges have the same coefficients, so ck2yaml writes one range and drops Tmid.
+- *TROE*, 13 lines of the DLR file: the fourth number, T\*\*, is printed as 0. Cantera leaves its term out with a warning. The printed formula has exp(-0/T) = 1
+  there. This is a difference in what the line means, not in what was read.
+- *PLOG with M*, 6 lines of AramcoMech: ck2yaml takes M out of the equation.
+
+Not compared: the three numbers on the first line of a PLOG reaction, which Cantera does not keep (813 lines); REV with A = 0, where Cantera has no
+reverse reaction (412 lines in n-heptane, 658 in iso-octane); the lines taken out of the copies. A repaired line is compared as repaired. HIGH, Chebyshev, FORD and RORD occur in none of the files. Our reader keeps
+LOW, TROE, SRI and PLOG as text, and the comparison itself turns that text into numbers. The code that uses these lines elsewhere is not tested by it.
+The comparison can fail: six hand-made changes of a GRI-Mech 3.0 copy, one number or mark each, are each reported once and in the right field.
+Still, agreement is a test and not a proof: ck2yaml may have the same blind spots as our reader. Cantera is outside every verdict.
+`results/cantera_fields.json` has the counts per file and field, every difference with its line and both values, and what was not compared.
+
 Four things were added to our reader for this survey, each with a test: the TRANSPORT section of a combined file; `HV` in an
 equation as a photon (a rate form we do not test); element counts such as `1.`; and default temperatures between blanks. The
 energy unit of the DLR file was tested against a hand calculation. The number of species and reactions read is that of
@@ -781,6 +799,7 @@ F = 1.
     uv run --locked python experiments/survey1/balance.py search KEY   # the same two steps for explicit reverse rates
     uv run --locked python experiments/survey1/balance.py check KEY
     uv run --locked python experiments/survey1/compare_cantera.py KEY
+    uv run --locked python experiments/survey1/compare_fields.py KEY   # every number, field by field
     uv run --locked python experiments/survey1/compare_cantera_totals.py KEY     # sums with PLOG; needs the certificates
     uv run --locked python experiments/priorart2/their_method.py KEY   # the published method; KEY is aramco or ffcm1
     uv run --locked python experiments/priorart2/their_list.py KEY FILE    # their printed list; FILE is theirs, not in the repository
