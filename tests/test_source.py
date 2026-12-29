@@ -131,7 +131,7 @@ def test_a_file_that_cannot_be_used_is_one_line(tmp_path, monkeypatch, capsys, p
         assert call(monkeypatch, capsys, program, tmp_path) == (2, "", f"{file}: {reason}\n")
 
 
-@pytest.mark.parametrize("program", [p for p, (files, _) in PROGRAMS.items() if 0 in files])
+@pytest.mark.parametrize("program", [p for p in PROGRAMS if p.endswith("check.py")])
 def test_an_unusable_certificate_is_rejected(tmp_path, monkeypatch, capsys, program):
     write_inputs(tmp_path)
     for data in (b"", NOT_TEXT, b'[{"claim": "x', b"[{]", b"{}", b"3", b"[1]"):
