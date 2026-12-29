@@ -488,6 +488,17 @@ def test_forged_weight():
             zone.short(HCP, Fr(4), wrong)
 
 
+def test_claim_of_the_generator():
+    """make.hcp on a grid with fewer than 12 orbits: c_w is the largest c_k and 1 % more, with the kappa of the crystal."""
+    kp = LOADER.get("rhfhcp/kpoint.py")
+    grid = zone.Grid(HCP, (3, 3, 3))
+    assert len(grid.find()) < 12
+    (t, c), = make.hcp(LOADER, (3, 3, 3))["c_w"]
+    omega = np.sqrt(2) * float(kp.A2)**1.5                                    # two atoms per cell; scaled by the unit 4 pi^2/a^2 twice: T and 1/|G|^2
+    kappa = 8 * np.pi / omega / (4 * np.pi**2 / float(kp.A2))**2
+    assert abs(float(Fr(c)) / largest_c(grid, Fr(4), Fr(400), Fr(kappa), Fr(t)) - 1.01) < 1e-4
+
+
 def test_alpha():
     """(Z12) on matrices: 2 |Tr w (P_X - P)| <= alpha for every w with |<w>| <= c_w <T + t>."""
     rng, largest, cases = np.random.default_rng(4), 0, 0
@@ -576,6 +587,26 @@ def test_forged_columns():
     for bad in (X[:, :1], np.hstack([X, X[:, :1]]), X.astype(complex), X.astype(float), X[:-1]):
         with refused("X-N"):
             zone.columns(bad, 2, G)
+
+
+def test_forged_size_of_columns():
+    G, X, C, pot = trial(2)
+    for bad in (-2**63, -2**40, 2**40, 2**63 - 1):                            # |-2^63| is -2^63 in int64
+        Y = X.copy()
+        Y[3, 1] = bad
+        with refused("X-N", "too large"):
+            zone.columns(Y, 2, G)
+    for good in (1 - 2**40, 2**40 - 1):
+        Y[3, 1] = good
+        zone.columns(Y, 2, G)
+
+
+def test_locate():
+    G = np.array([(0, 0, 1), (2, -1, 0), (-3, 0, 0)])
+    wanted = np.array([(2, -1, 0), (0, 0, 0), (0, 0, 1), (5, 5, 5)])
+    assert zone.locate(G, wanted).tolist() == [1, -1, 0, -1]
+    empty = zone.Cutoff(HCP, Fr(1, 4), dict()).G                              # no G but 0 in this ball
+    assert len(empty) == 0 and zone.locate(empty, wanted).tolist() == [-1] * 4 and zone.locate(G, empty).tolist() == []
 
 
 def test_forged_inverse():
@@ -1141,7 +1172,7 @@ def toy(root, tmp_path_factory):
     lines = [json.loads(x) for x in (at / "log.jsonl").read_text().splitlines()]
     rows = {json.dumps(x["task"]): x["out"] for x in lines}
     n = len(job.cert.orbits)
-    return SimpleNamespace(at=at, files=files, energy=1.5 * energy, code=code, job=job, first=first, second=second, untouched=untouched, third=third,
+    return SimpleNamespace(root=root, at=at, files=files, energy=1.5 * energy, code=code, job=job, first=first, second=second, untouched=untouched, third=third,
                            pairs=dict(p=rows['["pair", "p"]']), rows=[rows[f'["k", {i}]'] for i in range(n)], n=n)
 
 
@@ -1159,6 +1190,45 @@ def test_toy_end_to_end(toy):
     assert low < Fr(toy.energy) - Fr(4, 1000) and Fr(toy.energy) < high and high - low < 2      # the waves above |k+G|^2 = 16 lower it by .003
     ends = toy.code.result(toy.job.model, toy.job.cert, toy.job.cutoff, toy.pairs, toy.rows)
     assert (ends["low_ry"], ends["high_ry"]) == (low, high)
+    printed = out.split("PROVEN, given the assumptions above: ")[1].splitlines()[0]
+    assert printed == f"{check.decimal(low, up=False)} <= E <= {check.decimal(high, up=True)} Ry per cell"
+
+
+@SHARED
+def test_the_origin_of_the_results_is_printed(toy):
+    """The log is trusted: the assumptions say so, and the lines before the verdict count what was taken from it."""
+    for out, old in ((toy.third[1], (1, 1)), (run(toy.root, *toy.files, "--resume")[1], (1, toy.n))):
+        assert "every result taken from the log was computed by this program" in " ".join(out.split())
+        lines = out.splitlines()
+        at = next(i for i, x in enumerate(lines) if x.startswith("PROVEN"))
+        assert lines[at - 2:at] == [f"from an existing log, not computed again: {old[0]} pairs, {old[1]} k-points",
+                                    f"computed in this run: {1 - old[0]} pairs, {toy.n - old[1]} k-points"]
+
+
+@SHARED
+def test_wrong_number_of_bands_with_a_complete_log(toy, tmp_path):
+    """No k-point is computed, so `one_k` does not see that the model has two bands and the certificate one."""
+    given = json.loads((toy.at / "rho.json").read_bytes())
+    (tmp_path / "rho.json").write_text(json.dumps(dict(given, N=2)))
+    digest = lambda path: toy.code.hashlib.sha256(path.read_bytes()).hexdigest()
+    key = load.Loader(root=toy.root).key(certificate=digest(toy.at / "cert.json"), rho=digest(tmp_path / "rho.json"))
+    lines = [dict(json.loads(x), key=key) for x in (toy.at / "log.jsonl").read_text().splitlines()]
+    for x in lines:
+        x.pop("seal")
+    (tmp_path / "log").write_text("".join(json.dumps(dict(x, seal=toy.code.seal(x))) + "\n" for x in lines))
+    code, out, err = run(toy.root, toy.at / "cert.json", "--rho", tmp_path / "rho.json", "--log", tmp_path / "log", "--resume")
+    assert code == 1 and "UNKNOWN: (X-N) " in out and "PROVEN" not in out, out + err
+
+
+def test_printed_decimals():
+    down, up = (lambda x: check.decimal(x, up=False)), (lambda x: check.decimal(x, up=True))
+    assert (down(Fr(2, 3)), up(Fr(2, 3))) == ("0.66666666", "0.66666667")
+    assert (down(Fr(-2, 3)), up(Fr(-2, 3))) == ("-0.66666667", "-0.66666666")
+    assert (down(Fr(-1, 10**9)), up(Fr(-1, 10**9)), up(Fr(1, 10**9))) == ("-0.00000001", "0.00000000", "0.00000001")
+    for x in (Fr(0), Fr(-5), Fr(-23, 4), Fr(123456789, 10**8)):
+        assert down(x) == up(x) and Fr(up(x)) == x
+    big = Fr(-10**20) - Fr(1, 3)                                              # a float would lose the decimals
+    assert (down(big), up(big)) == (f"-{10**20}.33333334", f"-{10**20}.33333333")
 
 
 def changed(row, **p):

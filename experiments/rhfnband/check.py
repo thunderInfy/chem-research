@@ -41,7 +41,8 @@ need, NotProven, up, down, ball = crystals.need, crystals.NotProven, zone.up, zo
 ASSUMES = """What is assumed, not proven:
   - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
   - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
-  - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python.
+  - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python;
+  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
 This is a model. It is not the energy of the real crystal."""
 
 
@@ -382,6 +383,7 @@ class Job:
         crystal, build = MODELS[name]
         self.cert = Certificate(data, crystal())
         self.model = build(table)
+        need(self.model.N == self.cert.N, "X-N", "N of the certificate is not that of the crystal")     # also when every result comes from the log
         self.cutoff = zone.Cutoff(self.model.crystal, self.cert.rho_cut, self.model.pot.rho)
 
     def do(self, task, clock):
@@ -449,6 +451,14 @@ def work(args, key, log, tasks, say):
     return failed
 
 
+def decimal(x, up):
+    """The exact number x with 8 decimals, rounded up or down, in integers."""
+    x = 10**8 * Fr(x)
+    n = -(-x.numerator // x.denominator) if up else x.numerator // x.denominator
+    whole, rest = divmod(abs(n), 10**8)
+    return ("-" if n < 0 else "") + f"{whole}.{rest:08d}"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("certificate")
@@ -476,6 +486,7 @@ def main(argv=None):
         log = Log(args.log, job.key, args.resume)
         if log.unused:
             say(f"{log.unused} lines of the log are of another certificate, rho or code, or damaged: not used")
+        old = {kind: sum(x[0] == kind and log.get(x) is not None for x in tasks) for kind in ("pair", "k")}
         failed = work(args, job.key, log, tasks, say)
         if failed or args.only:
             say(f"UNKNOWN: {len(failed)} of {len(tasks)} failed" if failed else f"{len(tasks)} parts proven. Only a part was asked for: no enclosure")
@@ -490,6 +501,8 @@ def main(argv=None):
     for name, x in out.items():
         if not name.endswith("_ry"):
             say(f"  {name:6s} {float(x):+.10e}  (scaled)")
-    say(f"PROVEN, given the assumptions above: {float(out['low_ry']):.8f} <= E <= {float(out['high_ry']):.8f} Ry per cell, before rounding of these digits")
+    say(f"from an existing log, not computed again: {old['pair']} pairs, {old['k']} k-points")
+    say(f"computed in this run: {len(job.cert.pairs) - old['pair']} pairs, {len(rows) - old['k']} k-points")
+    say(f"PROVEN, given the assumptions above: {decimal(out['low_ry'], up=False)} <= E <= {decimal(out['high_ry'], up=True)} Ry per cell")
     say(f"  exactly: [{out['low_ry']}, {out['high_ry']}]")
     return 0

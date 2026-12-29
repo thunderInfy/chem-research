@@ -37,7 +37,7 @@ What is NOT enforced is listed at the end.
 |---|---|---|---|---|
 | X-one | one X for the count, l, ubar, the density and the strip | by design: `check.one_k` makes one read-only array and hands that object on. The next row and C3 test it | `test_toy_end_to_end` | rows X-two, C3 |
 | X-two | ubar of the imported code agrees with Tr(C M) from our convolutions | `check.cross_check` | `test_cross_check` | same test: ubar 2^−49 too high; 2^−80 too low |
-| X-N | X has N columns, int64, real; rho_0 = 2N | `zone.columns`, `zone.density`, `check.one_k` | `test_density` | `test_forged_columns`: N−1, N+1 columns; complex; float; a row missing. `test_forged_point`, `test_forged_count`: inside `check.one_k` |
+| X-N | X has N columns, int64, real; rho_0 = 2N | `zone.columns`, `zone.density`, `check.one_k`; `check.Job` compares N of the model and the certificate once at the start | `test_density` | `test_forged_columns`: N−1, N+1 columns; complex; float; a row missing. `test_forged_size_of_columns`: an entry −2^63. `test_wrong_number_of_bands_with_a_complete_log`. `test_forged_point`, `test_forged_count`: inside `check.one_k` |
 | gram | Γ > 0 | imported `gram`; again in `strip.Point` (C1-gram) | `test_definite` | `test_forged_count`: two equal columns ("Gram"). `test_forged_strip_point` |
 | inverse | C Γ = 1 exactly | `zone.check_inverse` for the density, `strip.Point` for the strip | `test_density` | `test_forged_inverse`: C + E with Tr EΓ = 0, so rho~_0 = 2N still holds. `test_forged_strip_point`: one entry off by 10^−12 |
 | Z11-S | the set 𝒮 is a union of whole orbits, and contains supp rho | `zone.Cutoff` (a ball in \|G\|² by design; the support is tested) | `test_density` | `test_forged_cutoff`: ball smaller than supp rho; a coefficient not at the representative of its orbit |
@@ -56,7 +56,7 @@ What is NOT enforced is listed at the end.
 | a<1 | **+** 0 < a < 1 for EVERY pair; it carries (A1) from k = 0 to all k | `check.Certificate`; again in `zone.alpha` and `strip.strip` (C2) | `test_toy_end_to_end` | `test_forged_certificate`, `test_forged_alpha`, `test_forged_strip`: a = 1; a = 0 |
 | pairs | **+** the pair of section 4, of the box (energy, density) and of (C2) are named separately, each taken from the proven list. One pair may serve several uses | `check.Certificate`, `strip.strip` | `test_toy_end_to_end` | `test_forged_certificate`: a name not in the list. `test_forged_strip`: an index not in the list |
 | 6N | residual on ALL waves it reaches, also outside X | imported `products`, `excess`, `quadratic` | `test_residual_reaches_outside_the_trial_waves` against a dense product | no input for it. The same test shows that without the outer waves l lies above the true sum |
-| 7N/8N | exactly N levels below nu: U side and nu side, F ≥ E, aE − b − nu > 0, complete lists, matrix rounding | imported `block.check`. c ≥ 1 is ours (`check.Certificate`, 1 ≤ c ≤ 4): the import takes c = 0 | `test_four_bands_against_four_points` | `test_forged_count`, `test_forged_point`: nu above level N+1; level N+1 in place of level N; U below level N. `test_forged_certificate`: c = 0; F < E |
+| 7N/8N | exactly N levels below nu: U side and nu side, F ≥ E, complete lists, matrix rounding; aK − b − shift > 0 at each wave E < K ≤ F and at K = F, shift ≥ nu | imported `block.check`. It does not test aE − b − nu > 0, which is enough but not needed. c ≥ 1 is ours (`check.Certificate`, 1 ≤ c ≤ 4): the import takes c = 0 | `test_four_bands_against_four_points` | `test_forged_count`, `test_forged_point`: nu above level N+1; level N+1 in place of level N; U below level N. `test_forged_certificate`: c = 0; F < E |
 | l, ubar | l = l_rat − Nδ, ubar = Tr(Γ^−1 M_rat) + Nδ | imported `block.check`; ubar also by X-two | `test_one_band_against_the_frozen_checker`, `test_four_bands_against_four_points` | `test_cross_check` for ubar. For l none: no input reaches it |
 | delta | forms for H enter for H_rat with b + δ, forms for H_rat enter for H with b_rat + δ; threshold nu + δ up, U − δ down | imported `block.check` (b, nu, U); `kinetic` returns b with δ; `strip.Point.P0` | `test_forms` | `test_forms`, `test_attained`: δ too large for (C5) |
 | ratio | U ≥ every upper level at every k; one U, nu for all k (stricter than needed) | `block.check` with the U of the certificate; `check.read_row` | `test_toy_end_to_end` | `test_forged_point`: U below the level. `test_forged_results`: ubar > N U |
@@ -169,7 +169,8 @@ No code tests the following. Whoever uses a result has to accept them or check t
    helium in the fcc and sc cells. (A1) by blocks exists for hcp only; in this stage only the smoke run used it from here. The
    hcp tail uses the covering radius √5/2, which is larger than that of the lattice, so the bound holds.
 4. **A forged log.** The seal finds damage and mixed runs. It does not stop someone who computes it again: numbers read back
-   are tested for range and order, not proven a second time. A result is as good as the run that wrote its log.
+   are tested for range and order, not proven a second time. A result is as good as the run that wrote its log. The checker
+   prints this assumption, and before the verdict how many pairs and k-points it took from an existing log.
 5. **Python, numpy, python-flint and the machine.** Their version numbers are in the key, their code is not. Our int64 sums
    are tested against overflow, the arithmetic itself is trusted.
 6. **The claim for c_w, before the full run.** It is a guess until every orbit is done. One orbit above it makes the whole

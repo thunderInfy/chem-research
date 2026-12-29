@@ -359,17 +359,19 @@ class Cutoff:
 def columns(X, N, waves):
     need(X.dtype == np.int64 and X.ndim == 2, "X-N", "X must be a real integer array")
     need(X.shape == (len(waves), N), "X-N", f"X needs N = {N} columns on the waves of its list")
-    need(int(abs(X).max(initial=0)) < 2**40, "X-N", "an entry of X is too large")
+    need(-2**40 < int(X.min(initial=0)) and int(X.max(initial=0)) < 2**40, "X-N", "an entry of X is too large")
     return X
 
 
 def locate(G, wanted):
     """Positions in G (distinct triples) of the triples `wanted`, -1 where there is none."""
+    if not len(G):
+        return np.full(len(wanted), -1)
     h = max(int(abs(G).max(initial=0)), int(abs(wanted).max(initial=0)))
     code = lambda x: ((x[:, 0] + h) * (2 * h + 1) + x[:, 1] + h) * (2 * h + 1) + x[:, 2] + h
     keys = code(G)
     order = np.argsort(keys)
-    at = np.searchsorted(keys[order], code(wanted)).clip(0, max(len(G) - 1, 0))
+    at = np.searchsorted(keys[order], code(wanted)).clip(0, len(G) - 1)
     return np.where(keys[order][at] == code(wanted), order[at], -1)
 
 
