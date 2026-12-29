@@ -164,7 +164,8 @@ class Case:
         return self.lines[r.line] if r.falloff else None
 
     def bounded(self, rates, reading):
-        """The sum over k_lim, with the bound of each falloff line. One with a negative kinf has the bound 0."""
+        """The sum over k_lim, with the bound of each falloff line. One with a negative kinf has the bound 0, except for SRI with
+        d < 0: there it is max(0, kinf d) T^e max(1, B)."""
         return sum(k if self.line(name) is None else np.maximum(0, k * bound(self.line(name), reading)) for name, k in rates)
 
     def efficiency(self, name, gas):
