@@ -1,5 +1,10 @@
 # Methane in a jet-stirred reactor, to test GRI-Mech 3.0 against: scoping
 
+**Result: no-go, for all seven measured species, by the rule fixed in advance (§2).** At the chosen point (Song et al. 2019, 1 % CH4 and 1 % O2 in Ar, 1175 K,
+107 kPa, 1.5 s) the model lies 4 K above its own ignition temperature, 1171 K. The stated ±5 K therefore covers both an almost unreacted and a burnt steady state, and no
+measured mole fraction there tells right from wrong kinetics. A lead, **found only after seeing the results**: with 4 % O2 at 1025 K the model has burnt 98 % of the methane and the gas in
+the experiment has hardly reacted. T, p, τ and inlet do not explain that; one rate constant inside its published limits does. All model numbers here are computed in floats; nothing is proven.
+
 ## 1. The measurement
 
 **Selection rule**, in this order: (1) CH4/O2/inert only; (2) mole fractions tabulated by the authors, at fixed p and residence time; (3) the authors
@@ -87,6 +92,54 @@ Seven species are tried, so one passing by luck is possible: a go for one specie
 
 So CO, C2H4 and probably CO2 fail 1 or 2 unless the model is far off. CH4 should fail 1, since little of it reacts. CH2O and C2H6 are the hope: CH2O hardly
 depends on T, but it is made and destroyed fast, so its level should follow rate constants (guess). Near 1200 K the measured CH4 falls by 78 % in 25 K; if the model has that step below 1180 K, everything at the main point fails.
+
+## 3. What the floats say
+
+`experiments/jsr1/jsr.py`: Cantera to the steady state from fresh and from burnt gas, then the residual and a Newton step with our own code for F. The two agree to 6e-6 (relative) or better, mostly
+1e-9. Both starts agree in all rows but four: φ = 1 at 1075 and 1100 K never settles (oscillation; the authors report it only above 1100 K), φ = 2 at 1125 and 1150 K has two stable states.
+
+**Main point, φ = 2, 1175 K** (all in ln x; w measured, the rest computed; rule 5 is met for enclosing one root [estimate]):
+
+| | measured | model | d | w | E | K | O | rule 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CH4 | 9.27e-3 | 3.23e-3 | −1.05 | 0.05 | 1.07 | 0.91 | 0.56 | no | no | no | no |
+| CO | 1.87e-4 | 4.68e-3 | +3.22 | 0.05 | 2.71 | 2.50 | 1.40 | no | no | no | no |
+| CO2 | 3.59e-5 | 9.33e-4 | +3.26 | 0.05 | 4.54 | 4.56 | 2.33 | no | no | no | no |
+| C2H4 | 1.50e-4 | 3.53e-4 | +0.86 | 0.05 | 1.35 | 1.90 | 0.73 | no | no | no | no |
+| C2H6 | 1.43e-4 | 8.95e-5 | −0.47 | 0.05 | 0.23 | 0.63 | 0.12 | yes | yes | yes | **no** |
+| H2O | 1.27e-3 | 8.13e-3 | +1.86 | 0.15 | 2.48 | 3.08 | 1.28 | no | no | no | no |
+| CH2O | 5.20e-5 | 1.59e-5 | −1.18 | 0.15 | 1.20 | 1.29 | 0.62 | no | no | no | no |
+
+Rule 4 fails for all: at 1170 K, or at τ = 1.4 s, fresh gas stays at x(CH4) = 0.0092 and burnt gas at 0.0033. (N) is false for all seven. (E) holds in floats for CH4 and CH2O, near 1170 K on the
+stable, almost unreacted branch. C2H4, C2H6 and H2O reach their windows only on the unstable middle branch, CO and CO2 nowhere that we found.
+C2H6 passes 1 to 3 partly by accident: it is not monotone across the ignition, so the ends of B understate E.
+
+- **The other rows** decide nothing. Below the ignition the products have d ln x/d ln T of +20 to +94 and K/(E + w) of about 2.5 to 4.5; the model is mostly low there, often by factors 1.5 to 7, in single rows far more. CH4 there is the trap itself
+(E and K both below 0.05). If the model stayed burnt over all of B, linear slopes at 1175 K would give K/(E + w) = 6.0 for C2H6, 5.6 for C2H4, 4.3 for CH4: away from the ignition a burnt gas is a fair test.
+- **Badly chosen.** (a) The largest-conversion criterion pulls the choice towards the ignition; §2 named that risk. (b) Half ranges from the ends of B misjudge what is not monotone. (c) The ten
+reactions were picked by slopes on the burnt branch, which miss some that move the ignition (CH3 + O2). We did not change the rule.
+- **Ignition temperature** (not in the rule, seen afterwards). Model 1171 K for φ = 2, moved ±9.6 K by B and ±45 K by the rate constants (linear). Measured: a step between 1175 and 1200 K, so the two agree
+within about the error. Largest slopes dT/d ln k in K: H + O2 → O + OH −41, 2 CH3 (+M) +35, CH3 + O2 → OH + CH2O −22, H + CH4 +17.
+
+**φ = 0.5, 1025 K** (picked after seeing results, so it is no go). Model ignition 992 ± 9 K, 33 K below the measured point; both starts end burnt at the ends of B. Same arithmetic:
+
+| | measured | model | d | w | E | K | O |
+|---|---|---|---|---|---|---|---|
+| CH4 | 9.61e-3 | 2.15e-4 | −3.80 | 0.05 | 0.15 | 2.56 | 0.12 |
+| CO | 1.93e-4 | 1.28e-3 | +1.89 | 0.05 | 0.12 | 2.21 | 0.10 |
+| H2O | 1.14e-3 | 1.94e-2 | +2.84 | 0.15 | 0.005 | 2.78 | 0.02 |
+
+These three and C2H6 would pass rules 1 to 4. **What it would and would not say:** K comes mainly from HO2 + CH3 → OH + CH3O, which [10] knows to a factor 10. With that one constant divided by
+ten the model stays unreacted (CH4 0.0099). So a mismatch would speak against GRI-Mech 3.0 as printed, not against its reactions within their uncertainty. Radical loss on the silica wall would act in the same direction and is not in the model.
+H2O is the weakest of the three: on the burnt branch it only says that the methane is gone (linear K 0.05, less than w).
+
+**What a proof would need** [estimates, first order, floats]. 35 unknowns (no nitrogen). Condition number of ∂F/∂c in relative scaling: 635 at φ = 2, 1175 K (unscaled 2.4e9), 561 at 1200 K, 155 at φ = 0.5, 1025 K.
+One Krawczyk step accepts T ± 3.6 K, at least ± 5.0 K and ± 4.7 K there, and with T, τ and p together 0.44, 0.61 and 0.60 of B.
+About 27 boxes would cover B around one root away from an ignition: minutes. No such cover exists for φ = 2, 1175 K, where the root ends inside B. The claim worth having, (R), needs
+the exclusion of every other root in 35 dimensions. We have no method priced for that; it is the real cost.
+- **Doubts.** The meaning of ± and the definition of τ are not stated in [1]. K depends on limits we partly set ourselves (1.5 where [10] has none) and on treating them as independent. Two starts can miss steady states.
+1025 K is near the lower end of what GRI-Mech 3.0 was made for (from memory, not checked).
+- **Next, if at all:** fix a claim (R) for CH4 or CO at φ = 0.5, 1025 K before more computing, first settling whether excluding all other roots is affordable. Chosen on known data, it would be a demonstration, not a blind test.
 
 ## Sources (accessed 2026-12-29)
 
