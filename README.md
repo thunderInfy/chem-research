@@ -139,6 +139,7 @@ ln P. With `--total` it does the same for the sum of all reactions of the same t
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
 
 What all these checks find in 13 public mechanisms, and what they do not cover: [notes/survey.md](notes/survey.md).
+These verdicts too come from a reader with a known open hole (see "A certified ignition delay" below); the 13 files show no such line [inferred].
 Four of the findings compared with their sources, and a search for the fitted ranges of four PLOG lines:
 [notes/survey-sources.md](notes/survey-sources.md).
 
@@ -171,8 +172,9 @@ A more direct bound on the k-grid error, proven on paper, brings the estimate fo
 [`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
 constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
 hydrogen. For one methane/air mixture (stoichiometric, 1500 K) with GRI-Mech 3.0 as printed, a second checker accepts an interval at 1 atm
-(1.1002e-3 s, relative width 2.8e-22) and one at 10 atm (1.7216e-4 s, 3.0e-22). The case at 10 atm was fixed in advance and passed on its first run with the same settings. A second engine attacked that checker. The mathematics held; one hole was found, in the reading of files, and it is repaired
-([notes/attack-moving-frame.md](notes/attack-moving-frame.md)). Forged versions of the methane certificates were not tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
+(1.1002e-3 s, relative width 2.8e-22) and one at 10 atm (1.7216e-4 s, 3.0e-22). The case at 10 atm was fixed in advance and passed on its first run with the same settings. A second engine attacked that checker. The mathematics held; one hole, a file that changes between two readings, was found and is repaired
+([notes/attack-moving-frame.md](notes/attack-moving-frame.md)). **A second hole is open:** our reader drops, without a remark, a reaction that starts with a species named SPEC or SPECIES.
+So all these intervals, hydrogen included, are verified by a checker with a known reader hole; the files show no such line [inferred from a text search]. The repair is under way. Forged versions of the methane certificates were not tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
 Against one measured methane delay (1770 K, 0.737 atm) such a certificate is not worth building: in floats the model sits 1.35 % outside the edge of the stated uncertainty, less than the effects it leaves out: [notes/measured-delay-scoping.md](notes/measured-delay-scoping.md).
 Nor against the mole fractions of one methane jet-stirred reactor experiment (1175 K, 107 kPa): in floats the model ignites 4 K below that point, inside the stated ±5 K: [notes/jsr-scoping.md](notes/jsr-scoping.md).
 

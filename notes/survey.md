@@ -20,6 +20,11 @@ as inferred. For four places we compared the numbers with the literature and wit
 PLOG lines we looked for the range of the fit: [survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
 The definitions are in [collision-limit.md](collision-limit.md).
 
+**Open hole in the reader (2026-12-29), repair under way.** Inside REACTIONS our reader takes a line whose first word is SPEC or SPECIES for a species list, so a reaction that
+starts with a species of that name is dropped without a remark. This concerns every table here: the verdicts come from checkers with a known reader hole; the files show no such line [inferred].
+A text search of the 13 mechanism files found no section word at the start of a reaction line. The [comparison with Cantera's converter](#is-the-reader-right-comparison-with-cantera) of
+2026-12-28 found no reaction missing on our side in any of the 13 files, but with an earlier version of the reader. NOT rerun yet, and neither are the tables.
+
 **Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
 arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict is UNKNOWN.
 

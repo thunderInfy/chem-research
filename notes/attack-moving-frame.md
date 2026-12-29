@@ -1,6 +1,6 @@
 # Attack on the moving-frame checker for ignition delays
 
-**Repaired on 2026-12-29.** The rest of this note is the record of the attack and describes the checkers as they were then.
+**The hole found here was repaired on 2026-12-29. A second one, in the reader, was found later and is still open** ([validated-ignition.md](validated-ignition.md), top). The rest of this note is the record of the attack and describes the checkers as they were then.
 
 - *Finding 1, the hole.* `check.py` and `check_frame.py` open the certificate, the mechanism and the thermo file once each (`src/chemcert/source.py`). The hash, the parser
   and the printed remarks get the same bytes. The pipe of `attack_two_readings.py` now gives UNKNOWN. The checkers of balances and of collision
