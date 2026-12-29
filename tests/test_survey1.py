@@ -74,14 +74,16 @@ def test_no_printed_bound_is_above_the_stored_one():
 
 FINF = """
 import sys
+from fractions import Fraction
 from types import SimpleNamespace as Line
 sys.path.insert(0, "experiments/survey1")
 from finf import always_zero, factor
 
 def at_800(keyword, data):
-    return factor(Line(keywords=("LOW", keyword), data=("1e18 0 0", data)), 800.0)
+    found = factor(Line(keywords=("LOW", keyword), data=("1e18 0 0", data)), Fraction(800))  # a ball or None
+    return None if found is None else float(found)
 
-assert factor(Line(keywords=("LOW",), data=("1e18 0 0",)), 800.0) == 1
+assert factor(Line(keywords=("LOW",), data=("1e18 0 0",)), Fraction(800)) == 1
 assert at_800("SRI", "1 100 300") == 1 and at_800("SRI", "1 100 300 2 0") == 2
 assert at_800("SRI", "1 100 300 2 1") == 1600
 # Fcent = exp(-8); the exponent 1/(1 + 1/0.14^2) is 0.0196/1.0196

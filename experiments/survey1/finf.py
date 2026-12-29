@@ -7,9 +7,14 @@ results/finf.json (only with no KEY).
 In the CHEMKIN formula k = kinf Pr/(1 + Pr) F. For Pr -> infinity:
     LOW alone  F = 1
     TROE       log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2), and x/(N - 0.14 x) -> -1/0.14, so Finf = Fcent^(1/(1 + 1/0.14^2))
-    SRI        F = d T^e (a exp(-b/T) + exp(-T/c))^X with X -> 0, so Finf = d T^e, or 1 without d and e
+    SRI        F = d T^e (a exp(-b/T) + exp(-T/c))^X with X -> 0, so Finf = d T^e, or 1 without d and e. If the bracket is 0,
+               F = 0 and Finf = 0; if it is negative, F is not defined
 The factor is the same for both directions of a line. If all efficiencies are zero, k = 0 at every pressure: listed. T** = 0 is
-read as no third term, as Cantera does. Where T3 or T1 is 0, Fcent is not defined as printed: listed, and Finf = 1 is taken.
+read as no third term, as Cantera does. Where Finf is not defined as printed (T3, T1 or c is 0, or Fcent <= 0, or a negative bracket), the
+estimate takes Finf = 1, and the line is listed under "Finf not defined".
+
+Finf and the products with it are computed with Arb, which has no underflow or overflow at exp(-800) or T^-120. The input is
+read exactly, and the sign of a sum of exponentials is decided, not guessed. That makes it no certificate: the grid remains.
 
 The directions are those of the class "high-pressure limit" of chemcert.collision_check and the sums "with high-pressure
 limits" of chemcert.collision_total_check, there with the PLOG lines at their highest printed pressure. The temperatures are
@@ -19,8 +24,9 @@ import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
-from math import exp
 from pathlib import Path
+
+from flint import arb, ctx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import survey  # noqa: E402
@@ -32,27 +38,51 @@ from chemcert.balance_check import ball, log_ball  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
 STEP = 1
-POWER = 1 / (1 + 1 / 0.14**2)
+POWER = 1 / (1 + 1 / Fraction("0.14")**2)
 
 
 def numbers(text):
-    return [float(x.upper().replace("D", "E")) for x in text.replace(",", " ").split()]
+    return [Fraction(x.upper().replace("D", "E")) for x in text.replace(",", " ").split()]
+
+
+def exponentials(terms):
+    """The sum of c exp(x) over pairs (c, x) of fractions: 0 if it is exactly 0, otherwise a ball without 0.
+
+    Terms with the same x are added first. If a coefficient is left, the sum is not 0 (exponentials of different rational
+    numbers are linearly independent, Lindemann-Weierstrass), so enough digits decide its sign."""
+    of = {}
+    for c, x in terms:
+        of[x] = of.get(x, 0) + c
+    of, digits = {x: c for x, c in of.items() if c}, 64
+    if not of:
+        return arb(0)
+    while True:
+        with ctx.workprec(digits):
+            found = sum((ball(c) * ball(x).exp() for x, c in of.items()), arb(0))
+            if found > 0 or found < 0:
+                return found
+        digits *= 2
 
 
 def factor(r, t):
-    """Finf of a falloff line at t, or None if it is not defined as printed."""
+    """Finf of a falloff line at t (a fraction), as a ball, or None if it is not defined as printed."""
     data = dict(zip(r.keywords, r.data))
     try:
         if "TROE" in data:
             a, t3, t1, *t2 = numbers(data["TROE"])
-            centre = (1 - a) * exp(-t / t3) + a * exp(-t / t1) + sum(exp(-x / t) for x in t2 if x)
-            return centre**POWER if centre > 0 else None
+            centre = exponentials([(1 - a, -t / t3), (a, -t / t1), *((1, -x / t) for x in t2 if x)])
+            return (centre.log() * ball(POWER)).exp() if centre > 0 else None
         if "SRI" in data:
-            _, _, _, *more = numbers(data["SRI"])
-            return more[0] * t ** more[1] if more else 1.0
-    except (ZeroDivisionError, OverflowError):
+            a, b, c, *more = numbers(data["SRI"])
+            bracket = exponentials([(a, -b / t), (1, -t / c)])
+            if bracket < 0:
+                return None
+            if bracket == 0:
+                return arb(0)
+            return ball(more[0]) * (ball(more[1]) * ball(t).log()).exp() if more else arb(1)
+    except ZeroDivisionError:
         return None
-    return 1.0
+    return arb(1)
 
 
 def always_zero(r, species):
@@ -65,14 +95,14 @@ def largest(direction, problem, of_line, grid, factors):
     ratio, best = single.Ratio(direction, problem), [(0.0, None), (0.0, None)]
     for t in grid:
         point, log_t = ball(t), log_ball(t)
-        limit, sums = ratio.limit.log(point, log_t), [0.0, 0.0]
+        limit, sums = ratio.limit.log(point, log_t), [arb(0), arb(0)]
         for channel, term in zip(direction.channels, ratio.terms(t, t)):
-            k, r = float(term.a * (term.exponent(point, log_t) - limit).exp()), of_line[channel.name[:-1]]
+            k, r = term.a * (term.exponent(point, log_t) - limit).exp(), of_line[channel.name[:-1]]
             if r.falloff and (r.line, t) not in factors:
-                factors[r.line, t] = factor(r, float(t))
-            f = factors[r.line, t] if r.falloff else 1.0
-            sums = [sums[0] + k, sums[1] + k * (1.0 if f is None else f)]
-        best = [max(old, (x, int(t)), key=lambda pair: pair[0]) for old, x in zip(best, sums)]
+                factors[r.line, t] = factor(r, t)
+            f = factors[r.line, t] if r.falloff else None
+            sums = [sums[0] + k, sums[1] + (k if f is None else k * f)]
+        best = [max(old, (float(x), int(t)), key=lambda pair: pair[0]) for old, x in zip(best, sums)]
     return best
 
 
@@ -103,6 +133,7 @@ def one(job):
         certified = {str(f): verdicts.get(kind, {}).get(str(f), {}).get("REFUTED", 0) for f in FACTORS}
         out[what] = {"tested": len(directions), "above F, printed kinf and kinf Finf": above, "changed": changed,
                      "certified REFUTED, printed kinf": certified}
+    factors = {at: None if f is None else float(f) for at, f in factors.items()}
     defined = [f for f in factors.values() if f is not None]
     out["Finf"] = [float(f"{x:.5g}") for x in (min(defined), max(defined))] if defined else None
     out["lines tested"] = len({line for line, _ in factors})
