@@ -10,7 +10,8 @@ first reaches T0 + 400 K at a time in
 
     [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
 
-This needed another bound and another checker, which takes 78 CPU minutes and rejected the certificate at first (section 4). It has been read by us, and not yet attacked by a second engine.
+This needed another bound and another checker, which takes 78 CPU minutes and rejected the certificate at first (section 4). A second engine has attacked it: the mathematics held, one hole in
+the reading of files was found and is repaired ([attack-moving-frame.md](attack-moving-frame.md)).
 
 With the bound used for hydrogen, methane is out of reach at a reasonable cost: it would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
 with about 40 correct digits and an estimated 26 CPU days with our code. The bound in moving coordinates grows by
@@ -21,7 +22,7 @@ hydrogen or methane takes to ignite. The uncertainty of the rate coefficients is
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
 [tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py),
-[tests/test_vign1_check_frame.py](../tests/test_vign1_check_frame.py).
+[tests/test_vign1_check_frame.py](../tests/test_vign1_check_frame.py), [tests/test_vign1_attack_frame.py](../tests/test_vign1_attack_frame.py).
 
 ## 1. The claim and what it assumes
 
@@ -30,8 +31,8 @@ Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](.
 
 So the first time at which T = T0 + 400 K lies in [a, b]. "First" is part of what is checked. That T rises there is not needed.
 
-The rise, 400 K here, is part of the certificate, and the checker requires it to be above 0. T starts at T0, so for a rise of 0 or
-less there is nothing to wait for. With a = 0 nothing is checked before a, so a certificate could then "prove" a false first time.
+The rise, 400 K here, is part of the certificate, and the checker requires it to be above 0. T starts at T0, so for a rise of 0
+there is nothing to wait for. A target below T0 may be reached later or never; we do not treat that case. With a = 0 nothing is checked before a, so a certificate could then "prove" a false first time.
 A version without this check was on main for a short time; we found the gap by reading the code. The four
 hydrogen intervals of section 4 have a rise of 400 K and a > 0, so they are not affected.
 
@@ -45,14 +46,17 @@ hydrogen intervals of section 4 have a rise of 400 K and a > 0, so they are not 
   the file prescribes it: between 1000 and 1710 K here (Tmid of OH is 1710 K). A run through a Tmid is refused. There the
   right-hand side can jump, so one would have to say what a solution is; with T' > 0 shown at the crossing the two halves
   could be joined. We did not need this for hydrogen.
-- **Trusted:** `check.py` (for the certificates in the moving frame also `check_frame.py`), `reactor.py`, the readers `chemcert.mechanism` and `chemcert.reader`, Python's integers,
-  and the ball arithmetic of python-flint. Not trusted: `search.py`, which makes the certificate.
+- **Trusted:** `check.py` (for the certificates in the moving frame also `check_frame.py`), `reactor.py`, the readers `chemcert.source`, `chemcert.mechanism` and `chemcert.reader`,
+  the constants and small helpers they take from `chemcert.balance_check`, `chemcert.check` and `chemcert.outward`,
+  Python itself, the ball arithmetic of python-flint, and NumPy's doubles: bounds are rounded up with `nextafter`, which has to be right and needs gradual underflow (no flush to zero).
+  Not trusted: `search.py` and `certify.py`, which make the certificates. It is not assumed that the files stay the same during a run:
+  each is read once, and the hash, the parser and the printed remarks use the same bytes.
 
 **Conservation.** The elements and the energy are eliminated exactly, not approximated. At a given T they are linear in the
 concentrations, so H2, O2 and H2O follow from T and the others. The state is x = (T, H, O, OH, HO2, H2O2); N2 is constant.
 
-**Positivity** of the concentrations is not used. What the argument needs is a positive temperature, heat capacity, falloff
-third-body concentration and falloff centre, and nonzero denominators. The checker shows each on the whole tube.
+**Positivity** of the concentrations is not used. What the argument needs is a positive temperature, falloff
+third-body concentration and falloff centre (their logarithms are taken), and a heat capacity and other denominators that are not zero. The checker shows each on the whole tube.
 
 ## 2. The argument
 
@@ -102,7 +106,7 @@ variable and part of a subinterval. The checker shows:
 4. w is positive and linear on each of the steps that divide a part, w' > M w + g at both ends of each step, and w does not fall from one step to the next. There are 8 equal steps, and where the
    checker finds no w a step is halved, up to 12 times; it checks in integers that they cover the part;
 5. where a piece starts, and at t = 0, w grows by at least |P⁻¹| S⁻¹ |jump of p|. (P does not jump: neighbouring subintervals share the value of P at the joint, so |P_new⁻¹ P_old| = I.
-   With exact joints, only the start has a jump, the rounding of x(0).)
+   In both certificates of section 4 the joints are exact and p(0) = x(0) = (T0, 0, …, 0) exactly, so p has no jump at all.)
 6. S_i Σ_j max|P_ij| max w_j < ρ_i for every i on every part.
 
 **Then |z_i| ≤ w_i and |x_i − p_i| < ρ_i up to the end of the last piece, and the solution exists that long.**
@@ -111,7 +115,7 @@ variable and part of a subinterval. The checker shows:
 
     z' = P⁻¹(S⁻¹ A S P − P') z − P⁻¹ S⁻¹ d.
 
-The matrix here depends linearly on A, and "M_ii is above" and "M_ij is above the absolute value of" are convex conditions. They hold for each J(y) on the segment, so they hold for the mean. The
+The matrix here is an affine function of A (P⁻¹P' does not depend on A), and "M_ii is above" and "M_ij is above the absolute value of" are convex conditions. They hold for each J(y) on the segment, so they hold for the mean. The
 proof above, applied to z instead of e, gives |z_i| ≤ w_i as long as x is in the tube; an upward jump of w between two steps only helps. At the start of a part |z| ≤ w by 5 or by the part before, so by 6
 x is strictly inside the new tube. If x left a tube later, there would be a first time with |x_i − p_i| = ρ_i. Up to that time |z| ≤ w, so |x_i − p_i| ≤ S_i Σ_j |P_ij| w_j < ρ_i: a
 contradiction. The tube over a part is compact and f is smooth on it, so the solution continues. ∎
@@ -190,7 +194,7 @@ less than the rate coefficients are uncertain by.
     [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s
 
 which lies inside the default interval of the table. The width is 1.6e-26 s, 2e-22 of the delay. The certificate is
-[committed](../experiments/vign1/certificates/hydrogen-1100K.json) (0.69 MB, SHA-256 cdea52a5…3467f): 101 pieces, 655 subintervals, not split. The check takes 78 CPU s. The two
+[committed](../experiments/vign1/certificates/hydrogen-1100K.json) (0.69 MB, SHA-256 cdea52a5…3467f): 101 pieces, 655 subintervals, not split. The check takes 53 CPU s (27 s with 2 processes). The two
 checkers share the readers, the right-hand side and the enclosures of f and J, so the agreement tests the arguments and the certificates, not the model. The smallest margins:
 
 | Check | Smallest margin | Where |
@@ -198,9 +202,10 @@ checkers share the readers, the right-hand side and the enclosures of f and J, s
 | w' > M w + g | 7.3e-10 of \|w'\| + \|M w + g\| | 2.6e-6 s |
 | Tube | bound is at most 3.1e-11 of ρ | OH at 2.6e-8 s |
 | Event | 1.4e-18 K, with an error bound of 1.9e-19 K for T | the same at a and at b |
-| Joint | none needed: p has no jump except the rounding at t = 0 | |
+| Joint | none needed: p has no jump, also not at t = 0 | |
 
-The first margin is the difference of the two sides over the sum of their absolute values, so about 1.5e-9 of w'. It says little about the result: w is made so that the inequality holds with little to spare. The interval is 10 times wider than the bound needs, by choice.
+The first margin is the difference of the two sides over the sum of their absolute values, so about 1.5e-9 of w'. It says little about the result: w is made so that the inequality holds with little to spare. The interval is about 8.6 times wider than the bound needs, by choice:
+(1.41e-18 + 1.85e-19)/1.85e-19 from the printed margins, in doubles. The checker's line "jumps of p: largest part of w 1.00e+00" at t = 0 is not a jump: it rounds the 0 up to the smallest double.
 
 ### One methane mixture with GRI-Mech 3.0
 
@@ -220,23 +225,61 @@ Its SHA-256 is `c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205
 | w' > M w + g | 5.0e-10 of \|w'\| + \|M w + g\| | 5.8e-5 s |
 | Tube | bound is at most 1.2e-6 of ρ | HCCOH at 6.9e-5 s |
 | Event | 3.4e-18 K, with an error bound of 3.3e-19 K for T | the same at a and at b |
-| Joint | none needed: p has no jump except the rounding at t = 0 | |
+| Joint | none needed: p has no jump, also not at t = 0 | |
 
 **The first run was rejected**, and we changed the checker after seeing that. It stopped at subinterval 409 of 0 to 952 (5.6e-4 s) with "no bound found on a subinterval". That message means that the checker
 found no w to test. No inequality had failed.
 
-The checker proposes w step by step. Where w' > M w + g fails at the left end of a step for a variable that decays fast (−h M_ii > 1, h the length of the step), it raises the left end of that variable by an amount that looks only at its own M_ii,
+The checker proposes w step by step. Where w' > M w + g fails at the left end of a step for a variable that decays fast (−h M_ii > 1, h the length of the step), it raises the left end of that variable by an amount made from how much is missing, which depends on all variables, and from its own M_ii,
 for at most 200 rounds. This is a Jacobi iteration, and it converges only if the fast variables are coupled weakly. At subinterval 409 there are 20 of them. Each alone decays with h M_ii ≤ −1.50, but
 together they have a mode with only −0.023, mostly in three coordinates of the frame (numbers 28, 30 and 31, which are not single species). The iteration matrix has spectral radius 1.46, so the values grew
 until the rounds ran out. In the two subintervals before, it is 0.08 and 0.03. A w does exist there: a multiple of the leading eigenvector of M, growing slowly in time, satisfies the inequality at both ends of the
 whole step in ball arithmetic. (We tried this for the first step only, outside the checker, and did not compare that w with the tube.) The largest eigenvalue of h M is only 0.003.
 
-*The change.* Where no w is found, the step is halved, up to 12 times, and the longer step is tried again after both halves. Halved once at subinterval 409, the slowest mode is −1.25, the spectral radius 0.01, and 6 rounds are enough.
+*The change.* Where no w is found, the step is halved, up to 12 times, and after both halves the longer length is tried again, from the next position on. Halved once at subinterval 409, the slowest mode is −1.25, the spectral radius 0.01, and 6 rounds are enough.
 The inequalities, their margins and the certificate are as before. Each step is checked with its own length, and the steps have to add up to the part in integers. Six of the 1285 parts needed it
 (in subintervals 409, 411, 414, 415, 423 and 456), with 16 steps instead of 8. For hydrogen no step is halved, and the interval and the margins are the same as before.
 
-**How far to trust it.** The argument and `check_frame.py` were read by us. No second engine has attacked them yet, and there is no second checker for the methane certificate. For hydrogen `check.py` proves a wider interval that contains this one.
+**How far to trust it.** The argument and `check_frame.py` were read by us and attacked by a second engine ([attack-moving-frame.md](attack-moving-frame.md)). It found no error in the mathematics,
+and one hole: a file that changes between two readings could get VERIFIED for a mechanism that was not used. Each file is now read once. Forged versions were tried for hydrogen, not for methane, and there is no second checker for the methane certificate. For hydrogen `check.py` proves a wider interval that contains this one.
 The unproved delays of section 5 agree: the solver's own is inside, and Cantera at its tightest tolerance differs by 1.6e-13.
+
+**f and J for GRI-Mech 3.0 against Cantera** (tested in floats, `attack_cantera.py`). Five states on the methane path. f is compared at our amounts of the base species (CH4, O2, H2O, N2, CO2),
+J is relative to the largest |J_ij x_j| of its row.
+
+| t, s | 2.2e-10 | 2.8e-07 | 6.4e-05 | 9.2e-04 | 1.10e-03 |
+|---|---|---|---|---|---|
+| T, K | 1500.00 | 1500.00 | 1499.95 | 1539.40 | 1892.50 |
+| f, relative to f | 1.7e-14 | 3.9e-13 | 2.6e-10 (NNH) | 1.4e-10 (NNH) | 1.6e-11 |
+| f, relative to creation + destruction | 1.6e-14 | 1.9e-14 | 1.7e-14 | 5.8e-15 | 1.4e-14 |
+| J | 1.0e-06 | 4.3e-09 | 3.7e-08 | 2.0e-08 | 2.0e-08 |
+
+The two values above 1e-10 are cancellation: creation and destruction of NNH agree to about 5 digits, and against their sum the difference is round-off. J is limited by the difference quotients: at the three of these states where
+we changed the steps (the first, third and last), the largest differences moved with them. With 100 times smaller steps in the amounts 1.0e-06 became 1.1e-08, with 10 times larger steps in T 3.7e-08 became 1.2e-09.
+
+Cantera can also get the base species from the elements and the energy alone, without our reduction. In doubles this misses them by up to 2e-21 mol/cm³. At the first state CO2 is only 1.4e-32 mol/cm³, so
+the rate of NCO, which is made from it, comes out wrong by a factor of 2.8e7 there, and by 1.8e-7 at the second state. With our amount of CO2 alone put in, NCO agrees to 2e-15 at both. So at these two states the reduction is tested only down to 1e-21 mol/cm³, and not for CO2 itself.
+
+### Reruns with the repaired checker
+
+On 2026-12-29, after the repairs listed in [attack-moving-frame.md](attack-moving-frame.md), we ran `check_frame.py` again on both certificates, with 2 processes, Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0) and NumPy 2.5.5:
+
+| Certificate | Result | Printed width | Time |
+|---|---|---|---|
+| Hydrogen, 1100 K | VERIFIED, the interval above digit for digit | 1.61e-26 s | 27 s, 53 CPU s |
+| Methane, 1500 K | VERIFIED, the interval above digit for digit | 3.20e-25 s | 44 minutes, 73 CPU minutes |
+
+The margins are the ones in the tables above. The printed width is that of the printed ends, so it is a little larger than the width of the certificate (1.6e-26 and 3.1e-25 s). Both runs used these files (SHA-256):
+
+    13c39c0c4849492f0165df5b3accb8bb26a53ab675786b5d15da0b17432eb973  experiments/vign1/check.py
+    9367968bddbba511bd09bb51d027408d22ed8ce3559c9e62e7d035b341ec6ad0  experiments/vign1/check_frame.py
+    09cf956e1aa21ceed1e683ac1c10973a0b86a0ae118b66a8d7463577b4d08ee4  experiments/vign1/reactor.py
+    051e614116476cc9123d3e83e1664ea68285f036727038bd89213a8519122b65  src/chemcert/source.py
+    673a7af1a8458286bfca9e955ee6b48aba3c5983472f27b2068cfdce789646ca  src/chemcert/reader.py
+    ff0b06ebf807e268a6bdc91f342eb98b24bf6873c542cf4518f06017daf2b7ac  src/chemcert/mechanism.py
+    f414b31047a234cad605ab4f426d3b96ac1e346aa3d5776baf358f6aac7729ce  src/chemcert/check.py
+    a1ef89f7a95b64a2ac6eb5256a5c3e4b322b55a551b8c105694a058c8c8901d9  src/chemcert/balance_check.py
+    005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
 
 ### Settings and tests
 
@@ -252,7 +295,7 @@ At 20 bits the bound is too large for the chosen a and b, and the certificate is
 **A small system with an outside answer.** For A + B → B + B, A + B → C + B with constant heat capacities the delay is an integral. SciPy's
 quadrature gives it to double precision, and it agrees with the certified 1.30908665132401218e-06 s (relative width 2e-18).
 
-**Tests.** The checker rejects certificates with a changed coefficient, a shrunken bound, a dropped piece, a rise of 0 or
+**Tests.** The checker rejects the certificates we tried with a changed coefficient (a small enough change is harmless and passes), a shrunken bound, a dropped piece, a rise of 0 or
 below, a negative pressure or amount, and others (`tampered` in the test file). f agrees with Cantera to 1e-11 and J with differences to 1e-7. All of it takes 12 s.
 
 ## 5. Larger mechanisms
@@ -425,8 +468,8 @@ delay but do not bound it; we saw only titles and abstracts.
 | Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
 | Methane with bound c) | **Go**: proved for one mixture, temperature and pressure | Certificate accepted by `check_frame.py` in 78 CPU minutes, after a repair of how it proposes w |
 
-- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the one methane case. For methane the trusted code includes `check_frame.py`, which no second engine has attacked yet.
-- **Tested:** f and J against Cantera and differences, the small system against quadrature, rejection of damaged certificates.
+- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the one methane case. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
+- **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0, the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
 - **Measured without proof:** the delay of the reduced methane mechanism, the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
@@ -446,6 +489,7 @@ For hydrogen one mechanism, one mixture, one pressure and two temperatures were 
     uv run python experiments/vign1/certify.py gri30 out/gri30.json    # 89 CPU minutes, 23.37 MB
     uv run python experiments/vign1/check_frame.py out/gri30.json cache/grimech30.dat cache/thermo30.dat --jobs 2    # 78 CPU minutes
     uv run python experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+    uv run python experiments/vign1/attack_cantera.py out/gri30.json    # f and J against Cantera; without a file: hydrogen
     uv run python experiments/vign1/stored.py store out/gri30.json gri30    # diagnosis only: keeps the enclosures, then `march` repeats the rest
     uv run python experiments/vign1/search.py out/h2.json
     uv run python experiments/vign1/check.py out/h2.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
