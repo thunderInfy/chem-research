@@ -396,11 +396,26 @@ That is a loss of reach, for extreme numbers such as 1e-310 or 1e180, and not of
 
 **What a failed search says.** `search.py`, `collocation.py` and `certify.py` end with one line `UNKNOWN: no certificate found, <reason>` and exit code 1, the code of the checkers for UNKNOWN. They write no certificate and leave an existing
 file as it is. Before, they ended in a traceback. An evaluation at many states at once that overflows, meets 0/0 or gives a value that is not finite is now an error that names the range of T.
-The solver then halves the step as before, and if the step becomes too short, the reason includes the last cause. Any other exception is a mistake in the program and keeps its traceback.
+The solver then halves the step as before, and if the step becomes too short, the reason includes the last cause. It does the same if a term of its error estimate is NaN or infinite, or comes from a ball without bounds
+(whose middle is 0 in python-flint). Before, a NaN passed the comparison with the tolerance and the step was accepted. The step length and the bounds in `search.py`, the split of a subinterval in `closing.py` and the bound on the error of the
+delay in `certify.py` are now protected in the same way ([test_vign1_nan.py](../tests/test_vign1_nan.py)). The certificate of the hydrogen case is the same byte for byte. Any other exception is a mistake in the program and keeps its traceback.
 
-B4 to B8 themselves are not repaired: the formulas in floats still give the wrong or lost values of the table, and a user meets them as UNKNOWN, as a slow search, or not at all. We ran two of them with a made-up species A for O, pure A at
+B4 to B8 themselves are not repaired: the formulas in floats still give the wrong or lost values of the table, and a user meets them as UNKNOWN, as a slow search, or not at all. We ran all five with a made-up species A for O, pure A at
 1100 K ([test_vign1_unknown.py](../tests/test_vign1_unknown.py)). B6 ends in UNKNOWN; the first evaluation, at a single state, already overflows. **B4 succeeds:** the entry of J is wrong in floats there too (-3.32e-5, in balls -2.22e-5),
-but the Newton steps still converge, and `check_frame.py` says VERIFIED, as `check.py` does for the certificate of `search.py`. We did not run B5, B7 and B8 through the search.
+but the Newton steps still converge, and `check_frame.py` says VERIFIED, as `check.py` does for the certificate of `search.py`. B5, B7 and B8 give no certificate:
+
+| | `search.py` | `collocation.py` | `certify.py` |
+|---|---|---|---|
+| B5 | UNKNOWN: a denominator that is not proven nonzero | UNKNOWN: array must not contain infs or NaNs | as `collocation.py` |
+| B7 | UNKNOWN: the last Taylor terms are all 0 | a path, delay 2.35e178 s (not proven) | UNKNOWN: no bound on the error of the delay, because the slope of T is -0.0 in floats |
+| B8 | UNKNOWN: the last Taylor terms are all 0 | a path, delay 2.12e253 s (not proven), after 12,198 pieces and 339 CPU s | UNKNOWN: cannot convert float NaN to integer, after 42,902 pieces and 1400 CPU s |
+
+- B5: J is NaN at the first state, and the ODE solver of SciPy refuses it. In balls the amount of D2 at the start contains 0, so [M] does too when D2 counts with efficiency 1. With `D2/1E-170/` as well, `search.py` ends as for B7.
+- B7 and B8: f is 0 in floats, but the solver of `collocation.py` takes its residual in balls, so it still finds a path.
+- B8 was run with 880000 K instead of 640000 K, which gives E/T = 800 at 1100 K as in the table (at 640000 K nothing underflows there). It is slow because J is 0 in floats up to about 1181 K: Newton's method is then a fixed-point iteration, and
+  a piece gains less than 0.01 K.
+- The NaN of `certify.py` for B8 was located in the run with 820000 K, which ends with the same words: at 1e229 s some neighbouring times of the path are equal in doubles, and the difference quotient in `frames.py` is 0/0. We did not repair it.
+- The tests use coarser settings for B7 and B8, and 820000 K for B8, to stay short.
 
 ### Settings and tests
 
