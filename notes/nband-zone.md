@@ -9,10 +9,11 @@ Labels: **[proven]** the proof is complete here, given what it cites; **[assumed
 an equation of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the grid note"). (6N), (7N) and (8N) are in [rhf-block-kpoint.md](rhf-block-kpoint.md)
 ("the block note").
 
-**Second reading.** A second reader, a language model of another family, has gone through the note. It worked from the statements before it looked at the proofs, and its verdict was "sound with corrections". We derived each correction again before we made it; they are listed at the end. *Not checked by that reader:* the strip (section 6), which is
-open, the float gain over six k-points in section 7.4, and the estimates of CPU time.
+**Second reading.** A second reader, a language model of another family, has gone through the note. It worked from the statements before it looked at the proofs, and its verdict was "sound with corrections". We derived each correction again before we made it; they are listed at the end. *Not checked by that reader:* the strip (section 6), which was
+open then and is proven since, the strip conditions in section 9, the float gain over six k-points in section 7.4, and the estimates of CPU time.
 
-**Result.** Everything but the strip (section 6) carries over to N bands and to any lattice. The final enclosure (Z27) is therefore *conditional on (S)*, the statement of section 6, and on a symmetry that is exact and maps the grid to itself (section 1.3). The proofs of the grid note use the cubic lattice only through a cell
+**Result.** Everything carries over to N bands and to any lattice, for local potentials. The final enclosure (Z27) holds under (A0) to (A3) and the conditions (C1) to (C7) of section 6 at one point of each orbit. A checker can test all of them. (A4), the statement (S) about the strip, is
+no longer assumed: section 6 proves it from (C1) to (C7), and "conditional on (S)" in sections 1.3, 7 and 8 means these conditions. The symmetry has to be exact and to map the grid to itself (section 1.3). The proofs of the grid note use the cubic lattice only through a cell
 volume, a covering radius, a complete list of short vectors, and the fact that the symmetries are orthogonal and map lattice and grid to
 themselves. One bound gets sharper: Fourier coefficients that the symmetry forces to 0 may be left out of c_w (section 7.4). For hcp this makes c_w about 1.9 to
 2.6 times smaller [estimate], and the published cost estimate for hcp did not use it.
@@ -286,11 +287,143 @@ The vertices need not lie on the surface of a scaled cube. A cut of that surface
 
 ## 6. The strip
 
-**This section is left open on purpose. The block form of the strip bound is being worked on separately and will be put here.** Nothing below is a statement of that
-bound. Section 7 uses only its conclusion, as a hypothesis:
+Section 7 uses one statement about the operator off the real axis:
 
-**(S) [assumed].** Fix η > 0, rel ≥ 0, t > 0 and a real mu. For every grid point k_0, all real x with |x| ≤ h, all real y with |y| ≤ η, every w as in section 7.4 and every
+**(S) [proven below, given the conditions (C1) to (C7) at every grid point].** Fix η > 0, rel ≥ 0, t > 0 and a real mu. For every grid point k_0, all real x with |x| ≤ h, all real y with |y| ≤ η, every w as in section 7.4 and every
 complex c with |c| c_w ≤ rel, the operator H(k_0 + x + iy) + c w has no spectrum on Re z = mu and exactly N eigenvalues, with algebraic multiplicity, to the left of it.
+
+This is the lemma of [direct-strip.md](direct-strip.md) in block form: exact N × N matrices, columns X that need not be orthonormal, finitely many directions. The proof is written out again, because it is shorter here. **It is for local potentials only.** There are no projectors, so the
+numbers d1 and r of that lemma are 0. With a nonlocal potential the conditions below are not sufficient.
+
+### 6.1 The conditions at one k_0
+
+*Common to the whole grid:* h (an upper bound of the covering radius (Z7)), η, rel, t, mu and c_w. *Free at each k_0:* the columns X with Γ = X'X, δ, nu, a pair (a, b), and the numbers σ, ω, r_1', r_1, r_2. Everything is scaled (section 1.1) and rational. Put v = η² and M = X'H_rat X.
+T is the diagonal matrix of the T_K, and for ε ∈ ℚ³ D_ε is the diagonal matrix of K·ε = z_1ε_1 + z_2ε_2 + z_3ε_3 (section 5). Let
+
+    α_1 = σa − h/ω − rel,        α_0 = (1 − σ) nu − σb − mu − v − hω − rel t,      (Z28)
+
+    P_0(v') = (mu + v' − h² − δ) Γ − M − rel X'(T + t)X,      (Z29)
+
+    N_ε = 2 X'D_ε X,      Y_ε = D_ε X − X Γ⁻¹ X'D_ε X,      W_ε = 4 Y_ε' 𝒦⁻¹ Y_ε,      (Z30)
+
+with a diagonal matrix 𝒦 that has 0 < 𝒦_K ≤ α_0 + α_1 T_K at each wave K of X. Let v_1, …, v_q be the vertices of a list with (T1) to (T3). The conditions are
+
+- **(C1)** Γ > 0, δ ≥ |H − H_rat|, ω > 0, 0 ≤ σ ≤ 1, and mu < nu;
+- **(C2)** aT − b ≤ H(k_0) on the full space, with 0 < a < 1;
+- **(C3)** ⟨q, H(k_0) q⟩ ≥ nu |q|² for each q in the form domain orthogonal to ran X, *for this X*;
+- **(C4)** α_1 ≥ 0 and α_0 > 0;
+- **(C5)** P_0(0) > 0;
+- **(C6)** r_1' P_0(0) ± N_{v_i} ≥ 0 for all i, and h r_1' < 1;
+- **(C7)** r_1 P_0(v) ± N_{v_i} ≥ 0 and r_2 P_0(v) − W_{v_i} ≥ 0 for all i, and h r_1 + v r_2 < 1.
+
+The matrices in (C5) to (C7) are N × N, symmetric and rational. If with v_i also −v_i is in the list, one of the two is enough, since N_{−ε} = −N_ε and W_{−ε} = W_ε. (T1) to (T3) must still be tested for the full list.
+
+**What belongs to H and what to H_rat.** δ enters in three places, once in each:
+
+| place | for H | tested with H_rat |
+|---|---|---|
+| (C2) | b | aT − b_rat ≤ H_rat gives b = b_rat + δ |
+| (C3) | nu | the middle statement of (7N), with (8N), for nu + δ |
+| (Z29) | X'HX ≤ M + δΓ | −δΓ in P_0 |
+
+b and nu in (Z28) are those of H, so α_0 has no further δ. N_ε, Y_ε and W_ε contain only T and X, so they have none.
+
+**(C3) must come from (7N) for the same X as in (Z29) and (Z30).** The proof splits a function into its part in ran X and the rest. A bound on level N + 1 alone says nothing about ⟨H⟩ on that rest (example in section 9).
+
+**Bounds in place of exact numbers.** An upper bound may be used for h and δ and a lower bound for nu: every condition gets harder that way. In 𝒦 a *lower* bound of T_K may be used, for instance the lower edge of a shell of T. The shells then need one N × N sum each. This is valid because α_1 ≥ 0. With α_1 < 0
+the lower edge would give a 𝒦_K that is too large, and α_0 + α_1T would not even be positive on the full space. Y_ε has no entries outside the waves of X, so 𝒦 is needed only there. In (Z29) an *upper* bound of T would be the valid side.
+
+*Not needed as conditions:* P_0(v) > 0 follows from (C5), as vΓ ≥ 0. r_1', r_1, r_2 ≥ 0 follow from the inequalities with both signs and from W ≥ 0. At v' = 0 there is no term W.
+
+### 6.2 Proof of (S)
+
+Fix k_0, x, y, w, c as in (S), and |y|² = v' = θv with 0 ≤ θ ≤ 1. H(k_0 + x + iy) = H + 2(x + iy)·D + |x|² − |y|² + 2i x·y with H = H(k_0) and D the wave vector at k_0. Its domain is that of T, for all x and y.
+
+*The term c w.* w has finitely many coefficients, so c w is a bounded operator, |c w| ≤ |c| sum_G |w_G|. w is real, so its adjoint is c̄ w. This makes it harmless for the domain and for closedness, and enters no number. The bound that counts is (4)' at the grid point k_0, with the c_w of (Z22) or (Z24), for w in 𝒲:
+
+    |⟨f, c w g⟩|  ≤  |c| c_w |(T+t)^{1/2} f| |(T+t)^{1/2} g|  ≤  rel |(T+t)^{1/2} f| |(T+t)^{1/2} g|.      (Z31)
+
+So the c_w that limits the disk of c is the same that gives rel, the reduced one if the class is 𝒲.
+
+*Step 1, an identity.* Let P~ = XΓ⁻¹X' be the orthogonal projector on ran X, p = P~f = Xξ with ξ ∈ ℂ^N, q = f − p, and Jf = q − p. J is unitary. Let Re z = mu. For f in the domain also p and q are in it, and
+
+    Re⟨Jf, (H(k_0+x+iy) + c w − z) f⟩  =  ⟨q, A q⟩ − ⟨p, A p⟩ − 2 Im⟨q, 2(y·D) p⟩ + Re⟨Jf, c w f⟩,      A = H − mu + 2x·D + |x|² − v'.      (Z32)
+
+*Proof.* The operator without c w is A + iB with symmetric A and B = 2y·D + 2x·y − Im z. ⟨q, Ap⟩ − ⟨p, Aq⟩ is imaginary. The real part of i(⟨q,Bq⟩ − ⟨p,Bp⟩ + ⟨q,Bp⟩ − ⟨p,Bq⟩) is −2 Im⟨q,Bp⟩, and the constants in B drop out as q ⊥ p. ∎
+
+With F = ⟨p,(T+t)p⟩ + ⟨q,(T+t)q⟩ and s = 2 Re⟨q,(T+t)p⟩, (Z31) gives |⟨Jf, c w f⟩| ≤ rel ((F − s)(F + s))^{1/2} ≤ rel F. So this term is shared between q and p, and no mixed part is left.
+
+*Step 2, the part of q.* By (C2) and (C3), with weights σ and 1 − σ, ⟨q,Hq⟩ ≥ σ(a⟨q,Tq⟩ − b|q|²) + (1−σ) nu|q|². Further |2⟨q, x·D q⟩| ≤ 2h|q| |T^{1/2}q| ≤ h⟨q,(T/ω + ω)q⟩, |x|² ≥ 0, and v' ≤ v. So
+
+    ⟨q, A q⟩ − rel⟨q,(T+t)q⟩  ≥  ⟨q, (α_0 + α_1T) q⟩.      (Z33)
+
+By (C4) the right side is ≥ α_0|q|². We keep v and not v' in α_0. Then the right side does not depend on y.
+
+*Step 3, the part of p.* X'HX ≤ M + δΓ and |x|² ≤ h². So −⟨p,Ap⟩ − rel⟨p,(T+t)p⟩ ≥ ξ*( P_0(v') − 2X'(x·D)X )ξ.
+
+*Step 4, the mixed term.* The part of (y·D)Xξ orthogonal to ran X is Y_yξ, and it lives on the waves of X. By Cauchy–Schwarz and 2αβ ≤ α² + β²
+
+    |2 Im⟨q, 2(y·D)p⟩| = |2 Im⟨q, 2Y_yξ⟩|  ≤  ⟨q,(α_0 + α_1T)q⟩ + ξ* 4Y_y'(α_0 + α_1T)⁻¹Y_y ξ  ≤  ⟨q,(α_0 + α_1T)q⟩ + ξ*W_yξ.      (Z34)
+
+*Step 5, all directions.* (T1) to (T3) make the cones over the triangles cover ℝ³, and by (Z14) every |ε| ≤ 1 is sum c_i v_i with three vertices, c_i ≥ 0, sum c_i ≤ 1.
+
+- N_ε is linear in ε. (Z15), with r_1'P_0(0) and then with r_1P_0(v) in the place of its P_0, gives ±N_ε ≤ r_1'P_0(0) and ±N_ε ≤ r_1P_0(v).
+- W_ε is *quadratic* in ε, and (Z15) does not apply to it. But W_ε ≤ r_2P_0(v) says that the matrix B(ε) = 2𝒦^{−1/2}Y_εP_0(v)^{−1/2} has norm ≤ √r_2, and B is linear in ε. So |B(ε)| ≤ sum c_i|B(v_i)| ≤ √r_2, hence W_ε ≤ r_2P_0(v). The roots are in the proof only, no checker computes them.
+
+Now take x = hε and y = (θv)^{1/2}ε'. Then 2X'(x·D)X = hN_ε and W_y = θvW_{ε'}.
+
+*Step 6, the sum.* P_0(θv) = (1−θ)P_0(0) + θP_0(v). Write hN_ε = (1−θ)hN_ε + θhN_ε and use the first bound for the first part and the second for the second. By steps 1 to 5 the left side of (Z32) is at least
+
+    ξ*[ (1−θ)(1 − h r_1') P_0(0) + θ(1 − h r_1 − v r_2) P_0(v) ]ξ.      (Z35)
+
+By (C5) to (C7) this is ≥ κ_0|p|² with a κ_0 > 0 that does not depend on x, y, w, c, z. What is missing is |q|². In (Z34) use (1−κ')(α_0 + α_1T) in place of α_0 + α_1T, with a small κ' > 0. Then κ'α_0|q|² is left over and W_y is divided by 1 − κ', which the strict inequality h r_1 + v r_2 < 1 allows. So there is
+κ_1 > 0 with
+
+    Re⟨Jf, (H(k_0+x+iy) + c w − z) f⟩  ≥  κ_1|f|²      for all z with Re z = mu.      (Z36)
+
+*Step 7, no spectrum on the line.* |Jf| = |f|, so |(H(k_0+x+iy) + c w − z)f| ≥ κ_1|f|. The operator is closed, hence injective with closed range. Its adjoint is H(k_0+x−iy) + c̄w − z̄, of the same kind with −y and c̄, so it is injective too. So z is not in the spectrum.
+
+*Step 8, the count.* At x = y = c = 0: by (C5) M + δΓ < mu Γ, since h² and rel only subtract. So ⟨H⟩ < mu on ran X, which has dimension N by Γ > 0, and at least N levels lie below mu. By (C3) and mu < nu at most N do. Now move (x, y, c) to (τx, τy, τc), 0 ≤ τ ≤ 1. The hypotheses hold for each τ. The eigenvalues with
+Re ≤ mu stay in the box (Z17) for the pair (a, b) of this k_0. That box is available, because (C4) and σ ≤ 1 give a − rel ≥ σa − rel ≥ h/ω > 0. The resolvent is compact and depends on τ continuously in norm. So the Riesz projector over a rectangle around the box, with its right side on Re z = mu, is continuous in τ, and its rank is
+constant. It is N at τ = 0. ∎
+
+**From one k_0 to its orbit [proven, given (A0)].** It is enough to test (C1) to (C7) at one point of each orbit. The map of section 1.2 carries H(k_0 + ζ) + c w to H(k_0S + ζS) + c w, because w in 𝒲 has the signs (Z4) as W has. It is linear in ζ, so it holds for complex ζ, and S keeps |x| and |y|. Moving k_0S by a vector of Λ* only renames the waves.
+
+### 6.3 Against the lemma, and what the list costs
+
+*Same numbers [proven, tested].* Take XΓ^{−1/2} for X, ω = √u and δ = 0. Then P_0(v') becomes the P_0 of the lemma. The least r_1' and r_1 valid for all |ε| ≤ 1 are the suprema of |P_0^{−1/2}X'(ε·2D)XP_0^{−1/2}| at 0 and v, and the least r_2 is that of |𝒦^{−1/2}(1−P~)(ε·2D)XP_0^{−1/2}|². So the block form loses nothing by itself.
+
+*The list loses something.* The conditions are tested at vertices with |v_i| > 1. If ℓ is the largest |v_i|, the least r_1' and r_1 grow by at most the factor ℓ and r_2 by at most ℓ². For (Z16) these are 1.27 and 1.61. **The cost estimates use a list with ℓ < 1.005, so a checker should not use (Z16) for the strip.** For N = 2 more vertices are cheap: each needs
+three tests of a 2 × 2 matrix.
+
+*A finer list [proven, in rational arithmetic; tested].* Cut each triangle of (Z16) into four at the middles of its edges and push the vertices to one length. Do this twice, with the length 1.024 at the end, and round the coordinates to multiples of 1/48. This gives 162 vertices and 320 triples that satisfy (T1) to (T3), closed under ε → −ε, with ℓ < 1.0383.
+How a list was found does not matter. Only the three tests do, and they must be made for the rounded vertices.
+
+### 6.4 mu
+
+**What each family needs.** *Energy* are the parameters of (Z18), with rel = 0, and *density* those of (Z19), with rel > 0.
+
+| use | what is needed of mu |
+|---|---|
+| (Z25), the energy as a minimum | one mu for **all** k_0, at y = 0 and c = 0 only: (C1) to (C6) with rel = 0, without (C7) |
+| (Z18), f analytic on the strip | (C1) to (C7) with rel = 0 at each k_0, with a mu(k_0) |
+| (Z19), analytic in k and c | (C1) to (C7) with rel > 0 at each k_0, with a mu(k_0) |
+
+*Why a mu(k_0) would do for analyticity [proven].* Near k_0 let f_c be the sum of the N eigenvalues to the left of mu(k_0). All conditions are strict where it matters, so f_c is analytic in (k, c) on a slightly larger open set, the product of a ball in x, a ball in y and a disk in c. Two such sets that meet do so in a convex open set that contains points with y = 0 and c = 0. There both sums are
+the N lowest levels, so they agree on the whole intersection. For the box take the largest mu(k_0): it bounds Re ω for all k_0, and the centre stays common.
+
+**What we require.** (S) has one mu at every k_0, and section 7.2 has the same mu for both families. So (C1) to (C7) are to be tested with one mu for all k_0, once with rel = 0 and once with rel > 0. *This is stricter than the proof needs* in two ways: (C7) with one mu, and the mu of the energy in the density family. We keep it because it is one number and one statement (S).
+What it costs is in section 10.
+
+### 6.5 The box of section 7.1
+
+Lemma 2 of direct-strip.md with d1 = r = 0 has A = a − rel and B = b + η² + rel t. A is the a' of (Z17), and mu + B is its M + η² + rel t. The two boxes are the same, term by term, so (Z17) stands as it is. For section 7.2 it needs one pair (a, b) with a > rel for the whole grid, which satisfies (A1) at every k_0. The pair of (C2) may be another one, and
+may change with k_0. Each pair only has to be a true lower bound where it is used.
+
+### 6.6 What this settles
+
+(S) is proven from (C1) to (C7), so the assumption (A4) of section 1.3 is now a consequence of tests: **(Z27) holds if (A0) to (A3) hold and if (C1) to (C7) hold at one k_0 of each orbit, with one mu, for the parameters of (Z18) and for those of (Z19).** (C2) and (C3) have the finite tests of section 9, the rest are finitely many rational inequalities.
+No crystal has been checked. Whether the conditions can be met for hcp helium on an affordable grid is an estimate (section 10).
 
 ## 7. The k-grid
 
@@ -488,8 +621,25 @@ For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of 
 | ⟨y, H_rat y⟩ ≥ (nu + δ)\|y\|² for y ⊥ ran X, for the *same* X as in (6N) | see below | middle statement of (7N), used in (6N) |
 | sΓ − M_rat ≥ 0, 0 ≤ σ ≤ 1, A_K > 0 for all K | the order of the levels, and the mean of two lower bounds | (6N) |
 | l = l_rat − Nδ, ubar = Tr(Γ⁻¹M_rat) + Nδ | N levels move by at most δ each, and \|Tr(P~(H − H_rat))\| ≤ Nδ | section 5 |
+| C Γ = 1 exactly, for the inverse C used in (Z9), in ubar and in (Z30) | rho~_0 = 2N does not detect a wrong inverse | section 3 |
 
 *A bound on level N + 1 alone is not enough for (6N).* H = diag(0, 2) has second level 2. For X = (cos θ, sin θ)' the unit vector orthogonal to it has ⟨H⟩ = 2cos²θ < 2.
+
+**For the strip, at one k_0 of each orbit.** The conditions (C1) to (C7) of section 6, twice: with rel = 0 for (Z18) and with rel > 0 for (Z19). The sign is the one the proof needs. "Strict" means that equality must be refused.
+
+| condition | sign | what goes wrong without it |
+|---|---|---|
+| Γ > 0 | strict | ran X has fewer than N dimensions, the count fails |
+| ω > 0, 0 ≤ σ ≤ 1 | strict; not strict | (Z33) is no mean of two lower bounds |
+| mu < nu | strict | more than N levels may lie left of mu |
+| (C2) and (C3) for H, so with b_rat + δ and nu + δ | not strict | (Z33) |
+| (C3) for the X of (Z29) and (Z30) | – | the part q is not controlled |
+| α_1 ≥ 0 | not strict | 𝒦 is not positive on the full space, and shells at their lower edge are not a bound |
+| α_0 > 0 | strict | the same, and no distance from the line |
+| P_0(0) > 0, with −δΓ, −h²Γ and −rel X'(T + t)X in it | strict | fewer than N levels left of mu |
+| 0 < 𝒦_K ≤ α_0 + α_1T_K at every wave of X | strict; not strict | W is too small |
+| r_1'P_0(0) ± N ≥ 0, r_1P_0(v) ± N ≥ 0, r_2P_0(v) − W ≥ 0 at every vertex, or at one of each pair ±v_i of a closed list | not strict | a direction is not covered |
+| h r_1' < 1 and h r_1 + v r_2 < 1, with v = η² | strict | spectrum on the line |
 
 *If H_rat does not have the symmetry exactly,* go from H_rat to H first, and only then from one k to its orbit.
 
@@ -499,9 +649,15 @@ For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of 
 - signs or phases that violate (Z4a), or a rho or a retained potential without the exact symmetry;
 - an orbit with an image that is not in the grid modulo Λ*, two orbits with a common point, a weight that is not the number of *distinct* images over m_1 m_2 m_3, or a total number of points that is not m_1 m_2 m_3. The same point several times within the list of the images is normal;
 - another X in the count than in l, ubar and the density;
-- mu, a, b, η, rel or t that differ between k-points within one use of (Z17) to (Z19), or U ≥ mu or mu ≥ nu at some k;
-- any of the conditions in the table above not proven;
-- a triple left out, or one with det ≤ 0 or n A n' > 1;
+- mu, η, rel, t, h or c_w that differ between k-points within one use of (Z17) to (Z19), or a mu that is not the same in both uses, or U ≥ mu or mu ≥ nu at some k;
+- a pair (a, b) for the box (Z17) that differs between k-points within one use, or that is not proven at each of them. The pair in (C2), and σ, ω, nu, r_1', r_1, r_2 there, may differ;
+- any of the conditions in the two tables above not proven, or proven for only one of the two families rel = 0 and rel > 0;
+- a nonlocal potential: section 6 is for local ones;
+- a matrix C in the place of Γ⁻¹ with C Γ ≠ 1;
+- a list of triples that fails (T1), one with det ≤ 0 or n A n' > 1, or a vertex of the list at which (C6) or (C7) was not tested;
+- in (Z11), an 𝒮 that is not a union of whole orbits or does not contain the support of rho; an F_k that does not run over *every* difference G ∉ 𝒮 of two waves of X; the sum over i, j done after the square;
+- a finite sum that is not complete: |K| ≤ r in (Z24), 0 < |R| ≤ r before (Z20). A missing term makes the bound too small, and nothing else shows it;
+- a τ, h, c, c_m, δ, 1/V or 1/V_r that is a rounded value and not a proven upper bound (π and the square roots enter here), or an η or a nu + δ rounded up;
 - t ≤ 0, η ≤ 0, rel ≥ a, rel = 0 in (Z19), r < c_m in (Z20), s ≤ 0 in (Z23) for some G in 𝒢 or for G = 0, or a list 𝒢 that is not proven complete below g_0;
 - a forced zero left out of 𝒢 when rho, the operations, the grid or the averaging of rho~ do not have that symmetry exactly;
 - a proof of (S) for another class of w, or for a smaller disk, than the c_w in use requires (section 7.4);
@@ -511,9 +667,11 @@ Some of these are stricter than the mathematics. For example, another X in the c
 
 ## 10. Open, and least certain
 
-1. (S), the strip for N bands: section 6.
+1. (S) is proven from (C1) to (C7) in section 6, but nobody else has read that proof yet, and no crystal has been checked against the conditions. Projectors are not covered.
 2. The gain of section 7.4 is new and matters for the cost. The second reader confirmed it, under the conditions that are now (A0) and the table of section 7.4. It makes (S) harder in one respect: for the same rel the disk of c is larger.
 3. The gain is a float number. The hcp estimate should be repeated with (Z22) before a grid is chosen.
+
+**Added on 29 December 2026**, after the second reading: section 6 (it was an open slot), (Z28) to (Z36), and in section 9 the strip conditions and four refusals that the text used without listing them: C Γ = 1, the hypotheses of (Z11), the completeness of the finite sums, and proven upper bounds in place of rounded values.
 
 **Corrected on 29 December 2026**, after the second reading. (Z1) to (Z27) have the same factors as before. What changed:
 

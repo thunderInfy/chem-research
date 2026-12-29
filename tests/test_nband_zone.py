@@ -494,3 +494,253 @@ def test_error_of_the_trial_states(N):
             assert left <= beta * e + 2 * sqrt(beta * tau * e)
             larger.append(left > beta * e)
     assert any(larger)                                                      # without the square root it is false
+
+
+# --- the strip in block form (section 6) ------------------------------------------------------------------------------------------
+
+def finer(at, faces, length, den):
+    """Each triangle cut into four at the middles of its edges, all vertices pushed to one length and rounded to multiples of 1/den."""
+    def unit(v):
+        v = np.array(v, float)
+        return v / sqrt(norm2(INVERSE["hcp"], v[None])[0])
+
+    at, out = {i: unit(v) for i, v in at.items()}, []
+    for a, b, c in faces:
+        m = [tuple(sorted(e, key=str)) for e in ((a, b), (b, c), (c, a))]
+        for e in m:
+            at[e] = unit(at[e[0]] + at[e[1]])
+        out += [(a, m[0], m[2]), (b, m[1], m[0]), (c, m[2], m[1]), tuple(m)]
+    return {i: tuple(Fr(round(length * x * den), den) for x in v) for i, v in at.items()}, out
+
+
+def test_a_finer_list():
+    at, faces = finer(*finer(*triangles(), 1, 10**6), 1.024, 48)
+    vertices = set(at.values())
+    assert len(vertices) == len(at) == 162 and len(faces) == 320 and problem(at, faces, METRIC["hcp"]) is None
+    assert all(tuple(-x for x in v) in vertices for v in vertices)
+    assert max(form(INVERSE["hcp"], v) for v in vertices) < Fr(10383, 10000)**2
+    assert problem(at, faces[1:], METRIC["hcp"]) == "not closed"
+    near = {i: tuple(x * Fr(97, 100) for x in v) if i == 1 else v for i, v in at.items()}    # one vertex pulled in: its triangles cut the ball
+    assert problem(near, faces, METRIC["hcp"]) == "cuts the ball"
+
+
+def transpose(M):
+    return [list(c) for c in zip(*M)]
+
+
+def matmul(A, B):
+    return [[dot(r, c) for c in zip(*B)] for r in A]
+
+
+def add(*terms):
+    """The sum of c M over the pairs (c, M)."""
+    return [[sum(c * M[i][j] for c, M in terms) for j in range(len(terms[0][1][0]))] for i in range(len(terms[0][1]))]
+
+
+def positive(M, strict):
+    """M > 0, or M >= 0, for a symmetric rational matrix: exact elimination."""
+    M = [[Fr(x) for x in r] for r in M]
+    while M:
+        d, row = M[0][0], M[0][1:]
+        if d < 0 or d == 0 and (strict or any(row)):
+            return False
+        M = [[x - (row[i] * y / d if d else 0) for x, y in zip(r[1:], row)] for i, r in enumerate(M[1:])]
+    return True
+
+
+def eye(n):
+    return [[Fr(i == j) for j in range(n)] for i in range(n)]
+
+
+def blocks(s, vertex, drop=()):
+    """Gamma, P_0(0), P_0(v), alpha_0, alpha_1, and N, W of (Z30) at one vertex. In drop: terms left out on purpose."""
+    z, X, H = s["z"], s["X"], s["H_rat"]
+    h, v, rel, t, mu, si, om = (s[i] for i in ("h", "v", "rel", "t", "mu", "sigma", "omega"))
+    T, Xt = [form(METRIC["hcp"], w) for w in z], transpose(X)
+    G, M = matmul(Xt, X), matmul(Xt, matmul(H, X))
+    a1 = si * s["a"] - h / om - rel
+    a0 = (1 - si) * s["nu"] - si * s["b"] - mu - v - h * om - rel * t
+    R = matmul(Xt, [[(x + t) * y for y in r] for x, r in zip(T, X)])
+    lost = (0 if "h2" in drop else h * h) + (0 if "delta" in drop else s["delta"])
+    P = [add((mu + w - lost, G), (-1, M), (0 if "rel" in drop else -rel, R)) for w in (0, v)]
+    DX = [[dot(w, vertex) * y for y in r] for w, r in zip(z, X)]
+    S = matmul(Xt, DX)
+    Y = add((1, DX), (-1, matmul(X, matmul(inverse(G), S))))
+    W = matmul(transpose(Y), [[4 * y / (a0 + a1 * x) for y in r] for x, r in zip(T, Y)]) if a1 >= 0 and a0 > 0 else None
+    return G, P[0], P[1], a0, a1, add((2, S)), W
+
+
+def strip_problem(s, at, faces, drop=()):
+    """None if (C1) to (C7) hold, else the first that does not. (C2) and (C3) are tested on the full matrix, in exact arithmetic."""
+    H, X, n = s["H_rat"], s["X"], len(s["z"])
+    if problem(at, faces, METRIC["hcp"]):
+        return "list"
+    if s["omega"] <= 0 or not 0 <= s["sigma"] <= 1 or not positive(matmul(transpose(X), X), True) or not s["mu"] < s["nu"]:
+        return "C1"
+    P0, Pv, a0, a1 = blocks(s, (0, 0, 0), drop)[1:5]
+    T = [[form(METRIC["hcp"], w) * (i == j) for j in range(n)] for i, w in enumerate(s["z"])]
+    if not 0 < s["a"] < 1 or not positive(add((1, H), (-s["a"], T), (s["b"] - s["delta"], eye(n))), False):
+        return "C2"
+    # H + 100 XX' >= nu + delta gives <q, Hq> >= (nu + delta)|q|^2 for q orthogonal to X
+    if not positive(add((1, H), (-s["nu"] - s["delta"], eye(n)), (100, matmul(X, transpose(X)))), False):
+        return "C3"
+    if a1 < 0 or a0 <= 0:
+        return "C4"
+    if not positive(P0, True):
+        return "C5"
+    if s["h"] * s["r1_"] >= 1 or "schur" not in drop and s["h"] * s["r1"] + s["v"] * s["r2"] >= 1:
+        return "small"
+    for vertex in at.values():
+        N, W = blocks(s, vertex, drop)[5:]
+        if not all(positive(add((s["r1_"], P0), (sign, N)), False) for sign in (1, -1)):
+            return "C6"
+        if "schur" not in drop and not all(positive(M, False) for M in (add((s["r1"], Pv), (1, N)), add((s["r1"], Pv), (-1, N)), add((s["r2"], Pv), (-1, W)))):
+            return "C7"
+    return None
+
+
+def floats(M):
+    return np.array(M, float)
+
+
+def ratio(M, P):
+    """The largest |eigenvalue| of M against P > 0."""
+    L = np.linalg.inv(np.linalg.cholesky(floats(P)))
+    return np.abs(np.linalg.eigvalsh(L @ floats(M) @ L.T)).max()
+
+
+def model(seed, N, n=7):
+    """H = T + a random rational matrix with N deep levels, X the lowest vectors with an error, mixed by a matrix that is not orthogonal."""
+    rng = np.random.default_rng(seed)
+    z = [tuple(Fr(int(x), 8) for x in rng.integers(-4, 5, 3) * (1 if i < N else 2)) for i in range(n)]
+    B = rng.normal(size=(n, n)) * 0.2
+    B = B + B.T - np.diag(np.where(np.arange(n) < N, 4.0, 0))
+    H = [[Fr(round(64 * B[i, j]), 64) + (form(METRIC["hcp"], z[i]) if i == j else 0) for j in range(n)] for i in range(n)]
+    e, V = np.linalg.eigh(floats(H))
+    X = (V[:, :N] + 0.01 * rng.normal(size=(n, N))) @ (np.eye(N) + 0.4 * rng.normal(size=(N, N)))
+    X = [[Fr(round(256 * x), 256) for x in r] for r in X]
+    Q = np.linalg.qr(np.concatenate([floats(X), np.eye(n)], 1))[0][:, N:]
+    T = np.diag([float(form(METRIC["hcp"], w)) for w in z])
+
+    def below(M):
+        return Fr(int(np.floor(np.linalg.eigvalsh(M)[0] * 1000)) - 1, 1000)
+
+    s = dict(z=z, H_rat=H, X=X, delta=Fr(1, 200), a=Fr(1, 2), h=Fr(1, 50), t=Fr(2), omega=Fr(1), sigma=Fr(1, 5), rel=Fr(0))
+    s["nu"] = below(Q.T @ floats(H) @ Q) - s["delta"] - Fr(1, 10)           # room for the penalty 100 XX' in the test of (C3)
+    s["b"] = s["delta"] - below(floats(H) - 0.5 * T)
+    s["mu"] = Fr(round(16 * (e[N - 1] + e[N])), 32)
+    return s, rng
+
+
+def widest(s, at):
+    """The largest v = eta^2 (steps of 1/2000) for these mu, sigma, omega, and r1', r1, r2 for it, rounded up."""
+    v, step, best = Fr(0), Fr(1, 4), None
+    while step > Fr(1, 2000):
+        s["v"] = v + step
+        _, P0, Pv, a0, a1, _, _ = blocks(s, (0, 0, 0))
+        if a0 > 0 and a1 >= 0 and positive(P0, True):
+            r = np.max([[ratio(N, P0), ratio(N, Pv), ratio(W, Pv)] for N, W in (blocks(s, w)[5:] for w in at.values())], 0)
+            r = [Fr(int(x * 10**6) + 2, 10**6) for x in r]
+            if s["h"] * r[0] < 1 and s["h"] * r[1] + s["v"] * r[2] < 1:
+                v, best = s["v"], r
+                continue
+        step /= 2
+    s["v"] = v
+    s["r1_"], s["r1"], s["r2"] = best
+    return s
+
+
+def directions(rng, number):
+    e = rng.normal(size=(number, 3))
+    return e / np.sqrt(norm2(INVERSE["hcp"], e))[:, None]
+
+
+def levels_left(s, H, x, y, C=0.0):
+    """The number of eigenvalues of H(k_0 + x + iy) + C with Re < mu."""
+    e = x + 1j * y
+    w = np.linalg.eigvals(H + np.diag(2 * floats(s["z"]) @ e + e @ floats(INVERSE["hcp"]) @ e) + C)
+    return (w.real < float(s["mu"])).sum()
+
+
+@pytest.mark.parametrize("N", [2, 3])
+@pytest.mark.parametrize("seed", [0, 1])
+def test_block_form_is_the_operator_form(N, seed):
+    """r1', r1, r2 for columns that are not orthonormal are the norms of direct-strip.md for X Gamma^(-1/2); the list brackets the suprema."""
+    s, rng = model(seed, N)
+    s.update(v=Fr(1, 20), rel=Fr(1, 200), delta=Fr(0))
+    z, T = floats(s["z"]), np.array([float(form(METRIC["hcp"], w)) for w in s["z"]])
+    X, H = floats(s["X"]), floats(s["H_rat"])
+    h, rel, mu, v, t = (float(s[i]) for i in ("h", "rel", "mu", "v", "t"))
+    w, U = np.linalg.eigh(X.T @ X)
+    assert abs(w - 1).max() > 0.1                                           # far from orthonormal
+    O = X @ U @ np.diag(w**-0.5) @ U.T
+    a0, a1 = map(float, blocks(s, (0, 0, 0))[3:5])
+    roots = []
+    for shift in (0, v):
+        d, V = np.linalg.eigh((mu + shift - h * h) * np.eye(N) - O.T @ H @ O - rel * O.T @ np.diag(T + t) @ O)
+        roots.append(V @ np.diag(d**-0.5) @ V.T)
+
+    def operator(e):
+        G = 2 * (z @ e)[:, None] * O
+        q = (G - O @ (O.T @ G)) / np.sqrt(a0 + a1 * T)[:, None]
+        return [np.linalg.norm(r @ O.T @ G @ r, 2) for r in roots] + [np.linalg.norm(q @ roots[1], 2)**2]
+
+    def block(e):
+        _, P0, Pv, _, _, B, W = blocks(s, e)
+        return [ratio(B, P0), ratio(B, Pv), ratio(W, Pv)]
+
+    for e in directions(rng, 5):
+        assert np.allclose(operator(e), block([Fr(float(x)) for x in e]), rtol=1e-9)
+    listed = np.max([block(v) for v in triangles()[0].values()], 0)
+    sup = np.max([operator(e) for e in directions(rng, 2000)], 0)
+    long2 = 77 / 48
+    assert (sup <= listed).all() and (listed <= 1.02 * sup * [long2**0.5, long2**0.5, long2]).all()
+
+
+@pytest.mark.parametrize("N", [2, 3])
+@pytest.mark.parametrize("rel", [0, Fr(1, 100)])
+def test_strip_in_block_form(N, rel):
+    """(C1) to (C7) hold in exact arithmetic, and at 99 % of the bound N levels are left of mu, for H = H_rat plus an error of norm delta."""
+    at, faces = triangles()
+    for seed in (0, 1):
+        s, rng = model(seed, N)
+        s["rel"] = Fr(rel)
+        widest(s, at)
+        assert s["v"] > Fr(1, 100) and strip_problem(s, at, faces) is None
+        n, w = len(s["z"]), np.sqrt([float(form(METRIC["hcp"], w) + s["t"]) for w in s["z"]])
+        eta, h = float(s["v"])**0.5, float(s["h"])
+        for x, y in zip(directions(rng, 60), directions(rng, 60)):
+            E, C = (B + B.T for B in rng.normal(size=(2, n, n)))
+            E *= float(s["delta"]) / np.linalg.norm(E, 2)
+            C = float(rel) * np.exp(2j * pi * rng.random()) * w[:, None] * C / np.linalg.norm(C, 2) * w
+            assert levels_left(s, floats(s["H_rat"]) + E, h * x, 0.99 * eta * y, 0.99 * C) == N
+        for change, answer in (({"nu": s["nu"] + 1}, "C3"), ({"b": s["b"] - 1}, "C2"), ({"r1_": s["r1_"] * Fr(9, 10)}, "C6"), ({"r1": s["r1"] * Fr(9, 10)}, "C7"),
+                               ({"r2": s["r2"] * Fr(9, 10)}, "C7"), ({"r2": 1 / s["v"]}, "small"), ({"sigma": Fr(0)}, "C4"), ({"mu": s["nu"]}, "C1"),
+                               ({"mu": s["mu"] - 10}, "C5"), ({"omega": Fr(0)}, "C1")):
+            assert strip_problem(s | change, at, faces) == answer, change
+        assert strip_problem(s, at, faces[1:]) == "list"
+
+
+def test_a_dropped_term_makes_a_false_claim_pass():
+    """Four models in which the conditions without one term accept, with the term refuse, and the claim is false."""
+    at, faces = triangles()
+    free = dict(z=[(0, 0, 0), (0, 0, 4)], X=[[Fr(1)], [Fr(0)]], H_rat=[[Fr(-1), Fr(0)], [Fr(0), Fr(6)]], a=Fr(1, 2), b=Fr(1), nu=Fr(5), delta=Fr(0),
+                h=Fr(1, 50), v=Fr(1, 100), rel=Fr(0), t=Fr(2), mu=Fr(-1), sigma=Fr(1, 2), omega=Fr(1), r1_=Fr(0), r1=Fr(0), r2=Fr(0))
+    zero, small = np.zeros(3), Fr(1, 10**4)
+
+    def seen(s, term, H, left, x=zero, y=zero, C=0.0):
+        assert strip_problem(s, at, faces, (term,)) is None and strip_problem(s, at, faces) == ("small" if term == "schur" else "C5")
+        assert levels_left(s, H, x, y, C) == left != len(s["X"][0])
+
+    # the lowest wave is K = 0, so N, Y and W vanish
+    s = free | {"mu": -1 + small}
+    seen(s, "h2", floats(s["H_rat"]), 0, x=np.array([0, 0, 0.02 / sqrt(8 / 3)]))    # |x| = h
+    s = free | {"h": small, "delta": Fr(1, 50), "mu": Fr(-99, 100), "b": Fr(51, 50)}
+    seen(s, "delta", floats(s["H_rat"]) + 0.02 * np.eye(2), 0)
+    s = free | {"h": small, "rel": Fr(1, 100), "mu": Fr(-99, 100)}
+    seen(s, "rel", floats(s["H_rat"]), 0, C=0.01 * np.diag([2.0, 8.0]))
+    # two waves with the same diagonal value, coupled by 1: levels -1 and 1. For |y.K| > 1 both have the real part -|y|^2 < mu = 0.
+    s = free | {"z": [(0, 0, 0), (0, 0, 16)], "X": [[Fr(1)], [Fr(-1)]], "H_rat": [[Fr(0), Fr(1)], [Fr(1), Fr(0)]], "a": Fr(1, 100), "b": Fr(3), "nu": Fr(1),
+                "h": Fr(1, 10**5), "mu": Fr(0), "sigma": Fr(1, 20), "v": Fr(1, 50), "r1_": Fr(40), "r1": Fr(40), "r2": Fr(1000)}
+    assert max(ratio(blocks(s, v)[6], blocks(s, v)[2]) for v in at.values()) * float(s["v"]) > 1    # no r_2 would do
+    seen(s, "schur", floats(s["H_rat"]), 2, y=np.array([0, 0, 0.99 * sqrt(0.02) / sqrt(8 / 3)]))
