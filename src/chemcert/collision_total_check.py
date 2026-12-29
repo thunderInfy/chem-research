@@ -7,7 +7,7 @@ Trusted base: this file and that of chemcert.collision_check, which defines k_li
 A pair is two reactant molecules {A, B}, in any order. Its sum has every direction with these reactants that
 chemcert.collision_check tests, whatever the products, once per line and direction, but no high-pressure limits. What the
 sum leaves out decides its class; see MEANING. A second sum, for pairs with A + B (+M), adds the printed kinf(T) of these
-lines, in reverse kinf/Kc.
+lines, in reverse the printed REV rate if there is one, otherwise kinf/Kc.
 
 The first sum is bounded at every pressure, by the argument of chemcert.collision_check applied to all pressures printed
 in any of its PLOG lines. At the lowest of these it has its value for P -> 0. The second sum belongs to no pressure: the
@@ -41,8 +41,8 @@ from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _m
 from chemcert.source import Source
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
-         "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in "
-         "reverse kinf/Kc, and each PLOG line at its highest printed pressure")
+         "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
+         f"{single.REVERSE}, and each PLOG line at its highest printed pressure")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
@@ -58,9 +58,9 @@ MEANING = {
                  "these channels; then it holds in the limit.",
     INCOMPLETE: "Something else is left out. VERIFIED holds for the listed channels only, not for the total. REFUTED holds "
                 "for the total if refuted_extends is true, at P if the item has a P, otherwise at every pressure.",
-    AT_HIGH_PRESSURE: "The sum with the printed high-pressure rate constant kinf(T) of A + B (+M) added, in reverse "
-                      "kinf/Kc, and PLOG lines at their highest printed pressure (P is the highest of all). It mixes the "
-                      "two: kinf is not the value of the rate formula at infinite pressure, which is kinf Finf, and the PLOG "
+    AT_HIGH_PRESSURE: "The sum with the printed high-pressure rate constant kinf(T) of A + B (+M) added, "
+                      f"{single.REVERSE}, and PLOG lines at their highest printed pressure (P is the highest of all). "
+                      "It mixes the two: kinf is not the value of the rate formula at infinite pressure, which is kinf Finf, and the PLOG "
                       "rate is that of a finite pressure. Both verdicts are about this sum of printed constants, not about "
                       "the total rate at any pressure. REFUTED: the sum is above F k_lim; the mechanism need not reach that "
                       "rate, and in a chemically activated system, where the two-product channels vanish at high pressure, "

@@ -13,8 +13,9 @@ halved if A = B. Omega is a printed fit of Neufeld, Janzen and Aziz, J. Chem. Ph
 channels, each A T^n exp(-E/RT), divided by Kc if the reverse rate comes from the thermo data. So
 k = sum_j A_j exp(p_j + q_j ln T + r_j/T + polynomial_j(T)) as long as no species passes its Tmid.
 
-For a falloff line k is the printed high-pressure rate constant kinf(T), and nothing else of the line is used; see KINF for
-what the verdicts then say. The rate formula kinf Pr/(1 + Pr) F tends to kinf Finf with the pressure, not to kinf:
+For a falloff line k is the printed high-pressure rate constant kinf(T), in reverse the printed REV rate if there is one,
+otherwise kinf/Kc, and nothing else of the line is used; see KINF for what the verdicts then say. The rate formula
+kinf Pr/(1 + Pr) F tends to kinf Finf with the pressure, not to kinf:
 log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2) for TROE, and x/(N - 0.14 x) -> -1/0.14 as x = log10 Pr + c -> infinity.
 
 A PLOG line prints k at some pressures P_1 < ... < P_m. Between two of them ln k is linear in ln P, below P_1 and above P_m
@@ -45,12 +46,12 @@ from chemcert.source import Source
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
 AVOGADRO = Fraction("6.02214076e23")
-CLAIM = ("k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in "
-         "reverse kinf/Kc")
+REVERSE = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"  # for a falloff line; the claims use it too
+CLAIM = ("k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), "
+         f"{REVERSE}")
 KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed high-pressure rate constant kinf(T), the first "
-        "three numbers of the line; in reverse it is kinf/Kc, or the printed rate constant of REV if there is one. This is "
-        "not the value of the rate formula at infinite pressure, which is kinf Finf: Finf = 1 for LOW alone, "
-        "Fcent^(1/(1 + 1/0.14^2)) for TROE, d T^e for SRI (1 without d and e); with all efficiencies zero the rate is 0 at "
+        f"three numbers of the line; {REVERSE}. This is not the value of the rate formula at infinite pressure, which is kinf Finf: Finf = 1 for "
+        "LOW alone, Fcent^(1/(1 + 1/0.14^2)) for TROE, d T^e for SRI (1 without d and e); with all efficiencies zero the rate is 0 at "
         "every pressure. Both verdicts are about the printed constant, not about the rate that the mechanism uses at any "
         "pressure. REFUTED: the printed constant is above F k_lim; the mechanism need not reach that rate. VERIFIED: the "
         "printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")

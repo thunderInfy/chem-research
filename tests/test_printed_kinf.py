@@ -7,6 +7,7 @@ import json
 import re
 from fractions import Fraction as F
 from math import exp, log10
+from pathlib import Path
 
 import pytest
 from made_up import mechanism_text, thermo_text, with_phase
@@ -74,6 +75,55 @@ def test_the_verdict_is_about_kinf_and_the_output_says_so(a, auxiliary, verdict,
     assert all(part in checked for part in STATEMENT)
     assert "about its printed high-pressure rate constant kinf(T)" in made.replace("\n", " ")
     assert not OLD_WORDS.search(json.dumps(cert))
+
+
+# --- REV on a falloff line: the reverse direction is tested with the printed constant ---
+
+EXCEPTION = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"
+
+
+@pytest.mark.parametrize("total", [False, True])
+@pytest.mark.parametrize("reverse, verdict", [("1e10", "VERIFIED"), ("1.1e14", "REFUTED"), (None, "REFUTED")])
+def test_rev_on_a_falloff_line_counts_and_every_text_says_so(reverse, verdict, total, tmp_path):
+    """O2 (+M) = O + O (+M) at 800 to 801 K, with made-up thermo data. By kinf/Kc the reverse rate is far above k_lim, with REV it is what REV prints."""
+    text = ("ELEMENTS\nH O N C AR\nEND\nSPECIES\nO O2\nEND\nREACTIONS\nO2(+M)<=>2O(+M) 1e10 0 0\nLOW/1e18 0 0/\n"
+            + (f"REV/{reverse} 0 0/\n" if reverse else "") + "END\n")
+    contents = {"mech.txt": text, "therm.txt": thermo_text(O=("O   1", 3e4, 0), O2=("O   2", 0, 0)),
+                "tran.txt": "O 0 100.0 3.0 0 0 0\n"}
+    made, checked, cert, _ = commands(tmp_path, contents, 800, 801, total)
+    (item,) = cert["items"]
+    assert item["channels"] == ["8r"] and item["verdicts"] == {"1": verdict} and "high-pressure limit" in item["class"]
+    limit = k_lim(800, mass=15.999 / 2) / 2
+    if reverse:
+        assert float(F(item["low"])) == pytest.approx(float(reverse) / limit, rel=1e-3)
+    else:
+        assert float(F(item["low"])) > 1e6
+    module = collision_total_check if total else collision_check
+    assert collision_check.REVERSE == EXCEPTION and cert["claim"] == module.CLAIM and EXCEPTION in cert["claim"]
+    assert [EXCEPTION in line for line in cert["assumptions"] if "kinf(T)" in line] == [True]
+    assert f"kinf(T), the first three numbers of the line; {EXCEPTION}." in checked
+    assert f"about its printed high-pressure rate constant kinf(T), {EXCEPTION}" in made.replace("\n", " ")
+    if total:
+        assert EXCEPTION in cert["meaning"][collision_total_check.AT_HIGH_PRESSURE]
+        assert all(collision_total_check.MEANING[collision_total_check.AT_HIGH_PRESSURE] in output for output in (made, checked))
+    else:
+        assert f"rate constants kinf(T) of falloff lines, {EXCEPTION} (1 of 1):" in made
+    assert not re.search("in reverse(?! the printed REV)", made + checked + json.dumps(cert))
+
+
+@pytest.mark.parametrize("total", [False, True])
+def test_rev_on_a_falloff_line_with_the_thermo_data_of_gri(total, tmp_path):
+    """The input of the fifth attack (notes/attack-moving-frame.md): kinf/Kc would be 1.2e27 k_lim."""
+    cache = Path(__file__).resolve().parents[1] / "cache"
+    if not (cache / "thermo30.dat").exists() or not (cache / "transport.dat").exists():
+        pytest.skip("the GRI files are not in cache/")
+    text = ("ELEMENTS\nH O N C AR\nEND\nSPECIES\nO O2 H H2 OH H2O HO2 H2O2 N2\nEND\nREACTIONS\n"
+            "O2(+M)<=>2O(+M) 1e10 0 0\nLOW/1e18 0 0/\nREV/1e10 0 0/\nEND\n")
+    contents = {"mech.txt": text, **{name: (cache / name).read_text(encoding="latin-1") for name in ("thermo30.dat", "transport.dat")}}
+    _, _, cert, _ = commands(tmp_path, contents, 800, 801, total)
+    (item,) = cert["items"]
+    assert item["channels"] == ["8r"] and item["verdicts"] == {"1": "VERIFIED"} and EXCEPTION in cert["claim"]
+    assert float(F(item["low"])) == pytest.approx(1.1646123e-4, rel=1e-6)
 
 
 def test_the_exponent_of_fcent():
@@ -168,6 +218,12 @@ def test_no_output_has_the_old_words(total, tmp_path):
 OLD_CLAIM = {False: "k <= F k_lim at every T in the range",
              True: "the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure, or for "
                    "P -> infinity if it has high-pressure limits"}
+SECOND_CLAIM = {  # kinf(T) already, but without the exception for REV
+    False: "k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in "
+           "reverse kinf/Kc",
+    True: "the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum with "
+          "high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in reverse "
+          "kinf/Kc, and each PLOG line at its highest printed pressure"}
 OLD_ASSUMPTION = "k is the sum of the channels listed. For the high-pressure limit it is k for P -> infinity only."
 
 
@@ -180,7 +236,7 @@ def test_a_certificate_for_the_old_claim_is_rejected(total, tmp_path):
     assert cert["assumptions"][k - 1] == "k is the sum of the channels listed."
     old = {**cert, "assumptions": [*cert["assumptions"][:k - 1], OLD_ASSUMPTION, *cert["assumptions"][k + 1:]]}
     cases = [({**old, "claim": OLD_CLAIM[total]}, "unknown claim"), ({**cert, "claim": OLD_CLAIM[total]}, "unknown claim"),
-             (old, "the assumptions are not the ones used")]
+             ({**cert, "claim": SECOND_CLAIM[total]}, "unknown claim"), (old, "the assumptions are not the ones used")]
     if total:
         meaning = {**cert["meaning"], collision_total_check.AT_HIGH_PRESSURE: "The sum with k of A + B (+M) for P -> infinity added"}
         cases.append(({**cert, "meaning": meaning}, "the meaning of the classes is not the one used"))

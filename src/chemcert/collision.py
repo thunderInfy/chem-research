@@ -13,8 +13,8 @@ from pathlib import Path
 
 from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
-from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, Ratio, columns, count_lines, hashes, input_lines,
-                                      load)
+from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, REVERSE, Ratio, columns, count_lines, hashes,
+                                      input_lines, load)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
 from chemcert.source import Source
@@ -71,7 +71,7 @@ def print_report(items, problem, top):
           "printed formula is still our definition.")
     print_missed(items, problem)
     for title, kinds in (("one rate at every pressure", CLASSES[:-2]), ("PLOG, at any pressure", [PLOG]),
-                         ("printed high-pressure rate constants kinf(T) of falloff lines", CLASSES[-1:])):
+                         (f"printed high-pressure rate constants kinf(T) of falloff lines, {REVERSE}", CLASSES[-1:])):
         found = sorted((item for item in items if item["class"] in kinds), key=lambda item: -Fraction(item["low"]))
         print(f"\nLargest k/k_lim, {title} ({min(top, len(found))} of {len(found)}):")
         rows = [("at least", "at most", "T/K", "P/atm", "within digits", "class", "lines", "direction")]
@@ -128,8 +128,8 @@ def main(argv=None):
         print_report(result["items"], problem, args.top)
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data. For a "
-          "falloff line both verdicts are\nabout its printed high-pressure rate constant kinf(T), not about the rate that "
-          "the mechanism uses at any pressure."
+          "falloff line both verdicts are\nabout its printed high-pressure rate constant kinf(T), "
+          f"{REVERSE}, not\nabout the rate that the mechanism uses at any pressure."
           "\n\nAssumptions:")
     for text in result["assumptions"]:
         print(f"  - {text}")
