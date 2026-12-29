@@ -403,7 +403,7 @@ earlier claim, so these have to be made again.
 *B1 to B3 are in `experiments/survey1/finf.py`,* the estimate of what Finf would change, which no certificate uses. An exponential was lost in floats, and an undefined Finf counts as 1. The script now computes Finf in ball arithmetic and decides exactly whether a bracket is
 0. A negative bracket is still undefined. All four inputs are tests in `test_finf.py`. The estimate for the 13 mechanisms comes out as before, in every digit of `results/finf.json`.
 
-*B4 to B8 cannot give a false VERIFIED:* the float values only propose, and the checkers use ball arithmetic. We went through each place where such a value reaches a certificate; the list is with the known limits. The code is unchanged.
+*B4 to B8 cannot give a false VERIFIED:* the float values only propose, and the checkers use ball arithmetic. We went through each place where such a value reaches a certificate; the list is with the known limits. The formulas are unchanged; a search that fails on such a value now says UNKNOWN and why.
 
 *Its own counts, not repeated by us:* 6,846 comparisons of k/k_lim at points (GRI-Mech 3.0 and three small files, 7 temperatures from 500 to 2000 K, single directions and sums), largest relative difference 3.7e-14, in the reverse of GRI line 49 at 500 K;
 14 comparisons of bounds; 32 certificates of small files, all accepted; Finf for six ordinary sets of parameters at four temperatures, 2.3e-16 or better except for T** = 0, where the convention differs (up to 5.6 %).

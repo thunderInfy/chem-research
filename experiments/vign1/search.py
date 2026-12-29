@@ -20,13 +20,24 @@ from flint import arb, arb_poly, arb_series, ctx  # noqa: E402
 sys.path.insert(0, str(Path(__file__).parent))
 from chemcert.check import Rejected  # noqa: E402
 from chemcert.source import Source  # noqa: E402
-from check import GUARD, Model, ball, dyadic, reactor_of, shifted, subinterval  # noqa: E402
+from check import GUARD, Model, ball, dyadic, reactor_of, reason, shifted, subinterval  # noqa: E402
 from check_frame import euler  # noqa: E402
 
 CACHE = Path(__file__).resolve().parents[2] / "cache"
 H2_FILES = CACHE / "h2_v1b_mech.txt", CACHE / "h2_v1a_therm.txt"
 AIR = {"h2": "2", "o2": "1", "n2": "3.76"}
 TICK = 100  # times are multiples of 2^-100 s
+
+
+def verdict(run):
+    """The exit code of a search: 0 if run() ends, 1 (UNKNOWN in check.py) after one line with the reason if the search failed.
+    Any other exception is a mistake in the program and keeps its traceback."""
+    try:
+        run()
+    except (Rejected, ArithmeticError, ValueError, np.linalg.LinAlgError) as error:
+        print(f"UNKNOWN: no certificate found, {' '.join(reason(error).split())}", flush=True)
+        return 1
+    return 0
 
 
 def problem_of(files, t0, pressure, moles, base, rise="400"):
@@ -61,7 +72,10 @@ def step(rows, tolerance, guess):
     h = guess
     for _ in range(30):
         size = [1.0] + [max(c * h**k for k, c in enumerate(row[:4])) for row in a[1:]]
-        new = min((tolerance * s / row[k])**(1 / k) for row, s in zip(a, size) for k in (degree - 1, degree) if row[k])
+        steps = [(tolerance * s / row[k])**(1 / k) for row, s in zip(a, size) for k in (degree - 1, degree) if row[k]]
+        if not steps or not h:
+            raise Rejected(f"no step length in floats at T = {a[0][0]:.2f} K: " + ("it is 0" if steps else "the last Taylor terms are all 0"))
+        new = min(steps)
         done = abs(new / h - 1) < 0.01
         h = new
         if done:
@@ -174,12 +188,16 @@ def main():
     parser.add_argument("--kelvin-step", type=float, default=2.0)
     parser.add_argument("--box", type=float, default=1e-4)
     args = parser.parse_args()
-    files = [Source.read(path) for path in H2_FILES]
-    certificate = search(hydrogen(files, args.t0, args.atm), *files, args.tolerance, args.degree, args.bits, args.order,
-                         args.growth_step, args.kelvin_step, args.box)
-    Path(args.out).parent.mkdir(exist_ok=True)
-    Path(args.out).write_text(json.dumps(certificate))
+
+    def run():
+        files = [Source.read(path) for path in H2_FILES]
+        certificate = search(hydrogen(files, args.t0, args.atm), *files, args.tolerance, args.degree, args.bits, args.order,
+                             args.growth_step, args.kelvin_step, args.box)
+        text = json.dumps(certificate, allow_nan=False)  # before the file is touched
+        Path(args.out).parent.mkdir(exist_ok=True)
+        Path(args.out).write_text(text)
+    return verdict(run)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

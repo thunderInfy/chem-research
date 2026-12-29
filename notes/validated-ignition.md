@@ -31,7 +31,7 @@ hydrogen or methane takes to ignite. The uncertainty of the rate coefficients is
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
 [tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py),
-[tests/test_vign1_check_frame.py](../tests/test_vign1_check_frame.py), [tests/test_vign1_attack_frame.py](../tests/test_vign1_attack_frame.py),
+[tests/test_vign1_check_frame.py](../tests/test_vign1_check_frame.py), [tests/test_vign1_unknown.py](../tests/test_vign1_unknown.py), [tests/test_vign1_attack_frame.py](../tests/test_vign1_attack_frame.py),
 [tests/test_vign1_cases.py](../tests/test_vign1_cases.py).
 
 ## 1. The claim and what it assumes
@@ -187,6 +187,7 @@ The column "Relative width" gives b − a of the exact fractions in the certific
 the two default rows (2.56e-14 at 1100 K and 2.38e-14 at 1200 K).
 We made the intervals again on 2026-12-29 at the commit "[Notes] The reader hole is repaired: the certificates and the survey of all mechanisms were checked again with the repaired reader"; the times are from the first version of the table (commit 8a2046d). That version was made before `euler`, the untrusted float function that
 proposes the bounds, was rewritten in 17eb4d4, and it had wider intervals in the rows "wide" and "cheap", which contain the new ones. `check.py` accepted both versions. The default rows did not change.
+A test now makes the certificate of the row "cheap" again and compares the interval and the counts with this table (`test_cheap_row_of_the_note`); it is skipped if the hydrogen mechanism could not be downloaded. The other rows have no such test.
 
 The printed decimals are rounded outward; `check.py` also prints the exact fractions. With them it prints what the verdict rests
 on: the model, the constants, the name and SHA-256 of both input files, and what the readers ignored in them. The cheap setting is near the limit: its largest relative bound
@@ -375,7 +376,7 @@ although every rate constant is a finite double. We did not repair them. Numbers
 |---|---|---|---|---|---|
 | B4 | derivative of a falloff rate, `reactor.py` | terms far apart in size are combined in the wrong order | `2O(+M)=>O2(+M) 1 0 0`, `LOW/1e180 0 0/` | one entry of J: -4.126e-5 | -2.602e-5 |
 | B5 | the same | an intermediate product overflows | kinf = 1e-150, `LOW/1e20 0 0/`, `O/1e-170/` | NaN in J | 2.320e10 |
-| B6 | many states at once, `reactor.py` and `collocation.py` | overflow or 0/0 without an exception; the same state alone raises one | kinf = k0 = 1e-310 | NaN in f and J | f about 9.1e-316 |
+| B6 | many states at once, `reactor.py` and `collocation.py` | overflow or 0/0 without an exception; the same state alone raises one. `batch` in `collocation.py` now raises one too | kinf = k0 = 1e-310 | NaN in f and J, now an ArithmeticError | f about 9.1e-316 |
 | B7 | product of rate constant and amounts, `reactor.py` | underflow before a large factor | kinf = 1e-150, `LOW/1e-170 0 0/` | f = -0.0 | 9.104e-176 |
 | B8 | exponential, `reactor.py` | exp(-E/RT) underflows before it is multiplied by a large factor | `2O+M=>O2+M 1 0 640000`, `O/1e100/` | f = -0.0 | 3.339e-253 |
 
@@ -390,8 +391,16 @@ reaches a certificate only as a proposal, and each is tested in balls:
 | slope of T at the end (`certify.py`) | the ends a and b | T < T0 + rise on [0, a] and T > T0 + rise at b |
 | eigenvalues at midpoints of ball values (`search.py`) | the number of parts of a subinterval | jump, coverage and growth in `check.py` |
 
-The checkers also use doubles for bounds that were rounded up from balls, and in proposals of their own for V and w, which they test in balls in the same way. So a wrong or NaN value makes the search fail, makes it slow, or gives a certificate that is rejected.
+The checkers also use doubles for bounds that were rounded up from balls, and in proposals of their own for V and w, which they test in balls in the same way. So a wrong or NaN value makes the search fail, makes it slow, gives a certificate that is rejected, or does no harm.
 That is a loss of reach, for extreme numbers such as 1e-310 or 1e180, and not of rigour.
+
+**What a failed search says.** `search.py`, `collocation.py` and `certify.py` end with one line `UNKNOWN: no certificate found, <reason>` and exit code 1, the code of the checkers for UNKNOWN. They write no certificate and leave an existing
+file as it is. Before, they ended in a traceback. An evaluation at many states at once that overflows, meets 0/0 or gives a value that is not finite is now an error that names the range of T.
+The solver then halves the step as before, and if the step becomes too short, the reason includes the last cause. Any other exception is a mistake in the program and keeps its traceback.
+
+B4 to B8 themselves are not repaired: the formulas in floats still give the wrong or lost values of the table, and a user meets them as UNKNOWN, as a slow search, or not at all. We ran two of them with a made-up species A for O, pure A at
+1100 K ([test_vign1_unknown.py](../tests/test_vign1_unknown.py)). B6 ends in UNKNOWN; the first evaluation, at a single state, already overflows. **B4 succeeds:** the entry of J is wrong in floats there too (-3.32e-5, in balls -2.22e-5),
+but the Newton steps still converge, and `check_frame.py` says VERIFIED, as `check.py` does for the certificate of `search.py`. We did not run B5, B7 and B8 through the search.
 
 ### Settings and tests
 

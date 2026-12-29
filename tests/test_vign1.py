@@ -24,6 +24,7 @@ theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
 sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
 from check import GUARD, ball, check, main, reactor_of  # noqa: E402
 from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
+from search import main as search_main  # noqa: E402
 sys.path.remove(str(ROOT / "experiments" / "vign1"))
 for name in OURS:
     del sys.modules[name]
@@ -351,11 +352,58 @@ def test_species_that_only_collides(tmp_path):
         assert (other[1] - f[1]) / (1e-6 * c) == pytest.approx(jacobian[1][1], rel=1e-5, abs=1e-9)
 
 
+NOTE = ROOT / "notes" / "validated-ignition.md"
+one_process = pytest.mark.xdist_group("cheap hydrogen")  # the tests share one search
+published = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="hydrogen mechanism not in cache/ (tools/fetch.py gets it): the "
+                               '"cheap" row of notes/validated-ignition.md is NOT recomputed in this run')
+
+
+@pytest.fixture(scope="module")
+def cheap(tmp_path_factory):
+    """The file that search.py writes with the settings that the note gives for the row "cheap"."""
+    settings = re.search(r'"Cheap" is `([^`]*)`', NOTE.read_text())
+    assert settings, "the note does not give the cheap settings"
+    out = tmp_path_factory.mktemp("cheap") / "h2.json"
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(sys, "argv", ["search.py", str(out), *settings[1].split()])
+        assert search_main() == 0
+    return out
+
+
+def against_the_note(text, printed):
+    """The row "cheap" of the note against the output of check.py: an end may be off by 1 % of the width, the counts by nothing."""
+    rows = re.findall(r"^\| 1100 K \| cheap \| \[([0-9.e-]+), ([0-9.e-]+)\] \| [^|]* \| (\d+) / (\d+) \|", text, re.M)
+    assert len(rows) == 1, "no row, or more than one, for the cheap settings"
+    ends = re.search(r"that is\n  \[([0-9.e-]+), ([0-9.e-]+)\] s, width", printed)
+    counts = re.search(r"^  (\d+) pieces, (\d+) subintervals", printed, re.M)
+    stated, found = [F(v) for v in rows[0][:2]], [F(v) for v in ends.groups()]
+    off = [float(abs(u - v) / (stated[1] - stated[0])) for u, v in zip(stated, found)]
+    assert stated[0] < stated[1] and max(off) <= 0.01, f"the ends are off by {off} of the width"
+    assert rows[0][2:] == counts.groups()
+
+
+@published
+@one_process
+def test_cheap_row_of_the_note(cheap, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["check.py", str(cheap), *map(str, H2_FILES)])
+    assert main() == 0
+    printed, text = capsys.readouterr().out, NOTE.read_text()
+    against_the_note(text, printed)
+    # the row before 17eb4d4, off by about 4 %, does not pass, nor does a note without the row
+    row = next(line for line in text.splitlines() if line.startswith("| 1100 K | cheap |"))
+    old = re.sub(r"\[.*?\]", "[7.8290283137314e-05, 7.8290380622445e-05]", row)
+    with pytest.raises(AssertionError, match="off by"):
+        against_the_note(text.replace(row, old), printed)
+    with pytest.raises(AssertionError, match="no row"):
+        against_the_note(text.replace(row, ""), printed)
+
+
 @needs_h2
-def test_hydrogen():
+@one_process
+def test_hydrogen(cheap):
     """A cheap certificate, wide enough for Cantera's default tolerances; its interval holds the one of 5e-15 relative width that
     the note reports."""
-    certificate = search(hydrogen(sources(H2_FILES)), *sources(H2_FILES), 1e-9, degree=12, bits=60, order=12, growth_step=0.4, kelvin_step=8, box=0.01)
+    certificate = json.loads(cheap.read_text())
     a, b = check(certificate, *sources(H2_FILES))
     assert (b - a) / a < F(1, 10**5)
     assert a < F(49622393099802876595695511, 2**99) < F(49622393099803136683655559, 2**99) < b

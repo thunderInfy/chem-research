@@ -34,10 +34,10 @@ from scipy.linalg import lu_factor, lu_solve  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 from chemcert.check import Rejected  # noqa: E402
-from check import FINE, Model, ball, dyadic, shifted, subinterval  # noqa: E402
+from check import FINE, Model, ball, dyadic, reason, shifted, subinterval  # noqa: E402
 from frames import OUT, START, equal_steps  # noqa: E402
 from scaling import CASES, case_reactor, trajectory  # noqa: E402
-from search import TICK, nearest  # noqa: E402
+from search import TICK, nearest, verdict  # noqa: E402
 
 BITS = 150  # of the largest value of a variable
 LINEAR = 300  # bits for the matrices of the interpolation
@@ -60,11 +60,22 @@ class Batch(np.ndarray):
 
 
 def batch(function, points):
-    """f and J at the rows of `points`, as arrays (points, n) and (points, n, n)."""
-    f, rows = function([np.array(v).view(Batch) for v in np.asarray(points).T], True)
-    m = len(points)
-    return (np.array([np.broadcast_to(np.asarray(v), m) for v in f]).T,
-            np.moveaxis(np.array([[np.broadcast_to(np.asarray(v), m) for v in row] for row in rows]), -1, 0))
+    """f and J at the rows of `points`, as arrays (points, n) and (points, n, n). An ArithmeticError for overflow, 0/0 and a result
+    that is not finite, as for floats at a single point (numpy alone only warns); underflow is allowed."""
+    points = np.asarray(points)
+    m, t = len(points), points[:, 0]
+    where = f"f and J in floats at {m} states at once, T = {t.min():.2f} to {t.max():.2f} K"
+    try:
+        with np.errstate(over="raise", divide="raise", invalid="raise", under="ignore"):
+            f, rows = function([np.array(v).view(Batch) for v in points.T], True)
+    except ArithmeticError as error:
+        raise ArithmeticError(f"{where}: {error}") from None
+    f = np.array([np.broadcast_to(np.asarray(v), m) for v in f]).T
+    jacobians = np.moveaxis(np.array([[np.broadcast_to(np.asarray(v), m) for v in row] for row in rows]), -1, 0)
+    for name, values in ("f", f), ("J", jacobians):
+        for k, *entry in np.argwhere(~np.isfinite(values))[:1]:
+            raise ArithmeticError(f"{where}: {name}[{', '.join(map(str, entry))}] = {values[(k, *entry)]} at T = {t[k]:.2f} K")
+    return f, jacobians
 
 
 def radau(degree):
@@ -97,8 +108,12 @@ def middles(m):
     return arb_mat(m.nrows(), m.ncols(), [v.mid() for v in m.entries()])
 
 
+class Failed(Exception):
+    """collocate found nothing for this step; the message is the reason."""
+
+
 def collocate(rule, exact, floats, x0, h, guess, size, tolerance, iterations=8):
-    """Y - x0 at the nodes (arb_mat) and p'(0) for the step h (arb) from x0 (arbs), or None if the iteration does not get the
+    """Y - x0 at the nodes (arb_mat) and p'(0) for the step h (arb) from x0 (arbs), or Failed if the iteration does not get the
     residual times h below `tolerance` size. exact: x -> f for arbs. floats: rows of points -> (f, J)."""
     s, n, step = len(rule.nodes), len(x0), float(h)
     start = np.array([float(v) for v in x0])
@@ -114,10 +129,10 @@ def collocate(rule, exact, floats, x0, h, guess, size, tolerance, iterations=8):
     for _ in range(15):
         try:
             f, jacobians = floats(y)
-        except (ArithmeticError, ValueError):
-            return None
+        except (ArithmeticError, ValueError) as error:
+            raise Failed(reason(error)) from None
         if not (np.isfinite(f).all() and np.isfinite(jacobians).all()):
-            return None
+            raise Failed("f or J in floats is not finite")
         lu = factor(jacobians)
         change = lu_solve(lu, ((step * f - rule.floats @ (y - start)).ravel()) / unit)
         y = y + (change * unit).reshape(s, n)
@@ -125,28 +140,28 @@ def collocate(rule, exact, floats, x0, h, guess, size, tolerance, iterations=8):
         if now < 1e-10 or now > last / 2 and now < 1e-6:
             break
         if now > 10 * last or not np.isfinite(now):
-            return None
+            raise Failed(f"Newton's method in floats diverges, relative change {now:.1e} after {last:.1e}")
         last = now
     else:
-        return None
+        raise Failed(f"Newton's method in floats does not converge, relative change {now:.1e}")
     rise = arb_mat(s, n, [arb(float(v)) - x for row in y for v, x in zip(row, x0)])
     last = np.inf
     for _ in range(iterations):
         try:
             f = arb_mat([[v.mid() for v in exact([rise[k, i] + x0[i] for i in range(n)])] for k in range(s)])
-        except ArithmeticError:
-            return None
+        except ArithmeticError as error:
+            raise Failed(f"f in balls: {reason(error)}") from None
         residual = middles(rule.slopes * rise - f * h)
         r = np.array([float(v) for v in residual.entries()]) / unit
         now = np.abs(r).max()
         if now < tolerance:
             return rise, [(v / h).mid() for v in (rule.first * rise).entries()]
         if not now < last / 2 and now > 1e-8:
-            return None
+            raise Failed(f"the residual in balls does not get smaller, {now:.1e} after {last:.1e}")
         last = min(now, last)
         change = -lu_solve(lu, r) * unit
         rise = middles(rise + arb_mat(s, n, [arb(float(v)) for v in change]))
-    return None
+    raise Failed(f"the residual in balls is still {now:.1e} after {iterations} iterations")
 
 
 class Chain:
@@ -213,7 +228,7 @@ def solve(exact, floats, start, guess, size, floor, done, degree=16, tolerance=1
     pieces, h = list(stored), pieces_step(stored, first)
     now = sum(p["length"] for p in pieces)
     x = [sum(row) for row in pieces[-1]["p"]] if pieces else [nearest(v * arb((1, e))) for v, e in zip(start, exponents)]
-    slope, shrink, final = None, 0, False
+    slope, shrink, final, cause = None, 0, False, "none, the first step was too short"
     stop = None if end is None else int(end * 2**TICK)
     if pieces and (now == stop or target is not None and dyadic(x[0], exponents[0]) > target):
         return Chain(exponents, pieces)
@@ -226,14 +241,14 @@ def solve(exact, floats, start, guess, size, floor, done, degree=16, tolerance=1
             length, final = stop - now, True
         width, t = dyadic(length, TICK), float(Fraction(now, 2**TICK))
         if float(width) < 1e-18:
-            raise Rejected(f"{done}: the step became too short at t = {t:.3e}")
+            raise Rejected(f"{done}: the step became too short at t = {t:.3e}; last cause: {cause}")
         points = guess(t + float(width) * rule.nodes).T
         unit = np.maximum(np.maximum(np.abs(value), np.abs(points[-1])), floor)
-        found = collocate(rule, exact, floats, x0, width, points, unit, tolerance / 100)
-        if found is None:
-            h, shrink, final = float(width) / 2, shrink + 1, False
+        try:
+            rise, p0 = collocate(rule, exact, floats, x0, width, points, unit, tolerance / 100)
+        except Failed as failure:
+            h, shrink, final, cause = float(width) / 2, shrink + 1, False, f"step {float(width):.1e} s from t = {t:.3e}, {failure}"
             continue
-        rise, p0 = found
         if slope is None:
             slope = [v.mid() for v in exact(x0)]
         pairs = [(p0, slope)]
@@ -243,6 +258,7 @@ def solve(exact, floats, start, guess, size, floor, done, degree=16, tolerance=1
         better = float(width) * min(4.0, (0.3 * tolerance / max(error, 1e-300)) ** (1 / (degree + 1)))
         if error > tolerance:
             h, final = min(better, 0.9 * float(width)), False
+            cause = f"step {float(width):.1e} s from t = {t:.3e}, relative defect {error:.1e} above {tolerance:.1e}"
             continue
         rows = rule.powers * rise
         ctx.prec = LINEAR
@@ -320,17 +336,20 @@ def main():
     parser.add_argument("--degree", type=int, default=16)
     parser.add_argument("--tolerance", type=float, default=1e-22)
     args = parser.parse_args()
-    begin = time.process_time()
-    setting = Setting(args.case)
-    print(f"{args.case}: rough trajectory {time.process_time() - begin:.0f} CPU s, floor at {setting.reference:.2e} s", flush=True)
-    begin = time.process_time()
-    path = setting.path(args.degree, args.tolerance)
-    lengths = np.diff(path.times())
-    ctx.prec = FINE
-    print(f"degree {args.degree}, tolerance {args.tolerance:g}: {len(path)} pieces, {lengths.min():.1e} to {lengths.max():.1e} s, "
-          f"{time.process_time() - begin:.0f} CPU s; largest jump {max(path.jumps(), default=0)}")
-    print(f"delay (not proven) {path.delay(setting.target).mid().str(30, radius=False)} s")
+
+    def run():
+        begin = time.process_time()
+        setting = Setting(args.case)
+        print(f"{args.case}: rough trajectory {time.process_time() - begin:.0f} CPU s, floor at {setting.reference:.2e} s", flush=True)
+        begin = time.process_time()
+        path = setting.path(args.degree, args.tolerance)
+        lengths = np.diff(path.times())
+        ctx.prec = FINE
+        print(f"degree {args.degree}, tolerance {args.tolerance:g}: {len(path)} pieces, {lengths.min():.1e} to {lengths.max():.1e} s, "
+              f"{time.process_time() - begin:.0f} CPU s; largest jump {max(path.jumps(), default=0)}")
+        print(f"delay (not proven) {path.delay(setting.target).mid().str(30, radius=False)} s")
+    return verdict(run)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

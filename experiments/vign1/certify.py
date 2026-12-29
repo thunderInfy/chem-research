@@ -20,7 +20,7 @@ from check_frame import DEGREE, pack  # noqa: E402
 from collocation import Setting  # noqa: E402
 from chemcert.source import Source  # noqa: E402
 from scaling import CASES  # noqa: E402
-from search import TICK, nearest, problem_of  # noqa: E402
+from search import TICK, nearest, problem_of, verdict  # noqa: E402
 
 WIDTH = 1  # the tube: enclose.WIDTHS[1] = 1e-10
 
@@ -67,11 +67,14 @@ def main():
     parser.add_argument("out")
     parser.add_argument("--bits", type=int, default=36)
     args = parser.parse_args()
-    problem, parts, interval, error = prepare(args.case)
-    text = json.dumps(certificate(problem, parts, interval, args.bits, 1e-26), separators=(",", ":"))
-    Path(args.out).write_text(text + "\n")
-    print(f"{args.out}: {len(text) / 1e6:.2f} MB, {sum(parts)} parts, bound on the error of the delay {error:.1e} s")
+
+    def run():
+        problem, parts, interval, error = prepare(args.case)
+        text = json.dumps(certificate(problem, parts, interval, args.bits, 1e-26), separators=(",", ":"), allow_nan=False)
+        Path(args.out).write_text(text + "\n")
+        print(f"{args.out}: {len(text) / 1e6:.2f} MB, {sum(parts)} parts, bound on the error of the delay {error:.1e} s")
+    return verdict(run)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
