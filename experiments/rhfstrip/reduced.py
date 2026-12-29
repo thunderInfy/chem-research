@@ -208,7 +208,7 @@ def inputs():
     return z, cases
 
 
-def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), shapes=None):
+def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), shapes=None, hi=26):
     """The rows of estimate.hcp for given (t, c_w), with the parts of the width. shapes: {case: grids}, to be tried in this order until one
     fits, in place of the bisection for each ratio."""
     z, cases = inputs()
@@ -221,7 +221,7 @@ def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), shapes
             p = cls(c.A, 2, TOP, NU, PAIRS, [(t, x * f) for t, x in cs], points)
             if shapes is None:
                 shape = lambda m: screen.mesh(c.A, m, screen.third(c.A, m, ratio * natural))
-                m = es.smallest(p, args[0], shape, *args[1:], hi=200 if cls is es.Direct else 26)
+                m = es.smallest(p, args[0], shape, *args[1:], hi=200 if cls is es.Direct else hi)
                 if not m:
                     continue
                 w = es.width(p, shape(m), *args, True)
@@ -372,11 +372,13 @@ def whole(c, m, m3):
 
 def onemu(c, m, m3, name):
     """The three cases with one mu, at every orbit of the grid m x m x m3 (the k0 of larger grids lie between them). Tries the
-    grids from the one of all_shapes on, by the number of orbits, until one fits."""
+    grids from the one of all_shapes on, by the number of orbits, until one fits. The coarser lists of vertices go by ratios, see the plan."""
     use_list(c, name)
     _, points, _ = bands(c, m, m3)
     old = stored()["all_shapes"]
-    names = ("low", "central", "high") if name == "fine" else ("central",)
+    if name != "fine":                                                                     # the central case only, by bisection along two ratios m3/m1
+        return save(f"one_mu-{name}", run(c, points, slopes(MORE_TS), ("central",), OneMu, (1.1, 1.22), hi=36))
+    names = ("low", "central", "high")
     lists = {x: grids(c, (old[f"{x}_grid"][2], 900), 1.02 * old[f"{x}_eta_h_rel_t"][1]) for x in names}
     save(f"one_mu-{name}", run(c, points, slopes(MORE_TS), names, OneMu, shapes=lists))
 

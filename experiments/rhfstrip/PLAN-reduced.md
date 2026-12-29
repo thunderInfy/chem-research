@@ -57,3 +57,8 @@ is too narrow, and rounding m3 up along a ratio skips grids. Hence:
 
 Two shortcuts, both checked on the central row with the old c_w (`control_memo`: same grid and cost, width 0.5 % larger): a strip found once for the same
 h, rel, t and k0 is reused by the other cases, and the bisection starts from 26 in place of 200.
+
+## Added 2026-12-29, after step 5 and the first grid of step 6
+With (Z16) the strip at 20 × 20 × 13 is 0.099 in place of 0.125, so the grid that fits is far above 308 orbits, and trying all shapes on the way would take
+hours. Step 6 therefore bisects m1 along two ratios m3/m1, 1.1 and 1.22 times that of the lattice (1.22 is the best one of step 3). The cost found is one
+that suffices; another shape may be somewhat cheaper. Step 5 is not touched by this: it was done over all shapes, and the first one fitted.
