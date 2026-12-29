@@ -295,6 +295,29 @@ def test_repeated_reactions_without_a_mark_are_listed():
     assert read(twice.format("DUP\n")).remarks == ()
 
 
+PLOG_LINE = "{} 1.0E10 0 0\nPLOG/1 1.0E10 0 0/\nPLOG/10 1.0E10 0 0/\n"
+
+
+@pytest.mark.parametrize("first, second, same", [
+    (PLOG_LINE.format("A+B+M=D2+M"), PLOG_LINE.format("A+B=D2"), True),
+    (PLOG_LINE.format("D2+M=A+B+M"), PLOG_LINE.format("A+B=D2"), True),
+    (PLOG_LINE.format("A+B+M=D2+M"), "A+B=D2 1.0E10 0 0\n", True),
+    (PLOG_LINE.format("A+B+M=>D2+M"), PLOG_LINE.format("D2=>A+B"), False),
+    (PLOG_LINE.format("A+B+M=D2+M"), "A+B+M=D2+M 1.0E10 0 0\n", False),  # this M is a third body
+    (PLOG_LINE.format("A+B+M=D2+M"), "A+B(+M)=D2(+M) 1.0E10 0 0\nLOW/1 0 0/\n", False),
+    ("A+B+M=D2+M 1.0E10 0 0\n", "A+B=D2 1.0E10 0 0\n", False)])
+def test_m_on_a_plog_line_does_not_make_another_reaction(first, second, same):
+    """The collision check adds up what is the same reaction here."""
+    for pair in (first, second), (second, first):
+        found = read("".join(pair))
+        lines = [r.line for r in found.reactions]
+        assert m.undeclared_repeats(found.reactions) == ([tuple(lines)] if same else [])
+        assert [r for r in found.remarks if "not all marked DUPLICATE" in r] == (
+            [f"the same reaction on lines that are not all marked DUPLICATE, each counted: {lines[0]} and {lines[1]}"] if same else [])
+        marked = read("".join(text + "DUPLICATE\n" for text in pair)).remarks
+        assert any("no other line has the same reaction" in r for r in marked) != same
+
+
 def test_a_duplicate_mark_without_a_partner_is_listed():
     alone, = read("A=B 1.0E10 0 0\nDUP\nA=C 1.0E10 0 0").remarks
     assert alone == "marked DUPLICATE, but no other line has the same reaction: 8"

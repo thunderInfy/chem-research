@@ -451,15 +451,26 @@ def undeclared(mechanism, entries):
             and not {int(line) for line in e.name.split(":")[0].split("+")} <= marked]
 
 
+def is_plog(reaction):
+    return "PLOG" in reaction.keywords
+
+
+def sides(reaction):
+    """(left, right) as they count for the reaction and its rate. M on a PLOG line is a label, not a third body: the table gives k at each
+    pressure. It is left out here, and only here; the reader has made sure that it is on both sides."""
+    return tuple({name: count for name, count in side.items() if name != "M"} if is_plog(reaction) else side
+                 for side in (reaction.left, reaction.right))
+
+
 def _repeats(reactions):
     """Pairs of lines with the same reaction, whatever their rate laws. A line with M, (+M) or (+species) is another reaction than one
-    without, and so is the backward one if both lines are irreversible."""
+    without, except for the M of a PLOG line, and so is the backward one if both lines are irreversible."""
     seen = {}
     for r in reactions:
-        left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
+        left, right = (tuple(sorted(side.items())) for side in sides(r))
         same = seen.setdefault((r.collider, frozenset((left, right))), [])
         for other in same:
-            backwards = tuple(sorted(other.left.items())) != left
+            backwards = sides(other)[0] != sides(r)[0]
             if not (backwards and r.arrow == other.arrow == "=>"):
                 yield other, r
         same.append(r)

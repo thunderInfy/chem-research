@@ -40,7 +40,7 @@ from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, 
                                     log_ball, temperature)
 from chemcert.check import Rejected, exact, interval, read_json, require
 from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
-                                _mass_action, blank_phase_lines, condensed, imbalance, mechanism_of, plog_table)
+                                _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
 from chemcert.reader import read_thermo
 from chemcert.source import Source, run
 from chemcert.transport import ATOMIC_WEIGHTS, transport_of
@@ -377,15 +377,10 @@ class Ratio:
 # --- The directions to test ---
 
 def ways(r):
-    """Both directions of a reaction line: (f or r, reactants, products, class, the printed rate it is computed from). A PLOG
-    line loses its M here, and only here; the reader has made sure that it is on both sides."""
-    left, right = ({n: v for n, v in side.items() if n != "M"} if is_plog(r) else side for side in (r.left, r.right))
+    """Both directions of a reaction line: (f or r, reactants, products, class, the printed rate it is computed from)."""
+    left, right = sides(r)
     yield "f", left, right, FORWARD, r.forward
     yield "r", right, left, *((EXPLICIT, r.reverse) if r.reverse else (THERMAL, r.forward))
-
-
-def is_plog(r):
-    return PLOG in r.keywords
 
 
 def channel(r, way, kind, rate):
