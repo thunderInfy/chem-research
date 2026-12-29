@@ -4,7 +4,7 @@
 
 check_frame.py opens the mechanism file once for the SHA-256 and again for the reactions. Here "the file" is a named pipe. The first
 reading gives the hydrogen mechanism with the prefactor of h+o2 = o+oh doubled, all later ones the true mechanism. The certificate is the
-committed one with the hash of the doubled mechanism in it. Its interval is false for that mechanism, whose delay is about half.
+committed one with the hash of the doubled mechanism in it. Its interval is false for that mechanism, whose delay is 4.57e-05 s.
 About 80 s."""
 import json
 import os

@@ -1,0 +1,126 @@
+# Attack on the moving-frame checker for ignition delays
+
+**One hole, and it is not in the mathematics.** `check_frame.py` opens the mechanism file twice, once for its SHA-256 and once for the reactions.
+If the two readings differ, it prints VERIFIED for a mechanism that it did not use. A named pipe does this every time, without a race. With
+ordinary files that nobody changes during the run, no attack made it say VERIFIED for something false.
+
+The committed certificates are not affected: the reruns below used ordinary files. The hole should still be closed, by reading each file once
+and using the same bytes for the hash and the parser. We did not change the checker.
+
+Labels: *proven* (by reading the code), *tested* (we ran it), *guess*.
+
+## Reruns
+
+| Certificate | Verdict | Interval, s | CPU time |
+|---|---|---|---|
+| Hydrogen, committed | VERIFIED | [7.82903318798869796546342e-05, 7.82903318798869796546503e-05], inside the expected one | 69 s |
+| Methane, GRI-Mech 3.0, SHA-256 `c98f37c1...a40205` as expected | VERIFIED | [1.10020155838986887224850e-03, 1.10020155838986887224882e-03], the expected one digit for digit | 4663 s |
+
+This is the same checker on the same files. It shows that the result can be reproduced, not that it is correct.
+
+## Attacks
+
+"Known" is a small problem with an exact solution (delay ln 2), "cubic" one whose exact path crosses the threshold three times. Tests are in
+`tests/test_vign1_attack_frame.py`.
+
+| Attack | Expected | Result |
+|---|---|---|
+| Mechanism file that differs between hash and parser | rejected | **VERIFIED, false** (finding 1) |
+| Hydrogen path, frame and interval for a problem with one number changed: two rate constants, T0, pressure, n2, rise; 1e-3 to 1.5e-22 relative (10 false claims) | rejected | all rejected; of two true ones, one passes |
+| Known problem, certificate unchanged, rate or start changed by ±2^-20 to ±2^-51 | rejected when false | rejected from 2^-48 up; 2^-51 passes and is true |
+| Interval moved by 2 widths, with S, tube, floor, aim, order free (14 choices, 1e-300 to 1e300, denormals) | rejected | rejected |
+| Second or third crossing given as the first; a maximum that only touches the threshold; a ≥ b, b beyond the end, rise ≤ 0, chain without its first piece; tube across the NASA breakpoint | rejected | rejected |
+| P singular between the five points but not at them; 250 random P against samples | rejected; bounds hold | rejected; hold |
+| P times a constant matrix, columns mixed, products beyond 64 bits | true claims only | true claims only |
+| About 195 forged files: every field with wrong type, sign, size, length, NaN, infinity, 10^400; pieces and cuts missing, doubled, reversed; bad encodings | rejected, or the same true interval | as expected |
+| Repeated JSON names, unknown fields | printed claim is the checked one | yes: the last name counts, unknown fields are ignored |
+| `up` near overflow, underflow and denormals | never below the exact value | holds |
+| Proposals for w: falling, zero, negative, NaN, infinite, a little too flat (11 kinds); no w at any depth | rejected | rejected |
+| Halved steps, replayed with exact fractions | no gap, right h, w never falls | holds |
+| `python -O`; `--jobs 2` against 1, known problem and hydrogen | same verdict, same interval | the same, digit for digit |
+| Worker process killed | no VERIFIED | no verdict, but the program waits for ever (finding 3) |
+
+The second engine also moved one coefficient of T by 2^-141 K: that passes, rightly, because the path is still a valid centre.
+
+**What came closest**, apart from finding 1. The hydrogen certificate for a mechanism whose prefactor of h+o2 = o+oh is larger by 1.5e-22 of itself. That
+moves the delay by 1.3 half widths, just out of the interval, and it is rejected at the event. A change of 2e-23 leaves the claim true and is
+rejected as well, so the bound is not sharp there. Reproduce: `uv run python experiments/vign1/attack_neighbours.py` (about 25 CPU minutes).
+It replaces the checker's rule for *where* to split a part, not its bounds, because the original rule splits in vain for 20 minutes per
+problem. A first version did not split at all and rejected even the unchanged problem; we discarded it.
+
+## Findings
+
+1. **Hash and parser read the file separately** (tested; makes a false claim pass; needs a pipe, or a file that changes during the run).
+   `check.py:61` hashes, `check.py:68` opens again. The certificate file is also read twice (`check_frame.py:496` and `:516`), so the printed hash of
+   the certificate can be wrong as well. Reproduce: `uv run python experiments/vign1/attack_two_readings.py` (it prints VERIFIED,
+   7.829e-05 s, with the hash of a mechanism whose prefactor of h+o2 = o+oh is doubled and whose delay is 4.571e-05 s by Cantera; as an ordinary file
+   the same mechanism is rejected). Test: `test_the_hash_is_that_of_the_mechanism_used`, `xfail(strict=True)`.
+2. **The coefficient of a third body is dropped without a remark** (tested; can mislead). `h2+0.5m = h+h+0.5m` and `0m` are read as `+m`; `2m` is
+   rejected. Cantera's converter reads all three as one collider. The files we use have no such line, so this is about the words "exactly as
+   printed". Reproduce: `pytest tests/test_vign1_attack_frame.py -k third_body`.
+3. **Some inputs end without a verdict** (tested, except the last). A killed worker leaves `--jobs 2` waiting for ever, and `tick = 10**400` fills the memory.
+   MemoryError and RecursionError would give a traceback instead of UNKNOWN (by reading). None of these prints VERIFIED.
+   Reproduce the first: `pytest ... -k process_that_dies`.
+4. **Printed numbers** (proven; cosmetic). The margins are plain doubles, not certified; the decisions use balls. The time given for a margin is
+   the start of its subinterval. The printed width, 1.60e-26 s, is less than the difference of the printed ends, 1.61e-26 s (rounding).
+5. **Arithmetic that is assumed** (proven that it is not checked; no failure found). `up` needs gradual underflow and a correct `nextafter`. A
+   process with denormals flushed to zero would break it (guess).
+
+## The five questions about the code, and halving
+
+Both readings agree: (1) the parts cover [0, b] without a gap, by integers, and each starts from the bound of the one before plus the jump;
+(2) w is checked by the inequalities alone, so a bad proposal can only cause a rejection; (3) the *first* crossing is enclosed, and later ones
+are not excluded by the verdict; (4) rate constants are exact fractions, falloff and efficiencies included, except for finding 2; (5) not
+checked: findings 1 and 5, and that the problem in the certificate is the one the reader has in mind.
+
+Halving (proven and tested): the position is an integer on a grid of 2^12 units per full step. A failed attempt changes only the depth. An
+accepted step moves on by the length that was checked, and the end must be met exactly. w is replaced only after all checks of a step.
+
+## The proof, and the note against the code
+
+The second engine found no wrong inequality and no bound in the wrong direction for the checks 1 to 6. Each holds on the whole part, not only at
+sample points. In check 3 the code asks for more than the note: |I - VP| < 1/2 instead of 1. Sentences in `validated-ignition.md` that should change, by line:
+
+| Line | Says | Should say |
+|---|---|---|
+| 13, 238, 428 | not attacked by a second engine | attacked, see here |
+| 34 | rise ≤ 0: "nothing to wait for" | true for 0; a target below T0 may be reached later or never. The check is right |
+| 48 | list of trusted parts | add NumPy doubles with gradual underflow, and that the files do not change during the run |
+| 54 | positive heat capacity is needed and checked | the code checks that it is not zero, which is enough |
+| 105, 201 | only x(0) has a jump, its rounding | for hydrogen that jump is exactly 0 |
+| 114 | "depends linearly on A" | affine: there is also -P⁻¹P'. The conclusion holds |
+| 203 | 10 times wider than needed | 8.6 times, by the second engine's calculation |
+| 228 | raises w by an amount that looks only at M_ii | the size of the residual, which depends on the coupled system, enters too |
+| 234 | the longer step is tried again after both halves | the longer *length* is, from the next position |
+| 255 | rejects certificates with a changed coefficient | those tried; a small enough change is harmless and passes |
+
+**Wording question.** The note is right. The code divides (w' - (M w + g)) by |w'| + |M w + g|, so 7.3e-10 is about 1.5e-9 of w'.
+
+## f and J against Cantera
+
+Constant volume, five states on the hydrogen path. Both use R = 8.31446261815324 J/(mol K) and 1 cal = 4.184 J; ours counts in mol/cm³,
+Cantera in kmol/m³. Here also the amounts of the base species, the energy and the derivatives come from Cantera alone. J is relative to the
+largest |J_ij x_j| of its row and is limited by the difference quotients. Reproduce: `uv run python experiments/vign1/attack_cantera.py`.
+
+| t, s | 6.5e-11 | 2.9e-08 | 2.8e-06 | 5.7e-05 | 7.8e-05 |
+|---|---|---|---|---|---|
+| T, K | 1100.00 | 1100.00 | 1100.00 | 1100.69 | 1497.55 |
+| f | 5.9e-14 | 1.2e-15 | 1.0e-14 | 5.3e-15 | 1.6e-13 |
+| J | 8.9e-11 | 8.0e-11 | 2.8e-10 | 6.5e-10 | 1.4e-09 |
+
+No finding. A first version differed by up to 49 % in the T column; that was our error (Cantera sets negative amounts to 0 without a message).
+
+## Not attacked
+
+- The methane certificate was only rerun: no forgeries, no comparison of f and J for GRI-Mech 3.0.
+- python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
+- `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
+- The full hydrogen run with wrong proposals for w: that was done on small matrices only.
+
+## Engines
+
+The runs, the tests and this note: Claude Code (claude-opus-5-6). The reading: Codex CLI 0.177.3, default model of our installation (documented
+as gpt-6.3-astra; the log does not name it), effort xhigh. Run 1 had the code without the note: 17 commands, 2.06 M input tokens (2.00 M
+cached), 19 k output. Run 2 had the note and the answer of run 1: 18 commands, 2.23 M input (2.15 M cached), 17 k output.
+The read-only sandbox of the CLI was *not* active, because our wrapper turns it off. Folder
+permissions and the prompt took its place, and the logs show no command outside the folder. Prompts: `attack-moving-frame-prompts.md`.
