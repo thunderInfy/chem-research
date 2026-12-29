@@ -1,7 +1,7 @@
 """Cantera's ignition delay at several tolerances against the interval of a hydrogen certificate. Run check.py on it first.
 
     uv run python experiments/vign1/compare.py out/h2.json [more certificates]
-    uv run python experiments/vign1/compare.py {gri30-c2,gri30} DELAY    against a delay in seconds, for example of collocation.py
+    uv run python experiments/vign1/compare.py {gri30-c2,gri30,gri30-10atm} DELAY    against a delay in seconds
 
 Each delay is the root of T(t) = T0 + rise by Newton steps, with a new integration from t = 0 for every step."""
 import json
@@ -42,7 +42,7 @@ def delay(path, problem, rtol, atol, guess):
 def methane(case, reference):
     """The cases of scaling.py. Only AR, which is absent, has its Tmid above 1500 K, so Cantera uses the same NASA range as we do.
     As in case_reactor, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
-    files, t0, moles, _ = CASES[case]
+    files, t0, pressure, moles, _ = CASES[case]
     with tempfile.TemporaryDirectory() as folder:
         name = str(Path(folder) / "gri30.yaml")
         ck2yaml.convert(*map(str, files), out_name=name, quiet=True, permissive=True)
@@ -51,21 +51,21 @@ def methane(case, reference):
     def small(species):
         atoms = whole.species(species).composition
         return not atoms.get("N") and atoms.get("C", 0) < 3
-    kept = [r for r in whole.reactions() if case == "gri30" or all(
+    kept = [r for r in whole.reactions() if case != "gri30-c2" or all(
         small(s) for s in {*r.reactants, *r.products} if r.reactants.get(s, 0) != r.products.get(s, 0))]
 
     def gas():
         return ct.Solution(thermo="ideal-gas", kinetics="gas", species=whole.species(), reactions=kept)
-    print(f"{case}: {len(kept)} reactions, reference {reference:.15e} s; Cantera {ct.__version__}; Tmid at most "
+    print(f"{case}: {len(kept)} reactions, {pressure} Pa, reference {reference:.15e} s; Cantera {ct.__version__}; Tmid at most "
           f"{max(s.thermo.coeffs[0] for s in whole.species() if s.name != 'AR'):g} K")
-    problem = dict(t0=t0, rise=400, pressure=101325, moles=moles)
+    problem = dict(t0=t0, rise=400, pressure=pressure, moles=moles)
     for rtol, atol, label in TOLERANCES:
         t = delay(gas, problem, rtol, atol, reference)
         print(f"  {label:9} rtol {rtol:.0e} atol {atol:.0e}: {t:.15e} s, relative distance {(t - reference) / reference:+.1e}", flush=True)
 
 
 def main():
-    if len(sys.argv) == 3 and sys.argv[1] in ("gri30-c2", "gri30"):
+    if len(sys.argv) == 3 and sys.argv[1] in CASES and sys.argv[1] != "h2":
         return methane(sys.argv[1], float(sys.argv[2]))
     with tempfile.TemporaryDirectory() as folder:
         path = str(Path(folder) / "h2.yaml")

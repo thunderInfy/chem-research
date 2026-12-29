@@ -1,6 +1,6 @@
 """What a certificate would cost for a larger mechanism, and how fast its bound b) would grow. Floats and timings, no proof.
 
-    uv run python experiments/vign1/scaling.py {h2,gri30-c2,gri30} [--points 8]
+    uv run python experiments/vign1/scaling.py {h2,gri30-c2,gri30,gri30-10atm} [--points 8]
 
 One NASA range per species is used, the one that holds at T0, also beyond Tmid: good enough for growth and timings, not for a
 proof. gri30-c2 is GRI-Mech 3.0 without the reactions of nitrogen and C3 species, a stand-in for a mechanism of 30 species.
@@ -30,10 +30,13 @@ from reactor import Reactor  # noqa: E402
 from search import AIR, CACHE, H2_FILES, taylor  # noqa: E402
 
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
-CASES = {  # files, T0, moles, base species
-    "h2": (H2_FILES, 1100, AIR, ["h2", "o2", "h2o"]),
-    "gri30-c2": ((CACHE / "grimech30.dat", CACHE / "thermo30.dat"), 1500, METHANE, ["CH4", "O2", "H2O", "CO2"]),
-    "gri30": ((CACHE / "grimech30.dat", CACHE / "thermo30.dat"), 1500, METHANE, ["CH4", "O2", "H2O", "N2", "CO2"]),
+GRI30 = CACHE / "grimech30.dat", CACHE / "thermo30.dat"
+ATM = 101325  # Pa
+CASES = {  # files, T0, pressure in Pa, moles, base species
+    "h2": (H2_FILES, 1100, ATM, AIR, ["h2", "o2", "h2o"]),
+    "gri30-c2": (GRI30, 1500, ATM, METHANE, ["CH4", "O2", "H2O", "CO2"]),
+    "gri30": (GRI30, 1500, ATM, METHANE, ["CH4", "O2", "H2O", "N2", "CO2"]),
+    "gri30-10atm": (GRI30, 1500, 10 * ATM, METHANE, ["CH4", "O2", "H2O", "N2", "CO2"]),
 }
 
 
@@ -58,14 +61,14 @@ def step(rows, tolerance, h):
 
 
 def case_reactor(case):
-    files, t0, moles, base = CASES[case]
+    files, t0, pressure, moles, base = CASES[case]
     mechanism, thermo = read_mechanism(files[0].read_text(encoding="latin-1")), read_thermo(files[1], skip_unreadable=True)
     if case == "gri30-c2":
         def small(name):
             atoms = thermo.species[name].composition
             return not atoms.get("N") and atoms.get("C", 0) < 3
         mechanism = dataclasses.replace(mechanism, reactions=[r for r in mechanism.reactions if all(map(small, r.nu))])
-    return Reactor(mechanism, thermo, Fraction(t0), Fraction(101325), {n: Fraction(v) for n, v in moles.items()}, base)
+    return Reactor(mechanism, thermo, Fraction(t0), Fraction(pressure), {n: Fraction(v) for n, v in moles.items()}, base)
 
 
 def trajectory(reactor, rtol=1e-7, atol=1e-10):
@@ -99,14 +102,14 @@ def main():
     parser.add_argument("--settle", type=int, default=5, help="Taylor steps before a step size is measured: they damp the error "
                         "of the float trajectory in the fast directions, which shortens the steps")
     args = parser.parse_args()
-    t0 = CASES[args.case][1]
+    _, t0, pressure, *_ = CASES[args.case]
     reactor = case_reactor(args.case)
     at = reactor.at(float)
     n = len(reactor.variables)
     path = trajectory(reactor)
     end = path.t[-1]
-    print(f"{args.case}: {n} variables, {len(reactor.reactions)} reactions, {t0} K, 1 atm; T0 + 400 K at {end:.4e} s; NASA window "
-          f"({float(reactor.t_low):.0f}, {float(reactor.t_high):.0f}) K")
+    print(f"{args.case}: {n} variables, {len(reactor.reactions)} reactions, {t0} K, {pressure / ATM:g} atm; T0 + 400 K at "
+          f"{end:.4e} s; NASA window ({float(reactor.t_low):.0f}, {float(reactor.t_high):.0f}) K")
 
     times, values = equal_steps(path, args.steps)
     size = np.maximum(np.abs(values).max(1), 1e-25)

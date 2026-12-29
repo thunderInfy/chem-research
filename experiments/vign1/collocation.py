@@ -1,7 +1,7 @@
 """A polynomial path x(t) close to the solution of a stiff ignition problem, with a small defect p' - f(p). Untrusted search code:
 nothing here says how far x(t) is from the solution; closing.py estimates that.
 
-    uv run python experiments/vign1/collocation.py {h2,gri30-c2,gri30} [--degree 16] [--tolerance 1e-22]
+    uv run python experiments/vign1/collocation.py {h2,gri30-c2,gri30,gri30-10atm} [--degree 16] [--tolerance 1e-22]
 
 Piece after piece from t = 0, each a polynomial in s = (t - start) / length on [0, 1] that starts at the last value of the one
 before and satisfies p' = f(p) at the Radau points (the right end is one of them). Newton's method with the Jacobian at every
@@ -295,7 +295,8 @@ class Setting:
         code = [Batch, batch, radau, Rule, collocate, Chain.delay, solve, pieces_step, Setting.__init__, Setting.guess, trajectory]
         here = Path(__file__).parent
         text = "".join(map(inspect.getsource, code)).encode() + b"".join(
-            p.read_bytes() for p in (here / "reactor.py", here / "scaling.py", *CASES[self.case][0])) + repr((BITS, LINEAR, FINE)).encode()
+            p.read_bytes() for p in (here / "reactor.py", here / "scaling.py", *CASES[self.case][0])) + repr(
+            (BITS, LINEAR, FINE, CASES[self.case][2])).encode()
         file = OUT / f"path-{self.case}-{degree}-{tolerance:g}-{hashlib.sha256(text).hexdigest()[:12]}.jsonl"
         OUT.mkdir(exist_ok=True)
         stored = [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []

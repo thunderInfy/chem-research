@@ -1,8 +1,8 @@
 """Stores what `check_frame.local` returns, so that `march` can be repeated in minutes. For diagnosis only: nothing here is a verdict,
 and check_frame.py never reads these files.
 
-    uv run python experiments/vign1/stored.py store CERTIFICATE.json {h2,gri30-c2,gri30} [--jobs 2]
-    uv run python experiments/vign1/stored.py march CERTIFICATE.json {h2,gri30-c2,gri30} [--rows DIR] [--calls CALLS.npz]
+    uv run python experiments/vign1/stored.py store CERTIFICATE.json {h2,gri30-c2,gri30,gri30-10atm} [--jobs 2]
+    uv run python experiments/vign1/stored.py march CERTIFICATE.json {h2,gri30-c2,gri30,gri30-10atm} [--rows DIR] [--calls CALLS.npz]
 
 One file per subinterval in out/rows-<certificate>-<checker>, the first 16 hex digits of the two SHA-256. `store` skips what is there.
 `march` needs rows made by the same checker; with --rows, by another one whose `local` was compared by hand."""

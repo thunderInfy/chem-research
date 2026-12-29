@@ -1,6 +1,7 @@
 """Would the bound of enclose.py close on the path of collocation.py? A computation in floats around enclosed parts: no checker, no proof.
 
-    uv run python experiments/vign1/closing.py {h2,gri30-c2,gri30} [--degree 20] [--tolerance 1e-26] [--limit 0.1] [--nodes 32]
+    uv run python experiments/vign1/closing.py {h2,gri30-c2,gri30,gri30-10atm} [--degree 20] [--tolerance 1e-26]
+        [--limit 0.1] [--nodes 32]
 
 The error of x(t) is e = S P(t) z, and |z| stays below the solution of z' = M z + g. Here
   - x(t) is the path of collocation.py. Each subinterval of the frame is a dyadic part of one piece, and x on it is the restriction of
@@ -55,7 +56,7 @@ class OnPath(enclose.Problem):
         text = json.dumps([path.e, [[p["length"], p["p"]] for p in path.pieces]]).encode()
         here = Path(__file__).parent
         self.sources = [hashlib.sha256(text).hexdigest(), here / "reactor.py", limit, nodes, degree, START, self.size, self.floor,
-                        frames.moving_frame, frames.orthogonal, frames.Data, OnPath, Chain, batch, rate]
+                        frames.CASES[setting.case][2], frames.moving_frame, frames.orthogonal, frames.Data, OnPath, Chain, batch, rate]
         found = frames.kept(f"{setting.case}-onpath-{limit}-{nodes}", self.sources, lambda: self.make(nodes))
         self.where = [tuple(int(v) for v in row) for row in found["where"]]
         self.data = self.known(found["times"], found["js"], found["q"])

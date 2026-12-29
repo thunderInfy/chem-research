@@ -1,6 +1,6 @@
 """Writes the certificate that check_frame.py reads, from the parts of closing.py. A search: nothing here is trusted.
 
-    uv run python experiments/vign1/certify.py {h2,gri30-c2,gri30} OUT.json [--bits 36]
+    uv run python experiments/vign1/certify.py {h2,gri30-c2,gri30,gri30-10atm} OUT.json [--bits 36]
 
 The settings are the defaults of closing.py. The interval is the delay of the path minus and plus 10 times the bound that closing.py
 gives for its error at r = 1e-10, rounded outward to the tick, 2^-100 s."""
@@ -36,12 +36,12 @@ def cuts(where, pieces):
 def certificate(problem, parts, interval, bits, tolerance, order=20):
     """problem: OnPath. parts: of each subinterval. interval: a, b in ticks. bits of P after the binary point."""
     setting, path = problem.setting, problem.path
-    files, t0, moles, base = CASES[setting.case]
+    files, t0, pressure, moles, base = CASES[setting.case]
     keep = np.append((8 * np.arange(len(problem))[:, None] + np.arange(0, 8, 8 // DEGREE)).ravel(), 8 * len(problem))
     pieces = [dict(length=piece["length"], p=piece["p"], cuts=cut)
               for piece, cut in zip(path.pieces, cuts(zip(problem.where, parts), len(path)))]
     nodes = np.rint(problem.data.frames["fixed"][keep] * 2.0**bits).astype(np.int64)
-    stated = problem_of([Source.read(file) for file in files], t0, 101325, moles, base)
+    stated = problem_of([Source.read(file) for file in files], t0, pressure, moles, base)
     return dict(problem=stated, tick=TICK, order=order, a=interval[0], b=interval[1], e=path.e,
                 size=[float(v) for v in problem.size], floor=[float(v) for v in problem.floor], tube=enclose.WIDTHS[WIDTH],
                 aim=closing.ENOUGH * tolerance, pieces=pieces, frames=dict(bits=bits, data=pack(nodes)))

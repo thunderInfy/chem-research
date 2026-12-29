@@ -1,7 +1,7 @@
 """What bound c) of scaling.py costs a proof: moving coordinates that pay inside each step and at each joint. Floats only,
 proves nothing.
 
-    uv run python experiments/vign1/frames.py {h2,gri30-c2,gri30} [--steps 360 1260 5040]
+    uv run python experiments/vign1/frames.py {h2,gri30-c2,gri30,gri30-10atm} [--steps 360 1260 5040]
 
 An error is written e = S Q z, S a diagonal scaling and Q a frame, and z >= |its coordinates| is what a proof would carry.
 
@@ -298,7 +298,7 @@ def along(case):
 
 def prepare(case):
     here, scales = Path(__file__).parent, ("fixed", "moving")
-    sources = [along, GRID, START, here / "scaling.py", here / "reactor.py", *CASES[case][0]]
+    sources = [along, GRID, START, here / "scaling.py", here / "reactor.py", *CASES[case][0], CASES[case][2]]  # [2]: the pressure
     a = kept(case, sources, lambda: along(case))
     times, js, logs = a["times"], a["js"], {s: a[s] for s in scales}
 

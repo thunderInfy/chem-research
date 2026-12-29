@@ -1,6 +1,6 @@
 """Does the bound of frames.py survive when its matrix M is enclosed instead of sampled? No checker, no proof of anything about x.
 
-    uv run python experiments/vign1/enclose.py {turn,h2,gri30-c2,gri30} [--all] [--limit 0.1]
+    uv run python experiments/vign1/enclose.py {turn,h2,gri30-c2,gri30,gri30-10atm} [--all] [--limit 0.1]
 
 An error is written e = S P(t) z, S a fixed diagonal scaling and P a polynomial frame. |z| grows at most like z' = M z, with M
 above the comparison matrix of A = P^-1 (J~ P - P'), J~ = S^-1 J(x) S, at every time of a subinterval and every x in a tube.
