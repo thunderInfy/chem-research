@@ -7,10 +7,12 @@ Two problems with a known solution, so that every verdict can be compared with t
 What was tried and what came out is in notes/attack-moving-frame.md. The attacks of test_vign1_check_frame.py are not repeated."""
 import base64
 import copy
+import hashlib
 import json
 import lzma
 import math
 import os
+import re
 import subprocess
 import sys
 from fractions import Fraction
@@ -20,6 +22,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, arb_mat, arb_series, ctx
+from chemcert.source import Source
+from made_up import mechanism_text, sources, thermo_text
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
 NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify", "attack_cantera",
@@ -34,7 +38,7 @@ try:
     import certify
     import check_frame as cf
     import collocation
-    from check import Model, reactor_of, sha256
+    from check import Model, reactor_of
     from search import H2_FILES, hydrogen
 finally:
     sys.path.remove(str(HERE))
@@ -453,14 +457,15 @@ def program(known, monkeypatch, tmp_path, capsys):
     """main() on the text of a certificate of the problem `known`, with that problem in place of the reactor."""
     monkeypatch.setattr(cf, "reactor_of", lambda *names: None)
     monkeypatch.setattr(cf, "Model", lambda reactor: stiff())
-    monkeypatch.setattr(cf, "mechanism_of", lambda name: SimpleNamespace(remarks=[]))
-    monkeypatch.setattr(cf, "read_thermo", lambda name: SimpleNamespace(remarks=[]))
+    files = tmp_path / "mechanism", tmp_path / "thermo"
+    files[0].write_text(mechanism_text("A+B=>C+B 1.0E13 0 0"))
+    files[1].write_text(thermo_text())
     good = dict(known, problem=dict(t0="1", rise="0.5", pressure="1", moles={}, mechanism="", thermo=""))
 
-    def run(text):
+    def run(text, *flags):
         path = tmp_path / "certificate.json"
         path.write_bytes(text if isinstance(text, bytes) else text.encode())
-        monkeypatch.setattr(sys, "argv", ["check_frame.py", str(path), "mechanism", "thermo"])
+        monkeypatch.setattr(sys, "argv", ["check_frame.py", str(path), *map(str, files), *flags])
         with np.errstate(all="ignore"):
             code = cf.main()
         out = capsys.readouterr().out
@@ -593,17 +598,69 @@ def test_a_coefficient_of_the_third_body_is_ignored(tmp_path):
             with pytest.raises(ValueError, match="orders other than mass action"):
                 reactor_of(stated, path, H2_FILES[1])
 
+def other_file(name):
+    """The mechanism with one prefactor doubled, or the thermo file with another heat of formation."""
+    index = ["mechanism", "thermo"].index(name)
+    true = H2_FILES[index].read_bytes()
+    if name == "mechanism":
+        other = true.replace(b"h+o2 = o+oh    1.915E+14", b"h+o2 = o+oh    3.830E+14")
+    else:
+        lines = true.split(b"\n")
+        at = next(i for i, line in enumerate(lines) if line.split()[:1] in ([b"h2o"], [b"H2O"]))
+        assert lines[at + 2][79:80] == b"3"
+        lines[at + 2] = lines[at + 2][:4] + (b"1" if lines[at + 2][4:5] != b"1" else b"2") + lines[at + 2][5:]
+        other = b"\n".join(lines)
+    assert other != true and len(other) == len(true)
+    return index, other, true
+
 
 @needs_h2
-@pytest.mark.xfail(strict=True, reason="a hole: the mechanism is read once for its SHA-256 and again for the reactions; the two can differ")
 def test_the_hash_is_that_of_the_mechanism_used(tmp_path):
-    """The file is a named pipe: first a mechanism with one prefactor doubled, for the hash, then the true one. The full run prints VERIFIED
-    with the hash of the doubled mechanism, whose delay is 42 % shorter (attack_two_readings.py)."""
-    true = H2_FILES[0].read_bytes()
-    doubled = true.replace(b"h+o2 = o+oh    1.915E+14", b"h+o2 = o+oh    3.830E+14")
+    """The file is a named pipe: first a mechanism with one prefactor doubled, then the true one. When the file was opened once for its
+    SHA-256 and again for the reactions, the full run printed VERIFIED with the hash of the doubled mechanism, whose delay is 42 %
+    shorter (attack_two_readings.py)."""
+    _, doubled, true = other_file("mechanism")
     (tmp_path / "doubled.txt").write_bytes(doubled)
-    stated = {**hydrogen(), "mechanism": sha256(tmp_path / "doubled.txt")}
-    expected = reactor_of(stated, tmp_path / "doubled.txt", H2_FILES[1]).reactions
-    assert expected != reactor_of(hydrogen(), *H2_FILES).reactions
+    thermo = Source.read(H2_FILES[1])
+    plain = Source.read(tmp_path / "doubled.txt")
+    stated = hydrogen([plain, thermo])
+    expected = reactor_of(stated, plain, thermo).reactions
+    assert expected != reactor_of(hydrogen(sources(H2_FILES)), *sources(H2_FILES)).reactions
     attack_two_readings.serve(tmp_path / "pipe.txt", [doubled, true])
-    assert reactor_of(stated, tmp_path / "pipe.txt", H2_FILES[1]).reactions == expected
+    assert reactor_of(stated, Source.read(tmp_path / "pipe.txt"), thermo).reactions == expected
+
+
+@needs_h2
+@pytest.mark.parametrize("name", ["mechanism", "thermo"])
+def test_what_main_prints_is_about_the_file_it_used(tmp_path, monkeypatch, capsys, name):
+    """All of `main` but the proof: as an ordinary file and as a pipe that changes after the first reading, the same reactor and output."""
+    index, other, true = other_file(name)
+    problem = json.loads(attack_cantera.CERTIFICATE.read_text())["problem"]
+    certificate = tmp_path / "certificate.json"
+    certificate.write_text(json.dumps(dict(problem={**problem, name: hashlib.sha256(other).hexdigest()}, tick=100, order=20, a=1, b=2, pieces=[])))
+    used, original = [], cf.Model
+    monkeypatch.setattr(cf, "Model", lambda reactor: used.append(reactor) or original(reactor))
+    monkeypatch.setattr(cf, "examine", lambda *arguments: cf.Margins())
+
+    def run(path):
+        files = list(map(str, H2_FILES))
+        files[index] = str(path)
+        monkeypatch.setattr(sys, "argv", ["check_frame.py", str(certificate), *files])
+        assert cf.main() == 0
+        reactor, x = used.pop(), [arb(1500), *[arb(1e-7)] * 5]
+        return [str(v) for v in reactor.at(cf.ball).f(x)], re.sub(r"[0-9.]+ s\b.*", "", capsys.readouterr().out)
+    (tmp_path / "file").write_bytes(other)
+    (tmp_path / "pipes").mkdir()
+    attack_two_readings.serve(tmp_path / "pipes" / "file", [other, true, true])
+    plain, piped = run(tmp_path / "file"), run(tmp_path / "pipes" / "file")
+    assert plain == piped and hashlib.sha256(other).hexdigest() in plain[1]
+
+
+def test_the_printed_hash_is_that_of_the_certificate_checked(program, tmp_path, monkeypatch, capsys):
+    good, run = program
+    first, second = json.dumps(good).encode(), json.dumps(dict(good, a=0)).encode()
+    run(first)
+    attack_two_readings.serve(tmp_path / "pipe.json", [first, second])
+    monkeypatch.setattr(sys, "argv", ["check_frame.py", str(tmp_path / "pipe.json"), *sys.argv[2:]])
+    assert cf.main() == 0
+    assert f"Certificate pipe.json, SHA-256 {hashlib.sha256(first).hexdigest()}" in capsys.readouterr().out

@@ -13,7 +13,7 @@ import cantera as ct
 import numpy as np
 import pytest
 from cantera import ck2yaml
-from made_up import mechanism_text, thermo_text
+from made_up import mechanism_text, run_and_count, sources, thermo_text
 from scipy.integrate import quad
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +41,7 @@ def small(tmp_path_factory):
     files = folder / "mech.txt", folder / "therm.txt"
     files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000"))
     files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
-    return search(problem_of(files, 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *files), files
+    return search(problem_of(sources(files), 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *sources(files)), files
 
 
 def small_reference():
@@ -60,7 +60,7 @@ def small_reference():
 
 
 def test_small_system_against_quadrature(small):
-    a, b = check(small[0], *small[1])
+    a, b = check(small[0], *sources(small[1]))
     assert 0 < b - a < F(1, 10**12) * a
     assert abs(small_reference() / float(a) - 1) < 1e-12
 
@@ -132,16 +132,23 @@ def tampered(certificate):
 
 def test_tampered_certificates_are_rejected(small):
     certificate, files = small
-    check(certificate, *files)
+    check(certificate, *sources(files))
     wrong = []
     for name, other, message in tampered(certificate):
         try:
-            check(other, *files)
+            check(other, *sources(files))
             wrong.append(f"{name}: accepted")
         except Rejected as error:
             if not re.search(message, str(error)):
                 wrong.append(f"{name}: {error}")
     assert not wrong
+
+def test_each_file_is_opened_once(small, tmp_path):
+    path = tmp_path / "certificate.json"
+    path.write_text(json.dumps(small[0]))
+    code, out, opened = run_and_count(ROOT / "experiments" / "vign1" / "check.py", path, *small[1])
+    assert code == 0 and out.startswith("VERIFIED"), out
+    assert list(opened.values()) == [1, 1, 1], opened
 
 
 def test_interval_from_zero(small, tmp_path, monkeypatch, capsys):
@@ -173,7 +180,7 @@ def test_verdict_lists_what_the_readers_ignored(tmp_path, monkeypatch, capsys):
     files, path = (tmp_path / "mech.txt", tmp_path / "therm.txt"), tmp_path / "certificate.json"
     files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000") + "A+B=>C+C 1.0E13 0 0\n")
     files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)) + "a line after the end\n")
-    path.write_text(json.dumps(search(problem_of(files, 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *files)))
+    path.write_text(json.dumps(search(problem_of(sources(files), 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *sources(files))))
     monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
     assert main() == 0
     out = capsys.readouterr().out
@@ -191,7 +198,7 @@ def test_third_body_forms(tmp_path):
         text = mechanism_text(line + "\nA+B=>C+B 2.5E12 0 3000")
         files[0].write_text(text.replace("SPECIES\n", f"SPECIES\n{names} "))
         files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
-        return reactor_of(problem_of(files, 1100, 101325, {"A": "1"}, ["A", "C"]), *files)
+        return reactor_of(problem_of(sources(files), 1100, 101325, {"A": "1"}, ["A", "C"]), *sources(files))
     assert reactor("A+M=>B+M 1.0E13 0 3000").at(float).f([1100.0, 0.0])[1] > 0
     assert reactor("A+M=>B+M 1.0E13 0 3000\n" + ALL_ZERO).at(float).f([1100.0, 0.0]) == [0, 0]
     reactor("A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/")
@@ -230,7 +237,7 @@ def test_lines_that_do_not_say_one_thing(tmp_path):
 
     def reactor(lines):
         files[0].write_text(mechanism_text(lines + "\nA+B=>C+B 2.5E12 0 3000"))
-        return reactor_of(problem_of(files, 1100, 101325, {"A": "1"}, ["A", "C"]), *files)
+        return reactor_of(problem_of(sources(files), 1100, 101325, {"A": "1"}, ["A", "C"]), *sources(files))
     for lines in ACCEPTED.values():
         reactor(lines)
     wrong = []
@@ -251,7 +258,7 @@ def test_species_that_only_collides(tmp_path):
     files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
     for d2, rate in (("0.5", 0.5), (None, 0)):
         moles = {"A": "1", **({"D2": d2} if d2 else {})}
-        reactor = reactor_of(problem_of(files, 1100, 101325, moles, ["A", "C"]), *files)
+        reactor = reactor_of(problem_of(sources(files), 1100, 101325, moles, ["A", "C"]), *sources(files))
         c = float(reactor.start["A"])
         f, jacobian = reactor.at(float).f([1100.0, 0.0], True)
         assert reactor.variables == ["T", "B"]
@@ -264,19 +271,19 @@ def test_species_that_only_collides(tmp_path):
 def test_hydrogen():
     """A cheap certificate, wide enough for Cantera's default tolerances; its interval holds the one of 5e-15 relative width that
     the note reports."""
-    certificate = search(hydrogen(), *H2_FILES, 1e-9, degree=12, bits=60, order=12, growth_step=0.4, kelvin_step=8, box=0.01)
-    a, b = check(certificate, *H2_FILES)
+    certificate = search(hydrogen(sources(H2_FILES)), *sources(H2_FILES), 1e-9, degree=12, bits=60, order=12, growth_step=0.4, kelvin_step=8, box=0.01)
+    a, b = check(certificate, *sources(H2_FILES))
     assert (b - a) / a < F(1, 10**5)
     assert a < F(49622393099802876595695511, 2**99) < F(49622393099803136683655559, 2**99) < b
     piece = certificate["pieces"][60]
     piece["p"][0][0] += 2 * piece["w"][0][0][0] // 2**GUARD + 1
     with pytest.raises(Rejected, match="jump"):
-        check(certificate, *H2_FILES)
+        check(certificate, *sources(H2_FILES))
 
 
 @needs_h2
 def test_right_hand_side_and_jacobian(tmp_path):
-    reactor = reactor_of(hydrogen(), *H2_FILES)
+    reactor = reactor_of(hydrogen(sources(H2_FILES)), *sources(H2_FILES))
     ours = reactor.at(float)
     path = tmp_path / "h2.yaml"
     ck2yaml.convert(*map(str, H2_FILES), out_name=str(path), quiet=True, permissive=True)

@@ -18,6 +18,7 @@ import closing  # noqa: E402
 import enclose  # noqa: E402
 from check_frame import DEGREE, pack  # noqa: E402
 from collocation import Setting  # noqa: E402
+from chemcert.source import Source  # noqa: E402
 from scaling import CASES  # noqa: E402
 from search import TICK, nearest, problem_of  # noqa: E402
 
@@ -40,7 +41,8 @@ def certificate(problem, parts, interval, bits, tolerance, order=20):
     pieces = [dict(length=piece["length"], p=piece["p"], cuts=cut)
               for piece, cut in zip(path.pieces, cuts(zip(problem.where, parts), len(path)))]
     nodes = np.rint(problem.data.frames["fixed"][keep] * 2.0**bits).astype(np.int64)
-    return dict(problem=problem_of(files, t0, 101325, moles, base), tick=TICK, order=order, a=interval[0], b=interval[1], e=path.e,
+    stated = problem_of([Source.read(file) for file in files], t0, 101325, moles, base)
+    return dict(problem=stated, tick=TICK, order=order, a=interval[0], b=interval[1], e=path.e,
                 size=[float(v) for v in problem.size], floor=[float(v) for v in problem.floor], tube=enclose.WIDTHS[WIDTH],
                 aim=closing.ENOUGH * tolerance, pieces=pieces, frames=dict(bits=bits, data=pack(nodes)))
 

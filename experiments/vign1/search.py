@@ -19,7 +19,8 @@ from flint import arb, arb_poly, arb_series, ctx  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 from chemcert.check import Rejected  # noqa: E402
-from check import GUARD, Model, ball, dyadic, reactor_of, sha256, shifted, subinterval  # noqa: E402
+from chemcert.source import Source  # noqa: E402
+from check import GUARD, Model, ball, dyadic, reactor_of, shifted, subinterval  # noqa: E402
 from check_frame import euler  # noqa: E402
 
 CACHE = Path(__file__).resolve().parents[2] / "cache"
@@ -29,12 +30,13 @@ TICK = 100  # times are multiples of 2^-100 s
 
 
 def problem_of(files, t0, pressure, moles, base, rise="400"):
-    return dict(mechanism=sha256(files[0]), thermo=sha256(files[1]), t0=str(t0), pressure=str(pressure), moles=moles,
+    """files: mechanism and thermo, each a Source."""
+    return dict(mechanism=files[0].sha256, thermo=files[1].sha256, t0=str(t0), pressure=str(pressure), moles=moles,
                 base=base, rise=rise)
 
 
-def hydrogen(t0="1100", atm="1"):
-    return problem_of(H2_FILES, t0, Fraction(atm) * 101325, AIR, ["h2", "o2", "h2o"])
+def hydrogen(files, t0="1100", atm="1"):
+    return problem_of(files, t0, Fraction(atm) * 101325, AIR, ["h2", "o2", "h2o"])
 
 
 def nearest(x):
@@ -172,7 +174,8 @@ def main():
     parser.add_argument("--kelvin-step", type=float, default=2.0)
     parser.add_argument("--box", type=float, default=1e-4)
     args = parser.parse_args()
-    certificate = search(hydrogen(args.t0, args.atm), *H2_FILES, args.tolerance, args.degree, args.bits, args.order,
+    files = [Source.read(path) for path in H2_FILES]
+    certificate = search(hydrogen(files, args.t0, args.atm), *files, args.tolerance, args.degree, args.bits, args.order,
                          args.growth_step, args.kelvin_step, args.box)
     Path(args.out).parent.mkdir(exist_ok=True)
     Path(args.out).write_text(json.dumps(certificate))

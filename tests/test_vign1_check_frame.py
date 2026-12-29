@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, ctx
+from made_up import run_and_count, sources
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
 NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
@@ -303,11 +304,19 @@ def hydrogen():
 
 
 @needs_h2
-def test_hydrogen_passes(hydrogen, monkeypatch):
-    monkeypatch.setitem(sys.modules, "check_frame", cf)
-    a, b, margins = cf.check(hydrogen, *H2_FILES, jobs=2)
+def test_hydrogen_passes(hydrogen):
+    a, b, margins = cf.check(hydrogen, *sources(H2_FILES), jobs=2)
     assert 1e-5 < a < b < 2.1e-5
     assert margins["bound of |x - p| over the tube: largest"][0] < 1e-9
+
+
+@needs_h2
+def test_each_file_is_opened_once(hydrogen, tmp_path):
+    path = tmp_path / "certificate.json"
+    path.write_text(json.dumps(hydrogen))
+    code, out, opened = run_and_count(HERE / "check_frame.py", path, *H2_FILES, "--jobs", "2")
+    assert code == 0 and out.startswith("VERIFIED"), out
+    assert list(opened.values()) == [1, 1, 1], opened
 
 
 @needs_h2
@@ -318,7 +327,7 @@ def test_another_hydrogen_problem_is_rejected(hydrogen, key, value, message):
     c = copy.deepcopy(hydrogen)
     c["problem"][key] = value
     with pytest.raises(Rejected, match=message):
-        cf.check(c, *H2_FILES)
+        cf.check(c, *sources(H2_FILES))
 
 
 # --- The parts ---

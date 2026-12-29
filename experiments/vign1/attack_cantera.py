@@ -16,6 +16,7 @@ from cantera import ck2yaml
 from flint import arb, arb_poly, ctx
 
 sys.path.insert(0, str(Path(__file__).parent))
+from chemcert.source import Source  # noqa: E402
 from check import Model, dyadic, reactor_of  # noqa: E402
 from reactor import R  # noqa: E402
 from search import H2_FILES  # noqa: E402
@@ -74,7 +75,7 @@ class Cantera:
 def compare(fractions=(0.1, 0.32, 0.55, 0.77, 1)):
     """For five pieces: t, T, the largest relative difference of f, and that of J over the largest |J_ij x_j| of its row."""
     certificate = json.loads(CERTIFICATE.read_text())
-    model = Model(reactor_of(certificate["problem"], *H2_FILES))
+    model = Model(reactor_of(certificate["problem"], *map(Source.read, H2_FILES)))
     cantera = Cantera(certificate["problem"], model.reactor.free, model.reactor.base)
     pieces, out = certificate["pieces"], []
     for part in fractions:

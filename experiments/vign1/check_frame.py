@@ -30,8 +30,12 @@ bound of 6: T < T0 + rise on [0, a] and T > T0 + rise at b.
 Every bound is computed in ball arithmetic. NumPy holds upper bounds as doubles, rounded up, and proposes V (near P^-1) and w,
 which are then checked. Everything else in the certificate is only a choice: a bad one is rejected or gives a wider bound.
 
-Trusted: this file, reactor.py, check.py (`Model`, the readers of the problem), chemcert.mechanism and chemcert.reader, Python
-integers, python-flint; and that NumPy stores and returns the doubles it is given."""
+Each file is read once, and its hash, what is checked and what is printed come from the same bytes (chemcert.source). So nothing is
+assumed about the files staying as they are during the run.
+
+Trusted: this file, reactor.py, check.py (`Model`, the readers of the problem), chemcert.mechanism, chemcert.reader and
+chemcert.source; python-flint; Python; and that NumPy stores and returns the doubles it is given, small ones too (gradual
+underflow)."""
 import argparse
 import base64
 import json
@@ -50,10 +54,10 @@ import numpy as np  # noqa: E402
 from flint import arb, arb_mat, arb_poly, arb_series, ctx, fmpq, fmpq_mat  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
-from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE  # noqa: E402
 from chemcert.check import Rejected, exact, require  # noqa: E402
-from chemcert.reader import read_thermo  # noqa: E402
-from check import FINE, Model, ball, dyadic, mechanism_of, reactor_of, sha256, shifted, subinterval  # noqa: E402
+from chemcert.source import Source  # noqa: E402
+import check as single  # noqa: E402
+from check import FINE, Model, ball, dyadic, reactor_of, shifted, subinterval  # noqa: E402
 
 BITS = 96  # for M
 ORDER = 10  # of the Taylor expansion of J
@@ -460,7 +464,7 @@ def examine(model, certificate, target, jobs=1):
 
 
 def check(certificate, mechanism, thermo, jobs=1):
-    """The interval [a, b] in seconds, as Fractions, and the margins. Raises Rejected."""
+    """The interval [a, b] in seconds, as Fractions, and the margins. mechanism, thermo: each a Source. Raises Rejected."""
     try:
         problem = certificate["problem"]
         model = Model(reactor_of(problem, mechanism, thermo))
@@ -493,8 +497,9 @@ def main():
     args = parser.parse_args()
     begin = time.perf_counter()
     try:
-        certificate = json.loads(Path(args.certificate).read_text())
-        a, b, margins = check(certificate, args.mechanism, args.thermo, args.jobs)
+        sources = [Source.read(path) for path in (args.certificate, args.mechanism, args.thermo)]
+        certificate = json.loads(sources[0].text)
+        a, b, margins = check(certificate, *sources[1:], args.jobs)
     except (Rejected, ValueError) as error:
         print(f"UNKNOWN: rejected, {error}")
         return 1
@@ -509,16 +514,8 @@ def main():
     print(f"  {len(certificate['pieces'])} pieces, {len(cuts)} subintervals, {sum(parts for _, parts in cuts)} parts, "
           f"{time.perf_counter() - begin:.0f} s, {sum(spent):.0f} CPU s")
     for name, (value, where) in margins.items():
-        print(f"  {name} {value:.2e}, {where}")
-    print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
-          f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
-          f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
-    print(f"  Certificate {Path(args.certificate).name}, SHA-256 {sha256(args.certificate)}")
-    for name in ("mechanism", "thermo"):
-        print(f"  {name.capitalize()} {Path(getattr(args, name)).name}, SHA-256 {problem[name]}")
-    for part in (mechanism_of(args.mechanism), read_thermo(args.thermo)):
-        for remark in part.remarks:
-            print(f"  Reader: {remark}")
+        print(f"    {name} {value:.2e}, {where}")
+    single.print_inputs(*sources)
     return 0
 
 

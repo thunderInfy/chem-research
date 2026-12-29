@@ -25,7 +25,8 @@ from cantera import ck2yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_frame  # noqa: E402
-from check import Model, reactor_of, sha256, shifted, subinterval  # noqa: E402
+from chemcert.source import Source  # noqa: E402
+from check import Model, reactor_of, shifted, subinterval  # noqa: E402
 from check_frame import Rejected, check  # noqa: E402
 from search import H2_FILES  # noqa: E402
 
@@ -52,7 +53,7 @@ def files_and_problem(problem, what, change, folder):
         assert source.count(old) == 1
         mechanism = folder / f"{abs(hash((what, change)))}.txt"
         mechanism.write_text(source.replace(old, f"{head} {text(Fraction(number) * factor)}"), encoding="latin-1")
-        problem["mechanism"] = sha256(mechanism)
+        problem["mechanism"] = Source.read(mechanism).sha256
     elif what == "n2":
         problem["moles"]["n2"] = text(Fraction(problem["moles"]["n2"]) * factor)
     else:
@@ -99,7 +100,7 @@ def main():
     part, parts = map(int, (sys.argv[1] if len(sys.argv) > 1 else "0/1").split("/"))
     certificate = json.loads(CERTIFICATE.read_text())
     problem, half = certificate["problem"], Fraction(certificate["b"] - certificate["a"], 2 * 2**certificate["tick"])
-    check_frame.defect = split_as_for(Model(reactor_of(problem, *H2_FILES)))
+    check_frame.defect = split_as_for(Model(reactor_of(problem, *map(Source.read, H2_FILES))))
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         plain = delay(H2_FILES[0], problem, folder)
@@ -114,7 +115,7 @@ def main():
             mechanism, changed = files_and_problem(problem, what, change, folder)
             moved = slopes[what] * float(change) / float(half)
             try:
-                check({**certificate, "problem": changed}, mechanism, H2_FILES[1])
+                check({**certificate, "problem": changed}, Source.read(mechanism), Source.read(H2_FILES[1]))
                 result = "VERIFIED"
             except Rejected as error:
                 result = f"rejected, {error}"

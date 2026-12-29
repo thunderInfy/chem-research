@@ -15,9 +15,11 @@ variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
 Then |x_i - p_i| <= w_i as far as the pieces go (notes/validated-ignition.md, section 2). With it, T < T0 + rise is checked on
 [0, a) and T > T0 + rise at b.
 
-Trusted: this file, reactor.py, chemcert.mechanism and chemcert.reader, Python integers, python-flint."""
+Each file is read once, and its hash, what is checked and what is printed come from the same bytes (chemcert.source). So nothing is
+assumed about the files staying as they are during the run.
+
+Trusted: this file, reactor.py, chemcert.mechanism, chemcert.reader and chemcert.source, Python, python-flint."""
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -31,7 +33,8 @@ from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE  # n
 from chemcert.check import Rejected, exact, require  # noqa: E402
 from chemcert.mechanism import read_mechanism  # noqa: E402
 from chemcert.outward import above, below  # noqa: E402
-from chemcert.reader import read_thermo  # noqa: E402
+from chemcert.reader import thermo_of  # noqa: E402
+from chemcert.source import Source  # noqa: E402
 from reactor import Reactor  # noqa: E402
 
 FINE, COARSE = 160, 64  # bits: for the defect, for the Jacobian over the box
@@ -49,23 +52,17 @@ def dyadic(integer, exponent):
     return arb((integer, -exponent))
 
 
-def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def mechanism_of(path):
-    return read_mechanism(Path(path).read_text(encoding="latin-1"))
 
 
 def reactor_of(problem, mechanism, thermo):
-    require(problem["mechanism"] == sha256(mechanism) and problem["thermo"] == sha256(thermo),
-            "not the files of the certificate")
+    """mechanism, thermo: each a Source."""
+    require(problem["mechanism"] == mechanism.sha256 and problem["thermo"] == thermo.sha256, "not the files of the certificate")
     t0, pressure, base = exact(problem["t0"], "t0"), exact(problem["pressure"], "pressure"), problem["base"]
     moles = {n: exact(v, f"the amount of {n}") for n, v in problem["moles"].items()}
     require(t0 > 0 and pressure > 0, "t0 or pressure is not positive")
     require(all(v >= 0 for v in moles.values()) and any(moles.values()), "a negative amount, or no amounts")
     require(type(base) is list and len(set(base)) == len(base), "base is not a list of different species")
-    return Reactor(mechanism_of(mechanism), read_thermo(thermo), t0, pressure, moles, base)
+    return Reactor(read_mechanism(mechanism.columns), thermo_of(thermo), t0, pressure, moles, base)
 
 
 class Model:
@@ -125,7 +122,7 @@ def subinterval(j, parts):
 
 
 def check(certificate, mechanism, thermo):
-    """The interval [a, b] in seconds, as Fractions. Raises Rejected."""
+    """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
         return _check(certificate, mechanism, thermo)
     except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError) as error:
@@ -187,6 +184,18 @@ def _check(certificate, mechanism, thermo):
     return Fraction(a, 2**tick), Fraction(b, 2**tick)
 
 
+def print_inputs(certificate, mechanism, thermo):
+    """The model, and the names, hashes and reader remarks of the three files, each a Source."""
+    print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
+          f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
+          f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
+    for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo)):
+        print(f"  {name} {source.name}, SHA-256 {source.sha256}")
+    for part in (read_mechanism(mechanism.columns), thermo_of(thermo)):
+        for remark in part.remarks:
+            print(f"  Reader: {remark}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("certificate", "mechanism", "thermo"):
@@ -194,8 +203,9 @@ def main():
     args = parser.parse_args()
     begin = time.perf_counter()
     try:
-        certificate = json.loads(Path(args.certificate).read_text())
-        a, b = check(certificate, args.mechanism, args.thermo)
+        sources = [Source.read(path) for path in (args.certificate, args.mechanism, args.thermo)]
+        certificate = json.loads(sources[0].text)
+        a, b = check(certificate, *sources[1:])
     except (Rejected, ValueError) as error:
         print(f"UNKNOWN: rejected, {error}")
         return 1
@@ -206,14 +216,7 @@ def main():
           f"[{below(a, '.13e')}, {above(b, '.13e')}] s, width {above(b - a, '.2e')} s{relative}")
     print(f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
           f"{time.perf_counter() - begin:.1f} s")
-    print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
-          f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
-          f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
-    for name in ("mechanism", "thermo"):
-        print(f"  {name.capitalize()} {Path(getattr(args, name)).name}, SHA-256 {problem[name]}")
-    for part in (mechanism_of(args.mechanism), read_thermo(args.thermo)):
-        for remark in part.remarks:
-            print(f"  Reader: {remark}")
+    print_inputs(*sources)
     return 0
 
 

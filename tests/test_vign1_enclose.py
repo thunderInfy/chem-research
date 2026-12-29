@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, arb_mat, ctx
-from made_up import mechanism_text, thermo_text
+from made_up import mechanism_text, sources, thermo_text
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
 NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose")
@@ -38,7 +38,7 @@ def reactor(tmp_path_factory):
     files = folder / "mech.txt", folder / "therm.txt"
     files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000"))
     files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)))
-    r = reactor_of(problem_of(files, 1100, 101325, {"A": "1", "B": "0.01"}, ["A", "C"]), *files)
+    r = reactor_of(problem_of(sources(files), 1100, 101325, {"A": "1", "B": "0.01"}, ["A", "C"]), *sources(files))
     b = float(r.start["B"])
     x = np.array([[1200.0, 6.0, 0.9, 0.2], [40 * b, 1.5 * b, 0.3 * b, -0.1 * b]])
     angles = 0.7 + 0.2 * np.linspace(-1, 1, 5) ** 2

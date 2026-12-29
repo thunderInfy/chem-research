@@ -22,6 +22,7 @@ from scipy.integrate import solve_ivp  # noqa: E402
 from scipy.optimize import minimize  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
+from chemcert.source import Source  # noqa: E402
 from check import reactor_of  # noqa: E402
 from search import H2_FILES, hydrogen  # noqa: E402
 
@@ -48,7 +49,8 @@ def main():
     parser.add_argument("--atm", default="1")
     parser.add_argument("--start", type=float, default=1e-8, help="s, radicals are zero at 0")
     args = parser.parse_args()
-    reactor = reactor_of(hydrogen(args.t0, args.atm), *H2_FILES)
+    files = [Source.read(path) for path in H2_FILES]
+    reactor = reactor_of(hydrogen(files, args.t0, args.atm), *files)
     at = reactor.at(float)
     target = float(reactor.t0) + 400
     x0 = np.array([float(reactor.t0), *(float(reactor.start[n]) for n in reactor.free)])

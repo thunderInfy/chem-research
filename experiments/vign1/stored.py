@@ -20,7 +20,8 @@ import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check_frame as cf  # noqa: E402
-from check import Model, ball, reactor_of, sha256  # noqa: E402
+from chemcert.source import Source  # noqa: E402
+from check import Model, ball, reactor_of  # noqa: E402
 from scaling import CASES  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "out"
@@ -65,15 +66,16 @@ def main():
     parser.add_argument("--rows", type=Path)
     parser.add_argument("--calls", help="write the arguments of the last calls of `euler` here")
     args = parser.parse_args()
-    certificate = json.loads(Path(args.certificate).read_text())
+    source, checker = Source.read(args.certificate), Source.read(cf.__file__)
+    certificate = json.loads(source.text)
     problem = certificate["problem"]
-    model = Model(reactor_of(problem, *CASES[args.case][0]))
+    model = Model(reactor_of(problem, *map(Source.read, CASES[args.case][0])))
     chain = cf.Chain(certificate, len(model.start))
-    folder = args.rows or OUT / f"rows-{sha256(args.certificate)[:16]}-{sha256(cf.__file__)[:16]}"
+    folder = args.rows or OUT / f"rows-{source.sha256[:16]}-{checker.sha256[:16]}"
     begin = time.perf_counter()
     if args.what == "store":
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "check_frame.py").write_text(Path(cf.__file__).read_text())
+        (folder / "check_frame.py").write_bytes(checker.data)
         JOB.update(model=model, chain=chain, folder=folder)
         spent = 0.0
         with multiprocessing.get_context("fork").Pool(args.jobs) as pool:
