@@ -167,6 +167,37 @@ def test_the_phases_are_characters():
     assert abs(2 * (x[2:] * x[:-2]).sum() / v**2 - 3) < 1e-4                # 2 for the spin; the sign would force 0
 
 
+def isometry(M, A):
+    """S A S' = A, exactly. For an integer S this gives det S = +-1 too."""
+    return all(dot(times(M[i], A), M[j]) == A[i][j] for i in range(3) for j in range(3))
+
+
+def test_a_map_that_is_no_isometry_passes_the_other_tests():
+    A, one, swap = [[1, 0, 0], [0, 2, 0], [0, 0, 1]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]]
+    group, m, shell = [one, swap], (4, 4, 4), {G for G in product((-1, 0, 1), repeat=3) if sum(map(abs, G)) == 1}
+    assert [[dot(row, c) for c in zip(*swap)] for row in swap] == one                       # a finite group
+    assert phase_problem(group, lambda g, G: 1) is None                                     # (Z4a)
+    assert grid_problem(m, (0, 0, 0), [(M, 0) for M in group]) is None                      # (Z4b)
+    assert {times(G, swap) for G in shell} == shell                                         # W_G = -1/2 on the shell is invariant
+    assert isometry(one, A) and not isometry(swap, A)                                       # the test that refuses it
+    assert all(isometry(M, METRIC["hcp"]) for M, _ in HCP)
+
+    waves = list(product(range(-2, 3), repeat=3))                           # the exchange maps this list to itself
+    W = np.array([[-0.5 * (tuple(a - b for a, b in zip(K, Q)) in shell) for Q in waves] for K in waves])
+
+    def lowest(k, metric):
+        return np.linalg.eigvalsh(np.diag(norm2(metric, np.array(waves) + np.array(k, float))) + W)[0]
+
+    grid_points = list(product([Fr(j, 4) for j in range(-1, 3)], repeat=3))
+    for metric, wrong in ((A, True), ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], False)):           # the exchange is an isometry of the second
+        level = {k: lowest(k, metric) for k in grid_points}
+        apart = max(abs(level[k] - level[times(k, swap)]) for k in grid_points)
+        mean = sum(level.values()) / 64
+        # one point of each orbit {k, k S}, the one with the higher level, with the number of distinct points as weight
+        chosen = sum(max(level[k], level[times(k, swap)]) * len({k, times(k, swap)}) for k in grid_points if k[0] <= k[1]) / 64
+        assert (apart > 0.1 and chosen - mean > 0.01) if wrong else (apart < 1e-12 and abs(chosen - mean) < 1e-12)
+
+
 def test_a_moved_grid_breaks_the_symmetry():
     """One point k = (1/4, 0, 1/4), N = 2, W = lambda V with the symmetry of hcp: at the forced zero e_3 the density is not 0."""
     A, e3, V = METRIC["hcp"], (0, 0, 1), {}
