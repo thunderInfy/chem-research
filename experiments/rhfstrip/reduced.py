@@ -8,6 +8,7 @@ PLAN-reduced.md says what is computed. The strip, the box and the search are tho
     uv run experiments/rhfstrip/reduced.py constants <m1> <m3>     c_w over the orbits of a grid
     uv run experiments/rhfstrip/reduced.py control                 the old rows with the old c_w
     uv run experiments/rhfstrip/reduced.py cases                   c_w only, then the wider search
+    uv run experiments/rhfstrip/reduced.py shapes                  every m1 x m1 x m3 with fewer orbits than the best of these
     uv run experiments/rhfstrip/reduced.py whole <m1> <m3>         strip and mu at every orbit; the central case again with the worst of these points
     uv run experiments/rhfstrip/reduced.py onemu <m1> <m3> <list>  the same with one mu for all k0 and both terms, as (S) asks; list: fine, Z16 or 162
 """
@@ -82,7 +83,18 @@ def c_w(c, ts, ks, r=24.0, g0=None, zeros=True, bound=True):
 
 # --- the estimate -------------------------------------------------------------------------------------------------------------------
 
-class Wide(es.Direct):
+class Memo(es.Direct):
+    """Direct, but a strip already found for the same h, rel, t and k0 is not searched again: low, central and high share them."""
+    found = {}
+
+    def etas(self, h, rel=0.0, t=1.0, which=None):
+        key = (h, float(rel), t, None if which is None else tuple(which), len(self.points))
+        if key not in self.found:
+            self.found[key] = super().etas(h, rel, t, which)
+        return self.found[key]
+
+
+class Wide(Memo):
     """Direct with a finer search over rel in the density term. Every rel is valid, so the best of more is an estimate of the same quantity."""
     rels = np.geomspace(0.01, 0.8, 16)
 
@@ -122,14 +134,26 @@ class OneMu(Wide):
 
     def etas(self, h, rel=0.0, t=1.0, which=None, mu=None):
         mu, out = self.fixed if mu is None else mu, []
+        key = (h, float(rel), t, None if which is None else tuple(which), mu)
+        if key in self.found:
+            return self.found[key]
         for i in which if which is not None else range(len(self.points)):
             eta, x, y = best_at(self.points[i], mu, h, self.nus[i], self.pairs, rel, t, self.at.get(i))
             if eta > 0:
                 self.at[i] = y
             out.append((eta, mu, i, x))
-        return min(out)[0], mu, min(out)[2], out
+        worst = min(out, key=lambda o: o[0])
+        self.found[key] = worst[0], mu, worst[2], out
+        return self.found[key]
 
     def energy_part(self):
+        key = ("one mu", self.h, len(self.points))
+        if key not in self.found:
+            self.found[key] = self.energy_search(), self.eta, getattr(self, "fixed", None), getattr(self, "worst", 0), list(self.active), dict(self.at)
+        out, self.eta, self.fixed, self.worst, self.active, self.at = self.found[key]
+        return out
+
+    def energy_search(self):
         lo, hi = self.common_mu(self.h)
         self.eta = 0.0
         if lo >= hi:
@@ -139,7 +163,7 @@ class OneMu(Wide):
             o = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 2e-3, "maxiter": 14})
             self.fixed = float(o.x)
             self.eta, _, self.worst, rows = self.etas(self.h)
-            new = [r[2] for r in sorted(rows)[:5] if r[2] not in self.active]
+            new = [r[2] for r in sorted(rows, key=lambda r: r[0])[:5] if r[2] not in self.active]
             if self.eta >= -o.fun * 0.999 or not new:
                 break
             self.active += new
@@ -184,32 +208,46 @@ def inputs():
     return z, cases
 
 
-def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), start=None):
-    """The rows of estimate.hcp for given (t, c_w), with the parts of the width. start: {case: {ratio: m}}, a grid known to be too small or just enough, in place of the bisection."""
+def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), shapes=None):
+    """The rows of estimate.hcp for given (t, c_w), with the parts of the width. shapes: {case: grids}, to be tried in this order until one
+    fits, in place of the bisection for each ratio."""
     z, cases = inputs()
     natural, out = screen.third(c.A, 1000) / 1000, {}
     for name in names:
         sec, loss, f, d = cases[name]
-        rows = []
-        for ratio in ratios:
+        rows, tried = [], []
+        args = (loss, z["tau"], d * z["mismatch"])
+        for ratio in ratios if shapes is None else shapes[name]:
             p = cls(c.A, 2, TOP, NU, PAIRS, [(t, x * f) for t, x in cs], points)
-            shape = lambda m: screen.mesh(c.A, m, screen.third(c.A, m, ratio * natural))
-            args = (loss, z["tau"], d * z["mismatch"])
-            m = start[name].get(ratio) if start else es.smallest(p, args[0], shape, *args[1:])
-            if not m:
-                continue
-            w = es.width(p, shape(m), *args, True)
-            while w[2] > es.TARGET:
-                m += 1
+            if shapes is None:
+                shape = lambda m: screen.mesh(c.A, m, screen.third(c.A, m, ratio * natural))
+                m = es.smallest(p, args[0], shape, *args[1:], hi=200 if cls is es.Direct else 26)
+                if not m:
+                    continue
                 w = es.width(p, shape(m), *args, True)
+                while w[2] > es.TARGET:
+                    m += 1
+                    w = es.width(p, shape(m), *args, True)
+            else:
+                m, m3 = ratio
+                shape, ratio = lambda m: (m, m, m3), m3 / m / natural
+                p.on(shape(m))
+                w = es.width(p, shape(m), *args, True) if 4 * p.energy_part() <= es.TARGET else [np.inf] * 3
+                tried.append([m, m3, screen.orbits(c.ops, shape(m)), w[2]])
+                print(name, tried[-1], "eta", p.eta, flush=True)
+                if w[2] > es.TARGET:
+                    continue
             n = screen.orbits(c.ops, shape(m))
             rows.append({"ratio": ratio, "grid": [m, shape(m)[2], n, n * sec / 3600 + z["hours_3prime"], w[2]], "parts": [w[0], w[1], nl.e3.alpha(p, loss)],
                          "eta_h_rel_t": [p.eta, p.h, *p.choice[:2]], "strip": p.strip(), "mu": list(p.common_mu(p.h)), "mu_rel": list(p.common_mu(p.h, *p.choice[:2]))} | ({"the_mu": p.fixed} if cls is OneMu else {}))
             print(name, ratio, rows[-1]["grid"], rows[-1]["parts"], rows[-1]["eta_h_rel_t"], flush=True)
+            if shapes is not None:
+                break
+        if tried:
+            out[f"{name}_tried"] = tried
         if not rows:
             out[f"{name}_grid"] = ["none"]
             continue
-        out[f"{name}_ratio_m"] = [[r["ratio"], r["grid"][0]] for r in rows]
         row = min(rows, key=lambda r: r["grid"][3])
         out |= {f"{name}_{x}": row[x] for x in row}
     return out
@@ -269,6 +307,17 @@ def slopes(ts):
     return [(t, max(x[t] for x in found)) for t in ts]
 
 
+def grids(c, orbits, h):
+    """Every (m1, m3) with a number of orbits in the range `orbits` and covering radius at most h, by the number of orbits, then h."""
+    rows = []
+    for m in range(8, 31):
+        for m3 in range(4, 41):
+            radius = screen.covering_radius(c.B / np.array([m, m, m3])[:, None])
+            if radius <= h and orbits[0] <= (n := screen.orbits(c.ops, (m, m, m3))) <= orbits[1]:
+                rows.append((n, radius, m, m3))
+    return [(m, m3) for *_, m, m3 in sorted(rows)]
+
+
 def main(command, *shape):
     c = crystal()
     if command == "bands":
@@ -280,8 +329,15 @@ def main(command, *shape):
         save("control", run(c, es.crystal("he-hcp", es.EXTRA)[2], list(zip(old["t"], old["c_w"])), ("low", "central", "high")))
     elif command == "cases":
         points = es.crystal("he-hcp", es.EXTRA)[2]
-        save("c_w_only", run(c, points, slopes(TS), ("low", "central", "high")))
+        old = tomllib.loads((HERE.parent / "rhfscreen" / "results.toml").read_text())["constants-he-hcp"]
+        save("control_memo", run(c, points, list(zip(old["t"], old["c_w"])), ("central",), Memo, (1.1,)))
+        save("c_w_only", run(c, points, slopes(TS), ("low", "central", "high"), Memo))
         save("wider_search", run(c, points, slopes(MORE_TS), ("low", "central", "high"), Wide))
+    elif command == "shapes":
+        old = stored()["wider_search"]
+        lists = {x: grids(c, (0.75 * old[f"{x}_grid"][2], old[f"{x}_grid"][2]), 1.12 * old[f"{x}_eta_h_rel_t"][1]) for x in ("low", "central", "high")}
+        print(lists, flush=True)
+        save("all_shapes", run(c, es.crystal("he-hcp", es.EXTRA)[2], slopes(MORE_TS), list(lists), Wide, shapes=lists))
     elif command == "whole":
         whole(c, *shape)
     elif command == "onemu":
@@ -292,7 +348,7 @@ def main(command, *shape):
 
 def whole(c, m, m3):
     ks, points, levels = bands(c, m, m3)
-    row = stored()["wider_search"]
+    row = stored()["all_shapes"]
     rel, t = row["central_eta_h_rel_t"][2:]
     p = es.Direct(c.A, 2, TOP, NU, PAIRS, [], points).on((m, m, m3))
     name = lambda i: str(tuple(round(float(x), 4) for x in ks[i]))
@@ -315,14 +371,14 @@ def whole(c, m, m3):
 
 
 def onemu(c, m, m3, name):
-    """The three cases with one mu, at every orbit of the grid m x m x m3 (the k0 of larger grids lie between them). Starts at the grids of wider_search."""
+    """The three cases with one mu, at every orbit of the grid m x m x m3 (the k0 of larger grids lie between them). Tries the
+    grids from the one of all_shapes on, by the number of orbits, until one fits."""
     use_list(c, name)
     _, points, _ = bands(c, m, m3)
-    old = stored()["wider_search"]
-    start = {x: dict(old[f"{x}_ratio_m"]) for x in ("low", "central", "high")}
-    if name != "fine":
-        start = {"central": start["central"]}
-    save(f"one_mu-{name}", run(c, points, slopes(MORE_TS), list(start), OneMu, start=start))
+    old = stored()["all_shapes"]
+    names = ("low", "central", "high") if name == "fine" else ("central",)
+    lists = {x: grids(c, (old[f"{x}_grid"][2], 900), 1.02 * old[f"{x}_eta_h_rel_t"][1]) for x in names}
+    save(f"one_mu-{name}", run(c, points, slopes(MORE_TS), names, OneMu, shapes=lists))
 
 
 if __name__ == "__main__":

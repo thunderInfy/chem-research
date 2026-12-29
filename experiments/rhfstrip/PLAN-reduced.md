@@ -46,3 +46,14 @@ Writing section 6 of the note showed two things that the estimate leaves out. Bo
 Step 4 repeats the central case with those points of the whole grid that have the smallest strips (15 for rel = 0, 15 for the chosen rel) or end an interval of
 mu, not with all of them: the others do not enter a minimum. It does so whether or not the smallest strip is below that of the sample. Both costs are
 reported, with a free mu (comparable to the old number) and with one mu (what (S) needs). The second is the cost of the statement in the note.
+
+## Added 2026-12-29, after step 2 and the first row of step 3
+In step 2 the best of the four ratios m3/m1 was the last one, 1.2 (20 × 20 × 13, 308 orbits, against 336 for the other three). So the search over four ratios
+is too narrow, and rounding m3 up along a ratio skips grids. Hence:
+
+7. **All shapes.** For each case, every m1 × m1 × m3 with at most as many orbits as the best grid of step 3 (and at least 75 % of them, h at most 1.12 times
+   as large) is tried, in the order of the orbits; the first that fits is the result of step 3. Steps 5 and 6 go on from there through all shapes in the same
+   order, with h at most 1.02 times as large, in place of raising m along four ratios. The filters on h save time; a grid they leave out could only be cheaper.
+
+Two shortcuts, both checked on the central row with the old c_w (`control_memo`: same grid and cost, width 0.5 % larger): a strip found once for the same
+h, rel, t and k0 is reused by the other cases, and the bisection starts from 26 in place of 200.
