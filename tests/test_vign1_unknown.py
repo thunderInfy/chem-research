@@ -1,6 +1,7 @@
-"""A failed search of experiments/vign1 says UNKNOWN and why, writes nothing and ends with the exit code of the checkers. B4 and B6
-are the inputs of the known limits in notes/validated-ignition.md, with A and D2 of made_up.py for O and O2."""
+"""A failed search of experiments/vign1 says UNKNOWN and why, writes nothing and ends with the exit code of the checkers. B4 to B8
+are the inputs of the known limits in notes/validated-ignition.md, with A and D2 of made_up.py for O and O2, at 1100 K."""
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,11 @@ from chemcert.check import Rejected  # noqa: E402
 
 B4 = "2A(+M)=>D2(+M) 1 0 0\nLOW/1E180 0 0/"
 B6 = "2A(+M)=>D2(+M) 1E-310 0 0\nLOW/1E-310 0 0/"
+B5 = "2A(+M)=>D2(+M) 1E-150 0 0\nLOW/1E20 0 0/\nA/1E-170/"  # D2 counts as 1 in M, and the ball of its amount contains 0
+B5_BOTH = B5 + " D2/1E-170/"
+B7 = "2A(+M)=>D2(+M) 1E-150 0 0\nLOW/1E-170 0 0/"
+B8 = "2A+M=>D2+M 1 0 880000\nA/1E100/"  # E/T = 800 as for 640000 K at 800 K
+B8_SHORT = "2A+M=>D2+M 1 0 820000\nA/1E100/"  # exp(-E/T) is 0 in floats up to 1100.5 K only
 OVERFLOW = "2A=>D2 1E300 0 -200000"  # exp(ln A + 200000 K / T) = exp(872) at 1100 K
 
 
@@ -53,9 +59,9 @@ def toy(tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(search, "hydrogen", lambda read, *_: search.problem_of(read, 1100, 101325, {"A": "1"}, ["A", "D2"]))
         return files
 
-    def run(program):
+    def run(program, *more):
         arguments = {"certify": ["toy", str(out)], "search": [str(out)], "collocation": ["toy"]}[program]
-        monkeypatch.setattr(sys, "argv", [program, *arguments])
+        monkeypatch.setattr(sys, "argv", [program, *arguments, *more])
         code = ours[program].main()
         return code, capsys.readouterr().out, out
     make.run = run
@@ -73,6 +79,14 @@ def is_unknown(code, printed, reason):
     ("collocation", OVERFLOW, "OverflowError"),
     ("search", OVERFLOW, "no step length in floats at T = 1100.00 K: it is 0"),  # f is a ball there and does not overflow
     ("search", B6, "no step length in floats at T = 1100.00 K: the last Taylor terms are all 0"),
+    ("certify", B5, "array must not contain infs or NaNs"),  # J in the solver of SciPy
+    ("certify", B5_BOTH, "array must not contain infs or NaNs"),
+    ("collocation", B5, "array must not contain infs or NaNs"),
+    ("collocation", B5_BOTH, "array must not contain infs or NaNs"),
+    ("search", B5, "a denominator that is not proven nonzero"),
+    ("search", B5_BOTH, "no step length in floats at T = 1100.00 K: the last Taylor terms are all 0"),
+    ("search", B7, "no step length in floats at T = 1100.00 K: the last Taylor terms are all 0"),
+    ("search", B8, "no step length in floats at T = 1100.00 K: the last Taylor terms are all 0"),
 ])
 def test_failed_search(toy, program, reaction, reason):
     toy(reaction)
@@ -114,10 +128,8 @@ def test_last_cause(toy):
                           np.array([400.0]), np.array([400.0]), "toy", 8, 1e-14, end=1.0)
 
 
-def test_wrong_jacobian(toy):
-    """B4: an entry of J is finite and wrong in floats. Either end is allowed, but not a traceback and not silence."""
-    files = toy(B4)
-    code, printed, out = toy.run("certify")
+def either_end(files, code, printed, out):
+    """UNKNOWN with a reason and no file, or a certificate on which the checker decides; not a traceback and not silence."""
     if not out.exists():
         assert is_unknown(code, printed, "")
         return
@@ -128,6 +140,25 @@ def test_wrong_jacobian(toy):
         assert str(reason)
     else:
         assert 0 < a < b
+
+
+def test_wrong_jacobian(toy):
+    """B4: an entry of J is finite and wrong in floats."""
+    files = toy(B4)
+    either_end(files, *toy.run("certify"))
+
+
+@pytest.mark.parametrize("reaction", [B7, B8_SHORT], ids=["B7", "B8"])
+def test_lost_rate(toy, monkeypatch, reaction):
+    """f is 0 in floats and not in balls: the solver needs only the balls, certify also divides by f in floats. Coarser than the
+    program (degree 20, tolerance 1e-26), which takes minutes for B8."""
+    files = toy(reaction)
+    setting = collocation.Setting("toy")
+    assert setting.floats.f([float(v) for v in setting.model.start])[0] == 0 < setting.model.at.f(setting.model.start)[0]
+    code, printed, _ = toy.run("collocation", "--degree", "8", "--tolerance", "1e-08")
+    assert code == 0 and printed.splitlines()[-1].startswith("delay (not proven) ") or is_unknown(code, printed, "")
+    monkeypatch.setattr(certify, "prepare", partial(certify.prepare, degree=8, tolerance=1e-8))  # it takes up the path from above
+    either_end(files, *toy.run("certify"))
 
 
 @pytest.mark.parametrize("program, inside", [("certify", "prepare"), ("search", "search"), ("collocation", "Setting")])
