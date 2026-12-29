@@ -169,6 +169,33 @@ The inequalities for a full run with several bands on such a lattice are proven 
 The bounds carry over to nonlocal pseudopotentials, up to one norm not yet proven, but the first such crystal, fcc argon, would need about 156 CPU-hours, mostly because its gap is small: [notes/nonlocal-scoping.md](notes/nonlocal-scoping.md).
 A more direct bound on the k-grid error, proven on paper, brought the estimate for hcp helium from 22 to about 4 CPU-hours (the run took 4.4) and that for argon from 156 to about 40, still too many: [notes/direct-strip.md](notes/direct-strip.md).
 
+### Checking a claimed total energy
+
+For the two helium models of `rhfpsp` (fcc) and `rhfnband` (hcp), `src/chemcert/energy_claim.py` checks a total energy that someone states with a
+tolerance. It adds the two constants that the intervals above leave out, the ion–ion (Ewald) energy and the G → 0 rest of the potential, as balls,
+and answers VERIFIED (our interval lies inside the claimed range), REFUTED (the two are disjoint) or UNKNOWN. A claim, `claim.json`:
+
+```json
+{
+  "energy": "-7.76854", "tolerance": "0.001", "unit": "Ry", "per": "primitive cell",
+  "terms": {"ewald": "in", "psp_g0": "in"},
+  "model": {
+    "theory": {"method": "reduced Hartree-Fock", "exchange_correlation": "none", "nuclei": "clamped", "temperature_kelvin": "0", "basis": "complete"},
+    "geometry": {"type": "hcp", "a_squared_bohr2": "27.38", "c2_over_a2": "8/3"},
+    "potential": {"form": "GTH local", "z": "2", "r_loc_bohr": "0.2", "c1_hartree": "-9.11202340", "c2_hartree": "1.69836797", "nonlocal": "none"},
+    "zone": "full"
+  },
+  "numerics": {"k_grid": [8, 8, 5], "cutoff_hartree": "350"}
+}
+```
+
+```sh
+uv run python -c "from chemcert import energy_claim, source; print(energy_claim.answer(source.Source.read('claim.json'))[1])"
+```
+
+This one is VERIFIED. The stored interval is not recomputed; the answer prints its assumptions and the command that recomputes it. A claim about any other
+model gets no verdict. The intervals are 0.51 (fcc) and 0.59 mRy (hcp) per cell wide, so a mistake smaller than that can pass: [notes/energy-claims.md](notes/energy-claims.md).
+
 ## A certified ignition delay
 
 [`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
