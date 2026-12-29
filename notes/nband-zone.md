@@ -2,7 +2,7 @@
 
 2026-12-29. The certificate of [rhf-local-psp.md](rhf-local-psp.md) ("the helium note") is for one occupied band on the fcc lattice with a cubic
 grid. The next crystal, hcp helium, has N = 2 bands and an m1 × m1 × m3 grid. Here are the bounds for N bands and a general lattice, each with its
-proof, from which a zone checker can be written. There is no checker, no run and no energy here.
+proof, from which a zone checker can be written. The checker is now in [`experiments/rhfnband`](../experiments/rhfnband/); there is no full run and no energy yet.
 
 Labels: **[proven]** the proof is complete here, given what it cites; **[assumed]** a hypothesis that a checker or another proof must supply;
 **[tested]** by [`tests/test_nband_zone.py`](../tests/test_nband_zone.py); **[estimate]** a float number that nothing certifies. A primed number is
@@ -103,6 +103,7 @@ argument of section 7.2 allows any d. The symmetry does not. Our grid is the unm
 [assumed], at every grid point k_0 (or, given (A0), at one from each orbit):
 
 - **(A1)** a T − b ≤ H(k_0) for each pair (a, b) in use, 0 < a < 1, as forms on the full space, not for a cut matrix. By (3)' it is enough to prove it at k = 0.
+  This needs W to be a multiplication by a function: for periodic v, |∇|v|| ≤ |(∇ + ik)v| almost everywhere, ⟨W⟩ depends on |v| only, and 1 − a > 0, so the form at k and v is at least the one at 0 and |v|. With projectors this does not follow, and (A1) must be proven at each k_0.
 - **(A2)** exactly N levels of H(k_0) are ≤ U and the others are ≥ nu, with U < nu. One U and one nu hold for the whole grid. The tools are the gap condition of the block note, (7N) and (8N), applied to H_rat.
 - **(A3)** N integer real columns X(k_0) in finitely many plane waves, Γ = X'X > 0, and numbers l ≤ sum of the N lowest levels, ubar ≥ Tr(Γ⁻¹ X'HX). These come from (6N) for H_rat, and
   each contains Nδ on its own side.
@@ -145,6 +146,8 @@ components already treated. ∎
 *Proof.* Each lattice is an orthogonal product of a hexagonal lattice in the plane and a line lattice. Squared distances add, and so do their maxima. The plane is tiled by
 equilateral triangles of side p with lattice points as corners. No point of a triangle is farther than its centre from the nearest corner, and the centre is at p/√3 from the nearest lattice point. On the line the largest distance is half the period. Here p² = 4/3, 4/(3 m_1²), 4π² m_1², and the periods squared are 3/8, 3/(8 m_3²),
 4π² (8/3) m_3². ∎ [tested, in rational arithmetic]
+
+(Z7) and (Z8) use m_1 = m_2. For the full group of hcp (Z4b) forces this, through the threefold rotation (section 1.3, proof of (Z4c)). With a subgroup that allows m_1 ≠ m_2, use (Z5) for the actual lattices b_i/m_i and m_i a_i.
 
 So every real k is within h of a grid point. For fcc in the units of the grid note A = (3, −1, −1; −1, 3, −1; −1, −1, 3), V_r = 4 and c² = 5/4. In units of a_0/2 the
 real lattice has volume 2 and covering radius 1. [tested]
@@ -198,7 +201,9 @@ of a mean is at most the mean of the norms. ∎
 q gives q/√2 and not q/2. An example where the printed form fails: χ(G) = i^{G_1} with the reflection of coordinate 1, one column with entries 1, 2 at 0 and e_1. The mean is (2/5)(1 − i) at e_1, each component is off by 2q/5 for q = 2^{−60}, and the error is 1.13 times what (Z11) allows [tested]. For complex columns (Z9) and (Z10)
 need the complex conjugates too.
 
-F_k is an exact finite sum: the waves of X are finitely many, so rho~_{k,G} = 0 unless G is a difference of two of them. **The sum over i, j in (Z9) must be done
+*G = 0* is left out of the norm and of both sums in (Z11). The constant coefficient is 2N for rho~ and for rho, as the trial projector has trace N, so 0 may be put in 𝒮 or left out of both sides.
+
+F_k² is kappa times an exact finite sum of rational numbers, and F_k is its root, rounded up. The sum is finite because the waves of X are finitely many, so rho~_{k,G} = 0 unless G is a difference of two of them. **The sum over i, j in (Z9) must be done
 before the square.** A sum of squares over the pairs i, j is not a bound. F may also be replaced by <F_k²>^{1/2}, which is larger.
 
 ## 4. The error of the trial states
@@ -307,7 +312,7 @@ numbers d1 and r of that lemma are 0. With a nonlocal potential the conditions b
 
 ### 6.1 The conditions at one k_0
 
-*Common to the whole grid:* h (an upper bound of the covering radius (Z7)), η, rel, t, mu and c_w. *Free at each k_0:* the columns X with Γ = X'X, δ, nu, a pair (a, b), and the numbers σ, ω, r_1', r_1, r_2. Everything is scaled (section 1.1) and rational. Put v = η² and M = X'H_rat X.
+*Common to the whole grid:* h (an upper bound of the covering radius (Z7)), η, rel, t, mu and c_w. *Free at each k_0:* the columns X with Γ = X'X, δ, nu, a pair (a, b), and the numbers σ, ω, r_1', r_1, r_2. Everything is scaled (section 1.1) and rational. *Rational* concerns the numbers that enter the finite tests: the exact c_w of (Z22) need not be rational, and a proven rational upper bound takes its place. With rel = 0 only c = 0 occurs, and no value of c_w enters. Put v = η² and M = X'H_rat X.
 T is the diagonal matrix of the T_K, and for ε ∈ ℚ³ D_ε is the diagonal matrix of K·ε = z_1ε_1 + z_2ε_2 + z_3ε_3 (section 5). Let
 
     α_1 = σa − h/ω − rel,        α_0 = (1 − σ) nu − σb − mu − v − hω − rel t,      (Z28)
@@ -348,7 +353,7 @@ the lower edge would give a 𝒦_K that is too large, and α_0 + α_1T would not
 
 ### 6.2 Proof of (S)
 
-Fix k_0, x, y, w, c as in (S), and |y|² = v' = θv with 0 ≤ θ ≤ 1. H(k_0 + x + iy) = H + 2(x + iy)·D + |x|² − |y|² + 2i x·y with H = H(k_0) and D the wave vector at k_0. Its domain is that of T, for all x and y.
+Fix k_0, x, y, w, c as in (S), and |y|² = v' = θv with 0 ≤ θ ≤ 1. H(k_0 + x + iy) = H + 2(x + iy)·D + |x|² − |y|² + 2i x·y with H = H(k_0) and D the wave vector at k_0. Its domain is that of T, for all x and y: W and c w are bounded, and 2(x + iy)·D is T-bounded with relative bound 0. So the operator is closed on the domain of T and has compact resolvent, and its adjoint has the same domain.
 
 *The term c w.* w has finitely many coefficients, so c w is a bounded operator, |c w| ≤ |c| sum_G |w_G|. w is real, so its adjoint is c̄ w. This makes it harmless for the domain and for closedness, and enters no number. The bound that counts is (4)' at the grid point k_0, with the c_w of (Z22) or (Z24), for w in 𝒲:
 
@@ -584,7 +589,7 @@ alpha and B are proportional to c_w. The estimate of 22 CPU-hours in [hcp-helium
 ## 8. The sum
 
 Let E_inf be the energy per cell of the infinite crystal in reduced Hartree–Fock, the infimum over 0 ≤ γ_k ≤ 1 with ∫Tr γ_k = N, two electrons in each
-orbital, as in section 1 of the grid note. D(f, f) = |f|².
+orbital, as in section 1 of the grid note. D(f, f) = |f|². The infimum is over measurable k → γ_k. Where the kinetic energy is infinite, E(γ) = +∞, because the other terms are bounded below, and there is nothing to prove.
 
 **(2)' for N bands [proven].** If there is one real mu such that at every real k exactly N levels of H(k) lie below mu and none equals mu, then, without the tail τ,
 
@@ -594,7 +599,7 @@ orbital, as in section 1 of the grid note. D(f, f) = |f|².
 
     E(γ) = 2∫Tr(H γ_k) − ½D(rho, rho) + ½|rho_γ − rho|².      (Z26)
 
-∫Tr(Hγ_k) = mu N + ∫Tr((H(k) − mu)γ_k) ≥ mu N + ∫Tr((H(k) − mu)P(k)) = ∫f. The last term of (Z26) is ≥ 0. This is the lower bound, and γ = P is the upper one. ∎
+∫Tr(Hγ_k) = mu N + ∫Tr((H(k) − mu)γ_k) ≥ mu N + ∫Tr((H(k) − mu)P(k)) = ∫f. The last term of (Z26) is ≥ 0. This is the lower bound, and γ = P is the upper one. P(k) is admissible: it is continuous in k because no level meets mu, and its kinetic energy is bounded uniformly in k, because its levels are below mu and W is bounded. ∎
 
 **Why one mu for all k [proven].** The constraint fixes only the integral of Tr γ_k. With a mu(k) that depends on k, the term ∫mu(k) Tr γ_k would not be the same for all γ. The bands of two k-points can then overlap in energy, and moving
 electrons from one k to the other may lower the energy. A gap at each k is not enough. *Example:* two k-points of equal weight with the levels 0, 1 and 2, 3, N = 1, and no density term. One electron pair at each point costs 2·(0 + 2)/2 = 2, both pairs at the first point cost 2·(0 + 1)/2 = 1.
@@ -762,3 +767,6 @@ Details: the end of [`PLAN-reduced.md`](../experiments/rhfstrip/PLAN-reduced.md)
 - *Added when the checker was written* (`experiments/rhfnband/conditions.md`): nine lines at the end of the list in section 9, from "a pair (a, b) with a ≤ 0 or a ≥ 1" to "a rho~ averaged only over the images of k". Sections 1 to 8 use these conditions, but the list did not name them.
 - *Added after the reading of the checker:* the line on x → −x in section 9. The text used it (real symmetric matrices, rho_{−G} = rho_G), but no condition asked for it. hcp, sc and fcc with our origins satisfy it.
 - *Corrected after a second reading of the checker:* the line on F ≥ E in section 9 asked for aE − b − nu > 0. (8N) divides only by aT_K − b − nu with T_K > E, and by its lower bound aF − b − nu above F. The checker tests these numbers.
+
+**Clarified on 29 December 2026**, after another reading of the checker. No formula and no number changed. Said explicitly now: (Z7) and (Z8) use m_1 = m_2 (section 2); why (A1) at k = 0 is enough, and that it needs a local potential (1.3); what "rational" means for c_w (6.1); G = 0 and the root in (Z11) (section 3);
+the class of γ and why P is in it (section 8); why the domain is that of T (6.2). The introduction no longer says that there is no checker.

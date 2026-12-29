@@ -31,6 +31,8 @@ What is NOT enforced is listed at the end.
 | grid | **+** one m for the k-points, h (Z7), c_m (Z8), V_m, Λ_m (Z21); one d | by design: all are attributes of one `Grid` computed from its m | `test_radii` | no input for it |
 | grid+ | **+** m_i ≥ 1 integers, z and d rational (finite grid; (Z13) is exact) | `zone.Grid` | `test_grid` | `test_forged_grid`: m = 0; m < 0; m or d a float |
 
+The d of a certificate and of `zone.Grid` is in mesh steps, k_i = (n_i + d_i)/m_i. The d of the note, which the conditions in rows Z4b and Z4c use, is d_i/m_i.
+
 ## 2. The columns X and the density
 
 | Tag | Condition | Function | Holds | Forgery |
