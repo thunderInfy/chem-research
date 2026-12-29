@@ -4,11 +4,14 @@ The table experiments/rhfnband/conditions.md names, for every condition, the pos
 A forgery is refused with the tag of the condition it breaks; `refused` asserts the tag.
 """
 
+import fcntl
 import json
+import os
 import random
 import shutil
 import subprocess
 import sys
+import time
 import types
 from contextlib import contextmanager
 from dataclasses import replace
@@ -1394,7 +1397,6 @@ def test_log(toy, tmp_path):
                 good[1].replace(b'"key"', b'"task": 1, "key"', 1), good[1].replace(b'"cpu_ms": ', b'"cpu_ms": 1.5e', 1), b"[]\n", b"nonsense\n",
                 again(dict(line, more=1)), again(dict(line, cpu_ms=float("nan")))):
         assert bad != good[1] and read(bad) == (0, 1), bad[:80]
-    assert read(good[1] + again(dict(line, out=dict(line["out"], l="-14"))))[0] == 1                          # the first one counts
     path.write_bytes(b"x\n")
     with pytest.raises(SystemExit, match="use --resume"):
         code.Log(path, key)
@@ -1404,6 +1406,139 @@ def test_log(toy, tmp_path):
     with pytest.raises(SystemExit, match="in use by another run"):            # one writer
         code.Log(empty, key)
     one.file.close()
+
+
+def sealed(code, line, **change):
+    """This line of a log with a change and a seal that fits."""
+    line = {x: y for x, y in dict(line, **change).items() if x != "seal"}
+    return (json.dumps(dict(line, seal=code.seal(line))) + "\n").encode()
+
+
+def unlocked(path):
+    with open(path, "rb") as f:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)                         # raises if another open file has the lock
+    return True
+
+
+def contradiction(toy):
+    """The lines of the log, the place of one k-point in it, and a second line for this point, l = ubar = U, that `read_row` accepts."""
+    good = (toy.at / "log.jsonl").read_bytes().splitlines(keepends=True)
+    at = next(i for i, x in enumerate(good) if json.loads(x)["task"] == ["k", 4])
+    line, U = json.loads(good[at]), str(toy.job.cert.U)
+    out = dict(line["out"], l=U, ubar=U)
+    toy.code.read_row(out, toy.job.cert, toy.job.cutoff, 4)
+    return good, at, sealed(toy.code, line, out=out)
+
+
+@SHARED
+@pytest.mark.parametrize("place", ["first", "middle", "next", "last"])
+def test_contradicting_log(toy, tmp_path, place):
+    """Two valid lines with different results for one task: refused wherever the second one is. The file, its torn end included, stays."""
+    good, at, bad = contradiction(toy)
+    i = dict(first=0, middle=len(good) // 2, next=at + 1, last=len(good))[place]
+    path, data = tmp_path / "log", b"".join([*good[:i], bad, *good[i:]]) + good[0][:50]
+    path.write_bytes(data)
+    with refused("log", '["k", 4]'):
+        toy.code.Log(path, toy.job.key, resume=True)
+    assert path.read_bytes() == data and unlocked(path)
+    path.write_bytes(data.replace(bad, b""))                                  # without the line: the log of before, and the torn end is cut
+    log = toy.code.Log(path, toy.job.key, resume=True)
+    log.file.close()
+    assert len(log.done) == len(good) and path.read_bytes() == b"".join(good)
+
+
+@SHARED
+def test_no_contradiction(toy, tmp_path):
+    """The same result again, with another time or order of the names; and a different one of another key or with a bad seal, which is not used."""
+    good, at, bad = contradiction(toy)
+    path, line = tmp_path / "log", json.loads(good[at])
+    for more, unused in ((good[at], 0), (sealed(toy.code, line, cpu_ms=1, memory_mb=2), 0), (sealed(toy.code, line, out=dict(reversed(line["out"].items()))), 0),
+                         (sealed(toy.code, json.loads(bad), key="0" * 64), 1), (bad.replace(b'"cpu_ms": ', b'"cpu_ms": 1', 1), 1)):
+        for data in (more + b"".join(good), b"".join(good) + more):
+            path.write_bytes(data)
+            log = toy.code.Log(path, toy.job.key, resume=True)
+            log.file.close()
+            assert (len(log.done), log.unused) == (len(good), unused) and log.get(["k", 4]) == line["out"] and path.read_bytes() == data
+
+
+@SHARED
+def test_contradiction_in_add(toy, tmp_path):
+    good, at, bad = contradiction(toy)
+    path, out, other = tmp_path / "log", json.loads(good[at])["out"], json.loads(bad)["out"]
+    log = toy.code.Log(path, toy.job.key)
+    log.add(["k", 4], out, 1.5, 100)
+    log.add(["k", 4], out, 2.5, 200)                                          # the same result
+    data = path.read_bytes()
+    assert len(data.splitlines()) == 2
+    with refused("log", '["k", 4]'):
+        log.add(["k", 4], other, 1.5, 100)
+    assert path.read_bytes() == data and unlocked(path)
+    with pytest.raises(ValueError):                                           # the file is closed
+        log.add(["k", 5], out, 1.5, 100)
+    assert path.read_bytes() == data
+
+
+@SHARED
+@pytest.mark.parametrize("place", ["first", "last"])
+def test_contradicting_log_on_the_command_line(toy, tmp_path, place):
+    """The log of a whole run and one false line. First in the file, it gave a false enclosure when the first line of a task counted."""
+    good, _, bad = contradiction(toy)
+    path, data = tmp_path / "log", b"".join([bad, *good] if place == "first" else [*good, bad])
+    path.write_bytes(data)
+    code, out, err = run(toy.root, *toy.files[:3], "--log", path, "--resume")
+    assert code == 1 and "UNKNOWN: (log) " in out, out + err
+    assert str(path) in out and '["k", 4]' in out and "Start again with a new log" in out
+    assert "PROVEN" not in out and "<= E <=" not in out and path.read_bytes() == data
+
+
+WORKER = '''
+import json, sys, time
+from pathlib import Path
+here = Path(__file__).parent
+given = json.loads((here / "given.json").read_text())
+(here / f"pid-{__import__('os').getpid()}").touch()
+print(json.dumps({"key": given["key"]}), flush=True)
+for raw in sys.stdin:
+    task = json.loads(raw)
+    if task == ["k", 5]:
+        time.sleep(given["sleep"])
+    try:
+        (here / f"done-{task[1]}").touch(exist_ok=False)
+        out = given["first"][str(task[1])]
+    except FileExistsError:
+        out = given["second"]
+    print("nonsense" if out is None else json.dumps(dict(out=out, task=task, cpu="0.1", memory=1, clock={})), flush=True)
+'''
+
+
+@SHARED
+@pytest.mark.parametrize("case", ["same", "contradiction", "nonsense"])
+def test_contradiction_in_a_thread(toy, tmp_path, monkeypatch, capsys, case):
+    """k:4 is asked for twice. The processes are replaced by ones with given answers. What `log.add` refuses in the thread reaches the exit
+    code, and the other process, which would sleep for a minute, is ended. So does any other exception in a thread."""
+    good, at, bad = contradiction(toy)
+    out, other = json.loads(good[at])["out"], json.loads(bad)["out"]
+    here, path = tmp_path / "rhfnband", tmp_path / "log"
+    here.mkdir()
+    (here / "check.py").write_text(WORKER)
+    (here / "given.json").write_text(json.dumps(dict(key=toy.job.key, sleep=0 if case == "same" else 60, first={"4": out, "5": toy.rows[5]},
+                                                     second=dict(same=out, contradiction=other, nonsense=None)[case])))
+    monkeypatch.setattr(toy.code.LOADER, "root", tmp_path)
+    start, args = time.monotonic(), [*map(str, toy.files[:3]), "--log", str(path), "--only", "k:5", "k:4", "k:4"]
+    if case == "nonsense":
+        with pytest.raises(json.JSONDecodeError):
+            toy.code.main(args)
+    else:
+        assert toy.code.main(args) == (0 if case == "same" else 1)
+    text = capsys.readouterr().out
+    assert time.monotonic() - start < 50
+    assert ("3 parts proven" in text) == (case == "same") and ("UNKNOWN: (log) " in text) == (case == "contradiction") and "PROVEN" not in text
+    assert len(path.read_bytes().splitlines()) == (3 if case == "same" else 1)
+    pids = [int(x.name[4:]) for x in here.glob("pid-*")]
+    assert pids
+    for pid in pids:
+        with pytest.raises(ProcessLookupError):                               # ended, and waited for
+            os.kill(pid, 0)
 
 
 @SHARED

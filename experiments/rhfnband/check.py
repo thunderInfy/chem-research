@@ -331,10 +331,11 @@ def seal(line):
 
 
 class Log:
-    """Append-only, one JSON object per line, bound to `key`, one writer. A torn last line is cut off. A file with content needs resume=True."""
+    """Append-only, one JSON object per line, bound to `key`, one writer. A torn last line is cut off. A file with content needs resume=True.
+    Two valid lines with different results for one task are refused, here and in `add`: the file is not changed, and closed, which frees the lock."""
 
     def __init__(self, path, key, resume=False):
-        self.key, self.done, self.unused, self.file = key, {}, 0, open(path, "a+b")
+        self.path, self.key, self.done, self.unused, self.file = path, key, {}, 0, open(path, "a+b")
         try:
             fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
@@ -346,7 +347,6 @@ class Log:
             self.file.close()
             raise SystemExit(f"(log) {path} is not empty: use --resume to take over its results, or give a new file")
         end = data.rfind(b"\n") + 1
-        self.file.truncate(end)
         for raw in data[:end].splitlines():
             try:
                 line = read_json(raw)
@@ -354,16 +354,26 @@ class Log:
             except (NotProven, KeyError, TypeError, AttributeError):
                 good = False
             if good:
-                self.done.setdefault(json.dumps(line["task"]), line)
+                self.keep(line)
             else:
                 self.unused += 1
+        self.file.truncate(end)                                               # only now: a refusal leaves the file as it was
+
+    def keep(self, line):
+        """One result per task. The same result again is accepted (time and memory may differ), another one is not."""
+        task = json.dumps(line["task"])
+        old = self.done.setdefault(task, line)
+        if json.dumps(old["out"], sort_keys=True) != json.dumps(line["out"], sort_keys=True):
+            self.file.close()                                                 # nothing can be written after a refusal
+            raise NotProven(f"(log) {self.path}: two different results for the task {task}, both with the right key and checksum. At least one "
+                            "is wrong and nothing here tells which, so no result of this log is used. Start again with a new log")
 
     def add(self, task, out, cpu, memory):
         line = {"key": self.key, "task": task, "out": out, "cpu_ms": round(1000 * cpu), "memory_mb": memory}
+        self.keep(line)                                                       # before it is written
         self.file.write((json.dumps({**line, "seal": seal(line)}) + "\n").encode())
         self.file.flush()
         os.fsync(self.file.fileno())
-        self.done.setdefault(json.dumps(task), line)
 
     def get(self, task):
         line = self.done.get(json.dumps(task))
@@ -406,8 +416,9 @@ def worker(job):
 
 
 def work(args, key, log, tasks, say):
-    """Up to `jobs` processes. A failure does not stop the rest. Returns the failures."""
-    todo, failed, lock = queue.Queue(), [], threading.Lock()
+    """Up to `jobs` processes. A failed task does not stop the rest. Returns the failures. An exception in a thread, such as a refusal of
+    the log, ends every process and is raised again here."""
+    todo, failed, lock, running, broken = queue.Queue(), [], threading.Lock(), [], []
     for x in tasks:
         if log.get(x) is None:
             todo.put(x)
@@ -419,35 +430,50 @@ def work(args, key, log, tasks, say):
             return
         command = [sys.executable, str(Path(LOADER.root) / "rhfnband" / "check.py"), args.certificate, "--rho", args.rho, "--worker"]
         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as p:
-            first = p.stdout.readline()
-            same = bool(first) and json.loads(first) == {"key": key}
-            while same:
-                try:
-                    task = todo.get_nowait()
-                except queue.Empty:
-                    break
-                p.stdin.write(json.dumps(task) + "\n")
-                p.stdin.flush()
-                raw = p.stdout.readline()
-                x = json.loads(raw) if raw else {"task": task, "failed": "the process ended"}
+            with lock:
+                running.append(p)
+            try:
+                serve(p)
+            except BaseException as e:
                 with lock:
-                    if x["task"] != task or "out" not in x:
-                        failed.append((task, x.get("failed", "an answer to another task")))
-                        say(f"{task}: UNKNOWN, {failed[-1][1]}")
-                    else:
-                        log.add(task, x["out"], float(x["cpu"]), x["memory"])
-                        say(f"{task}: proven, {x['cpu']} CPU s, {x['memory']} MB, {x['clock']}")
-                if not raw:
+                    broken.append(e)
+                    for x in running:
+                        x.kill()
+
+    def serve(p):
+        first = p.stdout.readline()
+        same = bool(first) and json.loads(first) == {"key": key}
+        while same and not broken:
+            try:
+                task = todo.get_nowait()
+            except queue.Empty:
+                break
+            p.stdin.write(json.dumps(task) + "\n")
+            p.stdin.flush()
+            raw = p.stdout.readline()
+            x = json.loads(raw) if raw else {"task": task, "failed": "the process ended"}
+            with lock:
+                if broken:                                                    # nothing counts any more
                     break
-            if not same:
-                with lock:
-                    failed.append(("worker", "it read other files than this process"))
-            p.stdin.close()
+                if x["task"] != task or "out" not in x:
+                    failed.append((task, x.get("failed", "an answer to another task")))
+                    say(f"{task}: UNKNOWN, {failed[-1][1]}")
+                else:
+                    log.add(task, x["out"], float(x["cpu"]), x["memory"])
+                    say(f"{task}: proven, {x['cpu']} CPU s, {x['memory']} MB, {x['clock']}")
+            if not raw:
+                break
+        if not same:
+            with lock:
+                failed.append(("worker", "it read other files than this process"))
+        p.stdin.close()
     threads = [threading.Thread(target=one) for _ in range(args.jobs)]
     for x in threads:
         x.start()
     for x in threads:
         x.join()
+    if broken:
+        raise broken[0]
     return failed
 
 
