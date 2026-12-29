@@ -1,0 +1,4111 @@
+{
+ "files": {
+  "llnl-h2": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    10,
+    10
+   ],
+   "reactions": [
+    21,
+    40
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {},
+   "largest relative difference after unit conversion": 2.797412345512205e-16,
+   "fields": {
+    "species list": {
+     "compared": 11,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 40,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 40,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 40,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 40,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 21,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 21,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 21,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 19,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 19,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 19,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 2,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 2,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 2,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 2,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 8,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 40,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 28,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 10,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 10,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 10,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "10 h",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "46 ar",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 10,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 70,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 70,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 14,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "galway-h2": {
+   "repairs": [
+    "h2_co_nuig_chem.inp line 95, 96, 102, 103: exponent without E",
+    "h2_co_nuig_chem.inp line 190: reaction with a photon taken out"
+   ],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    15,
+    15
+   ],
+   "reactions": [
+    48,
+    47
+   ],
+   "differences in the count": [],
+   "lines not compared": [
+    [
+     190,
+     "OH*<=>OH+HV",
+     "photon: ck2yaml cannot read the line, which is taken out of the copy"
+    ]
+   ],
+   "unexplained": 0,
+   "same rate law in another form": {},
+   "largest relative difference after unit conversion": 2.797412345512205e-16,
+   "fields": {
+    "species list": {
+     "compared": 16,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 6,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 6,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 6,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 5,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 18,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 52,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 12,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 15,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 15,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "23 H",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "63 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 15,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 105,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 105,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 24,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "galway-nox": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    44,
+    44
+   ],
+   "reactions": [
+    251,
+    251
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 2
+   },
+   "largest relative difference after unit conversion": 1.676420155913037e-15,
+   "fields": {
+    "species list": {
+     "compared": 45,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 251,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 251,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 251,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 251,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 248,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 3
+     }
+    },
+    "b": {
+     "compared": 248,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 3
+     }
+    },
+    "Ea": {
+     "compared": 248,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 3
+     }
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 13,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 13,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 13,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 10,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 38,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 3,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 31,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 31,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 31,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 31,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 251,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 85,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 28,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 44,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 44,
+     "differ": 3,
+     "unexplained": 0,
+     "differences": [
+      [
+       "7 AR",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "15 HE",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "23 H",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 44,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 308,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 308,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 91,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "sandiego": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    59,
+    59
+   ],
+   "reactions": [
+    271,
+    271
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {},
+   "largest relative difference after unit conversion": 3.457583735144653e-16,
+   "fields": {
+    "species list": {
+     "compared": 60,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 23,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 23,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 23,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 23,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 80,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 271,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 198,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 38,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 59,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 59,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "11 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "15 HE",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 59,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 413,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 413,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 133,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "ffcm1": {
+   "repairs": [
+    "FFCM1_trandat-d.txt line 180, 184, 188, 192, 204, 208, 212, 216, 220, 224: fit of a binary diffusion coefficient taken out"
+   ],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    38,
+    38
+   ],
+   "reactions": [
+    291,
+    291
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 6
+   },
+   "largest relative difference after unit conversion": 3.925083829917626e-16,
+   "fields": {
+    "species list": {
+     "compared": 39,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 30,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 30,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 30,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 25,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 100,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 10,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 291,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 337,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 36,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 38,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 38,
+     "differ": 3,
+     "unexplained": 0,
+     "differences": [
+      [
+       "7 AR",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "11 HE",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "27 H",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 38,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 266,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 266,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 78,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "gri30": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    53,
+    53
+   ],
+   "reactions": [
+    325,
+    325
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 9
+   },
+   "largest relative difference after unit conversion": 4.1078297931446404e-16,
+   "fields": {
+    "species list": {
+     "compared": 54,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 29,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 29,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 29,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 26,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 104,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 325,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 278,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 41,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 53,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 53,
+     "differ": 1,
+     "unexplained": 0,
+     "differences": [
+      [
+       "198 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 53,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 371,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 371,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 119,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "ethanol": {
+   "repairs": [
+    "ethanol_mech.txt line 24: empty THERMO section taken out",
+    "ethanol_v1b_therm.txt line 232, 236, 556, 1504, 1812, 2224, 2256, 2392, 2396, 2400: entry with Tmid = Thigh taken out"
+   ],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    57,
+    57
+   ],
+   "reactions": [
+    383,
+    383
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 4
+   },
+   "largest relative difference after unit conversion": 4.0992764608243432e-16,
+   "fields": {
+    "species list": {
+     "compared": 58,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 33,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 33,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 33,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 20,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 80,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 383,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 91,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 49,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 57,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 57,
+     "differ": 1,
+     "unexplained": 0,
+     "differences": [
+      [
+       "1340 h",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 57,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 399,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 399,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 132,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "dlr": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    70,
+    70
+   ],
+   "reactions": [
+    505,
+    505
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {},
+   "largest relative difference after unit conversion": 2.890758541892055e-16,
+   "fields": {
+    "species list": {
+     "compared": 71,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 15,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 15,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 15,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 15,
+     "differ": 13,
+     "unexplained": 0,
+     "differences": [
+      [
+       "433f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "451f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "492f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "563f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "570f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "574f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "579f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "586f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "686f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "713f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "728f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "745f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ],
+      [
+       "888f",
+       4,
+       3,
+       "T** is printed as 0; Cantera's object drops a fourth TROE number that is 0"
+      ]
+     ],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 47,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 505,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 264,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 33,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 70,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 70,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "52 H",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "329 AR",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 70,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 490,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 490,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 146,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "jetsurf": {
+   "repairs": [
+    "Mech_JetSurF2.0.txt line 1963: commas between TROE numbers",
+    "Mech_JetSurF2.0.txt line 189: HCCOH, which has no readable thermo card, taken out of SPECIES",
+    "Mech_JetSurF2.0.txt line 763, 838: reaction of HCCOH taken out",
+    "Mech_JetSurF2.0.txt from line 5326 on: the text after END taken out",
+    "Trandat.txt from line 459 on: the text after END taken out"
+   ],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    348,
+    347
+   ],
+   "reactions": [
+    2163,
+    2161
+   ],
+   "differences in the count": [],
+   "lines not compared": [
+    [
+     763,
+     "C2H2+OH=HCCOH+H",
+     "has a species that a repair of the copy took out"
+    ],
+    [
+     838,
+     "HCCOH+H=CH2CO+H",
+     "has a species that a repair of the copy took out"
+    ]
+   ],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 7
+   },
+   "largest relative difference after unit conversion": 4.434313479257102e-16,
+   "fields": {
+    "species list": {
+     "compared": 348,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "taken out of the copy: HCCOH": 1
+     }
+    },
+    "reactants and products": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 387,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 387,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 387,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 382,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 1527,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 2161,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 2732,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 398,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 347,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 347,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "7 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "11 HE",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 347,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 2429,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 2429,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 743,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "heptane": {
+   "repairs": [
+    "n_heptane_v3.1_therm.dat.txt line 5806: phase in column 44",
+    "n_heptane_v3.1_therm.dat.txt line 5895: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 5947: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 5951: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 5955: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 5959: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 5975: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 6002: '4' not in column 80",
+    "n_heptane_v3.1_therm.dat.txt line 6006: '4' not in column 80"
+   ],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    654,
+    654
+   ],
+   "reactions": [
+    2827,
+    4846
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 5
+   },
+   "largest relative difference after unit conversion": 4.391366422027125e-16,
+   "fields": {
+    "species list": {
+     "compared": 655,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 4846,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 4846,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 4846,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 4846,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 2827,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 2827,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 2827,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 2019,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 412
+     }
+    },
+    "REV b": {
+     "compared": 2019,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 412
+     }
+    },
+    "REV Ea": {
+     "compared": 2019,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 412
+     }
+    },
+    "LOW A": {
+     "compared": 35,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 35,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 35,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 33,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 132,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 4846,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 215,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 57,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 654,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 654,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "6 H",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "42 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 654,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 4578,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 4578,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 1848,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "aramco": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    581,
+    581
+   ],
+   "reactions": [
+    3037,
+    3037
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 8
+   },
+   "largest relative difference after unit conversion": 1.676420155913037e-15,
+   "fields": {
+    "species list": {
+     "compared": 582,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 3037,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 3037,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 3037,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 3037,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 2533,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 504
+     }
+    },
+    "b": {
+     "compared": 2533,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 504
+     }
+    },
+    "Ea": {
+     "compared": 2533,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 504
+     }
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 55,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 55,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 55,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 53,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 209,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 504,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 2978,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 2978,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 2978,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 2978,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 3037,
+     "differ": 6,
+     "unexplained": 0,
+     "differences": [
+      [
+       "5544f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ],
+      [
+       "5549f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ],
+      [
+       "5554f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ],
+      [
+       "5559f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ],
+      [
+       "5564f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ],
+      [
+       "5569f",
+       "+M",
+       null,
+       "ck2yaml takes M out of the equation of a PLOG line; A of its rows is compared in the unit without M"
+      ]
+     ],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 283,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 65,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 581,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 581,
+     "differ": 3,
+     "unexplained": 0,
+     "differences": [
+      [
+       "4 AR",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "12 HE",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "20 H",
+       1000.0,
+       6000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 581,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 4067,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 4067,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 1589,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "isooctane": {
+   "repairs": [
+    "prf_v3_therm_dat.txt line 5791: phase in column 44",
+    "prf_v3_therm_dat.txt line 5905: '4' not in column 80",
+    "prf_v3_therm_dat.txt line 5909: '4' not in column 80",
+    "prf_v3_therm_dat.txt line 5933: '4' not in column 80",
+    "prf_v3_therm_dat.txt line 5957: '4' not in column 80",
+    "prf_v3_therm_dat.txt line 5961: '4' not in column 80"
+   ],
+   "converted": true,
+   "without the transport file": "Error while reading transport data in prf_tran_dat_v1b.txt starting on line 1713:",
+   "species": [
+    874,
+    874
+   ],
+   "reactions": [
+    3796,
+    6864
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 2
+   },
+   "largest relative difference after unit conversion": 4.391366422027125e-16,
+   "fields": {
+    "species list": {
+     "compared": 875,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 6864,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 6864,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 6864,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 6864,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 3796,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "b": {
+     "compared": 3796,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Ea": {
+     "compared": 3796,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV A": {
+     "compared": 3068,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 658
+     }
+    },
+    "REV b": {
+     "compared": 3068,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 658
+     }
+    },
+    "REV Ea": {
+     "compared": 3068,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "REV with A = 0: Cantera has no reaction for it": 658
+     }
+    },
+    "LOW A": {
+     "compared": 32,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 32,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 32,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 30,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 120,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 6864,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 215,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 54,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 874,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 874,
+     "differ": 2,
+     "unexplained": 0,
+     "differences": [
+      [
+       "3 H",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ],
+      [
+       "39 AR",
+       1000.0,
+       5000.0,
+       "both ranges have the same coefficients: ck2yaml writes one range and drops Tmid, Cantera then has Tmid = Thigh"
+      ]
+     ],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 874,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 6118,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 6118,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 2468,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  },
+  "creck": {
+   "repairs": [],
+   "converted": true,
+   "without the transport file": null,
+   "species": [
+    368,
+    368
+   ],
+   "reactions": [
+    14462,
+    14462
+   ],
+   "differences in the count": [],
+   "lines not compared": [],
+   "unexplained": 0,
+   "same rate law in another form": {
+    "a species on both sides, which Cantera holds as the third body with efficiency 1 and default 0: the same rate law": 65
+   },
+   "largest relative difference after unit conversion": 1.676420155913037e-15,
+   "fields": {
+    "species list": {
+     "compared": 369,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reactants and products": {
+     "compared": 14462,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "rate form": {
+     "compared": 14462,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "reversible": {
+     "compared": 14462,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "DUPLICATE": {
+     "compared": 14462,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "A": {
+     "compared": 14156,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 306
+     }
+    },
+    "b": {
+     "compared": 14156,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 306
+     }
+    },
+    "Ea": {
+     "compared": 14156,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {
+      "printed line of a PLOG reaction: Cantera does not keep it, and it is not used": 306
+     }
+    },
+    "REV A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "REV Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW A": {
+     "compared": 51,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW b": {
+     "compared": 51,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "LOW Ea": {
+     "compared": 51,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH A": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH b": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "HIGH Ea": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE, how many numbers": {
+     "compared": 49,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "TROE": {
+     "compared": 194,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "SRI": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG, how many rows": {
+     "compared": 306,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG P": {
+     "compared": 1614,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG A": {
+     "compared": 1614,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG b": {
+     "compared": 1614,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "PLOG Ea": {
+     "compared": 1614,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "Chebyshev": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "third body": {
+     "compared": 14462,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "efficiencies": {
+     "compared": 265,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "default efficiency": {
+     "compared": 63,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "FORD and RORD": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "other keywords": {
+     "compared": 0,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tlow": {
+     "compared": 368,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Tmid": {
+     "compared": 368,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA Thigh": {
+     "compared": 368,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA high range": {
+     "compared": 2576,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "NASA low range": {
+     "compared": 2576,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    },
+    "composition": {
+     "compared": 929,
+     "differ": 0,
+     "unexplained": 0,
+     "differences": [],
+     "not compared": {}
+    }
+   }
+  }
+ },
+ "changed copies of GRI-Mech 3.0": [
+  {
+   "file": "grimech30.dat",
+   "line": 86,
+   "printed": "H2O/6.00/",
+   "in the copy": "H2O/6.01/",
+   "field": "efficiencies",
+   "reported besides those of the unchanged copy": [
+    [
+     "efficiencies",
+     "83f H2O",
+     6.0,
+     6.01,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  },
+  {
+   "file": "grimech30.dat",
+   "line": 84,
+   "printed": "2.620E+33",
+   "in the copy": "2.621E+33",
+   "field": "LOW A",
+   "reported besides those of the unchanged copy": [
+    [
+     "LOW A",
+     "83f",
+     2.62e+27,
+     2.621e+27,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  },
+  {
+   "file": "grimech30.dat",
+   "line": 85,
+   "printed": "2941.00",
+   "in the copy": "2942.00",
+   "field": "TROE",
+   "reported besides those of the unchanged copy": [
+    [
+     "TROE",
+     "83f T*",
+     2941.0,
+     2942.0,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  },
+  {
+   "file": "grimech30.dat",
+   "line": 158,
+   "printed": "DUPLICATE",
+   "in the copy": "",
+   "field": "DUPLICATE",
+   "reported besides those of the unchanged copy": [
+    [
+     "DUPLICATE",
+     "157f",
+     true,
+     false,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  },
+  {
+   "file": "grimech30.dat",
+   "line": 87,
+   "printed": "10840.00",
+   "in the copy": "10841.00",
+   "field": "Ea",
+   "reported besides those of the unchanged copy": [
+    [
+     "Ea",
+     "87f",
+     45354560.0,
+     45358744.0,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  },
+  {
+   "file": "thermo30.dat",
+   "line": 59,
+   "printed": " 7.48514950E-02",
+   "in the copy": " 7.48514951E-02",
+   "field": "NASA high range",
+   "reported besides those of the unchanged copy": [
+    [
+     "NASA high range",
+     "58 CH4 a1",
+     0.074851495,
+     0.0748514951,
+     "UNEXPLAINED"
+    ]
+   ],
+   "exactly this field, once": true
+  }
+ ]
+}
