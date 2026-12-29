@@ -6,6 +6,7 @@ hashes and parses a file reads it here, once, and passes this object on, not the
 import hashlib
 import re
 import sys
+import unicodedata
 from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cached_property
@@ -80,6 +81,12 @@ class Source:
         return self.data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
 
 
+def one_line(text):
+    """The text with control characters and the line and paragraph separators of Unicode written as in a Python string: \\n, \\x1b,
+    \\u2028. A file name may hold any of them. Everything else stays as it is, also a backslash."""
+    return "".join(repr(c)[1:-1] if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text)
+
+
 def run(main):
     """Run the main() of a command and exit with its code. A file that cannot be opened is one line with its name on stderr and exit
     code 2, not a traceback, and so is a file that a reader cannot use. The commands read their input files before they print a
@@ -89,11 +96,11 @@ def run(main):
     except OSError as err:
         if err.filename is None:
             raise
-        print(f"{err.filename}: {err.strerror}", file=sys.stderr)
+        print(one_line(f"{err.filename}: {err.strerror}"), file=sys.stderr)
         code = 2
     except InputError as err:
         if err.file is None:
             raise
-        print(f"{err.file}: {err.reason}", file=sys.stderr)
+        print(one_line(f"{err.file}: {err.reason}"), file=sys.stderr)
         code = 2
     sys.exit(code)

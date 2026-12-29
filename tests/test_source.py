@@ -231,6 +231,20 @@ def test_every_command_is_in_the_table():
     assert {path.name for path in CODE.glob("*.py") if '__name__ == "__main__"' in path.read_text()} == set(PROGRAMS)
 
 
+@pytest.mark.parametrize("name, printed", [
+    ("a\nb.txt", "a\\nb.txt"), ("a\r\tb", "a\\r\\tb"), ("\x1b[2Ka\x85\x7f", "\\x1b[2Ka\\x85\\x7f"), ("a\u2028b\u2029", "a\\u2028b\\u2029"),
+    *((same, same) for same in ("a b.txt", "a\\nb", "it's \"a\"", "Zündung\u00a0\u3000反応.txt", "e\u0301\u200d"))])
+def test_a_file_name_is_printed_on_one_line(tmp_path, monkeypatch, capsys, name, printed):
+    """A file that does not exist, and one that cannot be used. An ordinary name, also one that is not ASCII, is printed as it is."""
+    write_inputs(tmp_path)
+    monkeypatch.setitem(PROGRAMS, "balance.py", ((name, 2), PROGRAMS["balance.py"][1]))
+    monkeypatch.chdir(tmp_path)
+    assert call(monkeypatch, capsys, "balance.py", tmp_path) == (2, "", f"{printed}: No such file or directory\n")
+    Path(name).write_bytes(b"a\rb\n")
+    assert call(monkeypatch, capsys, "balance.py", tmp_path) == (
+        2, "", f"{printed}: line 1: a carriage return alone, in a file with line feeds\n")
+
+
 def test_run_keeps_the_exit_code_and_other_errors():
     for code in (None, 0, 1):
         with pytest.raises(SystemExit) as end:
