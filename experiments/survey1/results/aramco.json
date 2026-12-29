@@ -102,7 +102,7 @@
  "collision": {
   "500-2000": {
    "lines": 3037,
-   "directions tested": 4358,
+   "directions tested": 4361,
    "verdicts": {
     "forward": {
      "tested": 2037,
@@ -161,34 +161,33 @@
      }
     },
     "PLOG": {
-     "tested": 501,
+     "tested": 504,
      "1": {
-      "VERIFIED": 494,
+      "VERIFIED": 497,
       "REFUTED": 7
      },
      "2": {
-      "VERIFIED": 496,
+      "VERIFIED": 499,
       "REFUTED": 5
      },
      "10": {
-      "VERIFIED": 501
+      "VERIFIED": 504
      },
      "100": {
-      "VERIFIED": 501
+      "VERIFIED": 504
      }
     }
    },
    "PLOG": {
     "lines": 504,
-    "single directions": 586,
+    "single directions": 589,
     "not tested": {
-     "one reactant molecule": 369,
+     "one reactant molecule": 376,
      "irreversible: no reverse rate": 25,
      "three or more reactant molecules": 9,
-     "transport data of a reactant: several transport entries that differ": 9,
-     "a third body takes part": 10
+     "transport data of a reactant: several transport entries that differ": 9
     },
-    "tested": 501,
+    "tested": 504,
     "several lines": 85,
     "lines with different pressures": [
      "4300f+4307f"
@@ -198,8 +197,8 @@
     "sign not shown": []
    },
    "not tested": {
-    "a third body takes part": 30,
-    "one reactant molecule": 1174,
+    "a third body takes part": 20,
+    "one reactant molecule": 1181,
     "irreversible: no reverse rate": 334,
     "three or more reactant molecules": 15,
     "transport data of a reactant: several transport entries that differ": 48
@@ -846,37 +845,37 @@
     "tested": 2864,
     "verdicts": {
      "complete": {
-      "tested": 2773,
+      "tested": 2775,
       "1": {
-       "VERIFIED": 2747,
+       "VERIFIED": 2749,
        "REFUTED": 26
       },
       "2": {
-       "VERIFIED": 2751,
+       "VERIFIED": 2753,
        "REFUTED": 22
       },
       "10": {
-       "VERIFIED": 2763,
+       "VERIFIED": 2765,
        "REFUTED": 10
       },
       "100": {
-       "VERIFIED": 2768,
+       "VERIFIED": 2770,
        "REFUTED": 5
       }
      },
      "complete for [M] -> 0": {
-      "tested": 40,
+      "tested": 41,
       "1": {
-       "VERIFIED": 40
+       "VERIFIED": 41
       },
       "2": {
-       "VERIFIED": 40
+       "VERIFIED": 41
       },
       "10": {
-       "VERIFIED": 40
+       "VERIFIED": 41
       },
       "100": {
-       "VERIFIED": 40
+       "VERIFIED": 41
       }
      },
      "with high-pressure limits": {
@@ -897,41 +896,22 @@
        "VERIFIED": 47,
        "REFUTED": 1
       }
-     },
-     "incomplete": {
-      "tested": 3,
-      "1": {
-       "VERIFIED": 3
-      },
-      "2": {
-       "VERIFIED": 3
-      },
-      "10": {
-       "VERIFIED": 3
-      },
-      "100": {
-       "VERIFIED": 3
-      }
      }
     },
     "no limit": 33,
     "only left out": 15,
     "with PLOG": {
-     "complete": 186,
-     "complete for [M] -> 0": 9,
-     "with high-pressure limits": 8,
-     "incomplete": 1
+     "complete": 188,
+     "complete for [M] -> 0": 10,
+     "with high-pressure limits": 9
     },
-    "PLOG lines with different pressures": 17,
+    "PLOG lines with different pressures": 18,
     "left out": {
      "complete for [M] -> 0": {
       "third body, vanishes as [M] -> 0": 4,
-      "falloff, vanishes as [M] -> 0": 41
+      "falloff, vanishes as [M] -> 0": 42
      },
-     "incomplete": {
-      "a third body takes part": 3,
-      "falloff, vanishes as [M] -> 0": 1
-     }
+     "incomplete": {}
     },
     "REFUTED, not for the total": [],
     "[M] -> 0, REFUTED only above the lowest P": [],
@@ -1661,12 +1641,11 @@
     "lines": 504,
     "single directions": 561,
     "not tested": {
-     "one reactant molecule": 369,
-     "the thermo data do not cover the range": 25,
+     "one reactant molecule": 376,
+     "the thermo data do not cover the range": 28,
      "irreversible: no reverse rate": 25,
      "three or more reactant molecules": 9,
-     "transport data of a reactant: several transport entries that differ": 9,
-     "a third body takes part": 10
+     "transport data of a reactant: several transport entries that differ": 9
     },
     "tested": 482,
     "several lines": 79,
@@ -1678,10 +1657,10 @@
     "sign not shown": []
    },
    "not tested": {
-    "a third body takes part": 30,
-    "one reactant molecule": 1174,
+    "a third body takes part": 20,
+    "one reactant molecule": 1181,
     "irreversible: no reverse rate": 334,
-    "the thermo data do not cover the range": 142,
+    "the thermo data do not cover the range": 145,
     "three or more reactant molecules": 15,
     "transport data of a reactant: several transport entries that differ": 48
    },
@@ -1778,6 +1757,9 @@
     "4902r",
     "4974r",
     "5099r",
+    "5544r",
+    "5549r",
+    "5559r",
     "5574r",
     "5576r",
     "5578r",
@@ -3060,8 +3042,7 @@
       "falloff, vanishes as [M] -> 0": 41
      },
      "incomplete": {
-      "the thermo data do not cover the range": 41,
-      "a third body takes part": 3,
+      "the thermo data do not cover the range": 44,
       "falloff, vanishes as [M] -> 0": 1
      }
     },

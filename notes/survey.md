@@ -51,7 +51,7 @@ of their own: VERIFIED there means at every pressure, REFUTED means at one print
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 7 / 4 / 0 / 0 of 413 | - | 17 / 13 / 9 / 9 of 389 | - | 2 / 2 / 2 / 2 of 14 | 178 | 0 | 2 / 1 / 0 / 0 |
 | JetSurF 2.0 | 3 / 1 / 0 / 0 of 1545 | - | 13 / 9 / 7 / 5 of 1328 | - | 4 / 4 / 1 / 0 of 262 | 1179 | 0 | 0 |
 | LLNL n-heptane 3.1 | 1 / 1 / 0 / 0 of 1864 | 20 / 14 / 2 / 0 of 1866 | 0 / 0 / 0 / 0 of 50 | - | 6 / 5 / 4 / 2 of 34 | 1830 | 0 | 0 |
-| AramcoMech 3.0 | 7 / 2 / 1 / 0 of 2037 | - | 15 / 15 / 9 / 5 of 1766 | 7 / 5 / 0 / 0 of 501 | 4 / 2 / 1 / 1 of 54 | 1601 | 0 | 0 |
+| AramcoMech 3.0 | 7 / 2 / 1 / 0 of 2037 | - | 15 / 15 / 9 / 5 of 1766 | 7 / 5 / 0 / 0 of 504 | 4 / 2 / 1 / 1 of 54 | 1598 | 0 | 0 |
 | LLNL iso-octane 3 | 1 / 1 / 0 / 0 of 2413 | 32 / 26 / 5 / 0 of 2715 | 0 / 0 / 0 / 0 of 24 | - | 6 / 5 / 4 / 2 of 32 | 2398 | 0 | 0 / 0 / 2 / 0 |
 | CRECK C1-C16 high temperature | 3 / 2 / 1 / 1 of 11138 | - | 4 / 3 / 3 / 1 of 707 | 3 / 2 / 1 / 0 of 208 | 3 / 0 / 0 / 0 of 38 | 16777 | 0 | 0 |
 <!-- end -->
@@ -74,14 +74,15 @@ rounds to the printed digits. They hold for the numbers as printed.
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
 | JetSurF 2.0 | 911 | 21 | 82 | 76 | 0 | 86 | 0 | 0 | 3 | 0 | 1179 |
 | LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
-| AramcoMech 3.0 | 1174 | 30 | 15 | 334 | 0 | 48 | 0 | 0 | 0 | 0 | 1601 |
+| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 0 | 48 | 0 | 0 | 0 | 0 | 1598 |
 | LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
 | CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777 |
 <!-- end -->
 
 - **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
   has no such limit at finite pressure. The printed high-pressure rate constant kinf(T) of a falloff reaction is tested as its own class.
-  PLOG lines are counted under the same reasons. None is left out because of its form.
+  PLOG lines are counted under the same reasons. None is left out because of its form. M on both sides of a PLOG line is a
+  label and no third body ([sources](collision-limit.md#plog-rates-at-every-pressure)).
 - **No reverse.** The direction does not exist in the file.
 - **Thermo range.** A reverse rate from thermo data is left out unless every card it needs covers the whole range
   (`THERMO_RANGE` in `collision_check.py`). Forward and explicit reverse rates use no thermo data. So no violation here
@@ -109,7 +110,7 @@ All reactions of A + B together against the same limit (`--total`). Cells as abo
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 25 / 16 / 8 / 8 of 509 | 0 / 0 / 0 / 0 of 16 | 2 / 2 / 2 / 2 of 13 | 0 / 0 / 0 / 0 of 8 | 0 | 5 |
 | JetSurF 2.0 | 17 / 10 / 7 / 5 of 1607 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 1 / 0 of 237 | 0 / 0 / 0 / 0 of 2 | 38 | 94 |
 | LLNL n-heptane 3.1 | 21 / 15 / 2 / 0 of 2602 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 33 | - | 77 | 15 |
-| AramcoMech 3.0 | 26 / 22 / 10 / 5 of 2773 | 0 / 0 / 0 / 0 of 40 | 4 / 2 / 1 / 1 of 48 | 0 / 0 / 0 / 0 of 3 | 33 | 15 |
+| AramcoMech 3.0 | 26 / 22 / 10 / 5 of 2775 | 0 / 0 / 0 / 0 of 41 | 4 / 2 / 1 / 1 of 48 | - | 33 | 15 |
 | LLNL iso-octane 3 | 33 / 27 / 5 / 0 of 3518 | 0 / 0 / 0 / 0 of 28 | 6 / 5 / 4 / 2 of 31 | - | 238 | 13 |
 | CRECK C1-C16 high temperature | 13 / 7 / 5 / 2 of 7271 | 0 / 0 / 0 / 0 of 32 | 3 / 0 / 0 / 0 of 36 | - | 1585 | 14 |
 <!-- end -->
@@ -126,8 +127,8 @@ PLOG channel, and why some are still incomplete:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 4 | 0 | 0 | 0 | 0 | - |
 | Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 4 | 0 | 0 | 0 | 0 | - |
-| AramcoMech 3.0 | 500-2000 | 186 | 9 | 8 | 1 | 17 | third body 3; falloff, vanishes as [M] -> 0 1 |
-| AramcoMech 3.0 | 300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 41; third body 3; falloff, vanishes as [M] -> 0 1 |
+| AramcoMech 3.0 | 500-2000 | 188 | 10 | 9 | 0 | 18 | - |
+| AramcoMech 3.0 | 300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 44; falloff, vanishes as [M] -> 0 1 |
 | CRECK C1-C16 high temperature | 500-2000 | 118 | 9 | 9 | 0 | 12 | - |
 | CRECK C1-C16 high temperature | 300-2500 | 118 | 9 | 9 | 0 | 12 | - |
 <!-- end -->
@@ -186,7 +187,7 @@ for every sum.
 | --- | --- | --- | --- | --- | --- | --- |
 | Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 4 | 0 | 1.7e-07 | 0 | 0 |
 | Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 4 | 0 | 7.9e-08 | 0 | 0 |
-| AramcoMech 3.0 | 500-2000 | 204 | 7 | 4.0e-07 | 0 | 1 |
+| AramcoMech 3.0 | 500-2000 | 207 | 7 | 4.0e-07 | 0 | 0 |
 | AramcoMech 3.0 | 300-2500 | 199 | 13 | 7.1e-07 | 0 | 16 |
 | CRECK C1-C16 high temperature | 500-2000 | 136 | 6 | 6.1e-07 | 0 | 0 |
 | CRECK C1-C16 high temperature | 300-2500 | 136 | 8 | 8.0e-07 | 0 | 0 |
@@ -208,8 +209,8 @@ duplicate lines that the verdicts are about.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 3 | 6 | 4 | 4 | 0 | 0 | 0 / 0 / 0 / 0 of 4 | one reactant 2 |
 | Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 3 | 6 | 4 | 4 | 0 | 0 | 0 / 0 / 0 / 0 of 4 | one reactant 2 |
-| AramcoMech 3.0 | 500-2000 | 504 | 1008 | 586 | 501 | 85 | 1 | 7 / 5 / 0 / 0 of 501 | one reactant 369; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9; third body 10 |
-| AramcoMech 3.0 | 300-2500 | 504 | 1008 | 561 | 482 | 79 | 1 | 13 / 13 / 8 / 4 of 482 | one reactant 369; thermo range 25; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9; third body 10 |
+| AramcoMech 3.0 | 500-2000 | 504 | 1008 | 589 | 504 | 85 | 1 | 7 / 5 / 0 / 0 of 504 | one reactant 376; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9 |
+| AramcoMech 3.0 | 300-2500 | 504 | 1008 | 561 | 482 | 79 | 1 | 13 / 13 / 8 / 4 of 482 | one reactant 376; thermo range 28; no reverse (=>) 25; 3 or more reactants 9; transport entries differ 9 |
 | CRECK C1-C16 high temperature | 500-2000 | 306 | 612 | 247 | 208 | 39 | 0 | 3 / 2 / 1 / 0 of 208 | one reactant 189; transport entries differ 139; no reverse (=>) 37 |
 | CRECK C1-C16 high temperature | 300-2500 | 306 | 612 | 247 | 208 | 39 | 0 | 5 / 3 / 1 / 1 of 208 | one reactant 189; transport entries differ 139; no reverse (=>) 37 |
 <!-- end -->
@@ -501,7 +502,7 @@ of the PLOG lines named below.
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 13 / 6 / 3 / 0 of 413 | - | 24 / 21 / 16 / 13 of 389 | - | 3 / 3 / 2 / 2 of 14 | 178 | 0 | 2 / 0 / 3 / 0 |
 | JetSurF 2.0 | 8 / 3 / 0 / 0 of 1545 | - | 13 / 11 / 10 / 8 of 1309 | - | 4 / 4 / 4 / 3 of 262 | 1198 | 19 | 1 / 0 / 0 / 0 |
 | LLNL n-heptane 3.1 | 3 / 2 / 1 / 0 of 1864 | 25 / 21 / 16 / 11 of 1866 | 0 / 0 / 0 / 0 of 50 | - | 6 / 5 / 5 / 5 of 34 | 1830 | 0 | 0 |
-| AramcoMech 3.0 | 18 / 9 / 1 / 0 of 2037 | - | 24 / 19 / 13 / 10 of 1653 | 13 / 13 / 8 / 4 of 482 | 4 / 4 / 2 / 2 of 54 | 1743 | 142 | 0 |
+| AramcoMech 3.0 | 18 / 9 / 1 / 0 of 2037 | - | 24 / 19 / 13 / 10 of 1653 | 13 / 13 / 8 / 4 of 482 | 4 / 4 / 2 / 2 of 54 | 1743 | 145 | 0 |
 | LLNL iso-octane 3 | 3 / 2 / 1 / 0 of 2413 | 37 / 33 / 29 / 19 of 2715 | 0 / 0 / 0 / 0 of 24 | - | 6 / 5 / 5 / 5 of 32 | 2398 | 0 | 0 |
 | CRECK C1-C16 high temperature | 8 / 5 / 1 / 1 of 11138 | - | 13 / 12 / 7 / 3 of 707 | 5 / 3 / 1 / 1 of 208 | 5 / 3 / 2 / 1 of 38 | 16777 | 0 | 0 |
 <!-- end -->
@@ -521,7 +522,7 @@ Not tested, by reason:
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
 | JetSurF 2.0 | 911 | 21 | 82 | 76 | 19 | 86 | 0 | 0 | 3 | 0 | 1198 |
 | LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
-| AramcoMech 3.0 | 1174 | 30 | 15 | 334 | 142 | 48 | 0 | 0 | 0 | 0 | 1743 |
+| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 145 | 48 | 0 | 0 | 0 | 0 | 1743 |
 | LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
 | CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777 |
 <!-- end -->
@@ -665,7 +666,9 @@ directions show.
 - **An error of ours.** Until we saw the lists, the program left out three reverse directions of AramcoMech 3.0: the PLOG
   lines C4H6+M=A+B+M (5544, 5549, 5559). They count 313 reverse PLOG directions and we had 310; the other five classes agreed.
   With the three added we screen 4524 and no longer 4521. None of the three is above the limit, so the result stayed at 62.
-  Our certified check does not test these three: it takes the M for a third body.
+  Our certified check left these three out as well until 2026-12-29, because it took the M for a third body. Now it tests them on
+  500-2000 K, and all three are VERIFIED at F = 1 ([ratios](collision-limit.md#plog-rates-at-every-pressure)). On
+  300-2500 K they are not tested, because their thermo data do not cover the range.
 - **Text and numbers of the paper differ.** The paper labels the collision integral (1,1)*. The k_coll they printed is
   that of the (2,2)* fit, as in their code.
 

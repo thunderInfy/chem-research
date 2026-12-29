@@ -19,20 +19,12 @@
  },
  "aramco": {
   "500-2000": {
-   "sums": 204,
+   "sums": 207,
    "REFUTED at F = 1": 7,
    "largest relative difference": 3.909878401490989e-07,
    "differ by more than 1e-6": [],
    "another number of channels": [],
-   "incomplete: k/k_lim listed, with the left-out channels, T, P": [
-    [
-     "C2H3 + C2H3",
-     0.03085608,
-     0.030948345113182125,
-     "1268417/1000",
-     "+2.6300000E-002"
-    ]
-   ]
+   "incomplete: k/k_lim listed, with the left-out channels, T, P": []
   },
   "300-2500": {
    "sums": 199,

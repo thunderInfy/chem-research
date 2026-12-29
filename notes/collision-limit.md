@@ -338,13 +338,33 @@ in details:
   step. For lines with the same pressures nothing changes. For duplicates with different pressures the sum can then exceed
   its largest value at the merged pressures slightly: by our estimate at most by the factor by which one of the rates
   changes over 1 % in P. Our proof is for the rule without this step. One tested sum over duplicates has different pressures
-  (AramcoMech 3.0, 4300 and 4307). Of the sums over a pair, 17 in AramcoMech and 12 in CRECK do, on both ranges.
+  (AramcoMech 3.0, 4300 and 4307). Of the sums over a pair, 18 in AramcoMech on 500-2000 K and 17 on
+  300-2500 K do, and 12 in CRECK on both ranges.
 - *Repeated pressures.* The theory manual [1] adds them. The input manual [2] says there should be only one entry per
   pressure. Cantera adds them, and so do we. None of the files has one.
 - *Order and number.* CHEMKIN asks for ascending order [2] and at least two pressures [1]. Cantera sorts, and accepts one.
   We test neither case and give the reason.
 - *Sign.* CHEMKIN [1] asks that a sum with negative A stays non-negative at all temperatures of the simulation. Cantera
   tests the sum at six temperatures.
+- *M on both sides, as in C4H6+M=C2H3+C2H3+M.* We take M as a label: k is the rate of the table and is not multiplied by [M],
+  so the reverse above is a reaction of two molecules. The certificate states this reading and names the lines. The next
+  paragraph gives the sources.
+- *M on one side, or (+M).* We test neither and give the reason.
+
+**What M on a PLOG line means.** Six lines in the 13 files have it, all in AramcoMech 3.0 (5544, 5549, 5554, 5559, 5564, 5569).
+- *No factor [M].* The manuals do not treat the case. The input manual [2] says of PLOG that its data "will override the
+  Arrhenius coefficients provided on the reaction line", and the theory manual [1] gives ln k by interpolation without [M].
+  The general rule points the other way: "When a third body is needed, the concentration of the effective third body must
+  appear in the expression for the rate-of-progress variable" [4, 3.4]. What decides it for us is what the programs do. In
+  Cantera's issue 1165 [5] a user reports a run of Chemkin 2021 R1 with this mechanism, with and without `+M` on the PLOG
+  lines, and no difference in the output. We did not run Chemkin ourselves. Cantera 3.2.0 removes the M when it converts such
+  a line (`ck2yaml.py`: "strip optional third-body collider"), and its `Reaction.cpp` refuses it as superfluous in its own format.
+- *Our runs of Cantera 3.2.0.* We gave it a made-up PLOG line A+B=D with and without M. At 1000 K, at 1 and at 10 atm, both
+  rate constants and both rates of progress were equal in all 13 digits we printed. The same line without PLOG got the factor [M].
+- *Units of A.* The input manual says only that they depend on the reaction. Cantera uses those of the line without M:
+  cm^3/mol/s for two molecules, 1/s for one. So do we.
+- *Efficiencies.* "For PLOG input, third-body enhancements are not allowed" [4, 3.6.4]. Cantera drops them without a message.
+  We do not test a PLOG line that has them, and give the reason. None of the files has one.
 
 **Results.** Three of the 13 files of our [survey](survey.md) have PLOG lines. Number REFUTED at F = 1 / 2 / 10 / 100; the
 rest are VERIFIED at every pressure.
@@ -352,7 +372,7 @@ rest are VERIFIED at every pressure.
 | Mechanism | PLOG lines | 500-2000 K | 300-2500 K |
 |---|---|---|---|
 | Galway syngas/NOx 2017 | 3 | 0/0/0/0 of 4 | 0/0/0/0 of 4 |
-| AramcoMech 3.0 | 504 | 7/5/0/0 of 501 | 13/13/8/4 of 482 |
+| AramcoMech 3.0 | 504 | 7/5/0/0 of 504 | 13/13/8/4 of 482 |
 | CRECK C1-C16 high temperature | 306 | 3/2/1/0 of 208 | 5/3/1/1 of 208 |
 
 The separate checker accepted every certificate. The survey lists the findings above F = 10 by line, what was not tested and
@@ -375,7 +395,7 @@ pressure, and the checker rebuilds the channels and the pressures from the input
 - *"REFUTED only in total".* A single PLOG direction is tested at every pressure, so "no single direction is REFUTED at this
   F" is about all pressures, not only the one at which the sum is largest.
 
-What stays left out is A + B (+M) and A + B + M. At finite P they depend on the density and on the mixture, and we have no
+What stays left out is A + B (+M), and A + B + M without PLOG. At finite P they depend on the density and on the mixture, and we have no
 convexity argument for them. The printed kinf could serve as an upper bound where the broadening factor is at most 1.
 That is enough for VERIFIED but not for REFUTED, and we have not done it.
 
@@ -389,7 +409,7 @@ nothing but left-out channels, which get no sum.
 | | 300-2500 | before | 7/4/2/2 of 235 | 0 of 17 | 0 of 3 | 0 of 12 | 7 |
 | | | now | 7/4/2/2 of 239 | 0 of 17 | - | 0 of 12 | 6 |
 | AramcoMech 3.0 | 500-2000 | before | 20/17/9/4 of 2587 | 0 of 31 | 1/1/1/1 of 112 | 4/2/1/1 of 48 | 101 |
-| | | now | 26/22/10/5 of 2773 | 0 of 40 | 0 of 3 | 4/2/1/1 of 48 | 15 |
+| | | now | 26/22/10/5 of 2775 | 0 of 41 | - | 4/2/1/1 of 48 | 15 |
 | | 300-2500 | before | 36/24/12/8 of 2502 | 1/0/0/0 of 31 | 4/3/2/2 of 126 | 5/4/2/2 of 48 | 172 |
 | | | now | 46/32/17/10 of 2668 | 1/0/0/0 of 40 | 4/4/3/2 of 34 | 5/4/2/2 of 48 | 89 |
 | CRECK | 500-2000 | before | 8/5/4/2 of 7153 | 0 of 23 | 2/0/0/0 of 79 | 3/0/0/0 of 36 | 62 |
@@ -406,9 +426,18 @@ Seven other sums of these three files are REFUTED only in total, but PLOG is not
 the other two (CRECK C3H5-A+OH and C6H5O+O) it adds less than 1e-4 k_lim. The survey
 [lists them all](survey.md#pairs-refuted-only-in-total).
 
-In AramcoMech 3 incomplete pairs remain on 500-2000 K: C2H3+C2H3, C2H2+C2H4 and C3H3+CH3. Each has as a channel the reverse
-of a PLOG line C4H6+M<=>...+M (5544, 5549, 5559), that is A + B + M with PLOG. On 300-2500 K 31 more are incomplete, because
-thermo data end inside the range. "Incomplete" matters there too. For C4H6+OH on 300-2500 K the listed channels reach
+On 500-2000 K no pair of these three files is incomplete any more. Until 2026-12-29 three pairs of AramcoMech were, because we took the M of the PLOG lines
+C4H6+M<=>...+M (5544, 5549, 5559) for a third body and left their reverse out. With M as a label they are tested. All three
+directions and the sums of all three pairs are VERIFIED at F = 1. Largest k/k_lim on 500-2000 K, at most:
+
+| Pair | line | the direction | the sum before, without it | the sum now |
+|---|---|---|---|---|
+| C2H3+C2H3 | 5544r | 0.00185 | 0.0463 (incomplete) | 0.0465 (complete) |
+| C2H2+C2H4 | 5549r | 1.21e-8 | 7.88e-9 (incomplete) | 1.99e-8 (complete) |
+| C3H3+CH3 | 5559r | 0.00282 | 4.04e-5 (incomplete) | 0.00284 (complete for [M] -> 0) |
+
+On 300-2500 K 34 pairs of AramcoMech are incomplete, these three among them, because thermo data end inside the range.
+"Incomplete" matters there. For C4H6+OH on 300-2500 K the listed channels reach
 0.17 k_lim. With the left-out ones, Cantera gives 4.0 at 399 K and 1 atm, with thermo data outside their range.
 
 **Prior art.** ChemCheck tests the sign of PLOG sums at seven temperatures, and Cantera at six. Yalamanchi et al.
@@ -424,14 +453,21 @@ source of the method.
 [2] Ansys Chemkin Input Manual, Auxiliary Reaction Data, PLOG,
 <https://ansyshelp.ansys.com/public/views/secured/corp/v261/en/chemkin_in/i18070.html>.
 [3] Cantera 3.2, <https://cantera.org/3.2/reference/kinetics/rate-constants.html>; source of 3.2.0:
-`include/cantera/kinetics/PlogRate.h`, `src/kinetics/PlogRate.cpp`. All read on 2026-12-28.
+`include/cantera/kinetics/PlogRate.h`, `src/kinetics/PlogRate.cpp`,
+`interfaces/cython/cantera/ck2yaml.py`, `src/kinetics/Reaction.cpp`. [1] to [3] read on 2026-12-28, the last two files on
+2026-12-29.
+[4] Ansys Chemkin Theory Manual 2025 R2,
+<https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/pdf/Ansys_Chemkin_Theory_Manual.pdf>, read on 2026-12-29.
+[5] <https://github.com/Cantera/cantera/issues/1165>, comment of 25 April 2022, read on 2026-12-29.
 
 ## Limits
 
 - Only these four mechanisms, and for PLOG the three named there; only at F = 1, 2, 10, 100.
 - For PLOG, "every pressure" holds for the interpolation rule given above, and says nothing about how good that rule is.
-- The sum over all reactions of A + B covers two-molecule rates only, plain and PLOG. Where A + B (+M) or A + B + M is
-  left out, we did not test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
+- That M on both sides of a PLOG line is no factor rests on a reported run of Chemkin and on Cantera, not on a sentence of the
+  manuals. Three tested directions depend on it, all VERIFIED on 500-2000 K.
+- The sum over all reactions of A + B covers two-molecule rates only, plain and PLOG. Where A + B (+M), or
+  A + B + M without PLOG, is left out, we did not test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
   body.
 - Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
   coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for one of these reasons.
