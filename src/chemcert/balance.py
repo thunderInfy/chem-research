@@ -4,7 +4,6 @@ How far the kf/kr of a mechanism with explicit reverse rates are from any thermo
 the mechanism's own thermo file. Prints a report and writes certificates for chemcert.balance_check."""
 import argparse
 import json
-import sys
 from collections import Counter
 from fractions import Fraction
 from math import log
@@ -15,7 +14,7 @@ from chemcert.balance_check import AT, CLAIMS, COMPATIBLE, EVERY, OWN, PRINTED, 
 from chemcert.balance_search import NAMES, certify
 from chemcert.mechanism import undeclared
 from chemcert.outward import above, below, exp
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 
 def number(text):
@@ -238,4 +237,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

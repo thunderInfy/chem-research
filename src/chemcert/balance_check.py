@@ -16,7 +16,6 @@ If sum_r c_r nu_r = 0, the g_k cancel, so size(T) >= |sum c_r L_r| / sum |c_r|. 
 
 At T >= 1 K every end of L_r is p + q ln T + r/T with rational q and r, except where duplicate lines are summed."""
 import argparse
-import sys
 from collections import Counter
 from fractions import Fraction
 from functools import lru_cache
@@ -26,7 +25,7 @@ from flint import arb, ctx, fmpq
 from chemcert.check import Rejected, exact, interval, read_certificates, require
 from chemcert.mechanism import blank_phase_lines, classify, read_mechanism
 from chemcert.reader import OptionError, read_thermo
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 ctx.prec = 256
 GAS_CONSTANT = Fraction("8.31446261815324")  # J/(mol K), exact in the SI since 2019
@@ -468,4 +467,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

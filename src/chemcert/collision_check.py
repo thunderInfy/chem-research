@@ -30,7 +30,6 @@ An item proves low <= max k/k_lim <= high on the range: low at one T, high on a 
 is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
 count."""
 import argparse
-import sys
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
@@ -43,7 +42,7 @@ from chemcert.check import Rejected, exact, interval, read_json, require
 from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                 _mass_action, blank_phase_lines, condensed, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
-from chemcert.source import Source
+from chemcert.source import Source, run
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
 AVOGADRO = Fraction("6.02214076e23")
@@ -709,4 +708,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

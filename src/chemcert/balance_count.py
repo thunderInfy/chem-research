@@ -11,7 +11,7 @@ from chemcert import balance_check
 from chemcert.balance import print_input, reading, reading_arguments, table, write
 from chemcert.balance_count_check import COUNT_CLAIMS, FEWEST
 from chemcert.balance_count_search import certify_counts
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 
 def print_counts(problem, certificates):
@@ -77,4 +77,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

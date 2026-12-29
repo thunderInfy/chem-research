@@ -14,14 +14,13 @@ In the "compatible" mode the same holds for every choice of L_r within the print
 
 Upper bound: a list of entries and g_k that bring every entry outside the list within F."""
 import argparse
-import sys
 from fractions import Fraction
 from math import ceil
 
 from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
                                     open_files, read_cycle, temperature)
 from chemcert.check import Rejected, exact, require
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
@@ -134,4 +133,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

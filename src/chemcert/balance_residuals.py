@@ -3,7 +3,6 @@
 The signed residuals ln(kf/kr) - ln Kc of a mechanism with explicit reverse rates against its own thermo file, and what
 the large ones have in common. Floats, informational: nothing here is certified, and a pattern is not a cause."""
 import argparse
-import sys
 from bisect import bisect
 from collections import Counter
 from fractions import Fraction
@@ -13,7 +12,7 @@ from statistics import median
 from chemcert import balance_check
 from chemcert.balance import print_input, reading, reading_arguments, table
 from chemcert.balance_check import PRINTED
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 FACTORS = (1.1, 2, 10, 1000)
 EDGES = [-log(10**12), -log(1000), -log(10), -log(2), -log(1.1), log(1.1), log(2), log(10), log(1000), log(10**12)]
@@ -153,4 +152,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

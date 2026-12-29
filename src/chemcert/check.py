@@ -11,7 +11,6 @@ with p and q rational."""
 import argparse
 import json
 import re
-import sys
 from collections import Counter
 from fractions import Fraction
 from math import comb
@@ -20,7 +19,7 @@ from flint import arb, ctx, fmpq
 
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import ReadError, reactions_of, thermo_of
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
@@ -407,4 +406,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

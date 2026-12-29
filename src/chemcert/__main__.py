@@ -9,7 +9,7 @@ from pathlib import Path
 from chemcert import check, search
 from chemcert.outward import below
 from chemcert.reader import read_reactions, thermo_of
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 
 def middle(entry):
@@ -108,4 +108,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

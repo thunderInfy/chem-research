@@ -5,6 +5,7 @@ not promise that: a file can be replaced between two readings, and a named pipe 
 hashes and parses a file reads it here, once, and passes this object on, not the path."""
 import hashlib
 import re
+import sys
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -52,3 +53,16 @@ class Source:
     def _decoded(self, encoding):
         """With every line ended by \\n, as `open` in text mode gives it."""
         return self.data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+
+
+def run(main):
+    """Run the main() of a command and exit with its code. A file that cannot be opened is one line with its name on stderr and exit
+    code 2, not a traceback. The commands read their input files before they print a verdict. Any other error is raised as before."""
+    try:
+        code = main()
+    except OSError as err:
+        if err.filename is None:
+            raise
+        print(f"{err.filename}: {err.strerror}", file=sys.stderr)
+        code = 2
+    sys.exit(code)

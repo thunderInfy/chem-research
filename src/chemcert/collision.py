@@ -7,7 +7,6 @@ With --total, all reactions of the same two reactants count together, whatever t
 chemcert.collision_total_check."""
 import argparse
 import json
-import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -17,7 +16,7 @@ from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, REVERSE,
                                       input_lines, load)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 
 def missed(items, problem, temperatures, directions=None):
@@ -142,4 +141,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

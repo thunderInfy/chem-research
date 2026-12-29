@@ -24,7 +24,6 @@ A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M
 The conditions on T are proved on the whole range for each line. A line for which that fails counts as "anything else".
 So does a line with an auxiliary number that we cannot read, but with a reason of its own."""
 import argparse
-import sys
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
@@ -38,7 +37,7 @@ from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, 
                                       TRANSPORT, ZERO, Direction, channel, ways)
 from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
                                 parse_rate_number)
-from chemcert.source import Source
+from chemcert.source import Source, run
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
@@ -356,4 +355,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)
