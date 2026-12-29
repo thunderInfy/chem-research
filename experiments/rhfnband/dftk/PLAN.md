@@ -54,3 +54,7 @@ take more than 1.5 CPU hours, extrapolated from the smaller ones, its cutoff bec
 
 **What is not done.** No parameter is changed after an energy has been seen, except for an error that can be shown without looking at the energy. In that case the
 first result stays on record.
+
+## Later changes
+
+- 2026-12-29: an interim energy was written down in `README.md` before the combined run, because of a time limit. The plan is unchanged.
