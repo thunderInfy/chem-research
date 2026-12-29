@@ -65,12 +65,43 @@ the one T. At Tmid, where Kc can jump, the thermo data of both sides must satisf
 largest ratio are about 1 % apart. No verdict in the runs below was UNKNOWN.
 
 DUPLICATE lines are summed, also with a negative A. Any lines with the same reactants and products are treated as one
-sum. For falloff reactions the high-pressure rate constant is tested as a class of its own: a violation there concerns
-only the limit P -> infinity.
+sum. For falloff reactions the printed high-pressure rate constant kinf(T) is tested, as a class of its own; the next section
+says what that means.
 
 All numbers are exact as printed. For each REFUTED direction the certificate also has a lower bound that holds for all
 rate, thermo and transport numbers that round to the printed digits (atomic weights and Tmid stay exact). All REFUTED
 verdicts below survive this except one: JetSurF, 300-2500 K, F = 1, reverse from thermo.
+
+### Falloff lines: what is tested
+
+*Corrected on 29 December 2026: this note said that a violation "concerns only the limit P -> infinity". The number tested was
+always the printed kinf(T). No verdict changes ([the correction](survey.md#correction-29-december-2026-falloff-lines)).*
+
+For a falloff line (LOW alone, with TROE or with SRI) k is the **printed high-pressure rate constant kinf(T)**, the first three
+numbers of the line. In reverse it is kinf/Kc, or the printed REV constant if there is one. This is what the literature compares
+with the collision limit, and what the authors of a mechanism wrote down as a rate constant.
+
+It is not the value of the rate formula at infinite pressure. The CHEMKIN formula is k = kinf Pr/(1 + Pr) F, with Pr = k0 [M]/kinf.
+For Pr -> infinity it gives kinf Finf:
+
+| Line | Finf |
+|---|---|
+| LOW alone (Lindemann) | 1 |
+| TROE | Fcent^(1/(1 + 1/0.14^2)) = Fcent^0.01922... |
+| SRI | d T^e, which is 1 if d and e are not printed |
+
+For TROE: log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2) with x = log10 Pr + C, where C and N depend on T only. For x -> infinity the
+fraction goes to -1/0.14. For SRI: F = d T^e (a exp(-b/T) + exp(-T/c))^X with X = 1/(1 + (log10 Pr)^2) -> 0. If all efficiencies are
+zero, [M] = 0 and k = 0 at every pressure.
+
+So both verdicts are about the printed constant, not about the rate that the mechanism uses at any pressure:
+
+- REFUTED: the printed constant is above F k_lim. The mechanism need not reach that rate.
+- VERIFIED: the printed constant is not above F k_lim. With Finf > 1 the formula can still exceed it at high pressure.
+
+We leave Finf out because it is a property of the fitted formula. How little it would change is in the correction linked above.
+A chemically activated line (HIGH) prints the low-pressure constant first, and a Chebyshev line prints no such constant. Neither is
+tested. PLOG lines have [their own section](#plog-rates-at-every-pressure).
 
 ## Results
 
@@ -251,9 +282,10 @@ O+NC12H26 and HCO+OH with separate code from typed-in numbers and got the same r
   length.
 - **HCO+OH.** 283r is HCO+OH=>HOCHO, printed without (+M). It may be a high-pressure value; see the caveat below.
 
-**With high-pressure limits.** The output has a second sum that adds the high-pressure limit of A + B (+M). For a
+**With high-pressure limits.** The output has a second sum that adds the printed kinf(T) of A + B (+M). It is a sum of printed
+constants and [not the total rate at any pressure](#falloff-lines-what-is-tested). For a
 chemically activated system the two-product channels vanish as P -> infinity, so this sum can count the same collisions
-twice. A REFUTED there is true of the mechanism as written, but its cause is ambiguous. We base nothing on it. On
+twice. A REFUTED there is true of the printed constants, but its cause is ambiguous. We base nothing on it. On
 500-2000 K it is REFUTED for 1/0/0/0 of 28 pairs in GRI, 0 of 2 in hydrogen, 6/5/4/2 of 33 in n-heptane and 4/4/1/0 of
 237 in JetSurF. Each of these also has a single direction REFUTED at that F, on 300-2500 K too.
 
@@ -337,13 +369,14 @@ pressure, and the checker rebuilds the channels and the pressures from the input
   pressure. A sum VERIFIED at all merged pressures covers that limit. A sum REFUTED at a higher pressure says nothing about
   the limit; it holds for the total at that pressure if no left-out rate is negative. In our runs no pair of this kind is
   REFUTED at a pressure above its lowest.
-- *Limit P -> infinity.* The sum with kinf of A + B (+M) takes every PLOG channel at its highest printed pressure only. With
-  kinf, a PLOG rate at a lower pressure describes no state of the gas.
+- *Sums with the printed kinf.* The sum with kinf of A + B (+M) takes every PLOG channel at its highest printed pressure only. It
+  mixes two things: kinf is [not the value of the formula at infinite pressure](#falloff-lines-what-is-tested), and the PLOG rate
+  is that of a finite pressure. So it is a sum of printed constants, not the total at some pressure.
 - *"REFUTED only in total".* A single PLOG direction is tested at every pressure, so "no single direction is REFUTED at this
   F" is about all pressures, not only the one at which the sum is largest.
 
 What stays left out is A + B (+M) and A + B + M. At finite P they depend on the density and on the mixture, and we have no
-convexity argument for them. The high-pressure limit could serve as an upper bound where the broadening factor is at most 1.
+convexity argument for them. The printed kinf could serve as an upper bound where the broadening factor is at most 1.
 That is enough for VERIFIED but not for REFUTED, and we have not done it.
 
 Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
@@ -402,7 +435,8 @@ source of the method.
   body.
 - Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
   coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for one of these reasons.
-- For falloff reactions only P -> infinity is tested, not a finite pressure.
+- For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value kinf Finf of
+  the formula at infinite pressure ([what that means](#falloff-lines-what-is-tested)).
 - We did not test whether any of this changes a computed ignition delay or flame speed.
 
 ## Commands

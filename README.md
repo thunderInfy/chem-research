@@ -134,7 +134,8 @@ Effect of replacing the n-heptane reverse rates, or the forward rates, on a simu
 
 `python -m chemcert collision` decides, for each reaction direction with two reactant molecules, whether k(T) <= F k_lim(T)
 at every T of a range you give, with k_lim the Lennard-Jones collision rate, and writes a certificate that
-`chemcert.collision_check` re-checks. For PLOG rates the answer holds at every pressure, given the usual interpolation in
+`chemcert.collision_check` re-checks. For a falloff line k is the printed high-pressure rate constant kinf(T), not the rate at any
+pressure (a [correction](notes/survey.md#correction-29-december-2026-falloff-lines) of 29 December 2026). For PLOG rates the answer holds at every pressure, given the usual interpolation in
 ln P. With `--total` it does the same for the sum of all reactions of the same two
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
 

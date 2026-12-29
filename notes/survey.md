@@ -25,13 +25,17 @@ starts with a species of that name is dropped without a remark. This concerns ev
 A text search of the 13 mechanism files found no section word at the start of a reaction line. The [comparison with Cantera's converter](#is-the-reader-right-comparison-with-cantera) of
 2026-12-28 found no reaction missing on our side in any of the 13 files, but with an earlier version of the reader. NOT rerun yet, and neither are the tables.
 
+**Correction (2026-12-29).** For falloff lines this note and our certificates spoke about the limit P -> infinity. What was tested is the
+printed kinf(T). No verdict changes, but what the verdicts say does: [the correction](#correction-29-december-2026-falloff-lines).
+
 **Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
 arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict is UNKNOWN.
 
 ## Rates against the collision limit, 500-2000 K
 
 Each cell gives the number of directions REFUTED at F = 1 / 2 / 10 / 100, of the number tested. The rest are VERIFIED.
-"Not tested" counts directions too, high-pressure limits included; the reasons are in the next table. PLOG lines have a column
+"High-pressure limit" is the printed kinf(T) of a falloff line, not the rate at any pressure ([correction](#correction-29-december-2026-falloff-lines)).
+"Not tested" counts directions too, those of falloff lines included; the reasons are in the next table. PLOG lines have a column
 of their own: VERIFIED there means at every pressure, REFUTED means at one printed pressure and one temperature.
 
 <!-- table collision 500-2000 -->
@@ -76,7 +80,7 @@ rounds to the printed digits. They hold for the numbers as printed.
 <!-- end -->
 
 - **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
-  has no such limit at finite pressure. The high-pressure limit of a falloff reaction is tested as its own class.
+  has no such limit at finite pressure. The printed high-pressure rate constant kinf(T) of a falloff reaction is tested as its own class.
   PLOG lines are counted under the same reasons. None is left out because of its form.
 - **No reverse.** The direction does not exist in the file.
 - **Thermo range.** A reverse rate from thermo data is left out unless every card it needs covers the whole range
@@ -111,8 +115,9 @@ All reactions of A + B together against the same limit (`--total`). Cells as abo
 <!-- end -->
 
 "Complete" means that every channel of the pair in the file is in the sum. "No k_lim": transport data are missing or differ.
-PLOG channels are in the sums, which then hold at every pressure: VERIFIED for all P, REFUTED at one printed pressure. With
-high-pressure limits they count at their highest printed pressure
+PLOG channels are in the sums, which then hold at every pressure: VERIFIED for all P, REFUTED at one printed pressure. The sums
+"with high-pressure limits" are another matter: they add the printed kinf(T) of falloff lines and take PLOG lines at their highest
+printed pressure. So they mix the two and are not the total rate at any pressure
 ([the argument](collision-limit.md#plog-rates-at-every-pressure), with the counts before PLOG was added). How many sums have a
 PLOG channel, and why some are still incomplete:
 
@@ -133,8 +138,8 @@ out. No left-out rate has a negative A in a REFUTED pair of these tables, so eac
 ### Pairs REFUTED only in total
 
 Pairs whose sum exceeds F times the Lennard-Jones collision rate although no single direction does, at any temperature of the
-range or any pressure. "Any" pressure means that the pair has no PLOG channel. With high-pressure limits the sum can count
-collisions twice, so its cause is ambiguous.
+range or any pressure. "Any" pressure means that the pair has no PLOG channel. With high-pressure limits the sum is one of printed
+constants, not of rates at a pressure, and it can count collisions twice, so its cause is ambiguous.
 
 <!-- table only in total -->
 | Mechanism | T (K) | pair | kind | lines | F | sum/k_lim at least | each direction at most | at T (K) | at P (atm) |
@@ -173,7 +178,7 @@ give 0.98 and 0.33.
 ### Sums with PLOG against Cantera
 
 We took every sum with a PLOG channel at the T and P of its certificate, and added the rates of all two-molecule reactions of
-A + B that Cantera finds in its converted file. For high-pressure limits that includes kinf. The number of channels agrees
+A + B that Cantera finds in its converted file. For high-pressure limits that includes the printed kinf. The number of channels agrees
 for every sum.
 
 <!-- table cantera total -->
@@ -778,14 +783,55 @@ Four findings on 500-2000 K involve such a species: 2092r in JetSurF, 3406r, 497
 runs with the last entry (`--duplicates last`, accepted by the checker as well). One verdict changes: 2092r is then VERIFIED at
 F = 1.
 
+## Correction, 29 December 2026: falloff lines
+
+*What we claimed.* The certificates for a falloff line said "k for P -> infinity", and this note said that falloff reactions "are
+tested only in the high-pressure limit, which no experiment may reach".
+
+*Why that was not what was tested.* The checkers test the printed high-pressure rate constant kinf(T), the first three numbers of
+the line, and in reverse kinf/Kc. The rate formula goes to another value at infinite pressure, kinf Finf: Finf = 1 for LOW alone,
+Fcent^(1/(1 + 1/0.14^2)) for TROE and d T^e for SRI, and the rate is 0 if all efficiencies are zero
+([derivation](collision-limit.md#falloff-lines-what-is-tested)). So VERIFIED and REFUTED could both be false for the claim as we
+worded it. A comparison with an independent implementation found this
+([round 4](attack-moving-frame.md#the-fourth-attack-independent-implementations)).
+
+*What we claim now.* The verdicts are about the printed constant, not about the rate that the mechanism uses at any pressure.
+REFUTED: the printed constant is above F k_lim, and the mechanism need not reach that rate. VERIFIED: it is not above F k_lim, and
+with Finf > 1 the formula can still exceed it at high pressure. The sums "with high-pressure limits" are sums of such constants, with
+PLOG lines at their highest printed pressure.
+
+*No verdict changes under the new claim,* because the number tested is the same. We compared the program before and after the change for
+all 13 mechanisms and both temperature ranges: the directions, their classes, what is left out and why, and the sums are the same, and the
+enclosures of ln(k/k_lim) at 41 temperatures are identical as printed. We did not rerun the certificates for this. Those made before the change carry
+the old claim, so the checkers now reject them, and they have to be made again.
+
+*What Finf would change: a float estimate, not certified.* `experiments/survey1/finf.py` computes the largest k/k_lim with kinf and with
+kinf Finf at every 1 K of both ranges, for 562 single directions and 519 sums. With kinf its counts above F = 1, 2, 10 and 100 are the
+certified ones for every mechanism. With kinf Finf one verdict on a single direction would change, and the sum that contains it:
+
+| Mechanism | T range (K) | F | lines | direction | largest k/k_lim, printed kinf | with kinf Finf | at T (K) |
+|---|---|---|---|---|---|---|---|
+| JetSurF 2.0 | 300-2500 | 1 | 4799 reverse | C2H5+CH3-2-C4H5-13(+M)=>CH3-3-TAXC6H10(+M) | 0.9968 | 1.0300 | 300 |
+| JetSurF 2.0 | 300-2500 | 1 | 4784 reverse, 4799 reverse | sum of C2H5 + CH3-2-C4H5-13 | 0.9968 | 1.0300 | 300 |
+
+Both are VERIFIED in our tables, and remain so for the printed constant. Over all 13 files Finf lies between 0.811 and 1.058, both in JetSurF.
+It is above 1 at some temperature on 123 falloff lines of JetSurF, 3 of CRECK and 2 each of AramcoMech 3.0 and FFCM-1. The estimate has two gaps:
+
+- DLR prints `TROE/0.5 0 0 0/` on 8 of the tested lines: 433, 451, 492, 570, 574, 586, 686 and 728. T*** and T* are 0, so Fcent is not
+  defined as printed. The script takes Finf = 1 there, so for these lines it says nothing about the formula.
+- T** = 0 is read as "no third term", as Cantera does. Besides those 8 lines this concerns DLR 563, 579, 713 and 888.
+
+No falloff line in the 13 files has all efficiencies zero. The numbers are in `results/finf.json`.
+
 ## Limits
 
 - k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules, ions and excited species.
-- Falloff reactions are tested only in the high-pressure limit, which no experiment may reach.
+- For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value of the rate
+  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)).
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
-- The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested in the limits
-  [M] -> 0 and P -> infinity only.
+- The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested only in the
+  limit [M] -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
 - We did not tell the authors. We looked at other versions of the files for four places only, and
@@ -807,6 +853,7 @@ F = 1.
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
+    uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json
     uv run --locked python experiments/survey1/compare_results.py 62f465d        # verdicts now against those of a commit
 
 KEY is one of the names in `experiments/survey1/mechanisms.py`. `results/survey.csv` has the verdict counts and

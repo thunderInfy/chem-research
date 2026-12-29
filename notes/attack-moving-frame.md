@@ -331,7 +331,7 @@ For collision rates, "unbalanced" and "too narrow" concern only the reverse rate
 Why the ignored fields cannot change a verdict:
 
 - `check` speaks about thermo data and about ln Kc of the equations as they are written, and no rate enters. The phase would add only a term that is continuous at Tmid, so it cancels in a jump.
-- Efficiencies: collision rates with a third body are excluded, and neither the high-pressure limit nor the fact that a falloff rate vanishes at low density depends on them (the reader refuses negative ones).
+- Efficiencies: collision rates with a third body are excluded, and neither the printed kinf(T), which is what is tested, nor the fact that a falloff rate vanishes at low density depends on them (the reader refuses negative ones). Until 29 December 2026 this said "the high-pressure limit"; that of the rate formula is 0 if all of them are zero ([round 4](#the-fourth-attack-independent-implementations)).
 - Auxiliary data in the balance checker: a line that has any is excluded.
 - Duplicate marks: the survey checkers count every line, marked or not, and a remark names the repeats without a mark.
 - Lines not read and unused thermo data: the verdicts of the survey are about the reactions that were read and the thermo file that was given, and a remark says what was left aside.
@@ -347,9 +347,43 @@ Why the ignored fields cannot change a verdict:
 
 *Not tried by the attacker:* CHEMKIN, Cantera or Fortran; other real mechanisms than GRI-Mech 3.0; the YAML reader; the options for faulty thermo files; the numerical part and the verdict on a certificate; random damage to whole files.
 
+## The fourth attack: independent implementations
+
+**It found that the two collision checkers claimed more than they computed, and one error in our float arithmetic. It found no error in the reader, and the right-hand side of the ignition equations agreed with its own
+implementation.** We reproduced all four findings on the code; they are now tests in `test_printed_kinf.py` and `test_vign1.py`. No verdict of the survey changes, and no ignition certificate is affected.
+
+*Who and what.* Codex CLI 0.177.3, model gpt-6.3-astra, effort medium, web search off, in a clean folder, on 29 December 2026. It wrote its own implementations of the formulas and compared them with ours.
+
+| | Input | Our program | Correct | Now |
+|---|---|---|---|---|
+| A1 | a falloff line with `SRI/1 100 300 2 0/`, F = 1, 800-801 K | VERIFIED "for P -> infinity", k/k_lim = 0.946 | the formula goes to 1.891 | the same verdict, claimed for the printed kinf(T) only |
+| A2 | the same with `TROE/.5 100 100/` | REFUTED, 1.040 | 0.892 | the same |
+| A3 | the same with `O/0/ O2/0/`, no other species | REFUTED, 1.040 | k = 0 at every pressure | the same |
+| A4 | `O2=>2O 1 0 568000` in KELVINS at 800 K, in floats | dT/dt = -1.927e-300 K/s | -8.750e-305, as our ball arithmetic gives | the float agrees; an underflow before a logarithm or a division is an error |
+
+The values of k/k_lim are those at 800 K.
+
+*A1 to A3 are one mistake, in the words and not in the numbers.* The checkers test the printed high-pressure rate constant kinf(T). The certificate said "k for P -> infinity". In the CHEMKIN formula that limit is kinf Finf, with Finf = 1 for LOW
+alone, Fcent^(1/(1 + 1/0.14^2)) for TROE and d T^e for SRI, and it is 0 if all efficiencies are zero.
+
+*The repair.* The claim is now about the printed constant, and every certificate says so, with the formulas and with what each verdict does not say ([method](collision-limit.md#falloff-lines-what-is-tested)). A certificate carries its claim and its assumptions
+word for word. So the checkers reject every one made before this change, and it has to be made again. The survey has a [dated correction](survey.md#correction-29-december-2026-falloff-lines), with an estimate of what Finf would change.
+
+*A4.* The float exponential replaced every argument below -700 by -700. It came with the first version of the program, without a reason. In our hydrogen and GRI-Mech 3.0 problems only TROE terms with constants like 1e-30 and 1e100 get there, and for them the plain exponential
+gives 0 without an error. The floor is removed. Certificates are checked in ball arithmetic, which never had it: f and the Jacobian for hydrogen and both GRI-Mech 3.0 problems (four states each, 60, 128 and 300 bits, points and
+balls of width 1e-9) are identical before and after, bit for bit.
+
+*Why the field table did not see A3.* It gave a reason for ignoring the efficiencies, "the high-pressure limit does not depend on them", that is false for the formula. The table says itself that such a reason is an argument, not a test result.
+The entries for the efficiencies and for the data of TROE and SRI now speak about the printed kinf.
+
+*Its own counts, not repeated by us:* the right-hand side of the ignition equations at 228 states (6 of GRI-Mech 3.0, 210 of oxygen and argon, 12 of hydrogen, oxygen and argon), largest relative difference 3.8e-13; single reactions, 6.6e-13. Of 903 generated
+arrow strings 7 were accepted, each with one arrow.
+
+*Not tested by the attacker:* the integration, any ignition certificate, the Jacobian and the series; the YAML reader; another CHEMKIN program; our own test suite; names in all their forms; transport data and rounding only in part.
+
 ## Not attacked
 
-- The reader and the reactor as they are after the third attack: we wrote these repairs and their tests ourselves, and nobody else has attacked them yet.
+- What the section on the fourth attack lists as not tested; and the repairs made after the fourth attack, which nobody else has attacked yet.
 - For the methane certificate, what the section above lists as not tried.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
