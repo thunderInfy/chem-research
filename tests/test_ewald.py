@@ -116,6 +116,41 @@ def test_a_cut_without_a_bound_is_refused():
         ewald.ewald_energy(CRYSTALS["fcc"], 2, "0")
 
 
+CUBE = ((3, 0, 0), (0, 3, 0), (0, 0, 3))
+
+
+def test_whole_numbers_and_fractions_give_the_same_ball():
+    """With whole numbers `/` once gave floats, and the ball of this crystal missed the energy by 5e-18 Ha."""
+    whole = ewald.Crystal("cube", CUBE, ((0, 0, 0),))
+    fractions = ewald.Crystal("cube", tuple(tuple(map(Fr, row)) for row in CUBE), ((Fr(0),) * 3,))
+    assert whole == fractions and {type(x) for row in (*whole.metric, *whole.positions) for x in row} == {Fr}
+    energy = ewald.ewald_energy(whole, 1, 1, 7)
+    assert ewald.ends(energy) == ewald.ends(ewald.ewald_energy(fractions, 1, 1, 7))
+    assert energy.contains(ewald.ewald_energy(whole, 1, 1, 9))
+    assert ewald.inverse(CUBE) == ewald.inverse(whole.metric) and ewald.inverse(CUBE)[0][0] == Fr(1, 3)
+    skew = ((2, 1, 0), (1, 2, 0), (0, 0, 1))
+    assert ewald.ends(ewald.cell_radius(skew)) == ewald.ends(ewald.cell_radius(tuple(tuple(map(Fr, row)) for row in skew)))
+
+
+def test_floats_are_refused():
+    with pytest.raises(ValueError, match="exact"):
+        ewald.Crystal("cube", ((3.0, 0, 0), *CUBE[1:]), ((0, 0, 0),))
+    with pytest.raises(ValueError, match="exact"):
+        ewald.Crystal("cube", CUBE, ((0, 0, 0), (0.5, 0, 0)))
+    with pytest.raises(ValueError, match="exact"):
+        ewald.fcc(54.76)
+    with pytest.raises(ValueError, match="exact"):
+        ewald.hcp("27.38", 8 / 3)
+
+
+@pytest.mark.parametrize("second", [(0, 0, 0), (1, -2, 0)])
+def test_two_atoms_on_one_site_are_refused(second):
+    """Their distance is 0, and the sum over R would drop it without a word. A lattice vector apart is the same site."""
+    with pytest.raises(ValueError, match="same site"):
+        ewald.Crystal("cube", CUBE, ((0, 0, 0), second))
+    assert ewald.Crystal("cube", CUBE, ((0, 0, 0), (Fr(1, 2), *second[1:])))
+
+
 def test_points_are_complete():
     """Against all m of a large cube."""
     metric, shift = CRYSTALS["hcp"].metric, (Fr(1, 3), Fr(2, 3), Fr(1, 2))

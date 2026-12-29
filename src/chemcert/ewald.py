@@ -3,37 +3,53 @@
   ewald_energy   the energy of point charges Z in a uniform neutralising background,
   psp_g0_energy  the finite rest of a local GTH potential at G -> 0.
 
-The proofs of both tail bounds and of the second formula are in notes/energy-claims.md, sections 2 and 3. Lengths are in bohr. Every
-decision on a lattice point is made with exact rationals: a lattice is given by its metric (the products of its basis vectors), which is
-rational for our crystals although the basis vectors are not. Trusted: python-flint, and this file.
+The proofs of both tail bounds and of the second formula are in notes/energy-claims.md, sections 2 and 3. The Ewald formula itself is
+taken as known. Lengths are in bohr. Floats choose where the sums are cut, and the bounds hold for any cut. Whether a lattice point is
+inside a cut is decided with exact rationals: a lattice is given by its metric (the products of its basis vectors), which is rational for
+our crystals although the basis vectors are not. Trusted: python-flint, and this file.
 """
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import product
 from math import ceil, floor, isqrt, lcm
+from numbers import Rational
 
 from flint import arb, ctx, fmpq
 
 PRECISION = 192
 
 
+def exact(x):
+    """A float is refused: 54.76 as a float is another number than 54.76."""
+    if not isinstance(x, (Rational, str)):
+        raise ValueError(f"a crystal needs exact numbers, not {x!r}")
+    return Fraction(x)
+
+
 @dataclass(frozen=True)
 class Crystal:
+    """Its numbers are kept as fractions. Two atoms on one site, up to a lattice vector, are refused."""
     kind: str
     metric: tuple  # a_i . a_j in bohr^2
     positions: tuple  # of the atoms, in units of the a_i
 
+    def __post_init__(self):
+        for name in ("metric", "positions"):
+            object.__setattr__(self, name, tuple(tuple(map(exact, row)) for row in getattr(self, name)))
+        if len({tuple(x % 1 for x in position) for position in self.positions}) < len(self.positions):
+            raise ValueError("two atoms are on the same site")
+
 
 def fcc(a_squared):
-    a2 = Fraction(a_squared)
+    a2 = exact(a_squared)
     metric = tuple(tuple(a2 * (2 if i == j else 1) / 4 for j in range(3)) for i in range(3))
     return Crystal("fcc", metric, ((Fraction(0),) * 3,))
 
 
 def hcp(a_squared, c2_over_a2):
-    a2 = Fraction(a_squared)
-    metric = ((a2, -a2 / 2, Fraction(0)), (-a2 / 2, a2, Fraction(0)), (Fraction(0), Fraction(0), a2 * Fraction(c2_over_a2)))
+    a2 = exact(a_squared)
+    metric = ((a2, -a2 / 2, Fraction(0)), (-a2 / 2, a2, Fraction(0)), (Fraction(0), Fraction(0), a2 * exact(c2_over_a2)))
     site = (Fraction(1, 3), Fraction(2, 3), Fraction(1, 4))
     return Crystal("hcp", metric, (site, tuple(-x for x in site)))
 
@@ -57,7 +73,7 @@ def determinant(m):
 
 def inverse(m):
     """Of a symmetric matrix."""
-    det = determinant(m)
+    det = Fraction(determinant(m))
 
     def cofactor(i, j):
         (p, q), (r, s) = ((i + 1) % 3, (i + 2) % 3), ((j + 1) % 3, (j + 2) % 3)
@@ -75,7 +91,7 @@ def volume(crystal):
 
 def cell_radius(metric):
     """The largest distance from the centre of the cell spanned by the basis to a point of it: half of its longest diagonal."""
-    return ball(max(square(metric, s) for s in product((1, -1), repeat=3)) / 4).sqrt()
+    return ball(Fraction(max(square(metric, s) for s in product((1, -1), repeat=3)), 4)).sqrt()
 
 
 def points(metric, shift, cut):
@@ -121,7 +137,7 @@ def widened(total, tail):
 
 
 def real_sum(crystal, eta, cut):
-    """The sum of erfc(eta r)/r over all pairs of atoms (i, j) and all lattice vectors, without r = 0."""
+    """The sum of erfc(eta r)/r over all pairs of atoms (i, j) and all lattice vectors, without r = 0, that is i = j and R = 0."""
     shells = Counter()
     for p, q in product(crystal.positions, repeat=2):
         shift = tuple(x - y for x, y in zip(p, q))
@@ -151,7 +167,7 @@ def reciprocal_sum(crystal, eta, cut):
 
 
 def cuts(crystal, eta, reach):
-    """Where to cut both sums so that their tails are about exp(-reach^2). A float will do: the bounds hold for any cut."""
+    """Where to cut both sums so that their tails are about exp(-reach^2). Floats will do: the bounds hold for any cut."""
     real = 2 * float(cell_radius(crystal.metric)) + reach / float(eta)
     reciprocal = 2 * float(cell_radius(inverse(crystal.metric))) + reach * float(eta) / 3.14
     return Fraction(real), Fraction(reciprocal)
