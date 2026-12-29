@@ -374,6 +374,9 @@ def _side(text, names, line, equation):
             totals.append(total)
     if len(totals) != 1:
         raise ReadError(line, None, "equation", f"{len(totals)} ways to read {text!r} in {equation}")
+    if totals[0].get("M", 1) != 1:
+        raise ReadError(line, None, "equation", f"the third body M is counted {totals[0]['M']} times in {text!r} of {equation}: rate laws "
+                        "take it once, so write a plain +M (or (+M) for falloff), and put a factor into A")
     return totals[0], ("M" if collider[1] in bodies else collider[1]) if collider else None
 
 

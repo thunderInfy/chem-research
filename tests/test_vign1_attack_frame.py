@@ -582,21 +582,18 @@ def test_f_and_j_against_cantera():
 
 
 @needs_h2
-def test_a_coefficient_of_the_third_body_is_ignored(tmp_path):
-    """h2 + 0.5m = h + h + 0.5m is read as h2 + m = h + h + m, without a remark. Cantera does the same, so we call it a finding about the
-    words "exactly as printed" and not a false verdict. If the reader refuses such lines one day, this test should ask for that."""
+def test_a_coefficient_of_the_third_body_is_refused(tmp_path):
+    """h2 + 0.5m = h + h + 0.5m was read as h2 + m = h + h + m without a remark, and so was 0m. Cantera does the same."""
     text = H2_FILES[0].read_text(encoding="latin-1")
-    plain = reactor_of(hydrogen(), *H2_FILES).reactions
-    for coefficient, accepted in (("0.5", True), ("0", True), ("2", False)):
+    for coefficient in ("0.5", "0", "2", "1.5"):
         path = tmp_path / f"{coefficient}.txt"
-        path.write_text(text.replace("h2+m = h+h+m ", f"h2+{coefficient}m = h+h+{coefficient}m "), encoding="latin-1")
-        assert sha256(path) != sha256(H2_FILES[0])
-        stated = {**hydrogen(), "mechanism": sha256(path)}
-        if accepted:
-            assert reactor_of(stated, path, H2_FILES[1]).reactions == plain
-        else:
-            with pytest.raises(ValueError, match="orders other than mass action"):
-                reactor_of(stated, path, H2_FILES[1])
+        line = f"h2+{coefficient}m = h+h+{coefficient}m"
+        path.write_text(text.replace("h2+m = h+h+m ", line + " "), encoding="latin-1")
+        assert line in path.read_text(encoding="latin-1")
+        files = sources([path, H2_FILES[1]])
+        with pytest.raises(ValueError, match=r"line \d+.*third body M is counted.*" + re.escape(line.split(" ")[0]) + ".*plain [+]M"):
+            reactor_of(hydrogen(files), *files)
+
 
 def other_file(name):
     """The mechanism with one prefactor doubled, or the thermo file with another heat of formation."""
