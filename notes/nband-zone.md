@@ -690,7 +690,16 @@ For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of 
 - t ≤ 0, η ≤ 0, rel < 0, rel ≥ a, rel = 0 in (Z19), r < c_m in (Z20), s ≤ 0 in (Z23) for some G in 𝒢 or for G = 0, or a list 𝒢 that is not proven complete below g_0;
 - a forced zero left out of 𝒢 when rho, the operations, the grid or the averaging of rho~ do not have that symmetry exactly;
 - a proof of (S) for a class of w that does not contain 𝒲, or for a smaller disk than |c| ≤ rel/c_w with the c_w in use (section 7.4);
-- scaled and unscaled numbers in one sum.
+- scaled and unscaled numbers in one sum;
+- a pair (a, b) with a ≤ 0 or a ≥ 1, in any of its uses: (C2), the box (Z17), section 4. a < 1 is what carries (A1) from k = 0 to every k. In (Z17) also rel ≥ a;
+- in (Z12), a pair that is not proven, or a c_w that is proven at another t than the t of beta and tau_o. Section 4 has its own pair and its own t; they may be those of a strip family, but then they are proven as such;
+- a root or an exponential rounded down where the bound grows with it: (beta tau_o e)^{1/2} in (Z12), the roots in (Z11), in R_1 and R_box of (Z17) and in c_w (Z22), (Z24), e^{−η|R|} in S(η) (so |R| down in the exponent), e^{η(c−ρ)} in (Z20);
+- numbers m_1, m_2, m_3 that are not positive integers, or that differ between the list of k-points, h (Z7), c_m (Z8), V_m and Λ_m (Z21). For (Z13) to be exact z and the shift d are rational;
+- a mean with an orbit twice, with one missing, or with a result that belongs to another rho, grid or list of parameters; different weights in <l>, <ubar>, <e>, <alpha_k>, <F_k> and in the averaged rho~: (Z11), (Z25) to (Z27) use one and the same average;
+- e = ubar − l < 0 or g = (nu − U)/2 ≤ 0 in (Z12). A negative e is a contradiction between two proven numbers and must not be set to 0;
+- a c_w that is the maximum over some of the orbits only: c_w in (Z22) is the maximum over the whole grid, and (Z12), (C1) to (C7) and (Z17) to (Z19) use it at each k. If the value is claimed beforehand, each k has to prove c_k ≤ c_w at the t in use (Z24);
+- a |K|² in the lists of waves that is not z A z' with the A of D_ε (Z13);
+- a rho~ averaged only over the images of k and not over all operations with their signs: for a k with a stabiliser, vectors computed in floats have its symmetry only approximately (Z11).
 
 Some of these are stricter than the mathematics. For example, another X in the count would do if the statement on the complement of ran X were proven for the trial X as well.
 
@@ -738,3 +747,4 @@ and an h at most 12 % larger, with a free mu, and none fits.
 - *Errors in section 9.* The δ in the lower form was given for one direction only. "nu + δ rounded up" was refused, though it is the safe side.
 - *Gaps in section 9.* Real coefficients, the sides of the rounding, one N, one source for W and D, the full residual, the mu' of section 4, the empty list of triples.
 - *Wording.* What gets harder with a bound in place of a number (6.1), h > 0 (6.2, 6.4), certified parameters (6.6), and for which w the reduced c_w holds (7.4).
+- *Added when the checker was written* (`experiments/rhfnband/conditions.md`): nine lines at the end of the list in section 9, from "a pair (a, b) with a ≤ 0 or a ≥ 1" to "a rho~ averaged only over the images of k". Sections 1 to 8 use these conditions, but the list did not name them.
