@@ -170,9 +170,9 @@ A more direct bound on the k-grid error, proven on paper, brings the estimate fo
 
 [`experiments/vign1`](experiments/vign1/) proves an interval for the ignition delay of a hydrogen mechanism as printed, in an ideal
 constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
-hydrogen. For one methane/air mixture (stoichiometric, 1500 K, 1 atm) with GRI-Mech 3.0 as printed, a second checker accepts an interval
-of relative width 2.8e-22. A second engine attacked that checker. The mathematics held; one hole was found, in the reading of files, and it is repaired
-([notes/attack-moving-frame.md](notes/attack-moving-frame.md)). Forged versions of the methane certificate were not tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
+hydrogen. For one methane/air mixture (stoichiometric, 1500 K) with GRI-Mech 3.0 as printed, a second checker accepts an interval at 1 atm
+(1.1002e-3 s, relative width 2.8e-22) and one at 10 atm (1.7216e-4 s, 3.0e-22). The case at 10 atm was fixed in advance and passed on its first run with the same settings. A second engine attacked that checker. The mathematics held; one hole was found, in the reading of files, and it is repaired
+([notes/attack-moving-frame.md](notes/attack-moving-frame.md)). Forged versions of the methane certificates were not tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
 Against one measured methane delay (1770 K, 0.737 atm) such a certificate is not worth building: in floats the model sits 1.35 % outside the edge of the stated uncertainty, less than the effects it leaves out: [notes/measured-delay-scoping.md](notes/measured-delay-scoping.md).
 Nor against the mole fractions of one methane jet-stirred reactor experiment (1175 K, 107 kPa): in floats the model ignites 4 K below that point, inside the stated ±5 K: [notes/jsr-scoping.md](notes/jsr-scoping.md).
 
