@@ -1,6 +1,6 @@
 # Thermo data of GRI-Mech 3.0 and h2o2: continuity at Tmid and bounds on cp
 
-2026-12-27. Made with `chemcert` (see the [README](../README.md) for the claims and how to run it). All certificates
+2026-12-27. Made with `chemcert` (what each claim means: [claims.md](claims.md); how to run it: the [README](../README.md#run-it)). All certificates
 behind the first table were accepted by the checker: 266 for GRI-Mech 3.0 and 46 for h2o2.
 
 ## Results
@@ -54,6 +54,21 @@ which rounding of the printed digits can explain. N is below by about 1.36e-3 ne
   with rounding (box 0.957), becomes REFUTED. The checker accepted these certificates too.
 - **Digits taken from Cantera's YAML file.** Compatible with continuity: 35 VERIFIED and 18 REFUTED. The YAML drops
   trailing zeros, which widens the intervals, and N and H2CN then pass. We did not run the checker's command on this variant.
+
+## Assumptions and options
+
+- Tmid and the range limits are exact as printed.
+- Coefficients were rounded to nearest. `--rounding truncate` assumes truncation instead.
+- A zero printed with an exponent (`0.00000000E+00`) is exactly zero. Refutations of the two `compatible with ...` claims are repeated
+  with such zeros treated as rounded ("wide zeros"). The table marks a verdict "flips with wide zeros" when the search then finds no
+  refutation. **The checker does not verify that none exists.** If the certificate contains a wide-zeros refutation, the checker verifies it.
+- Cantera YAML files can be read, but they drop trailing zeros, so the number of printed digits is unreliable. The certificates say so.
+  Use the original CHEMKIN file for the continuity claim.
+- An UNKNOWN comes with a reason.
+- No tolerance decides a verdict. To ask whether a jump is large enough to matter, give your own limit with `--threshold`. It is compared
+  with the g/RT and ln Kc jumps. There is no default.
+- The checker, `check.py`, does not import the search code, scipy or Cantera. It uses python-flint only for ln Tmid. It reads the files with
+  the same reader as the search, so a misread file would go unnoticed by both; the comparison with Cantera is under [Sources](#sources).
 
 ## Comparison with an earlier float prototype
 

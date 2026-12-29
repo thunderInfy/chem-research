@@ -1,0 +1,393 @@
+# What our programs claim, and what you have to trust
+
+Work in progress; nothing here is peer reviewed. `tests/test_claims.py` compares this page with the code: the names of the claims, the list of checkers, the files each checker runs, the outside packages and the links. It cannot check whether the sentences are true.
+
+## What the answers mean
+
+Most results here are made by two programs. A search finds a certificate, a file of numbers. A checker reads the certificate and decides whether it proves the claim.
+
+- **VERIFIED** (some programs print PROVEN, or "exactly N levels ... PROVEN"): the claim holds under the assumptions listed with it, and the checker accepted the proof.
+- **REFUTED**: the claim is false under the same assumptions, and the checker accepted the proof of that. It never means that a mechanism or a method is wrong.
+- **UNKNOWN**: neither was proved. It says nothing about the claim. In `vign1`, `twoel` and `rhfnband` it is also the answer to a certificate that proves too little.
+- **accepted / REJECTED** are about the certificate, not about the claim. A certificate that says UNKNOWN is accepted with "no claim made". REJECTED means that the certificate does not prove what it says; the claim may still be true.
+- **An interval, no verdict**: some programs only bound a number. The answer is the interval. How narrow it is, is for you to judge.
+
+If two of our own checks disagree, that is a failure of ours and not a kind of answer.
+
+"Our files" in each block are all files of ours that the checker runs. An error in any of them could make a false claim pass. The programs for helium crystals can also load files that we do not trust, such as a float eigensolver, into the same process. They are listed separately: their results are checked, but we assume that they do not alter the checker itself. That they need no trust is our reading of the code, not something the test proves. Python and its standard library are trusted everywhere.
+
+**The same reader in search and checker.** For every claim about a chemistry file (the first seven blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
+
+### Exit codes
+
+They differ between programs. "Crash" is an uncaught Python exception, which always gives 1.
+
+| Program | 0 | 1 | 2 |
+|---|---|---|---|
+| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED; crash | a file cannot be opened or read; wrong usage |
+| `chemcert.energy_claim` | a verdict was printed, whichever | our side is broken; crash | the claim cannot be used; wrong usage |
+| `band1`, `rhf1`, `rhf1k`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | |
+| `rhfpsp/check.py`, `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage |
+| `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | |
+| `rhfblock/kpoint.py` | proven | not proven; crash | wrong usage |
+| `rhfhcp/kpoint.py` | nothing failed | one argument failed; no arguments; crash | two arguments failed: the code is the number of failures |
+| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN; crash, also for a missing file | wrong usage |
+| `twoel/he_check.py`, `twoel/h2plus_check.py` | proven | UNKNOWN; crash | certificate REFUSED; missing file; wrong usage |
+
+So 0 from the first two rows does not mean VERIFIED: read the output. In every row, 1 can also be a crash: read the last line.
+
+## Overview
+
+| Claim | Answer | Checker |
+|---|---|---|
+| [cp/R of the printed coefficients](#cpr-of-the-printed-coefficients) | verdict | `chemcert.check` |
+| [Compatible with continuity, or with cp/R at least 5/2](#compatible-with-continuity-or-with-cpr-at-least-52) | verdict | `chemcert.check` |
+| [Jumps of g/RT and ln Kc at Tmid](#jumps-of-grt-and-ln-kc-at-tmid) | interval | `chemcert.check` |
+| [Forward and reverse rates against thermodynamics](#forward-and-reverse-rates-against-thermodynamics) | verdict | `chemcert.balance_check` |
+| [How many rate entries are off](#how-many-rate-entries-are-off) | interval | `chemcert.balance_count_check` |
+| [One rate constant against the collision limit](#one-rate-constant-against-the-collision-limit) | verdict | `chemcert.collision_check` |
+| [The sum of all rates of A + B against the collision limit](#the-sum-of-all-rates-of-a--b-against-the-collision-limit) | verdict | `chemcert.collision_total_check` |
+| [A total energy stated by someone else](#a-total-energy-stated-by-someone-else) | verdict | `chemcert.energy_claim` |
+| [Band energies in a fixed potential](#band-energies-in-a-fixed-potential) | verdict on given bounds | `band1` |
+| [Energy of a 1D model on a k-grid](#energy-of-a-1d-model-on-a-k-grid) | verdict on given bounds | `rhf1` |
+| [Energy of a 1D model, full zone](#energy-of-a-1d-model-full-zone) | verdict on given bounds | `rhf1k` |
+| [Energy of a 3D model on a k-grid](#energy-of-a-3d-model-on-a-k-grid) | verdict on given bounds | `rhf3` |
+| [Energy of a 3D model, full zone](#energy-of-a-3d-model-full-zone) | verdict on given bounds | `rhf3k` |
+| [Energy of the fcc helium model, full zone](#energy-of-the-fcc-helium-model-full-zone) | verdict on given bounds | `rhfpsp/check.py` |
+| [Lowest level of the fcc helium model at one k-point](#lowest-level-of-the-fcc-helium-model-at-one-k-point) | interval | `rhfpsp/kpoint.py` |
+| [Several levels of a helium model at one k-point](#several-levels-of-a-helium-model-at-one-k-point) | count and interval | `rhfblock` |
+| [Two levels of the hcp helium model at one k-point](#two-levels-of-the-hcp-helium-model-at-one-k-point) | count and interval | `rhfhcp` |
+| [Energy of the hcp helium model, full zone](#energy-of-the-hcp-helium-model-full-zone) | interval | `rhfnband` |
+| [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
+| [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
+| [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `twoel/he_check.py` |
+| [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `twoel/h2plus_check.py` |
+
+Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`).
+
+## The claims
+
+### cp/R of the printed coefficients
+
+- **Names in the code:** `cp/R>0`, `cp/R>=5/2 as printed`
+- **Meaning:** For one species, the heat capacity polynomials with the coefficients exactly as printed are positive (or, for a gas species, at least 5/2) at every T of the stated range.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN.
+- **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
+- **Read by:** not recorded.
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: Tmid and the range limits are exact as printed; 5/2 is the limit for an ideal gas.
+
+### Compatible with continuity, or with cp/R at least 5/2
+
+- **Names in the code:** `compatible with continuity`, `compatible with cp/R>=5/2`
+- **Meaning:** Some coefficients that round to the printed digits make cp, h and s all continuous at Tmid (or give cp/R at least 5/2 on the whole range).
+- **Answer:** VERIFIED, REFUTED or UNKNOWN.
+- **What it does not say:** VERIFIED is not about the printed polynomial itself, which may fail. The two claims do not combine: we have not shown that one set of coefficients does both. REFUTED for continuity means that the file is inconsistent with its own digits, not that the jump is large enough to matter.
+- **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
+- **Read by:** not recorded.
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: coefficients were rounded to nearest, and a zero printed with an exponent is exactly zero. "Flips with wide zeros" means that the search found no refutation once such zeros count as rounded; **the checker does not verify that none exists** ([details](gri30-thermo.md#how-the-verdicts-depend-on-the-assumptions)). YAML files drop trailing zeros, so use the CHEMKIN file here.
+
+### Jumps of g/RT and ln Kc at Tmid
+
+- **Names in the code:** `g/RT-jump`, `ln-Kc-jumps`
+- **Meaning:** The jump at Tmid of g/RT of a species, or of ln Kc of a reaction, computed with the printed coefficients, lies in the interval given.
+- **Answer:** an interval, marked VERIFIED or UNKNOWN. If you give a limit with `--threshold`, also whether the jump exceeds it: YES, NO or UNKNOWN. There is no default limit.
+- **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
+- **Read by:** not recorded.
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: ideal gas for ln Kc, and reactions with their own `REV` rate are left out.
+
+### Forward and reverse rates against thermodynamics
+
+- **Names in the code:** `kf/kr within F of some thermodynamic data at T, as printed`, `kf/kr within F of some thermodynamic data at every T in the range, as printed`, `kf/kr within F of some thermodynamic data at some T in the range, as printed`, `kf/kr within F of the file's thermo data at T, as printed`, `compatible with kf/kr within F of some thermodynamic data at T`, `compatible with kf/kr within F of some thermodynamic data at every T in the range`, `compatible with kf/kr within F of some thermodynamic data at some T in the range`, `compatible with kf/kr within F of the file's thermo data at T`
+- **Meaning:** There is thermodynamic data (or: the mechanism's own thermo file is such data) for which kf/kr of every tested entry is within a factor F of the equilibrium constant, at the stated T, at every T of the range, or at some T of it.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN, once with the rate parameters as printed and once for "compatible with", where they may be any values that round to the printed digits.
+- **What it does not say:** REFUTED does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose. VERIFIED gives one free number per species, not a fit that could be used as thermo data. Pressure-dependent reactions and those without two explicit rates are not tested; the report counts them.
+- **Program:** `src/chemcert/balance_check.py`; [how to run it](../README.md#run-it)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/balance_search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#what-is-certified-and-what-is-only-sampled).
+- **Read by:** not recorded.
+- **Assumptions:** printed by the function `assumptions` of the checker. The main ones: ideal gas and mass action, and every tested line is an elementary step.
+- **Not printed:** a `REV` line shares the third-body efficiencies of its reaction, so that M cancels in kf/kr ([note](detailed-balance.md#assumptions-that-matter)).
+
+### How many rate entries are off
+
+- **Names in the code:** `fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T, as printed`, `fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T, compatible`
+- **Meaning:** The smallest number of entries to leave out, so that some thermodynamic data bring every other tested entry within F at this one T, lies in the interval given.
+- **Answer:** an interval, no verdict. The list of entries behind the upper end is one sufficient set, not "the wrong reactions".
+- **Program:** `src/chemcert/balance_count_check.py`; [how to run it](detailed-balance.md#running-the-programs)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/balance_count_search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#how-many-entries-are-off).
+- **Read by:** not recorded.
+- **Assumptions:** printed by the function `count_assumptions`: those of the block above at one T.
+- **Not printed:** the one of the block above.
+
+### One rate constant against the collision limit
+
+- **Names in the code:** `k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in reverse the printed REV rate if there is one, otherwise kinf/Kc`
+- **Meaning:** For one direction of a reaction with two reactant molecules, k(T) is at most F times the Lennard-Jones collision rate at every T of the range. **For a falloff line k is the printed kinf(T), not the rate at any pressure**; an earlier version of our text got this wrong ([correction of 29 December 2026](survey.md#correction-29-december-2026-falloff-lines)).
+- **Answer:** VERIFIED, REFUTED or UNKNOWN. For PLOG rates it holds at every pressure, given the usual interpolation in ln P.
+- **Program:** `src/chemcert/collision_check.py`; [how to run it](../README.md#run-it)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/collision_search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
+- **Read by:** not recorded.
+- **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
+
+### The sum of all rates of A + B against the collision limit
+
+- **Names in the code:** `the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in reverse the printed REV rate if there is one, otherwise kinf/Kc, and each PLOG line at its highest printed pressure`
+- **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only.
+- **Program:** `src/chemcert/collision_total_check.py`; [how to run it](collision-limit.md#commands)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
+- **Read by:** not recorded.
+- **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total only if the rates left out are not negative.
+
+### A total energy stated by someone else
+
+- **Names in the code:** `fcc`, `hcp`
+- **Meaning:** The total energy per cell of one of our two helium models (fcc or hcp, reduced Hartree–Fock) lies within the stated tolerance of the stated number.
+- **Answer:** VERIFIED (our interval lies inside the claimed range), REFUTED (the two are disjoint) or UNKNOWN. A claim about any other model gets no verdict.
+- **What it does not say:** The intervals are 0.51 (fcc) and 0.59 mRy (hcp) per cell wide, so a smaller mistake can pass. It is not about real helium ([limits](energy-claims.md#6-limits)).
+- **Program:** `src/chemcert/energy_claim.py`; [how to run it](../README.md#check-a-total-energy)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/energy_claim.py`, `src/chemcert/ewald.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Outside packages:** `python-flint`
+- **What else:** the stored intervals in `src/chemcert/crystals/`. **They are not recomputed and their certificates are not opened.** They come from the two blocks "full zone" for fcc and hcp helium, with everything those rest on.
+- **Proof:** energy-claims.md, [the Ewald energy](energy-claims.md#2-the-ewald-energy) and [the G → 0 rest](energy-claims.md#3-the-g--0-rest-of-the-potential).
+- **Read by:** the proofs of the tails by a second language model, which found no error. No person has refereed them and they are not formally verified.
+- **Assumptions:** printed by the function `describe_trust`, with the command that recomputes the interval. The Ewald formula is taken as known.
+- **Not printed:** that the stored interval leaves out exactly these two constants ([section 3](energy-claims.md#3-the-g--0-rest-of-the-potential)).
+
+### Band energies in a fixed potential
+
+- **Names in the code:** `band1/1`, `cosine-1d`, `diamond-local-pseudopotential`
+- **Meaning:** At each listed k-point, the j-th band energy (or a gap) of the operator with the printed potential lies between the two bounds of the certificate.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each pair of bounds.
+- **Program:** `experiments/band1/check.py`; [how to run it](../experiments/band1/README.md)
+- **Our files:** `experiments/band1/check.py`
+- **Search, not trusted:** `experiments/band1/make.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [dft-scoping.md, section 1](dft-scoping.md#1-the-bounds-and-their-proof).
+- **Read by:** not recorded.
+- **Assumptions:** the line "assumes:" of the output, printed by the function `check`: the model as printed, with exact decimals, and the listed k-points only. It is not a statement about silicon.
+
+### Energy of a 1D model on a k-grid
+
+- **Names in the code:** `rhf1/1`, `rhf-1d`
+- **Meaning:** The minimum of the reduced Hartree–Fock energy of the printed 1D model, on the k-grid of the certificate, lies between E_low and E_high.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each of the two bounds.
+- **Program:** `experiments/rhf1/check.py`; [how to run it](../experiments/rhf1/README.md)
+- **Our files:** `experiments/rhf1/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Search, not trusted:** `experiments/rhf1/make.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [rhf-1d.md, section 2](rhf-1d.md#2-bounds-and-proof).
+- **Read by:** not recorded.
+- **Assumptions:** the line "assumes:" of the output. The main one: this k-grid only, so nothing is said about the error of the grid.
+
+### Energy of a 1D model, full zone
+
+- **Names in the code:** `rhf1k/1`
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the infinite printed 1D crystal, over states with the period of the lattice, lies between E_low and E_high.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each of the two bounds. The proof needs a gap at every k; without one the answer is UNKNOWN.
+- **Program:** `experiments/rhf1k/check.py`; [how to run it](../experiments/rhf1k/README.md)
+- **Our files:** `experiments/rhf1k/check.py`, `experiments/rhf1/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Search, not trusted:** `experiments/rhf1k/make.py`
+- **Outside packages:** `python-flint`
+- **Proof:** rhf-kgrid-1d.md, [from grid points to a strip](rhf-kgrid-1d.md#3-from-grid-points-to-a-strip) and [the enclosure](rhf-kgrid-1d.md#4-the-enclosure).
+- **Read by:** not recorded.
+- **Assumptions:** the line "assumes:" of the output: no exchange or correlation, states with the period of the lattice.
+
+### Energy of a 3D model on a k-grid
+
+- **Names in the code:** `rhf3/1`, `rhf-3d`
+- **Meaning:** The minimum of the reduced Hartree–Fock energy of the printed fcc model crystal, on the k-grid of the certificate, lies between E_low and E_high.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each of the two bounds.
+- **Program:** `experiments/rhf3/check.py`; [how to run it](../experiments/rhf3/README.md)
+- **Our files:** `experiments/rhf3/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Search, not trusted:** `experiments/rhf3/make.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [rhf-3d.md, section 3](rhf-3d.md#3-proof).
+- **Read by:** not recorded in that note. [rhf-local-psp.md](rhf-local-psp.md) says that language models have read the proofs of the 3D note as second readers, that no person has refereed them and that nobody has verified them formally.
+- **Assumptions:** the line "assumes:" of the output. The main one: this k-grid only. It is a model crystal, not a material.
+
+### Energy of a 3D model, full zone
+
+- **Names in the code:** `rhf3k/1`
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the infinite printed fcc model crystal, over states with the period of the lattice, lies between E_low and E_high.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each of the two bounds. The proof needs a gap at every k.
+- **Program:** `experiments/rhf3k/check.py`; [how to run it](../experiments/rhf3k/README.md)
+- **Our files:** `experiments/rhf3k/check.py`, `experiments/rhf3/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Search, not trusted:** `experiments/rhf3k/make.py`
+- **Outside packages:** `python-flint`
+- **Proof:** rhf-kgrid-3d.md, [section 3](rhf-kgrid-3d.md#3-the-proof) and [the additions for the checker](rhf-kgrid-3d.md#additions-for-the-checker).
+- **Read by:** sections 1 to 3 of the note have had a second reader, who found no error. The additions were read separately, line by line and together with the checker, again with no error found. These readings were done within the team; there has been no outside review. [rhf-local-psp.md](rhf-local-psp.md) says that language models have read this note.
+- **Assumptions:** the line "assumes:" of the output: no exchange or correlation, states with the period of the lattice, a model crystal.
+
+### Energy of the fcc helium model, full zone
+
+- **Names in the code:** `rhfpsp/1`
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the fcc helium model with a published local pseudopotential, over states with the period of the lattice, lies between E_low and E_high. The Ewald energy and the G → 0 constant are left out.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN for each of the two bounds.
+- **What it does not say:** It is not the energy of solid helium and is not to be compared with experiment: no exchange or correlation, a pseudopotential fitted for LDA, one atom per fixed fcc cell.
+- **Program:** `experiments/rhfpsp/check.py`; [the two full runs](rhf-local-psp.md#the-two-full-runs-checked), 3.1 CPU-hours
+- **Our files:** `experiments/rhfpsp/check.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`, `experiments/rhf3k/check.py`, `experiments/rhf3/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Can be loaded, not trusted:** `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/make.py`; only float functions of the estimate load them
+- **Search, not trusted:** `experiments/rhfpsp/make.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **What else:** the log of the run, which the final sum reads. Its hashes find accidents, not a forgery. It is not in the repository.
+- **Proof:** rhf-local-psp.md, [section 2](rhf-local-psp.md#2-proofs-with-an-infinite-potential), [section 7](rhf-local-psp.md#7-a-checker-for-one-k-point) and [section 8](rhf-local-psp.md#8-the-checker-for-the-energy-per-cell), and the note of the block above.
+- **Read by:** language models as second readers; one of them had only the note and the code, one reading was cut off, one was not blind. They found inputs that were accepted falsely, since repaired ([a second reading](rhf-local-psp.md#a-second-reading)). None made the full run. No person has refereed the proofs and nobody has verified them formally.
+- **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: no exchange or correlation, states with the period of the lattice.
+- **Not printed:** that the log is trusted; the head of the program says it.
+
+### Lowest level of the fcc helium model at one k-point
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** At one k-point, the lowest level of the fcc helium model with a fixed trial density lies in the interval given, and at most one level lies below the number nu. The command `kinetic` proves the kinetic-energy bound (3)' that this needs.
+- **Answer:** an interval, with PROVEN or NOT PROVEN.
+- **Program:** `experiments/rhfpsp/kpoint.py`; [section 7 of the note](rhf-local-psp.md#7-a-checker-for-one-k-point)
+- **Our files:** `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
+- **Can be loaded, not trusted:** `experiments/band1/check.py`, `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/check.py`, `experiments/rhf3/make.py`, `src/chemcert/outward.py`; only float functions of the estimate load them
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **Proof:** rhf-local-psp.md, [section 2](rhf-local-psp.md#2-proofs-with-an-infinite-potential) and [section 7](rhf-local-psp.md#7-a-checker-for-one-k-point).
+- **Read by:** as in the block above.
+- **Assumptions:** the line "ASSUMED:" of the output: `check` takes (3)' as given for the listed pairs (a, b); `kinetic` proves it.
+
+### Several levels of a helium model at one k-point
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** At one k-point of the helium model in a simple cubic cell with four atoms, exactly N levels lie below a gap, and the sum of these N levels lies in the interval given.
+- **Answer:** a count and an interval, with PROVEN or NOT PROVEN. It is a prototype: no zone integral and no energy.
+- **Program:** `experiments/rhfblock/kpoint.py`; [results](rhf-block-kpoint.md#8-results)
+- **Our files:** `experiments/rhfblock/kpoint.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
+- **Can be loaded, not trusted:** `experiments/band1/check.py`, `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/check.py`, `experiments/rhf3/make.py`, `src/chemcert/outward.py`; only float functions of the estimate load them
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **Proof:** rhf-block-kpoint.md, sections 2 to 5, from [the count](rhf-block-kpoint.md#2-the-count-block-form-of-7-proven) on.
+- **Read by:** a language model from another family, which rederived sections 2 to 4. It found one condition missing from a statement and no error in the results. It could not run the checker. No human outside the team has read the note ([least certain](rhf-block-kpoint.md#9-least-certain)).
+- **Assumptions:** the line "ASSUMED:" of the output: (3)' for the listed pairs, proven by `rhfpsp/kpoint.py kinetic`.
+
+### Two levels of the hcp helium model at one k-point
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** At one k-point of the hcp helium model with a fixed trial density, exactly two levels lie below a gap, and their sum lies in the interval given. The command `kinetic` proves the bound (3)' for this lattice.
+- **Answer:** a count and an interval, with PROVEN or NOT PROVEN. No zone integral and no energy.
+- **Program:** `experiments/rhfhcp/kpoint.py`; [three k-points](hcp-helium-kpoint.md#three-k-points-checked)
+- **Our files:** `experiments/rhfhcp/kpoint.py`, `experiments/rhfblock/kpoint.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
+- **Can be loaded, not trusted:** `experiments/rhflih/estimate.py`, `experiments/rhfscreen/estimate.py` (the float solver uses them), `experiments/band1/check.py`, `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/check.py`, `experiments/rhf3/make.py`, `src/chemcert/outward.py` (only float functions of the estimates load them)
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **Proof:** hcp-helium-kpoint.md, [(3)' at k = 0](hcp-helium-kpoint.md#3-at-k--0), and the note of the block above.
+- **Read by:** the proof of (3)' a second time by a language model of another family, which found no error in the proof or in the values of b. It did not rerun the program. There is no formal proof and no outside reader ([least certain](hcp-helium-kpoint.md#least-certain)).
+- **Assumptions:** the program prints no list.
+- **Not printed:** that `check` takes (3)' as given, and the model: no exchange or correlation, a pseudopotential, the G = 0 term of the potential set to zero ([what is proven, given what](hcp-helium-kpoint.md#what-is-proven-given-what)).
+
+### Energy of the hcp helium model, full zone
+
+- **Names in the code:** `hcp-helium`
+- **Meaning:** The reduced Hartree–Fock energy per cell of the hcp helium model with two coupled bands, for states with the period of the lattice and in the limit of the full zone, lies in the interval given. The Ewald energy and the G → 0 constant are left out.
+- **Answer:** an interval, with PROVEN or UNKNOWN.
+- **What it does not say:** It is not a total energy, not the energy of solid helium, and not to be compared with experiment.
+- **Program:** `experiments/rhfnband/check.py`; [how it was run](nband-zone.md#114-how-it-was-run), 4.4 CPU-hours
+- **Our files:** `experiments/rhfnband/check.py`, `experiments/rhfnband/load.py`, `experiments/rhfnband/crystal.py`, `experiments/rhfnband/strip.py`, `experiments/rhfnband/zone.py`, `experiments/rhfhcp/kpoint.py`, `experiments/rhfblock/kpoint.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
+- **Can be loaded, not trusted:** `experiments/rhflih/estimate.py`, `experiments/rhfscreen/estimate.py`; only the float solver uses them
+- **Search, not trusted:** `experiments/rhfnband/make.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **What else:** the log of the run. **A log that was altered and given fresh checksums passes.** It is not in the repository.
+- **Proof:** nband-zone.md: [the strip](nband-zone.md#6-the-strip), [the sum](nband-zone.md#8-the-sum), [what a checker must enforce](nband-zone.md#9-what-a-checker-must-enforce).
+- **Read by:** a language model of another family, "sound with corrections"; for the strip and the list of tests it was only partly blind. Nobody else has read the corrections ([section 10](nband-zone.md#10-open-and-least-certain)). A language model of that family also tried to refute the result. It found no false bound, but recomputed only 4 of the 338 rows of the log ([the attack](nband-zone.md#116-the-attack)).
+- **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: the theorem (Z27) of the note, and that every logged result was computed by this program.
+- **Not printed:** nothing that we know of. The crystal, the potential and the two constants left out are printed since 29 December 2026; the output of the published run does not have them ([what it rests on](nband-zone.md#112-what-it-rests-on)).
+
+### Ignition delay, boxes
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** For the two files as printed, in an ideal constant-volume reactor from the given initial state, T stays below T0 + rise up to time a and is above it at time b. So the first time at which T reaches T0 + rise lies in [a, b].
+- **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED.
+- **What it does not say:** It is about the model, not about the real gas.
+- **Program:** `experiments/vign1/check.py`; [commands](validated-ignition.md#8-commands)
+- **Our files:** `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/vign1/search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above. The search also uses the checker's own reactor model.
+- **Proof:** [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
+- **Read by:** "read by us" for the argument; a reader of this checker alone is not recorded.
+- **Assumptions:** the lines "Model:" and "Constants:", printed by the function `print_inputs`: adiabatic, constant volume, ideal gas, mass action, the files exactly as printed.
+- **Not printed:** a run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
+
+### Ignition delay, moving frame
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The same claim as in the block above, proved in coordinates that follow the solution. This reaches methane with GRI-Mech 3.0.
+- **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED.
+- **Program:** `experiments/vign1/check_frame.py`; [commands](validated-ignition.md#8-commands)
+- **Our files:** `experiments/vign1/check_frame.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/vign1/certify.py`, `experiments/vign1/search.py`
+- **Outside packages:** `python-flint`, `numpy`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above. The hole in the reader was found by an attack on this checker: a forged methane file passed.
+- **Proof:** [validated-ignition.md, the same argument in a moving frame](validated-ignition.md#the-same-argument-in-a-moving-frame).
+- **Read by:** us, and a language model of the same family that attacked it. It found no error in the mathematics and one hole, a file that changes between two readings, since repaired. The repairs after the fifth attack have been attacked by nobody else ([the attack](attack-moving-frame.md)).
+- **Assumptions:** as in the block above, printed by the same function.
+- **Not printed:** NumPy's doubles are trusted: bounds are rounded up with `nextafter`, which needs gradual underflow (no flush to zero). A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
+
+### Ground state of a two-electron atom
+
+- **Names in the code:** `two-electron-atom-1`
+- **Meaning:** The lowest energy of two electrons around one fixed point nucleus of charge Z, without relativity, lies in the interval given; so does the ionisation energy that follows from it.
+- **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED.
+- **What it does not say:** The measured ionisation energy of helium lies outside the interval, because the motion of the nucleus and relativity are left out.
+- **Program:** `experiments/twoel/he_check.py`; [how to run it](../experiments/twoel/README.md)
+- **Our files:** `experiments/twoel/he_check.py`
+- **Search, not trusted:** `experiments/twoel/he_find.py`
+- **Outside packages:** `python-flint`
+- **Proof:** two-electron-helium.md, [the separator](two-electron-helium.md#4-the-separator-ρ--5z²8) and [the two bounds](two-electron-helium.md#5-the-two-bounds).
+- **Read by:** no proof assistant, and nobody outside the team has checked the proof ([section 7](two-electron-helium.md#7-what-is-trusted-and-limits)).
+- **Assumptions:** the lines "Assumptions:", printed by the function `main` when the answer is PROVEN: a fixed point nucleus, no relativity.
+- **Not printed:** the textbook theorems that the proof uses (self-adjointness, the levels of hydrogen, the spectral theorem).
+
+### Two lowest levels of H2+
+
+- **Names in the code:** `h2plus-1`
+- **Meaning:** For one electron and two fixed protons at distance R, without relativity and without the repulsion 1/R of the protons, the lowest even level and the lowest odd level lie in the intervals given.
+- **Answer:** two intervals, each of which can be UNKNOWN. A certificate that is not of the right form is REFUSED. The program also prints two numbers that a lower bound for H2 may use.
+- **What it does not say:** Nothing here bounds H2 itself, and the bounds are not bounds for the molecule in nature.
+- **Program:** `experiments/twoel/h2plus_check.py`; [how to run it](h2plus-exact.md)
+- **Our files:** `experiments/twoel/h2plus_check.py`
+- **Search, not trusted:** `experiments/twoel/h2plus_find.py`
+- **Outside packages:** none
+- **Proof:** [h2plus-exact.md, in the order of the code](h2plus-exact.md#proof-in-the-order-of-the-code).
+- **Read by:** not recorded.
+- **Assumptions:** the constant `ASSUMPTIONS`, printed by the program: fixed point nuclei, no relativity, Coulomb's law.
+
+## Programs that look like a checker and are not one
+
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print. These four match and decide nothing:
+
+- `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
+- `src/chemcert/balance.py`: the same for detailed balance.
+- `experiments/survey1/lookup.py`: prints the lines of the files behind a finding, in floats.
+- `experiments/vign1/forged_cantera.py`: compares our reader with Cantera's on forged files.

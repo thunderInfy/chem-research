@@ -1,6 +1,6 @@
 # Detailed balance of explicit reverse rates
 
-2026-12-28. Made with `chemcert.balance` (see the [README](../README.md) for the method and how to run it).
+2026-12-28. Made with `chemcert.balance` (what each claim means: [claims.md](claims.md); how to run it: [below](#running-the-programs)).
 
 A CHEMKIN mechanism can give its own reverse rate for a reaction (`REV`). Then kf/kr is fixed by the file, and it need
 not equal the equilibrium constant of any thermodynamic data. We ask two questions:
@@ -411,6 +411,49 @@ uv run python -m chemcert.balance_residuals cache/nc7_ver3.1_mech.txt cache/n_he
 
 It takes a few seconds. The numbers on single species, single rates and windows come from one-off scripts on the same
 residuals.
+
+## Running the programs
+
+`chemcert.balance` bounds how far the kf/kr of a mechanism are from the nearest set that some thermodynamic data could give, and from the
+mechanism's own thermo file. You give the temperature range and the factor F that matters to you; neither has a default.
+
+```sh
+uv run python -m chemcert.balance cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt \
+    --range 300 3500 --factor 2 --out out/h2-balance.json
+uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+```
+
+- The claims are about one T, every T in the range, or some T in the range. The last two are proved between the listed temperatures too.
+  Each claim is decided twice: `as printed`, and as `compatible with ...`, where rate parameters may be any values that round to the
+  printed digits.
+- REFUTED for "some thermodynamic data" comes with a cycle of reactions whose net reaction is empty. No thermo data can reproduce these
+  kf/kr within F. It does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose.
+- VERIFIED comes with one free energy per species. These are free numbers, not a fit that you could use as thermo data.
+- Lines with non-integer coefficients are marked as lumped; other lumped steps cannot be recognised from the file.
+- Pressure-dependent reactions and those without two explicit rates are not tested. The report counts every excluded line by reason.
+  Duplicate lines are tested as a sum.
+- You have to trust `balance_check.py`, `mechanism.py`, `reader.py` and the helpers they use from `check.py`; the full list is in
+  [claims.md](claims.md#forward-and-reverse-rates-against-thermodynamics). You do not have to trust `balance_search.py`.
+
+*Options.* Two accept defective thermo files, which are errors otherwise: `--duplicates first` (or `last`) says which entry counts for a
+species that has several, and `--repair-columns` accepts a missing or shifted card number or phase letter. `--leave-out LINE...` leaves out
+reactions by line number, and `--leave-out-placeholders` those with a placeholder rate: one direction has n = 0, E = 0 and A an exact power
+of ten with 0 < A <= 1. The certificates record these choices. The report and the checker print them, with every card that was repaired
+and every line that was left out.
+
+*How many entries are off.* `chemcert.balance_count` bounds N(T, F), defined [above](#how-many-entries-are-off). The lower bound comes from
+cycles that cannot have all their entries within F, with weights. The upper bound is a list of entries that is enough to leave out, with
+the free energies for the rest: one sufficient set, not "the wrong reactions". The output is an interval at each T, without a verdict.
+You do not have to trust `balance_count_search.py`; `balance_count_check.py` is a separate checker.
+
+```sh
+uv run python -m chemcert.balance_count cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt \
+    --temperatures 500 1000 1500 2000 --factors 2 10 1000 --out out/h2-count.json
+uv run python -m chemcert.balance_count_check out/h2-count.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+```
+
+*Residuals.* `chemcert.balance_residuals` prints how far each entry is from the mechanism's own thermo file: a histogram with signs, the
+number within a factor 1.1, 2, 10 and 1000, and what the large ones have in common. It uses floats and proves nothing.
 
 ## What is certified and what is only sampled
 
