@@ -185,7 +185,7 @@ All for stoichiometric hydrogen/air at 1 atm, T0 + 400 K. Each was accepted by `
 
 The column "Relative width" gives b − a of the exact fractions in the certificate over the delay, rounded up; `check.py` prints the width of the printed decimals, which is larger for
 the two default rows (2.56e-14 at 1100 K and 2.38e-14 at 1200 K).
-We made the intervals again on 2026-12-29 at commit b441463; the times are from the first version of the table (commit 8a2046d). That version was made before `euler`, the untrusted float function that
+We made the intervals again on 2026-12-29 at the commit "[Notes] The reader hole is repaired: the certificates and the survey of all mechanisms were checked again with the repaired reader"; the times are from the first version of the table (commit 8a2046d). That version was made before `euler`, the untrusted float function that
 proposes the bounds, was rewritten in 17eb4d4, and it had wider intervals in the rows "wide" and "cheap", which contain the new ones. `check.py` accepted both versions. The default rows did not change.
 
 The printed decimals are rounded outward; `check.py` also prints the exact fractions. With them it prints what the verdict rests
@@ -404,8 +404,12 @@ That is a loss of reach, for extreme numbers such as 1e-310 or 1e180, and not of
 
 At 20 bits the bound is too large for the chosen a and b, and the certificate is rejected there. We chose 36 after seeing this table.
 
-**A small system with an outside answer.** For A + B → B + B, A + B → C + B with constant heat capacities the delay is an integral. SciPy's
-quadrature gives it to double precision, and it agrees with the certified 1.30908665132401218e-06 s (relative width 2e-18).
+**A small system with an outside answer.** For A + B → B + B, A + B → C + B with constant heat capacities the delay is an integral. The certified interval is
+
+    [1.30908665132401225291e-06, 1.30908665132401225549e-06] s
+
+with the ends rounded outward (relative width 2.0e-18). SciPy's quadrature, asked for a relative error of 1e-13, gives the double 1.3090866513240122e-06 s. Its exact value lies below the interval, by 6.9e-23 s or 5.3e-17 of the delay.
+Half the spacing of doubles there is 1.06e-22 s, so no double is closer to the interval.
 
 **Tests.** The checker rejects the certificates we tried with a changed coefficient (a small enough change is harmless and passes), a shrunken bound, a dropped piece, a rise of 0 or
 below, a negative pressure or amount, and others (`tampered` in the test file). f agrees with Cantera to 1e-11 and J with differences to 1e-7. All of it takes 12 s.
