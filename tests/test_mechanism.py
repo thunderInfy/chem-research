@@ -1,6 +1,7 @@
 """The rate reader and the choice of testable reactions, on made-up mechanisms."""
 from collections import Counter
 from fractions import Fraction as F
+from itertools import product
 
 import pytest
 from cantera import ck2yaml
@@ -389,6 +390,43 @@ def test_the_account_is_a_net_of_its_own(monkeypatch):
         uses.add(1, "END")
     with pytest.raises(ReadError, match="line 3, .*did not account"):
         uses.check("A\n! a comment\nB\n")
+
+
+@pytest.mark.parametrize("names, lines", [
+    ("A2<", "A2< = 2A"),            # could also be A2 <= 2A
+    ("A2< >A2", "A2<=>A2"),         # A2 <=> A2, or A2< = >A2
+    (">A", "A=>A"),                 # A => A, or A = >A
+    ("A<=>B", "A=B"), ("A=B", "A=B")])
+def test_a_name_that_could_be_part_of_an_arrow(names, lines):
+    """The arrow is found before the sides are read, so these were read with one of two meanings, without a remark."""
+    with pytest.raises(ReadError, match="line 5, .*a name with '[<>=]'.*rename the species"):
+        read_mechanism(with_species(names, f"{lines} 1 0 0"))
+
+
+@pytest.mark.parametrize("names, lines", [
+    ("N2/2/O", "A+M=B+M 1 0 0\nN2/2/O/3/"),   # the efficiency 3 of N2/2/O, or 2 of N2 and 3 of O
+    ("N2 O N2/2/O", "A+M=B+M 1 0 0\nN2/2/O/3/"), ("C/", "A=B 1 0 0"), ("/C", "A=B 1 0 0")])
+def test_a_name_with_a_slash(names, lines):
+    """An auxiliary line is cut at its slashes before the names on it are looked up."""
+    with pytest.raises(ReadError, match="line 5, .*a name with '/'.*auxiliary line.*rename the species"):
+        read_mechanism(with_species(names, lines))
+
+
+def test_an_accepted_equation_has_exactly_one_arrow():
+    """No declared name has '=', '<' or '>', and an accepted side is made of names, coefficients, '+' and '(+X)' alone. So the only such
+    characters of an accepted equation are those of the arrow at which it was split: one '=', and no second way to split it. Here every
+    string of up to five of these characters stands between A and B, alone and with a second '=' behind."""
+    accepted = {}
+    for size in range(6):
+        for arrow in map("".join, product("<=>", repeat=size)):
+            for text in (f"A{arrow}B", f"A{arrow}B=C", f"A=B{arrow}C"):
+                try:
+                    found, = read(f"{text} 1 0 0").reactions
+                except ReadError:
+                    continue
+                accepted[text] = found.arrow
+                assert text == "".join(found.left) + found.arrow + "".join(found.right)
+    assert accepted == {"A=B": "=", "A=>B": "=>", "A<=>B": "<=>"}
 
 
 # --- The same files through Cantera's converter, which shares no code with ours ---

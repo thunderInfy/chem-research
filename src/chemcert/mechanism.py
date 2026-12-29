@@ -28,6 +28,10 @@ SECTIONS = {"ELEMENTS": "ELEMENTS", "ELEM": "ELEMENTS", "SPECIES": "SPECIES", "S
             "THERM": "THERMO", "THER": "THERMO", "REACTIONS": "REACTIONS", "REAC": "REACTIONS"}
 OTHER_SECTIONS = {"TRAN", "TRANSPORT", "SITE", "BULK", "MATERIAL"}  # of other CHEMKIN files
 
+_ARROW = "the arrow of an equation could then be read in several ways"
+NOT_IN_NAMES = {"=": "this may be a reaction before REACTIONS, and " + _ARROW, "<": _ARROW, ">": _ARROW,
+                "/": "an auxiliary line is cut at its slashes, also inside a name"}
+
 PRESSURE = "pressure-dependent rate (falloff, PLOG, Chebyshev)"
 RATE_FORM = "rate form other than Arrhenius"
 FROM_THERMO = "reversible without REV: its reverse rate comes from the thermo data"
@@ -197,7 +201,11 @@ def _section(word, line, opened, section):
 
 
 def _block(tokens, line, section):
-    """(the names on this line of ELEMENTS or SPECIES, whether END closes the section here)."""
+    """(the names on this line of ELEMENTS or SPECIES, whether END closes the section here).
+
+    A name has none of = < > /. Therefore an accepted equation has exactly one arrow: _side accepts only names, coefficients, '+' and (+X),
+    so the only '=', '<' and '>' of the equation are those of the arrow at which it was split. And an auxiliary line, which is cut at its
+    slashes, is never cut inside a name."""
     upper = [token.upper() for token in tokens]
     closed = "END" in upper
     if closed and upper.index("END") != len(tokens) - 1:
@@ -207,8 +215,9 @@ def _block(tokens, line, section):
         if token.upper() in SECTIONS:
             raise ReadError(line, token, section, "a section keyword as a name: rename the species, or write END and the section on a "
                                                   "line of its own")
-        if "=" in token:
-            raise ReadError(line, token, section, "a name with '=': a reaction before REACTIONS?")
+        found = next((c for c in "=<>/" if c in token), None)
+        if found and not (found == "/" and section == "ELEMENTS"):  # an atomic weight, for which read_mechanism has its own message
+            raise ReadError(line, token, section, f"a name with {found!r}: {NOT_IN_NAMES[found]}, so rename the species")
     return tokens, closed
 
 
