@@ -49,6 +49,12 @@ class Transport:
         return entry, None
 
 
+def transport_of(source):
+    """Read a transport file, a Source."""
+    with source.named():
+        return read_transport(source.columns)
+
+
 def read_transport(text):
     """Reads up to END. A line that is not an entry is skipped and listed: some files hold notes between the entries. A
     species whose entry was skipped has no transport data, so nothing is claimed about it."""

@@ -40,10 +40,10 @@ from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, 
                                     log_ball, temperature)
 from chemcert.check import Rejected, exact, interval, read_json, require
 from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
-                                _mass_action, blank_phase_lines, condensed, imbalance, plog_table, read_mechanism)
+                                _mass_action, blank_phase_lines, condensed, imbalance, mechanism_of, plog_table)
 from chemcert.reader import read_thermo
 from chemcert.source import Source, run
-from chemcert.transport import ATOMIC_WEIGHTS, read_transport
+from chemcert.transport import ATOMIC_WEIGHTS, transport_of
 
 AVOGADRO = Fraction("6.02214076e23")
 REVERSE = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"  # for a falloff line; the claims use it too
@@ -575,8 +575,7 @@ def verify_pressures(item, direction, problem, high):
 
 def load(reactions_path, thermo_path, transport_path, first, last, definition=None, **reading):
     """The files are paths or Sources. reading: duplicates, repair_columns, skip_unreadable; see chemcert.reader."""
-    mechanism = read_mechanism(Source.read(reactions_path).columns)
-    transport = read_transport(Source.read(transport_path).columns)
+    mechanism, transport = mechanism_of(Source.read(reactions_path)), transport_of(Source.read(transport_path))
     return Problem(mechanism, read_thermo(thermo_path, **reading), transport, first, last, definition)
 
 

@@ -23,7 +23,7 @@ from functools import lru_cache
 from flint import arb, ctx, fmpq
 
 from chemcert.check import Rejected, exact, interval, read_certificates, require
-from chemcert.mechanism import blank_phase_lines, classify, read_mechanism
+from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
 from chemcert.reader import OptionError, read_thermo
 from chemcert.source import Source, run
 
@@ -348,8 +348,10 @@ def verify(cert, problem):
 
 def load(reactions_path, thermo_path, duplicates=None, repair_columns=False, leave_out=()):
     """The files are paths or Sources. duplicates and repair_columns: see chemcert.reader. leave_out: see Problem."""
-    mechanism = read_mechanism(Source.read(reactions_path).columns)
-    return Problem(mechanism, read_thermo(thermo_path, duplicates, repair_columns), leave_out)
+    reactions = Source.read(reactions_path)
+    mechanism, thermo = mechanism_of(reactions), read_thermo(thermo_path, duplicates, repair_columns)
+    with reactions.named():  # it may use a species without thermo data
+        return Problem(mechanism, thermo, leave_out)
 
 
 def check_options(options):

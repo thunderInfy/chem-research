@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.reader import RATE, Number, ReadError, Uses, _lines, _listed, _outside, _side, content_of, parse_number
+from chemcert.reader import RATE, AccountError, Number, ReadError, Uses, _lines, _listed, _outside, _side, content_of, parse_number
 
 ENERGY_UNITS = {"CAL/MOLE": "cal/mol", "CAL/MOL": "cal/mol", "KCAL/MOLE": "kcal/mol", "KCAL/MOL": "kcal/mol",
                 "JOULES/MOLE": "J/mol", "JOULES/MOL": "J/mol", "KJOULES/MOLE": "kJ/mol", "KJOULES/MOL": "kJ/mol",
@@ -228,7 +228,13 @@ def _count(text, reactions, unread):
     found = sorted([r["line"] for r in reactions] + [line for line, content in unread if "=" in content])
     if printed != found:
         wrong = sorted(set(printed) ^ set(found)) or found
-        raise ReadError(wrong[0], None, "account", f"{len(printed)} lines have '=', but {len(found)} were read or named as ignored")
+        raise AccountError(wrong[0], f"{len(printed)} lines have '=', but {len(found)} were read or named as ignored")
+
+
+def mechanism_of(source):
+    """Read a mechanism file, a Source."""
+    with source.named():
+        return read_mechanism(source.columns)
 
 
 def read_mechanism(text):

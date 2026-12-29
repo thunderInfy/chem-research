@@ -7,8 +7,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from chemcert import check, search
+from chemcert.mechanism import mechanism_of
 from chemcert.outward import below
-from chemcert.reader import read_reactions, thermo_of
+from chemcert.reader import reactions_of, thermo_of
 from chemcert.source import Source, run
 
 
@@ -94,8 +95,9 @@ def main():
     if args.threshold is not None and args.threshold < 0:
         parser.error("--threshold must not be negative")
     thermo = thermo_of(args.thermo)
-    reactions = read_reactions(args.reactions.columns) if args.reactions else None
-    certificates = search.certify(thermo, reactions, args.rounding, args.threshold)
+    reactions = reactions_of(mechanism_of(args.reactions)) if args.reactions else None
+    with (args.reactions or args.thermo).named():  # a reaction may use a species without thermo data
+        certificates = search.certify(thermo, reactions, args.rounding, args.threshold)
     for certificate in certificates:
         certificate["input_sha256"] = args.thermo.sha256
         if certificate["claim"] == check.LN_KC:

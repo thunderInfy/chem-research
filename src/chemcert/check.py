@@ -17,7 +17,7 @@ from math import comb
 
 from flint import arb, ctx, fmpq
 
-from chemcert.mechanism import read_mechanism
+from chemcert.mechanism import mechanism_of
 from chemcert.reader import ReadError, reactions_of, thermo_of
 from chemcert.source import Source, run
 
@@ -343,7 +343,7 @@ def check_certificates(certificates_path, thermo_path, reactions_path=None):
     reactions = reactions_hash = None
     if reactions_path:
         reactions_file = Source.read(reactions_path)
-        mechanism = read_mechanism(reactions_file.columns)
+        mechanism = mechanism_of(reactions_file)
         reactions = reactions_of(mechanism)
         remarks += mechanism.remarks
         reactions_hash = reactions_file.sha256

@@ -8,7 +8,8 @@ import pytest
 from made_up import mechanism_text, run_and_count, thermo_text
 
 import chemcert
-from chemcert.source import Source, run
+from chemcert import reader
+from chemcert.source import InputError, Source, run
 
 CODE = Path(chemcert.__file__).parent
 TRANSPORT = "".join(f"{name:8} 1 100.0 3.0 0.0 0.0 0.0\n" for name in ("A", "B", "C", "D2"))
@@ -93,13 +94,137 @@ def call(monkeypatch, capsys, program, folder):
 
 @pytest.mark.parametrize("program, bad", [(p, file) for p, (files, _) in PROGRAMS.items() for file in files if isinstance(file, int)])
 def test_a_file_that_cannot_be_opened_is_one_line(tmp_path, monkeypatch, capsys, program, bad):
-    for file, text in zip(FILES, ("[]", mechanism_text(REACTIONS), thermo_text(), TRANSPORT)):
-        (tmp_path / file).write_text(text)
+    write_inputs(tmp_path)
     file = tmp_path / FILES[bad]
     file.unlink()
     assert call(monkeypatch, capsys, program, tmp_path) == (2, "", f"{file}: No such file or directory\n")
     file.mkdir()
     assert call(monkeypatch, capsys, program, tmp_path) == (2, "", f"{file}: Is a directory\n")
+
+
+NOT_TEXT = bytes(range(128, 256)) + b"\n\x00\x01\xff\xfe\n"
+UNUSABLE = {  # file: content, what is said after its name
+    "mech.txt": ((b"", "line 0, species -, field REACTIONS: no reactions found"),
+                 (NOT_TEXT, "line 0, species -, field REACTIONS: no reactions found"),
+                 (mechanism_text("A=B 1 0 0\nREV/1 0").encode()[:-6], "line 9, species -, field auxiliary line: 'REV' is not a keyword or has no data"),
+                 (b"a\rb\n", "line 1: a carriage return alone, in a file with line feeds")),
+    "thermo.txt": ((b"", "line 0, species -, field THERMO: expected one THERMO section, found 0"),
+                   (NOT_TEXT, "line 0, species -, field THERMO: expected one THERMO section, found 0"),
+                   (thermo_text().encode()[:300], "line 6, species A, field card number (column 80): expected '4', found ''"),
+                   (b"a\rb\n", "line 1: a carriage return alone, in a file with line feeds")),
+    "transport.txt": ((b"TRANSPORT\nTRANSPORT\n", "line 2, species -, field TRANSPORT: a second TRANSPORT section"),
+                      (b"a\rb\n", "line 1: a carriage return alone, in a file with line feeds"))}
+
+
+def write_inputs(folder, certificate="[]"):
+    for file, text in zip(FILES, (certificate, mechanism_text(REACTIONS), thermo_text(), TRANSPORT)):
+        (folder / file).write_text(text)
+
+
+@pytest.mark.parametrize("program, bad", [(p, file) for p, (files, _) in PROGRAMS.items() for file in files if file in (1, 2, 3)
+                                          and p not in ("collision_check.py", "collision_total_check.py")])
+def test_a_file_that_cannot_be_used_is_one_line(tmp_path, monkeypatch, capsys, program, bad):
+    write_inputs(tmp_path)
+    file = tmp_path / FILES[bad]
+    for data, reason in UNUSABLE[FILES[bad]]:
+        file.write_bytes(data)
+        assert call(monkeypatch, capsys, program, tmp_path) == (2, "", f"{file}: {reason}\n")
+
+
+@pytest.mark.parametrize("program", [p for p, (files, _) in PROGRAMS.items() if 0 in files])
+def test_an_unusable_certificate_is_rejected(tmp_path, monkeypatch, capsys, program):
+    write_inputs(tmp_path)
+    for data in (b"", NOT_TEXT, b'[{"claim": "x', b"[{]", b"{}", b"3", b"[1]"):
+        (tmp_path / "certificate.json").write_bytes(data)
+        code, out, err = call(monkeypatch, capsys, program, tmp_path)
+        assert (code, err) == (1, "") and "REJECTED certificate" in out
+
+
+@pytest.mark.parametrize("bad", ["mech.txt", "thermo.txt", "transport.txt"])
+@pytest.mark.parametrize("program", ["collision_check.py", "collision_total_check.py"])
+def test_the_collision_checkers_reject_a_certificate_for_an_unusable_file(tmp_path, monkeypatch, capsys, program, bad):
+    write_inputs(tmp_path)
+    monkeypatch.setitem(PROGRAMS, "collision.py", ((1, 2, 3), (*RANGE, "--factor", 1, "--out", tmp_path / "certificate.json",
+                                                             *["--total"] * ("total" in program))))
+    assert call(monkeypatch, capsys, "collision.py", tmp_path)[0] == 0
+    certificate, old = (tmp_path / "certificate.json").read_text(), Source.read(tmp_path / bad).sha256
+    for data, reason in UNUSABLE[bad]:
+        (tmp_path / bad).write_bytes(data)
+        for text, expected in ((certificate, "sha256"), (certificate.replace(old, Source.read(tmp_path / bad).sha256), reason)):
+            (tmp_path / "certificate.json").write_text(text)
+            code, out, err = call(monkeypatch, capsys, program, tmp_path)
+            assert (code, err) == (1, "") and out.startswith("REJECTED certificate: ") and expected in out.splitlines()[0]
+
+
+@pytest.mark.parametrize("program", ["__main__.py", "balance.py", "balance_check.py", "balance_count.py", "balance_count_check.py",
+                                     "balance_residuals.py"])
+def test_a_species_without_thermo_data_is_a_defect_of_the_mechanism(tmp_path, monkeypatch, capsys, program):
+    write_inputs(tmp_path)
+    (tmp_path / "mech.txt").write_text(mechanism_text("A=B 1 0 0"))
+    lines = thermo_text().splitlines(keepends=True)
+    (tmp_path / "thermo.txt").write_text("".join(lines[:2] + lines[6:]))
+    assert call(monkeypatch, capsys, program, tmp_path) == (
+        2, "", f"{tmp_path / 'mech.txt'}: line 8, species A, field equation: no thermo data for a species of A=B\n")
+
+
+ENTRY = """species:
+- name: A
+  composition: {H: 1}
+  thermo:
+    model: NASA7
+    temperature-ranges: [300, 1000, 5000]
+    data: [[2.5, 0, 0, 0, 0, 0, 0], [2.5, 0, 0, 0, 0, 0, 0]]
+"""
+
+
+@pytest.mark.parametrize("old, new, reason", [
+    (ENTRY, "", "field species: missing"),
+    (ENTRY, "- 1", "field YAML: expected a mapping"),
+    (ENTRY, "species: [\n", "line 2, species -, field YAML: expected the node content, but found '<stream end>'"),
+    (ENTRY, "a: \x01", "field YAML: unacceptable character #x0001: special characters are not allowed in \"<unicode string>\", position 3"),
+    (ENTRY, "a: 1\n# \udcff", "line 2: not UTF-8 text (byte 0xff)"),
+    (ENTRY, "a: 1", "field species: missing"),
+    (ENTRY, "species: 3", "field species: expected a list"),
+    (ENTRY, "species: [3]", "line species entry 1, species -, field species: expected a mapping"),
+    ("species:", "phases: 3\nspecies:", "field phases: expected a list"),
+    ("species:", "phases: [3]\nspecies:", "field phases: expected a mapping"),
+    ("species:", "phases: [{thermo: ideal-gas, species: {A: 1}}]\nspecies:", "field phases: expected a list"),
+    ("name: A", "nome: A", "field name: missing"),
+    ("name: A", "name: [A]", "field name: expected a value"),
+    ("  thermo:", "  termo:", "species A, field thermo: missing"),
+    ("NASA7", "NASA9", "field thermo: expected NASA7 with two temperature ranges"),
+    ("[300, 1000, 5000]", "3", "field temperature-ranges: expected a list"),
+    ("[300, 1000, 5000]", "[300, [1000], 5000]", "field thermo: expected a value"),
+    ("data: [[2.5, 0, 0, 0, 0, 0, 0],", "data: [3,", "field data: expected a list"),
+    ("composition:", "komposition:", "field composition: missing"),
+    ("{H: 1}", "[H]", "field composition: expected a mapping"),
+    ("{H: 1}", "{H: [1]}", "field composition: expected a value"),
+    ("{H: 1}", "{H: x}", "field composition: expected a whole number of H, found 'x'")])
+def test_an_unusable_yaml_file_is_one_line(tmp_path, monkeypatch, capsys, old, new, reason):
+    file = tmp_path / "thermo.yaml"
+    monkeypatch.setitem(PROGRAMS, "__main__.py", (("thermo.yaml",), ()))
+    monkeypatch.chdir(tmp_path)
+    file.write_text(ENTRY)
+    assert call(monkeypatch, capsys, "__main__.py", tmp_path)[0] is None
+    file.write_bytes(ENTRY.replace(old, new).encode(errors="surrogateescape"))
+    code, out, err = call(monkeypatch, capsys, "__main__.py", tmp_path)
+    assert (code, out) == (2, "") and err.startswith("thermo.yaml: line ") and err.endswith(f"{reason}\n") and err.count("\n") == 1
+
+
+@pytest.mark.parametrize("bug", [KeyError("species"), ValueError("no number"), AttributeError("get"), InputError("no file named"),
+                                 reader.AccountError(3, "the reader did not account for this line")])
+def test_a_bug_in_a_reader_is_not_a_defect_of_the_file(tmp_path, monkeypatch, bug):
+    def broken(*_):
+        raise bug
+    write_inputs(tmp_path)
+    if type(bug) is InputError:
+        with pytest.raises(InputError):
+            run(broken)
+        return
+    monkeypatch.setattr(reader, "read_chemkin", broken)
+    monkeypatch.setattr(sys, "argv", ["chemcert", str(tmp_path / "thermo.txt")])
+    with pytest.raises(type(bug)):
+        runpy.run_path(str(CODE / "__main__.py"), run_name="__main__")
 
 
 def test_every_command_is_in_the_table():

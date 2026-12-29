@@ -25,17 +25,25 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.source import Source, stray_return
+from chemcert.source import InputError, Source, stray_return
 
 
 class OptionError(ValueError):
     """An option that does not fit the file it is for."""
 
 
-class ReadError(ValueError):
+class ReadError(InputError):
     def __init__(self, line, species, field, message):
         super().__init__(f"line {line}, species {species or '-'}, field {field}: {message}")
         self.line, self.species, self.field = line, species, field
+
+
+class AccountError(ReadError):
+    """The net under the readers found a line that was read twice or not at all."""
+    ours = True
+
+    def __init__(self, line, message):
+        super().__init__(line, None, "account", message)
 
 
 @dataclass(frozen=True)
@@ -121,13 +129,13 @@ class Uses(dict):
 
     def add(self, line, what):
         if line in self:
-            raise ReadError(line, None, "account", f"the line was read twice, as {self[line]} and as {what}")
+            raise AccountError(line, f"the line was read twice, as {self[line]} and as {what}")
         self[line] = what
 
     def check(self, text):
         wrong = sorted({number for number, _ in content_of(text)} ^ set(self))
         if wrong:
-            raise ReadError(wrong[0], None, "account", "the reader did not account for this line")
+            raise AccountError(wrong[0], "the reader did not account for this line")
 
 
 def _keyword(content):
@@ -371,7 +379,7 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
     uses.check(text)
     printed = sum(raw.partition("!")[0][79:80] == "1" for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
     if printed != entries + sum(content[79:80] == "1" for _, content in outside):
-        raise ReadError(0, None, "account", f"{printed} lines have a 1 in column 80, but {entries} entries were read or skipped")
+        raise AccountError(0, f"{printed} lines have a 1 in column 80, but {entries} entries were read or skipped")
     remarks = _outside(outside, "outside the THERMO section")
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
@@ -405,8 +413,10 @@ def thermo_of(source, duplicates=None, repair_columns=False, skip_unreadable=Fal
     """Read a thermo file, a Source; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
     if _is_yaml(source.path, duplicates or repair_columns or skip_unreadable):
         from chemcert.yaml_reader import read_yaml
-        return read_yaml(source.text)
-    return read_chemkin(source.columns, duplicates, repair_columns, skip_unreadable)
+        with source.named():
+            return read_yaml(source.text)
+    with source.named():
+        return read_chemkin(source.columns, duplicates, repair_columns, skip_unreadable)
 
 
 # --- Reactions: only what ln Kc needs, i.e. stoichiometry and reversibility ---
