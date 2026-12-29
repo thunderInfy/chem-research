@@ -1,7 +1,7 @@
 # Falloff lines at finite pressure: what could be said, and is it worth it?
 
-*A scoping note, 29 December 2026. No checker was changed for it. Proven = on paper, below, and read once, by a language
-model ([details](#what-was-not-tested)). Float = a number from a program on a grid, not certified.*
+*A scoping note, 29 December 2026. No checker was changed for it. Proven = on paper, below, and read twice, each time by a
+language model ([details](#what-was-not-tested)). Float = a number from a program on a grid, not certified.*
 
 For a falloff line (LOW, alone or with TROE or SRI) the collision check tests only the printed kinf(T)
 ([collision-limit.md](collision-limit.md#falloff-lines-what-is-tested)). Two statements about the rate itself would say more:
@@ -57,8 +57,8 @@ negative efficiency. With all efficiencies 0, k = 0 and the bound is true but us
 | A of kinf and of k0 have opposite signs | Pr < 0 for [M] > 0. TROE, SRI: the logarithm is not defined. LOW alone: k has a pole at Pr = -1 and is as large as one likes near it. No bound |
 | both A negative | LOW, TROE: the bound is 0. SRI: max(0, kinf d) T^e max(1, B), so k can be positive if d < 0. Such a line makes sense only as part of a DUPLICATE sum |
 | A = 0 in kinf | Pr is a division by zero. Not tested today either |
-| Fcent <= 0 (possible for a outside [0, 1]) | not defined as printed. In Cantera's reading Fcent = 1e-300, so k <= kinf |
-| T*** = 0 or T* = 0 | not defined as printed. In Cantera's reading that term is 0. With both 0 and no third term the bound is kinf in every reading in which the two terms add up to at most 1 |
+| Fcent <= 0 (possible for a outside [0, 1]) | not defined as printed. In Cantera's reading Fcent = 1e-300, so the bound is kinf for kinf > 0 and 0 for kinf < 0 |
+| T*** = 0 or T* = 0 | not defined as printed. In Cantera's reading that term is 0. With both 0 and no third term the bound is kinf for kinf > 0, and 0 for kinf < 0, in every reading in which the two terms add up to at most 1 |
 | T** = 0 | as printed the term is exp(0) = 1, so Fcent is between 1 and 2 if a is in [0, 1] and T***, T* > 0; otherwise it can lie outside. In Cantera's reading the term is absent. The two bounds can differ or coincide. The larger covers both |
 | SRI with B < 0 | B^X is not real at every Pr (X = 1 at Pr = 1 is harmless, X = 1/2 at Pr = 10 is not). No bound |
 | SRI with c = 0 | not defined as printed. No bound |
@@ -81,8 +81,9 @@ negative efficiency. With all efficiencies 0, k = 0 and the bound is true but us
 So for Fcent <= 1, (U) at F is the statement we already prove for kinf, up to 2e-6. **And if kinf > (1 + 2e-6) F k_lim, then some [M] exists with
 k > F k_lim** (LOW and TROE; for Fcent > 1 because F >= 1), since (1 + 2e-6)(1 - 1.8e-6) > 1. The excess is relative to F k_lim. It needs k0 > 0,
 a mixture with an efficiency that is not 0, and a single line, or other terms of the sum that add up to >= 0 at that [M]. It is not true for SRI,
-where d T^e can be small. Under these conditions REFUTED for kinf is about the formula too; what is open is
-only whether that [M] is one that occurs. At the TROE maximum for Fcent < 1 Pr is above 5e5, which can be an absurd pressure.
+where d T^e can be small. Under these conditions, the excess of 2e-6 included, REFUTED for kinf is about the formula too; what is open is
+only whether that [M] is one that occurs. At the TROE maximum for Fcent < 1 Pr is above 5e5, which can be an absurd pressure. With a smaller
+excess and Fcent < 1, k can stay below F k_lim at every [M].
 
 **(U) can be true and stay undecided:** for Fcent > 1 or B > 1, inside the factors above (1.40, or 3.795 at N = 0; 2). The supremum of a function of one variable
 Pr could be bounded piece by piece, which would close the gap at the price of a second variable. DUPLICATE lines can add another gap, next.
@@ -99,7 +100,8 @@ printed forward kinf and k0.
 *REV on a falloff line:* the CHEMKIN manuals do not allow it. "LT or REV given for a fall-off reaction" is in the list of errors
 of the Interpreter ([1], p. 44; the same in [2], section 4.4.4.5). Cantera's converter accepts it and makes the reverse a separate
 reaction with the REV rate alone, without the falloff factor. In that reading k_r has no pressure and today's test is already (U). A
-program that multiplied a positive REV rate by Pr/(1 + Pr) F would need the factor max(1, Fcent) for TROE and d T^e max(1, B) for SRI. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
+program that multiplied a positive REV rate by Pr/(1 + Pr) F would need the factor max(1, Fcent) for TROE and, if d >= 0, d T^e max(1, B) for SRI.
+For any signs of REV and d the SRI bound is max(0, REV d) T^e max(1, B). No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
 
 ### All reactions of A + B
 
@@ -129,14 +131,19 @@ Fcent <= 1 the bound is reached to 2e-6, so for most lines (U) can say nothing t
 
 ### What a checker must test before it uses a bound
 
-At every T of the range, with certified comparisons. If a test fails or stays open, the bound is not used.
+At every T of the range, with certified comparisons. If a test fails or stays open, there is no VERIFIED.
 
-1. Every channel is counted once, duplicates too, and has a rate or a bound. For a reverse rate from thermo Kc is defined and > 0.
-2. kinf is not 0, k0/kinf >= 0, and no efficiency is negative.
-3. TROE: T*** and T* are not 0, and Fcent > 0, tested on the sum itself. A printed T** = 0 is a term 1, or the larger of the two bounds is taken.
-4. SRI: c is not 0 and B >= 0. The sign of kinf d decides the bound, not the sign of kinf.
-5. PLOG: the summed rate is positive at each printed pressure. The printed pressures of all PLOG lines are tested; with no PLOG line, one test.
-6. The 2e-6 of Proposition 2 is no tolerance for VERIFIED, and a bound above F k_lim refutes nothing.
+1. Compared with F k_lim is the sum of all plain and PLOG rates and all bounds U_j, at each printed pressure of any PLOG line of the pair.
+   With no PLOG line it is the same sum, once per T. The rate of a falloff line at some [M] is never used in place of U_j.
+2. Channels: rates without pressure, PLOG, and falloff lines with a bound above. Each is counted once, duplicates too. Any other channel
+   (A + B + M, HIGH, Chebyshev, no testable rate, ...) means no verdict. For a reverse rate from thermo Kc is defined and > 0, and divides U_j too.
+3. Falloff: kinf is not 0, k0/kinf >= 0, and no efficiency is negative. The bounds U_j with their signs: LOW max(0, kinf);
+   TROE max(0, kinf) max(1, Fcent); SRI max(0, kinf d) T^e max(1, B).
+4. TROE: T*** and T* are not 0, and Fcent > 0, tested on the sum itself. A printed T** = 0 is a term 1, or the larger of the two bounds is taken.
+   N = 0 needs no special case, and must never be decided by "nearly 0".
+5. SRI: c is not 0 and B >= 0.
+6. PLOG: each printed pressure is > 0, and the summed rate of each PLOG line is positive at each of its own pressures.
+7. The 2e-6 of Proposition 2 is no tolerance for VERIFIED, and a bound above F k_lim refutes nothing.
 
 ## 2. What we expect, written before the program ran
 
@@ -402,9 +409,11 @@ way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treat
 
 ## What was not tested
 
-- No statement (U) or (W) was certified. The proofs in section 1 were read once, independently, by a language model that was given only that
-  section (gpt-6.3-astra, effort high, 29 December 2026). The bounds held. Missing conditions were added, and some side statements corrected, after it.
-  They have not been read by a person outside the team.
+- No statement (U) or (W) was certified. Section 1 was read twice, each time by a language model that was given only that
+  section (gpt-6.3-astra, effort high, 29 December 2026). After the first reading missing conditions were added and some side statements
+  corrected. The second reading was of the repaired text and confirmed the three propositions. After it we made the list of what a checker must
+  test more exact, and four side statements (two rows of the table, REV, and REFUTED for kinf). This last change has not been read again.
+  Section 1 has not been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.
