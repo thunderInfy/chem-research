@@ -22,6 +22,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, arb_mat, arb_series, ctx
+from chemcert.mechanism import read_mechanism
 from chemcert.source import Source
 from made_up import mechanism_text, sources, thermo_text
 
@@ -281,6 +282,33 @@ def test_the_certificate_of_a_problem_that_differs_a_little(known, kind):
         if found is None:
             passed.append(abs(d))
     assert Fraction(1, 2**51) in passed and Fraction(1, 2**48) not in passed
+
+
+# --- A smooth path that fits a false interval ---
+
+@pytest.mark.parametrize("how, power, sign, stopped", [("stretched", 20, 1, "tube"), ("stretched", 46, -1, "reached before a"),
+                                                       ("ramp", 46, 1, "reached before a")])
+def test_a_path_that_reaches_the_target_at_the_forged_time(known, how, power, sign, stopped):
+    """No jump anywhere, and p_T passes 1.5 inside the forged interval, so only the defect can stop it. Stretched: all times and the
+    interval longer by 2^-power. Ramp: T moved up linearly over the piece that holds a, so that it arrives earlier by 2^-power s."""
+    c, unit = changed(known), 2**known["tick"]
+    if how == "stretched":
+        for p in c["pieces"]:
+            p["length"] += sign * (p["length"] >> power)
+        c["a"], c["b"] = (c[k] + sign * (c[k] >> power) for k in "ab")
+    else:
+        now = 0
+        for p in c["pieces"]:
+            if now + p["length"] >= c["a"]:
+                break
+            now += p["length"]
+        s = Fraction(c["a"] - now, p["length"])
+        p["p"][0][1] += round(sign * Fraction(1, 2**(power + 1)) / s * 2**c["e"][0])  # T' = 1/2 at the target
+        c["a"], c["b"] = (c[k] - sign * (unit >> power) for k in "ab")
+    ctx.prec = 160
+    truth = arb(2).log() * unit
+    assert truth < c["a"] or truth > c["b"]
+    assert stopped in verdict(stiff(), c, Fraction(3, 2))
 
 
 def scaled(certificate, factor):
@@ -673,6 +701,28 @@ def test_a_coefficient_of_the_third_body_is_refused(tmp_path):
         files = sources([path, H2_FILES[1]])
         with pytest.raises(ValueError, match=r"line \d+.*third body M is counted.*" + re.escape(line.split(" ")[0]) + ".*plain [+]M"):
             reactor_of(hydrogen(files), *files)
+
+
+LOST = {  # what the mechanism file holds, and the line of it that is not read as a reaction
+    "a species named SPEC": ("A=B 1.0E3 0 0\nSPEC +A=>SPEC+B 1.0E13 0 0.0", " SPEC "),
+    "a stray line SPECIES": ("A=B 1.0E3 0 0\nSPECIES\nC+A=>C+B 1.0E13 0 0.0", " C "),
+}
+
+
+@pytest.mark.parametrize("name", [None, *(pytest.param(name, marks=pytest.mark.xfail(
+    strict=True, reason="HOLE: inside REACTIONS a line whose first word is SPEC or SPECIES starts a list of species, without a remark"))
+    for name in LOST)])
+def test_no_reaction_is_lost_without_a_word(name):
+    """A file with a reaction that is printed but not used must be refused, or the reader must say so. With GRI-Mech 3.0 and such a line
+    the full check printed VERIFIED for a delay 276 times too long (notes/attack-moving-frame.md, attack_methane.py)."""
+    reactions, third = LOST.get(name, ("A=B 1.0E3 0 0\nC +A=>C+B 1.0E13 0 0.0", " C "))
+    text = mechanism_text(reactions).replace(" C ", third, 1)
+    assert third in text.split("REACTIONS")[0]
+    try:
+        mechanism = read_mechanism(text)
+    except ValueError:
+        return
+    assert len(mechanism.reactions) == 2 or any("IGNORED" in remark for remark in mechanism.remarks), mechanism.remarks
 
 
 def other_file(name):
