@@ -110,7 +110,15 @@ def test_how_much_too_large_the_bound_is_above_1(form, most):
     gap = falloff.bound(line, "printed") / best
     assert (gap >= 1).all() and (gap <= most * (1 + 1e-5)).all()
     if form == "TROE":
-        assert (gap <= 1 + 0.398 * 10**(-0.67 * line.printed) + 1e-4).all()
+        assert (gap <= 1 + 0.399 * 10**(-0.67 * line.printed)).all()
+
+
+def test_the_bound_where_n_is_0():
+    """L = 75/127: y = -1/0.14 at every x but 0, so F = Fcent^(49/2549) = 1.02648 and the bound is too large by Fcent^(2500/2549)."""
+    line, places = made("TROE", [75 / 127]), np.arange(-6.005, 20, 0.01)  # x = 0 is at 0.7957, between two of them
+    k = np.array([falloff.blend(line, x)[0] for x in places])
+    assert k * (1 + 10.0**-places) == pytest.approx(np.full(len(places), 1.0264843), rel=1e-6)
+    assert falloff.bound(line, "printed")[0] / k.max() == pytest.approx(3.794887, rel=1e-6)
 
 
 # --- Directions and sums ---
@@ -169,3 +177,53 @@ def test_pair_sums(extra, today, stays_out):
     assert found["with (+M)"] == 1 and list(found["stays out"]) == stays_out
     assert found["would be complete"] == (not stays_out)
     assert found["complete"]["1"]["bound below F"] == (not stays_out)
+
+
+def sri(share, d):
+    """A line with kinf = share k_lim(700), Pr = 1000 [M], B = 1 and e = 0."""
+    kinf = share * k_lim(700)
+    return LINE.format(kinf, 1000 * kinf) + f"\nSRI/1 0 1E-30 {d} 0/"
+
+
+def rate_and_bound(reactions):
+    """Of the only direction, over k_lim at 700 K; the rate at Pr = 1."""
+    c = case(reactions)
+    (d,) = c.problem.directions.values()
+    rates = c.rates(d)
+    return c.at(rates, 1e-3 * falloff.GAS * 700)[0], c.bounded(rates, "printed")[0]
+
+
+@pytest.mark.parametrize("share, d, rate, bound", [(-1, -1, 0.5, 1), (-1, 1, -0.5, 0), (1, -1, -0.5, 0), (1, 1, 0.5, 1)])
+def test_an_sri_line_with_any_signs(share, d, rate, bound):
+    """k = kinf d/2 at Pr = 1, and the bound is max(0, kinf d)."""
+    assert rate_and_bound(sri(share, d)) == pytest.approx((rate, bound))
+
+
+def test_a_duplicate_with_a_negative_kinf_and_a_negative_d():
+    """1/2 + 0.75/2 = 0.875 at Pr = 1, and the bound is 1 + 0.75. A bound 0 for the first line would give 0.75, below the rate."""
+    assert rate_and_bound(f"{sri(-1, -1)}\nDUPLICATE\n{sri(0.75, 1)}\nDUPLICATE") == pytest.approx((0.875, 1.75))
+
+
+@pytest.mark.parametrize("plain, low, bound, below", [
+    (0.5, 0.4, 0.9, [1, 1]), (0.5, 0.8, 1.3, [0, 1]), (2, 0.4, 2.4, [0, 0]), (None, 1.5, 1.5, [0, 1])])
+def test_a_pair_with_no_plog_line_is_tested_once(plain, low, bound, below):
+    """Shares of k_lim(700). With no printed pressure the condition of Proposition 3 must not pass by being empty."""
+    limit = k_lim(700)
+    c = case((f"A+B=>C+C {plain * limit:.12E} 0E0 0E0\n" if plain else "") + LINE.format(low * limit, 1e16))
+    found = falloff.pair_sums(c, falloff.total.Totals(c.problem))
+    (counts,) = [x["complete"] for x in found["counts"].values() if x["with (+M)"]]
+    assert [counts[f]["bound below F"] for f in ("1", "2")] == below
+    assert [x["bound"] for x in found["complete, bound above 1"]] == ([bound] if bound > 1 else [])
+
+
+def test_the_printed_pressures_of_all_plog_lines_count():
+    """Shares of k_lim(700): 0.1, 0.8, 0.1 at 1, 4, 16 atm; 0.1, 0.2 at 2, 8 atm; a falloff line with 0.1. The sum is largest at 4 atm,
+    0.8 + 0.1 sqrt(2) + 0.1 = 1.0414. At 2 and 8 atm it is at most 0.1 sqrt(8) + 0.2 + 0.1 = 0.583."""
+    limit = k_lim(700)
+
+    def plog(line, shares):
+        return "\n".join([f"{line} 1E10 0E0 0E0"] + [f"PLOG/{p}E0 {x * limit:.12E} 0E0 0E0/" for p, x in shares.items()])
+
+    c = case("\n".join([plog("A+B=>C+C", {1: 0.1, 4: 0.8, 16: 0.1}), plog("A+B=>D2", {2: 0.1, 8: 0.2}), LINE.format(0.1 * limit, 1e16)]))
+    (x,) = falloff.pair_sums(c, falloff.total.Totals(c.problem))["complete, bound above 1"]
+    assert x["bound"] == pytest.approx(0.9 + 0.1 * 2**0.5, rel=1e-3)
