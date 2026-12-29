@@ -103,7 +103,8 @@ denominator of one electron. The integrals that occur are polynomial × exp(−2
   series *stops*, because one electron enters without a denominator: its η-integral is that of a polynomial against P_l^m, zero for large l. The integral over ξ2 is then elementary up to E₁, and one integral over ξ1 is left, of polynomials × logarithms ×
   exponentials × E₁. FLINT's `acb.integral` encloses such integrals.
 
-We tried the last step (`h2_integral.py`, m = 0): radii near 1e-26 on numbers of order 0.1, and agreement with independent sampling to 0.1% [checked]. The two cut-off ends, ξ1 → 1 and ξ1 → ∞, still
+We tried the last step (`h2_integral.py`, m = 0): for four integrals of low degree the radii are below 1e-26 on numbers of order 0.1,
+and independent sampling agrees to about 0.1%; for one of total degree 48 it agrees to 3%, where the sampling itself is poor [checked]. The two cut-off ends, ξ1 → 1 and ξ1 → ∞, still
 need a bound by hand; the integrand decays there like a logarithm squared times the distance, and exponentially [estimate]. For m > 0 we have only the argument, not code.
 
 ## 5. Float estimates
@@ -145,7 +146,7 @@ The standard errors of the two integrals are below 0.3% in the last two rows. Th
 ## 7. Prior art
 
 - **Liu, arXiv:2608.25760v2 (2026)**, closest to the plan. Interval enclosures for one electron: H2⁺ at R = 2 with width below 1.5e-50 Ha, from Temple with the lemma above and closed-form integrals (Sec. 10), and linear
-  H3²⁺. He states that none of the earlier evaluations he cites "uses verified arithmetic", and that "a lower bound is only as rigorous as its separator" (Sec. 1). No two-electron system.
+  H3²⁺. The paper states that none of the earlier evaluations he cites "uses verified arithmetic", and that "a lower bound is only as rigorous as its separator" (Sec. 1). No two-electron system.
   The same lemma is used in arXiv:2611.20206.
 - **He lower bounds without rounding control**: Kinoshita, Phys. Rev. 115, 366 (1959), −2.9037467 (abstract only); Bazley 1960 (abstract only); Nakashima and Nakatsuji 2008 (read); a Temple bound −2.90372437703413 quoted as the best by
   Porras, Feldmann and King, Int. J. Quantum Chem. 71, 455 (1999), Eq. 1.

@@ -7,7 +7,7 @@ Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scopin
 | `he.py` | He, Hylleraas functions, 3 to 70 of them: upper bound, variance, Temple and Lehmann-Maehly lower bounds, condition of the overlap matrix | 10 s |
 | `h2plus.py` | the levels of H2+ at R = 1.4 bohr from which the a priori bound for H2 is made | 10 s |
 | `h2.py [omega ...]` | H2 at R = 1.4 bohr, James-Coolidge functions, 9 to 78 of them: upper bound, variance and two lower bounds, by quasi-Monte Carlo sampling, with standard errors | 35 s |
-| `h2_integral.py` | the hardest kind of H2 integral by FLINT's rigorous quadrature, compared with sampling, and the CPU time that a full set would take | 1 min |
+| `h2_integral.py` | the hardest kind of H2 integral by FLINT's rigorous quadrature, compared with sampling, and the CPU time that a full set would take | 1 to 2 min |
 
 Run with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`.
 
