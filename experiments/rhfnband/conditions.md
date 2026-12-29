@@ -131,8 +131,8 @@ The directions and what belongs to them:
 | one-rel | one rel, t for (C5), the box, c_w and B | by design: one field each | `test_toy_end_to_end` | `test_forged_certificate`: a rel next to c_w; a rel for the energy (tag cert) |
 | box-pair | the pair of (Z17) proven at every k | by design: one pair, proven at k = 0, and a < 1 carries it to all k | `test_toy_end_to_end` | rows A1, a<1 |
 | Z17 | a − rel > 0, mu not below the box, the roots up **+** | `zone.box`, `check.Certificate` | `test_box` against the spectra of small matrices | `test_forged_box`: rel = a; rel > a; mu too low. `test_forged_certificate`: rel > a |
-| Z18 | rel = 0 for the energy | `zone.aliasing` | `test_scaling` against the frozen fcc code | `test_forged_box`: rel > 0 without a c_w |
-| Z19 | rel > 0 for the density | `zone.aliasing`, `check.Certificate` | `test_scaling` against the frozen fcc code | `test_forged_box`, `test_forged_certificate`: rel = 0 |
+| Z18 | rel = 0 for the energy | `zone.aliasing` | `test_scaling` against the frozen fcc code; `test_aliasing_counts_the_bands` for the factor N | `test_forged_box`: rel > 0 without a c_w |
+| Z19 | rel > 0 for the density | `zone.aliasing`, `check.Certificate` | `test_scaling` against the frozen fcc code; `test_aliasing_counts_the_bands` for the factor N | `test_forged_box`, `test_forged_certificate`: rel = 0 |
 | eta>0 | η > 0 | `zone.lattice_sum`, `check.Certificate` | `test_lattice_sum_against_a_direct_sum` | `test_forged_box`, `test_forged_certificate`: η = 0; η < 0 |
 | Z20 | r ≥ c_m; \|R\| down in e^{−η\|R\|}, e^{η(c−ρ)} up **+** | `zone.lattice_sum` | `test_lattice_sum_against_a_direct_sum` | `test_forged_box`: r < c_m |
 | count-R | the list 0 < \|R\| ≤ r is complete | `zone.complete` in `zone.lattice_sum`: a second count, line by line | `test_lists` | `test_forged_lists`: a vector missing |
@@ -143,7 +143,7 @@ The directions and what belongs to them:
 
 | Tag | Condition | Function | Holds | Forgery |
 |---|---|---|---|---|
-| D-side | lower end with D from above, upper end with D from below | `zone.enclosure` takes the interval of D | `test_enclosure` | `test_sides`: the two ends of D exchanged |
+| D-side | lower end with D from above, upper end with D from below | `zone.enclosure` takes the interval of D | `test_enclosure`, `test_ends_of_the_enclosure_are_attained` | `test_sides`: the two ends of D exchanged |
 | out | (Z27) rounded outwards | by design: `zone.down`, `zone.up` | `test_enclosure` | row up |
 | once | **+** each orbit exactly once in the mean, none missing, the SAME weights in l, ubar, alpha, F, rho~ | `check.mean`: one loop over the orbits of `Grid`; `check.read_row` compares k | `test_weights_enter_every_mean` | `test_forged_results`: a result missing; one twice; two exchanged |
 | bound | **+** a result of another certificate, rho or code version is not used | `check.Log`: the key and a seal in every line; such lines are counted, reported and computed again | `test_log` | `test_log`: another key; one number changed. `test_key_binds_what_was_read` |
@@ -175,3 +175,37 @@ No code tests the following. Whoever uses a result has to accept them or check t
    are tested against overflow, the arithmetic itself is trusted.
 6. **The claim for c_w, before the full run.** It is a guess until every orbit is done. One orbit above it makes the whole
    result UNKNOWN: this can waste a run, it cannot give a false bound.
+
+## Mutations of (Z27)
+
+Would the tests see a wrong factor? Each change was made alone in a scratch copy of `zone.py` (the last two: `crystal.py`, `zone.py`), and all of
+`tests/test_rhfnband.py` (70 tests) was run. Every change is caught. "Independent" are tests whose reference is not (Z27) written again: the exact energy
+of a ring of six k-points or of a one-dimensional crystal, by diagonalisation in the test's own code (`ends`: `test_ends_of_the_enclosure_are_attained`;
+`tail`: `test_a_large_tail_needs_its_term`; `sampled`: `test_error_of_a_sampled_mean`; `bands`: `test_aliasing_counts_the_bands`; `integral`:
+`test_known_zone_integral`). [2], [3] is N. `test_enclosure` compares with numbers worked out by hand from (Z27), at N = 2 and N = 3; `toy` is
+`test_toy_end_to_end`, which writes the sum again.
+
+| Mutation in `zone.enclosure`, `zone.aliasing` | Independent tests that fail | By hand, `test_enclosure` | Others |
+|---|---|---|---|
+| ⟨l⟩ for 2⟨l⟩ | ends [2, 3], tail [2, 3], sampled [2], integral [N = 1, 2] | 2, 3 | sides, toy, forged_results |
+| ⟨ubar⟩ for 2⟨ubar⟩ | ends [2, 3], tail [2, 3], sampled [3], integral [N = 1, 2] | 2, 3 | sides, toy |
+| A_f for 2A_f | sampled [2, 3] | 2, 3 | – |
+| B for 2B | ends [2, 3] | 2, 3 | – |
+| D for ½D, lower end | ends [2, 3], tail [2, 3], sampled [2] | 2, 3 | sides, toy |
+| D for ½D, upper end | ends [2, 3], tail [2, 3], sampled [2, 3] | 2, 3 | sides, toy, forged_results |
+| ( )² for ½( )² | ends [2, 3] | 2, 3 | toy |
+| N dropped in A_f | bands | – | – |
+| N dropped in B | bands (the ratio 3 only) | – | – |
+| 2τ for 2Nτ | tail [2, 3] | 2, 3 | – |
+| no τ term | tail [2, 3] | 2, 3 | – |
+| N⟨l⟩ for 2⟨l⟩ | ends [3], tail [3], sampled [3], integral [N = 1] | 3 | toy, forged_results |
+| N⟨ubar⟩ for 2⟨ubar⟩ | ends [3], tail [3], sampled [3], integral [N = 1] | 3 | toy |
+| 2N A_f for 2A_f | sampled [2, 3], integral [N = 2] | 2, 3 | – |
+| N²τ for 2Nτ | tail [3] | 3 | – |
+| *x → −x not asked for* | `test_forged_inversion` | | |
+| *s > 0 tested only for G ≠ 0* | `test_forged_weight` | | |
+
+- N⟨l⟩, N⟨ubar⟩ and N²τ are invisible at N = 2, where N = 2. Only the N = 3 (and N = 1) cases see them.
+- `bands`: at N = 1 and N = 3 with equal input, A_f and B stand in the ratio 3, up to the outward rounding. For A_f the test also has a case in
+  which A_f without its N is smaller than the true error: 200 copies of one band. With few bands the bound (Z18) is far larger than the error, so no
+  small model can miss an N there. For B only the ratio is tested.
