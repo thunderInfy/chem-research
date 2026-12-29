@@ -76,7 +76,7 @@ Since 1/r12 ≥ 0, H ≥ H₀ with H₀ the sum of two one-electron operators (p
 Any trial energy below −2.5 will do, and three functions already give −2.89. Restriction to total angular momentum zero is not needed for this ρ. It is needed for ρ = −2.1655
 (section 5): then S must be the singlet functions with L = 0. Our Hylleraas functions, symmetric and functions of r1, r2, r12 alone, lie in that class.
 
-**H2** [proven, given a lower bound on 1σg]. H₀ is made of two H2⁺ problems h. In the full space the worry in our plan is right: 1σg1σu lies near −1.182, below the energy
+**H2** [proven, given lower bounds on 1σg and 1σu]. H₀ is made of two H2⁺ problems h. In the full space the worry in our plan is right: 1σg1σu lies near −1.182, below the energy
 [estimate]. But that product is odd under inversion of both electrons, so it is not in S. What is left is g·g or u·u:
 
     λ₂ ≥ ρ = 1/R + min( ε(1σg) + ε₂,  2 ε(1σu) ),      ε₂ = second level of h among even functions.
