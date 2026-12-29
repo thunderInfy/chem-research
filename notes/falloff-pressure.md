@@ -1,7 +1,7 @@
 # Falloff lines at finite pressure: what could be said, and is it worth it?
 
-*A scoping note, 29 December 2026. No checker was changed for it. Proven = on paper, below, and read by nobody else yet. Float = a
-number from a program on a grid, not certified.*
+*A scoping note, 29 December 2026. No checker was changed for it. Proven = on paper, below, and read once, by a language
+model ([details](#what-was-not-tested)). Float = a number from a program on a grid, not certified.*
 
 For a falloff line (LOW, alone or with TROE or SRI) the collision check tests only the printed kinf(T)
 ([collision-limit.md](collision-limit.md#falloff-lines-what-is-tested)). Two statements about the rate itself would say more:
@@ -25,6 +25,9 @@ the same as Eqs. (65) to (75). Cantera 3.2.0 [3] computes the same with three ad
 reads T*** = 0 or T* = 0 as a term exp(-infinity) = 0, and leaves the third term out if T** = 0. `B` is our letter; the
 manuals use b for the second SRI number only.
 
+Where these have no value we fix one, at a given T: k = 0 at [M] = 0 and for k0 = 0, where log10 Pr is not defined; F = 1 at the pole of y,
+where N = 0.14 x and x is not 0; for N = x = 0, where y is 0/0, the value that F has at every other x. SRI needs c != 0, TROE needs T*** != 0 and T* != 0.
+
 ### One line, forward
 
 **Proposition 1 (proven).** Let T be fixed, kinf > 0 and k0 >= 0 (so A > 0 in both printed constants, or A = 0 in LOW), and let no efficiency be
@@ -32,13 +35,17 @@ negative. Then for every [M] >= 0
 
     LOW alone                       k <= kinf
     TROE, Fcent > 0                 k <= kinf max(1, Fcent)
-    SRI, B >= 0 and d >= 0          k <= kinf d T^e max(1, B)
+    SRI, c != 0, B >= 0, d >= 0     k <= kinf d T^e max(1, B)
 
 *Proof.* Pr >= 0, so 0 <= Pr/(1 + Pr) < 1. At Pr = 0 k = 0. For Pr > 0:
 TROE: y is a real number, so 1/(1 + y^2) is in (0, 1] and log10 F lies between 0 and L. Where N = 0.14 x, y has a pole; there |y| -> infinity from both
 sides, so F -> 1, and the bound holds for the continuous extension and for any program that gets 1 there. If N = 0.14 x holds
-at x = 0, then N = 0, Fcent = 10^(0.75/1.27) = 3.9, and y = -1/0.14 for every other x: F is a constant between 1 and Fcent.
-SRI: X is in (0, 1], so B^X lies between 1 and B. (For B = 0, B^X = 0.) QED.
+at x = 0, then N = 0, Fcent = 10^(75/127) (about 3.895), and y = -1/0.14 for every other x: F is the constant Fcent^(49/2549), between 1 and Fcent,
+because 1/(1 + 1/0.14^2) = 49/2549. SRI: X is in (0, 1], so B^X lies between 1 and B. (For B = 0, B^X = 0.) QED.
+
+**Two negative A.** For kinf < 0 and k0 <= 0 still Pr >= 0, and the factors of kinf keep their bounds. So for LOW and TROE k <= 0. For SRI with
+B >= 0 the sign of the product kinf d decides: whatever the signs of kinf and d, k <= max(0, kinf d) T^e max(1, B). Example with B = 1, e = 0:
+kinf = k0 = d = -1 gives k = +1/2 at [M] = 1; the bound is 1, not 0.
 
 The bound does not contain [M]. So it holds for every pressure, every mixture and every set of efficiencies >= 0 at once. Our reader refuses a
 negative efficiency. With all efficiencies 0, k = 0 and the bound is true but useless.
@@ -47,38 +54,44 @@ negative efficiency. With all efficiencies 0, k = 0 and the bound is true but us
 
 | Case | What happens |
 |---|---|
-| A of kinf and of k0 have opposite signs | Pr < 0: the logarithm is not defined, and the formula has no meaning. No bound |
-| both A negative | Pr >= 0 and k <= 0. The bound 0 holds, but only as part of a DUPLICATE sum does such a line make sense |
+| A of kinf and of k0 have opposite signs | Pr < 0 for [M] > 0. TROE, SRI: the logarithm is not defined. LOW alone: k has a pole at Pr = -1 and is as large as one likes near it. No bound |
+| both A negative | LOW, TROE: the bound is 0. SRI: max(0, kinf d) T^e max(1, B), so k can be positive if d < 0. Such a line makes sense only as part of a DUPLICATE sum |
 | A = 0 in kinf | Pr is a division by zero. Not tested today either |
 | Fcent <= 0 (possible for a outside [0, 1]) | not defined as printed. In Cantera's reading Fcent = 1e-300, so k <= kinf |
 | T*** = 0 or T* = 0 | not defined as printed. In Cantera's reading that term is 0. With both 0 and no third term the bound is kinf in every reading in which the two terms add up to at most 1 |
-| T** = 0 | as printed the term is exp(0) = 1, so Fcent >= 1 and up to 2 for a in [0, 1]; in Cantera's reading it is absent. The two readings give different bounds. The larger covers both |
-| SRI with B < 0 | B^X is not real. No bound |
-| SRI with d < 0 | k <= 0 |
+| T** = 0 | as printed the term is exp(0) = 1, so Fcent is between 1 and 2 if a is in [0, 1] and T***, T* > 0; otherwise it can lie outside. In Cantera's reading the term is absent. The two bounds can differ or coincide. The larger covers both |
+| SRI with B < 0 | B^X is not real at every Pr (X = 1 at Pr = 1 is harmless, X = 1/2 at Pr = 10 is not). No bound |
+| SRI with c = 0 | not defined as printed. No bound |
+| SRI with d < 0 | k <= 0 if kinf > 0. For kinf < 0 see "both A negative" |
 
 ### How sharp?
 
-**Proposition 2 (proven).** Let k0 > 0, and let [M] take every value > 0.
+**Proposition 2 (proven).** Let the conditions of Proposition 1 hold, let k0 > 0, and let [M] take every value > 0.
 
 - LOW alone: the supremum over [M] is kinf, not reached.
-- TROE with Fcent <= 1: at log10 Pr = N/0.14 - C = 5.757 - 8.401 L (at least 5.757) F = 1, so k = kinf/(1 + 1/Pr) >= (1 - 1.8e-6) kinf. The bound kinf is
-  sharp to two parts in a million, although k goes to the smaller kinf Fcent^0.0192 for [M] -> infinity.
-- TROE with Fcent > 1: F = Fcent only at x = 0, where Pr = 10^-C = 2.51 Fcent^0.67. There k = kinf Fcent Pr/(1 + Pr), so the bound is too large by a factor of
-  at most 1 + 0.398 Fcent^-0.67 < 1.40.
-- SRI with B <= 1: F -> d T^e for Pr -> infinity, so the bound is the supremum.
-- SRI with B > 1: F is largest at Pr = 1, where Pr/(1 + Pr) = 1/2. The bound is too large by a factor of at most 2.
+- TROE with Fcent <= 1: F = 1 at log10 Pr = N/0.14 - C, rounded 5.757 - 8.401 L (a program must use N/0.14 - C: for a very small Fcent the rounded numbers
+  miss the pole). It is at least 403/70, so k = kinf/(1 + 1/Pr) >= (1 - 1.8e-6) kinf. The bound kinf is
+  sharp to two parts in a million, although for Fcent < 1 k goes to the smaller kinf Fcent^(49/2549) for [M] -> infinity.
+- TROE with Fcent > 1, N != 0: F = Fcent only at x = 0, where Pr = 10^-C = 10^0.4 Fcent^0.67. There k = kinf Fcent Pr/(1 + Pr), so the bound is too large
+  by a factor of at most 1 + 10^-0.4 Fcent^-0.67 < 1 + 0.399 Fcent^-0.67 < 1.40.
+- TROE with N = 0 (Fcent about 3.895): F = Fcent^(49/2549) for every Pr, so the bound is too large by the factor Fcent^(2500/2549), about 3.795.
+- SRI with 0 < B <= 1 and d > 0: F -> d T^e for Pr -> infinity, so the bound is the supremum. (B = 0 gives k = 0, far below the bound.)
+- SRI with B > 1 and d > 0: F is largest at Pr = 1, where Pr/(1 + Pr) = 1/2. The bound is too large by a factor of at most 2.
 
-So for Fcent <= 1, (U) at F is the statement we already prove for kinf, up to 2e-6. **And a kinf above F k_lim by more than 2e-6 always
-means that some [M] exists with k > F k_lim** (LOW, TROE with Fcent <= 1). REFUTED for kinf is therefore about the formula too; what is open is
-only whether that [M] is one that occurs. At the TROE maximum Pr is above 5e5, which can be an absurd pressure.
+So for Fcent <= 1, (U) at F is the statement we already prove for kinf, up to 2e-6. **And if kinf > (1 + 2e-6) F k_lim, then some [M] exists with
+k > F k_lim** (LOW and TROE; for Fcent > 1 because F >= 1), since (1 + 2e-6)(1 - 1.8e-6) > 1. The excess is relative to F k_lim. It needs k0 > 0,
+a mixture with an efficiency that is not 0, and a single line, or other terms of the sum that add up to >= 0 at that [M]. It is not true for SRI,
+where d T^e can be small. Under these conditions REFUTED for kinf is about the formula too; what is open is
+only whether that [M] is one that occurs. At the TROE maximum for Fcent < 1 Pr is above 5e5, which can be an absurd pressure.
 
-**(U) can be true and stay undecided:** for Fcent > 1 or B > 1, inside the factors 1.40 and 2 above. The supremum of a function of one variable
-Pr could be bounded piece by piece, which would close the gap at the price of a second variable. DUPLICATE lines add another gap, next.
+**(U) can be true and stay undecided:** for Fcent > 1 or B > 1, inside the factors above (1.40, or 3.795 at N = 0; 2). The supremum of a function of one variable
+Pr could be bounded piece by piece, which would close the gap at the price of a second variable. DUPLICATE lines can add another gap, next.
 
 ### Several lines, the reverse direction
 
-*DUPLICATE lines, or lines with the same reactants and products:* k is a sum, so the sum of the bounds bounds it. It is not sharp:
-the maxima are at different Pr, and lines with different efficiencies see different [M]. If a duplicate has two negative A, its bound is 0.
+*DUPLICATE lines, or lines with the same reactants and products:* k is a sum, so the sum of the bounds bounds it. It need not be sharp:
+the maxima can be at different Pr, and lines with different efficiencies see different [M]. A duplicate with two negative A has the bound 0 for LOW and TROE,
+and max(0, kinf d) T^e max(1, B) for SRI.
 
 *Reverse from thermo:* k_r = k_f/Kc, and Kc depends on T only. So all bounds and all statements on sharpness hold with kinf/Kc in place of kinf. Pr is always formed with the
 printed forward kinf and k0.
@@ -86,22 +99,25 @@ printed forward kinf and k0.
 *REV on a falloff line:* the CHEMKIN manuals do not allow it. "LT or REV given for a fall-off reaction" is in the list of errors
 of the Interpreter ([1], p. 44; the same in [2], section 4.4.4.5). Cantera's converter accepts it and makes the reverse a separate
 reaction with the REV rate alone, without the falloff factor. In that reading k_r has no pressure and today's test is already (U). A
-program that multiplied by Pr/(1 + Pr) F would need the factor max(1, Fcent). No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
+program that multiplied a positive REV rate by Pr/(1 + Pr) F would need the factor max(1, Fcent) for TROE and d T^e max(1, B) for SRI. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
 
 ### All reactions of A + B
 
 **Proposition 3 (proven).** Let the plain and PLOG channels of a pair be as in the sum we test today (with every printed PLOG rate
 positive), and let k_j <= U_j(T) be the bounds above for its (+M) channels. If main(T, P) + sum U_j(T) <= F k_lim(T) at every
-pressure printed in one of the PLOG lines, then the total is <= F k_lim at every pressure and in every mixture.
+pressure printed in any PLOG line of the pair (the union over all of them), then the total is <= F k_lim at every pressure and in every mixture. With no
+PLOG line main does not depend on P, and the condition is tested once; it is not empty. Expressions that a PLOG line has at the same pressure are
+added before the logarithm is taken.
 
 *Proof.* sum U_j does not depend on P. main is convex in ln P between neighbouring printed pressures and constant outside
 ([why](collision-limit.md#plog-rates-at-every-pressure)), and stays so with a constant added. So main + sum U_j is largest at a printed pressure, and it is at least the
-total, whatever [M] each line sees. QED.
+total, whatever [M] each line sees. Without PLOG the sum is one number at each T. QED.
 
 A plain channel may have a negative A; nothing in the proof needs its sign. The result is VERIFIED only: a sum of
 bounds above F k_lim refutes nothing. What still keeps a pair from being complete:
 
-- A + B + M without PLOG: k0 [M] grows without limit, so (U) is false for it. A bound would need a largest pressure in the claim.
+- A + B + M without PLOG: if the net slope of these terms in [M] is positive in some mixture, they grow without limit and (U) is false. A bound would need
+  a largest pressure in the claim. With negative A or efficiencies 0 the slope can be 0 or negative; Proposition 3 does not cover that.
 - (+M) without LOW, HIGH, Chebyshev, and a falloff line for which a condition above fails.
 - Directions with no testable rate: thermo data missing or ending inside the range, unbalanced lines, FORD.
 
@@ -110,6 +126,17 @@ bounds above F k_lim refutes nothing. What still keeps a pair from being complet
 It said F <= max(1, Fcent), so k <= kinf max(1, Fcent), and F <= d T^e max(1, b). Both are right under the conditions above. What it did not say:
 the b is the bracket B and not the SRI number b; d >= 0 and B >= 0 are needed; for T** = 0 the bound depends on the reading; and for
 Fcent <= 1 the bound is reached to 2e-6, so for most lines (U) can say nothing that kinf does not.
+
+### What a checker must test before it uses a bound
+
+At every T of the range, with certified comparisons. If a test fails or stays open, the bound is not used.
+
+1. Every channel is counted once, duplicates too, and has a rate or a bound. For a reverse rate from thermo Kc is defined and > 0.
+2. kinf is not 0, k0/kinf >= 0, and no efficiency is negative.
+3. TROE: T*** and T* are not 0, and Fcent > 0, tested on the sum itself. A printed T** = 0 is a term 1, or the larger of the two bounds is taken.
+4. SRI: c is not 0 and B >= 0. The sign of kinf d decides the bound, not the sign of kinf.
+5. PLOG: the summed rate is positive at each printed pressure. The printed pressures of all PLOG lines are tested; with no PLOG line, one test.
+6. The 2e-6 of Proposition 2 is no tolerance for VERIFIED, and a bound above F k_lim refutes nothing.
 
 ## 2. What we expect, written before the program ran
 
@@ -330,7 +357,7 @@ made-up lines, which reach the corners the mechanisms do not, gives 5.4e-11. Thi
 
 Line counts of new code are **our estimates**, from reading the two checkers; run times are measured.
 
-**(U) for sums.** In `collision_total_check.py` (358 lines) a class next to today's four: main + sum of bounds at every printed PLOG pressure, VERIFIED or
+**(U) for sums.** In `collision_total_check.py` (358 lines) a class next to today's four: main + sum of bounds at every printed PLOG pressure (once if there is no PLOG line), VERIFIED or
 UNKNOWN, never REFUTED. The checker must evaluate one new thing, Fcent (or B) as a ball over an interval of T, multiplied into kinf as max(1, ball). It
 already evaluates both that way, by bisection, to show that they do not vanish. The certificate needs a class name and the pieces in T; no new
 numbers. About 80 lines in the checker, 40 in the search, 150 in tests. New claim text, for example: "the total rate of A + B is <= F k_lim at
@@ -375,7 +402,9 @@ way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treat
 
 ## What was not tested
 
-- No statement (U) or (W) was certified. The proofs in section 1 have not been read by anybody else.
+- No statement (U) or (W) was certified. The proofs in section 1 were read once, independently, by a language model that was given only that
+  section (gpt-6.3-astra, effort high, 29 December 2026). The bounds held. Missing conditions were added, and some side statements corrected, after it.
+  They have not been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.
