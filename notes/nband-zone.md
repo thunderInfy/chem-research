@@ -409,8 +409,16 @@ How a list was found does not matter. Only the three tests do, and they must be 
 | (Z18), f analytic on the strip | (C1) to (C7) with rel = 0 at each k_0, with a mu(k_0) |
 | (Z19), analytic in k and c | (C1) to (C7) with rel > 0 at each k_0, with a mu(k_0) |
 
-*Why a mu(k_0) would do for analyticity [proven].* Near k_0 let f_c be the sum of the N eigenvalues to the left of mu(k_0). All conditions are strict where it matters, so f_c is analytic in (k, c) on a slightly larger open set, the product of a ball in x, a ball in y and a disk in c. Two such sets that meet do so in a convex open set that contains points with y = 0 and c = 0. There both sums are
-the N lowest levels, so they agree on the whole intersection. For the box take the largest mu(k_0): it bounds Re ω for all k_0, and the centre stays common.
+*Why a mu(k_0) would do for analyticity [proven].* Neither (S) nor (Z27) uses this paragraph: both have one common mu. Fix w in 𝒲.
+
+- *One k_0.* Let f_c(k) be the sum of the N eigenvalues of H(k) + c w to the left of mu(k_0). The conditions still hold for slightly larger h, η and rel: those that must be strict are strict, and the others (α_1 ≥ 0, the upper bound on 𝒦, the r inequalities) can be kept by raising ω, r_1', r_1, r_2 and lowering 𝒦 a little. So f_c is
+analytic in (k, c) on an open set O(k_0) = {k_0 + x + iy}, with x in a ball, y in a ball and c in a disk, the last two centred at 0.
+- *Two of them.* If O(k_0) and O(k_1) meet, the intersection is a product again: the common part of two balls of real k, times the smaller ball in y, times the smaller disk in c. It is convex, hence connected, and it contains an open piece of the real points {y = 0, c real}, as the balls in y and c are centred at 0.
+- *At these real points* H(k) + c w is self-adjoint, because w is a real bounded function (𝒲 is the class of section 7.4: real, finitely many coefficients) and c is real. So its eigenvalues are real, and by (S) at k_0 and at k_1 exactly N of them lie to the left of mu(k_0), and exactly N to the left of mu(k_1). Both sums are therefore the sum of the
+N lowest levels, and they agree.
+- *Everywhere else.* The difference of the two sums is analytic on the intersection and vanishes on an open piece of the real points. There all its derivatives in (k, c) are 0, so it is 0 on the whole connected set.
+
+So the local functions fit together to one f_c. y = 0 and c = 0 alone would not be enough, since that says nothing about how the sums depend on c. For rel = 0 the same argument runs in k alone. For the box take the largest mu(k_0): it bounds Re ω for all k_0, and the centre stays common.
 
 **What we require.** (S) has one mu at every k_0, and section 7.2 has the same mu for both families. So (C1) to (C7) are to be tested with one mu for all k_0, once with rel = 0 and once with rel > 0. *This is stricter than the proof needs* in two ways: (C7) with one mu, and the mu of the energy in the density family. We keep it because it is one number and one statement (S).
 What it costs is in section 10.
@@ -559,7 +567,7 @@ So 16 pairs ±G remain, with |G|² ≥ 4/3 in place of 3/8.
 | 1 | 34.3 | 8.9 | 1.96 |
 | 3 | 19.1 | 5.2 | 1.91 |
 
-alpha and B are proportional to c_w. The estimate of 22 CPU-hours in [hcp-helium-kpoint.md](hcp-helium-kpoint.md) used the maximum over all G. How much the grid and the cutoffs shrink has not been computed.
+alpha and B are proportional to c_w. The estimate of 22 CPU-hours in [hcp-helium-kpoint.md](hcp-helium-kpoint.md) used the maximum over all G. What the reduced c_w does to the grid is in section 10 [estimate]. How much the cutoffs shrink has not been computed.
 
 ## 8. The sum
 
@@ -581,7 +589,7 @@ electrons from one k to the other may lower the energy. A gap at each k is not e
 
 What the minimisation needs is a *global order*: no occupied level at any k is above an empty level at any other. One common mu is sufficient for it, and (S) asks for one anyway. It need not be the middle of a gap. Therefore U < mu < nu with one mu for the whole grid. (S) with c = 0 and y = 0 carries it from the grid to every real k.
 
-**The result [proven, given (A0) to (A4)], so conditional on (S), which is open.** (S) is needed for the parameters of A_f with rel = 0 and for those of B with rel > 0.
+**The result [proven, given (A0) to (A4)], so conditional on (S), which section 6 proves from (C1) to (C7).** (S) is needed for the parameters of A_f with rel = 0 and for those of B with rel > 0.
 
     2<l> − 2A_f − ½D(rho, rho) − 2Nτ  ≤  E_inf  ≤  2<ubar> + 2A_f − ½D(rho, rho) + ½( |rho~ − rho| + alpha + 2B )² + 2Nτ,      (Z27)
 
