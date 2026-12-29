@@ -1037,7 +1037,12 @@ def test_forged_results(toy):
         end(first(ubar=str(cert.U + Fr(1, 100))))
     with refused("order"):
         end(first(F="-1/10"))
-    at = next(i for i, zero in enumerate(cutoff.zero) if not zero)
+    with refused("order"):
+        end(first(F="101"))
+    at = next(i for i, zero in enumerate(cutoff.zero) if not zero and rows[0]["rho"][i])
+    toy.code.read_row(rows[0], cert, cutoff, 0)
+    with refused("order", "forced zero"):                                     # this crystal has none, so we declare one where rho~ is not 0
+        toy.code.read_row(rows[0], cert, SimpleNamespace(orbits=cutoff.orbits, zero=np.arange(len(cutoff.orbits)) == at), 0)
     values = list(rows[0]["rho"])
     values[at] = 2 * N * 2**60 + 1
     with refused("order"):
