@@ -64,6 +64,6 @@ hours. Step 6 therefore bisects m1 along two ratios m3/m1, 1.1 and 1.22 times th
 that suffices; another shape may be somewhat cheaper. Step 5 is not touched by this: it was done over all shapes, and the first one fitted.
 
 ## Added 2026-12-29, what of step 6 was done
-- **162 vertices of section 6.3, central case:** ratio 1.1 is finished: 21 × 21 × 13, 336 orbits, 3.6 CPU h, width 5.8e-4 Ry. Ratio 1.22 was still running when this was written, so a cheaper grid is possible.
+- **162 vertices of section 6.3, central case:** both ratios are finished. Ratio 1.1 gives 21 × 21 × 13, 336 orbits, 3.6 CPU h, width 5.8e-4 Ry. Ratio 1.22 gives 21 × 21 × 14, 384 orbits, 4.1 CPU h, width 4.0e-4 Ry. The first is the result (`one_mu-162`; the file keeps only the cheaper one). Other shapes were not tried, so a cheaper grid is possible.
 - **(Z16):** only the strip at 20 × 20 × 13 is known, 0.0987 in place of 0.1250. 4A_f alone is then about 1.5e-3 Ry, so the grid does not fit. The search over larger grids was not finished, and there is no cost.
 - **Not planned and not done:** low and high cases for either list, and the strip or c_w at the orbits of 21 × 21 × 13 itself (the k_0 of 20 × 20 × 13 were used).

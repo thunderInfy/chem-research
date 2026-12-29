@@ -121,6 +121,16 @@ central_strip = 0.19680176
 central_mu = [-0.081246862, 0.39954119]
 central_mu_rel = [-0.070549132, 0.37988293]
 
+[one_mu-162]
+central_ratio = 1.1
+central_grid = [21, 13, 336, 3.5693106, 0.00057771493]
+central_parts = [7.2211689e-05, 0.019973617, 0.011476175]
+central_eta_h_rel_t = [0.1231842, 0.047465637, 0.0036151825, 1.0]
+central_strip = 0.18933105
+central_mu = [-0.080374638, 0.39279001]
+central_mu_rel = [-0.068334661, 0.36754398]
+central_the_mu = 0.14415158
+
 [one_mu-fine]
 low_tried = [[20, 13, 308, 0.00085353619]]
 low_ratio = 1.2241055
