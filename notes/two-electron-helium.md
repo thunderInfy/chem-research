@@ -1,18 +1,22 @@
 # A proven energy interval for the helium atom
 
 **Statement.** Let H = −½Δ₁ − ½Δ₂ − Z/r₁ − Z/r₂ + 1/r₁₂ on L²(R⁶): two electrons, one fixed point nucleus of charge Z, atomic units. E(Z) is the bottom of its
-spectrum. If `he_check.py` prints an interval, E(Z) lies in it, and E(Z) is the energy of a bound singlet state, the ground state with spin and Pauli principle included.
+spectrum. If `he_check.py` ends with exit code 0 and prints its complete report, E(Z) lies in the printed interval, and E(Z) is the energy of a bound singlet state, the ground state with spin and Pauli principle included.
 
 | | proven interval for E (Ha) | width | ionisation energy I = −Z²/2 − E (Ha) | published E [literature] |
 |---|---|---|---|---|
 | He | −2.903759580 ≤ E ≤ −2.903724105 | 0.036 mHa | 0.903724105 ≤ I ≤ 0.903759580 | −2.90372437703412 |
-| Li⁺ | −7.279935371 ≤ E ≤ −7.279913170 | 0.022 mHa | 2.779913170 ≤ I ≤ 2.779935371 | −7.27991341266931 |
+| Li⁺ | −7.279935371 ≤ E ≤ −7.279913170 | 0.023 mHa | 2.779913170 ≤ I ≤ 2.779935371 | −7.27991341266931 |
 
-Each certificate has two trial functions of 70 terms (6 kB). The checker has 249 lines and takes about 1.5 s; the search takes about 25 s. Published values: Table 1 of
-arXiv:2608.10695v1 (2026), read December 2026; they are used in tests only. They lie 3·10⁻⁷ Ha below our upper bounds, so nearly all of the width comes from the lower bound.
+Widths are the difference of the two printed ends, rounded up to 0.001 mHa (0.035475 and 0.022201 before rounding). Published values: Table 1 of arXiv:2608.10695v1 (2026), read December 2026;
+they are used in tests only. They lie 2.8·10⁻⁷ Ha (He) and 2.5·10⁻⁷ Ha (Li⁺) below the printed upper ends, also rounded up, so nearly all of the width comes from the lower bound.
+Each certificate has two trial functions of 70 terms (6 kB). The checker has 250 lines. It takes about 1.5 s and the search about 25 s [measured, one core of a shared machine].
 
     uv run python experiments/twoel/he_check.py experiments/twoel/certificates/he-2.json     # or he-3.json
     uv run python experiments/twoel/he_find.py 2 7 FILE                                      # search, not trusted
+
+**Exit codes of the checker.** 0: PROVEN. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error (for instance python-flint is missing), with one line on stderr and no verdict.
+A reader should require exit code 0 *and* the complete report, down to the line that ends "are correct.". The report is built in full before any of it is printed.
 
 **This is not the measured ionisation energy.** That is 24.587389011 eV = 0.903570 Ha (NIST Atomic Spectra Database, read December 2026), 0.15 mHa below our interval. The model leaves out the
 motion of the nucleus and relativity. The reduced mass alone lowers I by about I/7300 = 0.12 mHa [estimate].
@@ -63,7 +67,8 @@ Put t = sx, u = sy with 0 ≤ x ≤ y ≤ 1, and use ∫₀^∞ sⁿe^(−2as)ds
   - k ≥ 1: k·J = ∫₀¹ xʲ(1−xᵏ)/(1−x²)dx. For k = 2p this is Σ_{q<p} 1/(j+2q+1). For k = 2p+1 split 1−xᵏ = (1−x^(2p)) + x^(2p)(1−x). This gives the same sum plus
     ∫₀¹ xᵐ/(1+x)dx with m = j+k−1 even, which is log 2 − Σ_{n=1..m} (−1)^(n+1)/n.
 
-All these integrals are finite, so summing over monomials is allowed. ⟨f|f⟩ and ⟨f|Hf⟩ are rational; ⟨Hf|Hf⟩ is c₀ + c₁ log 2 + c₂π² with rational c's.
+All these integrals are finite, so summing over monomials is allowed. For rational a and rational coefficients of F, and after division by 2π²,
+⟨f|f⟩ and ⟨f|Hf⟩ are rational and ⟨Hf|Hf⟩ is c₀ + c₁ log 2 + c₂π² with rational c's.
 
 ## 4. The separator ρ = −5Z²/8
 
@@ -82,16 +87,19 @@ two electrons. If E(g) ≥ ρ for the second trial function, the checker prints 
 
 *Upper:* E(Z) ≤ ⟨f|Hf⟩/⟨f|f⟩ (variational principle), an exact rational number.
 
-*Lower (Temple):* the spectrum contains no point strictly between E(Z) and ρ, so (H−E(Z))(H−ρ) ≥ 0. Take the mean in g, with |g| = 1 and E = ⟨g|Hg⟩ < ρ: |Hg|² − ρE ≥ E(Z)(E − ρ). So
+*Lower (Temple):* let |g| = 1, E = ⟨g|Hg⟩ < ρ, and let μ be the spectral measure of H in the state g. The spectrum contains no point strictly between E(Z) and ρ, so
+∫(x−E(Z))(x−ρ)dμ(x) ≥ 0. The integral is finite because g is in the domain of H, and it equals ⟨(H−E(Z))g|(H−ρ)g⟩; g need not be in the domain of H². Multiplied out: |Hg|² − ρE ≥ E(Z)(E − ρ). So
 
 E(Z) ≥ (ρE − |Hg|²)/(ρ − E) = ρ − |(H−ρ)g|²/⟨g|(ρ−H)g⟩ = L.
 
 The last form does not depend on the norm of g, so the coefficients in the certificate need no normalisation.
 
-*Lehmann-Maehly adds nothing here.* On a space of trial functions let A be the matrix of ⟨(H−ρ)·|(H−ρ)·⟩ and B that of ρ−H. The best Temple bound in the space is the largest ρ − (x·Ax)/(x·Bx) over
-x·Bx > 0. That is ρ − 1/μ with μ the largest eigenvalue of Bx = μAx. (A is positive definite unless the
-space contains an eigenfunction for ρ itself.) The Lehmann-Maehly bound with one Ritz value below ρ is ρ + κ with Ax = −κBx, κ < 0, which is the same number. So a fixed vector is enough and the checker solves
-no eigenvalue problem. In floats both give −2.90375958 for our 70 functions. The best vector for the lower bound is not the best one for the upper bound; hence two vectors.
+*Lehmann-Maehly adds nothing here.* Take finitely many linearly independent trial functions, let A be the matrix of ⟨(H−ρ)·|(H−ρ)·⟩ and B that of ρ−H, and suppose some x has x·Bx > 0, that is, a
+trial energy below ρ. A is positive definite unless the space contains an eigenfunction for ρ itself; suppose it does not. The best Temple bound in the space is the largest ρ − (x·Ax)/(x·Bx) over
+x·Bx > 0. The maximum is attained and is ρ − 1/μ, with μ > 0 the largest eigenvalue of Bx = μAx. The Lehmann-Maehly bound with one Ritz value below ρ is ρ + κ with Ax = −κBx, κ < 0, which is the same number.
+So the optimum over the space is reached by one vector, and the search can look for that vector. The checker needs none of this: every g with E(g) < ρ gives a valid bound, optimal or not, and
+the checker solves no eigenvalue problem. In floats both bounds give −2.90375958 for our 70 functions; that our vectors are near the optimum is measured in this way, not proven. The best vector for the
+lower bound is in general not the best one for the upper bound, so the certificate has two, each with its own exponent.
 
 *Rounding.* Everything is exact (`fmpq`) up to L = ρ − (c₀ + c₁log 2 + c₂π²)/gap. This is evaluated once in ball arithmetic (`arb`, 1000 bits). The lower end of the ball is rounded down, U is
 rounded up, to 9 decimals. *Ionisation:* the lowest energy of one electron is −Z²/2 exactly [textbook], so I = −Z²/2 − E(Z).
@@ -101,8 +109,8 @@ and F = 0.
 
 ## 6. Tests
 
-`tests/test_he_check.py` (66 tests, 19 s) has seven checks: (Q) the three forms by quadrature in other coordinates and with another formula for Hf; (I) the integrals by quadrature; (1) one function by
-hand; (0) without 1/r₁₂ and with a = Z, energy −Z² and variance exactly 0; (L) the published energies lie inside and the widths are below 0.1 mHa; (H) H⁻, where E = −0.5278 > ρ = −0.625, gives UNKNOWN; (S) ρ
+`tests/test_he_check.py` (75 tests, 14 s measured) has seven checks of the mathematics: (Q) the three forms by quadrature in other coordinates and with another formula for Hf; (I) the integrals by quadrature; (1) one function by
+hand; (0) without 1/r₁₂ and with a = Z, energy −Z² and variance exactly 0; (L) the published energies lie inside and the widths are below 0.1 mHa; (H) H⁻, where E = −0.5278 [literature] > ρ = −0.625, gives UNKNOWN; (S) ρ
 is the second lowest sum of two one-electron levels. Errors put into the checker, and which checks notice them:
 
 | error | noticed by | error | noticed by |
@@ -116,10 +124,17 @@ is the second lowest sum of two one-electron levels. Errors put into the checker
 A factor 2 in all forms is harmless. A wrong ρ is the dangerous error: with ρ too high by 0.5 the helium interval gets narrower and still contains the published value, so agreement with the
 literature says nothing about ρ. Its value rests on the proof in section 4.
 
+The other tests cover rounding, refused certificates and the exit codes, among them: an internal error, or a failure while any of the four numbers is formatted, gives code 3 and prints no "PROVEN".
+
+*Independent reproduction.* An independent reading of this note found no error in the bounds. It computed both intervals with its own implementation in rational arithmetic, without our code and without FLINT, and
+got the same numbers to all printed decimals. That reading did not run `he_check.py` with python-flint and did not review the search.
+
 ## 7. What is trusted, and limits
 
 - **Trusted:** the proof above; the [textbook] facts (Kato-Rellich, the hydrogen spectrum, the spectral theorem); `he_check.py`, Python and python-flint. Not trusted: the search, the certificates.
 - **Not done:** no proof assistant, and nobody outside the team has checked the proof.
 - **Model:** no nuclear motion, nuclear size, relativity or radiation. The interval is not an error bar for experiment.
-- **Reach:** the separator needs E(Z) < −5Z²/8, so H⁻ is out of reach with it. The method is for one nucleus and two electrons; for H₂ see [two-electron-scoping.md](two-electron-scoping.md).
-- **Accuracy:** published calculations are far more accurate (14 digits), without a proven error bound in the source we used. A narrower interval needs more functions or a higher ρ.
+- **Reach:** the separator needs E(Z) < −5Z²/8. For H⁻ this fails: E = −0.527751 [literature, the table cited above], ρ = −0.625. The method is for one nucleus and two electrons; for H₂ see [two-electron-scoping.md](two-electron-scoping.md).
+- **Accuracy:** published calculations are far more accurate (14 digits), without a proven error bound in the source we used. These intervals are not the narrowest possible
+  with 70 terms: rescaling the coordinates of the upper trial function by 1 + 2·10⁻⁹ (He) or 1 + 4·10⁻¹⁰ (Li⁺) lowers U by 8.5·10⁻¹⁸ or 1.1·10⁻¹⁸ Ha [computed]. That gain is useless. More functions, or a
+  higher proven ρ, are possible ways to a clearly narrower interval; float estimates for both are in the scoping note, section 5. We do not claim that either is necessary.
