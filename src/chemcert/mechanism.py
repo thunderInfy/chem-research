@@ -3,7 +3,8 @@
 Format: R. J. Kee, F. M. Rupley and J. A. Miller, "Chemkin-II", Sandia report SAND89-8009 (1989), and the Ansys Chemkin
 Input Manual, sections 3.4 and 3.5. Keywords and the third body M are read in either case, species names exactly.
 Rate numbers may leave out the exponent letter ("4.8749+04"), as Fortran allows. Numbers keep their printed text and an
-exact value. Anything not understood is an error; what is ignored is listed in Mechanism.remarks.
+exact value. Anything not understood is an error; what is ignored is listed in Mechanism.remarks. Every line with content has
+exactly one use, which read_mechanism records and counts at the end. After REACTIONS only END may follow.
 "HV" in an equation is a photon unless SPECIES lists that name. The line then counts as having the keyword HV.
 
 Every line gives one-way channels: the printed kf, and kr if there is a REV line. Channels with the same reactants,
@@ -13,13 +14,18 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.reader import RATE, Number, ReadError, _keyword, _lines, _outside, _side, parse_number
+from chemcert.reader import RATE, Number, ReadError, Uses, _lines, _outside, _side, content_of, parse_number
 
 ENERGY_UNITS = {"CAL/MOLE": "cal/mol", "CAL/MOL": "cal/mol", "KCAL/MOLE": "kcal/mol", "KCAL/MOL": "kcal/mol",
                 "JOULES/MOLE": "J/mol", "JOULES/MOL": "J/mol", "KJOULES/MOLE": "kJ/mol", "KJOULES/MOL": "kJ/mol",
                 "KELVINS": "K"}
 PRESSURE_KEYWORDS = {"LOW", "HIGH", "TROE", "SRI", "PLOG", "CHEB", "TCHEB", "PCHEB"}
 OTHER_RATE_FORMS = {"LT", "RLT", "JAN", "FIT1", "HV", "TDEP", "EXCI", "MOME", "XSMI"}
+AUXILIARY = PRESSURE_KEYWORDS | OTHER_RATE_FORMS | {"REV", "FORD", "RORD", "DUP", "DUPLICATE"}
+SEVERAL = {"PLOG", "CHEB"}  # may stand more than once under a reaction
+SECTIONS = {"ELEMENTS": "ELEMENTS", "ELEM": "ELEMENTS", "SPECIES": "SPECIES", "SPEC": "SPECIES", "THERMO": "THERMO",
+            "THERM": "THERMO", "THER": "THERMO", "REACTIONS": "REACTIONS", "REAC": "REACTIONS"}
+OTHER_SECTIONS = {"TRAN", "TRANSPORT", "SITE", "BULK", "MATERIAL"}  # of other CHEMKIN files
 
 PRESSURE = "pressure-dependent rate (falloff, PLOG, Chebyshev)"
 RATE_FORM = "rate form other than Arrhenius"
@@ -77,6 +83,7 @@ class Mechanism:
     species: tuple
     reactions: tuple
     remarks: tuple
+    unread: tuple = ()  # (line, text) that may belong to the reactions but was ignored: with "=", or after the END of REACTIONS
 
 
 @dataclass(frozen=True)
@@ -119,8 +126,20 @@ def _units(content, line):
     return energy.pop() if energy else "cal/mol"
 
 
-def _auxiliary(entry, content, names, line):
-    """Apply one auxiliary line, which holds 'KEYWORD / numbers /' items and bare DUPLICATE."""
+def _equation(text, line):
+    """The equation without its blanks. A blank between two words is an error, because joining them can give another species:
+    A=B 2 0 0 0 would be A=B2 with A = 0. Only a coefficient may stand apart, as in 2 OH."""
+    for match in re.finditer(r"(\S+)\s+(?=(\S+))", text):
+        left, right = match[1], match[2]
+        coefficient = re.fullmatch(r"\d+\.?\d*|\.\d+", re.split("[+=>]", left)[-1]) and not re.match(r"[\d.(]", right)
+        if not (left[-1] in "+=<>(" or right[0] in "+=<>)" or right.startswith("(+") or coefficient):
+            raise ReadError(line, None, "equation", f"a blank between {left!r} and {right!r}: expected an equation and three numbers")
+    return "".join(text.split())
+
+
+def _auxiliary(entry, content, names, both, line):
+    """Apply one auxiliary line, which holds 'KEYWORD / numbers /' items and bare DUPLICATE. both: keywords that are also the
+    name of a species, in either case."""
     position = 0
     content = content.strip()
     while position < len(content):
@@ -134,7 +153,9 @@ def _auxiliary(entry, content, names, line):
             if key not in ("DUP", "DUPLICATE"):
                 raise ReadError(line, None, "auxiliary line", f"{word!r} is not a keyword or has no data")
             entry["duplicate"] = True
-        elif word in names and key not in ("LOW", "REV"):
+        elif key in both:
+            raise ReadError(line, word, "auxiliary line", f"{word!r} is a keyword and the name of a species: rename the species")
+        elif word in names:
             if word in entry["efficiencies"]:
                 raise ReadError(line, word, "efficiency", "given twice for one reaction")
             value = entry["efficiencies"][word] = _numbers(data.split(), line, "efficiency", 1)[0].value
@@ -149,6 +170,8 @@ def _auxiliary(entry, content, names, line):
             if name not in names or (key, name) in entry["orders"]:
                 raise ReadError(line, name, key, "unknown species, or given twice")
             entry["orders"][key, name] = _numbers(order, line, key, 1)[0].value
+        elif key in entry["keywords"] and key not in SEVERAL:
+            raise ReadError(line, None, key, "given twice for one reaction")
         elif key in PRESSURE_KEYWORDS | OTHER_RATE_FORMS:
             entry["keywords"] += (key,)
             entry["data"] += (data,)
@@ -156,70 +179,119 @@ def _auxiliary(entry, content, names, line):
             raise ReadError(line, None, "auxiliary line", f"unknown keyword or species {word!r}")
 
 
+def _section(word, line, opened, section):
+    """The section that this word opens. Whatever could hide a line is an error."""
+    kind = SECTIONS[word]
+    if "REACTIONS" in opened:
+        raise ReadError(line, None, word, f"only END may follow REACTIONS (line {opened['REACTIONS']}): a second {kind} section must be "
+                                          f"joined with the first, and a species named {word} renamed")
+    if kind in opened:
+        raise ReadError(line, None, word, f"a second {kind} section, the first is on line {opened[kind]}: join them")
+    if section and (section, kind) != ("SPECIES", "REACTIONS"):
+        raise ReadError(line, None, word, f"{section} (line {opened[section]}) is still open: write END before this line, or rename the "
+                                          f"species if {word} is one")
+    opened[kind] = line
+    return kind
+
+
+def _block(tokens, line, section):
+    """(the names on this line of ELEMENTS or SPECIES, whether END closes the section here)."""
+    upper = [token.upper() for token in tokens]
+    closed = "END" in upper
+    if closed and upper.index("END") != len(tokens) - 1:
+        raise ReadError(line, None, section, "text after END: put it on a line of its own, or rename the species if END is one")
+    tokens = tokens[:-1] if closed else tokens
+    for token in tokens:
+        if token.upper() in SECTIONS:
+            raise ReadError(line, token, section, "a section keyword as a name: rename the species, or write END and the section on a "
+                                                  "line of its own")
+        if "=" in token:
+            raise ReadError(line, token, section, "a name with '=': a reaction before REACTIONS?")
+    return tokens, closed
+
+
+def _count(text, reactions, unread):
+    """The second net, which knows nothing of sections: every line with "=" is a reaction or is named in a remark."""
+    printed = [number for number, content in content_of(text) if "=" in content]
+    found = sorted([r["line"] for r in reactions] + [line for line, content in unread if "=" in content])
+    if printed != found:
+        wrong = sorted(set(printed) ^ set(found)) or found
+        raise ReadError(wrong[0], None, "account", f"{len(printed)} lines have '=', but {len(found)} were read or named as ignored")
+
+
 def read_mechanism(text):
     names, twice, reactions, section, energy = {}, [], [], None, None
+    opened, uses, remarks = {}, Uses(), []  # opened: section -> its first line
     outside, thermo = [], []  # lines that are not used
     for line, content in _lines(text):
-        word = _keyword(content)
-        if word in ("SPECIES", "SPEC"):
-            section, content = "species", " ".join(content.split()[1:])
-        elif word in ("REACTIONS", "REAC"):
-            if energy:
-                raise ReadError(line, None, "REACTIONS", "a second REACTIONS section")
-            section, energy = "reactions", _units(content, line)
-            continue
-        elif word in ("ELEMENTS", "ELEM"):
-            section = "elements"
-        elif word in ("THER", "THERM", "THERMO"):
-            section = "thermo"
+        word, *tokens = content.split()
+        word = word.upper()
         if word == "END":
+            if tokens:
+                raise ReadError(line, None, "END", "text after END: put it on a line of its own, or rename the species if END is one")
             section = None
-        elif section is None:
+            uses.add(line, "END")
+            continue
+        if word in SECTIONS:
+            if section == "SPECIES" and SECTIONS[word] == "REACTIONS":
+                remarks.append(f"SPECIES has no END: REACTIONS on line {line} closes it")
+            section = _section(word, line, opened, section)
+            uses.add(line, f"the keyword {section}")
+            if section == "REACTIONS":
+                energy = _units(content, line)
+                both = {name.upper() for name in names} & AUXILIARY
+            elif section == "THERMO":
+                if tokens and [token.upper() for token in tokens] != ["ALL"]:
+                    raise ReadError(line, None, word, f"unexpected text after it: {' '.join(tokens)!r}")
+                thermo.append((line, content))
+            if section in ("REACTIONS", "THERMO"):
+                continue
+        else:
+            tokens = content.split()
+            uses.add(line, section or "outside")
+        if section is None:
             outside.append((line, content))
-        elif section == "thermo":
-            thermo.append(line)
-        elif section == "elements":
-            tokens = content.split()[word in ("ELEMENTS", "ELEM"):]
-            upper = [token.upper() for token in tokens]
-            if "END" in upper:
-                section, position = None, upper.index("END")
-                if tokens[position + 1:]:
-                    outside.append((line, " ".join(tokens[position + 1:])))
-                tokens = tokens[:position]
+        elif section == "THERMO":
+            thermo.append((line, content))
+        elif section == "ELEMENTS":
+            tokens, closed = _block(tokens, line, section)
+            section = None if closed else section
             for token in tokens:
                 if not re.fullmatch("[A-Za-z]{1,2}", token):  # above all an atomic weight, H /2.014/, which we do not use
-                    raise ReadError(line, None, "ELEMENTS", f"{token!r} is not an element symbol; atomic weights are not "
-                                                            "supported")
-        elif section == "species":
-            tokens = content.split()
-            for position, token in enumerate(tokens, 1):
-                if token.upper() == "END":
-                    section = None
-                    if tokens[position:]:
-                        outside.append((line, " ".join(tokens[position:])))
-                    break
+                    raise ReadError(line, None, "ELEMENTS", f"{token!r} is not an element symbol; atomic weights are not supported")
+        elif section == "SPECIES":
+            if word in OTHER_SECTIONS:
+                raise ReadError(line, None, word, f"SPECIES (line {opened[section]}) is still open: write END before this section, or "
+                                                  "rename the species if this is one")
+            tokens, closed = _block(tokens, line, section)
+            section = None if closed else section
+            for token in tokens:
                 if token in names:
                     twice.append(token)
                 names[token] = line
-        elif section == "reactions" and "=" in content:
+        elif "=" in content:
             match = RATE.fullmatch(content.strip())
             if not match:
                 raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
-            equation = "".join(match[1].split())
-            arrow = next(a for a in ("<=>", "=>", "=") if a in equation)
+            equation = _equation(match[1], line)
+            arrow = next((a for a in ("<=>", "=>", "=") if a in equation), None)
+            if arrow is None:
+                raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
             sides = [_side(side, {*names, "HV"}, line, equation) for side in equation.split(arrow, 1)]
             (left, collider), (right, collider_right) = sides
             if collider != collider_right or left.get("M", 0) != right.get("M", 0):
                 raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
+            if collider and "M" in left:
+                raise ReadError(line, None, "equation", f"a third body besides (+{collider}): {equation}")
             photon = "HV" not in names and "HV" in {**left, **right}
             reactions.append(dict(line=line, equation=equation, arrow=arrow, left=left, right=right, collider=collider,
                                   forward=Arrhenius(*_numbers(match.groups()[1:], line, "rate parameters")),
                                   reverse=None, duplicate=False, efficiencies={}, orders={},
                                   keywords=("HV",) * photon, data=("",) * photon))
-        elif section == "reactions":
+        else:
             if not reactions:
                 raise ReadError(line, None, "auxiliary line", "no reaction before it")
-            _auxiliary(reactions[-1], content, names, line)
+            _auxiliary(reactions[-1], content, names, both, line)
     if not reactions:
         raise ReadError(0, None, "REACTIONS", "no reactions found")
     if "M" in names:
@@ -227,17 +299,25 @@ def read_mechanism(text):
     for r in reactions:
         if r["efficiencies"] and "M" not in r["left"] and r["collider"] != "M":
             raise ReadError(r["line"], None, "efficiency", f"no third body in {r['equation']}")
-    remarks = [f"listed twice under SPECIES, counted once: {', '.join(twice)}"] if twice else []
+    if twice:
+        remarks.append(f"listed twice under SPECIES, counted once: {', '.join(twice)}")
     if thermo:
-        remarks.append(f"IGNORED the THERMO section of the mechanism file, lines {thermo[0]} to {thermo[-1]}: thermo data come "
+        remarks.append(f"IGNORED the THERMO section of the mechanism file, lines {thermo[0][0]} to {thermo[-1][0]}: thermo data come "
                        "from the thermo file alone")
     remarks += _outside(outside, "of the mechanism file outside every section")
+    unread = [(line, content.strip()) for line, content in thermo + outside
+              if "=" in content or (line, content) in outside and line > opened["REACTIONS"]]
+    with_equals = [str(line) for line, content in unread if "=" in content]
+    if with_equals:
+        remarks.append(f"IGNORED {len(with_equals)} lines with '=', which are not read as reactions: {', '.join(with_equals)}")
+    uses.check(text)
+    _count(text, reactions, unread)
     lines = tuple(RateLine(**r) for r in reactions)
     repeats = undeclared_repeats(lines)
     if repeats:
         remarks.append("the same reaction on lines that are not all marked DUPLICATE, each counted: "
                        + ", ".join(f"{a} and {b}" for a, b in repeats))
-    return Mechanism(energy, tuple(names), lines, tuple(remarks))
+    return Mechanism(energy, tuple(names), lines, tuple(remarks), tuple(unread))
 
 
 def plog_table(reaction):

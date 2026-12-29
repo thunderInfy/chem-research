@@ -709,20 +709,18 @@ LOST = {  # what the mechanism file holds, and the line of it that is not read a
 }
 
 
-@pytest.mark.parametrize("name", [None, *(pytest.param(name, marks=pytest.mark.xfail(
-    strict=True, reason="HOLE: inside REACTIONS a line whose first word is SPEC or SPECIES starts a list of species, without a remark"))
-    for name in LOST)])
+@pytest.mark.parametrize("name", [None, *LOST])
 def test_no_reaction_is_lost_without_a_word(name):
-    """A file with a reaction that is printed but not used must be refused, or the reader must say so. With GRI-Mech 3.0 and such a line
-    the full check printed VERIFIED for a delay 276 times too long (notes/attack-moving-frame.md, attack_methane.py)."""
+    """A file with a reaction that is printed but not used must be refused. With GRI-Mech 3.0 and such a line the full check printed
+    VERIFIED for a delay 276 times too long, until the reader accounted for every line (notes/attack-moving-frame.md, attack_methane.py)."""
     reactions, third = LOST.get(name, ("A=B 1.0E3 0 0\nC +A=>C+B 1.0E13 0 0.0", " C "))
     text = mechanism_text(reactions).replace(" C ", third, 1)
     assert third in text.split("REACTIONS")[0]
-    try:
-        mechanism = read_mechanism(text)
-    except ValueError:
+    if name is None:
+        assert len(read_mechanism(text).reactions) == 2
         return
-    assert len(mechanism.reactions) == 2 or any("IGNORED" in remark for remark in mechanism.remarks), mechanism.remarks
+    with pytest.raises(ValueError, match="section keyword as a name|only END may follow REACTIONS"):
+        read_mechanism(text)
 
 
 def other_file(name):

@@ -224,14 +224,22 @@ def test_verdict_names_what_it_rests_on(small, tmp_path, monkeypatch, capsys):
 
 def test_verdict_lists_what_the_readers_ignored(tmp_path, monkeypatch, capsys):
     files, path = (tmp_path / "mech.txt", tmp_path / "therm.txt"), tmp_path / "certificate.json"
-    files[0].write_text(mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000") + "A+B=>C+C 1.0E13 0 0\n")
+    text = "a title\n" + mechanism_text("A+B=>B+B 1.0E13 0 3000\nA+B=>C+B 2.5E12 0 3000")
+    files[0].write_text(text)
     files[1].write_text(thermo_text(B=("H   1", -20000, 0), C=("H   1", -12000, 0)) + "a line after the end\n")
     path.write_text(json.dumps(search(problem_of(sources(files), 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *sources(files))))
     monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
     assert main() == 0
     out = capsys.readouterr().out
-    assert "Reader: IGNORED 1 lines of the mechanism file outside every section: line 11: 'A+B=>C+C 1.0E13 0 0'" in out
+    assert "Read from the mechanism: 6 species, 2 reactions (lines with '=')" in out
+    assert "Reader: IGNORED 1 lines of the mechanism file outside every section: line 1: 'a title'" in out
     assert "Reader: IGNORED 1 lines outside the THERMO section" in out and "'a line after the end'" in out
+    # What may belong to the reactions is refused, a remark is not enough.
+    for lost in (text + "A+B=>C+C 1.0E13 0 0\n", text + "DUP\n", "A+B=>C+C 1.0E13 0 0\n" + text,
+                 text.replace("REACTIONS", "THERMO\nA+B=>C+C 1.0E13 0 0\nEND\nREACTIONS")):
+        files[0].write_text(lost)
+        with pytest.raises(Rejected, match="may belong to the reactions but were not read"):
+            reactor_of(problem_of(sources(files), 1100, 101325, {"A": "1", "B": "0.000001"}, ["A", "C"]), *sources(files))
 
 
 ALL_ZERO = " ".join(f"{n}/0/" for n in ("A", "B", "C", "D2", "P+", "E"))
@@ -258,7 +266,7 @@ def test_third_body_forms(tmp_path):
 REFUSED = {
     "TROE without (+M)": ("rate form", "A+B=>B+B 1.0E13 0 3000\nTROE/0.5 100 1000/"),
     "TROE without LOW": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nTROE/0.5 100 1000/"),
-    "TROE twice": ("rate form", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000/ TROE/0.6 100 1000/"),
+    "TROE twice": ("given twice", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000/ TROE/0.6 100 1000/"),
     "orders": ("orders", "A+B=>B+B 1.0E13 0 3000\nFORD/A 2/"),
     "T** = 0": ("Cantera leaves it out", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 100 1000 0/"),
     "T*** = 0": ("nonzero", "A(+M)=>B(+M) 1.0E13 0 3000\nLOW/1E16 0 3000/ TROE/0.5 0 1000/"),

@@ -108,6 +108,26 @@ def _lines(text):
             yield number, content
 
 
+def content_of(text):
+    """The same lines as _lines, found in another way: for the counts at the end of a reading."""
+    raw = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return [(i + 1, line.partition("!")[0].strip()) for i, line in enumerate(raw) if line.partition("!")[0].strip()]
+
+
+class Uses(dict):
+    """Line number -> what the line was read as. The net under the readers: every line with content has exactly one use."""
+
+    def add(self, line, what):
+        if line in self:
+            raise ReadError(line, None, "account", f"the line was read twice, as {self[line]} and as {what}")
+        self[line] = what
+
+    def check(self, text):
+        wrong = sorted({number for number, _ in content_of(text)} ^ set(self))
+        if wrong:
+            raise ReadError(wrong[0], None, "account", "the reader did not account for this line")
+
+
 def _keyword(content):
     return content.split()[0].upper()
 
@@ -144,6 +164,8 @@ def _species_card(line, card, continuation, default_tmid):
     name = (card[:18].split() or [""])[0]
     if not name or card[0] == " ":
         raise ReadError(line, name, "name (columns 1-18)", "the name must start in column 1")
+    if len(card.split()[0]) > 18:
+        raise ReadError(line, name, "name (columns 1-18)", f"{card.split()[0]!r} runs on into column 19, so where the name ends is not clear")
     if card[79:80] != "1":
         raise ReadError(line, name, "card number (column 80)", f"expected '1', found {card[79:80]!r}")
     if card[78] not in " 0123456789":
@@ -219,24 +241,45 @@ def _shifted_phase(card):
     return card[39:45].upper() == "    G "
 
 
+THERMO, SECTION_ENDS = ("THER", "THERM", "THERMO"), ("END", "REACTIONS", "REAC")
+
+
+def _refuse_hidden_entries(lines, start, end):
+    """lines[start:end] is the THERMO section. Entries that its borders hide: one named like a section keyword, or one outside."""
+    for i, (number, card) in enumerate(lines):
+        first, second = card[79:80] == "1", i + 1 < len(lines) and lines[i + 1][1][79:80] == "2"
+        word = _keyword(card)
+        if (first or second) and word in THERMO + SECTION_ENDS and len(card.split()) > 1:
+            raise ReadError(number, word, "name (columns 1-18)", "a species card that starts with a section keyword: rename the species")
+        if first and second and not start <= i < end:
+            raise ReadError(number, card.split()[0], "THERMO", "a species entry outside the THERMO section")
+
+
 def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
     """skip_unreadable leaves out, and lists, every entry with an error, up to the next line with a 1 in column 80. Its
     species has no thermo data then, unless the file has another entry for it."""
     if duplicates not in (None, "first", "last"):
         raise ValueError(f"duplicates must be None, 'first' or 'last', not {duplicates!r}")
-    lines = list(_lines(text))
-    starts = [i for i, (_, content) in enumerate(lines) if _keyword(content).startswith("THER")]
+    lines, uses = list(_lines(text)), Uses()
+    starts = [i for i, (_, content) in enumerate(lines) if _keyword(content) in THERMO]
+    _refuse_hidden_entries(lines, 0, len(lines))
     if len(starts) != 1:
         raise ReadError(lines[starts[1]][0] if starts else 0, None, "THERMO",
                         f"expected one THERMO section, found {len(starts)}")
+    number, content = lines[starts[0]]
+    if content.upper().split()[1:] not in ([], ["ALL"]):
+        raise ReadError(number, None, "THERMO", f"unexpected text after it: {content!r}")
     position = starts[0] + 1
     default_tmid = None
     if position < len(lines) and re.match(r"\s*[\d.+-]", lines[position][1]):
         number, header = lines[position]
         default_tmid = _default_temperatures(header, number)[1]
         position += 1
+    for number, _ in lines[starts[0]:position]:
+        uses.add(number, "the head of THERMO")
 
-    species, column_79, repaired, repeated, skipped = {}, [], [], {}, []
+    species, column_79, repaired, repeated, skipped, left_over = {}, [], [], {}, [], []
+    entries = 0  # first cards read or skipped
 
     def read_entry(position):
         """Read the entry that starts there and return the position after it."""
@@ -287,24 +330,46 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
             species[name] = entry
         return position
 
-    while position < len(lines) and _keyword(lines[position][1]) not in ("END", "REACTIONS", "REAC"):
+    while position < len(lines) and _keyword(lines[position][1]) not in SECTION_ENDS:
+        first = position
+        entries += lines[first][1][79:80] == "1"
         try:
-            position = read_entry(position)
+            position = read_entry(first)
         except ReadError as err:
             if not skip_unreadable:
                 raise
             skipped.append(f"{err.species or '-'} (line {err.line}: {err.field})")
             position += 1
-            while position < len(lines) and lines[position][1][79:80] != "1" and _keyword(lines[position][1]) != "END":
+            while (position < len(lines) and lines[position][1][79:80] != "1"
+                   and _keyword(lines[position][1]) not in SECTION_ENDS):
                 position += 1
+            left_over += [number for number, _ in lines[first + 4:position]]
+        for number, card in lines[first:position]:
+            if "\t" in card:
+                raise ReadError(number, None, "columns", "a tab in the THERMO section: which column follows it is not defined")
+            uses.add(number, f"the entry on line {lines[first][0]}")
+    _refuse_hidden_entries(lines, starts[0], position)
     end = position < len(lines) and _keyword(lines[position][1]) == "END"
-    remarks = _outside(lines[:starts[0]] + lines[position + end:], "outside the THERMO section")
+    if end:
+        if len(lines[position][1].split()) > 1:
+            raise ReadError(lines[position][0], None, "END", "text after END: put it on a line of its own, or rename the species if END is one")
+        uses.add(lines[position][0], "END")
+    outside = lines[:starts[0]] + lines[position + end:]
+    for number, _ in outside:
+        uses.add(number, "outside")
+    uses.check(text)
+    printed = sum(raw.partition("!")[0][79:80] == "1" for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
+    if printed != entries + sum(content[79:80] == "1" for _, content in outside):
+        raise ReadError(0, None, "account", f"{printed} lines have a 1 in column 80, but {entries} entries were read or skipped")
+    remarks = _outside(outside, "outside the THERMO section")
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
     if repaired:
         remarks.append(f"REPAIRED cards: {', '.join(repaired)}")
     if skipped:
         remarks.append(f"SKIPPED entries that could not be read: {', '.join(skipped)}")
+    if left_over:
+        remarks.append(f"SKIPPED with them {len(left_over)} lines beyond their four cards: {_listed([str(n) for n in left_over])}")
     if repeated:
         different = [name for name, differs in repeated.items() if differs]
         remarks.append(f"{len(repeated)} species have several thermo entries, and the {duplicates} one is used. The "

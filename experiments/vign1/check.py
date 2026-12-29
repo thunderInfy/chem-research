@@ -71,7 +71,10 @@ def reactor_of(problem, mechanism, thermo):
     require(t0 > 0 and pressure > 0, "t0 or pressure is not positive")
     require(all(v >= 0 for v in moles.values()) and any(moles.values()), "a negative amount, or no amounts")
     require(type(base) is list and len(set(base)) == len(base), "base is not a list of different species")
-    return Reactor(read_mechanism(mechanism.columns), thermo_of(thermo), t0, pressure, moles, base)
+    reactions = read_mechanism(mechanism.columns)
+    require(not reactions.unread, "the mechanism file has lines that may belong to the reactions but were not read (outside every section, or "
+            f"in THERMO): {', '.join(str(line) for line, _ in reactions.unread[:5])}{' ...' * (len(reactions.unread) > 5)}")
+    return Reactor(reactions, thermo_of(thermo), t0, pressure, moles, base)
 
 
 class Model:
@@ -199,13 +202,15 @@ def reason(error):
 
 
 def print_inputs(certificate, mechanism, thermo):
-    """The model, and the names, hashes and reader remarks of the three files, each a Source."""
+    """The model, the names, hashes and reader remarks of the three files, each a Source, and how much was read from the mechanism."""
     print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
           f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
           f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
     for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo)):
         print(f"  {name} {source.name}, SHA-256 {source.sha256}")
-    for part in (read_mechanism(mechanism.columns), thermo_of(thermo)):
+    reactions = read_mechanism(mechanism.columns)
+    print(f"  Read from the mechanism: {len(reactions.species)} species, {len(reactions.reactions)} reactions (lines with '=')")
+    for part in (reactions, thermo_of(thermo)):
         for remark in part.remarks:
             print(f"  Reader: {remark}")
 

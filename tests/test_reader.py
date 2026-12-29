@@ -258,3 +258,62 @@ def test_yaml_that_says_something_else(tmp_path, extra, message):
             read_thermo(path)
     else:
         assert list(read_thermo(path).species) == ["H"]
+
+
+# --- Every line of a thermo file is accounted for ---
+
+READINGS = [{}, {"duplicates": "first"}, {"duplicates": "last"}, {"skip_unreadable": True}]
+
+
+@pytest.mark.parametrize("options", READINGS)
+@pytest.mark.parametrize("name", ["THER", "THERM", "THERMO", "END", "REACTIONS", "REAC", "end"])
+def test_a_card_named_like_a_section(name, options):
+    """END ended the section, and this entry and all after it became lines in a remark; so did REAC and REACTIONS. A checker whose
+    species were read before went on. THER... was a second section, and refused."""
+    text = put(0, 1, f"{name:<18}")
+    with pytest.raises(ReadError, match="starts with a section keyword: rename the species") as error:
+        read_chemkin(text, **options)
+    assert error.value.line == JOINT + 1
+
+
+def test_a_name_that_only_starts_like_a_section():
+    """THERX was taken for a second THERMO section."""
+    for name in ("THERX", "ENDO", "REACT", "SPECIES"):
+        assert name in read_chemkin(put(0, 1, f"{name:<18}")).species
+
+
+@pytest.mark.parametrize("options", READINGS)
+def test_an_entry_outside_the_section(options):
+    """It was named in a remark, also where duplicates="last" would have taken its data."""
+    entry = "\n".join(LINES[JOINT:JOINT + 4]) + "\n"
+    end = TEXT.index("\nEND", TEXT.index("JOINT ")) + 5
+    for text in (entry + TEXT, TEXT[:end] + entry + TEXT[end:]):
+        with pytest.raises(ReadError, match="a species entry outside the THERMO section"):
+            read_chemkin(text, **options)
+
+
+@pytest.mark.parametrize("change, complaint", [
+    (("\nEND", "\nEND JOINT"), "text after END"), (("THERMO ALL", "THERMO JOINT"), "unexpected text after it")])
+def test_text_on_the_lines_that_open_and_close(change, complaint):
+    start = TEXT.index("THERMO")
+    text = TEXT[start:].replace(*change, 1)
+    assert text != TEXT[start:] and read_chemkin(TEXT[start:].replace("THERMO ALL", "thermo all").replace("\nEND", "\nend"))
+    with pytest.raises(ReadError, match=complaint):
+        read_chemkin(text)
+
+
+def test_columns_that_are_not_clear():
+    """A tab counted as one column, and a name was cut after 18. A second card with a 1 in column 80 was refused before."""
+    with pytest.raises(ReadError, match="a tab in the THERMO section"):
+        read_chemkin(put(0, 6, "\t"))
+    with pytest.raises(ReadError, match="runs on into column 19"):
+        read_chemkin(put(0, 1, "A-NAME-OF-19-LETTER"))
+    with pytest.raises(ReadError, match="expected '2', found '1'"):
+        read_chemkin(put(1, 80, "1"))
+
+
+def test_lines_beyond_a_skipped_entry_are_listed():
+    lines = LINES[:JOINT + 4] + ["a line that belongs to nothing"] + LINES[JOINT + 4:]
+    text = "\n".join([*lines[:JOINT], lines[JOINT][:79], *lines[JOINT + 1:]])
+    remark = read_chemkin(text, skip_unreadable=True).remarks[-1]
+    assert remark == f"SKIPPED with them 1 lines beyond their four cards: {JOINT + 5}"

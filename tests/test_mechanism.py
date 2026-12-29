@@ -5,10 +5,11 @@ from fractions import Fraction as F
 import pytest
 from cantera import ck2yaml
 from made_up import compare_rates, ln_kc_differences, mechanism_text, problem, thermo_text
+from ruamel.yaml import YAML
 
 from chemcert import mechanism as m
 from chemcert.mechanism import parse_rate_number, read_mechanism
-from chemcert.reader import ReadError, read_chemkin
+from chemcert.reader import ReadError, Uses, read_chemkin
 
 
 def read(reactions, units=""):
@@ -87,15 +88,23 @@ def test_a_species_named_like_the_third_body_or_a_keyword():
     text = mechanism_text("A=B 1 0 0\nREV/2 0 0/")
     with pytest.raises(ReadError, match="cannot be told from the third body"):
         read_mechanism(text.replace("SPECIES\nA", "SPECIES\nM A"))
-    with pytest.raises(ReadError, match="given twice"):  # both lines are reverse rates, not an efficiency of REV
-        read_mechanism(text.replace("SPECIES\nA", "SPECIES\nREV A").replace("REV/2 0 0/", "REV/2 0 0/ REV/2 0 0/"))
+    for name in ("REV", "rev"):  # REV/2 0 0/ could be the reverse rate or an efficiency
+        with pytest.raises(ReadError, match="is a keyword and the name of a species: rename the species"):
+            read_mechanism(text.replace("SPECIES\nA", f"SPECIES\n{name} A"))
 
 
 def test_sections():
-    """Names on the SPECIES line itself, sections that end without END, and '=' outside the reactions."""
-    for after in ("THERMO\nQ = 1 2 3\nEND", "ELEMENTS\nQ\nEND"):
-        found = read_mechanism(f"SPECIES A B\nC\n{after}\nREACTIONS\nA=B 1 0 0\nEND\nA=C 1 0 0\n")
+    """Names on the SPECIES line itself, a section without END, and '=' outside the reactions."""
+    for after, unread in (("THERMO\nQ = 1 2 3\nEND", [5, 10]), ("ELEMENTS\nQ\nEND", [10])):
+        text = f"SPECIES A B\nC\nEND\n{after}\nREACTIONS\nA=B 1 0 0\nEND\nA=C 1 0 0\n"
+        found = read_mechanism(text)
         assert found.species == ("A", "B", "C") and [r.equation for r in found.reactions] == ["A=B"]
+        assert [line for line, _ in found.unread] == unread
+        assert found.remarks[-1] == f"IGNORED {len(unread)} lines with '=', which are not read as reactions: {', '.join(map(str, unread))}"
+        with pytest.raises(ReadError, match="SPECIES .line 1. is still open: write END"):
+            read_mechanism(text.replace("C\nEND\n", "C\n"))
+    unclosed = read_mechanism(mechanism_text("A=B 1 0 0").replace("E\nEND\nREAC", "E\nREAC"))
+    assert unclosed.remarks == ("SPECIES has no END: REACTIONS on line 6 closes it",) and len(unclosed.reactions) == 1
 
 
 @pytest.mark.parametrize("reactions, reasons", [
@@ -213,13 +222,13 @@ def test_ignored_parts_are_listed():
     """A reaction or a thermo entry that does not count must not go unnoticed."""
     text = mechanism_text("A=B 1.0E10 0 0")
     assert read_mechanism(text).remarks == ()
-    (after,) = read_mechanism(text + "A=C 1.0E10 0 0\n").remarks
-    assert after.startswith("IGNORED 1 lines") and "A=C 1.0E10 0 0" in after
-    (before,) = read_mechanism("A=C 1.0E10 0 0\n" + text).remarks
-    assert before.startswith("IGNORED 1 lines") and "line 1:" in before
+    after, again = read_mechanism(text + "A=C 1.0E10 0 0\n").remarks
+    assert after.startswith("IGNORED 1 lines") and "A=C 1.0E10 0 0" in after and "with '='" in again
+    before, again = read_mechanism("A=C 1.0E10 0 0\n" + text).remarks
+    assert before.startswith("IGNORED 1 lines") and "line 1:" in before and again.endswith(": 1")
     (inside,) = read_mechanism(text.replace("REACTIONS", thermo_text() + "REACTIONS")).remarks
     assert "THERMO section of the mechanism file" in inside
-    (names,) = read_mechanism(text.replace("E\nEND\nREACTIONS", "E END C3 C4\nREACTIONS")).remarks
+    (names,) = read_mechanism(text.replace("E\nEND\nREACTIONS", "E END\nC3 C4\nREACTIONS")).remarks
     assert "C3 C4" in names
 
 
@@ -239,11 +248,11 @@ def test_elements_section():
     """An atomic weight changes the collision limit; anything else that is not a symbol is a line that got lost."""
     text = mechanism_text("A=B 1.0E10 0 0")
     for wrong in ("H /2.014/ E", "H/2.014/ E", "H E\nA=C 1.0E10 0 0"):
-        with pytest.raises(ReadError, match="is not an element symbol"):
+        with pytest.raises(ReadError, match="is not an element symbol|a name with '='"):
             read_mechanism(text.replace("H E\n", wrong + "\n"))
-    (remark,) = read_mechanism(text.replace("H E\nEND", "H E END A=C 1 0 0")).remarks
-    assert "A=C 1 0 0" in remark
-    assert read_mechanism(text.replace("ELEMENTS\nH E\nEND", "ELEM h e")).remarks == ()
+    with pytest.raises(ReadError, match="text after END"):
+        read_mechanism(text.replace("H E\nEND", "H E END A=C 1 0 0"))
+    assert read_mechanism(text.replace("ELEMENTS\nH E\nEND", "ELEM h e END")).remarks == ()
 
 
 def test_negative_efficiency():
@@ -273,3 +282,138 @@ def test_repeated_reactions_without_a_mark_are_listed():
     (remark,) = read(twice.format("")).remarks
     assert "not all marked DUPLICATE" in remark and "8 and 9" in remark
     assert read(twice.format("DUP\n")).remarks == ()
+
+
+# --- Every line is accounted for: each of these lost a line, or changed what it says, before 29 December 2026 unless marked ---
+
+def with_species(name, reactions):
+    """The mechanism text in which species C is called `name`."""
+    return mechanism_text(reactions).replace(" C ", f" {name} ", 1)
+
+
+@pytest.mark.parametrize("word", ["SPEC", "SPECIES", "ELEM", "ELEMENTS", "THER", "THERM", "THERMO", "REAC", "REACTIONS", "spec"])
+def test_only_end_may_follow_reactions(word):
+    """As a reaction that starts with a species of that name, or as a second section, also after END. ELEM and REAC were refused before."""
+    line = f"{word} +A=>{word}+B 1 0 0"
+    with pytest.raises(ReadError, match="line 5, .*a section keyword as a name: rename the species"):
+        read_mechanism(with_species(word, "A=B 1 0 0\n" + line))
+    for text in (mechanism_text("A=B 1 0 0\n" + line), mechanism_text(f"A=B 1 0 0\n{word}\nC+A=>C+B 1 0 0"),
+                 mechanism_text("A=B 1 0 0") + word + "\nA=C 1 0 0\n"):
+        with pytest.raises(ReadError, match="only END may follow REACTIONS .line 7."):
+            read_mechanism(text)
+
+
+@pytest.mark.parametrize("change, complaint", [
+    (("REACTIONS", "SPECIES\nQ\nEND\nREACTIONS"), "line 7, .*a second SPECIES section, the first is on line 4: join them"),
+    (("REACTIONS", "ELEM O END\nREACTIONS"), "line 7, .*a second ELEMENTS section"),
+    (("H E\nEND", "H E"), "ELEMENTS .line 1. is still open"),
+    (("E\nEND\nREAC", "E\nTHERMO\nEND\nREAC"), "SPECIES .line 4. is still open"),
+    (("E\nEND\nREAC", "E\nTRANSPORT\nEND\nREAC"), "SPECIES .line 4. is still open"),  # was a species TRANSPORT
+    (("A=C 1 0 0", "END +A=>END+C 1 0 0"), "line 9, .*text after END"),
+    ((" C ", " C A=C "), "line 5, .*a name with '='"),
+    (("REACTIONS KELVINS\n", ""), "no reactions found"),  # refused before
+    (("E\nEND\nREACTIONS KELVINS", "E"), "a name with '='|numbers"),
+    ((" C ", " C END "), "line 5, .*text after END")])  # a remark before
+def test_a_section_that_could_hide_a_line(change, complaint):
+    text = mechanism_text("A=B 1 0 0\nA=C 1 0 0")
+    assert text.count(change[0]) == 1 and len(read_mechanism(text).reactions) == 2
+    with pytest.raises(ReadError, match=complaint):
+        read_mechanism(text.replace(*change))
+
+
+def test_a_blank_inside_a_name():
+    """A=B 2 0 0 0 was read as A=B2 with A = 0, and n and E one place off."""
+    for reaction in ("A=B 2 0 0 0", "A=B 1 0 0 A=C 1 0 0", "A A=B 1 0 0"):
+        with pytest.raises(ReadError, match="a blank between"):
+            read_mechanism(with_species("B2 AA", reaction))
+    for reaction in ("2 A = B + C 1 0 0", "A + A(+ M) = B + C (+M) 1 0 0", "A+0.5 A <=> 1.5 B 1 0 0"):  # nothing to confuse
+        assert len(read(reaction).reactions) == 1
+
+
+@pytest.mark.parametrize("name, lines", [
+    ("LOW", "A+M=B+M 1 0 0\nLOW/2/"), ("low", "A(+M)=B(+M) 1 0 0\nLOW/2 0 0/"), ("DUP", "A+M=B+M 1 0 0\nDUP/2/"),
+    ("TROE", "A(+M)=B(+M) 1 0 0\nLOW/1 0 0/ TROE/1 2 3/")])
+def test_a_species_named_like_an_auxiliary_keyword(name, lines):
+    with pytest.raises(ReadError, match="is a keyword and the name of a species"):
+        read_mechanism(with_species(name, lines))
+    found = read_mechanism(with_species(name, "A=B 1 0 0\nDUP\nA=B 2 0 0\nDUP"))  # a bare DUP can only be the mark
+    assert [r.duplicate for r in found.reactions] == [True, True]
+
+
+def test_auxiliary_lines_that_say_two_things():
+    for lines in ("LOW/1 0 0/\nLOW/2 0 0/", "LOW/1 0 0/ TROE/1 2 3/\nTROE/1 2 4/"):
+        with pytest.raises(ReadError, match="given twice for one reaction"):
+            read("A(+M)=B(+M) 1 0 0\n" + lines)
+    assert read("A=B 1 0 0\nPLOG/1 1 0 0/\nPLOG/2 1 0 0/").reactions[0].keywords == ("PLOG", "PLOG")
+    with pytest.raises(ReadError, match="a third body besides .[+]M.: A[+]M"):  # was refused by the reactor only
+        read("A+M(+M)=B+M(+M) 1 0 0\nLOW/1 0 0/")
+
+
+def test_forms_that_were_read_as_printed_or_refused_before():
+    """A continuation sign, lower case and tabs."""
+    with pytest.raises(ReadError, match="line 8"):
+        read("A+A=&\nB+B 1 0 0")
+    text = mechanism_text("A(+M)=B(+M) 1 0 0\nLOW/2 0 0/\nDUP\nA(+M)=B(+M) 1 0 0\nLOW/1 0 0/\nDUP")
+    lower = text.replace("REAC", "reac").replace("END", "end").replace("LOW", "low").replace("DUP", "dup").replace("+M", "+m")
+    keys = [(r.keywords, r.duplicate, r.forward) for r in read_mechanism(text).reactions]
+    assert [(r.keywords, r.duplicate, r.forward) for r in read_mechanism(lower).reactions] == keys and len(keys) == 2
+    tabs = read("A\t=\tB\t1\t0\t0\n\tREV\t/ 2\t0 0 /").reactions[0]
+    assert (tabs.equation, tabs.reverse.a.value) == ("A=B", 2)
+
+
+def test_the_account_is_a_net_of_its_own(monkeypatch):
+    """With the rule for sections taken out again, the counts at the end still refuse the file. A line may not have two uses either."""
+    text = mechanism_text("A=B 1 0 0\nSPECIES\nC+A=>C+B 1 0 0")
+    monkeypatch.setattr(m, "_section", lambda word, line, opened, section: opened.setdefault(m.SECTIONS[word], line) and m.SECTIONS[word])
+    monkeypatch.setattr(m, "_block", lambda tokens, line, section: ([t for t in tokens if t != "END"], "END" in tokens))
+    with pytest.raises(ReadError, match="line 10, .*field account: 2 lines have '=', but 1 were read or named"):
+        read_mechanism(text)
+    uses = Uses()
+    uses.add(1, "a reaction")
+    with pytest.raises(ReadError, match="read twice, as a reaction and as END"):
+        uses.add(1, "END")
+    with pytest.raises(ReadError, match="line 3, .*did not account"):
+        uses.check("A\n! a comment\nB\n")
+
+
+# --- The same files through Cantera's converter, which shares no code with ours ---
+
+def cantera_equations(tmp_path, mechanism, thermo, one_file=False):
+    """The reactions that ck2yaml reads from two files, or from one with the thermo cards in front of REACTIONS."""
+    if one_file:
+        mechanism = mechanism.replace("REACTIONS", thermo.rstrip() + "\nREACTIONS", 1)
+    (tmp_path / "mech.inp").write_text(mechanism)
+    (tmp_path / "thermo.dat").write_text(thermo)
+    ck2yaml.convert(tmp_path / "mech.inp", None if one_file else tmp_path / "thermo.dat", out_name=tmp_path / "mech.yaml",
+                    quiet=True, permissive=True)
+    return [r["equation"] for r in YAML(typ="safe").load(tmp_path / "mech.yaml")["reactions"]]
+
+
+def named_thermo(name):
+    return thermo_text().replace(f"\n{'C':<24}", f"\n{name:<24}")
+
+
+def test_cantera_sees_the_reaction_that_we_refuse(tmp_path):
+    """The forged miniature: Cantera reads two reactions, our reader read one before the repair and refuses the file now."""
+    text = with_species("SPEC", "A=B 1 0 0\nSPEC +A=>SPEC+B 1 0 0")
+    assert cantera_equations(tmp_path, text, named_thermo("SPEC"), one_file=True) == ["A <=> B", "SPEC + A => SPEC + B"]
+    with pytest.raises(ck2yaml.InputError, match="No thermo data found for species 'SPEC'"):  # the card opens a section there
+        cantera_equations(tmp_path, text, named_thermo("SPEC"))
+    with pytest.raises(ck2yaml.InputError, match="Unparsable line: 'SPECIES'"):
+        cantera_equations(tmp_path, mechanism_text("A=B 1 0 0\nSPECIES\nC+A=>C+B 1 0 0"), thermo_text())
+    with pytest.raises(ReadError):
+        read_mechanism(text)
+    honest = with_species("Q", "A=B 1 0 0\nQ +A=>Q+B 1 0 0")
+    for one_file in (False, True):
+        assert len(cantera_equations(tmp_path, honest, named_thermo("Q"), one_file)) == len(read_mechanism(honest).reactions) == 2
+
+
+@pytest.mark.parametrize("word", ["THERM", "THERMO"])
+def test_cantera_can_lose_a_reaction_too(tmp_path, word):
+    """ck2yaml takes the first line that starts with a section word for that section: with the thermo cards in a file of their own
+    it drops this reaction and the ones after it, without an error. There only our own account protects."""
+    text = with_species(word, f"A=B 1 0 0\n{word} +A=>{word}+B 1 0 0\nA=D2 1 0 0")
+    assert cantera_equations(tmp_path, text, named_thermo(word)) == ["A <=> B"]
+    assert len(cantera_equations(tmp_path, text, named_thermo(word), one_file=True)) == 3
+    with pytest.raises(ReadError, match="a section keyword as a name"):
+        read_mechanism(text)

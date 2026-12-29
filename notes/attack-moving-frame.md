@@ -175,8 +175,53 @@ the stored frames 409 and 900.
 *Who thought of these.* The ideas come from one model family, except a hint about the reader, which run 4 below gave before it stopped. We asked the second engine twice for more (runs 3 and 4). Its
 service stopped both with "This content was flagged for possible cybersecurity risk". So there is NO answer from it on the methane certificate, and we did not ask again in other words.
 
+## The reader after the repair
+
+**The rule now: the reader refuses what it does not understand exactly, and every line is accounted for.** Every line with content has one recorded use; a line with
+none or two is an error. A second count knows nothing of sections: lines with "=" against reactions read plus lines named as ignored.
+The ignition checkers also refuse a file in which such a line was ignored, and they print the number of species and reactions with each verdict.
+
+**Until the certificates are checked again with this reader, all earlier verdicts stand as "verified by a checker with a known reader hole; the files show no such
+line [inferred]".** For the inference: the old and the repaired reader give the same species, reactions and thermo data on all 13 survey files, GRI-Mech 3.0 among them.
+
+*Silent before, refused now* (each with a test in `test_mechanism.py` or `test_reader.py`):
+
+- in REACTIONS: a line that starts with SPEC or SPECIES; `END +A=>...`; `A+M(+M)`, which only the reactor refused;
+- `A=B 2 0 0 0`, read as `A=B2` with A = 0; LOW and its like given twice, except PLOG and CHEB;
+- a species named REV, LOW or DUP: its efficiency was read as a reverse rate or as falloff data, or the keyword as an efficiency;
+- a name with "=" under SPECIES; a second SPECIES section; TRANSPORT and its like in an open SPECIES section, taken for species;
+- thermo cards: a tab in card 1, counted as one column; a name longer than 18 characters, cut; text after the END of THERMO.
+
+*Only a remark before, refused now:* a reaction that starts with THER, THERM or THERMO; text after END under SPECIES; THERMO in an open SPECIES section; a thermo card
+of a species named END, REAC or REACTIONS, which ended the section and hid all later entries, also with `duplicates` first or last. Reactions after
+END keep the remark in the survey, and the ignition checkers refuse them. The other section words were refused before and still are.
+
+*Real files:* only JetSurF 2.0 reads differently. Its SPECIES section has no END (now a remark), and 7 lines with "=" stand after the END of REACTIONS.
+The survey names them; an ignition checker would refuse the file as given.
+
+*Comparison with Cantera's converter* (ck2yaml, Cantera 3.2.0; `compare_cantera.py`, `forged_cantera.py`). It is outside every verdict and no checker calls it.
+**If the two readers disagree and the difference is not explained line by line, the file gets no verdict from us.** On the 13 survey files nothing is unexplained:
+8 have equal counts, the 3 with REV lines are split by ck2yaml (LLNL H2, heptane, isooctane), galway-h2 has a photon reaction that is taken out, and jetsurf has two
+HCCOH lines that are taken out. Forged files, reactions read:
+
+| File | Old reader | Repaired reader | ck2yaml, two files | ck2yaml, thermo cards in the mechanism file |
+|---|---|---|---|---|
+| GRI-Mech 3.0 | 325 | 325 | 325 | 325 |
+| `reaction-added` | 326 | 326 | 326 | 326 |
+| `nitrogen-named-SPEC` | 325 | refused, line 15 | refused | **326** |
+| `SPECIES-before-a-reaction` | 325 | refused, line 449 | refused | refused |
+
+So Cantera sees the reaction that the old reader dropped, but only with the thermo cards in the mechanism file; otherwise it stops with an error.
+
+*Not compared:* efficiencies, LOW and TROE parameters, DUPLICATE marks, and rate constants of directions that the collision check does not test. `forged_cantera.py` compares species and
+equations only, no rate numbers.
+
+*Limit of the comparison* (tested on a small file): ck2yaml can lose reactions too. With a species named THERM or THERMO and the thermo data in a file of their own, it
+drops the reaction that starts with this name and all after it, without a word. There only our own account protects.
+
 ## Not attacked
 
+- The repaired reader: we wrote its tests ourselves, and nobody else has attacked it yet.
 - For the methane certificate, what the section above lists as not tried.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
