@@ -7,14 +7,18 @@ notes/two-electron-helium.md. All numbers are rational (fmpq) until the last ste
 
 s = r1 + r2, t = r2 - r1, u = r12. A trial function is f = F exp(-a s) with F a polynomial in s, t, u, even in t. A polynomial is
 a dictionary {(i, j, k): coefficient of s^i t^j u^k}.
-Exit code 0: interval proven. 1: UNKNOWN. 2: certificate refused.
+Exit code 0: PROVEN, with the interval. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error,
+one line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line.
 """
 import json
 import re
 import sys
 from math import factorial
-
-from flint import arb, ctx, fmpq
+try:
+    from flint import arb, ctx, fmpq
+except Exception as problem:
+    print(f"INTERNAL ERROR, nothing proven: python-flint: {problem!r}", file=sys.stderr)
+    sys.exit(3)
 
 MAX_BYTES, MAX_TERMS, MAX_DEGREE, MAX_LENGTH, MAX_Z = 1_000_000, 1000, 30, 200, 100
 FORMAT = "two-electron-atom-1"
@@ -49,9 +53,7 @@ def derivative(p, axis):
 S2_T2 = {(2, 0, 0): fmpq(1), (0, 2, 0): fmpq(-1)}             # s^2 - t^2 = 4 r1 r2
 W = {(2, 0, 1): fmpq(1), (0, 2, 1): fmpq(-1)}                 # u (s^2 - t^2), the volume element without 2 pi^2
 
-
 # ---- H f, section 2 ----
-
 def hamiltonian(F, a, Z, repulsion=1):
     """The polynomial N with H f = N exp(-a s) / (u (s^2 - t^2)). Only tests change `repulsion`, the factor of 1/r12."""
     def ds(p):                                                # d/ds of p exp(-a s), without the exponential
@@ -69,9 +71,7 @@ def hamiltonian(F, a, Z, repulsion=1):
         (-4 * Z, times({(1, 0, 1): 1}, F)),                   # -Z/r1 - Z/r2 = -4 Z s / (s^2 - t^2)
         (repulsion, times(S2_T2, F)))                         # +1/u
 
-
 # ---- integrals over 0 <= t <= u <= s, section 3 ----
-
 def regular_angle(j, k):
     """Integral of x^j y^k over 0 <= x <= y <= 1."""
     return fmpq(1, (j + 1) * (j + k + 2))
@@ -115,9 +115,7 @@ def forms(F, a, Z, repulsion=1):
     N = hamiltonian(F, a, Z, repulsion)
     return regular(times(times(F, F), W), a), regular(times(F, N), a), singular(times(N, N), a)
 
-
 # ---- the two bounds, sections 4 and 5 ----
-
 def separator(Z):
     """rho: H has at most one eigenvalue below it, and no other spectrum."""
     return -fmpq(5, 8) * Z * Z
@@ -142,9 +140,7 @@ def bounds(certificate):
     with ctx.workprec(PREC):
         return arb(rho) - ball(residual) / arb(gap), energy / norm
 
-
 # ---- the certificate ----
-
 def rational(text, what):
     if type(text) is not str or not re.fullmatch(r"-?[0-9]+(/[0-9]+)?", text) or len(text) > MAX_LENGTH:
         raise Refused(f"{what}: must be a string like \"-3/7\" of at most {MAX_LENGTH} characters")
@@ -205,9 +201,7 @@ def read(data):
         raise Refused(f"Z: must be an integer from 1 to {MAX_Z}")
     return Z, trial(upper, "upper"), trial(lower, "temple")
 
-
 # ---- output ----
-
 def decimal(x, up):
     """x (fmpq) rounded up or down to DIGITS decimals."""
     n = int((x * 10 ** DIGITS).ceil() if up else (x * 10 ** DIGITS).floor())
@@ -222,27 +216,34 @@ def below(x):
     return (middle - radius) * fmpq(10) ** exponent
 
 
-def main(arguments):
+def report(arguments):
+    """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
     if len(arguments) != 1:
-        print("usage: he_check.py CERTIFICATE")
-        return 2
+        return 2, "usage: he_check.py CERTIFICATE"
     try:
         with open(arguments[0], "rb") as file:
             certificate = read(file.read(MAX_BYTES + 1))
     except (Refused, OSError) as error:
-        print(f"REFUSED: {error}")
-        return 2
+        return 2, f"REFUSED: {error}"
     Z, result = certificate[0], bounds(certificate)
     if result is None:
-        print(f"UNKNOWN: Z = {Z}: the trial energy is not below rho = -5 Z^2/8, so Temple's inequality does not apply")
-        return 1
+        return 1, f"UNKNOWN: Z = {Z}: the trial energy is not below rho = -5 Z^2/8, so Temple's inequality does not apply"
     L, U, ion = below(result[0]), result[1], -fmpq(Z * Z, 2)
-    print(f"PROVEN, Z = {Z}, in hartree, rounded outwards:")
-    print(f"  ground state energy  {decimal(L, False)} <= E <= {decimal(U, True)}")
-    print(f"  ionisation energy    {decimal(ion - U, False)} <= I <= {decimal(ion - L, True)}      (I = -Z^2/2 - E)")
-    print("Assumptions: two electrons, one point nucleus that does not move, Coulomb forces, no relativity, no radiation;")
-    print("the proof in notes/two-electron-helium.md; this program, Python and python-flint (FLINT) are correct.")
-    return 0
+    return 0, f"""PROVEN, Z = {Z}, in hartree, rounded outwards:
+  ground state energy  {decimal(L, False)} <= E <= {decimal(U, True)}
+  ionisation energy    {decimal(ion - U, False)} <= I <= {decimal(ion - L, True)}      (I = -Z^2/2 - E)
+Assumptions: two electrons, one point nucleus that does not move, Coulomb forces, no relativity, no radiation;
+the proof in notes/two-electron-helium.md; this program, Python and python-flint (FLINT) are correct."""
+
+
+def main(arguments):
+    try:
+        code, text = report(arguments)
+        print(text, flush=True)
+    except Exception as error:
+        print(f"INTERNAL ERROR, nothing proven: {error!r}", file=sys.stderr)
+        return 3
+    return code
 
 
 if __name__ == "__main__":

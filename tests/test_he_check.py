@@ -6,6 +6,8 @@ says which of them notice it. Nothing here compares with he.py. Reference: Z = 1
 import ast
 import importlib.util
 import json
+import subprocess
+import sys
 from functools import lru_cache
 from math import comb, pi, sqrt
 from pathlib import Path
@@ -357,6 +359,46 @@ def test_malformed_certificate_is_refused(name, tmp_path, capsys):
 def test_missing_file_and_wrong_usage(tmp_path, capsys):
     assert checker.main([str(tmp_path / "none.json")]) == 2
     assert checker.main([]) == 2 and checker.main(["a", "--repulsion=0"]) == 2
+
+
+# ---- internal errors: exit code 3, one line on stderr, no verdict ----
+
+def assert_internal_error(code, out, err):
+    assert code == 3 and out == ""
+    assert err.startswith("INTERNAL ERROR, nothing proven: ") and err.count("\n") == 1 and err.endswith("\n")
+
+
+@pytest.mark.parametrize("name, error", (("bounds", ArithmeticError("norm not positive")), ("bounds", MemoryError()),
+                                         ("read", RuntimeError("two\nlines")), ("below", ArithmeticError("no finite enclosure"))))
+def test_internal_error(name, error, monkeypatch, capsys):
+    def fail(*_):
+        raise error
+    monkeypatch.setattr(checker, name, fail)
+    code = checker.main([str(DIR / "certificates" / "he-2.json")])
+    assert_internal_error(code, *capsys.readouterr())
+
+
+@pytest.mark.parametrize("good", range(4))
+def test_no_verdict_if_a_number_cannot_be_formatted(good, monkeypatch, capsys):
+    """The first `good` of the four numbers are formatted, the next one is not."""
+    calls, decimal = [], checker.decimal
+
+    def fail_later(x, up):
+        calls.append(x)
+        if len(calls) > good:
+            raise ValueError("cannot format")
+        return decimal(x, up)
+    monkeypatch.setattr(checker, "decimal", fail_later)
+    code = checker.main([str(DIR / "certificates" / "he-2.json")])
+    assert_internal_error(code, *capsys.readouterr())
+    assert len(calls) == good + 1
+
+
+def test_flint_missing():
+    program = "import runpy, sys; sys.modules['flint'] = None; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+    done = subprocess.run([sys.executable, "-c", program, str(DIR / "he_check.py"), str(DIR / "certificates" / "he-2.json")],
+                          capture_output=True, text=True)
+    assert_internal_error(done.returncode, done.stdout, done.stderr)
 
 
 # ---- the search ----
