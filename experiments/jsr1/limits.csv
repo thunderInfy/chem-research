@@ -1,0 +1,54 @@
+# Error limits (delta log10 k) of the rate constants, for the reactions of GRI-Mech 3.0 that matter in jsr.py.
+# Source: Baulch et al., J. Phys. Chem. Ref. Data 34 (2005) 757-1397, doi 10.1063/1.1748524, Tables 4.1 to 4.3,
+# https://srd.nist.gov/jpcrdreprint/1.1748524.pdf, accessed 2026-12-29. page = printed page.
+# limits = "T:value" at the temperatures the table names; linear in between and constant outside is our choice.
+# Third bodies: argon where listed. Reactions not listed there, or "no recommendation", are not in this file: factor 1.5, a judgement.
+reaction,limits,page,note
+H+O2<=>O+OH,800:0.1 3500:0.2,780,
+H+O2+AR<=>HO2+AR,298:0.1 2000:0.2,797,k0(Ar)
+H+O2+H2O<=>HO2+H2O,298:0.1 2000:0.3,797,k0(H2O)
+H+HO2<=>2OH,1000:0.15,780,stated to 1000 K
+H+HO2<=>O2+H2,1000:0.3,780,stated to 1000 K
+H+CH4<=>CH3+H2,350:0.4 1000:0.2 2500:0.4,781,
+H+CH2O<=>HCO+H2,290:0.1 2500:0.5,781,
+H+C2H4<=>C2H3+H2,400:0.4,781,
+H+C2H6<=>C2H5+H2,298:0.4 1500:0.3,781,
+H+CH2CO<=>CH3+CO,298:0.3 2000:0.5,781,
+H+CH3(+M)<=>CH4(+M),1000:0.3,800,decomposition: k0(Ar) and k_inf; the combination k0(Ar) has 0.5 to 1000 K (p. 797)
+H+C2H2(+M)<=>C2H3(+M),200:0.3,797,k0(He or N2) and k_inf
+H+C2H4(+M)<=>C2H5(+M),800:0.3,797,k0(He or N2) to 800 K and k_inf to 1100 K
+2CH3(+M)<=>C2H6(+M),300:0.3,799,k0(Ar) and k_inf; the decomposition k0(Ar) has 0.5 (p. 801)
+HCO+M<=>H+CO+M,500:0.3,800,k0(Ar)
+O+H2<=>H+OH,298:0.2,777,
+O+HO2<=>OH+O2,220:0.1 1000:0.5,777,stated to 1000 K
+O+CH3<=>H+CH2O,294:0.1,778,all channels together
+O+CH3=>H+H2+CO,294:0.1,778,all channels together
+O+CH4<=>OH+CH3,600:0.3,778,
+O+CH2O<=>OH+HCO,250:0.1 2200:0.3,778,
+O+C2H2<=>CO+CH2,2000:0.2 2500:0.3,778,all channels together
+O+C2H2<=>H+HCCO,2000:0.2 2500:0.3,778,all channels together
+O+C2H4<=>CH3+HCO,1000:0.1 2000:0.3,778,all channels together
+O+C2H4<=>H+CH2CHO,1000:0.1 2000:0.3,778,all channels together
+O+C2H6<=>OH+C2H5,1100:0.15 1400:0.3,778,
+C2H4(+M)<=>H2+C2H2(+M),1500:0.3,801,k0(Ar) from 1500 K
+O2+CH2O<=>HO2+HCO,600:0.3 2500:0.5,780,
+OH+H2<=>H+H2O,250:0.1 2500:0.3,782,
+OH+HO2<=>O2+H2O,400:0.2 1300:0.5,783,nothing stated between 400 and 1300 K
+OH+CH4<=>CH3+H2O,350:0.1 800:0.2 2400:0.3,783,
+OH+CH2O<=>HCO+H2O,300:0.1 1500:0.3,783,
+OH+CO<=>H+CO2,80:0.1,798,
+OH+CH3<=>CH2(S)+H2O,298:0.3,798,k0(He) and k_inf
+OH+C2H6<=>C2H5+H2O,298:0.08 2000:0.2,784,
+HO2+CH3<=>OH+CH3O,600:1.0,785,
+HO2+CH3<=>O2+CH4,1000:0.5 2000:0.7,780,from the reverse reaction
+CH3+H2O2<=>HO2+CH4,800:0.15 1000:0.3 2000:0.7,785,from the reverse reaction
+CH2+O2=>2H+CO2,250:0.34 1700:0.7,789,all channels together
+CH3+O2<=>O+CH3O,1000:0.3 2500:0.15,791,
+CH3+O2<=>OH+CH2O,1000:0.3 2500:0.15,791,
+2CH3<=>H+C2H5,1200:0.3,791,
+CH3+CH2O<=>HCO+CH4,300:0.2,791,
+CH3+C2H4<=>C2H3+CH4,650:0.5,792,
+CH3+C2H6<=>C2H5+CH4,350:0.1 1500:0.2,792,
+HCO+O2<=>HO2+CO,200:0.15 2500:0.5,792,all channels together
+CH3O+O2<=>HO2+CH2O,298:0.1 1000:0.3,792,stated to 1000 K
+C2H3+O2<=>HCO+CH2O,290:0.1 900:0.3,793,stated to 900 K
