@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = ("rhfnband/load.py", "rhfnband/crystal.py", "rhfnband/zone.py", "rhfnband/strip.py", "rhfnband/check.py",
          "rhfhcp/kpoint.py", "rhfblock/kpoint.py", "rhfpsp/kpoint.py", "rhfpsp/estimate.py",
          "rhfscreen/estimate.py", "rhflih/estimate.py")                       # the last two: only the untrusted solver of rhfhcp
+EMPTY = ("rhf1k/estimate3d.py",)            # rhflih/estimate.py loads it for float estimates that the solver never calls: it gets an empty module
 
 
 class Refused(Exception):
@@ -48,7 +49,7 @@ class Loader:
         """What spec_from_file_location gives, as far as our modules use it."""
         path = Path(path).resolve()
         key = path.relative_to(self.root).as_posix() if path.is_relative_to(self.root) else str(path)
-        if key not in self.source:
+        if key not in self.source and key not in EMPTY:
             raise Refused(f"{key} is not in the list of source files of the checker")
         return types.SimpleNamespace(name=name, origin=str(path), key=key, loader=types.SimpleNamespace(exec_module=self.execute))
 
@@ -60,7 +61,7 @@ class Loader:
 
     def execute(self, module):
         module.__dict__["__builtins__"], module.__dict__["LOADER"] = self.builtins, self
-        exec(compile(self.source[module.__spec__.key], module.__file__, "exec", dont_inherit=True), module.__dict__)
+        exec(compile(self.source.get(module.__spec__.key, b""), module.__file__, "exec", dont_inherit=True), module.__dict__)
 
     def fresh(self, key):
         spec = self.spec(key.replace("/", "_").removesuffix(".py"), self.root / key)
