@@ -1291,3 +1291,132 @@ def test_cross_check():
     for wrong in (Fr(1, 2**49), -Fr(1, 2**80)):
         with refused("X-two"):
             check.cross_check(C, M, delta, ubar + wrong)
+
+
+# --- 10. helium of experiments/rhfpsp: one column in the fcc cell, four in the cube of four atoms ----------------------------------------------
+
+folded = module(TESTS / "test_rhfblock_kpoint.py", "rhfnband_folded")
+
+
+@pytest.fixture(scope="module")
+def helium():
+    """The model of tests/test_rhfblock_kpoint.py: the helium potential up to |G|^2 = 48, trial vectors up to 60. Its solutions at the four
+    fcc points of one point of the cube, unfolded and mixed, are the four columns."""
+    model = folded.Model()
+    model.pot.tau = folded.r.above(model.pot.delta)                            # there is no tail here, and nothing below uses it
+    return model
+
+
+def point_of(helium, crystal, n, solver, N, m=24):
+    """`one_k` at the grid point n, with the inputs of a certificate given directly. b, nu and U from floats, as proposals."""
+    u = float(helium.pot.unit.mid())
+    model = check.Model("helium", N, crystal, helium.pot, solver)
+    grid = zone.Grid(crystal, (m, m, m))
+    nu, U = Fr(helium.nu) / Fr(u), Fr(helium.top) / Fr(u)
+    mu = U + (nu - U) * Fr(3, 10)
+    pairs = [check.Pair(Fr(a), Fr(b) / Fr(u) + Fr(1, 10**4), None) for a, b in helium.pairs]
+    cutoff = zone.Cutoff(crystal, 48, {g: x for g, x in ((g, Fr(x)) for g, x in helium.pot.rho.items()) if any(g)} if N == 1 else {})
+    cert = SimpleNamespace(N=N, orbits=[(n, 1)], grid=grid, trial=60, count=dict(c=3, E=26, F=110), c_w={Fr(1): Fr(10)}, g0=Fr(3), waves=Fr(100),
+                           polytope=zone.Polytope(*make.directions(crystal, 1), crystal.A), pairs=dict(zip("pq", pairs)), nu=nu, U=U,
+                           families=(strips.Family("energy", mu, grid.h, Fr(1, 10), Fr(0), Fr(1)),
+                                     strips.Family("density", mu, grid.h, Fr(1, 10), Fr(1, 100), Fr(1))))
+    return check.one_k(model, cert, 0, cutoff, {}), cutoff, float(u)
+
+
+@SHARED
+@pytest.mark.parametrize("n", [(2, 4, 10), (0, 6, 8)])
+def test_one_band_against_the_frozen_checker(helium, n):
+    """N = 1, fcc: l and ubar overlap those of experiments/rhfpsp/kpoint.py, and the density is the same to its last digits. The far part is
+    the same formula, with one more rounding up."""
+    q, r = folded.q, folded.r
+    grid = zone.Grid(FCC, (24, 24, 24))
+    j, m, _ = FCC.point(grid.z(n))
+    levels, vectors = np.linalg.eigh(folded.dense(helium.pot, r.FCC, j, m, 60)[1])
+    x = np.rint(vectors[:, 0] * 2.0**30).astype(np.int64)
+    row, cutoff, u = point_of(helium, FCC, n, lambda *a: x[:, None], 1)
+    old = q.check(helium.pot, j, m, x, 60, pairs=helium.pairs, nu=helium.nu, U=helium.top, c=3, E=26, F=110)
+    l, ubar = float(Fr(row["l"])) * u, float(Fr(row["ubar"])) * u
+    assert l <= float(old["rayleigh"].upper()) and float(old["l"].lower()) <= ubar and l <= levels[0] * u <= ubar + 1e-12
+    assert abs(l - float(old["l"].mid())) < 1e-6 and abs(ubar - float(old["rayleigh"].mid())) < 1e-9
+    G, _ = r.FCC.waves(j, m, 60)
+    values, far = q.density(helium.pot, G, x, sum(int(y)**2 for y in x))
+    ours = dict(zip(cutoff.orbits, row["rho"]))
+    for name, value in zip(helium.pot.orbits, values):
+        assert abs(ours[cutoff.orbits[int(cutoff.orbit[zone.locate(cutoff.G, np.array([name]))[0]])]] - value) <= 1
+    F = float(far)**0.5 / u**0.5
+    assert F <= float(Fr(row["F"])) * (1 + 1e-12) and float(Fr(row["F"])) <= F * (1 + 1e-6)
+
+
+@SHARED
+def test_four_bands_against_four_points(helium):
+    """N = 4, simple cubic: the sum of levels is that of four fcc points, and so is the density; it is 0 where fcc has no wave."""
+    q, r = folded.q, folded.r
+    row, cutoff, u = point_of(helium, SC, (10, 4, 2), lambda *a: helium.X, 4)
+    total = helium.levels[:4].sum()
+    assert float(Fr(row["l"])) * u <= total <= float(Fr(row["ubar"])) * u + 1e-9 and (float(Fr(row["ubar"])) - float(Fr(row["l"]))) * u < 0.05
+    out = helium.check()                                                      # the block checker, at its own nu and U
+    assert abs(float(Fr(row["ubar"])) * u - float(out["ubar"].mid())) < 1e-9
+    four = []
+    for k, x in zip(r.fcc_points(helium.j, helium.m), helium.single):
+        G, _ = r.FCC.waves(k, helium.m, 60)
+        four.append(q.density(helium.pot, G, x, sum(int(y)**2 for y in x))[0])
+    want = np.array(four, object).sum(0)
+    ours = dict(zip(cutoff.orbits, row["rho"]))
+    for name, value in zip(helium.pot.orbits, want):
+        at = cutoff.orbits[int(cutoff.orbit[zone.locate(cutoff.G, np.array([name]))[0]])]
+        assert abs(ours.pop(at) - value) / 2**60 < 1e-8                       # the columns are rounded to 2^-30 when they are mixed
+    mixed = [x for g, x in ours.items() if len(set(i % 2 for i in g)) > 1]
+    assert len(mixed) > 10 and max(map(abs, mixed)) < 2**60 * 1e-8
+
+
+@SHARED
+def test_forged_count(helium):
+    """The trial vectors of `one_k`: a column too few for the claimed N, two equal ones, vectors that span another space, false nu and U."""
+    def solved(X):
+        return point_of(helium, SC, (10, 4, 2), lambda *a: X, 4)
+    with refused("X-N"):
+        solved(helium.X[:, :3])
+    equal = helium.X.copy()
+    equal[:, 3] = equal[:, 0]
+    with pytest.raises(Exception, match="Gram"):
+        solved(equal)
+    j, m = tuple(12 * x for x in (5, 2, 1)), 144
+    _, vectors = np.linalg.eigh(folded.dense(helium.pot, folded.r.SC, j, m, 60)[1])
+    fifth = np.rint(vectors[:, [0, 1, 2, 4]] * (2.0**30 - 8)).astype(np.int64)                                # level 5 for level 4
+    with pytest.raises(Exception, match="largest Ritz value"):
+        solved(fifth)
+    true = helium.nu
+    try:
+        helium.nu = f"{helium.levels[4] + 1e-3:.6f}"
+        with pytest.raises(Exception, match="matrix not positive"):           # nu above the level N + 1
+            solved(helium.X)
+    finally:
+        helium.nu = true
+
+
+@SHARED
+def test_residual_reaches_outside_the_trial_waves(helium):
+    """`products` of the imported code gives H X on every wave W reaches: more waves than X has, equal to a dense product in a larger set.
+    Without the outer ones the lower end would be above the sum of the levels of a larger matrix."""
+    r = folded.r
+    j, m = (5, 2, 1), 12
+    small, big = 8, 100
+    G, _ = r.SC.waves(j, m, small)
+    all_G, H = folded.dense(helium.pot, r.SC, j, m, big)
+    index = zone.locate(all_G, G)
+    levels, vectors = np.linalg.eigh(H[np.ix_(index, index)])
+    N = 4
+    X = np.rint(vectors[:, :N] * 2.0**30).astype(np.int64)
+    out_G, t, v, y = r.products(helium.pot, r.SC, j, m, G, X)
+    reach = zone.locate(all_G, out_G)
+    inside = reach >= 0
+    outside = np.array([tuple(g) not in set(map(tuple, G.tolist())) for g in out_G.tolist()])
+    assert outside.sum() > 5 * len(G) and not v[outside].any() and (y[outside] != 0).any(1).all()
+    dense = H[:, index] @ (X / 2.0**30)
+    ours = np.array(y[inside] / (m * m * 2**44 * 2**30), float)
+    assert abs(ours - dense[reach[inside]]).max() < 1e-8
+    R = ours - (v[inside] / 2**30).astype(float) * levels[:N]
+    far = outside[inside]
+    assert abs(R[~far]).max() < 1e-7 < 1e-3 < abs(R[far]).max()               # the whole residual is outside the waves of X
+    true = np.linalg.eigvalsh(H)[:N].sum()
+    assert levels[:N].sum() > true + 1e-3                                     # so without it, l = ubar would be false
