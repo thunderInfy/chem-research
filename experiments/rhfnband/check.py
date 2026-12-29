@@ -172,7 +172,7 @@ class Model:
 
 def helium_hcp(rho):
     kp, kept = LOADER.get("rhfhcp/kpoint.py"), {}
-    raw = fields(read_json(rho), "rho", "bits rho")
+    raw = fields(read_json(rho), "rho", "bits description rho")
     bits, table = whole(raw["bits"], "bits", 1, 200), {}
     need(type(raw["rho"]) is dict, "cert", "rho: not an object")
     for name, x in raw["rho"].items():

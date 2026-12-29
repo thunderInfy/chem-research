@@ -146,7 +146,7 @@ class Crystal:
 
     def symmetric(self, G, W, name="W"):
         """The integer table W on the triples G has every relation f(G S) = chi(G) f(G) exactly, and G is a union of orbits."""
-        need(W.dtype in (np.int64, object) and W.ndim == 1 and all(type(x) is int for x in W[:1].tolist()), "real-W", f"the coefficients of {name} are not real integers")
+        need(W.dtype in (np.int64, object) and W.ndim == 1 and all(type(x) is int for x in W.tolist()), "real-W", f"the coefficients of {name} are not real integers")
         h = int(abs(G @ self.codes).max()) if len(G) else 0
         code = lambda x: ((x[:, 0] + h) * (2 * h + 1) + x[:, 1] + h) * (2 * h + 1) + x[:, 2] + h
         keys = code(G)
