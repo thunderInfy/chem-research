@@ -667,6 +667,7 @@ For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of 
 
 - a list of operations that is not a finite group of integer matrices with det ±1, the identity in it and phases of modulus 1, or an S with S A S' ≠ A for the very A of T_K and D_ε, tested exactly as in section 1.3 (Z4d);
 - a grid, a shift or a list of operations that violates (Z4b); for hcp with the 24 operations m_1 ≠ m_2 or a shift that violates (Z4c);
+- a list of operations without x → −x (matrix −1, no translation, no phase). With the exact symmetry it gives rho_{−G} = rho_G and W_{−G} = W_G, so a real potential and a real symmetric H(k), which (S) and the density use;
 - signs or phases that violate (Z4a), or a rho or a retained potential without the exact symmetry;
 - an orbit with an image that is not in the grid modulo Λ*, two orbits with a common point, a weight that is not the number of *distinct* images over m_1 m_2 m_3, or a total number of points that is not m_1 m_2 m_3. The same point several times within the list of the images is normal;
 - another X in the count than in l, ubar and the density;
@@ -748,3 +749,4 @@ and an h at most 12 % larger, with a free mu, and none fits.
 - *Gaps in section 9.* Real coefficients, the sides of the rounding, one N, one source for W and D, the full residual, the mu' of section 4, the empty list of triples.
 - *Wording.* What gets harder with a bound in place of a number (6.1), h > 0 (6.2, 6.4), certified parameters (6.6), and for which w the reduced c_w holds (7.4).
 - *Added when the checker was written* (`experiments/rhfnband/conditions.md`): nine lines at the end of the list in section 9, from "a pair (a, b) with a ≤ 0 or a ≥ 1" to "a rho~ averaged only over the images of k". Sections 1 to 8 use these conditions, but the list did not name them.
+- *Added after the reading of the checker:* the line on x → −x in section 9. The text used it (real symmetric matrices, rho_{−G} = rho_G), but no condition asked for it. hcp, sc and fcc with our origins satisfy it.

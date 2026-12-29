@@ -95,14 +95,15 @@ def test_forged_metric():
     # The exchange of axes 1 and 2 with A = diag(1, 2, 1): every other test of the crystal passes.
     exchange = ((0, 1, 0), (1, 0, 0), (0, 0, 1))
     A = ((1, 0, 0), (0, 2, 0), (0, 0, 1))
-    group = [(crystal.ONE, (0, 0, 0)), (exchange, (0, 0, 0))]
+    minus = lambda S: tuple(tuple(-x for x in row) for row in S)
+    group = [(S, (0, 0, 0)) for S in (crystal.ONE, minus(crystal.ONE), exchange, minus(exchange))]
     rebuilt(SC, operations=group)
-    rebuilt(SC, A, group[:1])
+    rebuilt(SC, A, group[:2])
     with refused("Z4d"):
         rebuilt(SC, A, group)
     for A in (((1, 1, 0), (0, 1, 0), (0, 0, 1)), ((1, 0, 0), (0, 1, 0), (0, 0, -1))):
         with refused("Z4d-A"):
-            rebuilt(SC, A, group[:1])
+            rebuilt(SC, A, group[:2])
     # Another c/a: the operations stay isometries, and T_K of the imported code no longer belongs to A.
     A = tuple(map(tuple, HCP.A[:2])) + ((0, 0, Fr(1, 2)),)
     other = rebuilt(HCP, A)
@@ -111,6 +112,39 @@ def test_forged_metric():
     G, t = HCP.lattice.waves(j, m, 20)
     with refused("Z4d-A"):
         other.kinetic(G, t, z)
+
+
+def test_forged_inversion():
+    # The proof uses rho_-G = rho_G and W_-G = W_G. Without x -> -x among the operations a table with one coefficient
+    # changed at G and not at -G has every symmetry that is left: identity only, and the 24 rotations of the cube.
+    G, _ = SC.lattice.waves((0, 0, 0), 12, 14)
+    minus = tuple(tuple(-x for x in row) for row in crystal.ONE)
+    rotations = [(S, f) for S, f in SC.operations if crystal.det(S) == 1]
+    chosen = {S: {tuple((np.array((1, 2, 3)) @ np.array(M)).tolist()) for M in S} for S in ((crystal.ONE,), tuple(S for S, _ in rotations))}
+    for S, orbit in chosen.items():
+        W = np.array([5 + (tuple(g) in orbit) for g in G.tolist()], np.int64)
+        assert 0 < (W - 5).sum() == len(orbit) and not any(tuple(-x for x in g) in orbit for g in orbit)
+        images = [np.array(M) for M in S]
+        table = {tuple(g): w for g, w in zip(G.tolist(), W.tolist())}
+        assert all(table[tuple((g @ M).tolist())] == table[tuple(g.tolist())] for g in G for M in images)
+        with refused("even", "x -> -x"):
+            rebuilt(SC, operations=[(M, (0, 0, 0)) for M in S])
+        with refused("sym-W", "symmetry"):
+            SC.symmetric(G, W, "W")
+    # The operation with a sign makes W and rho odd at some G. The signs obey the group law.
+    with refused("even", "x -> -x"):
+        rebuilt(SC, operations=[(crystal.ONE, (0, 0, 0)), (minus, (0, 0, 1))])
+    rebuilt(SC, operations=[(crystal.ONE, (0, 0, 0)), (minus, (0, 0, 2))])
+
+
+def test_every_table_is_even():
+    # W is tested vector by vector; rho has one value per orbit, and G, -G are one orbit with one sign. At a forced zero,
+    # where the value is 0, the sign is arbitrary.
+    for c in (HCP, SC, FCC):
+        G, _ = c.lattice.waves((0, 0, 0), 12, 40)
+        (rep, sign, zero), (rep_, sign_, zero_) = c.symmetry(G), c.symmetry(-G)
+        assert np.array_equal(rep, rep_) and np.array_equal(zero, zero_)
+        assert np.array_equal(sign * (1 - zero), sign_ * (1 - zero_)) and (sign * (1 - zero)).any()
 
 
 def test_potential_and_its_forgeries():
@@ -440,6 +474,12 @@ def test_forged_weight():
         use(t=(Fr(0),))
     with refused("Z23"):
         use(r2=Fr(6))
+    # G = 0 alone. s(G) = s(0) - |G|, so it can fail alone only when the list of (Z24) is empty: below g_0 = 1 hcp has forced zeros only.
+    assert zone.short(HCP, Fr(1)) == []
+    c_K = 2 * float(grid.c)
+    use(g0=Fr(1), r2=Fr((c_K * 1.001)**2))
+    with refused("Z23", "s > 0 fails for G = (0, 0, 0)"):
+        use(g0=Fr(1), r2=Fr((c_K * 0.999)**2))
     listed = [v for v, _ in zone.short(HCP, Fr(4))]
     assert len(listed) == 16
     zone.short(HCP, Fr(4), listed)
@@ -577,11 +617,125 @@ def test_distance():
     assert zone.distance(cutoff, rounded, Fr(0), Fr(1), rounded=False) < true <= zone.distance(cutoff, rounded, Fr(0), Fr(1))
 
 
-def test_enclosure():
-    low, high = zone.enclosure(N=2, l=Fr(-3), ubar=Fr(-299, 100), A_f=Fr(1, 1000), D=(Fr(4), Fr(401, 100)), tau=Fr(1, 10**4), error=Fr(1, 100),
+@pytest.mark.parametrize("N, low_, high_", [(2, -12.0111, -11.9652), (3, -12.0114, -11.9649)])
+def test_enclosure(N, low_, high_):
+    """By hand, times 3/2. At N = 3, where 2, N, 2N and N^2 differ: -6 - 0.002 - 2.005 - 0.0006 and -5.98 + 0.002 - 2 + 0.0008 + 0.0006."""
+    low, high = zone.enclosure(N=N, l=Fr(-3), ubar=Fr(-299, 100), A_f=Fr(1, 1000), D=(Fr(4), Fr(401, 100)), tau=Fr(1, 10**4), error=Fr(1, 100),
                                alpha_=Fr(1, 50), B=Fr(1, 200), unit=arb(3) / 2)
-    assert abs(float(low) - 1.5 * (-6 - 0.002 - 2.005 - 0.0004)) < 1e-12
-    assert abs(float(high) - 1.5 * (-5.98 + 0.002 - 2 + 0.04**2 / 2 + 0.0004)) < 1e-12
+    assert abs(float(low) - low_) < 1e-12 and abs(float(high) - high_) < 1e-12
+
+
+class Ring:
+    """A crystal of one dimension on a ring of six cells: the six k-points are the whole zone, so its energy is a finite sum and dense
+    diagonalisation gives it. T = (n + k)^2, a fixed potential V and the Hartree term of N bands. Floats, no code of the checker."""
+    SIZE, KAPPA, KS = 6, 0.4, np.arange(6) / 6
+
+    def __init__(self, N):
+        self.N, self.n = N, np.arange(-self.SIZE, self.SIZE + 1)
+        self.G = np.arange(-2 * self.SIZE, 2 * self.SIZE + 1)
+        self.difference = self.n[:, None] - self.n[None] + 2 * self.SIZE
+        self.V = sum(v * (abs(self.G) == s) for s, v in ((1, -1.0), (2, 0.9), (3, 0.8)))
+        self.f = np.where(self.G == 0, 0, self.KAPPA / np.maximum(self.G**2, 1))
+
+    def square(self, rho):
+        return float((self.f * rho**2).sum())
+
+    def solve(self, rho, shift=0.0):
+        """For the operator with the Hartree potential of rho: the sum of the N lowest levels at each k, the density of the projector P on
+        them, and the energy of P from its definition 2 Tr (T + V) P + D(rho_P, rho_P)/2. shift: a constant added to V."""
+        sums, density, energy, top, over = [], np.zeros(len(self.G)), 0.0, [], []
+        for k in self.KS:
+            bare = np.diag((self.n + k)**2) + self.V[self.difference] + shift * np.eye(len(self.n))
+            levels, x = np.linalg.eigh(bare + (self.f * rho)[self.difference])
+            top.append(levels[self.N - 1])
+            over.append(levels[self.N])
+            P = x[:, :self.N] @ x[:, :self.N].T
+            sums.append(levels[:self.N].sum())
+            density += 2 * np.bincount(self.difference.ravel(), P.ravel(), len(self.G)) / len(self.KS)
+            energy += 2 * float((bare * P).sum()) / len(self.KS)
+        assert max(top) + 0.05 < min(over)                                    # one mu for all k, so P is the minimiser for this operator
+        return np.array(sums), density, energy + self.square(density) / 2
+
+    def ground(self, shift=0.0):
+        rho = np.zeros(len(self.G))
+        for _ in range(200):
+            sums, new, energy = self.solve(rho, shift)
+            change, rho = abs(new - rho).max(), (rho + new) / 2
+            if change < 1e-13:
+                break
+        assert change < 1e-12 and abs(rho[2 * self.SIZE] - 2 * self.N) < 1e-10
+        return rho, sums, energy
+
+    def ends(self, l, rho, **parts):
+        given = dict(A_f=0, tau=0, error=0, alpha_=0, B=0) | parts
+        D = Fr(self.square(rho))
+        low, high = zone.enclosure(self.N, Fr(l), Fr(l), D=(D, D), unit=arb(1), **{name: Fr(x) for name, x in given.items()})
+        return float(low), float(high)
+
+
+@pytest.mark.parametrize("N", [2, 3])
+def test_ends_of_the_enclosure_are_attained(N):
+    """(Z26): with the density of the ground state both ends are its energy. With another rho and exact levels the upper end is the energy of
+    the trial projector, also when |rho_P - rho| is split into |rho~ - rho|, alpha and 2B (three pieces of one segment)."""
+    ring = Ring(N)
+    rho, sums, energy = ring.ground()
+    for end in ring.ends(sums.mean(), rho):
+        assert abs(end - energy) < 1e-10
+    other = rho * (1 + 0.4 * (ring.G % 2)) * (ring.G != 0)
+    sums, density, trial = ring.solve(other)
+    distance = ring.square(density - other)**0.5
+    assert distance > 0.05 and trial > energy + 1e-4
+    for parts in (dict(error=distance), dict(error=distance * 0.5, alpha_=distance * 0.3, B=distance * 0.1)):
+        low, high = ring.ends(sums.mean(), other, **parts)
+        assert low < energy and abs(high - trial) < 1e-10
+
+
+@pytest.mark.parametrize("N", [2, 3])
+def test_a_large_tail_needs_its_term(N):
+    """The checker sees V, the crystal has V + w with |w| <= tau. For w = tau and w = -tau the energy moves by 2 N tau, onto an end; without
+    the term it is outside."""
+    ring, tau = Ring(N), 0.01
+    rho, sums, _ = ring.ground()
+    (low, high), (low_, high_) = ring.ends(sums.mean(), rho, tau=tau), ring.ends(sums.mean(), rho)
+    down, up = ring.ground(-tau)[2], ring.ground(tau)[2]
+    assert low - 1e-10 <= down < low_ - tau and high_ + tau < up <= high + 1e-10
+    assert abs(low - down) < 1e-10 and abs(high - up) < 1e-10
+
+
+@pytest.mark.parametrize("N", [2, 3])
+def test_error_of_a_sampled_mean(N):
+    """Levels at one of the six k-points only, and A_f = |integral of f - <f>|: the energy lies on one end. f is the sum over the N bands."""
+    ring = Ring(N)
+    rho, sums, energy = ring.ground()
+    sampled = sums[0]
+    A_f = abs(sums.mean() - sampled)
+    assert A_f > 1e-3
+    low, high = ring.ends(sampled, rho, A_f=A_f)
+    assert min(abs(low - energy), abs(high - energy)) < 1e-10 and low - 1e-10 <= energy <= high + 1e-10
+    low, high = ring.ends(sampled, rho)
+    assert not low - 1e-4 <= energy <= high + 1e-4
+
+
+def test_aliasing_counts_the_bands():
+    """A_f and B carry the factor N. Independent value: N copies of one band that do not see each other have N times its aliasing error, here
+    for W = -(cos x + cos y + cos z) and one k-point. (Z18) is far from sharp (a factor 84 here), so it takes many copies to see a missing N."""
+    pair, grid = (Fr(97, 100), Fr(3)), zone.Grid(SC, (1, 1, 1))
+    mu, eta, copies = Fr(-3, 4), Fr(2, 5), 200
+    levels = lambda k, n=np.arange(-8, 9): np.linalg.eigvals(np.diag((n + k)**2) - 0.5 * (abs(n[:, None] - n[None]) == 1))
+    # eta is allowed: on a mesh of k and of |y| <= eta one level of H(k + iy) lies left of mu and none near it.
+    part = np.arange(9) / 8
+    lines = np.array([[np.sort(levels(k + 1j * y * float(eta)).real)[:2] for k in np.arange(21) / 40] for y in part])
+    top, low, second = lines[:, :, 0].max(1), lines[:, :, 0].min(1), lines[:, :, 1].min(1)
+    inside = [(a, b, c) for a in range(9) for b in range(9) for c in range(9) if part[a]**2 + part[b]**2 + part[c]**2 <= 1]
+    assert max(top[a] + top[b] + top[c] for a, b, c in inside) < mu - 0.1
+    assert min(second[a] + low[b] + low[c] for a, b, c in inside) > mu + 0.1
+    true = copies * abs(separable(-0.5)[0] - 3 * min(levels(0.0).real))
+    one = zone.aliasing(grid, 1, pair, mu, eta, 400)
+    assert one < true <= zone.aliasing(grid, copies, pair, mu, eta, 400)
+    # N = 3 against N = 1: the ratio is 3 up to the rounding, which goes up to a multiple of 2^-80.
+    for extra in ((), (Fr(1, 100), Fr(3, 2), Fr(1))):
+        a, b = (zone.aliasing(zone.Grid(HCP, (6, 6, 4)), N, pair, mu, eta, 400, *extra) for N in (1, 3))
+        assert abs(b - 3 * a) <= Fr(4, 2**80) and a > Fr(1, 10**6)
 
 
 def test_sides():

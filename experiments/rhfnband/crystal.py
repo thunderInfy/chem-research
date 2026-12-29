@@ -68,6 +68,7 @@ class Crystal:
         self.check_group()
         self.check_signs()
         self.check_isometry()
+        self.check_inversion()
         B_inverse = inverse(B)
         codes = [times(times(B_inverse, S), B) for S, _ in self.operations]
         need(all(Fr(x).denominator == 1 for M in codes for row in M for x in row), "group", "an operation does not act on the triples")
@@ -103,6 +104,11 @@ class Crystal:
         """(Z4d) for the very A of T_K and D_eps."""
         for S, _ in self.operations:
             need(times(times(S, self.A), turn(S)) == self.A, "Z4d", f"S A S' = A fails for S = {S}")
+
+    def check_inversion(self):
+        """x -> -x, without translation or phase, is an operation. So W_-G = W_G and rho_-G = rho_G: V is real and H real symmetric."""
+        f = dict(self.operations).get(tuple(tuple(-x for x in row) for row in ONE))
+        need(f is not None and not any(x % 2 for x in f), "even", "x -> -x without a sign is not among the operations: W_-G = W_G and rho_-G = rho_G are not proven")
 
     # - triples -
 
