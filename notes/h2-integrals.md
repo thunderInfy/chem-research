@@ -1,34 +1,37 @@
 # H2: the weighted residual by the integral route
 
-**Go.** For fixed rational trial vectors of 9, 20, 42 and 78 James-Coolidge functions, N = ⟨u, u⟩, E = ⟨u, Hu⟩/N and τ = ∫ r12 |(H − E)u|²/N come out as enclosures with radii below 1e-24,
+**Go.** For fixed rational trial vectors u of 9, 20, 42 and 78 James-Coolidge functions, the norm, E = ⟨u, Hu⟩/⟨u, u⟩ and τ = ∫ r12 |(H − E)u|²/⟨u, u⟩ come out as enclosures with radii of at most 2e-32 (section 1),
 all angular numbers m and both ends included. For 78 functions this takes **7 CPU seconds**, since each quantity collapses into one 1D integral. Sampling of the same
 vectors agrees within 1.9 standard errors. The estimated width for 78 functions is 0.240 mHa.
 
+**The norm.** N = ⟨u, u⟩ is the integral of u² over d³r₁d³r₂ in bohr. Code and tables give **J = N/(4π²h⁶)**, h = R/2 = 7/10, with 4π²h⁶ = 4.6445963527... It cancels in E and τ.
+
 | rule, fixed beforehand | result |
 |---|---|
-| (i) every integral enclosed, ends included, with proof | yes: sections 2 to 4 |
+| (i) every integral enclosed, ends included, with proof | yes: proofs in sections 2 to 4; what they rest on is in section 7 |
 | (ii) integral route and sampling within 3 standard errors, at least 20 functions | yes: 78 functions, largest difference 1.6 standard errors |
 | (iii) below 20 CPU hours for a width below 0.8 mHa | yes: 7.3 CPU s measured for 78 functions, no extrapolation |
 
-What is an enclosure and what is not: N, E and τ are full enclosures for the stored vectors, *provided the code is right*; it is not a checker and nobody has verified it line by line.
-The **width is an estimate**, because the a priori constants ρ = −1.069984 and e₀ = −1.854254 still come from float quadrature for H2⁺ (`two-electron-scoping.md`, section 3).
+What is an enclosure and what is not: J, E and τ are full enclosures for the stored vectors, *provided the code is right*; it is not a checker and nobody has verified it line by line.
+The **width is an estimate**, computed in floats with ρ = −1.069984 and e₀ = −1.854254 (`two-electron-scoping.md`, section 3); these two constants are treated elsewhere, separately from this note.
 Labels: **[proven]** argument given here; **[checked]** compared with an independent calculation; **[estimate]**; **[literature]** taken over.
 Code: `experiments/twoel/h2_neumann.py` (integrals), `h2_singles.py` (single integrals), `h2_vectors.py` (vectors, sampling); tests: `tests/test_h2_integrals.py`.
 
 ## 1. Results
 
-Enclosures, shown to fewer digits than they have:
+Enclosures, shown to fewer digits than they have; radii rounded up. The tests repeat the rows for 9 and 20 functions and require radii below 1e-24.
 
-| functions | N | E | τ | width, mHa [estimate] |
-|---|---|---|---|---|
-| 9 | 1.000391615183 | −1.173419271715 | 7.80453947587e-3 | 54.4 |
-| 20 | 1.000286129453 | −1.174266203310 | 2.33897633770e-3 | 17.1 |
-| 42 | 1.000349151561 | −1.174463685783 | 1.57056482991e-4 | 1.177 |
-| 78 | 1.000343636602 | −1.174473699622 | 3.20402717152e-5 | 0.2404 |
+| functions | J | E | τ | width, mHa [estimate] | radii of J, E, τ |
+|---|---|---|---|---|---|
+| 9 | 1.000391615183 | −1.173419271715 | 7.80453947587e-3 | 54.4 | 3e-34, 6e-34, 8e-33 |
+| 20 | 1.000286129453 | −1.174266203310 | 2.33897633770e-3 | 17.1 | 6e-34, 2e-33, 2e-32 |
+| 42 | 1.000349151561 | −1.174463685783 | 1.57056482991e-4 | 1.177 | 2e-34, 4e-34, 6e-33 |
+| 78 | 1.000343636602 | −1.174473699622 | 3.20402717152e-5 | 0.2404 | 2e-34, 7e-34, 8e-33 |
 
-Sampling of the same vectors with points the fit did not see. Sample A: 16 scrambled Sobol sets of 2^16 points; sample B: 16 other sets of 2^18. In brackets (sample − integral)/standard error [checked]:
+Sampling of the same vectors with points the fit did not see. Sample A: 16 scrambled Sobol sets of 2^16 points; sample B: 16 other sets of 2^18. In brackets (sample − integral)/standard error [checked].
+The points carry weights for d³r₁d³r₂ in bohr; the weighted sum of u² estimates N and is divided by 4π²h⁶:
 
-| functions | sample | N | E | τ |
+| functions | sample | J | E | τ |
 |---|---|---|---|---|
 | 9 | A | 1.00005 ± 23e-5 (−1.5) | −1.173412 ± 24e-6 (0.3) | 7.8022e-3 ± 60e-7 (−0.4) |
 | | B | 1.00039 ± 12e-5 (0.0) | −1.173391 ± 20e-6 (1.4) | 7.8077e-3 ± 34e-7 (0.9) |
@@ -39,31 +42,61 @@ Sampling of the same vectors with points the fit did not see. Sample A: 16 scram
 | 78 | A | 1.00000 ± 22e-5 (−1.5) | −1.1744749 ± 2.2e-6 (−0.5) | 3.2080e-5 ± 6.8e-8 (0.6) |
 | | B | 1.00033 ± 12e-5 (−0.1) | −1.1744744 ± 1.7e-6 (−0.4) | 3.1997e-5 ± 3.7e-8 (−1.2) |
 
-Within a sample all rows use the same points, so the four −1.5 for N are one observation, not four. Sampling tests τ to about 0.1%; the finer check is the set of exact identities in section 5.
+Within a sample all rows use the same points, so the four values near −1.5 for J are one observation, not four. Sampling tests τ to about 0.1%; the finer check is the set of exact identities in section 5.
 
 ## 2. Reduction to one-dimensional integrals
 
 Lengths in h = R/2, R = 7/5. x = ξ, y = η, D = x² − y², w = √((x²−1)(1−y²)), ρ = 2 r12/R (here ρ is a distance), φ the relative angle, B = 2a:
-ρ² = S − 2 w₁w₂ cos φ, S = x₁² + y₁² + x₂² + y₂² − 2 − 2x₁y₁x₂y₂. An integral over space is 4π²h⁶ I, with I = ∫dx₁dy₁dx₂dy₂ ⟨F⟩_φ e^(−B(x₁+x₂)) and F containing D₁D₂.
+ρ² = S − 2 w₁w₂ cos φ, S = x₁² + y₁² + x₂² + y₂² − 2 − 2x₁y₁x₂y₂. An integral over space is 4π²h⁶ I, with I = ∫dx₁dy₁dx₂dy₂ ⟨F⟩_φ e^(−B(x₁+x₂)) and F containing D₁D₂. J is the I of u².
 
 **The integrands** [proven]. u = e^(−a(x₁+x₂)) U and Hu = e^(−a(x₁+x₂)) (P/D₁ + P′/D₂). P is a polynomial in x, y times powers ρ^q, q ≥ −1; P′ is P with the electrons exchanged. Exchange symmetry gives
 
-    N: U² D₁D₂      ⟨u,Hu⟩: 2UP D₂      r12-weighted: ρU² D₁D₂,  2ρUP D₂,  2ρP² D₂/D₁ + 2ρPP′      τ = h (T₀ − 2E T₁ + E² T₂)/N
+    J: U² D₁D₂      ⟨u,Hu⟩: 2UP D₂      r12-weighted: ρU² D₁D₂,  2ρUP D₂,  2ρP² D₂/D₁ + 2ρPP′      τ = h (T₀ − 2E T₁ + E² T₂)/J
 
-with T₂, T₁, T₀ the last three. So D₂/D₁ occurs, D₁/D₂ is its mirror image, and **electron 2 never has a denominator**. ρP² contains ρ^q with q ≥ −1.
+with T₂, T₁, T₀ the I of the last three. So D₂/D₁ occurs, D₁/D₂ is its mirror image, and **electron 2 never has a denominator**. ρP² contains ρ^q with q ≥ −1.
 
 **Angle** [proven]. Even q: ρ^(2k) averages to a polynomial. Odd q = 2k − 1: ρ^(2k)/ρ = Σ_{m≤k} G_{k,m} (w₁w₂)^m cos mφ/ρ, where, with V = (w₁w₂)²,
 G_{k,m} = ε_m Σ_{j=m, m+2, …, k} C(k,j) (−1)^j C(j,(j−m)/2) S^(k−j) V^((j−m)/2), ε₀ = 1, else 2.
 
-**Neumann's series** [literature; checked pointwise for m = 0 to 4]:
+**Neumann's series** [proven; checked pointwise for m = 0 to 4]. For x₁, x₂ > 1, x₁ ≠ x₂, and all y₁, y₂ in [−1, 1],
 
     ⟨cos mφ/ρ⟩ = Σ_{n≥m} κ (w₁w₂)^m P_n^(m)(x_<) Q_n^(m)(x_>) P_n^(m)(y₁) P_n^(m)(y₂),   κ = (−1)^m (2n+1) [(n−m)!/(n+m)!]²,   ^(m) = m-th derivative.
+
+Let Y_n(y) = (1−y²)^(m/2) P_n^(m)(y), A = (n+m)!/(n−m)! and, for x > 1, Q_n(x) = ½∫₋₁¹ P_n(v)/(x−v) dv. (Q₀ = L/2, Q₁ = xL/2 − 1, L as below, and the recurrence of P_n: the Q_n of the code.)
+
+*1. Angular functions.* Legendre's equation differentiated m times gives ((1−y²)Y_n′)′ − m²Y_n/(1−y²) = −n(n+1)Y_n. By parts, ∫Y_nY_k = (−1)^m ∫P_k [(1−y²)^m P_n^(m)]^(m); the last factor has degree n and (−1)^m A times the
+leading coefficient of P_n. So ∫Y_nY_k = 0 for k ≠ n, and ∫Y_n² = 2A/(2n+1). Completeness in L²(−1, 1): if f is orthogonal to all Y_n, n ≥ m, then (1−y²)^(m/2) f is orthogonal to all polynomials, so f = 0.
+
+*2. Radial equation.* Put electron 2 at x₂ > 1, angle 0, and c(x) = ∫⟨cos mφ/ρ⟩ Y_n(y₁) dy₁ at x₁ = x. For F smooth with compact support in (1, ∞), ψ = F(x) Y_n(y) cos mφ is smooth in space with compact support
+(w^m cos mφ is a polynomial in the Cartesian w cos φ, w sin φ). So ∫Δψ/ρ d³r = −4πψ(r₂). With d³r = D dx dy dφ, DΔ = ∂ₓ(x²−1)∂ₓ + ∂_y(1−y²)∂_y + [1/(x²−1) + 1/(1−y²)]∂_φ² and step 1 this reads
+
+    ∫ c ℓF dx = −2 Y_n(y₂) F(x₂),      ℓF = ((x²−1)F′)′ − n(n+1)F − m²F/(x²−1):
+
+ℓc = 0 on both sides of x₂, c is continuous, and (x²−1)c′ jumps by −2Y_n(y₂) there.
+
+*3. Solution.* ℓ annihilates f = (x²−1)^(m/2) P_n^(m) and g = (x²−1)^(m/2) Q_n^(m). (Q_n solves Legendre's equation: ∂ₓ(1−x²)∂ₓ = ∂_v(1−v²)∂_v on 1/(x−v), then by parts.) As x → 1, c is bounded and g is not (log(x−1) or (x−1)^(−m/2)); as x → ∞, c → 0 and f does not.
+So c = α f(x_<) g(x_>), and the jump gives αW = −2Y_n(y₂) with the constant W = (x²−1)(fg′ − f′g). Read W off at infinity: with k the leading coefficient of P_n, orthogonality gives k∫P_n vⁿ = 2/(2n+1), so Q_n = x^(−n−1)/(k(2n+1)) + ..., a power series in 1/x. Then
+f ~ k n!/(n−m)! xⁿ, g ~ (−1)^m (n+m)!/(n! k (2n+1)) x^(−n−1), hence W = −(2n+1)(−1)^m A/(2n+1) = (−1)^(m+1) A and α = 2(−1)^m Y_n(y₂)/A.
+
+*4. Constant.* In L²(dy₁) the average is Σ c Y_n(y₁)(2n+1)/(2A). The constants give κ, the four square roots (w₁w₂)^m.
+
+*5. Convergence.* Put a(x) = x + √(x²−1). On [−1, 1], |P_n^(m)| ≤ n^(2m) (Markov). For x > 1, P_n ≤ a(x)ⁿ (Laplace's integral), and P_n^(m) ≤ (n/(x−1))^m a(x)ⁿ since all zeros of P_n and its derivatives are in (−1, 1). Rodrigues' formula and n integrations by parts give
+Q_n(x) = 2^(−n−1) ∫(1−v²)ⁿ/(x−v)^(n+1) dv, and (1−v²)/(2(x−v)) ≤ 1/a(x), so |Q_n^(m)| ≤ (n+m)^m (x−1)^(−m−1) a(x)^(−n). The n-th term is at most C (2n+1)(n+m)^(6m) qⁿ with q = a(x_<)/a(x_>) < 1 and C depending on m, x₁, x₂ only:
+geometric convergence, **uniform in y₁, y₂**, locally uniform in x₁ ≠ x₂. So the sum is continuous in y₁ and equals the average at every point, not just in L². ∎
+*Not uniform* up to x₁ = x₂, where q → 1. At x₁ = x₂, y₁ = y₂ (w > 0) the average itself is +∞ for every m, as 1/ρ ~ const/|φ|.
 
 *m > 0:* the factor (w₁w₂)^m from the angle meets the one in the series. The product is V^m, a polynomial, so no half-integer power is left; each electron gets (x²−1)^m (1−y²)^m.
 
 **The sum stops, for every term** [proven]. The y₂ integral is ∫(1−y²)^m P_n^(m)(y) y^d dy. Integrate by parts m times; the boundary terms vanish because of (1−y²)^m. What is left is P_n against a polynomial of degree m + d: zero for
 n > m + d, and by parity for n + m + d odd. This holds for m = 0 and m > 0 alike and needs no denominator for electron 2, which is the case. For 78 functions n goes up to 14 (m = 0) and 8 (m = 6).
-*Exchange of sum and integral:* for x₁ ≠ x₂ the series converges geometrically, uniformly in y₁, y₂ [literature]; x₁ = x₂ has measure zero; the full integrand is absolutely integrable, so Fubini applies.
+
+**Exchange of sum and integral** [proven]. We do not sum term by term over the whole domain; integrability of the full integrand would not justify that.
+*Majorant.* Before the series is used, F is a finite sum of polynomials times ρ^q or (w₁w₂)^m cos mφ/ρ, q ≥ −1, with weight 1 or 1/D₁. As ρ ≤ x₁ + x₂ and w ≤ x, half of the exponential absorbs the growth: each term is at most C e^(−B(x₁+x₂)/2) (1+1/ρ)(1+1/D₁). In space dx dy dφ = d³r/D and
+x ≥ |r|, so with b = B/2 it remains to bound ∫∫ e^(−b|r₁|−b|r₂|) (1/D₁ + 1/D₁²)(1+1/ρ)/D₂ d³r₁d³r₂. D is the product of the distances to the nuclei: 1/D and 1/D² are locally integrable, and bounded far away. For every r₁, 1/(D₂ρ) ≤ ½(1/D₂² + 1/ρ²) and
+∫e^(−b|r₂|)/ρ² d³r₂ ≤ 4π + ∫e^(−b|r₂|) d³r₂ (ρ < 1, ρ > 1). So the r₂ integral is bounded *uniformly in r₁*, simultaneous coalescences included, and the r₁ integral is finite.
+*Order.* By Fubini for this function, integrate over φ, y₂, y₁ first; x₁ = x₂ has measure zero. At fixed x₁ ≠ x₂, both > 1, the convergence is uniform in y₁, y₂ and D₁ ≥ x₁² − 1 > 0, so y₂ may be integrated term by term. This removes the whole tail n > m + d, with a cutoff
+independent of x₁, x₂. Each of the finitely many terms left is, after y₁, at most a polynomial times (1+L(x₁))(1+L(x_>)) e^(−B(x₁+x₂)), integrable as L is logarithmic at 1; so they may be integrated one by one.
+*Diagonal.* The kernel diverges at x₁ = x₂, y₁ = y₂. This does no harm: the series is not used at x₁ = x₂, and by the majorant the part with |x₁ − x₂| < ε tends to 0 with ε.
 
 **y₁** [proven]. With f(y) = (1−y²)^m P_n^(m)(y) y^b, even: ∫f/(x²−y²) dy = f(x) L/x − M(x), L = log((x+1)/(x−1)), M(x) = ∫(f(x)−f(y))/(x²−y²) dy, a polynomial.
 
@@ -82,7 +115,7 @@ with eight rational polynomials: **one integral for each of the five quantities,
 
 ## 3. Cancellation at large ξ
 
-(x²−1)^m Q_n^(m) decays like x^(m−n−1), but pL/2 and w̃ grow like x^(n+m). In (*) the polynomials are exact, so cancellation happens in one place, the final evaluation of the bracket. We estimate it from the sum of the
+(x²−1)^m Q_n^(m) decays like x^(m−n−1), but pL/2 and w̃ grow like x^(n+m−1), as p has degree n+m and L ~ 2/x (n = m = 0: w̃ = 0, nothing cancels). In (*) the polynomials are exact, so cancellation happens in one place, the final evaluation of the bracket. We estimate it from the sum of the
 absolute terms and raise the precision: 5 to 98 bits are lost, and we use 195 to 287. The estimate chooses the precision and is not part of the proof; were it wrong, the ball would be wide, not false.
 
 ## 4. The two ends
@@ -98,7 +131,8 @@ Let σ(t) = Σ_i σ_i t^i, σ_i the sum over the eight polynomials of the absolu
 *Proof.* L ≤ 2/t ≤ 1. Bt ≥ 1, so Ē ≤ e^(−Bt)/(Bt) ≤ 1, and |L − Ē| ≤ 1. Ē′ ≤ 1/(B(t+2)) ≤ 1. The prefactor is at most e^(−Bt). ∎
 
 Values in the twenty integrals of section 1, to be compared with a tolerance of 2^−110 = 7.7e-34: δ = e^(−88) or e^(−96), bound between 3.3e-37 and 7.3e-34; T = e^4 to e^4.75 (55 to 116), bound between 2.9e-45 and 4.6e-34. Both are
-added to the radius. The assumption B ≥ 2/3 holds with room (B = 1.8 to 2.2).
+added to the radius. The assumption B ≥ 2/3 holds with room (B = 1.8 to 2.2). The code checks these
+assumptions on B, δ and T at run time; it also refuses a ball that is not finite and a J that is not certainly positive.
 
 ## 5. Tests of the parts [checked]
 
@@ -108,6 +142,8 @@ added to the radius. The assumption B ≥ 2/3 holds with room (B = 1.8 to 2.2).
 - **The older m = 0 code** `h2_integral.py`, which organises the x₂ integral differently: agreement to 24 digits.
 - **Hamiltonian**: P/D₁ + P′/D₂ against `h2.py` at random points; ⟨f, Hg⟩ = ⟨Hf, g⟩ for two different functions with r12.
 - **Residual**: P → P + D₁K with K odd under exchange leaves Hu unchanged but changes both parts of 2ρP²D₂/D₁ + 2ρPP′; the sum stays the same.
+- **Norm**: for u = r12 e^(−ξ₁−ξ₂) J = 2h² ∫∫D e^(−2x) · ∫∫D(x²+y²−1) e^(−2x) = 2h² (13/6)(122/15) e^(−4) = (38857/2250) e^(−4). The code gives this to 18 digits, and
+  4π²h⁶J agrees to 1e-6 with N from a quadrature in spherical coordinates in bohr, which does not use section 2.
 - **Ends**: the integral of the absolute value over a piece of each end is below its bound.
 
 ## 6. Cost
@@ -126,8 +162,8 @@ One integral takes 0.7 to 2.2 s, about 2,900 to 4,200 evaluations of the integra
 
 ## 7. What is not settled
 
-1. ρ and e₀ need enclosures of the two lowest H2⁺ levels at R = 7/5. Until then no H2 interval is proven, whatever the accuracy of τ.
-2. Neumann's series with these constants, and its uniform convergence, are taken from the literature and checked numerically, not proven here. A checker must cite or prove them.
-3. The factor κ, the y₁ quotient formula and the ends rest on our derivation and on the tests above; nobody else has read them. The step to read most carefully is the exchange of sum and integral.
+1. ρ and e₀, needed to turn E and τ into a lower bound, are treated elsewhere, separately from this note.
+2. The proofs use textbook facts: ∫Δψ/ρ = −4πψ, Rodrigues' formula, Laplace's integral, orthogonality of the P_n, Markov's inequality, Abramowitz and Stegun 5.1.20. A checker must cite or prove them.
+3. That the code computes these formulas is checked by section 5, not proven. Sampling would show an error common to note and code only if it exceeds about 0.1% of τ.
 4. That u lies in the domain of H, and the weighted bound itself, are taken from the scoping note.
 5. FLINT is trusted: `acb.integral`, E₁, log, exp, and rational polynomials. A checker with its own arithmetic would have to replace these.
