@@ -136,6 +136,9 @@ class Reactor:
         self.start = {n: Fraction(moles.get(n, 0)) / total * density for n in self.names}
 
         data = {n: thermo.species[n] for n in self.names}
+        for n, s in data.items():
+            if s.phase != "G":
+                raise ValueError(f"species {n} has the phase {s.phase!r} in the thermo file: only gases, phase 'G', are supported")
         low, high = [Fraction(0)], []
         self.nasa = {}
         for n, s in data.items():
@@ -186,7 +189,7 @@ class Reactor:
         data = dict(zip(r.keywords, r.data))
         if len(data) != len(r.keywords) or set(data) - {"LOW", "TROE"} or r.falloff != ("LOW" in data) or "TROE" in data and not r.falloff:
             raise ValueError(f"line {r.line}: this rate form is not supported")
-        if r.falloff and r.equation.count("(+M)") + r.equation.count("(+m)") != 2:
+        if r.falloff and r.collider != "M":
             raise ValueError(f"line {r.line}: a falloff reaction with one named collider is not supported")
         if r.falloff and ("M" in r.left or "M" in r.right):
             raise ValueError(f"line {r.line}: a falloff reaction with a third body besides (+M) is not supported")

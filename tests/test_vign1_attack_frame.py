@@ -762,6 +762,44 @@ def test_thermo_data_in_the_mechanism_file_are_not_ignored(tmp_path):
     assert reactor_of({**stated, "thermo": files[0].sha256}, files[0], files[0])
 
 
+@pytest.mark.parametrize("third, reaction, collider", [
+    ("C", "2A(+M)=D2(+M)", "M"), ("C", "2A(+m)=D2(+m)", "M"),
+    ("C", "2A(+C)=D2(+C)", "C"),  # was refused before
+    ("C(+M)", "2A(+C(+M))=D2(+C(+M))", "C(+M)"),
+    ("C(+M)X", "2A+C(+M)X(+B)=D2+C(+M)X(+B)", "B")])
+def test_a_named_collider_is_not_the_general_third_body(tmp_path, third, reaction, collider):
+    """Only (+M) makes every species a collider. We counted "(+M)" in the text of the equation, so a species with (+M) in its name
+    passed as M. The reader had it right."""
+    files, stated = made_up_files(tmp_path, f"{reaction} 1.0E13 0 0\nLOW/1.0E16 0 0/", third)
+    assert read_mechanism(files[0].columns).reactions[0].collider == collider
+    if collider == "M":
+        assert set(reactor_of(stated, *files).reactions[0]["third"]) == {"A", "B", "D2"}
+        return
+    with pytest.raises(ValueError, match="line 8: a falloff reaction with one named collider is not supported"):
+        reactor_of(stated, *files)
+
+
+@pytest.mark.parametrize("phase", ["L", "S", "", "g"])
+@pytest.mark.parametrize("name, role", [("D2", "reacts"), ("B", "does not react"), ("C", "is not used")])
+def test_a_species_that_is_not_a_gas_is_refused(tmp_path, name, role, phase):
+    """Column 45 of a thermo entry holds the phase. The reactor treated every species as an ideal gas, also liquids and solids. An entry
+    that the reactor does not use may have any phase; a library for many mechanisms has such entries."""
+    files, stated = made_up_files(tmp_path, "2A=>D2 1.0E13 0 0")
+    path = tmp_path / "thermo.txt"
+    lines = path.read_text().split("\n")
+    at, = (i for i, line in enumerate(lines) if line.split()[:1] == [name])
+    assert lines[at][44] == "G"
+    lines[at] = lines[at][:44] + (phase or " ") + lines[at][45:]
+    path.write_text("\n".join(lines))
+    files = sources([files[0], path])
+    stated = {**stated, "thermo": files[1].sha256}
+    if role == "is not used" or phase == "g":  # the reader folds the case
+        assert reactor_of(stated, *files)
+        return
+    with pytest.raises(ValueError, match=f"{name} has the phase '{phase}'.*only gases"):
+        reactor_of(stated, *files)
+
+
 def other_file(name):
     """The mechanism with one prefactor doubled, or the thermo file with another heat of formation."""
     index = ["mechanism", "thermo"].index(name)
