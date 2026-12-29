@@ -29,6 +29,7 @@ def enclosed(kind, over, powers, bits=70):
 
 
 def points(log2n, seed):
+    """Coordinates, w1 w2 exp(i phi), rho, and weights for the measure dx1 dy1 dx2 dy2 (average over phi) D1 D2."""
     r1, r2, w = h2.sample(log2n, seed)
     half = h2.R / 2
     coords = []
@@ -36,7 +37,7 @@ def points(log2n, seed):
         ra, rb = (np.linalg.norm(r - A, axis=1) for A in h2.NUCLEI)
         coords += [(ra + rb) / (2 * half), (ra - rb) / (2 * half)]
     turn = (r1[:, 0] + 1j * r1[:, 1]) * (r2[:, 0] - 1j * r2[:, 1]) / half ** 2      # w1 w2 exp(i phi)
-    return coords, turn, np.linalg.norm(r1 - r2, axis=1) / half, w / (4 * np.pi ** 2 * half ** 6)
+    return coords, turn, np.linalg.norm(r1 - r2, axis=1) / half, w / float(hn.space_factor())
 
 
 def sampled(kinds, log2n=16, seeds=range(30, 46)):

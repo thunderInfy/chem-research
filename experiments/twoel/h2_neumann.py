@@ -2,16 +2,18 @@
 
 For u = sum over terms c (m,n,j,k,p) of [xi1^m xi2^n eta1^j eta2^k r12^p + (1 <-> 2)] exp(-a (xi1 + xi2)), with
 rational c and a, this computes
-    N = (u, u),  E = (u, Hu)/N,  tau = int r12 |(H - E)u|^2 / N
-at R = 7/5 bohr. Derivation, bounds for the ends and results: notes/h2-integrals.md.
+    J = N/(4 pi^2 h^6),  E = (u, Hu)/N,  tau = int r12 |(H - E)u|^2 / N,      N = (u, u), h = R/2,
+at R = 7/5 bohr. N is the integral of u^2 over d^3r1 d^3r2 in bohr; J is the same in the units below.
+Derivation, bounds for the ends and results: notes/h2-integrals.md.
 
 Units: lengths in R/2, rho = 2 r12/R; x = xi, y = eta, D = x^2 - y^2. An integral here means
     I = int dx1 dy1 dx2 dy2 (average over the relative angle) F exp(-B (x1 + x2)) [1 or 1/D1],   B = 2a,
-so a six-dimensional integral over space is 4 pi^2 (R/2)^6 I with F containing D1 D2.
+so a six-dimensional integral over space is 4 pi^2 h^6 I (space_factor) with F containing D1 D2; J is the I of u^2.
 F is a dict {q: polynomial in x1, y1, x2, y2}, meaning sum over q of polynomial * rho^q, q >= -1.
 
 All algebra is exact (rational numbers); the last step is one call of FLINT's acb.integral plus the proven
-bounds for the two ends. Every returned ball is a full enclosure, provided this code is right.
+bounds for the two ends. Every returned ball is a full enclosure, provided this code is right. What the bounds assume is
+checked at run time, and a ball that is not finite or a J that may be zero raises an error.
 
     uv run python experiments/twoel/h2_neumann.py experiments/twoel/vectors/h2-omega3.json
 """
@@ -35,6 +37,17 @@ S = X1 ** 2 + Y1 ** 2 + X2 ** 2 + Y2 ** 2 - 2 - 2 * X1 * Y1 * X2 * Y2     # rho^
 V = (X1 ** 2 - 1) * (1 - Y1 ** 2) * (X2 ** 2 - 1) * (1 - Y2 ** 2)         # (w1 w2)^2
 R = fmpq(7, 5)
 X = fmpq_poly([0, 1])
+
+
+def space_factor():
+    """N/J = 4 pi^2 h^6, h = R/2: 2 pi for the common rotation, 2 pi for the average over the angle, h^3 per electron."""
+    return 4 * arb.pi() ** 2 * (arb(R) / 2) ** 6
+
+
+def finite(ball, name):
+    if not ball.is_finite():
+        raise ArithmeticError(f"no finite enclosure of {name}")
+    return ball
 
 
 # ---------------------------------------------------------------- polynomials times powers of rho
@@ -281,13 +294,15 @@ class Reduced:
 
     def lower_end(self, delta, size):
         """Bound for the absolute value of the part from 0 to delta, delta at most 1/B, B at least 2/3 (note, section 4)."""
-        assert delta * arb(self.B) <= 1 and delta <= 1 and self.B >= fmpq(2, 3)
+        if not (delta > 0 and delta <= 1 and delta * arb(self.B) <= 1 and self.B >= fmpq(2, 3)):
+            raise ValueError("the bound near xi1 = 1 needs 0 < delta <= min(1, 1/B) and B >= 2/3")
         ell = (3 / delta).log()
         return size(delta) * delta * ((ell + 1) ** 2 + 1)
 
     def upper_end(self, T, size):
         """Bound for the absolute value of the part from T on, T at least 2 and 1/B (note, section 4)."""
-        assert T >= 2 and T * arb(self.B) >= 1
+        if not (self.B > 0 and T >= 2 and T * arb(self.B) >= 1):
+            raise ValueError("the bound for large xi1 needs B > 0 and T >= max(2, 1/B)")
         carry, value = arb(0), arb(0)
         c, B = size.coeffs(), arb(self.B)
         for i in range(len(c) - 1, -1, -1):
@@ -336,7 +351,7 @@ class Reduced:
             self.calls = 0
             middle = acb.integral(self.integrand(), -arb(high), arb(low), rel_tol=goal, abs_tol=goal,
                                   eval_limit=10 ** 6).real
-            out = middle + sum(arb(0, e.upper()) for e in ends)
+            out = finite(middle + sum(arb(0, e.upper()) for e in ends), "the integral")
             self.info = dict(prec=ctx.prec, loss=round(loss), low=low, high=float(high), lower_end=float(ends[0]),
                              upper_end=float(ends[1]), middle_radius=float(middle.rad()), calls=self.calls,
                              degree=max(p.degree() for p in self.k.values()), cpu=time.process_time() - start)
@@ -367,7 +382,7 @@ def neumann_part(m, H, B, over_D1=False, bits=110):
     return undo(out.enclose(bits), B)
 
 
-# ---------------------------------------------------------------- N, E, tau
+# ---------------------------------------------------------------- J, E, tau
 
 def residual_parts(P):
     """rho |P/D1 + P'/D2|^2 D1 D2, P' = swap(P), as a list of (F, over_D1)."""
@@ -376,7 +391,7 @@ def residual_parts(P):
 
 
 def quantities(terms, coefficients, a, log=print, bits=110):
-    """N, (u, Hu)/N, tau as balls. Five integrals: of 1 and H, and of rho times 1, H, H^2."""
+    """J = N/space_factor(), (u, Hu)/N, tau as balls. Five integrals: of 1 and H, and of rho times 1, H, H^2."""
     a = fmpq(a)
     clock = [time.process_time()]
 
@@ -405,18 +420,31 @@ def quantities(terms, coefficients, a, log=print, bits=110):
         log(f"    {info[name]}")
     before = ctx.prec
     ctx.prec = 300
-    N = value["1"]
-    E = value["H"] / N
-    tau = arb(R) / 2 * (value["rHH"] - 2 * E * value["rH"] + E * E * value["r"]) / N
+    J = value["1"]                     # all five carry the factor exp(4a), which cancels in E and tau
+    if not J > 0:
+        raise ArithmeticError("the enclosure of J is not certainly positive")
+    E = value["H"] / J
+    tau = arb(R) / 2 * (value["rHH"] - 2 * E * value["rH"] + E * E * value["r"]) / J
     ctx.prec = before
-    return dict(N=undo(N, 2 * a), E=E, tau=tau, info=info, cpu=clock[-1] - clock[0])
+    return dict(J=finite(undo(J, 2 * a), "J"), E=finite(E, "E"), tau=finite(tau, "tau"), info=info,
+                cpu=clock[-1] - clock[0])
+
+
+def refuse(token):
+    raise ValueError(f"{token}: write decimals as strings, a bare JSON number would pass through binary floating point")
+
+
+def exact(x):
+    """A rational number from a string (decimal or p/q) or an integer."""
+    if type(x) not in (str, int):
+        raise ValueError(f"{x!r} is neither a string nor an integer")
+    return fmpq(*Fraction(x).as_integer_ratio())
 
 
 def load(path):
     with open(path) as f:
-        data = json.load(f)
-    c = [fmpq(*Fraction(x).as_integer_ratio()) for x in data["coefficients"]]      # exact decimals
-    return [tuple(t) for t in data["terms"]], c, fmpq(*map(int, data["a"].split("/")))
+        data = json.load(f, parse_float=refuse, parse_constant=refuse)
+    return [tuple(t) for t in data["terms"]], [exact(x) for x in data["coefficients"]], exact(data["a"])
 
 
 def main(paths):
@@ -424,8 +452,8 @@ def main(paths):
         terms, c, a = load(path)
         print(f"{path}: {len(terms)} functions, a = {a}", flush=True)
         out = quantities(terms, c, a, log=lambda s: print(s, flush=True))
-        for name in ("N", "E", "tau"):
-            print(f"  {name:3s} = {out[name].str(25)}")
+        for name in ("J", "E", "tau"):
+            print(f"  {name:3s} = {out[name].str(25)}   radius {float(out[name].rad()):.1e}")
         width = 1000 * (float(out["E"]) - h2.weighted_bound(float(out["E"]), float(out["tau"])))
         print(f"  width with the float constants of h2.py: {width:.4f} mHa")
         print(f"  CPU {out['cpu']:.1f} s", flush=True)

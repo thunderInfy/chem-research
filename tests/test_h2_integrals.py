@@ -143,11 +143,69 @@ def test_bounds_of_the_ends_hold():
     assert 0 < piece(-3.5, -2) < float(red.upper_end(hn.arb(2).exp(), size))
 
 
-def test_fixed_vector_against_sampling():
-    terms, c, a = hn.load(DIR / "vectors" / "h2-omega3.json")
-    out = hn.quantities(terms, c, a, log=lambda text: None, bits=60)
-    mean, error = vectors.sample(3, 13)
-    for name, m, s in zip(("N", "E", "tau"), mean, error):
-        assert float(out[name].rad()) < 1e-12
+def test_norm_of_r12_times_exponentials():
+    # u = r12 exp(-xi1 - xi2): J = 2 h^2 (13/6)(122/15) e^-4, and N is the integral over space in bohr
+    J = hn.quantities([(0, 0, 0, 0, 1)], [hn.fmpq(1, 2)], 1, log=lambda text: None, bits=70)["J"]
+    assert same(J, hn.arb(hn.fmpq(38857, 2250)) * hn.arb(-4).exp())
+    # N without prolate coordinates: r12^2 = r1^2 + r2^2 - 2 r1.r2 and the last term integrates to 0,
+    # so N = 2 M0 M2 with Mk = int |r|^k exp(-2 xi) d^3r, in spherical coordinates about the midpoint of the nuclei
+    z, w = np.polynomial.legendre.leggauss(200)
+    h = h2.R / 2
+    moments = np.zeros(2)
+    for low, high in ((0, h), (h, 5 * h), (5 * h, 30 * h)):
+        r, cos = (low + high) / 2 + (high - low) / 2 * z[:, None], (1 + z) / 2           # the half cos > 0, twice
+        focal = [np.sqrt(r * r + h * h + 2 * sign * r * h * cos) for sign in (1, -1)]
+        weight = 2 * np.pi * r * r * np.exp(-2 * sum(focal) / h2.R) * w[:, None] * (high - low) / 2 * w
+        moments += [weight.sum(), (weight * r * r).sum()]
+    assert float(hn.space_factor() * J) == pytest.approx(2 * moments[0] * moments[1], rel=1e-6)
+    assert float(hn.space_factor()) == pytest.approx(4.64459635273505, rel=1e-14)
+
+
+def test_hypotheses_of_the_ends_are_checked():
+    red, size = hn.Reduced(B), hn.arb_poly([1])
+    for delta in (0, 0.6, 2, hn.arb(0.5, 0.01), hn.arb("nan")):
+        with pytest.raises(ValueError):
+            red.lower_end(hn.arb(delta), size)
+    with pytest.raises(ValueError):
+        hn.Reduced(hn.fmpq(1, 2)).lower_end(hn.arb(0.01), size)
+    for T in (1.9, hn.arb(2, 0.01), hn.arb("nan")):
+        with pytest.raises(ValueError):
+            red.upper_end(hn.arb(T), size)
+    with pytest.raises(ValueError):
+        hn.Reduced(hn.fmpq(1, 10)).upper_end(hn.arb(5), size)
+
+
+def test_useless_balls_are_refused(monkeypatch):
+    with pytest.raises(ArithmeticError, match="positive"):
+        hn.quantities([(0, 0, 0, 0, 0)], [0], 1, log=lambda text: None, bits=20)
+    monkeypatch.setattr(hn.Reduced, "integrand", lambda self: lambda y, analytic: hn.acb("nan"))
+    with pytest.raises(ArithmeticError, match="finite"):
+        hn.integral({0: F}, B, bits=20)
+
+
+def test_decimals_are_read_exactly(tmp_path):
+    file = tmp_path / "vector.json"
+    text = '{"terms": [[0, 0, 0, 0, 0]], "coefficients": [%s], "a": %s}'
+    file.write_text(text % ('"0.1", "-1e-3", 2', '"9/10"'))
+    assert hn.load(file)[1:] == ([hn.fmpq(1, 10), hn.fmpq(-1, 1000), hn.fmpq(2)], hn.fmpq(9, 10))
+    for c, a in (("0.1", '"1"'), ("1e3", '"1"'), ("NaN", '"1"'), ("true", '"1"'), ('"0.1"', "0.9")):
+        file.write_text(text % (c, a))
+        with pytest.raises(ValueError):
+            hn.load(file)
+
+
+# as printed by h2_neumann.py
+PRINTED = {2: ("1.000391615183302383523605", "-1.173419271714891606312292", "0.007804539475867917348148952"),
+           3: ("1.000286129452826398081374", "-1.174266203310415375702071", "0.002338976337696148247386809")}
+
+
+@pytest.mark.parametrize("omega", PRINTED)
+def test_fixed_vector(omega):
+    terms, c, a = hn.load(DIR / "vectors" / f"h2-omega{omega}.json")
+    out = hn.quantities(terms, c, a, log=lambda text: None)
+    mean, error = vectors.sample(omega, 13)
+    for name, digits, m, s in zip(("J", "E", "tau"), PRINTED[omega], mean, error):
+        assert out[name].rad() < 1e-24
+        assert abs(out[name] - hn.arb(digits)) < 1e-24
         assert abs(m - float(out[name])) < 4 * s
     assert float(out["E"]) > h2.EXACT
