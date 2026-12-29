@@ -1,0 +1,138 @@
+[E200]
+Ecut_Ha = 200
+fft_size = [72, 72, 120]
+largest_residual_Ha = 8.983708658625664e-10
+peak_memory_GB = 1.27
+
+    [E200.cut]
+    0_0_0 = -0.47193552289671703
+    0_3_2 = -0.43973096785559607
+    2_9_4 = -0.22935082016823738
+    5_5_1 = -0.24895546222295625
+
+    [E200.full]
+    0_0_0 = -0.47193552289682966
+    0_3_2 = -0.439730967855707
+    2_9_4 = -0.22935082016837607
+    5_5_1 = -0.24895546222309128
+
+[E300]
+Ecut_Ha = 300
+fft_size = [90, 90, 144]
+largest_residual_Ha = 9.774136773997214e-10
+peak_memory_GB = 2.13
+
+    [E300.cut]
+    0_0_0 = -0.47194376532335
+    0_3_2 = -0.43973925024577903
+    2_9_4 = -0.22936114860390563
+    5_5_1 = -0.24896553972017063
+
+    [E300.full]
+    0_0_0 = -0.471943765323606
+    0_3_2 = -0.43973925024603966
+    2_9_4 = -0.22936114860422757
+    5_5_1 = -0.24896553972048746
+
+[E350]
+Ecut_Ha = 350
+fft_size = [96, 96, 150]
+largest_residual_Ha = 8.964471734788337e-10
+peak_memory_GB = 2.47
+
+    [E350.cut]
+    0_0_0 = -0.4719438722767848
+    0_3_2 = -0.4397393605068722
+    2_9_4 = -0.22936128592453034
+    5_5_1 = -0.24896567387234436
+
+    [E350.full]
+    0_0_0 = -0.47194387227708656
+    0_3_2 = -0.4397393605071758
+    2_9_4 = -0.2293612859249092
+    5_5_1 = -0.24896567387271418
+
+[checks.E200]
+coefficients = 109675
+density_at_atom = 1.6043467080267113
+density_at_empty_site = 0.0028227812482886816
+electrons = 4.0
+largest_G2 = 710.8333333333337
+lowest_on_grid = 0.0013772798442971217
+relative_asymmetry = 9.688131790334544e-16
+relative_asymmetry_with_wrong_signs = 0.9985126857371228
+symmetries = 24
+
+[checks.E300]
+coefficients = 109675
+density_at_atom = 1.6043467080267113
+density_at_empty_site = 0.0028227812482886816
+electrons = 3.9999999999999996
+largest_G2 = 710.8333333333337
+lowest_on_grid = 0.0013772798442971174
+relative_asymmetry = 6.920094135953246e-16
+relative_asymmetry_with_wrong_signs = 0.9985126857371228
+symmetries = 24
+
+[checks.E350]
+coefficients = 109675
+density_at_atom = 1.6043467080267113
+density_at_empty_site = 0.0028227812482886816
+electrons = 4.0
+largest_G2 = 710.8333333333337
+lowest_on_grid = 0.0013772798442970996
+relative_asymmetry = 6.973048161105026e-16
+relative_asymmetry_with_wrong_signs = 0.9985126857371227
+symmetries = 24
+
+[comparison.0_0_0]
+cut_minus_l = 1.6378321521237638e-7
+cutoff_error = 1.0695343483080322e-7
+full_minus_cut = -3.0175861809311755e-13
+inside_cut = true
+inside_full = true
+l = -0.47194403606
+own_density_minus_ours_E200 = -4.3972280293069765e-6
+own_density_minus_ours_E350 = 1.0688574016981534e-6
+ubar = -0.471943867797
+ubar_minus_cut = 4.479784820876631e-9
+
+[comparison.0_3_2]
+cut_minus_l = 1.643831278319574e-7
+cutoff_error = 1.1026109314471455e-7
+full_minus_cut = -3.036459972349803e-13
+inside_cut = true
+inside_full = true
+l = -0.43973952489
+own_density_minus_ours_E200 = -4.4701963325954885e-6
+own_density_minus_ours_E350 = 1.088813764649199e-6
+ubar = -0.439739355973
+ubar_minus_cut = 4.533872166589958e-9
+
+[comparison.2_9_4]
+cut_minus_l = 1.9371146967039898e-7
+cutoff_error = 1.373206247046177e-7
+full_minus_cut = -3.7886360715333467e-13
+inside_cut = true
+inside_full = true
+l = -0.229361479636
+own_density_minus_ours_E200 = -5.491336635660149e-6
+own_density_minus_ours_E350 = 1.3503087402944036e-6
+ubar = -0.229361281315
+ubar_minus_cut = 4.60953034076006e-9
+
+[comparison.5_5_1]
+cut_minus_l = 2.0306165562922196e-7
+cutoff_error = 1.34152173730806e-7
+full_minus_cut = -3.6981528950263964e-13
+inside_cut = true
+inside_full = true
+l = -0.248965876934
+own_density_minus_ours_E200 = -5.3706186876611994e-6
+own_density_minus_ours_E350 = 1.3196498059309114e-6
+ubar = -0.248965669345
+ubar_minus_cut = 4.527344360516494e-9
+
+[versions]
+DFTK = "0.8.2"
+Julia = "1.10.14"
