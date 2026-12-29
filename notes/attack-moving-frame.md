@@ -1,5 +1,24 @@
 # Attack on the moving-frame checker for ignition delays
 
+**Repaired on 2026-12-29.** The rest of this note is the record of the attack and describes the checkers as they were then.
+
+- *Finding 1, the hole.* `check.py` and `check_frame.py` open the certificate, the mechanism and the thermo file once each (`src/chemcert/source.py`). The hash, the parser
+  and the printed remarks get the same bytes. The pipe of `attack_two_readings.py` now gives UNKNOWN. The checkers of balances and of collision
+  rates and the survey had the same pattern and are repaired in the same way.
+- *Finding 2.* The reader (`src/chemcert/reader.py`) refuses a coefficient of M other than 1 and names the line.
+- *Finding 3.* A worker process that dies ends the run with UNKNOWN and exit code 1. `tick` may be at most 1000 and the exponents at most 10 000 (in our certificates: 100, and 141 to 203).
+  MemoryError and RecursionError give UNKNOWN. If the C library behind python-flint cannot get memory it may end the process instead: no verdict then, but with one process also no UNKNOWN.
+- *Finding 4.* The printed width is not below the difference of the printed ends, and the margins are labelled as plain doubles, not certified.
+- *Finding 5* is still assumed, and `validated-ignition.md` now says so.
+- *Base64.* The frames are accepted only in the spelling that `b64encode` gives. Before, "AAAA" appended to the text passed on one machine and was refused on another. The Python version is not the
+  reason: 3.12.15, 3.13.16 and 3.14.8 all refuse it after a "=", and all accept it where the text has none. Whether there is one depends on the length of the compressed frames, and
+  that changes with the processor, because the test computes them in floats (2124, 2184 or 2280 bytes with three OpenBLAS kernels here). That this happened on the other machine is inferred, not tested.
+- *Sentences.* The table below was checked against the code and `validated-ignition.md` was changed. The jump in lines 105 and 201 is exactly 0 for methane too.
+- *Still open.* No forged versions of the methane certificate were tried. f and J for GRI-Mech 3.0 are now compared, in `validated-ignition.md`, section 4.
+  `attack_cantera.py` takes the differences for J at slightly other amounts than in the table below (by 1e-21 mol/cm³), so its J values are not the same digits (7.8e-11 to 1.4e-9 now).
+
+No bound, inequality or rounding was changed. The reruns with the repaired checker are in `validated-ignition.md`, section 4.
+
 **One hole, and it is not in the mathematics.** `check_frame.py` opens the mechanism file twice, once for its SHA-256 and once for the reactions.
 If the two readings differ, it prints VERIFIED for a mechanism that it did not use. A named pipe does this every time, without a race. With
 ordinary files that nobody changes during the run, no attack made it say VERIFIED for something false.
