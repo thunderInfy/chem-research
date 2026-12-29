@@ -1,0 +1,59 @@
+{
+  "name": "helium-fcc",
+  "model": {
+    "theory": {
+      "method": "reduced Hartree-Fock",
+      "exchange_correlation": "none",
+      "nuclei": "clamped",
+      "temperature_kelvin": "0",
+      "basis": "complete"
+    },
+    "geometry": {"type": "fcc", "a_squared_bohr2": "54.76"},
+    "potential": {
+      "form": "GTH local",
+      "z": "2",
+      "r_loc_bohr": "0.2",
+      "c1_hartree": "-9.11202340",
+      "c2_hartree": "1.69836797",
+      "nonlocal": "none"
+    },
+    "zone": "full"
+  },
+  "interval": {
+    "lower": "-14058631/10000000",
+    "upper": "-140535577/100000000",
+    "unit": "Ry",
+    "per": "primitive cell",
+    "omits": ["ewald", "psp_g0"],
+    "printed": "[-1.40586310, -1.40535577]",
+    "source": "the decimals that the checker verified, rounded outward; the output is quoted in notes/rhf-local-psp.md, section 8"
+  },
+  "assumptions": [
+    "the energy is the infimum over states with the period of the lattice, per primitive cell, in the limit of the full zone",
+    "the proofs in notes/rhf-local-psp.md, rhf-kgrid-3d.md and rhf-3d.md: on paper, read by language models, not refereed by a person and not formally verified",
+    "python-flint, numpy's integer arithmetic and Python; the log, which the last sum of the checker trusts"
+  ],
+  "certificate": {
+    "path": "experiments/rhfpsp/certificates/helium-40.json",
+    "sha256": "a5dd62854eaee7b5e3950e4b38d66f92ac0480c8e81e01f2c0b3259abf0c0750"
+  },
+  "log": {
+    "sha256": "c47975e6511cdd37531c1802ca8f02698f31685df2bbbc398aebc105659967dd",
+    "bytes": 33882797,
+    "available": "not in the repository because of its size, so a reader cannot check this hash; a new run writes a new log"
+  },
+  "commit": {
+    "run": "1521b0d1872212a3293c3de3d57432a3f02c69ac",
+    "public": "e6a83421cee35416c066ef943e3294d35556a7f9",
+    "note": "the run used an export of a local commit that was later rebased; the public commit has the same checker and certificate files"
+  },
+  "recompute": {
+    "commands": [
+      "git clone https://github.com/thunderInfy/chem-research",
+      "cd chem-research",
+      "git checkout e6a83421cee35416c066ef943e3294d35556a7f9",
+      "uv run experiments/rhfpsp/check.py run experiments/rhfpsp/certificates/helium-40.json new.log"
+    ],
+    "cost": "about 3.1 CPU hours"
+  }
+}

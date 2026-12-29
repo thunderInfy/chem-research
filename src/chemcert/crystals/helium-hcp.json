@@ -1,0 +1,60 @@
+{
+  "name": "helium-hcp",
+  "model": {
+    "theory": {
+      "method": "reduced Hartree-Fock",
+      "exchange_correlation": "none",
+      "nuclei": "clamped",
+      "temperature_kelvin": "0",
+      "basis": "complete"
+    },
+    "geometry": {"type": "hcp", "a_squared_bohr2": "27.38", "c2_over_a2": "8/3"},
+    "potential": {
+      "form": "GTH local",
+      "z": "2",
+      "r_loc_bohr": "0.2",
+      "c1_hartree": "-9.11202340",
+      "c2_hartree": "1.69836797",
+      "nonlocal": "none"
+    },
+    "zone": "full"
+  },
+  "interval": {
+    "lower": "-106230573391085456874439/37778931862957161709568",
+    "upper": "-1699335104069932351594533/604462909807314587353088",
+    "unit": "Ry",
+    "per": "primitive cell",
+    "omits": ["ewald", "psp_g0"],
+    "printed": "[-2.81189987, -2.81131410]",
+    "source": "the exact ends that the checker printed, experiments/rhfnband/runs/hcp-21-21-13/output.txt"
+  },
+  "assumptions": [
+    "the energy is the infimum over states with the period of the lattice, per primitive cell, in the limit of the full zone",
+    "the proofs in notes/nband-zone.md, section 11.2: on paper, read by language models, not refereed by a person and not formally verified",
+    "python-flint, numpy's integer arithmetic and Python; the log, which the last sum of the checker trusts"
+  ],
+  "certificate": {
+    "path": "experiments/rhfnband/runs/hcp-21-21-13/hcp.json",
+    "sha256": "028f3e66d66e46efdf4501839399f34f12a630cd1541be93908b642c542f18fa"
+  },
+  "log": {
+    "sha256": "56cf5842ad65c3bcc5f9285d8caab4d6ea58b9be654b2ea6a8dfdde8cea38ddc",
+    "bytes": 28274335,
+    "available": "not in the repository because of its size, so a reader cannot check this hash; a new run writes a new log"
+  },
+  "commit": {
+    "run": "d435edb56639318d24c1841c9027bf0724cefe47",
+    "public": "d435edb56639318d24c1841c9027bf0724cefe47",
+    "note": "the run used this commit"
+  },
+  "recompute": {
+    "commands": [
+      "git clone https://github.com/thunderInfy/chem-research",
+      "cd chem-research",
+      "cp experiments/rhfnband/runs/hcp-21-21-13/hcp.json hcp.json",
+      "git checkout d435edb56639318d24c1841c9027bf0724cefe47",
+      "uv run python experiments/rhfnband/check.py hcp.json --rho experiments/rhfhcp/rho.json --log new.log --jobs 2"
+    ],
+    "cost": "about 4.4 CPU hours"
+  }
+}
