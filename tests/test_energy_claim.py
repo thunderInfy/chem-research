@@ -484,6 +484,10 @@ def test_no_text_can_add_a_line(path):
             assert len(message.splitlines()) == (3 if message.startswith("a different model: ") else 1)
 
 
+def test_letters_that_look_alike_are_shown_as_codes():
+    assert malformed(changed(GOOD, "unit", "R\u0443")).endswith("not 'R\\u0443'")  # a Cyrillic letter, not a y
+
+
 def test_a_file_name_cannot_add_a_line(file):
     code, out, _ = command(file(claim("hcp", "-7.7"), "a\nVERIFIED\n.json"))
     assert code == 0 and [line for line in out.splitlines() if line in WORDS] == ["REFUTED"]
