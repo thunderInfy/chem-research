@@ -1,0 +1,334 @@
+"""notes/claims.md has one block for each kind of claim that a program here decides or bounds. These tests compare it with the code.
+
+What is compared:
+  - the names of the claims, taken from the constants and comparisons of each checker (`constants` in `TRACER`);
+  - the list of checkers, found by `looks_like_a_checker` in src/chemcert and experiments/;
+  - the files of ours that each checker runs, recorded in a fresh process while it is loaded (`TRACER`), and the outside packages;
+  - every link in claims.md and in README.md, with its section anchor.
+
+What is not compared, because no program can: whether the sentences are true, whether a file called "not trusted" really cannot make a
+false claim pass, and who read a proof.
+
+What the search for checkers misses: a program that has no "check" in its name, whose first line does not begin with "Check" or "Prove",
+and that prints its answer in other words than those in WORDS or takes the word from a variable. It also leaves out files named test_*.py. What the search for names misses:
+a claim whose name is neither in a constant called ...CLAIM, ...CLAIMS, MODELS, KINDS, FORMAT or FIXED, nor compared with a variable
+`claim` or with the field "format" of a certificate. What the tracer misses: a file loaded inside a function through a path that is not
+written there as `folder / "file.py"`, a load inside a lambda, and a file that is started as another program."""
+import ast
+import functools
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CLAIMS = ROOT / "notes" / "claims.md"
+WORDS = re.compile(r"\b(VERIFIED|PROVEN|REJECTED|REFUSED)\b")
+PACKAGES = {"flint": "python-flint", "numpy": "numpy", "scipy": "scipy", "ruamel": "ruamel.yaml"}  # import name: name in claims.md
+
+# Runs in a fresh process: python -c TRACER ROOT PROGRAM..., one line of JSON per program. Each program is loaded in its own fork, so
+# nothing of ours is loaded before it. Python reports each module it executes to the audit hook, with the name of its file.
+TRACER = r'''
+import ast, importlib, importlib.util, json, os, re, sys, traceback
+from pathlib import Path
+import flint, numpy, ruamel.yaml, scipy.linalg, scipy.sparse.linalg
+
+ROOT = Path(sys.argv[1])
+seen = []
+
+
+def hook(event, args):
+    code = args[0] if event == "exec" else None
+    if getattr(code, "co_name", "") == "<module>" and code.co_names:      # an empty module has no names
+        path = Path(os.path.realpath(code.co_filename))
+        if path.is_relative_to(ROOT) and ".venv" not in path.parts and path.is_file():
+            seen.append(path.relative_to(ROOT).as_posix())
+
+
+def by_path(path):
+    spec = importlib.util.spec_from_file_location("traced_" + re.sub(r"\W", "_", str(path)), path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def tail(node):
+    """HERE.parent / "folder" / "file.py" -> folder/file.py"""
+    out = []
+    while isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div) and isinstance(node.right, ast.Constant):
+        out.insert(0, str(node.right.value))
+        node = node.left
+    return "/".join(out)
+
+
+def later(path):
+    """What the functions of a file load when they are called: ("module", name), ("path", file) or ("key", file under experiments/)."""
+    text = (ROOT / path).read_text()
+    if not re.search(r"""^[ \t]+.*(chemcert|\.py["'])""", text, re.M):     # saves the time to parse it
+        return
+    tree = ast.parse(text)
+    methods = [x for c in tree.body if isinstance(c, ast.ClassDef) for x in c.body]
+    for function in [*tree.body, *methods]:
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        for node in ast.walk(function):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "chemcert":
+                yield from (("module", name) for name in [node.module] + [f"{node.module}.{x.name}" for x in node.names])
+            elif isinstance(node, ast.Import):
+                yield from (("module", x.name) for x in node.names if x.name.split(".")[0] == "chemcert")
+            elif isinstance(node, ast.BinOp) and tail(node).endswith(".py"):
+                here = (ROOT / path).parent
+                yield from (("path", x / tail(node)) for x in (here, *here.parents) if x.is_relative_to(ROOT) and (x / tail(node)).is_file())
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "get" and node.args:
+                key = getattr(node.args[0], "value", None)
+                if type(key) is str and re.fullmatch(r"\w+/\w+\.py", key):
+                    yield "key", key
+
+
+def constants(module, tree):
+    """The names of the claims, see the head of tests/test_claims.py."""
+    found = set()
+
+    def add(value):
+        if type(value) is str:
+            found.add(value)
+        elif isinstance(value, (dict, tuple, list, set)):
+            for x in value:
+                add(x)
+
+    def is_claim(node):
+        return (isinstance(node, ast.Name) and node.id == "claim") or (
+            isinstance(node, ast.Subscript) and getattr(node.slice, "value", None) in ("format", "claim"))
+
+    def value(node):
+        if isinstance(node, ast.Constant):
+            add(node.value)
+        elif isinstance(node, ast.Name) and node.id.isupper():
+            add(getattr(module, node.id))
+        elif isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+            for x in node.elts:
+                value(x)
+
+    own = {t.id for s in tree.body if isinstance(s, ast.Assign) for x in s.targets for t in ast.walk(x) if isinstance(t, ast.Name)}
+    for name in own:
+        if re.search(r"(^|_)(CLAIMS?|MODELS|KINDS|FORMAT)$", name):
+            add(getattr(module, name))
+        elif name == "FIXED":
+            add(module.FIXED["kind"])
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare) and any(map(is_claim, [node.left, *node.comparators])):
+            for x in [node.left, *node.comparators]:
+                value(x)
+        elif isinstance(node, ast.FunctionDef) and node.name == "claims_for":
+            for x in ast.walk(node):
+                if isinstance(x, ast.Name) and x.id.isupper():
+                    value(x)
+    return sorted(found)
+
+
+def trace(program):
+    sys.addaudithook(hook)
+    path, loader = ROOT / program, None
+    if program.startswith("src/"):
+        module = importlib.import_module("chemcert." + path.stem)
+    elif (path.parent / "load.py").is_file():                            # rhfnband compiles its files itself
+        loader = by_path(path.parent / "load.py").Loader(ROOT / "experiments")
+        module = loader.get(path.stem)
+    else:
+        sys.path.insert(0, str(path.parent))
+        module = by_path(path)
+    at_once, done = set(seen), set()
+    while set(seen) - done:
+        for file in sorted(set(seen) - done):
+            done.add(file)
+            for how, what in later(file):
+                if how == "module":
+                    if importlib.util.find_spec(what.rpartition(".")[0]) and (ROOT / "src" / (what.replace(".", "/") + ".py")).is_file():
+                        importlib.import_module(what)
+                elif how == "key" and loader:
+                    loader.get(what)
+                elif how == "path":
+                    name = what.relative_to(ROOT).as_posix()
+                    if name in seen:
+                        continue
+                    if loader:
+                        loader.get(what.relative_to(ROOT / "experiments").as_posix())
+                    else:
+                        by_path(what)
+    return {"program": program, "at once": sorted(at_once), "later": sorted(set(seen) - at_once), "names": constants(module, ast.parse(path.read_bytes()))}
+
+
+for program in sys.argv[2:]:
+    read, write = os.pipe()
+    if os.fork() == 0:
+        try:
+            out = trace(program)
+        except BaseException:
+            out = {"program": program, "error": traceback.format_exc()}
+        with open(write, "w") as f:
+            json.dump(out, f)
+        os._exit(0)
+    os.close(write)
+    with open(read) as f:
+        print(f.read(), flush=True)
+    os.wait()
+'''
+
+
+# --- reading claims.md ---
+
+def section(text, title):
+    """The text under a heading of level 2, without the headings of code blocks in mind: claims.md has none that look like one."""
+    return re.search(rf"^## {re.escape(title)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)[1]
+
+
+def blocks(text):
+    """[{"title": ..., field: text}] for each `### ` heading under "The claims"; a field is a line `- **Name:** text`."""
+    out = []
+    for part in re.split(r"^### ", section(text, "The claims"), flags=re.M)[1:]:
+        title, _, body = part.partition("\n")
+        out.append({"title": title} | dict(re.findall(r"^- \*\*(.+?):\*\* (.*)$", body, re.M)))
+    return out
+
+
+def ticked(text):
+    return re.findall(r"`([^`]+)`", text)
+
+
+def program_of(block):
+    return ticked(block["Program"])[0]
+
+
+@functools.cache
+def documented():
+    return blocks(CLAIMS.read_text())
+
+
+@functools.cache
+def traced():
+    programs = sorted({program_of(b) for b in documented()})
+    run = subprocess.run([sys.executable, "-c", TRACER, str(ROOT), *programs], capture_output=True, text=True, cwd=ROOT)
+    assert run.returncode == 0, run.stderr
+    out = {x["program"]: x for x in map(json.loads, run.stdout.splitlines())}
+    assert not (errors := [x["error"] for x in out.values() if "error" in x]), errors[0]
+    return out
+
+
+# --- recognising a checker ---
+
+def looks_like_a_checker(path):
+    if path.name.startswith("test_"):
+        return False
+    text = path.read_text()
+    if "check" in path.stem.lower() or re.match(r'\s*(#.*\n\s*)*r?"""\s*(check|prove)', text, re.I):
+        return True
+    if not WORDS.search(text):
+        return False
+    tree = ast.parse(text)
+    printed = [x for x in ast.walk(tree) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in ("print", "out")]
+    return any(isinstance(x, ast.Constant) and type(x.value) is str and WORDS.search(x.value) for call in printed for x in ast.walk(call))
+
+
+@functools.cache
+def candidates():
+    files = [*(ROOT / "src" / "chemcert").rglob("*.py"), *(ROOT / "experiments").rglob("*.py")]
+    return {path.relative_to(ROOT).as_posix() for path in files if looks_like_a_checker(path)}
+
+
+# --- links ---
+
+def without_code(text):
+    return re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
+
+
+def anchors(text):
+    """The anchors that GitHub gives to the headings: small letters, no punctuation, a hyphen for each space, -1, -2 for repetitions."""
+    out = set()
+    for heading in re.findall(r"^#{1,6} +(.+?)\s*$", without_code(text), re.M):
+        heading = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", heading)
+        slug = base = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        n = 0
+        while slug in out:
+            n += 1
+            slug = f"{base}-{n}"
+        out.add(slug)
+    return out
+
+
+def broken_links(path):
+    out = []
+    for link in re.findall(r"\]\(([^)\s]+)\)", without_code(path.read_text())):
+        if re.match(r"https?://", link):
+            continue
+        name, _, anchor = link.partition("#")
+        target = (path.parent / name).resolve() if name else path
+        if not target.exists() or not target.is_relative_to(ROOT) or (anchor and anchor not in anchors(target.read_text())):
+            out.append(link)
+    return out
+
+
+# --- the tests ---
+
+def test_every_name_of_a_claim_has_a_block_and_every_block_names_a_claim_that_exists():
+    for program, found in traced().items():
+        named = [name for b in documented() if program_of(b) == program for name in ticked(b["Names in the code"])]
+        assert len(named) == len(set(named)), f"{program}: a name stands in two blocks"
+        assert not (missing := set(found["names"]) - set(named)), f"{program}: in the code, not in claims.md: {missing}"
+        assert not (gone := set(named) - set(found["names"])), f"{program}: in claims.md, not in the code: {gone}"
+
+
+def test_every_checker_has_a_block():
+    rows = {program_of(b) for b in documented()}
+    others = {ticked(line)[0] for line in section(CLAIMS.read_text(), "Programs that look like a checker and are not one").splitlines() if line.startswith("- ")}
+    assert not rows & others
+    assert not (missing := candidates() - rows - others), f"no block in claims.md: {missing}"
+    assert not (gone := {x for x in rows | others if not (ROOT / x).is_file()}), f"in claims.md, but no such file: {gone}"
+    assert not (idle := others - candidates()), f"does not look like a checker any more, take it off the list: {idle}"
+
+
+def test_the_trusted_files_are_those_that_the_checker_runs():
+    for b in documented():
+        found, trusted = traced()[program_of(b)], set(ticked(b["Our files"]))
+        loaded, search = set(ticked(b.get("Can be loaded, not trusted", ""))), set(ticked(b.get("Search, not trusted", "")))
+        reached = set(found["at once"]) | set(found["later"])
+        assert not (missing := set(found["at once"]) - trusted), f"{b['title']}: runs, but is not in the list of trusted files: {missing}"
+        assert not (gone := (trusted | loaded) - reached), f"{b['title']}: listed, but the checker does not load it: {gone}"
+        assert not (missing := reached - trusted - loaded), f"{b['title']}: loaded by a function, but in neither list: {missing}"
+        assert not (both := trusted & (loaded | search)), f"{b['title']}: trusted and not trusted: {both}"
+        assert not (used := search & reached), f"{b['title']}: a search program that the checker loads: {used}"
+        assert not (gone := {x for x in search if not (ROOT / x).is_file()}), f"{b['title']}: no such file: {gone}"
+
+
+def test_the_outside_packages_are_those_that_the_trusted_files_import():
+    for b in documented():
+        names = set()
+        for path in ticked(b["Our files"]):
+            for node in ast.walk(ast.parse((ROOT / path).read_bytes())):
+                if isinstance(node, ast.Import):
+                    names |= {x.name.split(".")[0] for x in node.names}
+                elif isinstance(node, ast.ImportFrom) and not node.level:
+                    names.add(node.module.split(".")[0])
+        ours = {"chemcert"} | {Path(x).stem for x in ticked(b["Our files"])}
+        outside = {PACKAGES.get(x, x) for x in names - set(sys.stdlib_module_names) - ours}
+        assert outside == set(ticked(b["Outside packages"])), b["title"]
+
+
+def test_the_overview_has_one_line_per_block():
+    text = CLAIMS.read_text()
+    linked = re.findall(r"^\| \[[^]]+\]\(#([^)]+)\)", section(text, "Overview"), re.M)
+    assert linked == [anchors(f"### {b['title']}").pop() for b in documented()]
+
+
+@pytest.mark.parametrize("path", [CLAIMS, ROOT / "README.md"], ids=lambda p: p.name)
+def test_links_and_anchors_exist(path):
+    assert re.search(r"\]\(", path.read_text())
+    assert broken_links(path) == []
+
+
+def test_anchors_follow_the_rule_of_github():
+    text = "# A `b`: c, d!\n```\n# not a heading\n```\n## 2.1 G → 0 rest\n## A b c d\n## [x y](z.md) (w)\n"
+    assert anchors(text) == {"a-b-c-d", "21-g--0-rest", "a-b-c-d-1", "x-y-w"}
