@@ -29,6 +29,23 @@ REASONS = {
     "transport data of a reactant: no transport data": "no transport data", "A = 0": "A = 0",
     "a species has no thermo data": "no thermo data", "rate form other than Arrhenius": "other rate form",
 }
+# the other reasons it can give. No surveyed mechanism has them; a table gets a column for one that occurs
+RARE = {
+    "PLOG with efficiencies, which have no defined meaning there": "PLOG with efficiencies",
+    "PLOG together with (+M) or REV": "PLOG with (+M) or REV",
+    "PLOG data that cannot be read as a pressure and three rate parameters": "PLOG data unreadable",
+    "PLOG pressures not in ascending order, which the CHEMKIN manual asks for": "PLOG pressures not ascending",
+    "PLOG with a single pressure, where the CHEMKIN manual asks for two": "PLOG with one pressure",
+    "Chebyshev or another pressure dependence without a printed high-pressure limit": "other pressure dependence",
+    "(+M) without LOW: a falloff reaction without its low-pressure limit": "(+M) without LOW",
+    "FORD/RORD orders differ from mass action": "other orders",
+    "a reactant coefficient is not an integer": "non-integer coefficient",
+    "a species is not a gas in the thermo data": "not a gas", "a reactant is charged": "charged reactant",
+    "a reactant contains an element without an atomic weight in our table": "no atomic weight",
+    "transport data of a reactant: eps or sigma is not positive": "eps or sigma not positive",
+    "elements or charge do not balance exactly": "not balanced",
+}
+HEADINGS = REASONS | RARE
 CONTINUITY, POSITIVE = "compatible with continuity", "cp/R>0"
 PRINTED, WITHIN = "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
 
@@ -58,13 +75,6 @@ def exceeding(entry):
     unknown = sum(entry[f].get("UNKNOWN", 0) for f in F)
     return (" / ".join(str(entry[f].get("REFUTED", 0)) for f in F) + f" of {entry['tested']}"
             + (f" ({unknown} UNKNOWN)" if unknown else ""))
-
-
-def reasons(counts):
-    """The columns of REASONS, then everything else."""
-    counts = dict(counts)
-    known = [counts.pop(reason, 0) for reason in REASONS]
-    return known, counts
 
 
 def rounding(rows):
@@ -122,7 +132,7 @@ def plog_table(results):
         for name, c in r["collision"].items():
             p = c["PLOG"]
             if p["lines"]:
-                left = "; ".join(f"{REASONS[reason]} {n}" for reason, n in p["not tested"].items())
+                left = "; ".join(f"{HEADINGS[reason]} {n}" for reason, n in p["not tested"].items())
                 assert not p["not positive"] and not p["sign not shown"], r["name"]
                 rows.append([r["name"], name, p["lines"], 2 * p["lines"], p["single directions"], p["tested"],
                              p["several lines"], len(p["lines with different pressures"]), exceeding(c["verdicts"].get("PLOG")),
@@ -154,12 +164,12 @@ def collision_table(results, name):
 
 
 def not_tested_table(results, name):
-    rows = []
-    for r in results.values():
-        known, other = reasons(r["collision"][name]["not tested"])
-        assert not other, (r["name"], other)
-        rows.append([r["name"], *known, sum(known)])
-    return markdown(["Mechanism", *REASONS.values(), "all"], rows)
+    counts = {r["name"]: r["collision"][name]["not tested"] for r in results.values()}
+    found = {reason for c in counts.values() for reason in c}
+    assert found <= set(HEADINGS), found - set(HEADINGS)
+    columns = [*REASONS, *(reason for reason in RARE if reason in found)]
+    return markdown(["Mechanism", *(HEADINGS[reason] for reason in columns), "all"],
+                    [[mechanism, *(c.get(reason, 0) for reason in columns), sum(c.values())] for mechanism, c in counts.items()])
 
 
 def total_table(results, name):
@@ -177,7 +187,7 @@ def total_plog_table(results):
         for name, c in r["collision"].items():
             t = c["total"]
             if t["with PLOG"]:
-                left = "; ".join(f"{REASONS.get(reason, reason)} {n}" for reason, n in t["left out"].get("incomplete", {}).items())
+                left = "; ".join(f"{HEADINGS.get(reason, reason)} {n}" for reason, n in t["left out"].get("incomplete", {}).items())
                 rows.append([r["name"], name, *(t["with PLOG"].get(k, 0) for k in TOTALS),
                              t["PLOG lines with different pressures"], left or "-"])
     return markdown(["Mechanism", "T (K)", *TOTALS, "PLOG lines with different pressures", "left out of the incomplete sums"], rows)

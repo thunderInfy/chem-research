@@ -3,6 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+from made_up import mechanism_text, thermo_text
+from test_collision import TRANSPORT
+
 ROOT = Path(__file__).parents[1]
 CODE = """
 import sys
@@ -98,3 +102,71 @@ assert not always_zero(Line(efficiencies={"O": 0}), ["O", "O2"]) and not always_
 def test_the_estimate_of_finf_uses_the_right_factor():
     done = subprocess.run([sys.executable, "-c", FINF], cwd=ROOT, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
+
+
+# Every reason that chemcert.collision_check can give, taken from the code of the functions that give one: a new `return` counts at once.
+ALL_REASONS = """
+import ast, inspect, sys, textwrap
+sys.path.insert(0, "experiments/survey1")
+import table
+from chemcert import collision_check, mechanism, transport
+
+def returned(function):
+    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+    return [node.value for node in ast.walk(tree) if isinstance(node, ast.Return)]
+
+def second(function):  # the reasons of a function that returns (what was asked for, reason)
+    module = sys.modules[function.__module__]
+    pairs = [pair for value in returned(function) for pair in ([value.body, value.orelse] if isinstance(value, ast.IfExp) else [value])]
+    values = [eval(ast.unparse(pair.elts[1]), vars(module)) for pair in pairs]
+    return {value for value in values if value is not None}
+
+parts = {"unusable": second(mechanism.plog_table), "missing": second(transport.Transport.find)}
+reasons = set()
+for value in returned(collision_check.Problem._reason):
+    if isinstance(value, ast.Subscript):  # one of a tuple
+        reasons |= set(getattr(collision_check, value.value.id))
+        continue
+    names = [node.id for node in ast.walk(value) if isinstance(node, ast.Name)]
+    local = [name for name in names if name in parts]
+    for part in parts[local[0]] if local else [None]:
+        reasons.add(eval(ast.unparse(value), vars(collision_check), {local[0]: part} if local else {}))
+reasons.discard(None)
+assert len(parts["unusable"]) == len(parts["missing"]) == 3 and {collision_check.PLOG_EFFICIENCIES, collision_check.THIRD_BODY} < reasons
+assert reasons == set(table.HEADINGS), reasons ^ set(table.HEADINGS)
+assert len(set(table.HEADINGS.values())) == len(table.HEADINGS) == len(table.REASONS) + len(table.RARE)
+"""
+
+
+def test_the_tables_know_every_reason_of_the_collision_check():
+    done = subprocess.run([sys.executable, "-c", ALL_REASONS], cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+
+
+# The tables of a made-up mechanism, from the counts that survey.py takes from the collision check
+MADE_UP = """
+import sys
+sys.path.insert(0, "experiments/survey1")
+from collections import Counter
+from pathlib import Path
+import survey, table
+from chemcert import collision_check
+
+problem = collision_check.load(*(Path(sys.argv[1]) / name for name in ("mech.txt", "thermo.txt", "transport.txt")), 900, 1100)
+collision = {"PLOG": survey.plog_facts(problem, []), "verdicts": {},
+             "not tested": Counter(reason for *_, reason in problem.excluded)}
+results = {"x": {"name": "made up", "collision": {"900-1100": collision}}}
+print(table.plog_table(results) + table.not_tested_table(results, "900-1100"))
+"""
+
+
+@pytest.mark.parametrize("extra, heading", [("D2/2.0/", "PLOG with efficiencies"), ("REV/1E0 0E0 0E0/", "PLOG with (+M) or REV")])
+def test_the_tables_of_a_plog_line_that_is_not_tested(tmp_path, extra, heading):
+    reaction = f"A+B+M=C+C+M 1E10 0E0 0E0\nPLOG/1 1E10 0E0 0E0/\nPLOG/10 1E10 0E0 0E0/\n{extra}\nA+B=D2 1E10 0E0 0E0"
+    for name, text in ("mech.txt", mechanism_text(reaction)), ("thermo.txt", thermo_text()), ("transport.txt", TRANSPORT):
+        (tmp_path / name).write_text(text)
+    done = subprocess.run([sys.executable, "-c", MADE_UP, str(tmp_path)], cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    plog, tested = (block.splitlines() for block in done.stdout.strip().split("| Mechanism")[1:])
+    assert plog[2].startswith("| made up | 900-1100 | 1 | 2 | 0 | 0 |") and plog[2].endswith(f"| {heading} 2 |")
+    assert tested[0].endswith(f"| other rate form | {heading} | all |") and tested[2].endswith("| 0 | 2 | 3 |")  # and D2 alone, one reactant
