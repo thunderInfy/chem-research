@@ -1,6 +1,6 @@
 """Before a full run: c_k, the strip values and the number of waves at every orbit. An estimate, nothing here is proven or trusted.
 
-    uv run python experiments/rhfnband/survey.py CERT --rho RHO --out OUT.json [--every 10] [--jobs 2] [--trial 120]
+    uv run python experiments/rhfnband/survey.py CERT --rho RHO --out OUT.json [--every 10 | --orbits 7 40] [--jobs 2] [--trial 120]
 
 c_k comes from `zone.weight`, the function of the checker. The strips come from `strip.choose`, in floats, with M = X'HX replaced by the float
 levels of the solver, on waves up to --trial (default: that of the certificate); `strip.strip` is not called, so no positivity is tested exactly. Not a file of the checker: it is not in the key.
@@ -92,13 +92,14 @@ def main():
     parser.add_argument("--rho", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--every", type=int, default=1)
+    parser.add_argument("--orbits", type=int, nargs="+", help="only these, by their index in the certificate; then --every is ignored")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--trial", type=int)
     args = parser.parse_args()
     start_job(args.certificate, args.rho, args.trial)
     job, rows, start = JOB[0], [], time.time()
     with multiprocessing.get_context("spawn").Pool(args.jobs, start_job, (args.certificate, args.rho, args.trial)) as pool:
-        for x in pool.imap(row, range(0, len(job.cert.orbits), args.every)):
+        for x in pool.imap(row, args.orbits or range(0, len(job.cert.orbits), args.every)):
             rows.append(x)
             if len(rows) % 20 == 1:
                 print(f"{len(rows)} points, {time.time() - start:.0f} s, {x['clock']}", flush=True)

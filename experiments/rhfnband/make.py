@@ -1,9 +1,10 @@
-"""Writes a certificate for check.py. Nothing here is trusted: check.py tests every field.
+"""Writes a certificate for check.py, and prints the width it may give. Nothing here is trusted: check.py tests every field.
 
-    uv run python experiments/rhfnband/make.py OUT.json                       # hcp helium, 21 x 21 x 13, the values of rhfstrip/results-reduced.toml
+    uv run python experiments/rhfnband/make.py OUT.json                       # hcp helium, 21 x 21 x 13
 """
 import argparse
 import json
+import tomllib
 import types
 from fractions import Fraction as Fr
 from itertools import product
@@ -96,7 +97,15 @@ def write(path, data):
 
 
 def hcp(load, m=(21, 21, 13), c_w=None):
-    """Starting values of [one_mu-162] in experiments/rhfstrip/results-reduced.toml (float estimate, central case), in Ry."""
+    """hcp helium. mu, both eta, U, nu, t, the grid and the 162 directions are those of [one_mu-162] in experiments/rhfstrip/results-reduced.toml
+    (float estimate, central case; there in Ry). Two things differ from that table and from the first version of this file:
+
+    - rel of the density is 3/1000, not 0.0036151825. With the old value the strip at (5, 5, 1) is 1.0043, and (C7) asks for less than 1.
+      A smaller rel narrows what the strip must hold for, and makes B larger, about as 1/rel.
+    - All three places name the pair "low", a = 0.3. This file used "high", a = 0.7, for which A_f and B are about 3.5 times as large
+      (its b in (Z17) is 5.77, not 1.17). For A_f and B the table had taken a = 0.3 as well. "high" stays in the list for (C2), where each k-point may use either pair.
+
+    c_w is computed here: the largest c_k of the grid and 1 % more. What width to expect: `predict`."""
     zone, crystal, kp = load.get("zone"), load.get("crystal").hcp(), load.get("rhfhcp/kpoint.py")
     u = float(4 * np.pi**2 / float(kp.A2))
     grid = zone.Grid(crystal, m)
@@ -108,12 +117,59 @@ def hcp(load, m=(21, 21, 13), c_w=None):
     kinetic = {x: {"by": "blocks", "E": y["E"], "F": y["F"], "floor": y["floor"], "c": y["c"], "s": y["s"], "part": y["part"]} for x, y in kp.KINETIC.items()}
     return certificate("hcp-helium", 2, grid, directions(crystal, 2), mu=0.14415158 / u, U=-up(0.083), nu=up(0.625),
                        pairs={"low": (Fr("0.3"), up(1.17), kinetic["0.3"]), "high": (Fr("0.7"), up(5.77), kinetic["0.7"])},
-                       energy=(0.1231842 / u**0.5, "high"), density=(0.115 / u**0.5, 0.0036151825, t, "high"), trial=(t, "high"), c_w={t: c_w},
+                       energy=(0.1231842 / u**0.5, "low"), density=(0.115 / u**0.5, Fr(3, 1000), t, "low"), trial=(t, "low"), c_w={t: c_w},
                        cuts={"rho": 711, "g0": 4, "waves": 400, "R_energy": 20000, "R_density": 20000, "trial": kp.TRIAL,
                              "count": {x: kp.DEFAULT[x] for x in ("c", "E", "F")}})
+
+
+# --- the width to expect ---------------------------------------------------------------------------------------------------------------------
+
+LOSSES = Path(__file__).resolve().parents[1] / "rhfhcp" / "results.toml"
+
+
+def predict(load, data, losses, crystal=None):
+    """The width of (Z27) for the certificate as written, then for each of its pairs in all three places (energy box, density box, trial):
+    [(name, loss, 4 A_f, 2 B, alpha, width)], in Ry and Ry^(1/2).
+
+    An estimate. data: the bytes of the certificate, read as check.py reads them; losses: values of ubar - l per k-point in Ry, a guess before the run.
+    A_f, B, alpha and the sum are the functions of the checker. |rho~ - rho| and tau are left out (0): only a run gives them."""
+    zone, check, crystal = load.get("zone"), load.get("check"), crystal or load.get("crystal").hcp()
+    cert = check.Certificate(data, crystal)
+    unit = Fr(float(4 * np.pi**2 / float(load.get("rhfhcp/kpoint.py").A2)))
+    energy, density = cert.families
+    c_box, c_trial = zone.claim(cert.c_w, density.t), zone.claim(cert.c_w, cert.trial_t)
+    cases = {"as written": (cert.box["energy"], cert.box["density"], cert.trial_pair)}
+    cases |= {f"{name}, a = {float(p.a):g}": (p, p, p) for name, p in cert.pairs.items()}
+    out = []
+    for name, places in cases.items():
+        for_energy, for_density, for_trial = ((p.a, p.b) for p in places)
+        A_f = zone.aliasing(cert.grid, cert.N, for_energy, energy.mu, energy.eta, cert.R_energy)
+        B = zone.aliasing(cert.grid, cert.N, for_density, density.mu, density.eta, cert.R_density, density.rel, density.t, c_box)
+        for loss in losses:
+            e = Fr(loss) / unit
+            alpha = zone.alpha(Fr(0), e, cert.U, cert.nu, for_trial, cert.trial_t, c_trial)
+            low, high = zone.enclosure(cert.N, Fr(0), e, A_f, (Fr(0), Fr(0)), Fr(0), Fr(0), alpha, B, zone.ball(unit))
+            out.append((name, loss, float(4 * A_f * unit), 2 * float(B) * float(unit)**0.5, float(alpha) * float(unit)**0.5, float(high - low)))
+    return out
+
+
+def report(load, path):
+    """Prints `predict` for the file `path`, with the mean and the largest measured loss."""
+    data, measured = Path(path).read_bytes(), tomllib.loads(LOSSES.read_text())["width_6N"]
+    raw = json.loads(data)
+    print("Width of (Z27): estimate, nothing proven")
+    print(f"  read from {path}: density rel {raw['density']['rel']}; pairs in it: energy box {raw['energy']['box']}, density box {raw['density']['box']}, trial {raw['trial']['pair']}")
+    print(f"  ubar - l per k-point is an input: mean and largest of the {len(measured)} values width_6N in rhfhcp/results.toml, measured on another grid")
+    print("  left out, only a run gives them: |rho~ - rho| and tau. Both make the width larger")
+    print("  pair in all three places    ubar - l (Ry)      4 A_f (mRy)   2 B (Ry^1/2)   alpha (Ry^1/2)   width (mRy)")
+    kinds = ("mean", "largest")
+    for i, (name, loss, A4, B2, alpha, width) in enumerate(predict(load, data, (sum(measured) / len(measured), max(measured)))):
+        print(f"  {name:25s}   {loss:.3e} {kinds[i % 2]:7s} {1000 * A4:11.4f}   {B2:12.5f}   {alpha:14.5f}   {1000 * width:11.3f}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("out")
-    write(parser.parse_args().out, hcp(loader()))
+    out, load = parser.parse_args().out, loader()
+    write(out, hcp(load))
+    report(load, out)

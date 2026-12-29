@@ -499,6 +499,64 @@ def test_claim_of_the_generator():
     assert abs(float(Fr(c)) / largest_c(grid, Fr(4), Fr(400), Fr(kappa), Fr(t)) - 1.01) < 1e-4
 
 
+def small_hcp():
+    """The hcp certificate of make.py on 3 x 3 x 3, as a dict. The lists of R stop earlier: with the cut for 21 x 21 x 13 they are huge here."""
+    data = make.hcp(LOADER, (3, 3, 3), c_w=0.83)
+    return data | {"cuts": data["cuts"] | {"R_energy": "1000", "R_density": "1000"}}
+
+
+def predicted(data, losses=(1e-3,)):
+    return {x[0]: x[1:] for x in make.predict(LOADER, json.dumps(data).encode(), losses)}
+
+
+def test_settled_values_of_the_generator():
+    data = small_hcp()
+    assert (data["energy"]["box"], data["density"]["box"], data["trial"]["pair"]) == ("low", "low", "low")
+    assert Fr(data["density"]["rel"]) == Fr(3, 1000)
+    assert Fr(data["pairs"]["low"]["a"]) == Fr(3, 10) and Fr(data["pairs"]["high"]["a"]) == Fr(7, 10)
+
+
+def test_prediction_reads_the_certificate():
+    """Each field of the file that the prediction depends on changes it, and only where it should."""
+    data = small_hcp()
+    _, A4, B2, alpha, width = predicted(data)["as written"]
+    assert predicted(data)["as written"] == predicted(data)["low, a = 0.3"]
+    for place, key, changes in (("energy", "box", (1, 0, 0)), ("density", "box", (0, 1, 0)), ("trial", "pair", (0, 0, 1))):
+        other = predicted(data | {place: data[place] | {key: "high"}})["as written"]
+        assert tuple(x > y for x, y in zip(other[1:4], (A4, B2, alpha))) == tuple(map(bool, changes)), place
+        assert other[4] > width
+    other = predicted(data | {"density": data["density"] | {"rel": "9/2500"}})["as written"]                             # 0.0036: B falls, about as 1/rel
+    assert other[1] == A4 and other[3] == alpha and other[4] < width and abs(other[2] / B2 * 1.2 - 1) < 0.02
+
+
+def test_prediction_by_hand():
+    """(Z27) with (Z12), (Z17) to (Z19) written out in floats, on 3 x 3 x 3 and with a loss of 1 mRy per k-point. The sum over R is taken over a cube."""
+    data, loss = small_hcp(), 1e-3
+    f = lambda x: float(Fr(x))
+    grid, u, N = zone.Grid(HCP, (3, 3, 3)), 4 * np.pi**2 / float(LOADER.get("rhfhcp/kpoint.py").A2), 2
+    h, mu, c_w, t = float(grid.h), f(data["mu"]), f(data["c_w"][0][1]), f(data["density"]["t"])
+    n = np.stack(np.meshgrid(*[np.arange(-14, 15)] * 3, indexing="ij"), -1).reshape(-1, 3)
+    R = 2 * np.pi * np.sqrt(np.einsum("ni,ij,nj->n", n, np.array([[float(x) for x in row] for row in grid.dual]), n))
+    for name, label in (("low", "low, a = 0.3"), ("high", "high, a = 0.7")):
+        a, b = f(data["pairs"][name]["a"]), f(data["pairs"][name]["b"])
+
+        def box_times_sum(eta, rel):
+            left = a - rel
+            real = mu + b + eta**2 + rel * t + h**2 / left
+            R1 = (h + np.sqrt(h**2 + left * (mu + b + eta**2 + rel * t))) / left
+            imaginary = 2 * eta * R1 + 2 * h * eta + rel * (R1**2 + t)
+            return np.hypot(real / 2, imaginary) * np.exp(-eta * R[R > 0]).sum()
+        A_f = N * box_times_sum(f(data["energy"]["eta"]), 0)
+        B = c_w / 0.003 * N * box_times_sum(f(data["density"]["eta"]), 0.003)
+        U, nu, e = f(data["U"]), f(data["nu"]), loss / u
+        g, M = (nu - U) / 2, (nu + U) / 2 + b
+        beta, tau_o = ((g + M) / a + t) / g, (M - g) / a + t
+        alpha = 2 * c_w * (beta * e + 2 * np.sqrt(beta * tau_o * e))
+        width = u * (2 * e + 4 * A_f + (alpha + 2 * B)**2 / 2)
+        got = predicted(data, (loss,))[label]
+        assert got == pytest.approx((loss, 4 * A_f * u, 2 * B * u**0.5, alpha * u**0.5, width), rel=1e-4)
+
+
 def test_alpha():
     """(Z12) on matrices: 2 |Tr w (P_X - P)| <= alpha for every w with |<w>| <= c_w <T + t>."""
     rng, largest, cases = np.random.default_rng(4), 0, 0
