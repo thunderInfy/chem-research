@@ -18,6 +18,7 @@ import closing  # noqa: E402
 import enclose  # noqa: E402
 from check_frame import DEGREE, pack  # noqa: E402
 from collocation import Setting  # noqa: E402
+from chemcert.check import Rejected  # noqa: E402
 from chemcert.source import Source  # noqa: E402
 from scaling import CASES  # noqa: E402
 from search import TICK, nearest, problem_of, verdict  # noqa: E402
@@ -56,7 +57,10 @@ def prepare(case, degree=20, tolerance=1e-26, limit=0.1, nodes=32, most=8, exces
     rows, *_ = closing.enclosed(problem, most, excess)
     ms = [rows[k]["found"][WIDTH] for k in range(len(problem))]
     _, end = closing.recursion(problem, closing.Frames(problem), ms, defect)
-    error = end[0] / float(setting.floats.f(list(problem.x[-1].sum(1)))[0])
+    slope = float(setting.floats.f(list(problem.x[-1].sum(1)))[0])
+    if not (slope > 0 and np.isfinite(end[0])):
+        raise Rejected(f"no bound on the error of the delay: at the end, |T error| <= {end[0]:.1e} K and the slope of T in floats is {slope:.1e} K/s")
+    error = end[0] / slope
     middle, reach = nearest(problem.path.delay(setting.target) * 2**TICK), math.ceil(Fraction(10 * error) * 2**TICK) + 1
     return problem, [rows[k]["parts"] for k in range(len(problem))], (middle - reach, middle + reach), error
 

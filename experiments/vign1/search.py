@@ -55,13 +55,18 @@ def nearest(x):
     return int((x.mid() + 0.5).floor().mid().unique_fmpz())
 
 
+def middle_of(v):
+    """The middle of a ball, NaN if the ball has no bounds: arb gives the middle 0 then."""
+    return v.mid() if v.is_finite() else arb("nan")
+
+
 def taylor(model, x, degree):
     """Coefficients of the solution through x, one more per evaluation of f."""
     rows = [[v] for v in x]
     for k in range(1, degree + 1):
         ctx.cap = k
         for row, v in zip(rows, model.at.f([arb_series(row) for row in rows])):
-            row.append((v[k - 1] / k).mid())
+            row.append(middle_of(v[k - 1] / k))
     return rows
 
 
@@ -75,6 +80,8 @@ def step(rows, tolerance, guess):
         steps = [(tolerance * s / row[k])**(1 / k) for row, s in zip(a, size) for k in (degree - 1, degree) if row[k]]
         if not steps or not h:
             raise Rejected(f"no step length in floats at T = {a[0][0]:.2f} K: " + ("it is 0" if steps else "the last Taylor terms are all 0"))
+        if np.isnan([*size, *steps]).any() or np.isnan([v for row in a for v in row]).any():  # max and min may miss it
+            raise Rejected(f"no step length in floats at T = {a[0][0]:.2f} K: a term is not a number")
         new = min(steps)
         done = abs(new / h - 1) < 0.01
         h = new
@@ -135,6 +142,8 @@ def bounds(model, chain, order, growth_step, kelvin_step, box):
             d = np.array([float(v) for v in model.defect(polynomials, local, middle, half, width, order)])
             a = (a + 1e-9 * abs(a)) * size[None, :] / size[:, None]
             left, right = euler(a, d / size * (1 + 1e-6) + 1e-60, w / size * (1 + 1e-12), h / parts)
+            if not (np.isfinite(left).all() and np.isfinite(right).all()):  # max and the comparison with the box may miss it
+                raise Rejected(f"the bounds are not finite at T = {float(values[0].mid()):.2f}")
             worst = max(worst, left.max(), right.max())
             if worst > box:
                 raise Rejected(f"the bounds leave the box at T = {float(values[0].mid()):.2f}, relative w {worst:.2e}")

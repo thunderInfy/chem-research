@@ -134,7 +134,7 @@ class OnPath(enclose.Problem):
         def bound(j, parts, depth):
             d = self.path.defect(model, piece, j, parts, order)
             unit = np.maximum(np.abs(self.path.part(piece, j, parts)[:, 0]), self.setting.floor)
-            if (d * width / unit).max() > ENOUGH * tolerance and depth:
+            if not (d * width / unit).max() <= ENOUGH * tolerance and depth:  # also if it is NaN
                 (a, m), (b, n) = bound(2 * j, 2 * parts, depth - 1), bound(2 * j + 1, 2 * parts, depth - 1)
                 return np.maximum(a, b), m + n
             return d, 1

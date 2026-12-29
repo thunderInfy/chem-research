@@ -37,7 +37,7 @@ from chemcert.check import Rejected  # noqa: E402
 from check import FINE, Model, ball, dyadic, reason, shifted, subinterval  # noqa: E402
 from frames import OUT, START, equal_steps  # noqa: E402
 from scaling import CASES, case_reactor, trajectory  # noqa: E402
-from search import TICK, nearest, verdict  # noqa: E402
+from search import TICK, middle_of, nearest, verdict  # noqa: E402
 
 BITS = 150  # of the largest value of a variable
 LINEAR = 300  # bits for the matrices of the interpolation
@@ -148,7 +148,7 @@ def collocate(rule, exact, floats, x0, h, guess, size, tolerance, iterations=8):
     last = np.inf
     for _ in range(iterations):
         try:
-            f = arb_mat([[v.mid() for v in exact([rise[k, i] + x0[i] for i in range(n)])] for k in range(s)])
+            f = arb_mat([[middle_of(v) for v in exact([rise[k, i] + x0[i] for i in range(n)])] for k in range(s)])
         except ArithmeticError as error:
             raise Failed(f"f in balls: {reason(error)}") from None
         residual = middles(rule.slopes * rise - f * h)
@@ -156,6 +156,8 @@ def collocate(rule, exact, floats, x0, h, guess, size, tolerance, iterations=8):
         now = np.abs(r).max()
         if now < tolerance:
             return rise, [(v / h).mid() for v in (rule.first * rise).entries()]
+        if not np.isfinite(now):
+            raise Failed("the residual in balls is not finite")
         if not now < last / 2 and now > 1e-8:
             raise Failed(f"the residual in balls does not get smaller, {now:.1e} after {last:.1e}")
         last = min(now, last)
@@ -246,15 +248,18 @@ def solve(exact, floats, start, guess, size, floor, done, degree=16, tolerance=1
         unit = np.maximum(np.maximum(np.abs(value), np.abs(points[-1])), floor)
         try:
             rise, p0 = collocate(rule, exact, floats, x0, width, points, unit, tolerance / 100)
+            if slope is None:
+                slope = [middle_of(v) for v in exact(x0)]
+            pairs = [(p0, slope)]
+            for values, slopes in rule.between:
+                pairs.append(((slopes * rise * (1 / width)).entries(), exact([v + a for v, a in zip((values * rise).entries(), x0)])))
+            terms = [float(middle_of(abs(a - b))) * float(width) / u for p, f in pairs for a, b, u in zip(p, f, unit)]
+            if not np.isfinite(terms).all():  # max and the comparison with the tolerance may miss it
+                raise Failed("the estimate of the defect is not finite")
         except Failed as failure:
             h, shrink, final, cause = float(width) / 2, shrink + 1, False, f"step {float(width):.1e} s from t = {t:.3e}, {failure}"
             continue
-        if slope is None:
-            slope = [v.mid() for v in exact(x0)]
-        pairs = [(p0, slope)]
-        for values, slopes in rule.between:
-            pairs.append(((slopes * rise * (1 / width)).entries(), exact([v + a for v, a in zip((values * rise).entries(), x0)])))
-        error = max(float(abs(a - b)) * float(width) / u for p, f in pairs for a, b, u in zip(p, f, unit))
+        error = max(terms)
         better = float(width) * min(4.0, (0.3 * tolerance / max(error, 1e-300)) ** (1 / (degree + 1)))
         if error > tolerance:
             h, final = min(better, 0.9 * float(width)), False
@@ -277,7 +282,7 @@ def solve(exact, floats, start, guess, size, floor, done, degree=16, tolerance=1
         now, x = now + length, [sum(row) for row in numbers]
         if final and (target is None or dyadic(x[0], exponents[0]) > target):
             return Chain(exponents, pieces)
-        slope, h, final = [v.mid() for v in exact([dyadic(v, e) for v, e in zip(x, exponents)])], better, False
+        slope, h, final = [middle_of(v) for v in exact([dyadic(v, e) for v, e in zip(x, exponents)])], better, False
 
 
 def pieces_step(pieces, first):
@@ -308,7 +313,7 @@ class Setting:
 
     def path(self, degree, tolerance, log=print):
         """The path, from out/ as far as it is there."""
-        code = [Batch, batch, radau, Rule, collocate, Chain.delay, solve, pieces_step, Setting.__init__, Setting.guess, trajectory]
+        code = [Batch, batch, radau, Rule, middle_of, collocate, Chain.delay, solve, pieces_step, Setting.__init__, Setting.guess, trajectory]
         here = Path(__file__).parent
         text = "".join(map(inspect.getsource, code)).encode() + b"".join(
             p.read_bytes() for p in (here / "reactor.py", here / "scaling.py", *CASES[self.case][0])) + repr(
