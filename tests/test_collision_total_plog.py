@@ -104,7 +104,7 @@ def test_refuted_at_a_high_pressure_only_says_nothing_about_low_density():
 
 
 def test_high_pressure_limits_take_the_highest_pressure_only():
-    """kinf has 0.5. The PLOG line has 0.9 at 1 atm and 0.1 at 10 atm: 0.6 for P -> infinity, and 1.4 is no state."""
+    """kinf has 0.5. The PLOG line has 0.9 at 1 atm and 0.1 at 10 atm: 0.6 with kinf and the last PLOG rate, and 1.4 is no state."""
     found = items(totals(plog("A+B=>C+C", ("1", 0.9), ("10", 0.1)) + falloff(0.5)), 1)
     high = found[HIGH]
     assert (high["P"], list(high["nodes"]), high["verdicts"]) == ("10", ["10"], {"1": "VERIFIED"})
@@ -178,7 +178,7 @@ def test_negative_plog_sum_does_not_matter_for_the_high_pressure_limit():
 # --- REFUTED only in total ---
 
 def test_a_direction_above_the_limit_at_another_pressure_counts():
-    """The PLOG line alone is above at 1 atm. The sum for P -> infinity is 0.6 + 0.6, with no direction above there, but
+    """The PLOG line alone is above at 1 atm. The sum with kinf is 0.6 + 0.6, with no direction above there, but
     "no single direction is REFUTED" would be false."""
     sums = totals(plog("A+B=>C+C", ("1", 1.5), ("10", 0.6)) + falloff(0.6))
     found = items(sums, 1)
@@ -225,8 +225,8 @@ TAMPERING = {
     "the plain channel dropped": (0, lambda i: i.update(channels=["8f"]), "not a direction that is tested"),
     "high too small": (0, lambda i: i.update(low="1", high="11e-1"), "upper bound is not proved"),
     "no pressure": (0, lambda i: i.pop("P"), ""),
-    "a lower pressure for P -> infinity": (1, lambda i: i.update(P="1.0"), "not a printed pressure"),
-    "all pressures for P -> infinity": (1, lambda i: i["nodes"].update({"1.0": i["nodes"]["10."]}),
+    "a lower pressure in a sum with kinf": (1, lambda i: i.update(P="1.0"), "not a printed pressure"),
+    "all pressures in a sum with kinf": (1, lambda i: i["nodes"].update({"1.0": i["nodes"]["10."]}),
                                         "the pressures are not the printed ones"),
     "sign of a negative sum": (2, lambda i: i.update(high="1", not_positive={}, nodes={p: ["300", "3000"] for p in ("1", "10")}),
                                "not shown that every rate is positive")}

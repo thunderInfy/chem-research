@@ -6,11 +6,13 @@ Trusted base: this file and that of chemcert.collision_check, which defines k_li
 
 A pair is two reactant molecules {A, B}, in any order. Its sum has every direction with these reactants that
 chemcert.collision_check tests, whatever the products, once per line and direction, but no high-pressure limits. What the
-sum leaves out decides its class; see MEANING. A second sum, for pairs with A + B (+M), adds the high-pressure limits.
+sum leaves out decides its class; see MEANING. A second sum, for pairs with A + B (+M), adds the printed kinf(T) of these
+lines, in reverse kinf/Kc.
 
 The first sum is bounded at every pressure, by the argument of chemcert.collision_check applied to all pressures printed
-in any of its PLOG lines. At the lowest of these it has its value for P -> 0. The second sum is for P -> infinity: each
-PLOG line has the rate of its highest printed pressure there, and no other pressure counts.
+in any of its PLOG lines. At the lowest of these it has its value for P -> 0. The second sum belongs to no pressure: the
+printed kinf is not the limit of the falloff formula, which is kinf Finf (see collision_check.KINF), and each
+PLOG line has the rate of its highest printed pressure. No other pressure counts.
 
 Left out without a trace: directions without a rate (irreversible, or A = 0). Listed apart: directions that return
 their reactants, which are no reactions; pairs without k_lim; and pairs of which every direction is left out.
@@ -34,11 +36,13 @@ from chemcert.balance_check import ball
 from chemcert.check import Rejected, require
 from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                       TRANSPORT, ZERO, Direction, channel, ways)
-from chemcert.mechanism import NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, condensed, parse_rate_number
+from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
+                                parse_rate_number)
 from chemcert.source import Source
 
-CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure, or for "
-         "P -> infinity if it has high-pressure limits")
+CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
+         "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in "
+         "reverse kinf/Kc, and each PLOG line at its highest printed pressure")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
@@ -54,10 +58,14 @@ MEANING = {
                  "these channels; then it holds in the limit.",
     INCOMPLETE: "Something else is left out. VERIFIED holds for the listed channels only, not for the total. REFUTED holds "
                 "for the total if refuted_extends is true, at P if the item has a P, otherwise at every pressure.",
-    AT_HIGH_PRESSURE: "The sum with k of A + B (+M) for P -> infinity added, and PLOG lines at their "
-                      "highest printed pressure (P is the highest of all). In a chemically activated system the "
-                      "two-product channels vanish in that limit, so this can count the same collisions twice. REFUTED is "
-                      "true of the rates as printed; its cause is ambiguous."}
+    AT_HIGH_PRESSURE: "The sum with the printed high-pressure rate constant kinf(T) of A + B (+M) added, in reverse "
+                      "kinf/Kc, and PLOG lines at their highest printed pressure (P is the highest of all). It mixes the "
+                      "two: kinf is not the value of the rate formula at infinite pressure, which is kinf Finf, and the PLOG "
+                      "rate is that of a finite pressure. Both verdicts are about this sum of printed constants, not about "
+                      "the total rate at any pressure. REFUTED: the sum is above F k_lim; the mechanism need not reach that "
+                      "rate, and in a chemically activated system, where the two-product channels vanish at high pressure, "
+                      "the same collisions can be counted twice. So its cause is ambiguous. VERIFIED: the sum is not above "
+                      "F k_lim; with Finf > 1 the formulas can still exceed it at high pressure."}
 FALLOFF = "falloff, vanishes as [M] -> 0"
 COLLIDER = "third body, vanishes as [M] -> 0"
 FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
@@ -164,7 +172,7 @@ class Pair(Direction):
     extends: bool  # whether no left-out rate constant can be negative
 
     def pressures(self):
-        """With high-pressure limits only the highest one, where every PLOG line has its rate for P -> infinity."""
+        """With high-pressure limits only the highest one: every PLOG line has the rate of its highest printed pressure."""
         found = super().pressures()
         return dict(list(found.items())[-1:]) if self.kind == AT_HIGH_PRESSURE else found
 
@@ -307,7 +315,7 @@ def check_file(certificate_path, *paths):
 def input_lines(totals):
     """What was read, how the pairs divide into classes, and what is in no sum."""
     parts = totals.problem.mechanism, totals.problem.thermo, totals.problem.transport
-    lines = [f"Reader: {remark}" for part in parts for remark in part.remarks]
+    lines = blank_phase_lines(*parts[:2]) + [f"Reader: {remark}" for part in parts for remark in part.remarks]
     lines += [f"Reader: {text}" for text in unreadable(totals.problem.mechanism)]
     main = [pair for pair in totals.sums.values() if pair.kind != AT_HIGH_PRESSURE]
     kinds = Counter(pair.kind for pair in main)

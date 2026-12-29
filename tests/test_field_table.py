@@ -307,15 +307,17 @@ TABLE = {
                               refused("not all marked DUPLICATE")),
     "RateLine.efficiencies": row(lines(2, efficiencies={"C": F(5)}), NO_RATES,
                                  used("lines with the same efficiencies are one entry", lines(0, efficiencies={"C": F(5)}), THIRD_BODY),
-                                 ignored("a line with +M is excluded, and the high-pressure limit does not depend on them"),
+                                 ignored("a line with +M is excluded, and the printed kinf of a falloff line does not depend on them"),
                                  ignored("a rate with a third body is left out; it vanishes as [M] -> 0 for any efficiencies"), used()),
     "RateLine.keywords": row(lines(0, keywords=("LT",), data=("1.0 2.0",)), NO_RATES, refused(RATE_FORM), refused(RATE_FORM),
                              refused(RATE_FORM), refused("this rate form is not supported")),
     "RateLine.orders": row(lines(0, orders={("FORD", "A"): F(2)}), NO_RATES, refused(ORDERS), refused(ORDERS), refused(ORDERS),
                            refused("orders other than mass action")),
     "RateLine.data": row(lines(2, data=("-1.0E16 0.0 0.0",)), NO_RATES, ignored("a line with any keyword that has data is excluded"),
-                         used("PLOG", lines(0, data=("1.0 1.0E13 0.0 0.0", "10.0 5.0E13 0.0 0.0")), PRESSURES),
-                         used("whether a falloff rate vanishes"), used("LOW", lines(2, data=("3.0E16 0.0 0.0",)))),
+                         used("PLOG; not used for the printed kinf of a line with LOW, TROE or SRI",
+                              lines(0, data=("1.0 1.0E13 0.0 0.0", "10.0 5.0E13 0.0 0.0")), PRESSURES),
+                         used("PLOG, and whether a falloff rate vanishes as [M] -> 0; not used for the printed kinf of a line with "
+                              "LOW, TROE or SRI"), used("LOW", lines(2, data=("3.0E16 0.0 0.0",)))),
     "Mechanism.energy_unit": row(whole(energy_unit="cal/mol"), NO_RATES, used(), used(), used(), used()),
     "Mechanism.species": row(whole(species=lambda old: old[::-1]), *[ignored(
         "the reader has compared the equations with it; a species in no reaction is in no claim about reactions")] * 4,
@@ -342,7 +344,8 @@ TABLE = {
     "Species.name": row(species("A", name="X"), *[OWN_COPY] * 5),
     "Species.line": row(species("A", line=99), *[LABEL] * 5),
     "Species.phase": row(species("A", phase="L"), used("cp/R >= 5/2 is claimed for a gas only; the phase cancels in a jump at Tmid"),
-                         refused(NOT_GAS), refused(NOT_GAS), refused(NOT_GAS), refused("has the phase 'L'")),
+                         *[refused(NOT_GAS)] * 3,  # a blank phase is taken as a gas, and the output says so: test_printed_kinf.py
+                         refused("has the phase 'L'")),  # and a blank one: test_vign1_attack_frame.py
     "Species.composition": row(species("A", composition={"H": F(3)}), ignored(
         "a jump is computed for the equation as it is written, balanced or not, and the claim says no more"),
         refused(UNBALANCED), refused(UNBALANCED), NO_KC, refused("does not balance")),
@@ -418,6 +421,19 @@ def test_an_entry_is_true(field, checker):
         assert after != before
     else:
         assert after.count(cell.text) > before.count(cell.text)
+
+
+@pytest.mark.parametrize("keyword, one, other", [("TROE", "0.5 100.0 1000.0", "0.9 50.0 2000.0 300.0"),
+                                                 ("SRI", "0.5 100.0 1000.0 1.0 0.0", "0.9 50.0 2000.0 7.0 1.0")])
+def test_the_printed_kinf_does_not_depend_on_low_troe_or_sri(keyword, one, other):
+    """The entries of RateLine.data and RateLine.efficiencies say so. The line is tested alone and in the second sums."""
+    found = []
+    for low, data, efficiency in (("1.0E16 0.0 0.0", one, 2), ("3.0E15 1.0 50.0", other, 0)):
+        files = parsed()
+        lines(2, keywords=("LOW", keyword), data=(low, data), efficiencies={"C": F(efficiency)})(files)
+        found.append([{key: value for key, value in seen(files).items() if isinstance(value, tuple) and kind in value} for seen, kind in (
+            (seen_by_collision, collision_check.HIGH_PRESSURE), (seen_by_total, collision_total_check.AT_HIGH_PRESSURE))])
+    assert found[0] == found[1] and all(found[0])
 
 
 def test_both_ignition_checkers_take_their_reactor_from_the_same_function():

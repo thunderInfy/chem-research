@@ -24,7 +24,7 @@ from functools import lru_cache
 from flint import arb, ctx, fmpq
 
 from chemcert.check import Rejected, exact, interval, read_certificates, require
-from chemcert.mechanism import classify, read_mechanism
+from chemcert.mechanism import blank_phase_lines, classify, read_mechanism
 from chemcert.reader import OptionError, read_thermo
 from chemcert.source import Source
 
@@ -421,7 +421,7 @@ def check_file(certificates_path, reactions_path, thermo_path):
 
 def input_lines(problem, assumed):
     """What the verdicts rest on, and what the claims about "all reactions" leave out."""
-    result = [f"Assumed: {text}" for text in assumed]
+    result = [f"Assumed: {text}" for text in assumed] + blank_phase_lines(problem.mechanism, problem.thermo)
     result += [f"Reader: {remark}" for remark in problem.mechanism.remarks + problem.thermo.remarks]
     left_out = [f"{line}: {equation}" for line, equation, reason in problem.excluded if reason == LEFT_OUT]
     if left_out:

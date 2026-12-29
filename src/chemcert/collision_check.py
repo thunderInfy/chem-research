@@ -13,6 +13,10 @@ halved if A = B. Omega is a printed fit of Neufeld, Janzen and Aziz, J. Chem. Ph
 channels, each A T^n exp(-E/RT), divided by Kc if the reverse rate comes from the thermo data. So
 k = sum_j A_j exp(p_j + q_j ln T + r_j/T + polynomial_j(T)) as long as no species passes its Tmid.
 
+For a falloff line k is the printed high-pressure rate constant kinf(T), and nothing else of the line is used; see KINF for
+what the verdicts then say. The rate formula kinf Pr/(1 + Pr) F tends to kinf Finf with the pressure, not to kinf:
+log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2) for TROE, and x/(N - 0.14 x) -> -1/0.14 as x = log10 Pr + c -> infinity.
+
 A PLOG line prints k at some pressures P_1 < ... < P_m. Between two of them ln k is linear in ln P, below P_1 and above P_m
 it is constant. So at every P and T, k lies between two neighbouring k_i(T), if those are positive, and k_i <= F k_lim for
 every i gives k <= F k_lim at every pressure. For DUPLICATE lines take the pressures of all of them: between two
@@ -35,13 +39,21 @@ from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, 
                                     log_ball, temperature)
 from chemcert.check import Rejected, exact, interval, read_json, require
 from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
-                                _mass_action, condensed, imbalance, plog_table, read_mechanism)
+                                _mass_action, blank_phase_lines, condensed, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
 from chemcert.source import Source
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
 AVOGADRO = Fraction("6.02214076e23")
-CLAIM = "k <= F k_lim at every T in the range"
+CLAIM = ("k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in "
+         "reverse kinf/Kc")
+KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed high-pressure rate constant kinf(T), the first "
+        "three numbers of the line; in reverse it is kinf/Kc, or the printed rate constant of REV if there is one. This is "
+        "not the value of the rate formula at infinite pressure, which is kinf Finf: Finf = 1 for LOW alone, "
+        "Fcent^(1/(1 + 1/0.14^2)) for TROE, d T^e for SRI (1 without d and e); with all efficiencies zero the rate is 0 at "
+        "every pressure. Both verdicts are about the printed constant, not about the rate that the mechanism uses at any "
+        "pressure. REFUTED: the printed constant is above F k_lim; the mechanism need not reach that rate. VERIFIED: the "
+        "printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
 # Omega(x) = a x^-b + sum c exp(-d x), without the small sine term that the authors add to improve the fit
 OMEGA = {"(2,2)*": (Fraction("1.16145"), Fraction("0.14874"), ((Fraction("0.52487"), Fraction("0.7732")),
                                                               (Fraction("2.16178"), Fraction("2.43787")))),
@@ -79,7 +91,8 @@ def assumptions(definition, energy_unit):
             half,
             "sigma is the arithmetic mean and eps the geometric mean of the two species, also for polar molecules.",
             "k_lim is a model of Lennard-Jones collisions, not a law of nature: a true capture rate can be larger.",
-            "k is the sum of the channels listed. For the high-pressure limit it is k for P -> infinity only.",
+            "k is the sum of the channels listed.",
+            KINF,
             "PLOG: ln k is linear in ln P between the printed pressures (atm) and constant beyond the first and the last; "
             "entries of one line at one pressure are summed first; DUPLICATE lines are summed at each P. CHEMKIN also "
             "uses a printed rate unchanged within 1% of its pressure; that is left out here, and matters only for "
@@ -458,7 +471,7 @@ class Problem:
         return sum((count * ATOMIC_WEIGHTS[element] for element, count in composition.items()), Fraction(0))
 
     def several_colliders(self):
-        """{name: colliders} of the high-pressure limits that add lines with different named colliders."""
+        """{name: colliders} of the sums of printed kinf that add lines with different named colliders."""
         of_line = {str(r.line): r.collider for r in self.mechanism.reactions if r.falloff}
         found = {name: list(dict.fromkeys(of_line[c.name[:-1]] for c in direction.channels))
                  for name, direction in self.directions.items() if direction.kind == HIGH_PRESSURE}
@@ -652,7 +665,7 @@ def basis_lines(problem, factors, assumed):
 def input_lines(problem):
     """What was read, and what was left out and why."""
     remarks = problem.mechanism.remarks + problem.thermo.remarks + problem.transport.remarks
-    lines = [f"Reader: {remark}" for remark in remarks]
+    lines = blank_phase_lines(problem.mechanism, problem.thermo) + [f"Reader: {remark}" for remark in remarks]
     tested = sum(len(d.channels) for d in problem.directions.values())
     lines.append(f"{len(problem.mechanism.reactions)} reaction lines, 2 directions each: {tested} directions tested, as "
                  f"{len(problem.directions)} sums; {len(problem.excluded)} not tested:")

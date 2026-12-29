@@ -381,6 +381,13 @@ def condensed(names, thermo):
     return [name for name in names if thermo.species[name].phase not in ("G", "")]
 
 
+def blank_phase_lines(mechanism, thermo):
+    """What `condensed` assumes about a blank phase, as a line to print if a species of the reactions has one."""
+    names = {name for r in mechanism.reactions for name in r.nu if name in thermo.species}
+    count = sum(thermo.species[name].phase == "" for name in names)
+    return [f"Assumed: a species with a blank phase is taken as a gas ({count} species of the reactions)"] if count else []
+
+
 def _mass_action(reaction):
     sides = {"FORD": reaction.left, "RORD": reaction.right}
     return all(order == sides[key].get(name, 0) for (key, name), order in reaction.orders.items())

@@ -37,7 +37,7 @@ def shares(pair, problem, t, pressure=None):
 def only_in_total(items, problem, factors):
     """{F: [(item, [items of its single directions])]} for the REFUTED sums none of whose directions is REFUTED at that F.
     A direction is the sum of the lines with the same products, as without --total. One with PLOG lines counts at every
-    pressure, also if the sum is for P -> infinity."""
+    pressure, also if the sum has the printed kinf of falloff lines."""
     where = {c.name: direction for direction in problem.directions.values() for c in direction.channels}
     found, known = {str(f): [] for f in factors}, {}
     for item in items:

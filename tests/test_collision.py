@@ -192,7 +192,7 @@ def test_explicit_reverse_is_not_taken_from_thermo():
 
 
 def test_reverse_and_high_pressure_limit():
-    """The reverse of a falloff reaction: k for P -> infinity over Kc, with Kc = p0/RT for A+B=D2 here."""
+    """The reverse of a falloff reaction: the printed kinf over Kc, with Kc = p0/RT for A+B=D2 here."""
     p = problem("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/", D2=("H   2", *[[5, 0, 0, 0, 0, 0, 0]] * 2))
     (direction,) = p.directions.values()
     assert (direction.label, direction.kind) == ("A+B(+M)=>D2(+M)", check.HIGH_PRESSURE)
