@@ -163,7 +163,7 @@ c) in this table is a best case. It uses the propagator of whole steps, and a pr
 coordinates change (section 5).
 
 **Second order.** J is enclosed over a box, so the box itself makes the growth larger. Measured for hydrogen at 1100 K, a
-relative box width r multiplies the final bound by about exp(71 r) (`boxes.py`: 7.10e-9 at r = 1e-6, 7.62e-9 at 1e-3, 1.45e-8 at
+relative box width r multiplies the final bound by about exp(71 r) (`boxes.py`: 5.53e-9 at r = 1e-6, 5.94e-9 at 1e-3, 1.13e-8 at
 1e-2). The proof closes while the bound from the linear theory is below max r exp(−71 r) = 1/(71e), about 5e-3. The number that must be
 below 1, 71 times the relative bound, is 3e-9 for the certificate above. Hydrogen needs no unusual precision: the cheap certificate below uses
 polynomials of degree 12 with 60 bits.
@@ -179,13 +179,18 @@ All for stoichiometric hydrogen/air at 1 atm, T0 + 400 K. Each was accepted by `
 | T0 | Settings | Interval / s | Relative width | Pieces / subintervals | Search | Check |
 |---|---|---|---|---|---|---|
 | 1100 K | default | [7.8290331879886e-05, 7.8290331879888e-05] | 5.3e-15 | 59 / 734 | 24 s | 12 s |
-| 1100 K | wide | [7.8290331877335e-05, 7.8290331882439e-05] | 6.6e-11 | 55 / 424 | 20 s | 9 s |
-| 1100 K | cheap | [7.8290283137314e-05, 7.8290380622445e-05] | 1.3e-6 | 103 / 149 | 8 s | 2.3 s |
+| 1100 K | wide | [7.8290331878016e-05, 7.8290331881758e-05] | 4.8e-11 | 55 / 424 | 20 s | 9 s |
+| 1100 K | cheap | [7.8290287174984e-05, 7.8290376584774e-05] | 1.2e-6 | 103 / 149 | 8 s | 2.3 s |
 | 1200 K | default | [4.2117526789952e-05, 4.2117526789953e-05] | 5.1e-17 | 46 / 672 | 20 s | 11 s |
+
+The column "Relative width" gives b − a of the exact fractions in the certificate over the delay, rounded up; `check.py` prints the width of the printed decimals, which is larger for
+the two default rows (2.56e-14 at 1100 K and 2.38e-14 at 1200 K).
+We made the intervals again on 2026-12-29 at commit b441463; the times are from the first version of the table (commit 8a2046d). That version was made before `euler`, the untrusted float function that
+proposes the bounds, was rewritten in 17eb4d4, and it had wider intervals in the rows "wide" and "cheap", which contain the new ones. `check.py` accepted both versions. The default rows did not change.
 
 The printed decimals are rounded outward; `check.py` also prints the exact fractions. With them it prints what the verdict rests
 on: the model, the constants, the name and SHA-256 of both input files, and what the readers ignored in them. The cheap setting is near the limit: its largest relative bound
-is 1e-2, and four searches at looser or neighbouring settings failed because the bounds left the box.
+is 8.8e-3, in a box of 1e-2. Four searches at looser or neighbouring settings failed because the bounds left the box; that was with the old `euler`, and we did not repeat them.
 
 **Against Cantera 3.2.0** (`IdealGasReactor`; relative and absolute tolerance in the first column; distance to the nearest end of the default interval):
 
