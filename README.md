@@ -163,7 +163,7 @@ Limits: except in `rhf1k`, `rhf3k` and `rhfpsp`, the k-points are fixed and noth
 Except in `rhfpsp`, `rhfblock` and `rhfhcp`, the potentials are models with few Fourier coefficients. None of these numbers is the energy of a real material.
 For LiH, with two occupied bands, float estimates say that the method of `rhfpsp` is far too expensive, because the gap is small: [notes/lih-scoping.md](notes/lih-scoping.md).
 Of five other crystals, float estimates left only hcp helium affordable, and measured times now put it at the limit; molecular hydrogen is not: [notes/crystal-screening.md](notes/crystal-screening.md).
-The inequalities for a full run with several bands on such a lattice are proven on paper, except for one, the strip, which is still open: [notes/nband-zone.md](notes/nband-zone.md).
+The inequalities for a full run with several bands on such a lattice are proven on paper, under conditions that a program can test; the newest part, the strip, has not been read by anyone else yet, and there is no such program: [notes/nband-zone.md](notes/nband-zone.md).
 The bounds carry over to nonlocal pseudopotentials, up to one norm not yet proven, but the first such crystal, fcc argon, would need about 156 CPU-hours, mostly because its gap is small: [notes/nonlocal-scoping.md](notes/nonlocal-scoping.md).
 A more direct bound on the k-grid error, proven on paper, brings the estimate for hcp helium from 22 to about 4 CPU-hours and that for argon from 156 to about 40, still too many: [notes/direct-strip.md](notes/direct-strip.md).
 
