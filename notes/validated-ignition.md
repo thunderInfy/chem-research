@@ -281,6 +281,22 @@ The margins are the ones in the tables above. The printed width is that of the p
     a1ef89f7a95b64a2ac6eb5256a5c3e4b322b55a551b8c105694a058c8c8901d9  src/chemcert/balance_check.py
     005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
 
+### A second methane case, at 10 atm: the plan
+
+Written on 2026-12-29 and committed before the first run. At this point nothing has been computed at 10 atm, not even a delay in floats.
+
+*The claim to be tested.* For CH4 : O2 : N2 = 1 : 2 : 7.52 at T0 = 1500 K and **1013250 Pa** (10 atm), all other species exactly zero, with GRI-Mech 3.0 as printed and the reactor of section 1
+(adiabatic, constant volume), T first reaches T0 + 400 K at a time in an interval [a, b] that the search finds and `check_frame.py` confirms. Only the pressure differs from the case above.
+
+*The settings* are the defaults of `certify.py`, those of the case at 1 atm: degree 20, tolerance 1e-26, limit 0.1, 32 nodes, at most 8 parts, excess 0.005, order 20, 36 bits for P, tube 1e-10, the interval
+10 times the estimated bound on each side. One value is set by a rule and not by a number, also at 1 atm: the floor of the tubes is the solution at the end of the first of 600 steps, so it moves with the case.
+
+*The rule.* This is the run that counts. The search runs once (`certify.py gri30-10atm`), then `check_frame.py`, as it is in the list of SHA-256 above, reads the certificate and the two GRI files and nothing else.
+If the search or the check fails, we report where and why, with numbers. Settings may be changed after that, but then it is a second attempt and is reported next to the first. The checker is not changed.
+We stop if search and check together pass 6 CPU hours.
+
+*Afterwards*, in floats and not part of the proof: Cantera's delay at three tolerances against the interval.
+
 ### Settings and tests
 
 **How many bits P needs.** For hydrogen. P is stored rounded to a fixed number of bits after the binary point; the checker uses the rounded P, so this costs sharpness and not rigour.
