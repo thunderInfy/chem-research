@@ -34,7 +34,7 @@ from chemcert.balance_check import ball
 from chemcert.check import Rejected, require
 from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                       TRANSPORT, ZERO, Direction, channel, ways)
-from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, parse_rate_number
+from chemcert.mechanism import NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, condensed, parse_rate_number
 from chemcert.source import Source
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure, or for "
@@ -261,6 +261,8 @@ class Totals:
         for name in pair:
             if name not in self.problem.thermo.species:
                 return NO_THERMO
+            if condensed([name], self.problem.thermo):
+                return NOT_GAS
             if self.problem.thermo.species[name].composition.get("E"):
                 return CHARGED
             if self.problem.mass(name) is None:

@@ -7,7 +7,7 @@ from fractions import Fraction as F
 from math import exp
 
 import pytest
-from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text
+from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text, with_phase
 from test_collision import TRANSPORT, k_lim, problem, run
 
 from chemcert import collision_check, mechanism
@@ -160,6 +160,17 @@ def test_missing_thermo_for_a_reverse_makes_the_pair_incomplete():
     sums = totals(MAIN + "D2=A+B 1E10 0E0 0E0", first=200)  # the thermo data begin at 300 K
     (pair,) = sums.sums.values()
     assert pair.kind == check.INCOMPLETE and pair.left_out == (("9r", "D2=A+B", collision_check.THERMO_RANGE),)
+
+
+def test_a_species_that_is_not_a_gas():
+    """Its pairs have no limit. A reverse rate that needs its Kc is left out of the sum of a pair of gases, so that sum is incomplete."""
+    p = problem(MAIN + "D2=A+B 1E10 0E0 0E0\nA+D2=>C+C+C 1E0 0E0 0E0", 900, 1100)
+    solid = collision_check.Problem(p.mechanism, with_phase(p.thermo, "D2", "S"), p.transport, p.first, p.last)
+    before, after = check.Totals(p), check.Totals(solid)
+    assert before.no_limit == [] and before.sums["8f+9r"].kind == check.COMPLETE
+    assert after.no_limit == [("A + D2", mechanism.NOT_GAS)]
+    (pair,) = after.sums.values()
+    assert pair.kind == check.INCOMPLETE and pair.left_out == (("9r", "D2=A+B", mechanism.NOT_GAS),)
 
 
 def test_a_collider_that_could_be_two_species_is_left_out_of_both_pairs():

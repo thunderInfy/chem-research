@@ -10,12 +10,12 @@ from math import exp, log, pi, sqrt
 
 import cantera as ct
 import pytest
-from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text
+from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text, with_phase
 
 from chemcert import collision_check as check
 from chemcert.collision import missed
 from chemcert.collision_search import certificate, certify
-from chemcert.mechanism import ORDERS, RATE_FORM, UNBALANCED, read_mechanism
+from chemcert.mechanism import NOT_GAS, ORDERS, RATE_FORM, UNBALANCED, read_mechanism
 from chemcert.reader import ReadError, read_chemkin
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
@@ -256,6 +256,21 @@ def test_missing_data_are_reasons():
 
 
 # --- The transport reader ---
+
+def test_a_species_that_is_not_a_gas_has_no_collision_limit_and_no_kc():
+    """As a reactant it excludes both directions, one for the limit and one for Kc. As a product only the one from Kc."""
+    p = problem("A+B=C+D2 1E0 0E0 0E0\nA+B=>C+D2 1E0 0E0 0E0", D2=("H   1", 0, 0))
+    assert [e[:2] for e in p.excluded] == [(9, "r")] and list(p.directions) == ["8f+9f", "8r"]
+
+    def excluded(name, phase):
+        other = check.Problem(p.mechanism, with_phase(p.thermo, name, phase), p.transport, p.first, p.last)
+        return [(line, way) for line, way, _, reason in other.excluded if reason == NOT_GAS], list(other.directions)
+
+    for phase in "LS":
+        assert excluded("A", phase) == ([(8, "f"), (8, "r"), (9, "f")], [])
+        assert excluded("D2", phase) == ([(8, "r")], ["8f+9f"])
+    assert excluded("A", "") == excluded("P+", "S") == ([], ["8f+9f", "8r"])
+
 
 def test_transport_reader():
     text = """TRANSPORT

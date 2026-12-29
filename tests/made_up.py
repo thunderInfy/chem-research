@@ -2,6 +2,7 @@
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from fractions import Fraction as F
 from math import log
 from pathlib import Path
@@ -28,6 +29,11 @@ def thermo_text(**changes):
         for k in range(3):
             lines.append("".join(f"{x:15.8E}" for x in a[5 * k:5 * k + 5]).ljust(79) + str(k + 2))
     return "\n".join(lines + ["END", ""])
+
+
+def with_phase(thermo, name, phase):
+    """The same thermo data with another phase for one species."""
+    return replace(thermo, species={**thermo.species, name: replace(thermo.species[name], phase=phase)})
 
 
 def mechanism_text(reactions, units="KELVINS"):

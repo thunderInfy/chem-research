@@ -42,6 +42,7 @@ ZERO_FORWARD = "one direction only: forward A = 0"
 COLLIDERS = "the two directions are separate lines with different third-body efficiencies"
 ORDERS = "FORD/RORD orders differ from mass action"
 UNBALANCED = "elements or charge do not balance exactly"
+NOT_GAS = "a species is not a gas in the thermo data"
 PLOG_UNREADABLE = "PLOG data that cannot be read as a pressure and three rate parameters"
 PLOG_ORDER = "PLOG pressures not in ascending order, which the CHEMKIN manual asks for"
 PLOG_ONE = "PLOG with a single pressure, where the CHEMKIN manual asks for two"
@@ -374,6 +375,12 @@ def imbalance(reaction, thermo):
     return {element: value for element, value in total.items() if value}
 
 
+def condensed(names, thermo):
+    """The species that the thermo data give a phase other than G. They have no concentration p/RT, so neither our Kc nor a collision
+    limit is theirs. A blank phase counts as a gas: Cantera's YAML files have species without one."""
+    return [name for name in names if thermo.species[name].phase not in ("G", "")]
+
+
 def _mass_action(reaction):
     sides = {"FORD": reaction.left, "RORD": reaction.right}
     return all(order == sides[key].get(name, 0) for (key, name), order in reaction.orders.items())
@@ -386,7 +393,8 @@ def classify(mechanism, thermo):
         reason = (PRESSURE if r.falloff or PRESSURE_KEYWORDS & set(r.keywords)
                   else RATE_FORM if r.keywords
                   else ORDERS if not _mass_action(r)
-                  else UNBALANCED if imbalance(r, thermo) else None)
+                  else UNBALANCED if imbalance(r, thermo)
+                  else NOT_GAS if condensed(r.nu, thermo) else None)
         if reason:
             excluded.append((r.line, r.equation, reason))
             continue

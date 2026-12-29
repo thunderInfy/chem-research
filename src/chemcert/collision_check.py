@@ -34,8 +34,8 @@ from flint import arb
 from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                     log_ball, temperature)
 from chemcert.check import Rejected, exact, interval, read_json, require
-from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
-                                _mass_action, imbalance, plog_table, read_mechanism)
+from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
+                                _mass_action, condensed, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
 from chemcert.source import Source
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
@@ -432,6 +432,8 @@ class Problem:
         needed = {**left, **(r.nu if kind == THERMAL else {})}
         if any(name not in self.thermo.species for name in needed):
             return NO_THERMO
+        if condensed(needed, self.thermo):
+            return NOT_GAS
         for name in left:
             if self.thermo.species[name].composition.get("E"):
                 return CHARGED

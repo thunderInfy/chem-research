@@ -5,7 +5,7 @@ from itertools import product
 
 import pytest
 from cantera import ck2yaml
-from made_up import compare_rates, ln_kc_differences, mechanism_text, problem, thermo_text
+from made_up import compare_rates, ln_kc_differences, mechanism_text, problem, thermo_text, with_phase
 from ruamel.yaml import YAML
 
 from chemcert import mechanism as m
@@ -134,6 +134,16 @@ def test_each_exclusion(reactions, reasons):
     assert [reason for _, _, reason in p.excluded] == reasons
     # every line is either excluded or in one entry, never both
     assert sum(e.members for e in p.entries) + len(p.excluded) == len(p.mechanism.reactions)
+
+
+@pytest.mark.parametrize("phase, reasons", [("L", [m.NOT_GAS]), ("S", [m.NOT_GAS]), ("C", [m.NOT_GAS]), ("G", []), ("", [])])
+def test_a_reaction_of_a_species_that_is_not_a_gas_is_excluded(phase, reasons):
+    """Kc = Kp (p0/RT)^(sum of nu) counts every species as an ideal gas. C does not react, so its phase says nothing."""
+    p = problem("A=B 1 0 0\nREV/1 0 0/\nA+B=D2 1 0 0\nREV/1 0 0/")
+    assert p.excluded == []
+    excluded = m.classify(p.mechanism, with_phase(p.thermo, "D2", phase))[1]
+    assert excluded == [(10, "A+B=D2", reason) for reason in reasons]
+    assert m.classify(p.mechanism, with_phase(p.thermo, "C", phase))[1] == []
 
 
 def test_photon():
