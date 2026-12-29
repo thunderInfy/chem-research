@@ -732,6 +732,17 @@ and an h at most 12 % larger, with a free mu, and none fits.
 
 *Not covered:* for the last row the strip was computed at the k_0 of the 20 × 20 × 13 grid, and c_w is the largest over the orbits of 20 × 20 × 13 and 22 × 22 × 13. Numbers and plan: [`results-reduced.toml`](../experiments/rhfstrip/results-reduced.toml), [`PLAN-reduced.md`](../experiments/rhfstrip/PLAN-reduced.md).
 
+**The checker on this grid, 29 December 2026.** With the starting values of `make.py` for 21 × 21 × 13 the checker *refuses* hcp: at (5, 5, 1) the density strip is 1.0043, and (C7) asks for less than 1. No energy was computed.
+
+- *Time [measured].* 46.7, 48.9 and 49.4 CPU s for the three k-points (0, 3, 2), (5, 5, 1) and (2, 9, 4), at most 673 MB each; 66 and 151 CPU s for the two pairs (a, b), at most 1.5 GB. The machine was shared.
+- *Full run [estimated].* 336 × 48.3 s + 217 s = **4.6 CPU h**, in place of 3.6. With 2 jobs that is 2.3 h on free cores. On the shared machine our runs took about 2.7 times as long as that, so 6 to 7 h.
+- *c_w [float, all orbits].* The largest c_k at t = 1 Ry is 0.8202 (scaled), at Γ; the smallest is 0.8150. In Ry this is 0.683, the value used for the table above. The certificate claims 1.4067, which is allowed but 1.7 times too large: `make.py` computes its own κ and gets it 2.88 times too large. The κ of the checker is the one of section 1.
+- *Strip [float, all orbits].* Over the 336 orbits, with a smaller trial basis that gives values about 0.6 % too high near the maximum: energy min 0.406, median 0.882, max 0.984; density min 0.405, median 0.901, max 1.010. With the full basis the two maxima, both at (5, 5, 1), are 0.979 and 1.004, and the density strip is at or above 1 at three orbits.
+- *What we would change [estimated], and have not.* The η of the density, from 0.115 to 0.112, and that of the energy, from 0.1232 to 0.122 (1/bohr). The strips at (5, 5, 1) are then 0.956 and 0.961 [measured, in the checker]. This only fits the width if the box of (Z17) uses the pair with a = 0.3 in place of a = 0.7 (A_f and B fall by a factor of 3.5) and c_w is claimed at 0.8284.
+  The width is then about 7e-4 Ry per cell, without the mismatch |rho~ − rho|, which only a run gives. With the values of `make.py` it would be about 6.5e-3, if the strip held.
+
+Details: the end of [`PLAN-reduced.md`](../experiments/rhfstrip/PLAN-reduced.md).
+
 **Added on 29 December 2026**, after the second reading: section 6 (it was an open slot), (Z28) to (Z36), and in section 9 the strip conditions and four refusals that the text used without listing them: C Γ = 1, the hypotheses of (Z11), the completeness of the finite sums, and proven upper bounds in place of rounded values.
 
 **Corrected on 29 December 2026**, after the second reading. (Z1) to (Z27) have the same factors as before. What changed:
