@@ -17,7 +17,7 @@ Primes mark equations of [`rhf-kgrid-3d.md`](rhf-kgrid-3d.md), plain numbers tho
 
 H(k) = D² + W + V_nl(k) with D = k + G and V_nl(k) = β(k) h β(k)ᵀ. The columns of β(k) are the projectors at q = k + G, real for real k: an entire function of q·q times 1
 (s channel) or q (p channel). h is a fixed real symmetric matrix. Argon has two s projectors and one p, so p = 5 columns with the m's counted. Its h is **positive definite with the
-off-diagonal element** (det 52.7 for s). Factors (−i)^l cancel in the product. For several atoms so do the phases exp(iG·τ) of one atom.
+off-diagonal element** (det 52.7 for s). Factors (−i)^l cancel in the product. For an atom at τ a fixed unitary diag exp(iG·τ) on both sides remains, the same for all ζ, and it changes no norm.
 
 **Continuation.** V_nl(k+ζ) = β(k+ζ) h β(k+ζ)ᵀ with a transpose and *no conjugation* is entire in ζ ∈ C³. Conjugating one factor is wrong for complex ζ, and a test rejects it. The growth
 exp(r_l² η²/2) is below 1.0001 at the η that matters here, about 0.03.
