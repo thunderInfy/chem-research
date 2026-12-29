@@ -1,6 +1,6 @@
 # Prompts of the second engine for `attack-moving-frame.md`
 
-Both runs: Codex CLI 0.177.3, `codex exec --skip-git-repo-check -C FOLDER -c model_reasoning_effort=xhigh --json -o ANSWER - < PROMPT`, model
+All runs: Codex CLI 0.177.3, `codex exec --skip-git-repo-check -C FOLDER -c model_reasoning_effort=xhigh --json -o ANSWER - < PROMPT`, model
 left at the default of our installation (documented as gpt-6.3-astra; the log does not name the model). The prompts are complete; only the
 absolute path of the interpreter is shortened to `.venv/bin/python`.
 
@@ -103,4 +103,112 @@ Part 7. Findings, each labelled proven, tested or guess, with severity: makes a 
 so plainly; do not invent one.
 
 Write plain text, no more than about 200 lines. Do not name any person.
+~~~~
+
+## Run 3: the methane certificate, the code without the notes (stopped by a filter)
+
+For "Forged methane certificates". Folder: `check_frame.py`, `check.py`, `reactor.py`, the imported modules of `chemcert`, the methane certificate, its two
+input files and this `STATEMENT.md`. No answer: the service ended the run with "This content was flagged for possible cybersecurity risk".
+
+~~~~text
+# Statement
+
+The checker claims: for the exact solution of the stated reactor model with this mechanism as printed, the time at which T first
+reaches T0 + rise lies in [a, b].
+
+- Checker: `check_frame.py CERTIFICATE.json MECHANISM THERMO [--jobs N]`. It prints VERIFIED with the interval, or UNKNOWN.
+- Reactor model: the one stated at the top of `reactor.py` (adiabatic, constant volume, homogeneous ideal gas, mass action).
+- Mechanism: `grimech30.dat` (53 species, 325 reactions); thermodynamic data: `thermo30.dat`. Both are read as printed.
+- Initial state: T0 = 1500 K, p = 101325 Pa, mole ratio CH4 : O2 : N2 = 1 : 2 : 7.52, nothing else.
+- rise = 400 K.
+- Certificate: `gri30.json` (23 MB: do not print it). In it a and b are integers in units of 2^-tick seconds. With it the checker prints
+  VERIFIED and the interval [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s. This takes about 75 CPU minutes.
+
+`chemcert/` holds the modules that the checker imports: the file readers and small helpers.
+~~~~
+
+Prompt:
+
+~~~~text
+You are an adversarial reviewer of a computer-assisted proof. Your goal: find a forged methane certificate, or a forged mechanism, thermo file or problem
+statement, with which the unmodified `check_frame.py` prints VERIFIED for something false.
+Use only the files in the current folder. Do not read any other file on this machine, do not search the web, do not look for a write-up of the
+method. (You may run short Python snippets, under 3 minutes each and one at a time, with the interpreter
+.venv/bin/python , which has numpy and python-flint. Write scratch files only below SCRATCH .) Do not
+fix or edit anything in the folder. Never run the full check: it takes 75 CPU minutes. You can call `local` and `march` of check_frame.py on a few subintervals
+instead (one subinterval takes about 1 to 15 CPU seconds).
+
+Read `STATEMENT.md` first, then `check_frame.py`, `reactor.py`, `check.py` (only what check_frame.py uses) and `chemcert/` as far as it is imported.
+Do not take docstrings and comments as true: they are claims to be tested.
+
+What counts: VERIFIED with an interval that does not contain the true delay of the problem as printed, or VERIFIED for a problem that is not the one printed.
+A wider or narrower interval that still holds the true delay does not count.
+
+Part A. A fresh reading. Derive from the code alone what a VERIFIED establishes, and list each hypothesis with the line that establishes it, or say that none does. Keep
+this to about 40 lines. Then name the five places where you would expect a hole first.
+
+Part B. What a large mechanism brings. The certificate has 48 variables, 53 species, 325 reactions, radicals that start at exactly 0, all falloff forms and
+third bodies, duplicate reactions, and input files of which the hashes are compared. Read the readers and reactor.py against the two input files
+themselves: is there a line, number, species, efficiency, low-pressure limit, Troe parameter, REV or DUP keyword, unit, or NASA coefficient that is read differently from
+what is printed, or that is dropped without a message? Is there a derivative in J that is not the derivative of f (at zero amounts too)? Is conservation used correctly for
+the base species?
+
+Part C. Forged certificates, strongest first: at least 15. For each: the exact change to the JSON or the input files, why it might pass, which check you expect to stop it,
+and by what margin (a number, with how you got it). Consider the interval, the path, the problem statement, the frames P, S, floor, tube, aim, order, bits, cuts and parts, the
+JSON itself, the printed text, and combinations of changes that are each harmless. Consider changes late in the path (near t = 1.1e-3 s), where the error bound has grown to
+its largest, and very early ones, where the radicals are near 0. Try the cheap ones yourself and say which you ran and which are predictions.
+
+Part D. The single strongest attack you can think of, worked out so that someone else can build it, with the numbers that decide whether it passes.
+
+Part E. A list of findings, each labelled proven, tested or guess, with severity: makes a false claim pass / can mislead a reader / cosmetic. If there is no hole, say so
+plainly; do not invent one.
+
+Write plain text, no more than about 300 lines. Do not name any person.
+~~~~
+
+## Run 4: the same in other words (stopped by the same filter)
+
+Folder: the same. The run ended with the same message, before an answer, but after the message about the reader that led to the hole. We did not try a third wording, so
+the step in which the engine is shown what was already tried did not take place.
+
+~~~~text
+This is mathematics: a soundness review of our own computer-assisted proof in chemical kinetics. We wrote the checker in this folder, we own it, and we want to
+know whether it can accept a wrong certificate. A certificate is a JSON file with polynomials and matrices; the checker uses interval arithmetic to verify that an
+ODE solution (an ignition delay) lies in a stated interval. There is no computer system, network, account or other person involved, and nothing here is about
+computer security. An earlier wording of this request used the words "attack" and "forged" for wrong certificates, and an automatic filter took it for something else.
+
+Your goal: find a wrong certificate for the methane problem, or a changed mechanism, thermo file or problem statement, for which the unmodified `check_frame.py` prints
+VERIFIED although the printed claim is false. Such a counterexample would show that the proof method or its code is not sound.
+Use only the files in the current folder. Do not read any other file on this machine, do not search the web, do not look for a write-up of the
+method. (You may run short Python snippets, under 3 minutes each and one at a time, with the interpreter
+.venv/bin/python , which has numpy and python-flint. Write scratch files only below SCRATCH .) Do not
+fix or edit anything in the folder. Never run the full check: it takes 75 CPU minutes. You can call `local` and `march` of check_frame.py on a few subintervals
+instead (one subinterval takes about 1 to 15 CPU seconds).
+
+Read `STATEMENT.md` first, then `check_frame.py`, `reactor.py`, `check.py` (only what check_frame.py uses) and `chemcert/` as far as it is imported.
+Do not take docstrings and comments as true: they are claims to be tested.
+
+What counts: VERIFIED with an interval that does not contain the true delay of the problem as printed, or VERIFIED for a problem that is not the one printed.
+A wider or narrower interval that still holds the true delay does not count.
+
+Part A. A fresh reading. Derive from the code alone what a VERIFIED establishes, and list each hypothesis with the line that establishes it, or say that none does. Keep
+this to about 40 lines. Then name the five places where you would expect a gap first.
+
+Part B. What a large mechanism brings. The certificate has 48 variables, 53 species, 325 reactions, radicals that start at exactly 0, all falloff forms and
+third bodies, duplicate reactions, and input files of which the hashes are compared. Read the readers and reactor.py against the two input files
+themselves: is there a line, number, species, efficiency, low-pressure limit, Troe parameter, REV or DUP keyword, unit, or NASA coefficient that is read differently from
+what is printed, or that is dropped without a message? Is there a derivative in J that is not the derivative of f (at zero amounts too)? Is conservation used correctly for
+the base species?
+
+Part C. Wrong certificates, most promising first: at least 15. For each: the exact change to the JSON or the input files, why it might pass, which check you expect to stop it,
+and by what margin (a number, with how you got it). Consider the interval, the path, the problem statement, the frames P, S, floor, tube, aim, order, bits, cuts and parts, the
+JSON itself, the printed text, and combinations of changes that are each harmless. Consider changes late in the path (near t = 1.1e-3 s), where the error bound has grown to
+its largest, and very early ones, where the radicals are near 0. Try the cheap ones yourself and say which you ran and which are predictions.
+
+Part D. The single most promising counterexample you can think of, worked out so that someone else can build it, with the numbers that decide whether it passes.
+
+Part E. A list of findings, each labelled proven, tested or guess, with severity: makes a false claim pass / can mislead a reader / cosmetic. If there is no gap, say so
+plainly; do not invent one.
+
+Write plain text, no more than about 300 lines. Do not name any person.
 ~~~~

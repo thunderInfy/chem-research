@@ -14,7 +14,7 @@
   reason: 3.12.15, 3.13.16 and 3.14.8 all refuse it after a "=", and all accept it where the text has none. Whether there is one depends on the length of the compressed frames, and
   that changes with the processor, because the test computes them in floats (2124, 2184 or 2280 bytes with three OpenBLAS kernels here). That this happened on the other machine is inferred, not tested.
 - *Sentences.* The table below was checked against the code and `validated-ignition.md` was changed. The jump in lines 105 and 201 is exactly 0 for methane too.
-- *Still open.* No forged versions of the methane certificate were tried. f and J for GRI-Mech 3.0 are now compared, in `validated-ignition.md`, section 4.
+- *Methane.* Forged versions of that certificate were tried later: section "Forged methane certificates". f and J for GRI-Mech 3.0 are now compared, in `validated-ignition.md`, section 4.
   `attack_cantera.py` takes the differences for J at slightly other amounts than in the table below (by 1e-21 mol/cm³), so its J values are not the same digits (7.8e-11 to 1.4e-9 now).
 
 No bound, inequality or rounding was changed. The reruns with the repaired checker are in `validated-ignition.md`, section 4.
@@ -129,9 +129,55 @@ largest |J_ij x_j| of its row and is limited by the difference quotients. Reprod
 
 No finding. A first version differed by up to 49 % in the T column; that was our error (Cantera sets negative amounts to 0 without a message).
 
+## Forged methane certificates
+
+**A second hole, this time in the reader.** `check_frame.py`, unmodified, printed VERIFIED for a mechanism that it had not read completely. Inside
+REACTIONS the reader took a line that starts with SPEC or SPECIES for a list of species, so it dropped the reaction and gave no remark.
+None of the other forgeries that got an answer passed. That is not a proof that the checker is sound: many got no answer or were not run.
+
+*The false VERIFIED* (tested, one full run). In GRI-Mech 3.0 (methane, 1 atm, 1500 K) we renamed N2 to SPEC in the mechanism, the thermo file and the statement, and
+added `SPEC +CH4=>SPEC+CH3+H 1.0E+12 0 0.0`. The checker gave the old interval, 1.10020155838986887224850e-03 to ...882e-03 s (width 3.20e-25 s), after 5026 CPU s, and
+printed no remark. Certificate SHA-256 03a08664...81af. A line `SPECIES` before an added reaction is dropped in the same way; that one was tested in the reader only.
+
+*How wrong it is.* With the added reaction (N2 not renamed) Cantera gets 3.98468e-06 s instead of 1.10020e-03 s, so the verified delay is 276 times too
+long. This ratio is a float computation with Cantera, not certified: `attack_methane.py cantera TRUE.json reaction-added`.
+
+*Two ways to run a forgery.* The command line is the real check, stopped here after 100 CPU s. The driver of `attack_methane.py` is faster because
+it uses stored results of the true certificate, so **its result is not a verdict of the checker**. In mode *exact* it repeats the computation of the checker for every subinterval that
+the forgery changes and takes the stored result for the others. Mode *favourable* is for forgeries that change every subinterval: some quantities keep their stored value, and |d| is replaced by
+its value in the middle of each part, which is not above the bound that the checker must use. A rejection there should be one in the checker too; a pass would say nothing.
+
+*Driver: 28 forgeries, all rejected.* The shifted intervals test the bound itself (exact mode; the bound of |T - p_T| at the end is 3.28e-19 K):
+
+| [a, b] moved by | Rejected because | Missing, K |
+|---|---|---|
+| one width (3.2e-25 s), later / earlier | T0 + rise may be reached before a / may not be reached at b | 3.7e-18 / 3.7e-18 |
+| 1e-20 s, later / earlier | the same | 2.4e-13 / 2.4e-13 |
+| 1e-9 s, later / earlier | the same | 1.5e-2 / 2.4e-2 |
+| a = b = the old a; the middle; the old b | not reached at b; reached before a; reached before a | 3.7e-18; 1.5e-24; 3.7e-18 |
+
+So a shift by one width misses by 11 times the bound of T. The other rejected ones:
+
+- exact: a slow ramp added to T that moves the end by 1, 10 or 1000 widths; a tick of 99 or 101; T, CH3 or HCNN moved by 1.1 times its tube from one joint on;
+  piece 10 or 120 dropped, repeated or exchanged with the next one.
+- favourable: one digit of an A changed; T0 changed by 1e-7 K; 1e-9 of NO added; the time stretched by 1 + 2^-20.
+
+*Command line, exit code 1, rejected:* base species H2 or CO for CH4; a DUPLICATE mark removed; box size 1e-300, 1 and 1e300; floor 0, 1e-300 and
+1e300; tube 1e-300 and 1e300.
+
+*Command line, NO verdict* (exit code 137, stopped at 100 CPU s; this is not a rejection): tube 1e-24 and 0.001; aim 1e-300 and 1e300; order 1 and
+60; bits 0 and 62; the interval moved later by one width; a = b = the middle. The last two are rejected by the driver only.
+
+*Not tried* (the driver would first need 75 CPU min for its stored results): smaller stretches (2^-50, 2^-66, 2^-69); smaller changes of an A, of the
+rise, of the pressure, of T0 and of the amounts, or traces of NO, H and AR; one digit of a NASA coefficient; a dropped duplicate; all 14 changes of
+the stored frames 409 and 900.
+
+*Who thought of these.* The ideas come from one model family, except a hint about the reader, which run 4 below gave before it stopped. We asked the second engine twice for more (runs 3 and 4). Its
+service stopped both with "This content was flagged for possible cybersecurity risk". So there is NO answer from it on the methane certificate, and we did not ask again in other words.
+
 ## Not attacked
 
-- The methane certificate was only rerun: no forgeries, no comparison of f and J for GRI-Mech 3.0.
+- For the methane certificate, what the section above lists as not tried.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
 - The full hydrogen run with wrong proposals for w: that was done on small matrices only.
@@ -140,6 +186,6 @@ No finding. A first version differed by up to 49 % in the T column; that was our
 
 The runs, the tests and this note: Claude Code (claude-opus-5-6). The reading: Codex CLI 0.177.3, default model of our installation (documented
 as gpt-6.3-astra; the log does not name it), effort xhigh. Run 1 had the code without the note: 17 commands, 2.06 M input tokens (2.00 M
-cached), 19 k output. Run 2 had the note and the answer of run 1: 18 commands, 2.23 M input (2.15 M cached), 17 k output.
+cached), 19 k output. Run 2 had the note and the answer of run 1: 18 commands, 2.23 M input (2.15 M cached), 17 k output. Runs 3 and 4 gave no answer (content filter).
 The read-only sandbox of the CLI was *not* active, because our wrapper turns it off. Folder
 permissions and the prompt took its place, and the logs show no command outside the folder. Prompts: `attack-moving-frame-prompts.md`.
