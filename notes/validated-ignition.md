@@ -168,9 +168,9 @@ relative box width r multiplies the final bound by about exp(71 r) (`boxes.py`: 
 below 1, 71 times the relative bound, is 3e-9 for the certificate above. Hydrogen needs no unusual precision: the cheap certificate below uses
 polynomials of degree 12 with 60 bits.
 
-For methane, b) with a growth of 1.8e33 needs relative defects of about 1e-40, if the constant exp(71 r) and the ratio of
-bound to defect are like those of hydrogen (we did not measure them for methane). Ball arithmetic can do that, so b) is not impossible, only expensive:
-section 5.
+For methane, b) with a growth of 1.8e33 needs a tolerance of about 1e-39 in the step control (`--tolerance`). This is an order of magnitude only: the constants are borrowed from hydrogen, and we did not measure them for methane.
+For hydrogen the tolerance 1e-16 and the growth 317 gave a relative bound of 3e-9 / 71 = 4e-11, about 1300 times their product. Methane needs a relative bound below 1/(71e) = 5.2e-3, so a tolerance below 5.2e-3 / (1300 · 1.8e33) = 2e-39.
+Ball arithmetic can do that, so b) is not impossible, only expensive: section 5.
 
 ## 4. Certificates
 
@@ -448,6 +448,7 @@ at tolerance 1e-40 and degree 48 we measured 54 s per piece and steps of 2.5e-8 
 solution and 14 h for the bounds and for the check. Our Taylor code recomputes the whole series for each new term; better code
 could cut the 26 days, by perhaps 10 times (a guess), but not the 14 h.
 (`scaling.py gri30 --tolerance 1e-40 --degree 48 --points 2 --settle 8`; this takes 16 minutes.)
+The tolerance 1e-40 is about ten times tighter than the estimate of section 3. The cost hardly depends on that: at degree 48 a factor of 10 in the tolerance changes the step by 10^(1/48), about 5 %.
 
 **What c) costs a proof** (`frames.py`, floats). Write the error as e = S Q z, with a scaling S fixed at the largest values. Growth, measured as in section 3:
 
