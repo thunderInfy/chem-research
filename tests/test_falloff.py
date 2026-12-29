@@ -199,6 +199,12 @@ def test_an_sri_line_with_any_signs(share, d, rate, bound):
     assert rate_and_bound(sri(share, d)) == pytest.approx((rate, bound))
 
 
+def test_a_troe_line_with_a_negative_kinf_and_fcent_above_1():
+    """Fcent = 2. At Pr = 1 k = -1.284026/2 (F as worked out above). The bound is 0; kinf Fcent = -2 would be below the rate."""
+    kinf = -k_lim(700)
+    assert rate_and_bound(LINE.format(kinf, 1000 * kinf) + "\nTROE/.5 1E30 1E30 1E-30/") == pytest.approx((-0.642013, 0), rel=1e-5)
+
+
 def test_a_duplicate_with_a_negative_kinf_and_a_negative_d():
     """1/2 + 0.75/2 = 0.875 at Pr = 1, and the bound is 1 + 0.75. A bound 0 for the first line would give 0.75, below the rate."""
     assert rate_and_bound(f"{sri(-1, -1)}\nDUPLICATE\n{sri(0.75, 1)}\nDUPLICATE") == pytest.approx((0.875, 1.75))
