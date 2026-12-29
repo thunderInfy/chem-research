@@ -69,7 +69,7 @@ The reciprocal lattice has cells of volume Ω* = (2π)³/Ω and a radius ρ*. Ta
   Loos and Gill (2016), arXiv 1601.03544, eq. (49), print −0.895877 for fcc, which differs from both in the sixth decimal; their hcp value agrees.
 - *DFTK* **[tested]**: −2.478303823845294 and −4.956411265660715 Ry (`dftk/results.toml` of the two experiments), within 1e-13 of our balls.
 - *Three values of η*, 0.3, 0.4 and 0.6: the balls overlap **[tested]**.
-- *Sums cut too early* **[tested]**: with e^{−η²s²} only about e⁻¹, e⁻⁴ and e⁻⁹ the balls are wide (at e⁻⁹ the radius is 4.6e-4 Ry for fcc and 5.3e-3 for hcp), and they contain the converged value.
+- *Sums cut too early* **[tested]**: with e^{−η²s²} about e⁻¹, e⁻⁴ and e⁻⁹ the balls are wide (at e⁻⁹ the radius is 4.6e-4 Ry for fcc and 5.3e-3 for hcp), and they contain the converged value.
   The bounds (3) and (4) are far above the true tails, so this test alone would miss a lost factor 40 in (3); we tried it. Another test compares (3) and (4) with their integrals and
   catches a factor 2.
 
@@ -106,7 +106,7 @@ JSON. Every field is required. A field that is missing, unknown or given twice i
 
 A number has at most 50 digits and an exponent within ±50. In the model, ratios such as `8/3` are allowed too. The model is compared field by field, numbers as exact fractions and texts letter by letter. If a field
 differs, the answer is "a different model" and no verdict. This happens for a lattice constant rounded to five digits too: the claim is then about a slightly different crystal, for which we have proved nothing. It also happens when
-the same crystal is described in other words; we only say that the claim does not match our record.
+the same crystal is described in other words; we say no more than that the claim does not match our record.
 
 1 Ha = 27.211386245981 eV, CODATA 2022, standard uncertainty 3.0e-11 eV (<https://physics.nist.gov/cgi-bin/cuu/Value?hrev>, read on 2026-12-29). We take it as exact by convention.
 
@@ -116,7 +116,7 @@ I is our closed interval plus the constants that the claim includes, rounded out
 
 - **VERIFIED**: I lies in C. Then the exact energy of the stated model is within the tolerance **[proven]**, given the assumptions of the record.
 - **REFUTED**: I and C have no point in common. Then it is not within the tolerance **[proven]**, given the same.
-- **UNKNOWN**: anything else, also when they touch in one point. With a constant in, the ends of I are known only as balls, so a C that ends inside such a ball gives UNKNOWN.
+- **UNKNOWN**: anything else, also when they touch in one point. With a constant in, each end of I is known as a ball, not exactly, so a C that ends inside such a ball gives UNKNOWN.
 
 `energy_claim.answer` returns the text of the report and an exit code. The command line that uses them is not written yet.
 
@@ -137,7 +137,7 @@ After REFUTED the report may list single changes (another unit, per atom or per 
 - REFUTED is about a number and a model. It says nothing about a bug in a program, and a coarse k-grid can be the reason.
 - The stored interval is not recomputed when a claim is checked. The certificates are in the repository but not in the installed package, so their hashes are not checked at that moment either.
   A test compares each record with its certificate, the printed output, and the crystal and potential in the code of the checkers.
-- The logs of the two runs are not in the repository, so nobody else can check their hashes. A new run writes a new log.
+- The logs of the two runs are not in the repository, so nobody else can check their hashes. Running the checker again writes a log of its own.
 - The fcc run used an export of a local commit, 1521b0d, that was later rebased. The record names the public commit e6a8342 with the same checker and certificate files.
 - The energy is the infimum over states with the period of the lattice. The records list this and the other assumptions, and the report prints them.
 - Two crystals and one potential. There is no exchange or correlation, so a claim from an ordinary DFT calculation is about a different model.
