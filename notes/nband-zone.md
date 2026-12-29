@@ -2,7 +2,8 @@
 
 2026-12-29. The certificate of [rhf-local-psp.md](rhf-local-psp.md) ("the helium note") is for one occupied band on the fcc lattice with a cubic
 grid. The next crystal, hcp helium, has N = 2 bands and an m1 × m1 × m3 grid. Here are the bounds for N bands and a general lattice, each with its
-proof, from which a zone checker can be written. The checker is now in [`experiments/rhfnband`](../experiments/rhfnband/); there is no full run and no energy yet.
+proof, from which a zone checker can be written. The checker is now in [`experiments/rhfnband`](../experiments/rhfnband/); the full run on hcp helium has been
+done, and the certified energy of that model is in section 11. (Until that run this note said that there was no full run and no energy.)
 
 Labels: **[proven]** the proof is complete here, given what it cites; **[assumed]** a hypothesis that a checker or another proof must supply;
 **[tested]** by [`tests/test_nband_zone.py`](../tests/test_nband_zone.py); **[estimate]** a float number that nothing certifies. A primed number is
@@ -447,7 +448,8 @@ may change with k_0. Each pair only has to be a true lower bound where it is use
 ### 6.6 What this settles
 
 (S) is proven from (C1) to (C7), so the assumption (A4) of section 1.3 is now a consequence of tests: **(Z27) holds if (A0) to (A3) hold, if U < mu < nu is tested with one mu for the whole grid, and if (C1) to (C7) hold at one k_0 of each orbit with this mu, for the parameters of (Z18) and for those of (Z19).** All parameters (h, δ, a, b, nu, c_w, η, rel, t and the lists) must be certified as in section 9; the conditions with uncertified numbers prove nothing. (C2) and (C3) have the finite tests of section 9, the rest are finitely many rational inequalities.
-No crystal has been checked. Whether the conditions can be met for hcp helium on an affordable grid is an estimate (section 10).
+When this section was written no crystal had been checked, and whether hcp helium could meet the conditions on an affordable grid was an estimate (section 10). The checker has since found
+them to hold for hcp helium at all 336 orbits of the 21 × 21 × 13 grid (section 11).
 
 ## 7. The k-grid
 
@@ -505,8 +507,16 @@ d/dc f_c at c = 0 is Tr(wP) + Tr(HP'), with P' the derivative of P_c at 0. From 
 
 V_m, c_m and |R|² are written here for m_1 = m_2, see the sentence after (Z8); the code (`Grid` in `experiments/rhfnband/zone.py`) computes all three for general m_1, m_2, m_3.
 
-The rest is an explicit sum over 0 < |R| ≤ r. As n_1² − n_1n_2 + n_2² ≥ (3/4) n_i² for i = 1, 2, the list is complete if it runs over |n_1|, |n_2| ≤ r/(√3 π m_1) and |n_3| ≤ (r/2πm_3)(3/8)^{1/2}. V may be replaced by a lower bound and
+The rest is an explicit sum over 0 < |R| ≤ r. As n_1² − n_1n_2 + n_2² ≥ (3/4) n_i² for i = 1, 2, the list is complete if it runs over |n_1|, |n_2| ≤ r/(√3 π m_1) and |n_3| ≤ (r/2πm_3)(3/8)^{1/2}. This is for m_1 = m_2; the general range is below. V may be replaced by a lower bound and
 c by an upper bound: the right side of (Z20) is e^{ηc}∫_{r−c}, which grows with c. [tested against direct sums, for fcc and for hcp with (1, 1) and (41, 24): twice the volume or c = 0 fails]
+
+**The range for m_1 ≠ m_2 [proven].** With x_i = m_i n_i, (Z2) and (Z3) give |R|² = 4π² (x_1² − x_1x_2 + x_2² + (8/3) x_3²). As x_1² − x_1x_2 + x_2² = (3/4) x_1² + (x_2 − x_1/2)², and the same with 1 and 2 exchanged,
+|R| ≤ r implies
+
+    |n_1| ≤ r/(√3 π m_1),      |n_2| ≤ r/(√3 π m_2),      |n_3| ≤ (r/2πm_3)(3/8)^{1/2},
+
+each with its own m_i. The formula above with m_1 for both is complete when m_1 ≤ m_2, and can miss points n_2 when m_1 > m_2. For any lattice and Q = (m_i m_k (A⁻¹)_ik), Cauchy–Schwarz gives |n_i| ≤ (r/2π) ((Q⁻¹)_ii)^{1/2}, which is the
+same range for hcp. *The code does not use the formula for m_1 = m_2.* `points` and `count` in `zone.py` take each range from (Q⁻¹)_ii of the Q in use, with a margin, and compare two counts. For hcp the grid test (Z4b) refuses m_1 ≠ m_2 anyway.
 
 ### 7.4 c_w
 
@@ -714,7 +724,7 @@ Some of these are stricter than the mathematics. For example, another X in the c
 ## 10. Open, and least certain
 
 1. (S) is proven from (C1) to (C7) in section 6. A language model of another family has read the strip and section 9. It was asked to work from the statements first, but it says itself that its first search showed it parts of the proofs, so the reading was only partly blind; it did not run our tests. It found no wrong factor or inequality in (Z28) to (Z36), and (S) stands. It did find that section 9,
-   taken as the list for a checker, lacked the test (Z4d), with an example of a false enclosure, and smaller gaps. We checked each point and corrected it here. *The corrections have not been read by anyone else.* No crystal has been checked against the conditions. Projectors are not covered.
+   taken as the list for a checker, lacked the test (Z4d), with an example of a false enclosure, and smaller gaps. We checked each point and corrected it here. *The corrections have not been read by anyone else.* When this was written no crystal had been checked against the conditions; hcp helium now has been (section 11). Projectors are not covered.
 2. The gain of section 7.4 is new and matters for the cost. The second reader confirmed it, under the conditions that are now (A0) and the table of section 7.4. It makes (S) harder in one respect: for the same rel the disk of c is larger.
 3. The gain is a float number. The cost below depends on it, on a density from a 4 × 4 × 3 grid, and on times per k-point measured on a shared machine.
 
@@ -751,9 +761,102 @@ and an h at most 12 % larger, with a free mu, and none fits.
   - Width [float estimate, nothing proven; printed by `make.py`]: 4A_f = 7.22e-5 Ry, 2B = 0.0203 √Ry, alpha = 0.0116 √Ry, together **5.8e-4 Ry** per cell. It takes ubar − l = 1.93e-7 Ry per k-point, the mean of three values measured on another grid; with the largest of them, 2.09e-7 Ry, it is 5.95e-4. |rho~ − rho| and tau are left out, and both add to it. With a = 0.7 three times it would be 4.4e-3.
   - Strip [float estimate, all 336 orbits, smaller trial basis]: energy at most 0.98401, at (5, 5, 1); density at most 0.98343, at (5, 5, 2). The ten orbits with the largest strips, again with the full basis [float estimate]: at most 0.9788 and 0.9781, at the same two points. No orbit reaches 1.
   - The largest c_k is 0.8202 at Γ [float estimate], as before.
-  - The full run of the checker on this certificate has not been done, so no energy of hcp helium is claimed.
+  - These lines were written before the full run of the checker on this certificate. It has been done since and ended with PROVEN: section 11.
 
 Details: the end of [`PLAN-reduced.md`](../experiments/rhfstrip/PLAN-reduced.md).
+
+## 11. The energy of hcp helium
+
+### 11.1 The statement
+
+**[proven, given everything in 11.2]** For the model in 11.2, the reduced Hartree–Fock energy per primitive cell (two He atoms, four electrons), in the limit of the full zone, satisfies
+
+    −2.81189987  ≤  E  ≤  −2.81131410 Ry.
+
+The width is 0.5858 mRy per cell, or 0.293 mRy = 4.0 meV per atom. The decimals are rounded outward from the exact ends that the checker printed,
+
+    [ −106230573391085456874439/37778931862957161709568,  −1699335104069932351594533/604462909807314587353088 ] Ry.
+
+This is a statement about a model and not about the real crystal. It is not a total energy either: two constants are left out (11.2).
+
+Code: `experiments/rhfnband/check.py` at commit d435edb. Its output, the certificate and a table with one line per task are in [`experiments/rhfnband/runs/hcp-21-21-13`](../experiments/rhfnband/runs/hcp-21-21-13/).
+
+### 11.2 What it rests on
+
+**What the program prints as assumed:**
+
+- the model: reduced Hartree–Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei, without the G = 0 terms;
+- the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
+- the theorem (Z27) of this note, whose hypothesis (S) is proven in section 6. The proofs are on paper and not formally verified. Section 10 says who has read them;
+- numpy's integer arithmetic, python-flint and Python. The versions were Python 3.12.15, numpy 2.5.5 and python-flint 0.9.0. scipy 1.18.1 supplies trial vectors, which are not trusted. With these versions and the code of d435edb we get the key that the output shows;
+- every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+
+**What the program does not print.** The number also depends on:
+
+- *The crystal* (`crystal.hcp`, and `A2` in `experiments/rhfhcp/kpoint.py`): hcp with a² = 27.38 bohr², so a = 5.23259 bohr, and the ideal c/a = √(8/3), so c = 8.54478 bohr. The atoms are at ±(1/3, 2/3, 1/4) in units of the lattice vectors. Ω = 202.612 bohr³ per cell. The geometry is chosen, not relaxed.
+- *The potential* (`HELIUM` in `experiments/rhfpsp/kpoint.py`): the local part of the GTH pseudopotential of He with 2 electrons, Z = 2, r_loc = 0.2 bohr, C1 = −9.11202340 Ha, C2 = 1.69836797 Ha. It has no nonlocal part. The formula and the source are in section 1 of [rhf-local-psp.md](rhf-local-psp.md). It was fitted for LDA and is used here without exchange and correlation.
+- *Two constants that are left out.* One is the ion–ion (Ewald) energy. The other is what remains of the pseudopotential as G → 0, about −0.00027 Ry per cell [float]. Neither depends on the state. Both must be added before the number is compared with a total energy.
+- *The unit.* One scaled unit is u = 4π²/a² = 1.44187062 Ry.
+
+### 11.3 Where the width comes from
+
+The parts of (Z27), from the scaled numbers at the end of the output times u:
+
+| part | mRy per cell | share |
+|---|---|---|
+| 2(<ubar> − <l>), the trial states and the lower bounds of the levels | 0.0004 | 0.1 % |
+| 4A_f, the k-grid error of the band energy | 0.0722 | 12.3 % |
+| ½(\|rho~ − rho\| + alpha + 2B)², the density | 0.5032 | 85.9 % |
+| 4Nτ = 8τ, the tail of the potential | 0.0100 | 1.7 % |
+| **sum** | **0.5858** | |
+
+The sum agrees with the difference of the exact ends to 1e-8 mRy, which is what the printed digits of l and ubar allow, and to 1e-12 mRy with the exact fractions of the log. The ball of D and the final rounding are smaller than that. Inside the square, 2B² (the k-grid error of the density) gives 0.2054 mRy, alpha²/2 (the trial states) gives 0.0654, the cross term 2B·alpha 0.2318, and
+everything with the mismatch |rho~ − rho| 0.0006. A narrower interval needs a smaller B, so a finer grid, and a smaller alpha, so a larger trial basis.
+
+### 11.4 How it was run
+
+There were 338 tasks: 336 k-points, one from each orbit of the grid, and two pairs (a, b). Summed from the log, they took 15 724 CPU s = 4.37 CPU h, against the 4.6 estimated in section 10. From start to end it was 3 h 8 min on 29 December 2026, with at most 1.5 GB per process.
+
+**The run was resumed.** An earlier call of the same run computed the pair "low", a second one the k-points 288, 289 and 0, among them the two with the largest strips. The last call took these 4 results from the log and computed the other 334. All 338 rows carry the same key.
+
+The largest ubar − l is 2.10e-7 Ry, at k 318 = (6/21, 6/21, 3/13); our own limit for going on with the run was 5e-7, which is not a condition of the theorem. The largest strips are 0.97880 for the energy, at k 288 = (5/21, 5/21, 1/13), and 0.97810 for the density, at k 289 = (5/21, 5/21, 2/13). (C7) asks for less than 1.
+
+### 11.5 Comparison with DFTK [tested]
+
+The plane-wave code DFTK, on the same model in floats, gives −2.811858 Ry per cell ([`experiments/rhfnband/dftk`](../experiments/rhfnband/dftk/)). This is inside the interval, 0.042 mRy above the lower end and 0.544 mRy below the upper one. It is an interim estimate: it adds a cutoff correction to a k-grid run, and the planned run that combines the two is not finished.
+The comparison cannot see an error in our ends that is smaller than those two distances.
+
+*Which number came first:* the DFTK number was public before our interval was read or passed on, and the workers that made it did not see the log. And: we looked at the raw log twice before the DFTK number existed. At 13:50 UTC we saw the first 160 characters of five rows, that is the lower bound b of the pair, and l at k 288, 289, 0 and 1.
+At 14:49 UTC we saw l and ubar at k 100, 101 and 102. No sum was formed and nothing was passed on.
+
+### 11.6 The attack
+
+A language model of another family got copies of the code, the certificate, the density, the notes and the log, and the task to refute the result. Its verdict was "no false bound found". [The report](../experiments/rhfnband/runs/hcp-21-21-13/attack.md) and [the prompt](../experiments/rhfnband/runs/hcp-21-21-13/attack-prompt.md) are in the folder of the run. This is not a proof.
+
+- *Recomputed with its own code:* the orbits and weights, every part of (Z27) from the logged rows, and both ends. They agree with ours to 5e-24 Ry, and ours lie outside.
+- *Recomputed with our code:* 4 of the 338 rows, the same four that were computed first. They came out identical.
+- *In floats [tested]:* the two lowest levels at five k-points, whose sums lie in [l, ubar]. At (5, 5, 1) and (5, 5, 2), 1928 complex shifts each, without a level on the line Re = mu. A self-consistent energy of its own, −2.811858 ± 0.000015 Ry; this is an estimate, and it started from our density.
+- *Not done:* 334 rows were not recomputed. The strip condition (S) was not proven independently. FLINT and Python were not examined. And no log can show which program wrote it.
+
+**What it found against the checker** (commit d435edb):
+
+- *Two rows for one task.* With `--resume` the checker accepts two different rows with valid checksums for the same task, and the first one wins. On a copy with such a row put first, it printed PROVEN for [−2.82025627, −2.81967194] Ry, which does not even overlap with our interval.
+- *One altered row.* A single changed row with a new checksum is enough too: with ubar replaced by l at one k-point the verdict was still PROVEN, with a slightly lower upper end. The log is trusted, and the program says so.
+- *Rounding of the printed parts.* The scaled lines before the verdict (l, error, B, D and so on) are printed with ordinary rounding, in part inward. They are approximate and are no bounds. The two ends in Ry are rounded outward.
+- *What the output leaves out:* the geometry, the parameters of the potential and the Ewald energy. They are in 11.2.
+
+The first point does not touch this run. Our log has 338 rows, exactly one per task. `rows.py` in the folder of the run tests this, together with the key and every checksum; its core is
+
+    rows = [json.loads(line) for line in data.splitlines()]
+    count = Counter(tuple(row["task"]) for row in rows)
+    wanted = {("pair", "low"), ("pair", "high")} | {("k", i) for i in range(len(orbits))}
+    need(len(rows) == 338 and set(count) == wanted and set(count.values()) == {1}, "not one row per task")
+
+and on our log it prints "338 rows, one per task, one key, all checksums right; 15724.055 CPU s". The second point stays: whoever does not trust our log has to run the program again. The log is not in git; its sha256 and size are in the README of that folder. The checker is being changed separately. This result belongs to d435edb.
+
+## Changes to this note
+
+**Added after the full run, 29 December 2026:** section 11, and in section 7.3 the range of n for m_1 ≠ m_2. The introduction and sections 6.6 and 10 said that no crystal had been checked and that there was no energy; they now say when that was true. No formula from (Z1) to (Z36) changed.
 
 **Added on 29 December 2026**, after the second reading: section 6 (it was an open slot), (Z28) to (Z36), and in section 9 the strip conditions and four refusals that the text used without listing them: C Γ = 1, the hypotheses of (Z11), the completeness of the finite sums, and proven upper bounds in place of rounded values.
 
