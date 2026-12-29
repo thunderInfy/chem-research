@@ -125,6 +125,270 @@ Known before: the certified verdicts on kinf (562 directions; REFUTED at F = 1: 
 4. *Recommendation.* Probably U for the sums, because it turns "in the limit [M] -> 0" into "at every pressure", and little from U for
    single directions.
 
+## 3. Results
+
+Everything in this section is **float**: a grid of 1 K and floating-point numbers, from
+[`falloff.py`](../experiments/survey1/falloff.py), stored in `results/falloff.json`. Nothing here is certified. The one tie to certified
+numbers: on both ranges and in all 13 mechanisms the program finds the same REFUTED directions and sums for kinf as the checkers.
+
+Where Fcent is not defined as printed there are two readings: *printed* (no bound) and *Cantera* (T*** = 0 or T* = 0 makes the term 0,
+Fcent is at least 1e-300, T** = 0 means no third term). The counts are for *printed* unless we say otherwise.
+
+### Single directions: does the bound stay below F k_lim?
+
+562 directions with a kinf verdict on each range. "kinf" is what we certify today.
+
+| Range / K | | F = 1 | F = 2 | F = 10 | F = 100 |
+|---|---|---|---|---|---|
+| 500-2000 | kinf below | 533 | 541 | 550 | 555 |
+| | bound below, printed | 526 | 534 | 541 | 547 |
+| | bound below, Cantera | 533 | 541 | 548 | 554 |
+| 300-2500 | kinf below | 527 | 532 | 538 | 541 |
+| | bound below, printed | 520 | 525 | 531 | 534 |
+| | bound below, Cantera | 526 | 531 | 538 | 541 |
+
+So 526 of 533 and 520 of 527 kinf-VERIFIED directions would be VERIFIED at F = 1 for every pressure. The others, at any of the four F:
+
+| Direction | Range / K | fails at F = | kinf / k_lim | bound / k_lim | largest over T and [M] | Reason |
+|---|---|---|---|---|---|---|
+| DLR 451f, 492f, 570f, 574f, 586r, 686r | both | all | below 1 | none | | Fcent undefined, `TROE/0.5 0 0 0/` |
+| DLR 728r | 500-2000 | all | 0.464 | none | | the same |
+| DLR 728r | 300-2500 | 10, 100 | 2.91 | none | | the same |
+| JetSurF 4799r | 300-2500 | 1, 2 | 0.9968 | 5.51 | 4.89 | Fcent > 1 |
+| JetSurF 4172r | 500-2000 | 10 | 5.84 | 14.9 | 12.3 | Fcent > 1 |
+| JetSurF 4522r | 500-2000 | 10 | 3.61 | 17.3 | 15.2 | Fcent > 1 |
+| JetSurF 4507r | 500-2000 | 100 | 49.8 | 127 | 105 | Fcent > 1 |
+
+DLR 433f, the eighth line of this kind, is above 100 with kinf alone. In all four JetSurF cases the largest value over T and [M] is
+above F k_lim too, so there (U) is false in the float estimate, not only out of reach of the bound.
+
+**JetSurF 4799r** (C2H5 + CH3-2-C4H5-13 (+M) => CH3-3-TAXC6H10 (+M), the reverse of a printed line) is the one direction whose certified answer
+at F = 1 reads differently for the rate: kinf is VERIFIED on 300-2500 K, but at 300 K k is 1.04 k_lim at each of our five pressures.
+
+A caution: JetSurF 1961r has commas between its TROE numbers. The float program reads them, the checkers' reader does not. As the checkers
+are, that direction would get no U, and each printed count above would be one lower.
+
+### kinf-REFUTED directions: from which pressure on?
+
+Pressure is a choice of mixture as well. We take [M] = P/RT, that is, all efficiencies 1; and, as a second case, pure N2 with its printed
+efficiency. Number of directions with k > k_lim somewhere in the range, of those REFUTED for kinf at F = 1:
+
+| Range / K | kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | some pressure |
+|---|---|---|---|---|---|---|---|
+| 500-2000 | 29 | 13 | 15 | 20 | 20 | 21 | 28 |
+| 300-2500 | 35 | 21 | 25 | 25 | 25 | 26 | 33 |
+
+Pure N2 gives the same counts. In fact it changes no number except in DLR, where N2 has efficiency 0.4: DLR 611r is then 0.4 times as large
+and passes k_lim at 29 atm instead of 12.
+
+All of them, k/k_lim with the T of the maximum over the range in K. Bold: above 1. "f" and "r" are the two directions of the
+printed line. Last column: the lowest pressure at which k reaches k_lim anywhere in the range; our scan starts at 1e-6 atm. It uses the ideal-gas
+law, so values above some 100 atm are only a measure of how far away the limit is.
+
+**500-2000 K**
+
+| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | above 1 from (atm) |
+|---|---|---|---|---|---|---|---|---|---|
+| San Diego | 358r | `2 C2H5(+M)=>C4H10(+M)` | 9.15 (500) | **9.1 (500)** | **9.13 (500)** | **9.15 (500)** | **9.15 (500)** | **9.15 (500)** | <= 1e-6 |
+| GRI-Mech 3.0 | 78f | `CH2+H(+M)=>CH3(+M)` | 1.1 (500) | 2.97e-04 (500) | 0.00283 (500) | 0.025 (500) | 0.157 (500) | 0.445 (500) | 6.1e+03 |
+| LLNL ethanol | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 3.45 (817) | **1.44 (514)** | **2.45 (540)** | **2.94 (589)** | **3.17 (640)** | **3.3 (685)** | 0.004 |
+| LLNL ethanol | 355r | `ch2+co(+M)=>ch2co(+M)` | 2.73 (500) | 0.756 (500) | **2.16 (500)** | **2.66 (500)** | **2.72 (500)** | **2.73 (500)** | 0.015 |
+| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 382 (500) | 0 | 0 | 0 | 0 | 0 | none |
+| DLR | 611r | `CH3+H(+M)=>CH4(+M)` | 3.57e+23 (500) | 8.55e-04 (649) | 0.00855 (649) | 0.0854 (649) | 0.854 (649) | **8.54 (649)** | 12 |
+| JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 9.61 (2000) | 0.178 (2000) | 0.583 (2000) | **1.39 (2000)** | **2.55 (2000)** | **3.83 (2000)** | 0.38 |
+| JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 5.84 (500) | **5.77 (500)** | **5.84 (500)** | **5.86 (500)** | **5.88 (500)** | **5.89 (500)** | 3.4e-05 |
+| JetSurF 2.0 | 4507r | `C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)` | 49.8 (500) | **49.2 (500)** | **49.7 (500)** | **50 (500)** | **50.1 (500)** | **50.2 (500)** | 3.5e-06 |
+| JetSurF 2.0 | 4522r | `C5H8-14+nC3H7(+M)=>S4XC8H15(+M)` | 3.61 (500) | 0.144 (500) | **1.05 (500)** | **3.37 (500)** | **3.98 (500)** | **3.83 (500)** | 0.093 |
+| n-heptane | 765f | `C2H+H(+M)=>C2H2(+M)` | 176 (500) | 0.0232 (500) | 0.221 (500) | **1.97 (500)** | **13.8 (500)** | **47.6 (500)** | 0.48 |
+| n-heptane | 793r | `C2H5+OH(+M)=>C2H5OH(+M)` | 1.35 (2000) | 0.115 (704) | 0.245 (801) | 0.388 (930) | 0.524 (1064) | 0.65 (1200) | 2.1e+05 |
+| n-heptane | 948r | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 65.5 (500) | 4.01e-04 (778) | 0.00355 (775) | 0.0288 (766) | 0.196 (747) | 0.98 (711) | 1e+02 |
+| n-heptane | 1585r | `2 C2H5(+M)=>C4H10(+M)` | 27.6 (500) | **27.4 (500)** | **27.5 (500)** | **27.6 (500)** | **27.6 (500)** | **27.6 (500)** | <= 1e-6 |
+| n-heptane | 1589r | `CH3+NC3H7(+M)=>C4H10(+M)` | 5.61e+03 (500) | **5.58e+03 (500)** | **5.6e+03 (500)** | **5.61e+03 (500)** | **5.61e+03 (500)** | **5.61e+03 (500)** | <= 1e-6 |
+| n-heptane | 2277r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 2.85 (500) | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | <= 1e-6 |
+| AramcoMech 3.0 | 786r | `CH2OH+H(+M)=>CH3OH(+M)` | 1.22 (500) | 7.65e-05 (531) | 7.61e-04 (530) | 0.00749 (526) | 0.0688 (503) | 0.427 (500) | 1.3e+03 |
+| AramcoMech 3.0 | 1397f | `C2H+H(+M)=>C2H2(+M)` | 176 (500) | 0.0232 (500) | 0.221 (500) | **1.97 (500)** | **13.8 (500)** | **47.6 (500)** | 0.48 |
+| AramcoMech 3.0 | 3364r | `C2H5+CH2OH(+M)=>NC3H7OH(+M)` | 1.04 (500) | 0.893 (500) | 0.973 (500) | **1.01 (500)** | **1.03 (500)** | **1.04 (500)** | 0.45 |
+| AramcoMech 3.0 | 3563r | `CH3+NC3H7(+M)=>C4H10(+M)` | 4.36 (500) | **4.35 (500)** | **4.36 (500)** | **4.36 (500)** | **4.36 (500)** | **4.36 (500)** | <= 1e-6 |
+| iso-octane | 807f | `C2H+H(+M)=>C2H2(+M)` | 176 (500) | 0.0232 (500) | 0.221 (500) | **1.97 (500)** | **13.8 (500)** | **47.6 (500)** | 0.48 |
+| iso-octane | 835r | `C2H5+OH(+M)=>C2H5OH(+M)` | 1.35 (2000) | 0.115 (704) | 0.245 (801) | 0.388 (930) | 0.524 (1064) | 0.65 (1200) | 2.1e+05 |
+| iso-octane | 990r | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 65.5 (500) | 4.01e-04 (778) | 0.00355 (775) | 0.0288 (766) | 0.196 (747) | 0.98 (711) | 1e+02 |
+| iso-octane | 1627r | `2 C2H5(+M)=>C4H10(+M)` | 27.6 (500) | **27.4 (500)** | **27.5 (500)** | **27.6 (500)** | **27.6 (500)** | **27.6 (500)** | <= 1e-6 |
+| iso-octane | 1631r | `CH3+NC3H7(+M)=>C4H10(+M)` | 5.61e+03 (500) | **5.58e+03 (500)** | **5.6e+03 (500)** | **5.61e+03 (500)** | **5.61e+03 (500)** | **5.61e+03 (500)** | <= 1e-6 |
+| iso-octane | 2319r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 2.85 (500) | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | **2.85 (500)** | <= 1e-6 |
+| CRECK | 389r | `CH2OH+H(+M)=>CH3OH(+M)` | 1.17 (500) | 7.40e-05 (533) | 7.37e-04 (532) | 0.00724 (528) | 0.0664 (504) | 0.412 (500) | 1.7e+03 |
+| CRECK | 2197r | `CH3+NC3H7(+M)=>NC4H10(+M)` | 1.69 (547) | **1.68 (542)** | **1.68 (544)** | **1.69 (545)** | **1.69 (546)** | **1.69 (547)** | <= 1e-6 |
+| CRECK | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1.4 (500) | **1.36 (500)** | **1.38 (500)** | **1.39 (500)** | **1.39 (500)** | **1.39 (500)** | <= 1e-6 |
+
+**300-2500 K**
+
+| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | above 1 from (atm) |
+|---|---|---|---|---|---|---|---|---|---|
+| San Diego | 242r | `CH2OH+CH3(+M)=>C2H5OH(+M)` | 19.7 (300) | **19.7 (300)** | **19.7 (300)** | **19.7 (300)** | **19.6 (300)** | **19.6 (300)** | <= 1e-6 |
+| San Diego | 325r | `C2H5+CH3(+M)=>C3H8(+M)` | 9.56 (300) | **9.55 (300)** | **9.56 (300)** | **9.56 (300)** | **9.56 (300)** | **9.55 (300)** | <= 1e-6 |
+| San Diego | 358r | `2 C2H5(+M)=>C4H10(+M)` | 1.02e+04 (300) | **1.02e+04 (300)** | **1.02e+04 (300)** | **1.02e+04 (300)** | **1.02e+04 (300)** | **1.02e+04 (300)** | <= 1e-6 |
+| GRI-Mech 3.0 | 78f | `CH2+H(+M)=>CH3(+M)` | 1.23 (300) | 7.75e-04 (300) | 0.00731 (300) | 0.0611 (300) | 0.296 (300) | 0.699 (300) | 5.5e+02 |
+| LLNL ethanol | 97r | `ch2(s)+h2o(+M)=>ch3oh(+M)` | 150 (300) | **122 (300)** | **144 (300)** | **148 (300)** | **149 (300)** | **150 (300)** | 4.7e-06 |
+| LLNL ethanol | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 3.45 (817) | **1.44 (514)** | **2.45 (540)** | **2.94 (589)** | **3.17 (640)** | **3.3 (685)** | 0.004 |
+| LLNL ethanol | 355r | `ch2+co(+M)=>ch2co(+M)` | 624 (300) | **624 (300)** | **624 (300)** | **624 (300)** | **624 (300)** | **624 (300)** | <= 1e-6 |
+| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 431 (300) | 0 | 0 | 0 | 0 | 0 | none |
+| DLR | 611r | `CH3+H(+M)=>CH4(+M)` | 3.75e+23 (398) | 8.55e-04 (649) | 0.00855 (649) | 0.0854 (649) | 0.854 (649) | **8.54 (649)** | 12 |
+| DLR | 728r | `CH3+HCO(+M)=>CH3HCO(+M)` | 2.91 (300) | 0 | 0 | 0 | 0 | 0 | none |
+| JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 37.8 (2500) | 0.465 (2500) | **1.33 (2500)** | **3.05 (2500)** | **5.71 (2500)** | **9.07 (2500)** | 0.051 |
+| JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 2.46e+04 (300) | **2.59e+04 (300)** | **2.58e+04 (300)** | **2.58e+04 (300)** | **2.57e+04 (300)** | **2.57e+04 (300)** | <= 1e-6 |
+| JetSurF 2.0 | 4507r | `C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)` | 4.50e+05 (300) | **4.73e+05 (300)** | **4.72e+05 (300)** | **4.72e+05 (300)** | **4.71e+05 (300)** | **4.70e+05 (300)** | <= 1e-6 |
+| JetSurF 2.0 | 4522r | `C5H8-14+nC3H7(+M)=>S4XC8H15(+M)` | 780 (300) | **1.54e+03 (300)** | **6.66e+03 (300)** | **1.67e+03 (300)** | **1.16e+03 (300)** | **1.02e+03 (300)** | 4.7e-06 |
+| n-heptane | 765f | `C2H+H(+M)=>C2H2(+M)` | 190 (300) | 0.139 (300) | **1.3 (300)** | **10.7 (300)** | **49 (300)** | **113 (300)** | 0.076 |
+| n-heptane | 793r | `C2H5+OH(+M)=>C2H5OH(+M)` | 1.55 (2500) | 0.115 (704) | 0.245 (801) | 0.388 (930) | 0.524 (1064) | 0.65 (1200) | 2.1e+05 |
+| n-heptane | 948r | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 279 (300) | 4.01e-04 (778) | 0.00355 (775) | 0.0288 (766) | 0.196 (747) | 0.98 (711) | 1e+02 |
+| n-heptane | 1585r | `2 C2H5(+M)=>C4H10(+M)` | 6.60e+04 (300) | **6.59e+04 (300)** | **6.58e+04 (300)** | **6.58e+04 (300)** | **6.57e+04 (300)** | **6.57e+04 (300)** | <= 1e-6 |
+| n-heptane | 1589r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1.33e+09 (300) | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | <= 1e-6 |
+| n-heptane | 2277r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 517 (300) | **515 (300)** | **515 (300)** | **515 (300)** | **514 (300)** | **514 (300)** | <= 1e-6 |
+| AramcoMech 3.0 | 786r | `CH2OH+H(+M)=>CH3OH(+M)` | 196 (300) | 7.65e-05 (531) | 7.61e-04 (530) | 0.00749 (526) | 0.0688 (503) | 0.506 (443) | 2.4e+02 |
+| AramcoMech 3.0 | 1397f | `C2H+H(+M)=>C2H2(+M)` | 190 (300) | 0.139 (300) | **1.3 (300)** | **10.7 (300)** | **49 (300)** | **113 (300)** | 0.076 |
+| AramcoMech 3.0 | 3364r | `C2H5+CH2OH(+M)=>NC3H7OH(+M)` | 2.45 (300) | **2.34 (300)** | **2.41 (300)** | **2.44 (300)** | **2.45 (300)** | **2.45 (300)** | 2.4e-05 |
+| AramcoMech 3.0 | 3563r | `CH3+NC3H7(+M)=>C4H10(+M)` | 4.36 (496) | **4.36 (494)** | **4.36 (495)** | **4.36 (496)** | **4.36 (496)** | **4.36 (496)** | <= 1e-6 |
+| iso-octane | 807f | `C2H+H(+M)=>C2H2(+M)` | 190 (300) | 0.139 (300) | **1.3 (300)** | **10.7 (300)** | **49 (300)** | **113 (300)** | 0.076 |
+| iso-octane | 835r | `C2H5+OH(+M)=>C2H5OH(+M)` | 1.55 (2500) | 0.115 (704) | 0.245 (801) | 0.388 (930) | 0.524 (1064) | 0.65 (1200) | 2.1e+05 |
+| iso-octane | 990r | `CH3+CH3O(+M)=>CH3OCH3(+M)` | 279 (300) | 4.01e-04 (778) | 0.00355 (775) | 0.0288 (766) | 0.196 (747) | 0.98 (711) | 1e+02 |
+| iso-octane | 1627r | `2 C2H5(+M)=>C4H10(+M)` | 6.60e+04 (300) | **6.59e+04 (300)** | **6.58e+04 (300)** | **6.58e+04 (300)** | **6.57e+04 (300)** | **6.57e+04 (300)** | <= 1e-6 |
+| iso-octane | 1631r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1.33e+09 (300) | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | **1.32e+09 (300)** | <= 1e-6 |
+| iso-octane | 2319r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 517 (300) | **515 (300)** | **515 (300)** | **515 (300)** | **514 (300)** | **514 (300)** | <= 1e-6 |
+| CRECK | 389r | `CH2OH+H(+M)=>CH3OH(+M)` | 188 (300) | 7.40e-05 (533) | 7.37e-04 (532) | 0.00724 (528) | 0.0664 (504) | 0.487 (444) | 2.5e+02 |
+| CRECK | 1022r | `CH2+CO(+M)=>CH2CO(+M)` | 57.2 (300) | **57.2 (300)** | **57.2 (300)** | **57.2 (300)** | **57.2 (300)** | **57.2 (300)** | <= 1e-6 |
+| CRECK | 2197r | `CH3+NC3H7(+M)=>NC4H10(+M)` | 1.69 (547) | **1.68 (542)** | **1.68 (544)** | **1.69 (545)** | **1.69 (546)** | **1.69 (547)** | <= 1e-6 |
+| CRECK | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 8.9 (300) | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.89 (300)** | <= 1e-6 |
+| CRECK | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1.42 (440) | **1.4 (432)** | **1.41 (435)** | **1.41 (437)** | **1.42 (438)** | **1.42 (439)** | <= 1e-6 |
+
+The two zeros are not findings. In DLR 433f and 728r, `TROE/0.5 0 0 0/`, Cantera's reading gives Fcent = 1e-300 and a rate of zero. In a side run
+(not stored) we gave them F = 1 or a constant Fcent = 0.5, all efficiencies 1:
+
+| Direction, range / K | reading | 1 atm | 100 atm | above 1 from | in N2 |
+|---|---|---|---|---|---|
+| 433f, 500-2000 | F = 1 | 7.3e-4 | 0.073 | 1378 atm | 3444 atm |
+| | Fcent = 0.5 | 6.8e-4 | 0.065 | 1625 atm | 4063 atm |
+| 433f, 300-2500 | F = 1 | 0.0025 | 0.25 | 396 atm | 991 atm |
+| | Fcent = 0.5 | 0.0024 | 0.22 | 466 atm | 1165 atm |
+| 728r, 300-2500 | F = 1 | 0.0044 | 0.38 | 345 atm | 863 atm |
+| | Fcent = 0.5 | 0.0038 | 0.25 | 1404 atm | 3509 atm |
+
+The directions fall into two groups. In 20 of 29 and 25 of 35 k passes k_lim at 1 atm or far below. These are mostly recombinations of
+larger radicals and the additions in JetSurF, which reach their high-pressure limit early, but C2H + H is among them too. For the other 9 and 10,
+mostly small species with H, O2, CH3 or OH, it takes about 12 atm or more, and for 8 and 9 of them more than 100 atm or a line whose formula is not defined. Several rows are the same line copied from one
+mechanism into another (n-heptane, iso-octane and in part AramcoMech), so these are not 29 or 35 independent cases.
+
+### Sums over a pair
+
+519 sums on each range have an A + B (+M) channel. In today's terms they are "complete for [M] -> 0", "incomplete" at [M] -> 0, or have no
+main sum at all because every channel is left out. With main + bounds in their place (Proposition 3), at F = 1:
+
+| Range / K | Today | sums with (+M) | become complete | of these VERIFIED | main > k_lim | undecided |
+|---|---|---|---|---|---|---|
+| 500-2000 | complete for [M] -> 0 | 370 | 367 | 355 | 0 | 12 |
+| | incomplete | 10 | 1 | 1 | 0 | 0 |
+| | no main sum | 139 | 139 | 122 | 0 | 17 |
+| | together | 519 | **507** | **478** | 0 | 29 |
+| 300-2500 | complete for [M] -> 0 | 369 | 366 | 350 | 1 | 15 |
+| | incomplete | 11 | 1 | 1 | 0 | 0 |
+| | no main sum | 139 | 139 | 119 | 0 | 20 |
+| | together | 519 | **506** | **470** | 1 | 35 |
+
+"Undecided": main is below and main + bounds above k_lim. The one incomplete sum that becomes complete is JetSurF H + o-C6H4, with the line 1961r with commas.
+With the checkers' reader as it is, the totals are 506 and 505 complete, 477 and 469 VERIFIED.
+
+What keeps a sum incomplete: an A + B + M without PLOG (3 of the sums complete for [M] -> 0), and of the 9 incomplete ones on 500-2000 K 8 times an
+undefined Fcent and once missing thermo data together with an A + B + M.
+
+**The verdicts hardly differ from what we have.** We already certify the sum with kinf in place of the bounds, as "with high-pressure
+limits". At F = 1, main + bounds decides like that sum in every complete case but one, JetSurF C2H5 + CH3-2-C4H5-13 on 300-2500 K (line 4799 again). So the gain is not in the counts but in
+what they mean: today's class mixes kinf with PLOG rates at a finite pressure and is not the total at any pressure; main + bounds is a bound
+on the total at every pressure.
+
+We did not compute (W) for sums.
+
+### Expectation against result
+
+| Expected | Found | |
+|---|---|---|
+| At least 95 % of the kinf-VERIFIED directions pass at F = 1 | 98.7 % on both ranges | right |
+| The failures are the 8 DLR lines and at most 10 of JetSurF, with 4799r | 7 and 6 DLR directions (the rest is kinf-REFUTED); JetSurF 0 and 1, which is 4799r | right |
+| A third of the kinf-REFUTED directions pass k_lim at 1 atm | 69 % and 71 % | **wrong**, by a factor of 2 |
+| Two thirds at 100 atm | 72 % and 74 % | about right |
+| Large radicals first, N2 changes little | yes; N2 changes only DLR | right |
+| Three quarters of the sums become complete, the others keep A + B + M | 98 %; only 3 low-density sums keep A + B + M | **wrong**, too low |
+| More than 90 % of the new complete sums VERIFIED at F = 1 | 94 % and 93 % | right |
+
+Our first error matters for the recommendation: we had thought that most kinf refutations need pressures nobody uses.
+
+### Check of the formulas against Cantera (tested)
+
+[`compare_cantera_falloff.py`](../experiments/survey1/compare_cantera_falloff.py) gives Cantera 3.2.0 the numbers of all 711 falloff lines (673 TROE, 36 LOW alone, 2
+SRI) and compares k at 35,400 points (T, P). Largest relative difference 7.5e-11 (JetSurF 3359, 300 K, 0.1 atm); no line is above 1e-9. The same comparison with
+made-up lines, which reach the corners the mechanisms do not, gives 5.4e-11. This tests the forward formula. The bounds and the reverse direction are covered by
+`tests/test_falloff.py`, with our own code only.
+
+## 4. What the change would cost
+
+Line counts of new code are **our estimates**, from reading the two checkers; run times are measured.
+
+**(U) for sums.** In `collision_total_check.py` (358 lines) a class next to today's four: main + sum of bounds at every printed PLOG pressure, VERIFIED or
+UNKNOWN, never REFUTED. The checker must evaluate one new thing, Fcent (or B) as a ball over an interval of T, multiplied into kinf as max(1, ball). It
+already evaluates both that way, by bisection, to show that they do not vanish. The certificate needs a class name and the pieces in T; no new
+numbers. About 80 lines in the checker, 40 in the search, 150 in tests. New claim text, for example: "the total rate of A + B is <= F k_lim at
+every T of the range, at every pressure and in every mixture, with the falloff formulas as in [1] and no negative concentration".
+
+**(U) for single directions.** The same factor in `Ratio.at_most` of `collision_check.py` (711 lines), with its derivative or by bisection where Fcent > 1
+occurs. 60 to 80 lines, 100 in tests. Once the sums have it, most of this is shared.
+
+**(W).** A certificate item gets a witness: T, [M] as an exact number in mol/cm3 and F. [M] is the sum over efficiency times concentration, so the
+witness needs no mixture; the pressure and mixture that give this [M] can be printed as a comment. The checker evaluates Pr, Fcent, F and k at one point as balls and
+compares. About 50 lines, plus 50 in the search, which has our float program as a template, and 60 in tests.
+
+**What changes with any of them.** The checkers compare the claim and the list of assumptions word for word, so every certificate has to be
+made again. The certificates are not in the repository; the stored results are: 13 files `results/KEY.json`, `survey.csv`, `tools/published.json` (33 lines
+name a high-pressure class) and the tables in [survey.md](survey.md). Code that knows the classes: `survey.py`, `table.py`, `compare_results.py`, `compare_cantera_totals.py`,
+`tools/recheck.py`, `collision*.py`, `test_collision*.py`, `test_printed_kinf.py`. Texts: survey.md, [collision-limit.md](collision-limit.md) and the README. No
+existing verdict on kinf should change; a comparison old against new has to show it.
+
+**Run time.** Today's collision runs over all 13 mechanisms, both ranges, single directions and sums, take 842 s for the search and 370 s for the check, added over all
+jobs, with two jobs at a time on our machine (measured on 29 December 2026, one run; every certificate was accepted). CRECK is the largest, with 317 s and 119 s. (U) adds
+one factor to the falloff terms, about 560 directions and 519 sums on each range, and (W) one point for about 30 directions. We estimate that both together add less than a tenth. This
+does not include `tools/recheck.py`, which was not run.
+
+## 5. Recommendation
+
+This is a judgement, not a result.
+
+**Do (W), and (U) for the sums, in one change. Do not do (U) for single directions as work of its own.**
+
+- *(W): yes.* It is the only one of the three that tells the reader something about the mechanisms that they cannot guess. A REFUTED for kinf is open to the objection
+  that nobody reaches that limit. For 20 of 29 and 25 of 35 directions the objection fails at 1 atm; for 8 and 9 it holds up to 100 atm. The survey
+  should say which are which. It is also the cheapest: one evaluation at one point.
+- *(U) for sums: yes, with less weight.* It decides almost nothing that "with high-pressure limits" does not. But it replaces a sum that is no rate at any pressure, and on which we base
+  nothing, by a true statement about the total for 477 and 469 sums. We would drop the old class for VERIFIED and keep it only where the new one is UNKNOWN,
+  or drop it altogether.
+- *(U) for single directions: only as a by-product.* For Fcent <= 1 it is the kinf statement (Proposition 2), and 98.7 % pass. A sentence in the claim says it as
+  well: "where Fcent <= 1, this bounds k at every pressure". The exception, JetSurF 4799r, is better shown by a (W) witness.
+- *If only one:* (W).
+
+Both change the claim text, so doing them together makes the certificates once, not twice. The change should wait for the repair of input errors now under
+way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treats such input.
+
+## What was not tested
+
+- No statement (U) or (W) was certified. The proofs in section 1 have not been read by anybody else.
+- The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
+- (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
+- Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.
+- Programs other than Cantera, and how they read `TROE/0.5 0 0 0/`.
+- k_lim itself: sigma and epsilon are the mechanism's own, as everywhere in the survey.
+
+## Commands
+
+    python3 -I tools/fetch.py                                              # the files, into cache/
+    uv run --locked python experiments/survey1/falloff.py                  # section 3; writes results/falloff.json
+    uv run --locked python experiments/survey1/compare_cantera_falloff.py  # writes results/cantera_falloff.json
+    uv run --locked pytest -q tests/test_falloff.py
+
 ## Sources
 
 [1] R. J. Kee, F. M. Rupley, J. A. Miller, *Chemkin-II: A Fortran Chemical Kinetics Package for the Analysis of Gas-Phase Chemical

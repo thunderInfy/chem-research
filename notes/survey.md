@@ -835,7 +835,8 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 
 - k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules, ions and excited species.
 - For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value of the rate
-  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)).
+  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)). A float estimate of the rate at finite
+  pressure is in [falloff-pressure.md](falloff-pressure.md).
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
 - The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested only in the
@@ -862,6 +863,8 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
     uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json
+    uv run --locked python experiments/survey1/falloff.py              # float estimate: k(T, P) of falloff lines; results/falloff.json
+    uv run --locked python experiments/survey1/compare_cantera_falloff.py        # its formulas against Cantera
     uv run --locked python experiments/survey1/compare_results.py 62f465d        # verdicts now against those of a commit
 
 KEY is one of the names in `experiments/survey1/mechanisms.py`. `results/survey.csv` has the verdict counts and

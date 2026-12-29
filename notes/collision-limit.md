@@ -397,7 +397,8 @@ pressure, and the checker rebuilds the channels and the pressures from the input
 
 What stays left out is A + B (+M), and A + B + M without PLOG. At finite P they depend on the density and on the mixture, and we have no
 convexity argument for them. The printed kinf could serve as an upper bound where the broadening factor is at most 1.
-That is enough for VERIFIED but not for REFUTED, and we have not done it.
+That is enough for VERIFIED but not for REFUTED, and we have not done it. The bound in general, a float estimate of what it would
+give, and the cost: [falloff-pressure.md](falloff-pressure.md).
 
 Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
 nothing but left-out channels, which get no sum.
