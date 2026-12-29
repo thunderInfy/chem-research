@@ -20,7 +20,8 @@ def certificate(totals, factors):
     problem = totals.problem
     return {"claim": check.CLAIM, "range": [str(problem.first), str(problem.last)], "factors": [str(f) for f in factors],
             "definition": problem.definition, "meaning": check.MEANING,
-            "assumptions": check.assumptions(problem.definition, problem.mechanism.energy_unit), "apart": totals.apart(),
+            "assumptions": check.assumptions(problem.definition, problem.mechanism.energy_unit, problem.labelled),
+            "apart": totals.apart(),
             "items": [certify_total(pair, problem, factors) for pair in totals.sums.values()]}
 
 

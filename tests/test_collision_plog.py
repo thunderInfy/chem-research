@@ -11,8 +11,9 @@ from made_up import mechanism_text, thermo_text
 from test_collision import FLAT, TRANSPORT, items, k_lim, problem, run
 
 from chemcert import collision_check as check
-from chemcert import mechanism
+from chemcert import collision_total_check, mechanism
 from chemcert.collision import missed
+from chemcert.reader import ReadError
 
 PEAK = k_lim(1000)
 OWN = "9E30 0E0 0E0"  # the numbers on the reaction line itself, which PLOG replaces
@@ -151,6 +152,85 @@ def test_what_a_test_at_a_few_temperatures_misses():
 def test_what_is_not_tested(entries, extra, reason):
     p = problem(plog("A+B=C+C", *entries, extra=extra))
     assert not p.directions and {r for *_, r in p.excluded} == {reason}
+
+
+# --- M on both sides of a PLOG line: a label, not a factor ---
+
+LABELLED = "M on both sides of a PLOG line (tested here: {}) is a label"
+
+
+@pytest.mark.parametrize("peak, verdict", [(0.99, "VERIFIED"), (1.01, "REFUTED")])
+def test_m_is_not_a_factor(peak, verdict):
+    """The rate is the table's: `peak` times k_lim(A+B) at 1000 K, and up to 1.002 times that nearby. With [M] as a factor, about 1E-5 mol/cm3 at 1 atm, it
+    would be far below the limit."""
+    item = one(plog("A+B+M=>D2+M", ("1", 0.5), ("10", peak)), 1)
+    assert (item["direction"], item["class"], item["P"]) == ("A+B=>D2", "PLOG", "10")
+    assert item["verdicts"] == {"1": verdict} and peak <= float(F(item["low"])) <= 1.0022 * peak
+
+
+@pytest.mark.parametrize("equation", ["A+B{}=C+C{}", "D2{}=A+B{}", "A+B{}=>D2{}", "A+A{}=D2{}"])
+def test_the_same_items_with_and_without_m(equation):
+    """Both directions, the reverse with a Kc that is not 1, one or two reactants, identical ones, and below and above."""
+    warm = [2.5, 0, 0, 0, 0, 1000, 3]
+    entries = ("1", 0.01), ("10", 1.2)
+    with_m, without = (problem(plog(equation.format(m, m), *entries), C=("H   1", warm, warm), D2=("H   2", warm, warm))
+                       for m in ("+M", ""))
+    assert items(with_m, 1, 2) == items(without, 1, 2) and with_m.directions
+    assert [x[0:2] + x[3:] for x in with_m.excluded] == [x[0:2] + x[3:] for x in without.excluded]
+    assert without.labelled == () and set(with_m.labelled) == set(with_m.directions)
+
+
+def test_duplicates_with_m_are_summed():
+    line = plog("A+B+M=>D2+M", ("1", 0.1), ("10", 0.7), extra="DUPLICATE\n")
+    item = one(line + line, 1)
+    assert len(item["channels"]) == 2 and item["verdicts"] == {"1": "REFUTED"}
+
+
+@pytest.mark.parametrize("equation", ["A+B+M=>D2", "A+B=>D2+M"])
+def test_m_on_one_side_of_a_plog_line_is_refused(equation):
+    with pytest.raises(ReadError, match="third body on one side only"):
+        problem(plog(equation, ("1", 1), ("10", 1)))
+
+
+@pytest.mark.parametrize("text, reason", [
+    (plog("A+B+M=C+C+M", ("1", 1), ("10", 1), extra="D2/2.0/\n"), check.PLOG_EFFICIENCIES),
+    (plog("A+B+M=C+C+M", ("1", 1), ("10", 1), extra="D2/1.0/\n"), check.PLOG_EFFICIENCIES),
+    (plog("A+B(+M)=C+C(+M)", ("1", 1), ("10", 1)), check.PLOG_MIXED),
+    (plog("A+B+M=C+C+M", ("1", 1), ("10", 1), extra="REV/1E0 0E0 0E0/\n"), check.PLOG_MIXED),
+    (f"A+B+M=C+C+M {hump(100)}", check.THIRD_BODY),
+    (f"A+B+M=C+C+M {hump(100)}\nD2/2.0/", check.THIRD_BODY)])
+def test_other_lines_with_m_are_not_tested(text, reason):
+    p = problem(text)
+    assert not p.directions and [r for *_, r in p.excluded] == [reason, reason] and p.labelled == ()
+
+
+def test_the_reading_is_printed_only_where_it_is_used():
+    """Not for a line with M of which no direction is tested."""
+    used = problem(plog("A+B+M=C+C+M", ("1", 1), ("10", 1)))
+    unused = problem(plog("D2+M=>A+B+M", ("1", 1), ("10", 1)) + plog("A+B=>D2", ("1", 1), ("10", 1)))
+    texts = [check.assumptions(p.definition, "KELVINS", p.labelled) for p in (used, unused)]
+    assert texts[0][:-1] == texts[1] and texts[0][-1].startswith(LABELLED.format("8f, 8r"))
+
+
+@pytest.mark.parametrize("total", [[], ["--total"]])
+def test_certificate_with_the_reading(tmp_path, total):
+    """Printed by the search and by the checker, and a certificate without it is rejected."""
+    contents = {"mech.txt": mechanism_text(plog("A+B+M=>D2+M", ("1", 0.5), ("10", 1.5))), "therm.txt": thermo_text(),
+                "tran.txt": TRANSPORT}
+    for name, content in contents.items():
+        (tmp_path / name).write_text(content)
+    paths, out = [tmp_path / name for name in contents], tmp_path / "certificate.json"
+    done = run("chemcert", "collision", *paths, "--range", 300, 3000, "--factor", 1, "--out", out, *total)
+    assert done.returncode == 0 and "  - " + LABELLED.format("8f") in done.stdout, done.stderr
+    module = "chemcert.collision_total_check" if total else "chemcert.collision_check"
+    assert "Assumed: " + LABELLED.format("8f") in run(module, out, *paths).stdout
+    checker = collision_total_check if total else check
+    assert not checker.check_file(out, *paths)[1]
+    cert = json.loads(out.read_text())
+    (text,) = (text for text in cert["assumptions"] if text.startswith("M on both sides"))
+    cert["assumptions"].remove(text)
+    out.write_text(json.dumps(cert))
+    assert any("the assumptions are not the ones used" in p for p in checker.check_file(out, *paths)[1])
 
 
 # --- Certificates ---

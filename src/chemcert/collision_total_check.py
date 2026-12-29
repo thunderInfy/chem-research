@@ -73,8 +73,8 @@ UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by 
 COUNTS = {"LOW": (3,), "HIGH": (3,), "PLOG": (4,), "TROE": (3, 4), "SRI": (3, 5)}  # how many numbers a keyword takes
 
 
-def assumptions(definition, energy_unit):
-    return [*single.assumptions(definition, energy_unit),
+def assumptions(definition, energy_unit, labelled=()):
+    return [*single.assumptions(definition, energy_unit, labelled),
             "A REFUTED sum extends to a total with more channels only if every left-out rate constant is >= 0. "
             "refuted_extends is true if no printed A of a left-out direction is negative (nor d of SRI) and all are of a "
             "kind that we read, without an unreadable number.",

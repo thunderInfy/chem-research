@@ -117,8 +117,8 @@ MAIN = f"A+B=>C+C {flat(0.7)}\n"
     ("A+B+A=>D2+A 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", check.INCOMPLETE, [mechanism.PLOG_ONE]),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/2E0 1E13 0E0 0E0/\nPLOG/1E0 1E13 0E0 0E0/", check.INCOMPLETE, [mechanism.PLOG_ORDER]),
-    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/", check.INCOMPLETE,
-     [collision_check.THIRD_BODY]),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/\nC/2.0/", check.INCOMPLETE,
+     [collision_check.PLOG_EFFICIENCIES]),
     ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [collision_check.OTHER_PRESSURE]),
     ("A+B(+M)=>C+C(+M) 1E13 0E0 0E0", check.INCOMPLETE, [collision_check.NO_LOW]),
     ("A+B=>D2 1E13 0E0 0E0\nFORD/A 0.5/", check.INCOMPLETE, None),
@@ -130,6 +130,16 @@ def test_the_three_kinds(line, kind, reasons):
     assert (pair.kind, [c.name for c in pair.channels]) == (kind, ["8f"])
     assert len(pair.left_out) == (kind != check.COMPLETE) and all(x[0][:-1] == "9" for x in pair.left_out)
     assert reasons is None or [reason for *_, reason in pair.left_out] == reasons
+
+
+def test_plog_with_m_on_both_sides_is_part_of_the_sum():
+    """M is a label there. 0.7 + 0.5 is above the limit; the same line without M gives the same sum."""
+    peak = f"{0.5 * k_lim(1000):.12E} 0E0 0E0"
+    found = [items(totals(f"{MAIN}A+B{m}=>D2{m} 1E0 0E0 0E0\nPLOG/1E0 {peak}/\nPLOG/2E0 {peak}/"), 1) for m in ("+M", "")]
+    assert found[0] == found[1]
+    (item,) = found[0].values()
+    assert (item["class"], item["channels"], item["verdicts"]) == (check.COMPLETE, ["8f", "9f"], {"1": "REFUTED"})
+    assert 1.2 <= float(F(item["low"])) < 1.25
 
 
 @pytest.mark.parametrize("data, complaint", [
@@ -204,8 +214,8 @@ def test_falloff_counts_only_in_the_second_sum():
     ("A+B+M=>D2+M 1E16 0E0 0E0", True), ("A+B+M=>D2+M -1E16 0E0 0E0", False),
     (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 -1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", True),
-    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 -1E16 0E0 0E0/", False),
-    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/", True),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 -1E16 0E0 0E0/\nC/2.0/", False),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/\nC/2.0/", True),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0, 1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0/", False),
     (FALLOFF.format(1e14).replace("0E0/", "0E0,/"), False), (FALLOFF.format(1e14) + "\nTROE/0.9, 700 400/", False),
     ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False)])

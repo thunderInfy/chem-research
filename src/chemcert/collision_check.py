@@ -22,7 +22,8 @@ A PLOG line prints k at some pressures P_1 < ... < P_m. Between two of them ln k
 it is constant. So at every P and T, k lies between two neighbouring k_i(T), if those are positive, and k_i <= F k_lim for
 every i gives k <= F k_lim at every pressure. For DUPLICATE lines take the pressures of all of them: between two
 neighbours the ln k of each line is linear in ln P, so each k is convex in ln P, the sum is too, and it is largest at one
-of the two. Kc does not depend on P. An item for PLOG lines therefore bounds k at each of these pressures, and shows that
+of the two. Kc does not depend on P. M on both sides of a PLOG line is taken as a label: see `ways` and
+PLOG_LABEL. An item for PLOG lines therefore bounds k at each of these pressures, and shows that
 the rates are positive where an A <= 0 leaves that open.
 
 An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
@@ -71,6 +72,7 @@ VERDICTS = ("VERIFIED", "REFUTED", "UNKNOWN")
 NO_REVERSE = "irreversible: no reverse rate"
 ZERO = "A = 0"
 PLOG_MIXED = "PLOG together with (+M) or REV"
+PLOG_EFFICIENCIES = "PLOG with efficiencies, which have no defined meaning there"
 OTHER_PRESSURE = "Chebyshev or another pressure dependence without a printed high-pressure limit"
 NO_LOW = "(+M) without LOW: a falloff reaction without its low-pressure limit"
 THIRD_BODY = "a third body takes part"
@@ -83,7 +85,13 @@ NO_WEIGHT = "a reactant contains an element without an atomic weight in our tabl
 TRANSPORT = "transport data of a reactant: "
 
 
-def assumptions(definition, energy_unit):
+PLOG_LABEL = ("M on both sides of a PLOG line (tested here: {}) is a label, not a factor: k is the table's rate, not multiplied "
+              "by [M], and its A has the unit of the equation without M. The CHEMKIN manuals do not say this of such a line; a "
+              "reported CHEMKIN run gives the same output with and without the M, and Cantera removes it.")
+
+
+def assumptions(definition, energy_unit, labelled=()):
+    """labelled: Problem.labelled, the tested directions of PLOG lines with M."""
     half = ("k_lim has a factor 1/2 for two identical reactants, because r = k [A]^2 counts reaction events and n "
             "molecules form n^2/2 pairs." if definition["half_for_identical"] else
             "k_lim has NO factor 1/2 for two identical reactants, so for them F stands for 2F.")
@@ -101,7 +109,8 @@ def assumptions(definition, energy_unit):
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
             "a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact.",
-            f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J, energies in {energy_unit}, A in mol, cm3, s, K."]
+            f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J, energies in {energy_unit}, A in mol, cm3, s, K.",
+            *([PLOG_LABEL.format(", ".join(labelled))] if labelled else [])]
 
 
 @dataclass(frozen=True)
@@ -369,9 +378,11 @@ class Ratio:
 # --- The directions to test ---
 
 def ways(r):
-    """Both directions of a reaction line: (f or r, reactants, products, class, the printed rate it is computed from)."""
-    yield "f", r.left, r.right, FORWARD, r.forward
-    yield "r", r.right, r.left, *((EXPLICIT, r.reverse) if r.reverse else (THERMAL, r.forward))
+    """Both directions of a reaction line: (f or r, reactants, products, class, the printed rate it is computed from). A PLOG
+    line loses its M here, and only here; the reader has made sure that it is on both sides."""
+    left, right = ({n: v for n, v in side.items() if n != "M"} if is_plog(r) else side for side in (r.left, r.right))
+    yield "f", left, right, FORWARD, r.forward
+    yield "r", right, left, *((EXPLICIT, r.reverse) if r.reverse else (THERMAL, r.forward))
 
 
 def is_plog(r):
@@ -414,6 +425,9 @@ class Problem:
             direction = Direction(label, reactants, kind, tuple(channels))
             self.directions[direction.name] = direction
 
+        with_m = {str(r.line) for r in mechanism.reactions if is_plog(r) and "M" in r.left}
+        self.labelled = tuple(c.name for d in self.directions.values() for c in d.channels if c.name[:-1] in with_m)
+
     def _reason(self, r, kind, rate, left):
         """Why this direction is not tested, or None. left: its reactants."""
         if kind == THERMAL and r.arrow == "=>":
@@ -424,6 +438,8 @@ class Problem:
         if keywords & PRESSURE_KEYWORDS == {PLOG}:
             if r.falloff or r.reverse:
                 return PLOG_MIXED
+            if r.efficiencies:
+                return PLOG_EFFICIENCIES
         elif keywords & PRESSURE_KEYWORDS and (not r.falloff or keywords - {"LOW", "TROE", "SRI"}):
             return OTHER_PRESSURE
         if r.falloff and "LOW" not in keywords:
@@ -602,7 +618,7 @@ def check_header(cert, paths, claim, assumed):
     require(factors and min(factors) > 0, "the factors must be positive")
     problem = load(*files, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")
-    require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit),
+    require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled),
             "the assumptions are not the ones used")
     return problem, factors
 
@@ -655,7 +671,7 @@ def count_lines(items, classes=CLASSES):
 def basis_lines(problem, factors, assumed):
     """What the verdicts rest on: the range, the factors, k_lim and the other assumptions."""
     lines = [f"Range {problem.first} to {problem.last} K, F = {', '.join(map(str, factors))}"]
-    lines += [f"Assumed: {text}" for text in assumed(problem.definition, problem.mechanism.energy_unit)]
+    lines += [f"Assumed: {text}" for text in assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled)]
     outside = problem.outside_fit()
     if outside:
         lines.append(f"{len(outside)} of {len(problem.directions)} sums over single directions use the fit of Omega outside "

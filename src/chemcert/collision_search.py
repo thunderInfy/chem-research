@@ -163,5 +163,5 @@ def certificate(problem, factors):
     """The certificate for all tested directions, without the hashes of the input files."""
     return {"claim": CLAIM, "range": [str(problem.first), str(problem.last)], "factors": [str(f) for f in factors],
             "definition": problem.definition,
-            "assumptions": assumptions(problem.definition, problem.mechanism.energy_unit),
+            "assumptions": assumptions(problem.definition, problem.mechanism.energy_unit, problem.labelled),
             "items": [certify(direction, problem, factors) for direction in problem.directions.values()]}

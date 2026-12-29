@@ -134,14 +134,15 @@ def collision_problem(files):
 
 def seen_by_collision(files):
     p = collision_problem(files)
-    return {**ratios(p.directions, p), "assumed": collision_check.assumptions(p.definition, files.mechanism.energy_unit),
+    return {**ratios(p.directions, p), "assumed": collision_check.assumptions(p.definition, files.mechanism.energy_unit, p.labelled),
             "excluded": [(line, way, reason) for line, way, _, reason in p.excluded]}
 
 
 def seen_by_total(files):
     totals = collision_total_check.Totals(collision_problem(files))
     return {**ratios(totals.sums, totals.problem), **totals.apart(),
-            "assumed": collision_total_check.assumptions(totals.problem.definition, files.mechanism.energy_unit),
+            "assumed": collision_total_check.assumptions(totals.problem.definition, files.mechanism.energy_unit,
+                                                         totals.problem.labelled),
             "left out": {name: (collision_total_check.left_out(pair), pair.extends) for name, pair in totals.sums.items()}}
 
 
