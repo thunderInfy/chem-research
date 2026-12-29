@@ -223,10 +223,13 @@ def pack(nodes):
 
 
 def unpack(text, count, n):
-    size = 8 * count * n * n
-    unpacker = lzma.LZMADecompressor()
-    data = unpacker.decompress(base64.b64decode(text, validate=True), max_length=size + 1)
-    require(unpacker.eof and len(data) == size, "the frames do not have the right size")
+    """The array of `pack`. b64decode and the decompressor let some additions pass and not others (AAAA after the end, but not after a
+    "="), so the text has to be what b64encode gives, of one compressed stream with nothing after it."""
+    require(type(text) is str, "the frames are not a text")
+    compressed, size, unpacker = base64.b64decode(text, validate=True), 8 * count * n * n, lzma.LZMADecompressor()
+    require(base64.b64encode(compressed).decode() == text, "the frames are not in the usual form of base64")
+    data = unpacker.decompress(compressed, max_length=size + 1)
+    require(unpacker.eof and not unpacker.unused_data and len(data) == size, "the frames do not have the right size")
     planes = np.frombuffer(data, np.uint8).reshape(8, -1).T
     return np.cumsum(np.frombuffer(planes.tobytes(), "<i8").reshape(count, n, n), axis=0)
 

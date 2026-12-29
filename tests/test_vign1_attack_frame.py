@@ -472,6 +472,37 @@ def program(known, monkeypatch, tmp_path, capsys):
         return code == 0, out
     return good, run
 
+
+def other_spellings(data):
+    """Other texts that hold the frames of `data`. b64decode alone takes some of them and refuses others."""
+    compressed = base64.b64decode(data)
+    padded = compressed + bytes(-len(compressed) % 12)  # of a length that needs no "=", with the zero bytes that .xz files may end with
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    for more in (b"\0", bytes(2), bytes(3), bytes(4), lzma.compress(b""), b"x"):
+        yield base64.b64encode(compressed + more).decode()
+    for more in ("AAAA", "=", "====", "\n", " "):
+        yield data + more
+    yield base64.b64encode(padded).decode() + "AAAA"
+    for more in range(1, 3):  # with "=" at the end, the last letter has bits that no byte uses
+        text = base64.b64encode(compressed[:len(compressed) // 3 * 3 - more]).decode().rstrip("=")
+        yield text[:-1] + letters[letters.index(text[-1]) + 1] + "=" * more
+
+
+def test_frames_have_one_spelling(program):
+    """Data + "AAAA" used to pass if the data ends without "=", and to fail behind a "=". The length of the frames of `known` depends on
+    the kernel that OpenBLAS picks for the processor, so the same test could pass on one machine and fail on another."""
+    count = 6
+    for size in range(1, 4):  # so that every number of "=" occurs
+        nodes = np.arange(count * size * size).reshape(count, size, size) * 10**9
+        text = cf.pack(nodes)
+        assert (cf.unpack(text, count, size) == nodes).all()
+        for other in other_spellings(text):
+            with pytest.raises((Rejected, *cf.FAILURES)):
+                cf.unpack(other, count, size)
+    with pytest.raises(Rejected, match="not a text"):
+        cf.unpack(text.encode(), count, size)
+
+
 @pytest.mark.parametrize("change, message", [
     (dict(tick=10**400), "tick"), (dict(tick=10**9), "tick"), (dict(tick=1001), "tick"), (dict(e=[10**400] * 2), "an exponent that is too large"),
     (dict(e=[-10**9] * 2), "an exponent that is too large"), (dict(e=[10001] * 2), "an exponent that is too large")])
@@ -520,7 +551,8 @@ def test_forged_files(program):
         *(at(value, "pieces", 1, "cuts") for value in ([], [[0, 0]], [[0, 3]], [[0, -1]], [[0, 2048]], [[-1, 1]], [[61, 1]], [[1, 1]], [[1, 1]] * 3,
                                                      [[0, 1, 1]], [[0]], [[True, 1]], [[0, True]], [[1.0, 1]] * 2, None)),
         *(at(value, "frames", "data") for value in ("", data[:-4], data[:40] + "\n" + data[40:], data[:40] + "\u00e9" + data[41:], 5, None,
-                                                  base64.b64encode(lzma.compress(bytes(10**7))).decode())),
+                                                  base64.b64encode(lzma.compress(bytes(10**7))).decode(),
+                                                  *other_spellings(data))),
         *(at(value, "frames", "bits") for value in (-1, 63, 40.0, True, None)),
         at(good["pieces"][1:], "pieces"), at(good["pieces"][:1] + good["pieces"], "pieces"), at(good["pieces"][::-1], "pieces"),
         *(at(value, "problem", "rise") for value in ("0", "-0.5", "-0", "nan", "inf", 0.5, None, "0.5 ", "\u0660.5", "1/0", "0.50001", "0.49999")),
@@ -531,9 +563,9 @@ def test_forged_files(program):
     for number, forged in enumerate(bad):
         passed, out = run(forged)
         assert not passed, (number, out)
-    # These change only what is not trusted: the aim, bytes after the end of the frames, P times a power of 2. The true interval stays.
+    # These change only what is not trusted: the aim, P times a power of 2. The true interval stays.
     interval = run(text)[1].split("[")[1].split("]")[0]
-    for value, *keys in ((1.5, "aim"), (data + "AAAA", "frames", "data"), *((bits, "frames", "bits") for bits in (0, 39, 41, 60))):
+    for value, *keys in ((1.5, "aim"), *((bits, "frames", "bits") for bits in (0, 39, 41, 60))):
         passed, out = run(at(value, *keys))
         assert passed and interval in out, (keys, out)
 
