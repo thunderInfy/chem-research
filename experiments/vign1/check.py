@@ -39,6 +39,12 @@ from reactor import Reactor  # noqa: E402
 
 FINE, COARSE = 160, 64  # bits: for the defect, for the Jacobian over the box
 GUARD = 40  # w is given in units 2^GUARD times finer than p
+# Limits for integers that become exponents, so that a forged one cannot fill the memory. Certificates have tick = 100, a time unit of
+# 1e-30 s, and exponents of 141 to 203. Even 2^-1000 s is a float (place() in check_frame.py divides by 2^tick), and 2^-10000 is far
+# below anything the 160 bits of the arithmetic can tell from 0 beside another term.
+LARGEST_TICK, LARGEST_EXPONENT = 1000, 10_000
+# What reading or checking a malformed or oversized certificate can raise: then there is no verdict.
+FAILURES = (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, MemoryError, RecursionError)
 
 
 def ball(x):
@@ -49,9 +55,12 @@ def ball(x):
 def dyadic(integer, exponent):
     """integer / 2^exponent, exact."""
     require(type(integer) is int and type(exponent) is int, "a number that is not an integer")
+    require(abs(exponent) <= LARGEST_EXPONENT, "an exponent that is too large")
     return arb((integer, -exponent))
 
 
+def check_tick(tick):
+    require(type(tick) is int and 0 <= tick <= LARGEST_TICK, "tick")
 
 
 def reactor_of(problem, mechanism, thermo):
@@ -125,7 +134,7 @@ def check(certificate, mechanism, thermo):
     """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
         return _check(certificate, mechanism, thermo)
-    except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError) as error:
+    except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error
 
 
@@ -133,7 +142,8 @@ def _check(certificate, mechanism, thermo):
     problem = certificate["problem"]
     model = Model(reactor_of(problem, mechanism, thermo))
     n, tick, order = len(model.start), certificate["tick"], certificate["order"]
-    require(type(tick) is int and type(order) is int and 1 <= order <= 60, "tick or order")
+    check_tick(tick)
+    require(type(order) is int and 1 <= order <= 60, "order")
     a, b = certificate["a"], certificate["b"]
     require(type(a) is int and type(b) is int and 0 <= a <= b, "the interval [a, b]")
     rise = exact(problem["rise"], "rise")
@@ -184,6 +194,10 @@ def _check(certificate, mechanism, thermo):
     return Fraction(a, 2**tick), Fraction(b, 2**tick)
 
 
+def reason(error):
+    return str(error) if isinstance(error, Rejected) else f"{type(error).__name__}: {error}"
+
+
 def print_inputs(certificate, mechanism, thermo):
     """The model, and the names, hashes and reader remarks of the three files, each a Source."""
     print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
@@ -206,8 +220,8 @@ def main():
         sources = [Source.read(path) for path in (args.certificate, args.mechanism, args.thermo)]
         certificate = json.loads(sources[0].text)
         a, b = check(certificate, *sources[1:])
-    except (Rejected, ValueError) as error:
-        print(f"UNKNOWN: rejected, {error}")
+    except (Rejected, *FAILURES) as error:
+        print(f"UNKNOWN: rejected, {reason(error)}")
         return 1
     problem = certificate["problem"]
     relative = f", relative {above((b - a) / a, '.2e')}" if a else ""

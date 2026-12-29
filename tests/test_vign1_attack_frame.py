@@ -49,7 +49,6 @@ finally:
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 Rejected = cf.Rejected
-MALFORMED = (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, EOFError, lzma.LZMAError)  # as in `check`
 FAST, BITS, TOLERANCE, DEPTH = 10**8, 40, 1e-20, 3
 
 
@@ -65,7 +64,7 @@ def verdict(model, certificate, target):
         cf.examine(model, certificate, cf.ball(target))
     except Rejected as error:
         return str(error)
-    except MALFORMED as error:
+    except cf.FAILURES as error:
         return f"{type(error).__name__}: {error}"
 
 
@@ -473,6 +472,29 @@ def program(known, monkeypatch, tmp_path, capsys):
         return code == 0, out
     return good, run
 
+@pytest.mark.parametrize("change, message", [
+    (dict(tick=10**400), "tick"), (dict(tick=10**9), "tick"), (dict(tick=1001), "tick"), (dict(e=[10**400] * 2), "an exponent that is too large"),
+    (dict(e=[-10**9] * 2), "an exponent that is too large"), (dict(e=[10001] * 2), "an exponent that is too large")])
+def test_numbers_that_would_fill_the_memory(program, change, message):
+    good, run = program
+    passed, out = run(json.dumps({**good, **change}))
+    assert not passed and message in out
+
+@pytest.mark.parametrize("jobs", ["1", "2"])
+@pytest.mark.parametrize("error", [MemoryError, RecursionError])
+def test_a_machine_that_is_too_small_gives_no_verdict(program, monkeypatch, error, jobs):
+    good, run = program
+    original, count = cf.local, sum(len(p["cuts"]) for p in good["pieces"])
+
+    def local(model, chain, k):
+        if k == count // 2:
+            raise error("too much")
+        return original(model, chain, k)
+    monkeypatch.setattr(cf, "local", local)
+    monkeypatch.setitem(sys.modules, "check_frame", cf)
+    passed, out = run(json.dumps(good), "--jobs", jobs)
+    assert not passed and out == f"UNKNOWN: rejected, {error.__name__}: too much\n"
+
 
 def test_forged_files(program):
     good, run = program
@@ -492,7 +514,7 @@ def test_forged_files(program):
     bad = [
         *(at(value, key) for key in ("tick", "order", "a", "b", "e", "size", "floor", "tube", "aim", "pieces", "frames")
           for value in (None, True, "1", -1, 1.5, [], {}, math.nan, math.inf, [math.nan] * 2, [None] * 2, 10**400)
-          if (key, value) not in (("tick", 10**400), ("aim", 1.5))),  # 2**tick would fill the memory: no verdict, but no quick end
+          if (key, value) != ("aim", 1.5)),
         *(at(value, "pieces", 1, "length") for value in (0, -first["length"], 1.0, True, None, math.nan, first["length"] + 1)),
         *(at(value, "pieces", 1, "p") for value in ([], first["p"][:1], first["p"] * 2, [[], []], [[0] * 201] * 2, first["p"], None)),
         *(at(value, "pieces", 1, "cuts") for value in ([], [[0, 0]], [[0, 3]], [[0, -1]], [[0, 2048]], [[-1, 1]], [[61, 1]], [[1, 1]], [[1, 1]] * 3,
@@ -503,6 +525,7 @@ def test_forged_files(program):
         at(good["pieces"][1:], "pieces"), at(good["pieces"][:1] + good["pieces"], "pieces"), at(good["pieces"][::-1], "pieces"),
         *(at(value, "problem", "rise") for value in ("0", "-0.5", "-0", "nan", "inf", 0.5, None, "0.5 ", "\u0660.5", "1/0", "0.50001", "0.49999")),
         "", "[]", "null", "1", text[:-1], text + "1", text.encode("utf-16"), b"\xff" + text.encode(), text.replace('"tick"', '"Tick"'),
+        "[" * 10**6,  # RecursionError
         text[:-1] + ', "b": 1}', text[:-1] + ', "pieces": []}',  # duplicate names: the last one counts
     ]
     for number, forged in enumerate(bad):

@@ -67,6 +67,7 @@ HALVINGS = 12  # a step is at least 2^-12 of that
 DEGREE = 4  # of P
 DEEPEST = 60  # a subinterval is at least 2^-60 of its piece
 SPLITS = 4  # the defect is bounded on up to 2^4 pieces of a part
+FAILURES = (*single.FAILURES, EOFError, lzma.LZMAError)
 
 
 # --- Matrix polynomials in balls ---
@@ -250,7 +251,8 @@ class Chain:
 
     def __init__(self, certificate, n):
         tick, order, exponents = certificate["tick"], certificate["order"], certificate["e"]
-        require(type(tick) is int and type(order) is int and 1 <= order <= 60, "tick or order")
+        single.check_tick(tick)
+        require(type(order) is int and 1 <= order <= 60, "order")
         size, floor, width, aim = (certificate[key] for key in ("size", "floor", "tube", "aim"))
         require(len(exponents) == len(size) == len(floor) == n, "number of variables")
         require(all(type(v) is float and math.isfinite(v) for v in (*size, *floor, width, aim)), "a number that is not finite")
@@ -472,7 +474,7 @@ def check(certificate, mechanism, thermo, jobs=1):
         require(rise > 0, "rise is not positive: T0 + rise is reached at the start")
         margins = examine(model, certificate, ball(Fraction(problem["t0"]) + rise), jobs)
         return Fraction(certificate["a"], 2**certificate["tick"]), Fraction(certificate["b"], 2**certificate["tick"]), margins
-    except (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, EOFError, lzma.LZMAError) as error:
+    except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error
 
 
@@ -500,8 +502,8 @@ def main():
         sources = [Source.read(path) for path in (args.certificate, args.mechanism, args.thermo)]
         certificate = json.loads(sources[0].text)
         a, b, margins = check(certificate, *sources[1:], args.jobs)
-    except (Rejected, ValueError) as error:
-        print(f"UNKNOWN: rejected, {error}")
+    except (Rejected, *FAILURES) as error:
+        print(f"UNKNOWN: rejected, {single.reason(error)}")
         return 1
     problem, digits = certificate["problem"], 3
     while digits < 60 and Fraction(1, 10**digits) > (b - a) / b / 10:

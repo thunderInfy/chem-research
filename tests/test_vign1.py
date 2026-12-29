@@ -143,6 +143,41 @@ def test_tampered_certificates_are_rejected(small):
                 wrong.append(f"{name}: {error}")
     assert not wrong
 
+
+def test_numbers_that_would_fill_the_memory(small, tmp_path, monkeypatch, capsys):
+    """As exponents they are refused before they are used. Without an answer at all they would be no verdict, but no quick end either."""
+    certificate, files = small
+    middle = certificate["pieces"][len(certificate["pieces"]) // 2]["e"]
+    path = tmp_path / "certificate.json"
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, files)])
+
+    def text(change):
+        other = copy.deepcopy(certificate)
+        change(other, other["pieces"][len(other["pieces"]) // 2])
+        return json.dumps(other)
+    forged = [(text(lambda c, piece, v=v: c.update(tick=v)), "tick") for v in (10**400, 10**9, 1001, -1)]
+    forged += [(text(lambda c, piece, v=v: piece.update(e=[v] * len(middle))), "an exponent that is too large") for v in (10**400, -10**9, 10001)]
+    forged += [(text(lambda c, piece, v=v: c["problem"].update(t0=v)), "string") for v in ("1e1000000000", "1e-10000")]
+    forged += [("[" * 10**6, "RecursionError")]
+    for content, message in forged:
+        path.write_text(content)
+        assert main() == 1
+        out = capsys.readouterr().out
+        assert out.startswith("UNKNOWN: rejected") and message in out, (content[:60], out)
+
+
+@pytest.mark.parametrize("error", [MemoryError, RecursionError])
+def test_a_machine_that_is_too_small_gives_no_verdict(small, tmp_path, monkeypatch, capsys, error):
+    path = tmp_path / "certificate.json"
+    path.write_text(json.dumps(small[0]))
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, small[1])])
+
+    def fails(*arguments):
+        raise error("too much")
+    monkeypatch.setitem(check.__globals__, "Model", fails)
+    assert main() == 1
+    assert capsys.readouterr().out == f"UNKNOWN: rejected, {error.__name__}: too much\n"
+
 def test_each_file_is_opened_once(small, tmp_path):
     path = tmp_path / "certificate.json"
     path.write_text(json.dumps(small[0]))
