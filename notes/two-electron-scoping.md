@@ -18,8 +18,9 @@ Energies in hartree (Ha), lengths in bohr. Nuclei are fixed points, no relativit
 | (iii) width below 1.59 mHa | 0.36 mHa (34 functions) | 1.18 mHa (42), 0.24 mHa (78) |
 | (iv) below 20 CPU hours | seconds to minutes | 0.5 hours estimated; up to 5 with a safety factor of 10 |
 
-What would follow: for He the ionisation energy, because E(He⁺) = −2 exactly; for H2 the energy of 2 H → H2 at this R, because E(H) = −1/2 exactly. Each interval has the width of
-the interval for E. The second is not a dissociation energy one can measure: R is fixed and there is no zero-point motion.
+What would follow: for He the ionisation energy, because E(He⁺) = −2 exactly; for H2 the difference E(H2, R) − 2 E(H) at this R, because E(H) = −1/2 exactly. Each interval has the width of
+the interval for E. The difference at one R gives a lower bound on the well depth of the model, 2 E(H) − min E(H2, R). It gives no upper bound: that needs all R.
+It is not a reaction enthalpy and not a dissociation energy one can measure: R is fixed and there is no zero-point motion.
 
 ## 1. The operator and the symmetry class
 
