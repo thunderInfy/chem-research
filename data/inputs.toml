@@ -190,3 +190,13 @@ sha256 = "38e5867a1837a343a73715c472f40b7d4307ab685dcac7216cbfef76ba7c5fc7"
 name = "CRECK_2003_TOT_HT.TRC"
 url = "https://www.creckmodeling.polimi.it/images/site/kinetic_mechanisms/version2003/CRECK_2003_TOT_HT/CRECK_2003_TOT_HT.TRC"
 sha256 = "afcaa2c0bae54d7eab52c82a2da89c10b061cd2ccd4568412d545ccb2443c372"
+
+[[file]]  # Song et al. 2019, doi 10.1016/j.proci.2018.06.115, supplement SM2: mole fractions in a jet-stirred reactor. CC BY 4.0
+name = "song2019-sm2.xlsx"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S1540748918302980-mmc2.xlsx"
+sha256 = "2a12ac7904dbdc44c9238a0bfc560ca88ea00900bf592ae9820d79f605c97d4b"
+
+[[file]]  # Song et al. 2019, supplement SM1: the reactor, and comparisons with models. CC BY 4.0
+name = "song2019-sm1.pdf"
+url = "https://ars.els-cdn.com/content/image/1-s2.0-S1540748918302980-mmc1.pdf"
+sha256 = "a515a622bf83760c2dab3fd497024f50078d5538ae2132e0c7605c8e75a434d8"
