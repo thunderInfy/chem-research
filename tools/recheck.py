@@ -5,7 +5,7 @@ A case runs a search, runs the separate checker on the certificate and compares 
 filled from the notes, never from fresh output. If a case differs, find the cause; do not edit the published value to match.
 
 One line per case: "same", or what was published against what comes out now. Exit code 1 if anything differs, a
-certificate is rejected, a command fails, or a case could not run because an input file is missing (tools/fetch.py).
+certificate is rejected, a command fails, the process of a case is killed, or a case could not run because an input file is missing (tools/fetch.py).
 Certificates, logs and results go to out/recheck/NAME/. A case that came out the same is not run again until its input
 files, src/chemcert, the survey scripts, uv.lock, this script or its published values change.
 
@@ -42,7 +42,8 @@ import sys
 import time
 import traceback
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from decimal import Decimal
 from fractions import Fraction
 from itertools import zip_longest
@@ -423,6 +424,16 @@ def recheck(name, case, published, out):
     return SAME, [f"{values} published values, {time.monotonic() - start:.0f} s"]
 
 
+def in_own_process(*case):
+    """recheck(*case) in a fresh process, since the survey scripts keep their settings in module variables. Each case has a pool of its
+    own: a process that is killed breaks its whole pool, and must not take the other cases with it."""
+    with ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as pool:
+        try:
+            return pool.submit(recheck, *case).result()
+        except BrokenProcessPool:
+            return FAILED, ["its process ended without a result: killed, perhaps for lack of memory"]
+
+
 def report(outcomes):
     """Print one line for each (name, outcome, details) as it comes; the exit code."""
     counts = Counter()
@@ -448,10 +459,13 @@ def main(argv=None):
         print("\n".join(f"{name}{'  (quick)' if case.quick else ''}" for name, case in found.items()))
         return 0
     published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
-    # A fresh process for each case, since the survey scripts keep their settings in module variables.
-    with ProcessPoolExecutor(args.jobs, multiprocessing.get_context("spawn"), max_tasks_per_child=1) as pool:
-        futures = {pool.submit(recheck, name, found[name], published[name], OUT / name): name for name in chosen}
-        return report((futures[f], *f.result()) for f in as_completed(futures))
+    with ThreadPoolExecutor(args.jobs) as threads:  # each waits for the process of one case
+        futures = {threads.submit(in_own_process, name, found[name], published[name], OUT / name): name for name in chosen}
+        try:
+            return report((futures[f], *f.result()) for f in as_completed(futures))
+        except BaseException:  # Ctrl-C, or an error of ours: start no further case
+            threads.shutdown(wait=False, cancel_futures=True)
+            raise
 
 
 if __name__ == "__main__":

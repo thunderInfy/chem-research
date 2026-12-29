@@ -81,13 +81,13 @@ def test_a_killed_thermo_check_prints_no_verdict(tmp_path, files, number):
     assert_no_verdict("check", "check", "verify", number, certificate, thermo)
 
 
-# tools/recheck.py with two made-up cases in place of the real ones. "good" comes out as published. In "killed" a command that
+# tools/recheck.py with three made-up cases in place of the real ones. "good" and "later" come out as published. In "killed" a command that
 # the case runs is killed ("child"), or the process of the case itself ("itself").
 DRIVER = """
 import os, sys
 from pathlib import Path
 HERE = Path(__file__).parent
-TOOLS, function, number = sys.argv[1:]
+TOOLS, function, number, jobs = sys.argv[1:]
 sys.path.insert(0, TOOLS)
 import recheck
 
@@ -104,17 +104,19 @@ def itself(out):
     os.kill(os.getpid(), int(number))
     return dict(a="1")
 
-recheck.cases = lambda: dict(good=recheck.Case(good, (), ()), killed=recheck.Case(globals()[function], (), ()))
+recheck.cases = lambda: dict(good=recheck.Case(good, (), ()), killed=recheck.Case(globals()[function], (), ()),
+                             later=recheck.Case(good, (), ()))
 if __name__ == "__main__":
-    sys.exit(recheck.main(["--all"]))
+    sys.exit(recheck.main(["--all", "--jobs", jobs]))
 """
 
 
 @pytest.mark.parametrize("number", SIGNALS)
 @pytest.mark.parametrize("function", ("good", "child", "itself"))
-def test_a_killed_case_is_not_the_same(tmp_path, monkeypatch, function, number):
+@pytest.mark.parametrize("jobs", (1, 2))
+def test_a_killed_case_is_not_the_same(tmp_path, monkeypatch, function, number, jobs):
     group = {"source": "made up", "values": {"a": "1"}}
-    (tmp_path / "published.json").write_text(json.dumps({"good": [group], "killed": [group]}))
+    (tmp_path / "published.json").write_text(json.dumps(dict.fromkeys(("good", "killed", "later"), [group])))
     (tmp_path / "ends_itself.py").write_text("import os, sys\nos.kill(os.getpid(), int(sys.argv[1]))\n")
     monkeypatch.setenv("PYTHONPATH", str(tmp_path), prepend=os.pathsep)
     state = tmp_path / "killed" / "same.json"
@@ -122,14 +124,12 @@ def test_a_killed_case_is_not_the_same(tmp_path, monkeypatch, function, number):
     state.write_text('{"hash": "that of an earlier run"}')
     driver = tmp_path / "driver.py"
     driver.write_text(DRIVER)
-    process = python(driver, ROOT / "tools", function, int(number))
+    process = python(driver, ROOT / "tools", function, int(number), jobs)
     lines = [line.split()[:2] for line in process.stdout.splitlines()]
     if function == "good":  # nothing is killed
         assert process.returncode == 0 and ["killed", "same"] in lines and state.exists(), process.stderr
         return
     assert process.returncode == 1, process.stderr
     assert ["killed", "same"] not in lines and not state.exists()
-    if function == "child":
-        assert ["killed", "FAILED"] in lines and ["good", "same"] in lines
-    else:  # the pool ends with an error and may not report the other cases
-        assert "BrokenProcessPool" in process.stderr
+    assert ["killed", "FAILED"] in lines and "Traceback" not in process.stderr
+    assert [line for line in lines if line[0] in ("good", "later")] == [["good", "same"], ["later", "same"]]
