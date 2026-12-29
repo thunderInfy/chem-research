@@ -69,11 +69,11 @@ that suffices; another shape may be somewhat cheaper. Step 5 is not touched by t
 - **Not planned and not done:** low and high cases for either list, and the strip or c_w at the orbits of 21 × 21 × 13 itself (the k_0 of 20 × 20 × 13 were used).
 
 ## Added 2026-12-29: 21 × 21 × 13 itself, with the checker of `experiments/rhfnband`
-The last line above is now done for the 162 vertices, with the starting values of `make.py` (mu 0.14415 Ry; energy η 0.12318; density η 0.115, rel 0.0036152, t = 1 Ry). No full run and no energy.
+The last line above is now done for the 162 vertices, with the starting values of the first version of `make.py` (mu 0.14415 Ry; energy η 0.12318; density η 0.115, rel 0.0036152, t = 1 Ry). No full run and no energy. What was chosen afterwards is in the last section.
 "Measured" is the exact checker, "float" is `survey.py`, "estimated" is arithmetic on these.
 
 **c_w (float, all 336 orbits).** c_k at t = 1 Ry, scaled units: min 0.81503, median 0.81778, max 0.82017 at Γ. The claim in the certificate is 1.40671. It holds, but 1 % above the maximum would be 0.8284.
-The reason is line 106 of `make.py`: its κ is 8π/(√0.5 A2^1.5)/u = 0.17206, the right one is 8π/(√2 A2^1.5)/u² = 0.05967. The checker has the right one. In Ry the maximum is 0.6830, as in `c_w-20-13` of `results-reduced.toml`.
+The reason is line 106 of `make.py` in the version measured: its κ is 8π/(√0.5 A2^1.5)/u = 0.17206, the right one is 8π/(√2 A2^1.5)/u² = 0.05967. The checker has the right one, and `make.py` takes it from the crystal since commit 985410f. In Ry the maximum is 0.6830, as in `c_w-20-13` of `results-reduced.toml`.
 
 **Strips (float, all 336 orbits, trial basis up to 120; 23 CPU min).** h r_1 + v r_2, which must be below 1:
 
@@ -99,7 +99,7 @@ The basis hardly varies: 17715 to 17832 waves up to 208, 301 to 324 up to 14. So
 
 **Full run (estimated):** 336 × 48.3 s + 217 s = 4.6 CPU h, in place of 3.6. With 2 jobs 2.3 h on free cores; the survey took 2.7 times its CPU time divided by 2, which would make it 6 to 7 h.
 
-**Width (estimated: exact A_f and B, floats for the rest; alpha = 0.0115 √Ry from the table, no mismatch of the density).** The box of (Z17) may use either pair, and `make.py` takes a = 0.7. The estimate had taken the better one, a = 0.3: with it 4A_f = 7.22e-5 Ry, the stored number.
+**Width (estimated: exact A_f and B, floats for the rest; alpha = 0.0115 √Ry from the table, no mismatch of the density).** The box of (Z17) may use either pair, and that version of `make.py` takes a = 0.7. The estimate had taken the better one, a = 0.3: with it 4A_f = 7.22e-5 Ry, the stored number.
 
 | pair of the box | c_w | density η | 4A_f (Ry) | 2B (√Ry) | (alpha + 2B)²/2 (Ry) |
 |---|---|---|---|---|---|
@@ -110,5 +110,27 @@ The basis hardly varies: 17715 to 17832 waves up to 208, 301 to 324 up to 14. So
 | a = 0.3 | 0.8284 | 0.112 | 7.2e-5 | 0.0233 | 6.0e-4 |
 | a = 0.3 | 0.8284 | 0.110 | 7.2e-5 | 0.0288 | 8.1e-4 |
 
-**What we would change, and have not.** The density strip fails and the energy strip has a margin of 0.021 only. At (5, 5, 1), full basis, floats: density η 0.113 gives 0.972, 0.111 gives 0.940; energy η 0.121 gives 0.947; half of rel gives 0.929 but about doubles B; mu = 0.10 or 0.18 Ry makes both worse.
+**What we suggested then, and did not choose.** The density strip fails and the energy strip has a margin of 0.021 only. At (5, 5, 1), full basis, floats: density η 0.113 gives 0.972, 0.111 gives 0.940; energy η 0.121 gives 0.947; half of rel gives 0.929 but about doubles B; mu = 0.10 or 0.18 Ry makes both worse.
 So: density η 0.112, energy η 0.122, the box with a = 0.3 for both, c_w claimed at 0.8284. This is the changed certificate in the table of times (a scratch file, not in the repository). Its width would be about 7e-4 Ry per cell (4A_f at this η is about 8e-5). Its strips were computed at (5, 5, 1), (5, 5, 2) and (4, 6, 1) only (at most 0.9612), not at all orbits.
+
+## Added 2026-12-29: what was chosen for 21 × 21 × 13
+Both η stay (energy 0.12318, density 0.115). The rel of the density is 0.0030 in place of 0.0036152, and the pair a = 0.3 is used three times: energy box, density box, trial. The claim is c_w = 0.82837, 1 % above the largest c_k.
+Everything below is a float estimate. No full run of the checker was done on this certificate, and no energy is claimed.
+
+**Width (float estimate, printed by `make.py` from the certificate it wrote).** ubar − l per k-point is an input: the mean, 1.933e-7 Ry, and the largest, 2.089e-7 Ry, of the three values `width_6N` in `rhfhcp/results.toml`, measured on another grid. |rho~ − rho| and tau are left out; both make the width larger.
+
+| pair, three times | ubar − l | 4A_f (mRy) | 2B (√Ry) | alpha (√Ry) | width (mRy) |
+|---|---|---|---|---|---|
+| a = 0.3, chosen | mean | 0.0722 | 0.02027 | 0.01159 | 0.580 |
+| a = 0.3, chosen | largest | 0.0722 | 0.02027 | 0.01205 | 0.595 |
+| a = 0.7 | mean | 0.2513 | 0.07125 | 0.01962 | 4.380 |
+| a = 0.7 | largest | 0.2513 | 0.07125 | 0.02039 | 4.451 |
+
+**Strips (float estimate, `survey.py`).** h r_1 + v r_2, which must be below 1. All 336 orbits with the trial basis up to 120 (1424 CPU s), then the ten with the largest strips with the basis of the certificate, up to 485 (140 CPU s):
+
+| | min | median | max | orbits ≥ 1 | max of the ten, basis up to 485 |
+|---|---|---|---|---|---|
+| energy | 0.40619 | 0.88211 | 0.98401 at (5, 5, 1) | 0 | 0.97880 at (5, 5, 1) |
+| density | 0.39651 | 0.87681 | 0.98343 at (5, 5, 2) | 0 | 0.97810 at (5, 5, 2) |
+
+The ten are (5, 5, 1), (5, 5, 2), (4, 6, 2), (4, 6, 1), (5, 6, 2), (5, 6, 3), (3, 7, 2), (5, 6, 1), (4, 5, 1), (3, 7, 1). h r_1' is at most 0.069. c_k (float estimate): at most 0.82017, at Γ; among the ten at most 0.81720, at (3, 7, 1).
