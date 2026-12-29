@@ -124,7 +124,7 @@ bounds above F k_lim refutes nothing. What still keeps a pair from being complet
 ### The draft we started from
 
 It said F <= max(1, Fcent), so k <= kinf max(1, Fcent), and F <= d T^e max(1, b). Both are right under the conditions above. What it did not say:
-the b is the bracket B and not the SRI number b; d >= 0 and B >= 0 are needed; for T** = 0 the bound depends on the reading; and for
+the b is the bracket B and not the SRI number b; d >= 0 and B >= 0 are needed; for T** = 0 the bound can depend on the reading; and for
 Fcent <= 1 the bound is reached to 2e-6, so for most lines (U) can say nothing that kinf does not.
 
 ### What a checker must test before it uses a bound
