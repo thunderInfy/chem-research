@@ -51,7 +51,7 @@ def test_each_file_of_the_thermo_check_is_opened_once(tmp_path):
 
 def test_a_source_is_the_file(tmp_path):
     file = tmp_path / "a.txt"
-    file.write_bytes(b"a\r\nb\rc\xe9\n")
+    file.write_bytes(b"a\r\nb\nc\xe9\n")
     source = Source.read(file)
     assert Source.read(source) is source and str(source) == str(file)
     assert source.columns == file.read_text(encoding="latin-1") == "a\nb\nc\xe9\n"

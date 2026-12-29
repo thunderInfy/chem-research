@@ -3,8 +3,9 @@
 Format: R. J. Kee, F. M. Rupley and J. A. Miller, "Chemkin-II", Sandia report SAND89-8009 (1989), and the Ansys Chemkin
 Input Manual, sections 3.4 and 3.5. Keywords and the third body M are read in either case, species names exactly.
 Rate numbers may leave out the exponent letter ("4.8749+04"), as Fortran allows. Numbers keep their printed text and an
-exact value. Anything not understood is an error; what is ignored is listed in Mechanism.remarks. Every line with content has
-exactly one use, which read_mechanism records and counts at the end. After REACTIONS only END may follow.
+exact value. A side of an equation must have exactly one meaning with the names of SPECIES (reader._side). Anything not
+understood is an error; what is ignored is listed in Mechanism.remarks. Every line with content has exactly one use, which
+read_mechanism records and counts at the end. After REACTIONS only END may follow.
 "HV" in an equation is a photon unless SPECIES lists that name. The line then counts as having the keyword HV.
 
 Every line gives one-way channels: the printed kf, and kr if there is a REV line. Channels with the same reactants,
@@ -14,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.reader import RATE, Number, ReadError, Uses, _lines, _outside, _side, content_of, parse_number
+from chemcert.reader import RATE, Number, ReadError, Uses, _lines, _listed, _outside, _side, content_of, parse_number
 
 ENERGY_UNITS = {"CAL/MOLE": "cal/mol", "CAL/MOL": "cal/mol", "KCAL/MOLE": "kcal/mol", "KCAL/MOL": "kcal/mol",
                 "JOULES/MOLE": "J/mol", "JOULES/MOL": "J/mol", "KJOULES/MOLE": "kJ/mol", "KJOULES/MOL": "kJ/mol",
@@ -84,6 +85,7 @@ class Mechanism:
     reactions: tuple
     remarks: tuple
     unread: tuple = ()  # (line, text) that may belong to the reactions but was ignored: with "=", or after the END of REACTIONS
+    thermo_lines: tuple = ()  # (line, text) of the THERMO section, without its first line and END: data that were ignored
 
 
 @dataclass(frozen=True)
@@ -223,6 +225,7 @@ def read_mechanism(text):
     names, twice, reactions, section, energy = {}, [], [], None, None
     opened, uses, remarks = {}, Uses(), []  # opened: section -> its first line
     outside, thermo = [], []  # lines that are not used
+    wide = []  # rate lines that pass column 80
     for line, content in _lines(text):
         word, *tokens = content.split()
         word = word.upper()
@@ -273,6 +276,8 @@ def read_mechanism(text):
             match = RATE.fullmatch(content.strip())
             if not match:
                 raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
+            if len(content) > 80:
+                wide.append(str(line))
             equation = _equation(match[1], line)
             arrow = next((a for a in ("<=>", "=>", "=") if a in equation), None)
             if arrow is None:
@@ -317,7 +322,12 @@ def read_mechanism(text):
     if repeats:
         remarks.append("the same reaction on lines that are not all marked DUPLICATE, each counted: "
                        + ", ".join(f"{a} and {b}" for a, b in repeats))
-    return Mechanism(energy, tuple(names), lines, tuple(remarks), tuple(unread))
+    alone = {r.line for r in lines if r.duplicate} - {r.line for pair in _repeats(lines) for r in pair}
+    if alone:
+        remarks.append(f"marked DUPLICATE, but no other line has the same reaction: {_listed([str(line) for line in sorted(alone)])}")
+    if wide:
+        remarks.append(f"rate lines that pass column 80, where the CHEMKIN format ends, read whole: {_listed(wide)}")
+    return Mechanism(energy, tuple(names), lines, tuple(remarks), tuple(unread), tuple(thermo[1:]))
 
 
 def plog_table(reaction):
@@ -411,15 +421,20 @@ def undeclared(mechanism, entries):
             and not {int(line) for line in e.name.split(":")[0].split("+")} <= marked]
 
 
-def undeclared_repeats(reactions):
-    """Pairs of lines with the same reaction that are not both marked DUPLICATE, whatever their rate laws. A line with M, (+M)
-    or (+species) is another reaction than one without, and so is the backward one if both lines are irreversible."""
-    seen, found = {}, []
+def _repeats(reactions):
+    """Pairs of lines with the same reaction, whatever their rate laws. A line with M, (+M) or (+species) is another reaction than one
+    without, and so is the backward one if both lines are irreversible."""
+    seen = {}
     for r in reactions:
         left, right = (tuple(sorted(side.items())) for side in (r.left, r.right))
-        for other in seen.get((r.collider, frozenset((left, right))), []):
+        same = seen.setdefault((r.collider, frozenset((left, right))), [])
+        for other in same:
             backwards = tuple(sorted(other.left.items())) != left
-            if not (backwards and r.arrow == other.arrow == "=>") and not (r.duplicate and other.duplicate):
-                found.append((other.line, r.line))
-        seen.setdefault((r.collider, frozenset((left, right))), []).append(r)
-    return found
+            if not (backwards and r.arrow == other.arrow == "=>"):
+                yield other, r
+        same.append(r)
+
+
+def undeclared_repeats(reactions):
+    """The lines of such pairs that are not both marked DUPLICATE."""
+    return [(a.line, b.line) for a, b in _repeats(reactions) if not (a.duplicate and b.duplicate)]

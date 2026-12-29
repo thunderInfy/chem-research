@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from chemcert.reader import ReadError, parse_number, read_chemkin, read_reactions, read_thermo
+from chemcert.source import Source
 
 TEXT = (Path(__file__).parent / "data" / "synthetic.inp").read_text()
 LINES = TEXT.splitlines()
@@ -100,7 +101,7 @@ def test_repeated_entries():
 
 
 def test_repeated_entries_that_say_the_same():
-    thermo = read_chemkin(twice(" 1000.00", "1000.000"), duplicates="first")  # as in LLNL n-heptane 3.1
+    thermo = read_chemkin(twice(" 1000.00", " 1000.0 "), duplicates="first")
     assert thermo.repeated == {"JOINT": False} and "The entries differ for 0: -" in thermo.remarks[-1]
 
 
@@ -170,6 +171,40 @@ def test_bad_default_temperatures(header):
         read_chemkin(TEXT.replace("   300.000  1000.000  3000.000", header))
 
 
+@pytest.mark.parametrize("header", ["  1000.000   300.000  5000.000", "   300.000  3000.000  1000.000", "   300.000  1000.5000.000"])
+def test_default_temperatures_not_in_ascending_order(header):
+    """They were taken as they stand, for every species with a blank Tmid."""
+    with pytest.raises(ReadError, match="default temperature"):
+        read_chemkin(put(0, 66, "        ").replace("   300.000  1000.000  3000.000", header))
+
+
+def test_thigh_that_runs_on_into_tmid():
+    """3500.0001 and 391, or 3500.000 and 1391? By the columns the second, which is what we read."""
+    assert read_chemkin(put(0, 56, " 3500.000 1391.000")).species["JOINT"].tmid.value == 1391
+    with pytest.raises(ReadError, match="Thigh.*no blank between"):
+        read_chemkin(put(0, 56, "  3500.0001391.000000"))
+
+
+@pytest.mark.parametrize("text, ok", [(" 3.657675731E+01", False), (" 3.65767573E+01-0.12345678E+05", True), (" 3.65767573E+01 0.12345678E+05", True),
+                                      (" 3.65767573E+01+1.", True), (" 3.65767573E+01+1", False), (" 3.65767573E+01.5", False)])
+def test_a7_that_runs_on_into_column_61(text, ok):
+    """a7 with one digit more was read without its last one. A fifteenth number there is common, and its sign may touch a7."""
+    changed = put(3, 46, text.ljust(30))
+    if ok:
+        assert read_chemkin(changed).species["JOINT"].low[6].value == F("36.5767573")
+    else:
+        with pytest.raises(ReadError, match="a7 low.*runs on into column 61"):
+            read_chemkin(changed)
+
+
+def test_a_coefficient_without_a_decimal_point():
+    """328253784 in F or E format can be 3.28253784. Zero is zero."""
+    assert read_chemkin(put(1, 16, "              0")).species["JOINT"].high[1].value == 0
+    for text in ("     328253784 ", "      25E-01   "):
+        with pytest.raises(ReadError, match="a2 high.*no decimal point"):
+            read_chemkin(put(1, 16, text))
+
+
 def test_element_count_with_a_decimal_point():
     """As in the Galway syngas/NOx mechanism."""
     assert read_chemkin(put(0, 25, "H  2.O  1.")).species["JOINT"].composition["H"] == 2
@@ -220,8 +255,21 @@ def test_bad_equation(equation):
 
 @pytest.mark.parametrize("separator", "\x0b\x0c\x1c\x1d\x1e\x85")
 def test_only_a_line_end_ends_a_comment(separator):
-    text = f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0 ! was{separator}E=H 2 0 0\r\nEND\r"
-    assert [(r.line, r.equation) for r in read_reactions(text)] == [(5, "H=E")]
+    text = f"SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0 ! was{separator}E=H 2 0 0\r\nEND\n"
+    for same in (text, text.replace("\r\n", "\n").replace("\n", "\r")):
+        assert [(r.line, r.equation) for r in read_reactions(same)] == [(5, "H=E")]
+
+
+def test_a_carriage_return_alone_among_line_feeds():
+    """It ended the comment, so the second reaction was read; a program that ends lines at line feeds does not see it."""
+    text = "SPECIES\nH E\nEND\nREACTIONS\nH=E 1 0 0 ! old:\rE=H 2 0 0\nEND\n"
+    with pytest.raises(ReadError, match="line 5.*carriage return alone"):
+        read_reactions(text)
+    with pytest.raises(ReadError, match="line 8.*carriage return alone"):
+        read_chemkin(TEXT.replace("\n", "\r", 8).replace("\r", "\n", 7))
+    source = Source("a.txt", text.encode())
+    with pytest.raises(ValueError, match="a.txt, line 5: a carriage return alone"):
+        source.columns
 
 
 @pytest.mark.parametrize("line", ["REV/1 0 0/", "DUP REV/1 0 0/", "H/2/ REV/1 0 0/"])

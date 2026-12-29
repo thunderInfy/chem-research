@@ -723,6 +723,45 @@ def test_no_reaction_is_lost_without_a_word(name):
         read_mechanism(text)
 
 
+def made_up_files(tmp_path, reactions, third="C", change=str):
+    """A made-up mechanism whose species C has another name, its thermo file, and the problem that names both files."""
+    paths = [tmp_path / "mechanism.txt", tmp_path / "thermo.txt"]
+    paths[0].write_text(change(mechanism_text(reactions).replace(" C ", f" {third} ", 1)))
+    paths[1].write_text(thermo_text(**{third: ("H   1", 0, 0)}))
+    files = sources(paths)
+    return files, {"mechanism": files[0].sha256, "thermo": files[1].sha256, "t0": "1000", "pressure": "101325",
+                   "moles": {"A": "1", "B": "1"}, "base": ["A", "D2"]}
+
+
+@pytest.mark.parametrize("reactions", ["1B+A=>D2 1.0E13 0 0", "1B+A+A=>B+D2 1.0E13 0 0",
+                                       "1B+A=>D2 1.0E13 0 0\nDUP\nB+A=>D2 1.0E12 0 0\nDUP"])
+def test_a_species_whose_name_starts_with_a_digit_is_not_a_coefficient(tmp_path, reactions):
+    """With B and 1B declared, 1B+A=>D2 was read as B+A=>D2 without a remark. Every line had its use: the accounts count lines and do
+    not see a wrong reading. With X1B instead of 1B the files are accepted, so nothing else is wrong with them."""
+    files, stated = made_up_files(tmp_path, reactions.replace("1B", "X1B"), "X1B")
+    assert reactor_of(stated, *files)
+    files, stated = made_up_files(tmp_path, reactions, "1B")
+    with pytest.raises(ValueError, match="can be read as .* or .*rename the species"):
+        reactor_of(stated, *files)
+
+
+def test_thermo_data_in_the_mechanism_file_are_not_ignored(tmp_path):
+    """Data in the THERMO section of a mechanism file may be meant to replace those of the thermo file. We do not merge the two, so such a
+    file is refused; it was accepted, with a remark. Accepted: an empty section, and one file that serves as both."""
+    def with_section(content):
+        return made_up_files(tmp_path, "C+A=>D2 1.0E13 0 0", change=lambda text: text.replace("REACTIONS", f"THERMO ALL\n{content}END\nREACTIONS", 1))
+
+    files, stated = with_section("")
+    assert reactor_of(stated, *files)
+    entries = thermo_text(A=("H   1", 1000, 0)).removeprefix("THERMO\n").removesuffix("END\n")
+    for content in (entries.split("\n")[0] + "\n", entries):
+        files, stated = with_section(content)
+        assert not read_mechanism(files[0].columns).unread
+        with pytest.raises(Rejected, match="THERMO section"):
+            reactor_of(stated, *files)
+    assert reactor_of({**stated, "thermo": files[0].sha256}, files[0], files[0])
+
+
 def other_file(name):
     """The mechanism with one prefactor doubled, or the thermo file with another heat of formation."""
     index = ["mechanism", "thermo"].index(name)

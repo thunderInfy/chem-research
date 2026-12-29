@@ -74,6 +74,8 @@ def reactor_of(problem, mechanism, thermo):
     reactions = read_mechanism(mechanism.columns)
     require(not reactions.unread, "the mechanism file has lines that may belong to the reactions but were not read (outside every section, or "
             f"in THERMO): {', '.join(str(line) for line, _ in reactions.unread[:5])}{' ...' * (len(reactions.unread) > 5)}")
+    require(not reactions.thermo_lines or mechanism.sha256 == thermo.sha256, "the mechanism file has data in its THERMO section, which may be meant "
+            "to replace those of the thermo file, and we do not use them: take them out, or give this file as the thermo file too")
     return Reactor(reactions, thermo_of(thermo), t0, pressure, moles, base)
 
 

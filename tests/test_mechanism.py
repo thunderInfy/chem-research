@@ -284,6 +284,21 @@ def test_repeated_reactions_without_a_mark_are_listed():
     assert read(twice.format("DUP\n")).remarks == ()
 
 
+def test_a_duplicate_mark_without_a_partner_is_listed():
+    alone, = read("A=B 1.0E10 0 0\nDUP\nA=C 1.0E10 0 0").remarks
+    assert alone == "marked DUPLICATE, but no other line has the same reaction: 8"
+    assert not read("A=B 1.0E10 0 0\nDUP\nB=A 1.0E10 0 0\nDUP").remarks
+
+
+def test_a_rate_line_past_column_80_is_listed():
+    """Cut at column 80 its activation energy would be 170."""
+    line = "A=B".ljust(60) + "  1.0E14  0.0  17041.0"
+    mechanism = read(line)
+    assert mechanism.reactions[0].forward.e.value == 17041
+    assert mechanism.remarks == ("rate lines that pass column 80, where the CHEMKIN format ends, read whole: 8",)
+    assert not read(line.replace("A=B ", "A=B").replace(" 17041.0", "17041.0").ljust(90) + "! comment").remarks
+
+
 # --- Every line is accounted for: each of these lost a line, or changed what it says, before 29 December 2026 unless marked ---
 
 def with_species(name, reactions):

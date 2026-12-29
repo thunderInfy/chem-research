@@ -4,9 +4,17 @@ A verdict names a file by its SHA-256. It holds for that file only if the hash a
 not promise that: a file can be replaced between two readings, and a named pipe gives what its writer likes each time. So whoever
 hashes and parses a file reads it here, once, and passes this object on, not the path."""
 import hashlib
+import re
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+
+
+def stray_return(text):
+    """The line of the first carriage return that stands alone in a text that also has line feeds, or None. A program that ends lines at
+    line feeds only takes what follows it as part of the same line, or of its comment."""
+    stray = re.search(r"\r(?!\n)", text) if "\n" in text else None
+    return stray and text.count("\n", 0, stray.start()) + 1
 
 
 @dataclass(frozen=True)
@@ -33,6 +41,8 @@ class Source:
     @property
     def columns(self):
         """The text of a CHEMKIN file: one byte is one column."""
+        if stray := stray_return(self.data.decode("latin-1")):
+            raise ValueError(f"{self.name}, line {stray}: a carriage return alone, in a file with line feeds")
         return self._decoded("latin-1")
 
     @property

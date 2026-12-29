@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
-from chemcert.source import Source
+from chemcert.source import Source, stray_return
 
 
 class OptionError(ValueError):
@@ -101,6 +101,8 @@ def _number(text, line, species, field):
 
 def _lines(text):
     """(line number, text without its comment) for every line with content."""
+    if stray := stray_return(text):
+        raise ReadError(stray, None, "line end", "a carriage return alone, in a file with line feeds: whether a line ends there is not clear")
     # Not splitlines(): it also ends a line at a form feed and the like, and would read the rest of a comment as content.
     for number, raw in enumerate(re.split(r"\r\n|\n|\r", text), 1):
         content = raw.split("!", 1)[0].rstrip()
@@ -150,6 +152,8 @@ def _default_temperatures(header, line):
                  for k in (0, 10, 20)]
         if header[30:].strip():
             raise ReadError(line, None, "default temperatures", f"unexpected text {header[30:]!r}")
+        if not 0 < found[0].value < found[1].value < found[2].value:
+            raise ReadError(line, None, "default temperatures", f"not in ascending order: {header.strip()!r}")
         return found
     except ReadError:
         if len(header.split()) != 3:
@@ -206,6 +210,8 @@ def _species_card(line, card, continuation, default_tmid):
     if not composition:
         raise ReadError(line, name, "elements", "no elements given")
     tlow = _number(card[45:55], line, name, "Tlow (columns 46-55)")
+    if re.match(r"\d\d", card[64:66]):
+        raise ReadError(line, name, "Thigh (columns 56-65)", f"{card[55:73]!r}: no blank between it and Tmid, so where it ends is not clear")
     thigh = _number(card[55:65], line, name, "Thigh (columns 56-65)")
     if not 0 < tlow.value < tmid.value < thigh.value:
         raise ReadError(line, name, "temperatures", f"expected 0 < {tlow.text} < {tmid.text} < {thigh.text}")
@@ -317,11 +323,16 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
                                 f"expected {mark!r}, found {data[79:80]!r}")
             if data[75:79].strip() or data[80:].strip():
                 raise ReadError(data_number, name, "columns 76-79 and 81+", "expected blanks")
+            # Many files have a fifteenth number there, H/R at 298 K, whose sign may touch a7. Anything else that touches it may be its end.
+            if mark == "4" and " " not in data[59:61] and not re.match(r"[+-]\d*\.", data[60:75]):
+                raise ReadError(data_number, name, "a7 low (columns 46-60)", f"{data[45:75].rstrip()!r} runs on into column 61")
             for k in range(count):
                 index = len(coefficients)
                 field = (f"a{index % 7 + 1} {'high' if index < 7 else 'low'} "
                          f"(columns {15 * k + 1}-{15 * k + 15})")
                 coefficients.append(_number(data[15 * k:15 * k + 15], data_number, name, field))
+                if coefficients[-1].value and "." not in coefficients[-1].text:
+                    raise ReadError(data_number, name, field, f"no decimal point in {coefficients[-1].text!r}: a format may put one into it")
             position += 1
         entry = Species(name, number, *header[1:], tuple(coefficients[:7]), tuple(coefficients[7:]))
         if name in species:
@@ -403,46 +414,77 @@ def thermo_of(source, duplicates=None, repair_columns=False, skip_unreadable=Fal
 RATE = re.compile(r"(.*?\S)\s+(\S+)\s+(\S+)\s+(\S+)")
 
 
+def _coefficients(text):
+    """(length, value) for no coefficient and for every start of the text that is one: 1, 12, 12. and 12.5 in 12.5A."""
+    longest = re.match(r"\d+\.?\d*|\.\d+", text)
+    yield 0, Fraction(1)
+    for size in range(1, len(longest[0]) + 1 if longest else 0):
+        if text[:size] != ".":
+            yield size, Fraction(text[:size].rstrip("."))
+
+
+def _meanings(text, names, bodies):
+    """The different meanings of one side of an equation, each (counts, collider or None); of more than three, three.
+
+    From right to left: found[start, free] are the meanings of the text from `start`, where a term begins; free: a (+X) may still come.
+    Three are enough: the same term in front of two different meanings leaves them different, so no choice between them is lost."""
+    known = names | bodies
+    found = {}
+
+    def add(meanings, term, count, collider, rest):
+        for counts, later in rest:
+            counts = {term: count + counts.get(term, 0), **{n: v for n, v in counts.items() if n != term}}
+            key = frozenset((n, v) for n, v in counts.items() if v), collider or later
+            if key in meanings:  # they differ at most in a species that is counted zero times
+                counts = {**dict.fromkeys(meanings[key][0], Fraction(0)), **counts}
+            if key in meanings or len(meanings) < 3:
+                meanings[key] = counts, collider or later
+
+    starts = [0, *(k + 1 for k, c in enumerate(text) if c == "+")]
+    ends = [k for k in range(1, len(text) + 1) if text[k:k + 1] in ("", "+") or text.startswith("(+", k)]
+    colliders = {f"(+{name})": name for name in known}
+    for start in reversed(starts):
+        for free in (False, True):
+            meanings = found[start, free] = {}
+            for size, count in _coefficients(text[start:]):
+                for end in ends:
+                    name = text[start + size:end]
+                    if name not in known:
+                        continue
+                    term, rest = "M" if name in bodies else name, text[end:]
+                    if not rest:
+                        add(meanings, term, count, None, [({}, None)])
+                    if rest[:1] == "+":
+                        add(meanings, term, count, None, found[end + 1, free].values())
+                    if free and rest in colliders:
+                        add(meanings, term, count, "M" if colliders[rest] in bodies else colliders[rest], [({}, None)])
+                    if free and rest[:5] in ("(+M)+", "(+m)+") and rest[2] in known:  # A(+M)+B, as JetSurF 2.0 has it once, is A+B(+M)
+                        add(meanings, term, count, "M" if rest[2] in bodies else rest[2], found[end + 5, False].values())
+    return list(found[0, True].values())
+
+
 def _side(text, names, line, equation):
-    """Net counts of one side of an equation, and the X of a (+X) or None. Species names may contain '+', so we match known names. The third body
-    is M, or m unless a species has that name."""
+    """Net counts of one side of an equation, and the X of a (+X) or None. The third body is M, or m unless a species has that name.
+
+    A side is accepted only if it has exactly one meaning. A reading splits the whole text into terms joined by '+', each a declared name
+    or the third body with or without a coefficient in front, and takes a collider (+X) off the end or not. Names may contain '+', a
+    point or (+M) and may start with a digit, so all readings are tried; those with the same net counts and the same collider are one
+    meaning. This is relative to the declared names: if SPECIES misses a name or has it wrong, the one meaning can be the wrong one."""
     bodies = {"M", "m"} - names
-    text = re.sub(r"^(.+)(\(\+[Mm]\))(\+.+)$", r"\1\3\2", text)  # A(+M)+B, as JetSurF 2.0 has it once, is A+B(+M)
-    collider = re.search(r"\(\+([^()]*(?:\([^()]*\))?[^()]*)\)$", text)
-    if collider:
-        if collider[1] not in names | bodies:
+    meanings = _meanings(text, names, bodies)
+    if not meanings:
+        collider = re.search(r"\(\+([^()]*(?:\([^()]*\))?[^()]*)\)$", text)
+        if collider and collider[1] not in names | bodies:
             raise ReadError(line, None, "equation", f"unknown collider {collider[1]!r} in {equation}")
-        text = text[:collider.start()]
-    readings = []
-
-    def match(rest, found):
-        if not rest:
-            readings.append(found)
-            return
-        count = re.match(r"\d+\.?\d*|\.\d+", rest)
-        tail = rest[count.end():] if count else rest
-        for name in names | bodies:
-            if tail == name or tail.startswith(name + "+"):
-                following = tail[len(name) + 1:]
-                if tail != name and not following:
-                    continue
-                match(following, found + [(name, Fraction(count[0]) if count else Fraction(1))])
-
-    match(text, [])
-    totals = []
-    for reading in readings:
-        total = {}
-        for name, count in reading:
-            name = "M" if name in bodies else name
-            total[name] = total.get(name, 0) + count
-        if total not in totals:
-            totals.append(total)
-    if len(totals) != 1:
-        raise ReadError(line, None, "equation", f"{len(totals)} ways to read {text!r} in {equation}")
-    if totals[0].get("M", 1) != 1:
-        raise ReadError(line, None, "equation", f"the third body M is counted {totals[0]['M']} times in {text!r} of {equation}: rate laws "
+        raise ReadError(line, None, "equation", f"0 ways to read {text!r} in {equation}")
+    if len(meanings) > 1:
+        ways = " or ".join(" + ".join(f"{float(v):g} {n}" for n, v in counts.items()) + f" (+{x})" * bool(x) for counts, x in meanings)
+        raise ReadError(line, None, "equation", f"{text!r} in {equation} can be read as {ways}: rename the species")
+    (counts, collider), = meanings
+    if counts.get("M", 1) != 1:
+        raise ReadError(line, None, "equation", f"the third body M is counted {counts['M']} times in {text!r} of {equation}: rate laws "
                         "take it once, so write a plain +M (or (+M) for falloff), and put a factor into A")
-    return totals[0], ("M" if collider[1] in bodies else collider[1]) if collider else None
+    return counts, collider
 
 
 def read_reactions(text: str) -> list:
