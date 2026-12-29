@@ -257,8 +257,8 @@ For A1 the attacker gives the error of the equilibrium constant with the data of
 body, with or without a coefficient in front, and takes a collider (+X) off the end or not. All readings are tried, so also those with names that contain "+", a point or (+M). Two readings with the same net
 counts and the same collider are one meaning. With two meanings the line is refused and both are printed, with "rename the species". So `1CH2` is read as the species if there is no CH2.
 
-*Its limits.* It is relative to the declared names: if SPECIES misses a name or has it wrong, the one meaning can be the wrong one. The arrow is found before the sides are read, so a name that
-ends in "<" or starts with ">" is outside it. Blanks are taken out first: `1 CH2` with only 1CH2 declared is that species.
+*Its limits.* It is relative to the declared names: if SPECIES misses a name or has it wrong, the one meaning can be the wrong one. The arrow is found before the sides are read; since the third
+attack (below) no name can contain a part of an arrow. Blanks are taken out first: `1 CH2` with only 1CH2 declared is that species.
 
 *Tests.* An enumerator that shares no code with the reader (`tests/test_equation_side.py`) tries every choice of "+" signs as separators, on random small sets of names with digits, points, "+", (+M), M and E. In
 990,000 cases (seeds 2 to 4, 330,000 each; the test itself runs 20,000 with seed 1) the reader accepted exactly the sides with one meaning, and with that meaning: 339,823 were accepted, 204,316 had no meaning,
@@ -275,9 +275,81 @@ section is empty; our results used the thermo file that belongs to it. So no res
 *Not tried by the attacker:* any comparison with CHEMKIN, Cantera or Fortran; the YAML reader (it reads thermo data only, no equations); the options for repeated, shifted and unreadable cards; the numerical part;
 real mechanisms other than GRI-Mech 3.0; random changes to whole large files; names at the length limit.
 
+## The third attack: from the reader to the reactor
+
+**It found two mechanisms that became the wrong reactor without a message. Both errors are in `reactor.py`, not in the reader, which had stored the right collider and the right phase.** It also found two formats
+that can be understood in two ways. It found no equation that breaks the rule of one meaning per side. We reproduced all four on the code; they are now tests in `test_vign1_attack_frame.py` and `test_mechanism.py`.
+In our 13 survey mechanisms no species name contains "/", "<" or ">", and every species in a reaction has the phase G (our scan), so no number of ours is known to be affected.
+
+*Who and what.* Codex CLI, model gpt-6.3-astra, effort medium, in an empty folder with `reader.py`, `mechanism.py`, `source.py`, `check.py`, `reactor.py`, `test_equation_side.py`, GRI-Mech 3.0, its thermo file
+and a list of the earlier findings and tests. A first start of this round was stopped by the content filter of the provider and gave no result.
+
+| | Input | Read before | Now |
+|---|---|---|---|
+| A1 | `2O(+N2(+M))=O2(+N2(+M))` with a species `N2(+M)`: a falloff reaction with one named collider | every species is a collider | refused, as `(+N2)` was before |
+| A2 | a species with the phase L or S in its thermo entry | an ideal gas | refused if the reactor has this species, with its name and phase |
+| C1 | `O2<=>O2` with a species `O2<` or `>O` declared | one of two meanings | such a name is refused at its declaration |
+| C2 | a species `N2/2/O` on an auxiliary line | cut at the slash | the same |
+
+*Why the earlier rounds and the line counts did not see A1 and A2.* The earlier rounds looked for texts that are read wrongly, and here the text is read correctly. The line counts end where the reader ends. The error comes one step
+later: the reactor looked for `(+M)` in the text of the equation instead of the parsed collider, and never looked at the phase.
+
+*The repair of C1 and C2 is one rule:* a declared name may not contain "=", "<", ">" or "/"; the message names the character and says to rename the species. **So an accepted equation has exactly one arrow.** It
+contains exactly one "=", or the line is refused. Every arrow ("=", "=>", "<=>") contains that "=". A "<" directly before it or a ">" directly after it cannot belong to a name, nor to a coefficient, "+" or (+M), so it belongs to the arrow.
+In the same way a "/" on an auxiliary line always separates.
+
+*The same mistake elsewhere.* We went through every use of an equation's text after parsing. A1 was the only decision taken from it; the other uses are labels, in messages and as names in certificates.
+For A2 we went through every parsed field. The checkers of balances and of collision rates also took a liquid or a solid for a gas. The balance reactions of such a species, and every collision rate that needs its mass or its
+equilibrium constant, are now excluded with the reason "a species is not a gas in the thermo data". No species in our 13 mechanisms is concerned.
+
+**The result is a table that is itself a test** (`tests/test_field_table.py`): for every field of every object that our readers return, and for every checker, whether the field is used, refused or ignored. The fields are taken from the
+classes, so a new field without an entry fails the merge check. Each entry is tested by changing that field alone. "Used": the exact data that a certificate is compared with change. "Refused": the message or the
+reason of the exclusion appears. "Ignored": nothing changes for the change tried, and the table gives the reason why no other value matters; that reason is an argument, not a test result. Undoing the repair of A1 or of A2, or the
+new exclusions, makes the table test fail (we tried each).
+
+In short, with u = used, r = refused or excluded, i = ignored, - = the checker never reads such an object. The two ignition checkers take their reactor from the same function and share a column.
+
+| Field | jumps at Tmid, bounds on cp (`check`) | balance | collision | sum over channels | ignition |
+|---|---|---|---|---|---|
+| reaction: arrow, left, right, reverse | u | u | u | u | u |
+| forward, energy unit; A, n, E | i | u | u | u | u |
+| collider | i | r | r | r | u, r if one named collider |
+| efficiencies | i | u | i | i | u |
+| auxiliary data | i | i | u | u | u |
+| orders, other rate forms | i | r | r | r | r |
+| duplicate | i | i | i | i | r if a mark is missing |
+| lines not read, thermo data in the mechanism file | i | i | i | i | r |
+| species: phase | u | r | r | r | r unless G |
+| composition | i | r if unbalanced | u, r if unbalanced | u, r if unbalanced | r if unbalanced |
+| Tlow, Thigh | u | u | r if too narrow | r if too narrow | u |
+| Tmid, coefficients | u | u | u | u | u |
+| number: last digit, exponent of a zero | u | u | u | u | i |
+| epsilon, sigma | - | - | u | u | - |
+
+For collision rates, "unbalanced" and "too narrow" concern only the reverse rates that are computed with the equilibrium constant.
+
+Why the ignored fields cannot change a verdict:
+
+- `check` speaks about thermo data and about ln Kc of the equations as they are written, and no rate enters. The phase would add only a term that is continuous at Tmid, so it cancels in a jump.
+- Efficiencies: collision rates with a third body are excluded, and neither the high-pressure limit nor the fact that a falloff rate vanishes at low density depends on them (the reader refuses negative ones).
+- Auxiliary data in the balance checker: a line that has any is excluded.
+- Duplicate marks: the survey checkers count every line, marked or not, and a remark names the repeats without a mark.
+- Lines not read and unused thermo data: the verdicts of the survey are about the reactions that were read and the thermo file that was given, and a remark says what was left aside.
+- Last digits in the ignition checkers: these take the file exactly as printed.
+- Line numbers, remarks and counts are for the output only.
+
+*Limits.* Except in the ignition checkers, a species without any phase letter counts as a gas. The test shows that a field is seen, not that it is used correctly.
+
+*Nothing else moved.* All that the readers return for the 14 mechanism files (the 13 of the survey and `h2o2.inp`), their thermo files (with the options of the survey, and with none) and their transport files is equal before and after:
+41 readings give equal objects and 7 the same refusal. Every attribute of the reactors of both GRI-Mech 3.0 methane problems is equal too.
+
+*Its own counts, not repeated by us:* 35,473 generated cases without an exception to the rule of one meaning (20,000 sides against an enumeration of sets, 10,000 against `_side`, 5,473 built forward from a known meaning).
+
+*Not tried by the attacker:* CHEMKIN, Cantera or Fortran; other real mechanisms than GRI-Mech 3.0; the YAML reader; the options for faulty thermo files; the numerical part and the verdict on a certificate; random damage to whole files.
+
 ## Not attacked
 
-- The reader as it is after the second attack: we wrote the repair and its tests ourselves, and nobody else has attacked it yet.
+- The reader and the reactor as they are after the third attack: we wrote these repairs and their tests ourselves, and nobody else has attacked them yet.
 - For the methane certificate, what the section above lists as not tried.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
