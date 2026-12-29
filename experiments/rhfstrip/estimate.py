@@ -6,6 +6,7 @@ PLAN.md says what is computed, ../../notes/direct-strip.md states and proves the
 
     uv run experiments/rhfstrip/estimate.py <command>         results go to results.toml (Ry, bohr)
 """
+import copy
 import os
 import pickle
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -90,7 +91,12 @@ class Point:
 
 
 def table(values, u):
-    return 0.0 if values is None else float(np.interp(np.log(u), np.log(US), values))
+    """The entry at the largest tabulated u' <= u: d1 and r fall with u, so this is never below the true value, which an interpolation can be."""
+    if values is None:
+        return 0.0
+    if u < US[0]:
+        raise ValueError("u below the table")
+    return float(values[np.searchsorted(US, u, side="right") - 1])
 
 
 def margin(p, x, h, v, nu, ab, rel=0.0, t=1.0, level=2, parts=False, joint=False):
@@ -126,7 +132,9 @@ def eta_of(p, x, h, nu, ab, rel=0.0, t=1.0, level=2, joint=False, steps=16):
     return lo
 
 
-FINE = np.geomspace(US[0], US[-1], 60)
+def cheapest_u(d, tau):
+    """The tabulated u with the smallest loss d(u)(tau + u)."""
+    return 1.0 if d is None else US[np.argmin(d * (np.array(US) + tau))]
 
 
 def unpack(p, y, nu, ab):
@@ -134,7 +142,7 @@ def unpack(p, y, nu, ab):
     minimises (nu + b)/a, and at that energy tau a loss d(u)(T + u) is smallest at the u that minimises d(u)(tau + u); for d = 1/sqrt(u), u = tau."""
     ratio = (nu + ab[1]) / ab[0]
     tau = ratio.min() * np.exp(np.clip(y[2], -4, 4))
-    u1, u2 = (1.0 if d is None else FINE[np.argmin(np.interp(np.log(FINE), np.log(US), d) * (FINE + tau))] for d in (p.d1, p.r))
+    u1, u2 = cheapest_u(p.d1, tau), cheapest_u(p.r, tau)
     return p.top + (nu - p.top) / (1 + np.exp(-np.clip(y[0], -30, 30))), y[1]**2, ab[0][ratio.argmin()], tau, u1, u2
 
 
@@ -147,6 +155,26 @@ def best(p, h, nu, ab, rel=0.0, t=1.0, start=None, joint=False, evals=70):
                                                           "xatol": 1e-3, "fatol": 1e-6})
     x = unpack(p, o.x, nu, ab)
     return max(eta_of(p, x, h, nu, ab, rel, t, 3, joint), 0.0), x, o.x
+
+
+def mu_interval(p, h, nu, ab, rel=0.0, t=1.0, joint=False):
+    """(lo, hi, x): the lemma holds at v = 0, that is for all real shifts |x| <= h, with every mu in (lo, hi) and the other parameters of x; lo >= hi if
+    there is none. At v = 0 the slope only costs, so it is 0, and the upper end is a sum of losses, each smallest at its own u; the lower end is a bisection."""
+    ratio = (nu + ab[1]) / ab[0]
+    q, a, u1, out = ratio.min(), ab[0][ratio.argmin()], cheapest_u(p.d1, ratio.min()), []
+    for u2 in US if p.r is not None else (1.0,):
+        d1, r = h * table(p.d1, u1) * (not joint), h * h * table(p.r, u2)
+        hi = nu - 2 * h * q**0.5 - d1 * (q + u1) - r * (q + u2) - rel * (q + t)
+        holds = lambda mu: margin(p, (mu, 0.0, a, q, u1, u2), h, 0.0, nu, ab, rel, t, 3, joint=joint) > 0
+        lo, good = p.top, hi - 1e-9
+        if good <= lo or not holds(good):
+            out.append((hi - max(hi, lo) - 1.0, max(hi, lo) + 1.0, hi, (a, q, u1, u2)))
+            continue
+        while good - lo > 1e-6:
+            mid = (lo + good) / 2
+            lo, good = (lo, mid) if holds(mid) else (mid, good)
+        out.append((hi - good, good, hi, (a, q, u1, u2)))
+    return max(out)[1:]
 
 
 # --- a point of a crystal ---------------------------------------------------------------------------------------------------------
@@ -204,41 +232,55 @@ def point(c, k, W_r, reach=22.0, with_r=True):
 # --- the k-grid with the direct strip -----------------------------------------------------------------------------------------------
 
 class Direct(nl.Problem):
-    """nl.Problem with the strip of the note at the k0 in `points`; Lemma 2 as it was, with its own (a, b, u), s^2 = h^2 + eta^2 and the largest mu used."""
+    """nl.Problem with the strip and the box of the note at the k0 in `points`. The box takes the largest mu used and the largest d1 and r of all k0."""
 
-    def __init__(self, A, N, top, nu, ab, cs, points, ds=((1.0, 0.0),), nus=None, joint=False, raise_r=1.0):
-        super().__init__(A, N, top, nu, ab, cs, ds)
-        self.points, self.pairs, self.joint = points, tuple(np.array(x) for x in zip(*sorted(ab))), joint
-        self.nus, self.starts, self.raise_r = nus or [nu] * len(points), {}, raise_r
+    def __init__(self, A, N, top, nu, ab, cs, points, nus=None, joint=False, raise_r=1.0):
+        super().__init__(A, N, top, nu, ab, cs)
+        self.pairs, self.joint = tuple(np.array(x) for x in zip(*sorted(ab))), joint
+        self.points = [copy.copy(p) for p in points]
+        for p in self.points:
+            p.r = None if p.r is None else p.r * raise_r
+        self.nus, self.starts = nus or [nu] * len(points), {}
+        self.worst_d1, self.worst_r = (np.zeros(len(US)) if getattr(points[0], x) is None else np.max([getattr(p, x) for p in self.points], 0) for x in ("d1", "r"))
 
     def etas(self, h, rel=0.0, t=1.0, which=None):
         out = []
         for i in which if which is not None else range(len(self.points)):
-            p, old = self.points[i], None
-            if p.r is not None and self.raise_r != 1:
-                old, p.r = p.r, p.r * self.raise_r
-            eta, x, y = best(p, h, self.nus[i], self.pairs, rel, t, self.starts.get(i), self.joint)
+            eta, x, y = best(self.points[i], h, self.nus[i], self.pairs, rel, t, self.starts.get(i), self.joint)
             if eta > 0:
                 self.starts[i] = y
-            if old is not None:
-                p.r = old
             out.append((eta, x[0], i, x))
         return min(out)[0], max(o[1] for o in out), min(out)[2], out
 
     def strip(self):
         return self.etas(0.0)[0]
 
+    def common_mu(self, h, rel=0.0, t=1.0):
+        """(lo, hi): with any one mu between them the lemma holds at v = 0 at every k0 of `points`, so band N lies below mu and band N+1 above for all real k
+        within h of them; none if lo >= hi. (2)' needs it at rel = 0."""
+        rows = [mu_interval(p, h, nu, self.pairs, rel, t, self.joint) for p, nu in zip(self.points, self.nus)]
+        return max(r[0] for r in rows), min(r[1] for r in rows)
+
     def around(self, eta, mu, rel=0.0, t=0.0):
-        """Lemma 2: the smallest half-diagonal over its own parameters."""
-        s, keep = (self.h**2 + eta**2)**0.5, self.mu
-        self.mu = mu
-        out = min(self.box(self.h, s, a, b, d, u, rel, t)[0] for a, b in self.ab for u, d in self.ds)
-        self.mu = keep
+        """Lemma 2: (half-diagonal, lowest real part, largest imaginary part) of the smallest box over the tabulated pairs (a, b), u1 and u2 with A_* > 0."""
+        h, s2, u, out = self.h, self.h**2 + eta**2, np.array(US), (np.inf, -np.inf, np.inf)
+        d1, r, u1, u2 = self.worst_d1[:, None], self.worst_r[None, :], u[:, None], u[None, :]
+        for a, b in self.ab:
+            A, B = a - h * d1 - s2 * r - rel, b + eta**2 + h * d1 * u1 + s2 * r * u2 + rel * t
+            A = np.where(A > 0, A, np.nan)
+            w = (h + np.sqrt(h * h + A * np.maximum(mu + B, 0))) / A
+            im = 2 * eta * (w + h) + eta * d1 * (w**2 + u1) + s2 * r * (w**2 + u2) + rel * (w**2 + t)
+            low = -B - h * h / A
+            half = np.nan_to_num(np.hypot((mu - low) / 2, im), nan=np.inf)
+            i = np.unravel_index(half.argmin(), half.shape)
+            out = min(out, tuple(float(np.broadcast_to(z, half.shape)[i]) for z in (half, low, im)))
         return out
 
     def energy_part(self):
-        self.eta, mu, self.worst, _ = self.etas(self.h)
-        return self.N * self.around(self.eta, mu) * self.lattice_sum(self.eta) if self.eta > 0 else np.inf
+        """Infinite without one mu for all k0: (2)' is then not available, whatever the strip."""
+        lo, hi = self.common_mu(self.h)
+        self.eta, mu, self.worst, _ = self.etas(self.h) if lo < hi else (0.0, 0.0, 0, None)
+        return self.N * self.around(self.eta, mu)[0] * self.lattice_sum(self.eta) if self.eta > 0 else np.inf
 
     def density_part(self):
         """Only at the k0 where the strip is smallest; `check` repeats the optimum at all."""
@@ -249,7 +291,7 @@ class Direct(nl.Problem):
             for rel in self.g / ((self.g + self.mu + self.ab[len(self.ab) // 2][1]) / self.ab[len(self.ab) // 2][0] + t) * np.geomspace(0.01, 0.6, 7):
                 eta, mu, _, _ = self.etas(self.h, rel, t, [self.worst])
                 if eta > 0:
-                    new = self.N * self.around(eta, mu, rel, t) * self.lattice_sum(eta) * c / rel
+                    new = self.N * self.around(eta, mu, rel, t)[0] * self.lattice_sum(eta) * c / rel
                     if new < value:
                         value, self.choice = new, (rel, t, c, eta)
         return value
@@ -258,7 +300,7 @@ class Direct(nl.Problem):
         """B at the chosen (rel, t) with every k0."""
         rel, t, c, _ = self.choice
         eta, mu, _, _ = self.etas(self.h, rel, t)
-        return self.N * self.around(eta, mu, rel, t) * self.lattice_sum(eta) * c / rel if eta > 0 else np.inf
+        return self.N * self.around(eta, mu, rel, t)[0] * self.lattice_sum(eta) * c / rel if eta > 0 else np.inf
 
 
 def width(p, shape, e, tau=0.0, mismatch=0.0, final=False):
@@ -327,6 +369,8 @@ def report(name, new, old, shape_of, e, seconds, orbits, tau=0.0, mismatch=0.0, 
         out[f"{name}_{label}"] = [m, n, n * seconds / 3600 + fixed, w[2]]
         if label == "new":
             out[f"{name}_eta_h_rel_t"] = [p.eta, p.h, p.choice[0], p.choice[1]]
+            out[f"{name}_mu"], out[f"{name}_mu_rel"] = list(p.common_mu(p.h)), list(p.common_mu(p.h, *p.choice[:2]))
+            print(name, "one mu", out[f"{name}_mu"], "with rel", out[f"{name}_mu_rel"], flush=True)
         print(name, label, out[f"{name}_{label}"], flush=True)
     out[f"{name}_strips"] = [x.strip() for x in (old, new) if x is not None]
     print(name, out[f"{name}_strips"], flush=True)
@@ -361,7 +405,7 @@ def hcp():
             row = min((r for r in found if r[f"{name}_{label}"][0] != "none"), key=lambda r: r[f"{name}_{label}"][3])
             out[f"{name}_{label}"] = row[f"{name}_{label}"]
             if label == "new":
-                out[f"{name}_eta_h_rel_t"], out[f"{name}_strips"] = row[f"{name}_eta_h_rel_t"], row[f"{name}_strips"]
+                out |= {f"{name}_{x}": row[f"{name}_{x}"] for x in ("eta_h_rel_t", "strips", "mu", "mu_rel")}
     save("he-hcp", out)
 
 
@@ -371,17 +415,16 @@ def argon():
     e, sec = z["time-1-280"]["loss"], z["time-1-280"]["solve_products_densities_count_all"][-1] * 38 / 24
     c, ks, points, levels = crystal("ar", EXTRA)
     cs, joint = list(zip(TS, z["slopes"]["c_w"])), [(t, t**-0.5) for t in np.geomspace(1, 40, 25)]
-    ds = list(zip(TS, nl.slopes(c, TS, 0.1)))                                               # Lemma 2 at the larger |zeta|
-    out = {"slopes_at_tenth": [d for _, d in ds], "d1": np.max([p.d1 for p in points], 0), "r": np.max([p.r for p in points], 0)}
+    out = {"d1": np.max([p.d1 for p in points], 0), "r": np.max([p.r for p in points], 0)}
     cases = {"low": (nxt, 1.0, 0.0, sec / 2, 1.0), "central": (nxt - 0.01, 1.01, e, sec, 1.0), "high": (nxt - 0.02, 1.05, e, 2 * sec, 1.5)}
     fcc = (lambda m: (m,) * 3, lambda s: lih.orbits(s[0]))
     for name, (nu, f, loss, seconds, r) in cases.items():
         args = (c.A, 4, top, nu, nl.table_ab(f), cs)
-        out |= report(name, Direct(*args, points, ds, raise_r=r), nl.Joint(*args, joint), fcc[0], loss, seconds, fcc[1])
+        out |= report(name, Direct(*args, points, raise_r=r), nl.Joint(*args, joint), fcc[0], loss, seconds, fcc[1])
         if name == "central":
-            out |= report("joint_slope", Direct(*args, points, ds, joint=True), None, fcc[0], loss, seconds, fcc[1])
+            out |= report("joint_slope", Direct(*args, points, joint=True), None, fcc[0], loss, seconds, fcc[1])
             nus = [max(nu, x - 0.01) for x in levels[:, 4]]
-            out |= report("nu_per_k0", Direct(*args, points, ds, nus), None, fcc[0], loss, seconds, fcc[1])
+            out |= report("nu_per_k0", Direct(*args, points, nus), None, fcc[0], loss, seconds, fcc[1])
     save("ar", out)
 
 
@@ -415,5 +458,33 @@ def more_points():
     save(f"more-{name}-{m}", {"h": p.h, "k": [str(k) for k in ks], "eta": [r[0] for r in p.etas(p.h)[3]], "eta_h0": [r[0] for r in p.etas(0.0)[3]]})
 
 
+def whole_grid():
+    """One mu for (2)' on the whole k-grid of an estimate, not only at the sample: every orbit, and the corners K and H of hcp. Stops and resumes."""
+    name, m, m3 = sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+    c = nl.ground(name, 200, 4)
+    W_r, (ks, _) = c.real_space(c.W), screen.grid(c.ops, (m, m, m3))
+    corners = [(1 / 3, 1 / 3, 0), (1 / 3, 2 / 3, 0), (1 / 3, 1 / 3, 0.5)] if name == "he-hcp" else []
+    ks, path = list(ks) + corners, HERE / "cache" / f"grid-{name}-{m}-{m3}.pickle"
+    done = pickle.loads(path.read_bytes()) if path.exists() else []
+    path.parent.mkdir(exist_ok=True)
+    for i in range(len(done), len(ks)):
+        p, e = point(c, ks[i], W_r)
+        done.append((p, e[:c.N + 1]))
+        if i % 20 == 19 or i == len(ks) - 1:
+            path.write_bytes(pickle.dumps(done))
+            print(i + 1, "of", len(ks), flush=True)
+    nu, ab = (0.625, [(0.3, 1.17), (0.7, 5.77)]) if name == "he-hcp" else (lih.base.NU, lih.base.A_B)
+    levels = np.array([e for _, e in done])
+    p = Direct(c.A, c.N, levels[:, c.N - 1].max(), nu, ab, [], [q for q, _ in done]).on((m, m, m3))
+    out = {"shape": [m, m, m3], "h": p.h, "points": len(ks), "nu": nu, "highest_occupied": levels[:, c.N - 1].max(), "lowest_empty": levels[:, c.N].min()}
+    row = stored()[name]["central_eta_h_rel_t"]
+    for label, extra in (("mu", ()), ("mu_rel", row[2:])):
+        rows = [mu_interval(q, p.h, nu, p.pairs, *extra) for q in p.points]
+        lo, hi = max(range(len(ks)), key=lambda i: rows[i][0]), min(range(len(ks)), key=lambda i: rows[i][1])
+        out |= {label: [rows[lo][0], rows[hi][1]], f"{label}_k": [str(ks[lo]), str(ks[hi])], f"{label}_corners": [str(rows[i][:2]) for i in range(len(ks) - len(corners), len(ks))]}
+    print(out)
+    save(f"grid-{name}", out)
+
+
 if __name__ == "__main__":
-    {"helium": helium, "hcp": hcp, "argon": argon, "strips": table_of_strips, "more": more_points}[sys.argv[1]]()
+    {"helium": helium, "hcp": hcp, "argon": argon, "strips": table_of_strips, "more": more_points, "grid": whole_grid}[sys.argv[1]]()

@@ -114,6 +114,67 @@ def test_never_above_the_true_strip(kind, which):
             assert form > -1e-9 and count
 
 
+@pytest.mark.parametrize("kind, which", CASES)
+def test_box_of_lemma_2(kind, which):
+    """Every eigenvalue with real part at most mu lies in the box, for shifts in the strip and a density error."""
+    case, rng = random_case(which) if kind == "random" else crystal_case(kind, which)
+    p, h, rel, t = case.p, 0.02, 0.004, 2.0
+    q = s.Direct(np.eye(3), case.N, p.top, case.nu, list(zip(*case.ab)), [], [p])
+    q.h = h
+    eta, x, _ = s.best(p, h, case.nu, case.ab, rel, t, evals=40)
+    half, low, im = q.around(eta, x[0], rel, t)
+    w = (case.T + t)**0.5
+    for zeta in balls(h, 0.9999 * eta, rng, 6)[::2]:
+        C = rng.normal(size=(len(w),) * 2) + 1j * rng.normal(size=(len(w),) * 2)
+        l = np.linalg.eigvals(case.H(zeta) + C / np.linalg.norm(C, 2) * rel * w[:, None] * w)
+        l = l[l.real <= x[0]]
+        assert len(l) == case.N and l.real.min() >= low and np.abs(l.imag).max() <= im
+    assert half == pytest.approx(np.hypot((x[0] - low) / 2, im))
+
+
+def test_table_is_never_below_the_true_remainder():
+    """Two waves and V_nl = 80 zeta_1^2 P: r(u) = 80 / (4 + u). Interpolated in log u, r is too small at u = 0.71 and the condition held with the level above mu."""
+    K, h, mu, sigma = np.array([[2.0, 0, 0], [2.0, 2.0, 0]]), 0.05, 0.402, 0.2
+    T, X, us = (K**2).sum(1), np.eye(2)[:, :1], np.array(s.US)
+    p = s.Point(T, X, (T - 4)[:, None] * X, np.stack([2 * K[:, j:j + 1] * X for j in range(3)]), 0 * us, 80 / (4 + us))
+    assert ((2 + h)**2 - 4 + 80 * h * h) > mu                                      # the first level at x = (h, 0, 0)
+    u2 = 0.5**0.5
+    for v in (0.0, 1e-6):
+        slope = sigma * 0.8 - h - (h * h + v) * s.table(p.r, u2)
+        assert s.margin(p, (mu, slope, 0.8, 1.0, 1.0, u2), h, v, 3.0, (np.array([0.8]), np.array([3.2]))) <= 0
+    for u in np.geomspace(0.25, 64, 50):
+        assert s.table(p.r, u) >= 80 / (4 + u) - 1e-12
+    assert s.table(p.r, 2.0) == 80 / 6
+    with pytest.raises(ValueError):
+        s.table(p.r, 0.2)
+
+
+@pytest.mark.parametrize("kind, which", CASES)
+def test_interval_of_mu_for_real_shifts(kind, which):
+    case, rng = random_case(which) if kind == "random" else crystal_case(kind, which)
+    lo, hi, _ = s.mu_interval(case.p, 0.02, case.nu, case.ab)
+    assert case.p.top < lo < hi < case.nu
+    for zeta in balls(0.02, 0.0, rng, 10)[::3]:
+        l = np.linalg.eigvalsh(case.H(zeta.real))
+        assert l[case.N - 1] < lo and hi < l[case.N]
+
+
+def test_overlapping_bands_have_no_common_mu():
+    """At each k0 the gap is open, but the first level at one lies above the second at the other: a strip at both, no mu for (2)'."""
+    K, us = np.array([[0.1, 0, 0], [0.3, 0, 0]]), None
+    T, X = (K**2).sum(1), np.eye(2)[:, :1]
+    make = lambda low: s.Point(T, X, low * X, np.stack([2 * K[:, j:j + 1] * X for j in range(3)]), us, us)
+    points, nus, ab = [make(0.0), make(1.0)], [0.5, 1.5], [(0.5, 0.1), (0.9, 0.2)]
+    p = s.Direct(np.eye(3), 1, 1.0, 0.5, ab, [], points, nus)
+    p.h = 0.01
+    lo, hi = p.common_mu(p.h)
+    assert lo > hi and p.etas(p.h)[0] > 0 and p.energy_part() == np.inf
+    p = s.Direct(np.eye(3), 1, 0.0, 0.5, ab, [], points[:1] * 2, [0.5, 0.4])
+    p.h = 0.01
+    lo, hi = p.common_mu(p.h)
+    assert 0 < lo < hi < 0.4
+
+
 def two_levels():
     """Two waves with nearly the same momentum p along z, and one level each side of the gap. The bound is attained for y along the coupling."""
     K = np.array([[0.4, 0, 1.0], [-0.4, 0, 1.0]])
