@@ -1,0 +1,385 @@
+started 2026-12-29T13:44:18Z new
+commit d435edb56639318d24c1841c9027bf0724cefe47
+certificate 028f3e66d66e46efdf4501839399f34f12a630cd1541be93908b642c542f18fa
+rho b233f51eef5a003adbf9ac0657b4ceeaaa75fda2f1c0cf0e79dd0821a20a8ba8
+What is assumed, not proven:
+  - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
+  - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
+  - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python;
+  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+This is a model. It is not the energy of the real crystal.
+key f1bc6a74106459260a148da32c7229d57d903b419bc145283881967dcba2a8df
+['pair', 'low']: proven, 51.097 CPU s, 840 MB, {'Ritz values': '6.82', 'Schur test': '4.99', 'matrix': '33.23'}
+1 parts proven. Only a part was asked for: no enclosure
+What is assumed, not proven:
+  - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
+  - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
+  - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python;
+  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+This is a model. It is not the energy of the real crystal.
+key f1bc6a74106459260a148da32c7229d57d903b419bc145283881967dcba2a8df
+['k', 288]: proven, 48.686 CPU s, 671 MB, {'solver, not trusted': '11.79', 'levels and count': '20.04', 'density': '13.80', 'c_w': '0.15', 'strip, energy': '1.55', 'strip, density': '1.34'}
+['k', 289]: proven, 49.879 CPU s, 671 MB, {'solver, not trusted': '13.32', 'levels and count': '19.83', 'density': '13.81', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 0]: proven, 42.439 CPU s, 671 MB, {'solver, not trusted': '7.81', 'levels and count': '18.86', 'density': '12.99', 'c_w': '0.16', 'strip, energy': '1.42', 'strip, density': '1.19'}
+3 parts proven. Only a part was asked for: no enclosure
+k 288 [5, 5, 1]: ubar - l = 2.076e-07 Ry, strips energy 0.97880, density 0.97688
+k 289 [5, 5, 2]: ubar - l = 2.082e-07 Ry, strips energy 0.97856, density 0.97810
+k 0 [0, 0, 0]: ubar - l = 1.683e-07 Ry, strips energy 0.76314, density 0.75197
+go on
+GATE PASSED, now the rest
+What is assumed, not proven:
+  - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
+  - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
+  - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python;
+  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+This is a model. It is not the energy of the real crystal.
+key f1bc6a74106459260a148da32c7229d57d903b419bc145283881967dcba2a8df
+4 of 338 results taken from the log
+['k', 1]: proven, 45.009 CPU s, 608 MB, {'solver, not trusted': '9.32', 'levels and count': '19.13', 'density': '13.68', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.24'}
+['k', 2]: proven, 51.638 CPU s, 633 MB, {'solver, not trusted': '14.26', 'levels and count': '20.77', 'density': '13.75', 'c_w': '0.15', 'strip, energy': '1.48', 'strip, density': '1.22'}
+['k', 3]: proven, 44.789 CPU s, 640 MB, {'solver, not trusted': '8.34', 'levels and count': '19.70', 'density': '13.92', 'c_w': '0.15', 'strip, energy': '1.43', 'strip, density': '1.24'}
+['pair', 'high']: proven, 158.307 CPU s, 1452 MB, {'Ritz values': '11.26', 'Schur test': '6.27', 'matrix': '126.62'}
+['k', 4]: proven, 46.304 CPU s, 650 MB, {'solver, not trusted': '9.72', 'levels and count': '20.01', 'density': '13.82', 'c_w': '0.15', 'strip, energy': '1.41', 'strip, density': '1.18'}
+['k', 5]: proven, 45.221 CPU s, 1452 MB, {'solver, not trusted': '9.19', 'levels and count': '19.50', 'density': '13.63', 'c_w': '0.16', 'strip, energy': '1.45', 'strip, density': '1.28'}
+['k', 6]: proven, 46.850 CPU s, 652 MB, {'solver, not trusted': '11.03', 'levels and count': '19.32', 'density': '13.59', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.28'}
+['k', 7]: proven, 43.078 CPU s, 1452 MB, {'solver, not trusted': '7.89', 'levels and count': '19.16', 'density': '13.19', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.20'}
+['k', 8]: proven, 44.502 CPU s, 657 MB, {'solver, not trusted': '8.71', 'levels and count': '19.54', 'density': '13.35', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.24'}
+['k', 9]: proven, 43.972 CPU s, 1452 MB, {'solver, not trusted': '8.03', 'levels and count': '19.68', 'density': '13.39', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.25'}
+['k', 10]: proven, 45.450 CPU s, 667 MB, {'solver, not trusted': '8.94', 'levels and count': '19.74', 'density': '13.87', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.22'}
+['k', 11]: proven, 44.947 CPU s, 1452 MB, {'solver, not trusted': '8.31', 'levels and count': '20.03', 'density': '13.70', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.24'}
+['k', 12]: proven, 51.280 CPU s, 670 MB, {'solver, not trusted': '9.25', 'levels and count': '25.11', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.32'}
+['k', 13]: proven, 51.805 CPU s, 1452 MB, {'solver, not trusted': '11.09', 'levels and count': '23.86', 'density': '13.91', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.28'}
+['k', 14]: proven, 44.135 CPU s, 674 MB, {'solver, not trusted': '8.57', 'levels and count': '19.38', 'density': '13.22', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.26'}
+['k', 15]: proven, 44.770 CPU s, 1452 MB, {'solver, not trusted': '8.20', 'levels and count': '20.02', 'density': '13.62', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.24'}
+['k', 16]: proven, 45.428 CPU s, 674 MB, {'solver, not trusted': '9.03', 'levels and count': '19.48', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.24'}
+['k', 17]: proven, 45.952 CPU s, 1452 MB, {'solver, not trusted': '8.90', 'levels and count': '19.92', 'density': '14.21', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.26'}
+['k', 18]: proven, 46.071 CPU s, 674 MB, {'solver, not trusted': '9.44', 'levels and count': '19.75', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.24'}
+['k', 19]: proven, 45.467 CPU s, 1452 MB, {'solver, not trusted': '8.88', 'levels and count': '19.75', 'density': '13.85', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.32'}
+['k', 20]: proven, 46.640 CPU s, 674 MB, {'solver, not trusted': '9.77', 'levels and count': '19.96', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.32'}
+['k', 21]: proven, 43.312 CPU s, 1452 MB, {'solver, not trusted': '8.14', 'levels and count': '19.24', 'density': '13.10', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.19'}
+['k', 22]: proven, 45.511 CPU s, 674 MB, {'solver, not trusted': '8.93', 'levels and count': '19.45', 'density': '14.19', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 23]: proven, 44.131 CPU s, 1452 MB, {'solver, not trusted': '8.02', 'levels and count': '19.67', 'density': '13.48', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 24]: proven, 51.575 CPU s, 674 MB, {'solver, not trusted': '9.06', 'levels and count': '25.87', 'density': '13.78', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.22'}
+['k', 25]: proven, 53.141 CPU s, 1452 MB, {'solver, not trusted': '8.74', 'levels and count': '27.48', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.23'}
+['k', 26]: proven, 46.635 CPU s, 674 MB, {'solver, not trusted': '9.55', 'levels and count': '19.76', 'density': '14.28', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.35'}
+['k', 27]: proven, 47.255 CPU s, 1452 MB, {'solver, not trusted': '10.25', 'levels and count': '19.90', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.33'}
+['k', 28]: proven, 43.917 CPU s, 674 MB, {'solver, not trusted': '8.97', 'levels and count': '18.84', 'density': '13.21', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.24'}
+['k', 29]: proven, 44.142 CPU s, 1452 MB, {'solver, not trusted': '8.05', 'levels and count': '19.58', 'density': '13.64', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.23'}
+['k', 30]: proven, 45.789 CPU s, 678 MB, {'solver, not trusted': '9.08', 'levels and count': '19.62', 'density': '14.13', 'c_w': '0.17', 'strip, energy': '1.54', 'strip, density': '1.24'}
+['k', 31]: proven, 44.960 CPU s, 1452 MB, {'solver, not trusted': '8.55', 'levels and count': '19.71', 'density': '13.77', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.23'}
+['k', 32]: proven, 46.445 CPU s, 683 MB, {'solver, not trusted': '9.64', 'levels and count': '19.58', 'density': '14.30', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 33]: proven, 45.758 CPU s, 1452 MB, {'solver, not trusted': '9.13', 'levels and count': '19.75', 'density': '13.84', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.35'}
+['k', 35]: proven, 43.195 CPU s, 1452 MB, {'solver, not trusted': '8.51', 'levels and count': '18.75', 'density': '13.05', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.23'}
+['k', 34]: proven, 47.770 CPU s, 690 MB, {'solver, not trusted': '11.18', 'levels and count': '19.58', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.34'}
+['k', 36]: proven, 44.111 CPU s, 1452 MB, {'solver, not trusted': '8.08', 'levels and count': '19.58', 'density': '13.44', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.30'}
+['k', 37]: proven, 45.410 CPU s, 690 MB, {'solver, not trusted': '9.26', 'levels and count': '19.45', 'density': '13.69', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.30'}
+['k', 38]: proven, 50.816 CPU s, 1452 MB, {'solver, not trusted': '8.61', 'levels and count': '25.51', 'density': '13.76', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.27'}
+['k', 39]: proven, 53.861 CPU s, 696 MB, {'solver, not trusted': '9.67', 'levels and count': '26.98', 'density': '14.16', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.35'}
+['k', 40]: proven, 45.789 CPU s, 1452 MB, {'solver, not trusted': '9.14', 'levels and count': '19.51', 'density': '14.15', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.33'}
+['k', 41]: proven, 48.534 CPU s, 699 MB, {'solver, not trusted': '11.82', 'levels and count': '19.31', 'density': '14.39', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.33'}
+['k', 42]: proven, 42.825 CPU s, 1452 MB, {'solver, not trusted': '8.55', 'levels and count': '18.67', 'density': '12.71', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.25'}
+['k', 43]: proven, 45.546 CPU s, 706 MB, {'solver, not trusted': '9.25', 'levels and count': '19.16', 'density': '14.16', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 44]: proven, 44.833 CPU s, 1452 MB, {'solver, not trusted': '8.60', 'levels and count': '19.33', 'density': '13.97', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 45]: proven, 45.228 CPU s, 710 MB, {'solver, not trusted': '9.26', 'levels and count': '19.15', 'density': '13.87', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 46]: proven, 44.744 CPU s, 1452 MB, {'solver, not trusted': '8.78', 'levels and count': '19.30', 'density': '13.80', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.23'}
+['k', 47]: proven, 45.197 CPU s, 711 MB, {'solver, not trusted': '9.89', 'levels and count': '18.86', 'density': '13.57', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.21'}
+['k', 48]: proven, 47.170 CPU s, 1452 MB, {'solver, not trusted': '10.35', 'levels and count': '19.56', 'density': '14.21', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.35'}
+['k', 49]: proven, 43.777 CPU s, 711 MB, {'solver, not trusted': '9.28', 'levels and count': '18.45', 'density': '13.14', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.25'}
+['k', 50]: proven, 44.856 CPU s, 1452 MB, {'solver, not trusted': '8.24', 'levels and count': '19.57', 'density': '14.11', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 51]: proven, 44.732 CPU s, 711 MB, {'solver, not trusted': '9.24', 'levels and count': '18.82', 'density': '13.73', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 52]: proven, 44.719 CPU s, 1452 MB, {'solver, not trusted': '8.69', 'levels and count': '19.26', 'density': '13.82', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.27'}
+['k', 53]: proven, 46.594 CPU s, 711 MB, {'solver, not trusted': '10.18', 'levels and count': '19.09', 'density': '14.37', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 54]: proven, 45.776 CPU s, 1452 MB, {'solver, not trusted': '9.74', 'levels and count': '19.35', 'density': '13.77', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 55]: proven, 46.716 CPU s, 711 MB, {'solver, not trusted': '10.78', 'levels and count': '18.71', 'density': '14.33', 'c_w': '0.15', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 56]: proven, 43.335 CPU s, 1452 MB, {'solver, not trusted': '8.71', 'levels and count': '18.72', 'density': '13.00', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.26'}
+['k', 57]: proven, 45.706 CPU s, 711 MB, {'solver, not trusted': '9.29', 'levels and count': '19.31', 'density': '14.15', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 58]: proven, 45.519 CPU s, 1452 MB, {'solver, not trusted': '8.93', 'levels and count': '19.79', 'density': '13.85', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 59]: proven, 46.435 CPU s, 711 MB, {'solver, not trusted': '9.70', 'levels and count': '19.41', 'density': '14.39', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.28'}
+['k', 60]: proven, 56.378 CPU s, 1452 MB, {'solver, not trusted': '9.41', 'levels and count': '21.44', 'density': '22.65', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.24'}
+['k', 61]: proven, 61.055 CPU s, 711 MB, {'solver, not trusted': '14.15', 'levels and count': '29.39', 'density': '14.53', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 62]: proven, 47.761 CPU s, 1452 MB, {'solver, not trusted': '10.58', 'levels and count': '20.10', 'density': '14.14', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 63]: proven, 45.201 CPU s, 711 MB, {'solver, not trusted': '9.89', 'levels and count': '19.14', 'density': '13.26', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 64]: proven, 45.758 CPU s, 1452 MB, {'solver, not trusted': '9.20', 'levels and count': '19.69', 'density': '13.96', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.24'}
+['k', 65]: proven, 45.958 CPU s, 711 MB, {'solver, not trusted': '9.71', 'levels and count': '19.39', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.23'}
+['k', 66]: proven, 44.316 CPU s, 1452 MB, {'solver, not trusted': '8.91', 'levels and count': '19.01', 'density': '13.45', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.28'}
+['k', 67]: proven, 46.706 CPU s, 711 MB, {'solver, not trusted': '10.45', 'levels and count': '19.29', 'density': '14.08', 'c_w': '0.15', 'strip, energy': '1.48', 'strip, density': '1.25'}
+['k', 68]: proven, 46.684 CPU s, 1452 MB, {'solver, not trusted': '10.11', 'levels and count': '19.53', 'density': '14.06', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 69]: proven, 47.889 CPU s, 711 MB, {'solver, not trusted': '12.34', 'levels and count': '18.78', 'density': '13.79', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 70]: proven, 45.044 CPU s, 1452 MB, {'solver, not trusted': '10.14', 'levels and count': '18.96', 'density': '13.00', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.27'}
+['k', 71]: proven, 47.825 CPU s, 711 MB, {'solver, not trusted': '11.49', 'levels and count': '19.39', 'density': '14.06', 'c_w': '0.15', 'strip, energy': '1.45', 'strip, density': '1.29'}
+['k', 72]: proven, 46.819 CPU s, 1452 MB, {'solver, not trusted': '10.25', 'levels and count': '19.55', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.57', 'strip, density': '1.29'}
+['k', 73]: proven, 46.934 CPU s, 711 MB, {'solver, not trusted': '11.37', 'levels and count': '18.75', 'density': '13.93', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.22'}
+['k', 74]: proven, 45.052 CPU s, 1452 MB, {'solver, not trusted': '9.61', 'levels and count': '18.84', 'density': '13.74', 'c_w': '0.15', 'strip, energy': '1.44', 'strip, density': '1.25'}
+['k', 75]: proven, 46.847 CPU s, 711 MB, {'solver, not trusted': '11.12', 'levels and count': '18.85', 'density': '14.05', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.16'}
+['k', 76]: proven, 47.535 CPU s, 1452 MB, {'solver, not trusted': '12.07', 'levels and count': '18.78', 'density': '13.82', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.23'}
+['k', 77]: proven, 42.305 CPU s, 711 MB, {'solver, not trusted': '8.58', 'levels and count': '18.21', 'density': '12.79', 'c_w': '0.15', 'strip, energy': '1.41', 'strip, density': '1.16'}
+['k', 78]: proven, 43.631 CPU s, 1452 MB, {'solver, not trusted': '7.91', 'levels and count': '19.28', 'density': '13.43', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.29'}
+['k', 79]: proven, 44.366 CPU s, 711 MB, {'solver, not trusted': '9.39', 'levels and count': '18.78', 'density': '13.26', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.27'}
+['k', 80]: proven, 42.797 CPU s, 1452 MB, {'solver, not trusted': '8.25', 'levels and count': '19.00', 'density': '12.72', 'c_w': '0.15', 'strip, energy': '1.45', 'strip, density': '1.23'}
+['k', 81]: proven, 45.484 CPU s, 712 MB, {'solver, not trusted': '9.37', 'levels and count': '19.15', 'density': '14.06', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 82]: proven, 44.895 CPU s, 1452 MB, {'solver, not trusted': '8.76', 'levels and count': '19.46', 'density': '13.64', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.33'}
+['k', 83]: proven, 47.190 CPU s, 712 MB, {'solver, not trusted': '12.07', 'levels and count': '18.85', 'density': '13.25', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.37'}
+['k', 84]: proven, 42.917 CPU s, 1452 MB, {'solver, not trusted': '8.25', 'levels and count': '19.16', 'density': '12.71', 'c_w': '0.15', 'strip, energy': '1.43', 'strip, density': '1.21'}
+['k', 85]: proven, 44.606 CPU s, 712 MB, {'solver, not trusted': '8.79', 'levels and count': '19.39', 'density': '13.50', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 86]: proven, 44.065 CPU s, 1452 MB, {'solver, not trusted': '8.94', 'levels and count': '18.88', 'density': '13.36', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.25'}
+['k', 87]: proven, 56.615 CPU s, 712 MB, {'solver, not trusted': '9.08', 'levels and count': '31.15', 'density': '13.50', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.23'}
+['k', 88]: proven, 56.738 CPU s, 1452 MB, {'solver, not trusted': '14.36', 'levels and count': '25.91', 'density': '13.60', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.22'}
+['k', 89]: proven, 46.132 CPU s, 712 MB, {'solver, not trusted': '10.31', 'levels and count': '19.12', 'density': '13.74', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.32'}
+['k', 90]: proven, 46.619 CPU s, 1452 MB, {'solver, not trusted': '10.46', 'levels and count': '19.57', 'density': '13.60', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.30'}
+['k', 91]: proven, 44.864 CPU s, 712 MB, {'solver, not trusted': '9.66', 'levels and count': '19.02', 'density': '13.21', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.26'}
+['k', 92]: proven, 44.721 CPU s, 1452 MB, {'solver, not trusted': '9.14', 'levels and count': '19.23', 'density': '13.41', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.24'}
+['k', 93]: proven, 45.128 CPU s, 712 MB, {'solver, not trusted': '9.08', 'levels and count': '19.43', 'density': '13.64', 'c_w': '0.14', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 94]: proven, 44.220 CPU s, 1452 MB, {'solver, not trusted': '8.64', 'levels and count': '19.24', 'density': '13.36', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.31'}
+['k', 95]: proven, 46.574 CPU s, 712 MB, {'solver, not trusted': '9.80', 'levels and count': '19.86', 'density': '13.91', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.28'}
+['k', 96]: proven, 45.488 CPU s, 1452 MB, {'solver, not trusted': '10.00', 'levels and count': '18.96', 'density': '13.57', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 97]: proven, 46.666 CPU s, 712 MB, {'solver, not trusted': '10.60', 'levels and count': '19.48', 'density': '13.56', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.33'}
+['k', 98]: proven, 43.005 CPU s, 1452 MB, {'solver, not trusted': '9.24', 'levels and count': '18.34', 'density': '12.59', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.21'}
+['k', 99]: proven, 44.489 CPU s, 712 MB, {'solver, not trusted': '8.83', 'levels and count': '18.97', 'density': '13.79', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.23'}
+['k', 100]: proven, 44.408 CPU s, 1452 MB, {'solver, not trusted': '9.22', 'levels and count': '18.89', 'density': '13.33', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 101]: proven, 45.574 CPU s, 712 MB, {'solver, not trusted': '10.04', 'levels and count': '18.81', 'density': '13.72', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.29'}
+['k', 102]: proven, 44.348 CPU s, 1452 MB, {'solver, not trusted': '9.00', 'levels and count': '18.94', 'density': '13.51', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 103]: proven, 45.437 CPU s, 712 MB, {'solver, not trusted': '9.69', 'levels and count': '19.14', 'density': '13.61', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.30'}
+['k', 104]: proven, 47.484 CPU s, 1452 MB, {'solver, not trusted': '11.92', 'levels and count': '18.77', 'density': '13.75', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.34'}
+['k', 105]: proven, 43.274 CPU s, 712 MB, {'solver, not trusted': '8.96', 'levels and count': '17.87', 'density': '13.53', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 106]: proven, 44.353 CPU s, 1452 MB, {'solver, not trusted': '8.47', 'levels and count': '19.33', 'density': '13.67', 'c_w': '0.15', 'strip, energy': '1.49', 'strip, density': '1.23'}
+['k', 107]: proven, 44.867 CPU s, 712 MB, {'solver, not trusted': '9.18', 'levels and count': '18.59', 'density': '14.15', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 108]: proven, 44.205 CPU s, 1452 MB, {'solver, not trusted': '8.67', 'levels and count': '18.76', 'density': '13.73', 'c_w': '0.16', 'strip, energy': '1.57', 'strip, density': '1.30'}
+['k', 109]: proven, 46.765 CPU s, 712 MB, {'solver, not trusted': '10.43', 'levels and count': '18.99', 'density': '14.35', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 110]: proven, 45.506 CPU s, 1452 MB, {'solver, not trusted': '9.52', 'levels and count': '19.38', 'density': '13.51', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.36'}
+['k', 112]: proven, 43.125 CPU s, 1452 MB, {'solver, not trusted': '8.20', 'levels and count': '18.63', 'density': '13.33', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 111]: proven, 47.757 CPU s, 712 MB, {'solver, not trusted': '11.37', 'levels and count': '19.20', 'density': '14.13', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.36'}
+['k', 114]: proven, 54.082 CPU s, 712 MB, {'solver, not trusted': '11.73', 'levels and count': '25.27', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 113]: proven, 54.524 CPU s, 1452 MB, {'solver, not trusted': '10.59', 'levels and count': '26.92', 'density': '14.04', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 116]: proven, 45.403 CPU s, 1452 MB, {'solver, not trusted': '9.20', 'levels and count': '19.45', 'density': '13.75', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 115]: proven, 46.252 CPU s, 712 MB, {'solver, not trusted': '9.72', 'levels and count': '19.43', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.28'}
+['k', 117]: proven, 46.245 CPU s, 1452 MB, {'solver, not trusted': '9.64', 'levels and count': '19.54', 'density': '14.11', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.27'}
+['k', 118]: proven, 48.482 CPU s, 713 MB, {'solver, not trusted': '12.28', 'levels and count': '19.21', 'density': '13.97', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.30'}
+['k', 119]: proven, 43.802 CPU s, 1452 MB, {'solver, not trusted': '8.84', 'levels and count': '18.81', 'density': '13.17', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.31'}
+['k', 120]: proven, 45.359 CPU s, 713 MB, {'solver, not trusted': '9.12', 'levels and count': '19.21', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.30'}
+['k', 121]: proven, 45.400 CPU s, 1452 MB, {'solver, not trusted': '8.61', 'levels and count': '19.62', 'density': '14.21', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.26'}
+['k', 122]: proven, 46.034 CPU s, 713 MB, {'solver, not trusted': '9.66', 'levels and count': '19.20', 'density': '14.21', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 123]: proven, 45.225 CPU s, 1452 MB, {'solver, not trusted': '9.40', 'levels and count': '19.33', 'density': '13.57', 'c_w': '0.15', 'strip, energy': '1.53', 'strip, density': '1.24'}
+['k', 124]: proven, 46.991 CPU s, 713 MB, {'solver, not trusted': '10.92', 'levels and count': '19.19', 'density': '13.98', 'c_w': '0.15', 'strip, energy': '1.48', 'strip, density': '1.25'}
+['k', 125]: proven, 48.169 CPU s, 1452 MB, {'solver, not trusted': '11.88', 'levels and count': '19.15', 'density': '14.17', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 126]: proven, 44.949 CPU s, 713 MB, {'solver, not trusted': '9.59', 'levels and count': '18.77', 'density': '13.64', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.28'}
+['k', 127]: proven, 44.993 CPU s, 1452 MB, {'solver, not trusted': '9.13', 'levels and count': '19.22', 'density': '13.72', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.24'}
+['k', 128]: proven, 45.633 CPU s, 713 MB, {'solver, not trusted': '9.70', 'levels and count': '19.03', 'density': '13.93', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 129]: proven, 45.331 CPU s, 1452 MB, {'solver, not trusted': '9.06', 'levels and count': '19.28', 'density': '14.08', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.23'}
+['k', 130]: proven, 46.391 CPU s, 713 MB, {'solver, not trusted': '10.27', 'levels and count': '19.23', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.24'}
+['k', 131]: proven, 46.134 CPU s, 1452 MB, {'solver, not trusted': '10.21', 'levels and count': '18.85', 'density': '14.00', 'c_w': '0.21', 'strip, energy': '1.58', 'strip, density': '1.28'}
+['k', 132]: proven, 49.268 CPU s, 713 MB, {'solver, not trusted': '13.07', 'levels and count': '19.13', 'density': '14.12', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 133]: proven, 44.535 CPU s, 1452 MB, {'solver, not trusted': '9.54', 'levels and count': '18.91', 'density': '13.14', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.27'}
+['k', 134]: proven, 46.533 CPU s, 713 MB, {'solver, not trusted': '10.32', 'levels and count': '19.32', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.22'}
+['k', 135]: proven, 45.136 CPU s, 1452 MB, {'solver, not trusted': '9.41', 'levels and count': '19.28', 'density': '13.51', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 136]: proven, 46.413 CPU s, 713 MB, {'solver, not trusted': '10.24', 'levels and count': '19.14', 'density': '14.11', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.23'}
+['k', 137]: proven, 46.783 CPU s, 1452 MB, {'solver, not trusted': '10.31', 'levels and count': '19.36', 'density': '14.14', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 138]: proven, 47.444 CPU s, 713 MB, {'solver, not trusted': '11.41', 'levels and count': '18.93', 'density': '14.16', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.24'}
+['k', 139]: proven, 48.286 CPU s, 1452 MB, {'solver, not trusted': '12.19', 'levels and count': '19.31', 'density': '13.85', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 140]: proven, 46.119 CPU s, 713 MB, {'solver, not trusted': '11.95', 'levels and count': '18.53', 'density': '12.70', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 141]: proven, 46.832 CPU s, 1452 MB, {'solver, not trusted': '11.36', 'levels and count': '19.22', 'density': '13.29', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.29'}
+['k', 142]: proven, 46.522 CPU s, 713 MB, {'solver, not trusted': '10.99', 'levels and count': '19.35', 'density': '13.26', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 143]: proven, 45.652 CPU s, 1452 MB, {'solver, not trusted': '9.79', 'levels and count': '19.45', 'density': '13.48', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.27'}
+['k', 144]: proven, 46.661 CPU s, 713 MB, {'solver, not trusted': '11.17', 'levels and count': '19.16', 'density': '13.33', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 145]: proven, 45.787 CPU s, 1452 MB, {'solver, not trusted': '10.23', 'levels and count': '19.36', 'density': '13.32', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.23'}
+['k', 146]: proven, 46.928 CPU s, 713 MB, {'solver, not trusted': '11.80', 'levels and count': '19.03', 'density': '13.19', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 147]: proven, 42.523 CPU s, 1452 MB, {'solver, not trusted': '8.09', 'levels and count': '18.89', 'density': '12.64', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 148]: proven, 44.556 CPU s, 713 MB, {'solver, not trusted': '8.89', 'levels and count': '19.10', 'density': '13.63', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 149]: proven, 43.885 CPU s, 1452 MB, {'solver, not trusted': '8.26', 'levels and count': '19.29', 'density': '13.41', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.26'}
+['k', 150]: proven, 44.914 CPU s, 713 MB, {'solver, not trusted': '8.94', 'levels and count': '19.32', 'density': '13.73', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.27'}
+['k', 151]: proven, 44.233 CPU s, 1452 MB, {'solver, not trusted': '8.31', 'levels and count': '19.55', 'density': '13.44', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.26'}
+['k', 152]: proven, 45.896 CPU s, 713 MB, {'solver, not trusted': '10.21', 'levels and count': '19.07', 'density': '13.64', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.31'}
+['k', 153]: proven, 46.594 CPU s, 1452 MB, {'solver, not trusted': '10.90', 'levels and count': '19.42', 'density': '13.29', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.33'}
+['k', 154]: proven, 43.167 CPU s, 713 MB, {'solver, not trusted': '8.79', 'levels and count': '18.67', 'density': '12.81', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.24'}
+['k', 155]: proven, 44.195 CPU s, 1452 MB, {'solver, not trusted': '8.51', 'levels and count': '19.28', 'density': '13.45', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.26'}
+['k', 156]: proven, 44.706 CPU s, 714 MB, {'solver, not trusted': '8.95', 'levels and count': '19.03', 'density': '13.75', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 157]: proven, 44.900 CPU s, 1452 MB, {'solver, not trusted': '8.69', 'levels and count': '19.56', 'density': '13.70', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.28'}
+['k', 158]: proven, 45.354 CPU s, 718 MB, {'solver, not trusted': '9.48', 'levels and count': '19.04', 'density': '13.90', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.23'}
+['k', 159]: proven, 45.095 CPU s, 1452 MB, {'solver, not trusted': '9.18', 'levels and count': '19.45', 'density': '13.43', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.34'}
+['k', 160]: proven, 47.031 CPU s, 718 MB, {'solver, not trusted': '10.67', 'levels and count': '19.29', 'density': '14.07', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.33'}
+['k', 161]: proven, 42.852 CPU s, 1452 MB, {'solver, not trusted': '8.19', 'levels and count': '18.77', 'density': '12.98', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 162]: proven, 44.925 CPU s, 718 MB, {'solver, not trusted': '8.89', 'levels and count': '19.19', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.27'}
+['k', 163]: proven, 43.966 CPU s, 1452 MB, {'solver, not trusted': '8.34', 'levels and count': '19.32', 'density': '13.39', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.24'}
+['k', 164]: proven, 44.680 CPU s, 718 MB, {'solver, not trusted': '8.96', 'levels and count': '19.18', 'density': '13.62', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.24'}
+['k', 165]: proven, 53.938 CPU s, 1452 MB, {'solver, not trusted': '8.49', 'levels and count': '24.52', 'density': '17.90', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.34'}
+['k', 166]: proven, 56.720 CPU s, 718 MB, {'solver, not trusted': '15.21', 'levels and count': '24.60', 'density': '13.94', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.31'}
+['k', 167]: proven, 47.169 CPU s, 1452 MB, {'solver, not trusted': '11.26', 'levels and count': '19.36', 'density': '13.54', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.34'}
+['k', 168]: proven, 43.971 CPU s, 718 MB, {'solver, not trusted': '8.72', 'levels and count': '18.86', 'density': '13.44', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 169]: proven, 44.722 CPU s, 1452 MB, {'solver, not trusted': '8.26', 'levels and count': '19.37', 'density': '14.08', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.30'}
+['k', 170]: proven, 45.361 CPU s, 718 MB, {'solver, not trusted': '9.12', 'levels and count': '19.44', 'density': '13.90', 'c_w': '0.15', 'strip, energy': '1.48', 'strip, density': '1.26'}
+['k', 171]: proven, 44.736 CPU s, 1452 MB, {'solver, not trusted': '8.74', 'levels and count': '19.20', 'density': '13.85', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 172]: proven, 45.336 CPU s, 718 MB, {'solver, not trusted': '9.72', 'levels and count': '18.93', 'density': '13.71', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 173]: proven, 46.055 CPU s, 1452 MB, {'solver, not trusted': '9.88', 'levels and count': '19.29', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 174]: proven, 48.020 CPU s, 718 MB, {'solver, not trusted': '11.73', 'levels and count': '19.28', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.34'}
+['k', 175]: proven, 43.639 CPU s, 1452 MB, {'solver, not trusted': '8.64', 'levels and count': '18.74', 'density': '13.31', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.27'}
+['k', 176]: proven, 44.907 CPU s, 718 MB, {'solver, not trusted': '9.00', 'levels and count': '19.14', 'density': '13.79', 'c_w': '0.15', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 177]: proven, 44.299 CPU s, 1452 MB, {'solver, not trusted': '8.64', 'levels and count': '19.03', 'density': '13.72', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.23'}
+['k', 178]: proven, 46.320 CPU s, 718 MB, {'solver, not trusted': '9.86', 'levels and count': '19.13', 'density': '14.34', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 179]: proven, 45.916 CPU s, 1452 MB, {'solver, not trusted': '9.57', 'levels and count': '19.30', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 180]: proven, 47.137 CPU s, 718 MB, {'solver, not trusted': '10.87', 'levels and count': '19.12', 'density': '14.17', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 181]: proven, 48.855 CPU s, 1452 MB, {'solver, not trusted': '12.66', 'levels and count': '19.19', 'density': '14.01', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 182]: proven, 44.259 CPU s, 718 MB, {'solver, not trusted': '9.29', 'levels and count': '18.51', 'density': '13.55', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.22'}
+['k', 183]: proven, 44.838 CPU s, 1452 MB, {'solver, not trusted': '8.74', 'levels and count': '19.35', 'density': '13.79', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 184]: proven, 46.605 CPU s, 718 MB, {'solver, not trusted': '9.84', 'levels and count': '19.45', 'density': '14.32', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.29'}
+['k', 185]: proven, 46.518 CPU s, 1452 MB, {'solver, not trusted': '9.81', 'levels and count': '19.24', 'density': '14.51', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 186]: proven, 46.889 CPU s, 718 MB, {'solver, not trusted': '10.48', 'levels and count': '19.36', 'density': '14.06', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 187]: proven, 47.423 CPU s, 1452 MB, {'solver, not trusted': '10.75', 'levels and count': '19.40', 'density': '14.28', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 188]: proven, 49.396 CPU s, 718 MB, {'solver, not trusted': '13.30', 'levels and count': '19.04', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.26'}
+['k', 189]: proven, 44.763 CPU s, 1452 MB, {'solver, not trusted': '9.51', 'levels and count': '18.75', 'density': '13.60', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.21'}
+['k', 190]: proven, 46.242 CPU s, 718 MB, {'solver, not trusted': '10.08', 'levels and count': '19.16', 'density': '14.02', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 191]: proven, 45.801 CPU s, 1452 MB, {'solver, not trusted': '9.56', 'levels and count': '19.36', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.24'}
+['k', 192]: proven, 46.423 CPU s, 718 MB, {'solver, not trusted': '10.64', 'levels and count': '19.09', 'density': '13.73', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 193]: proven, 46.382 CPU s, 1452 MB, {'solver, not trusted': '10.17', 'levels and count': '19.23', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 194]: proven, 48.002 CPU s, 718 MB, {'solver, not trusted': '11.57', 'levels and count': '19.24', 'density': '14.26', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 195]: proven, 47.799 CPU s, 1452 MB, {'solver, not trusted': '11.53', 'levels and count': '19.02', 'density': '14.28', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 196]: proven, 46.503 CPU s, 718 MB, {'solver, not trusted': '11.39', 'levels and count': '18.59', 'density': '13.57', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.26'}
+['k', 197]: proven, 46.617 CPU s, 1452 MB, {'solver, not trusted': '10.25', 'levels and count': '19.38', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 198]: proven, 47.599 CPU s, 718 MB, {'solver, not trusted': '10.76', 'levels and count': '19.51', 'density': '14.42', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.25'}
+['k', 199]: proven, 46.070 CPU s, 1452 MB, {'solver, not trusted': '9.95', 'levels and count': '19.30', 'density': '13.86', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 200]: proven, 47.195 CPU s, 718 MB, {'solver, not trusted': '10.78', 'levels and count': '19.38', 'density': '14.07', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 201]: proven, 46.023 CPU s, 1452 MB, {'solver, not trusted': '9.51', 'levels and count': '19.20', 'density': '14.36', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 202]: proven, 47.634 CPU s, 718 MB, {'solver, not trusted': '11.29', 'levels and count': '19.25', 'density': '14.12', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 203]: proven, 42.768 CPU s, 1452 MB, {'solver, not trusted': '8.45', 'levels and count': '18.45', 'density': '12.98', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.24'}
+['k', 204]: proven, 44.494 CPU s, 718 MB, {'solver, not trusted': '8.86', 'levels and count': '19.03', 'density': '13.72', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.26'}
+['k', 205]: proven, 44.114 CPU s, 1452 MB, {'solver, not trusted': '8.53', 'levels and count': '19.31', 'density': '13.32', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.28'}
+['k', 206]: proven, 44.971 CPU s, 718 MB, {'solver, not trusted': '9.33', 'levels and count': '19.12', 'density': '13.64', 'c_w': '0.14', 'strip, energy': '1.48', 'strip, density': '1.25'}
+['k', 207]: proven, 44.840 CPU s, 1452 MB, {'solver, not trusted': '9.13', 'levels and count': '19.30', 'density': '13.49', 'c_w': '0.17', 'strip, energy': '1.51', 'strip, density': '1.23'}
+['k', 208]: proven, 46.670 CPU s, 718 MB, {'solver, not trusted': '10.87', 'levels and count': '19.17', 'density': '13.66', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.32'}
+['k', 209]: proven, 47.553 CPU s, 1452 MB, {'solver, not trusted': '11.81', 'levels and count': '19.14', 'density': '13.59', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.33'}
+['k', 210]: proven, 44.045 CPU s, 718 MB, {'solver, not trusted': '9.20', 'levels and count': '18.68', 'density': '13.28', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.24'}
+['k', 211]: proven, 44.312 CPU s, 1452 MB, {'solver, not trusted': '8.35', 'levels and count': '19.36', 'density': '13.56', 'c_w': '0.16', 'strip, energy': '1.57', 'strip, density': '1.29'}
+['k', 212]: proven, 45.469 CPU s, 718 MB, {'solver, not trusted': '9.26', 'levels and count': '19.42', 'density': '13.79', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 213]: proven, 45.095 CPU s, 1452 MB, {'solver, not trusted': '9.02', 'levels and count': '19.48', 'density': '13.61', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.32'}
+['k', 214]: proven, 46.603 CPU s, 718 MB, {'solver, not trusted': '10.57', 'levels and count': '19.23', 'density': '13.82', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 215]: proven, 46.885 CPU s, 1452 MB, {'solver, not trusted': '11.22', 'levels and count': '19.20', 'density': '13.49', 'c_w': '0.15', 'strip, energy': '1.48', 'strip, density': '1.33'}
+['k', 217]: proven, 43.485 CPU s, 1452 MB, {'solver, not trusted': '9.06', 'levels and count': '18.20', 'density': '13.25', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.28'}
+['k', 216]: proven, 55.279 CPU s, 718 MB, {'solver, not trusted': '19.83', 'levels and count': '18.78', 'density': '13.53', 'c_w': '0.16', 'strip, energy': '1.57', 'strip, density': '1.40'}
+['k', 218]: proven, 45.082 CPU s, 1452 MB, {'solver, not trusted': '8.93', 'levels and count': '19.14', 'density': '14.03', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 219]: proven, 45.766 CPU s, 718 MB, {'solver, not trusted': '9.71', 'levels and count': '18.86', 'density': '14.21', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 220]: proven, 45.294 CPU s, 1452 MB, {'solver, not trusted': '9.37', 'levels and count': '19.17', 'density': '13.82', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 221]: proven, 46.779 CPU s, 718 MB, {'solver, not trusted': '10.70', 'levels and count': '18.90', 'density': '14.10', 'c_w': '0.17', 'strip, energy': '1.58', 'strip, density': '1.32'}
+['k', 222]: proven, 46.597 CPU s, 1452 MB, {'solver, not trusted': '11.25', 'levels and count': '18.65', 'density': '13.76', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 223]: proven, 49.808 CPU s, 718 MB, {'solver, not trusted': '14.45', 'levels and count': '18.41', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.31'}
+['k', 224]: proven, 44.112 CPU s, 1452 MB, {'solver, not trusted': '9.05', 'levels and count': '18.61', 'density': '13.43', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.34'}
+['k', 225]: proven, 45.793 CPU s, 718 MB, {'solver, not trusted': '9.51', 'levels and count': '19.10', 'density': '14.28', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 226]: proven, 47.087 CPU s, 1452 MB, {'solver, not trusted': '9.53', 'levels and count': '19.46', 'density': '13.94', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '2.48'}
+['k', 227]: proven, 52.490 CPU s, 718 MB, {'solver, not trusted': '10.17', 'levels and count': '18.73', 'density': '19.18', 'c_w': '0.29', 'strip, energy': '2.24', 'strip, density': '1.88'}
+['k', 228]: proven, 55.994 CPU s, 1452 MB, {'solver, not trusted': '16.82', 'levels and count': '22.26', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 229]: proven, 50.343 CPU s, 718 MB, {'solver, not trusted': '13.88', 'levels and count': '19.46', 'density': '14.04', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 230]: proven, 48.692 CPU s, 1452 MB, {'solver, not trusted': '12.56', 'levels and count': '19.23', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 231]: proven, 44.582 CPU s, 718 MB, {'solver, not trusted': '9.80', 'levels and count': '18.32', 'density': '13.49', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 232]: proven, 45.630 CPU s, 1452 MB, {'solver, not trusted': '9.40', 'levels and count': '19.36', 'density': '13.88', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.32'}
+['k', 233]: proven, 46.674 CPU s, 718 MB, {'solver, not trusted': '10.54', 'levels and count': '18.95', 'density': '14.11', 'c_w': '0.16', 'strip, energy': '1.58', 'strip, density': '1.32'}
+['k', 234]: proven, 46.384 CPU s, 1452 MB, {'solver, not trusted': '9.91', 'levels and count': '19.40', 'density': '14.13', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 235]: proven, 47.113 CPU s, 718 MB, {'solver, not trusted': '10.57', 'levels and count': '19.32', 'density': '14.29', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 236]: proven, 47.125 CPU s, 1452 MB, {'solver, not trusted': '11.01', 'levels and count': '19.39', 'density': '13.77', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 237]: proven, 48.496 CPU s, 718 MB, {'solver, not trusted': '12.52', 'levels and count': '18.81', 'density': '14.18', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 238]: proven, 45.830 CPU s, 1452 MB, {'solver, not trusted': '10.89', 'levels and count': '18.77', 'density': '13.28', 'c_w': '0.17', 'strip, energy': '1.45', 'strip, density': '1.27'}
+['k', 239]: proven, 48.321 CPU s, 718 MB, {'solver, not trusted': '11.62', 'levels and count': '19.36', 'density': '14.34', 'c_w': '0.16', 'strip, energy': '1.56', 'strip, density': '1.28'}
+['k', 240]: proven, 46.705 CPU s, 1452 MB, {'solver, not trusted': '10.65', 'levels and count': '19.13', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 241]: proven, 46.436 CPU s, 718 MB, {'solver, not trusted': '10.40', 'levels and count': '18.78', 'density': '14.38', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.21'}
+['k', 242]: proven, 46.188 CPU s, 1452 MB, {'solver, not trusted': '9.46', 'levels and count': '19.58', 'density': '14.15', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.29'}
+['k', 243]: proven, 47.347 CPU s, 718 MB, {'solver, not trusted': '11.10', 'levels and count': '18.89', 'density': '14.38', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 244]: proven, 46.488 CPU s, 1452 MB, {'solver, not trusted': '10.39', 'levels and count': '19.06', 'density': '14.11', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 245]: proven, 48.338 CPU s, 718 MB, {'solver, not trusted': '14.00', 'levels and count': '18.20', 'density': '13.18', 'c_w': '0.16', 'strip, energy': '1.46', 'strip, density': '1.34'}
+['k', 246]: proven, 46.583 CPU s, 1452 MB, {'solver, not trusted': '11.12', 'levels and count': '19.31', 'density': '13.13', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.36'}
+['k', 247]: proven, 45.652 CPU s, 718 MB, {'solver, not trusted': '10.86', 'levels and count': '18.61', 'density': '13.26', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.23'}
+['k', 248]: proven, 45.266 CPU s, 1452 MB, {'solver, not trusted': '9.72', 'levels and count': '19.27', 'density': '13.33', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 249]: proven, 46.575 CPU s, 718 MB, {'solver, not trusted': '10.87', 'levels and count': '19.25', 'density': '13.53', 'c_w': '0.15', 'strip, energy': '1.52', 'strip, density': '1.24'}
+['k', 250]: proven, 45.534 CPU s, 1452 MB, {'solver, not trusted': '10.10', 'levels and count': '19.31', 'density': '13.19', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.25'}
+['k', 251]: proven, 46.834 CPU s, 718 MB, {'solver, not trusted': '11.84', 'levels and count': '18.88', 'density': '13.21', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.25'}
+['k', 252]: proven, 36.565 CPU s, 1452 MB, {'solver, not trusted': '9.13', 'levels and count': '17.86', 'density': '7.86', 'c_w': '0.09', 'strip, energy': '0.89', 'strip, density': '0.72'}
+['k', 253]: proven, 43.555 CPU s, 718 MB, {'solver, not trusted': '10.20', 'levels and count': '18.88', 'density': '12.66', 'c_w': '0.16', 'strip, energy': '0.92', 'strip, density': '0.73'}
+['k', 254]: proven, 35.366 CPU s, 1452 MB, {'solver, not trusted': '5.96', 'levels and count': '13.39', 'density': '13.13', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.25'}
+['k', 255]: proven, 29.883 CPU s, 718 MB, {'solver, not trusted': '7.83', 'levels and count': '12.69', 'density': '7.66', 'c_w': '0.09', 'strip, energy': '0.88', 'strip, density': '0.72'}
+['k', 256]: proven, 48.279 CPU s, 1452 MB, {'solver, not trusted': '15.98', 'levels and count': '19.43', 'density': '9.97', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.24'}
+['k', 257]: proven, 31.467 CPU s, 718 MB, {'solver, not trusted': '8.44', 'levels and count': '12.52', 'density': '8.79', 'c_w': '0.09', 'strip, energy': '0.88', 'strip, density': '0.74'}
+['k', 259]: proven, 36.405 CPU s, 718 MB, {'solver, not trusted': '7.74', 'levels and count': '13.30', 'density': '12.38', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.32'}
+['k', 258]: proven, 40.962 CPU s, 1452 MB, {'solver, not trusted': '14.85', 'levels and count': '16.57', 'density': '7.84', 'c_w': '0.10', 'strip, energy': '0.87', 'strip, density': '0.73'}
+['k', 261]: proven, 28.949 CPU s, 1452 MB, {'solver, not trusted': '7.02', 'levels and count': '12.21', 'density': '7.97', 'c_w': '0.09', 'strip, energy': '0.87', 'strip, density': '0.78'}
+['k', 260]: proven, 44.726 CPU s, 718 MB, {'solver, not trusted': '12.21', 'levels and count': '19.06', 'density': '11.73', 'c_w': '0.09', 'strip, energy': '0.89', 'strip, density': '0.74'}
+['k', 262]: proven, 33.873 CPU s, 1452 MB, {'solver, not trusted': '7.53', 'levels and count': '14.83', 'density': '9.81', 'c_w': '0.10', 'strip, energy': '0.88', 'strip, density': '0.72'}
+['k', 263]: proven, 44.732 CPU s, 718 MB, {'solver, not trusted': '11.34', 'levels and count': '16.69', 'density': '13.75', 'c_w': '0.15', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 264]: proven, 28.984 CPU s, 1452 MB, {'solver, not trusted': '7.03', 'levels and count': '12.00', 'density': '8.20', 'c_w': '0.10', 'strip, energy': '0.90', 'strip, density': '0.75'}
+['k', 266]: proven, 37.460 CPU s, 1452 MB, {'solver, not trusted': '6.94', 'levels and count': '15.20', 'density': '12.29', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.35'}
+['k', 265]: proven, 49.770 CPU s, 718 MB, {'solver, not trusted': '13.97', 'levels and count': '18.99', 'density': '13.86', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.27'}
+['k', 267]: proven, 52.760 CPU s, 1452 MB, {'solver, not trusted': '10.04', 'levels and count': '19.51', 'density': '20.18', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.33'}
+['k', 268]: proven, 55.175 CPU s, 718 MB, {'solver, not trusted': '12.56', 'levels and count': '24.03', 'density': '15.62', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.28'}
+['k', 269]: proven, 47.622 CPU s, 1452 MB, {'solver, not trusted': '11.06', 'levels and count': '19.55', 'density': '14.06', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.26'}
+['k', 270]: proven, 46.697 CPU s, 718 MB, {'solver, not trusted': '10.64', 'levels and count': '19.35', 'density': '13.78', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.24'}
+['k', 271]: proven, 46.547 CPU s, 1452 MB, {'solver, not trusted': '10.06', 'levels and count': '19.47', 'density': '14.10', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.21'}
+['k', 272]: proven, 50.761 CPU s, 718 MB, {'solver, not trusted': '14.03', 'levels and count': '19.20', 'density': '14.55', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.29'}
+['k', 273]: proven, 46.739 CPU s, 1452 MB, {'solver, not trusted': '12.32', 'levels and count': '18.65', 'density': '12.88', 'c_w': '0.16', 'strip, energy': '1.49', 'strip, density': '1.23'}
+['k', 274]: proven, 47.467 CPU s, 718 MB, {'solver, not trusted': '11.56', 'levels and count': '18.93', 'density': '13.97', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.30'}
+['k', 275]: proven, 46.813 CPU s, 1452 MB, {'solver, not trusted': '10.28', 'levels and count': '19.53', 'density': '14.03', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 276]: proven, 46.739 CPU s, 718 MB, {'solver, not trusted': '10.38', 'levels and count': '19.22', 'density': '14.17', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 277]: proven, 46.197 CPU s, 1452 MB, {'solver, not trusted': '10.07', 'levels and count': '19.24', 'density': '13.92', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.29'}
+['k', 278]: proven, 47.712 CPU s, 718 MB, {'solver, not trusted': '11.25', 'levels and count': '19.34', 'density': '14.21', 'c_w': '0.15', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 279]: proven, 47.146 CPU s, 1452 MB, {'solver, not trusted': '10.56', 'levels and count': '19.26', 'density': '14.38', 'c_w': '0.15', 'strip, energy': '1.53', 'strip, density': '1.27'}
+['k', 280]: proven, 47.548 CPU s, 718 MB, {'solver, not trusted': '11.97', 'levels and count': '18.73', 'density': '13.85', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.33'}
+['k', 281]: proven, 46.696 CPU s, 1452 MB, {'solver, not trusted': '10.15', 'levels and count': '19.25', 'density': '14.20', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.37'}
+['k', 282]: proven, 46.694 CPU s, 718 MB, {'solver, not trusted': '10.56', 'levels and count': '19.22', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 283]: proven, 45.979 CPU s, 1452 MB, {'solver, not trusted': '9.73', 'levels and count': '19.48', 'density': '13.80', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.28'}
+['k', 284]: proven, 46.369 CPU s, 718 MB, {'solver, not trusted': '10.62', 'levels and count': '18.81', 'density': '13.99', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 285]: proven, 46.322 CPU s, 1452 MB, {'solver, not trusted': '9.66', 'levels and count': '19.57', 'density': '14.10', 'c_w': '0.17', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 286]: proven, 54.138 CPU s, 718 MB, {'solver, not trusted': '10.65', 'levels and count': '19.41', 'density': '21.07', 'c_w': '0.15', 'strip, energy': '1.55', 'strip, density': '1.30'}
+['k', 287]: proven, 51.517 CPU s, 1452 MB, {'solver, not trusted': '13.07', 'levels and count': '22.62', 'density': '12.81', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.35'}
+['k', 290]: proven, 47.913 CPU s, 718 MB, {'solver, not trusted': '12.37', 'levels and count': '19.14', 'density': '13.53', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.22'}
+['k', 291]: proven, 45.722 CPU s, 1452 MB, {'solver, not trusted': '10.25', 'levels and count': '19.50', 'density': '13.04', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.25'}
+['k', 292]: proven, 46.444 CPU s, 718 MB, {'solver, not trusted': '10.81', 'levels and count': '19.27', 'density': '13.38', 'c_w': '0.15', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 293]: proven, 47.779 CPU s, 1452 MB, {'solver, not trusted': '11.81', 'levels and count': '19.53', 'density': '13.49', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 294]: proven, 50.355 CPU s, 718 MB, {'solver, not trusted': '15.34', 'levels and count': '18.88', 'density': '13.14', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.33'}
+['k', 295]: proven, 47.857 CPU s, 1452 MB, {'solver, not trusted': '11.78', 'levels and count': '19.47', 'density': '13.60', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.34'}
+['k', 296]: proven, 48.578 CPU s, 718 MB, {'solver, not trusted': '12.12', 'levels and count': '19.14', 'density': '14.34', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 297]: proven, 46.518 CPU s, 1452 MB, {'solver, not trusted': '10.23', 'levels and count': '19.35', 'density': '13.96', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.29'}
+['k', 298]: proven, 47.231 CPU s, 720 MB, {'solver, not trusted': '10.71', 'levels and count': '19.20', 'density': '14.31', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.29'}
+['k', 299]: proven, 46.074 CPU s, 1452 MB, {'solver, not trusted': '9.75', 'levels and count': '19.48', 'density': '13.85', 'c_w': '0.15', 'strip, energy': '1.55', 'strip, density': '1.30'}
+['k', 300]: proven, 48.520 CPU s, 722 MB, {'solver, not trusted': '11.96', 'levels and count': '19.16', 'density': '14.44', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.26'}
+['k', 301]: proven, 45.892 CPU s, 1452 MB, {'solver, not trusted': '10.20', 'levels and count': '19.02', 'density': '13.71', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.29'}
+['k', 302]: proven, 47.372 CPU s, 722 MB, {'solver, not trusted': '10.96', 'levels and count': '19.41', 'density': '13.95', 'c_w': '0.15', 'strip, energy': '1.53', 'strip, density': '1.35'}
+['k', 303]: proven, 46.788 CPU s, 1452 MB, {'solver, not trusted': '10.12', 'levels and count': '19.48', 'density': '14.13', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.36'}
+['k', 304]: proven, 47.631 CPU s, 722 MB, {'solver, not trusted': '10.98', 'levels and count': '19.42', 'density': '14.25', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.29'}
+['k', 305]: proven, 46.473 CPU s, 1452 MB, {'solver, not trusted': '10.07', 'levels and count': '19.35', 'density': '14.01', 'c_w': '0.16', 'strip, energy': '1.57', 'strip, density': '1.30'}
+['k', 306]: proven, 47.927 CPU s, 722 MB, {'solver, not trusted': '11.51', 'levels and count': '19.52', 'density': '13.91', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 307]: proven, 46.543 CPU s, 1452 MB, {'solver, not trusted': '10.43', 'levels and count': '19.25', 'density': '13.86', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.30'}
+['k', 308]: proven, 45.507 CPU s, 722 MB, {'solver, not trusted': '10.73', 'levels and count': '18.71', 'density': '13.08', 'c_w': '0.16', 'strip, energy': '1.48', 'strip, density': '1.32'}
+['k', 309]: proven, 45.947 CPU s, 1452 MB, {'solver, not trusted': '10.09', 'levels and count': '19.38', 'density': '13.45', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.35'}
+['k', 310]: proven, 46.299 CPU s, 722 MB, {'solver, not trusted': '10.60', 'levels and count': '19.09', 'density': '13.58', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.33'}
+['k', 311]: proven, 45.251 CPU s, 1452 MB, {'solver, not trusted': '9.43', 'levels and count': '19.27', 'density': '13.49', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.35'}
+['k', 312]: proven, 46.038 CPU s, 722 MB, {'solver, not trusted': '9.94', 'levels and count': '19.24', 'density': '13.87', 'c_w': '0.16', 'strip, energy': '1.50', 'strip, density': '1.33'}
+['k', 313]: proven, 45.489 CPU s, 1452 MB, {'solver, not trusted': '9.73', 'levels and count': '19.26', 'density': '13.50', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+['k', 314]: proven, 46.877 CPU s, 722 MB, {'solver, not trusted': '11.02', 'levels and count': '19.21', 'density': '13.73', 'c_w': '0.16', 'strip, energy': '1.47', 'strip, density': '1.27'}
+['k', 315]: proven, 44.392 CPU s, 1452 MB, {'solver, not trusted': '10.01', 'levels and count': '18.35', 'density': '12.99', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.35'}
+['k', 316]: proven, 46.355 CPU s, 722 MB, {'solver, not trusted': '11.00', 'levels and count': '18.94', 'density': '13.37', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.34'}
+['k', 317]: proven, 45.645 CPU s, 1452 MB, {'solver, not trusted': '10.22', 'levels and count': '19.11', 'density': '13.21', 'c_w': '0.17', 'strip, energy': '1.56', 'strip, density': '1.38'}
+['k', 318]: proven, 47.009 CPU s, 722 MB, {'solver, not trusted': '11.39', 'levels and count': '19.06', 'density': '13.46', 'c_w': '0.16', 'strip, energy': '1.66', 'strip, density': '1.27'}
+['k', 319]: proven, 45.699 CPU s, 1452 MB, {'solver, not trusted': '9.96', 'levels and count': '19.13', 'density': '13.62', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.27'}
+['k', 320]: proven, 45.974 CPU s, 722 MB, {'solver, not trusted': '10.19', 'levels and count': '19.15', 'density': '13.64', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.28'}
+['k', 321]: proven, 45.882 CPU s, 1452 MB, {'solver, not trusted': '10.27', 'levels and count': '19.20', 'density': '13.46', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.24'}
+['k', 322]: proven, 45.732 CPU s, 722 MB, {'solver, not trusted': '10.41', 'levels and count': '18.65', 'density': '13.63', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.34'}
+['k', 323]: proven, 46.135 CPU s, 1452 MB, {'solver, not trusted': '9.67', 'levels and count': '19.28', 'density': '14.12', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.35'}
+['k', 324]: proven, 47.393 CPU s, 722 MB, {'solver, not trusted': '10.93', 'levels and count': '19.17', 'density': '14.34', 'c_w': '0.15', 'strip, energy': '1.50', 'strip, density': '1.28'}
+['k', 325]: proven, 46.427 CPU s, 1452 MB, {'solver, not trusted': '9.87', 'levels and count': '19.41', 'density': '14.09', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.34'}
+['k', 326]: proven, 47.279 CPU s, 722 MB, {'solver, not trusted': '10.81', 'levels and count': '19.11', 'density': '14.42', 'c_w': '0.16', 'strip, energy': '1.51', 'strip, density': '1.26'}
+['k', 327]: proven, 46.901 CPU s, 1452 MB, {'solver, not trusted': '10.63', 'levels and count': '19.36', 'density': '13.93', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.27'}
+['k', 328]: proven, 47.340 CPU s, 722 MB, {'solver, not trusted': '11.27', 'levels and count': '19.09', 'density': '14.00', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 329]: proven, 44.431 CPU s, 1452 MB, {'solver, not trusted': '9.46', 'levels and count': '18.51', 'density': '13.48', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.28'}
+['k', 330]: proven, 46.507 CPU s, 722 MB, {'solver, not trusted': '10.73', 'levels and count': '19.06', 'density': '13.77', 'c_w': '0.16', 'strip, energy': '1.54', 'strip, density': '1.25'}
+['k', 331]: proven, 46.104 CPU s, 1452 MB, {'solver, not trusted': '9.73', 'levels and count': '19.16', 'density': '13.97', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.52'}
+['k', 332]: proven, 53.554 CPU s, 722 MB, {'solver, not trusted': '10.39', 'levels and count': '25.63', 'density': '14.52', 'c_w': '0.15', 'strip, energy': '1.56', 'strip, density': '1.30'}
+['k', 333]: proven, 53.339 CPU s, 1452 MB, {'solver, not trusted': '9.99', 'levels and count': '26.04', 'density': '14.36', 'c_w': '0.16', 'strip, energy': '1.52', 'strip, density': '1.26'}
+['k', 335]: proven, 46.755 CPU s, 1452 MB, {'solver, not trusted': '10.48', 'levels and count': '19.33', 'density': '13.95', 'c_w': '0.16', 'strip, energy': '1.55', 'strip, density': '1.28'}
+['k', 334]: proven, 47.329 CPU s, 722 MB, {'solver, not trusted': '10.68', 'levels and count': '19.51', 'density': '14.15', 'c_w': '0.16', 'strip, energy': '1.53', 'strip, density': '1.29'}
+  l      -2.1049850248e-01  (scaled)
+  ubar   -2.1049837165e-01  (scaled)
+  alpha  +9.5255465291e-03  (scaled)
+  F      +6.4338479831e-07  (scaled)
+  error  +1.5208662217e-05  (scaled)
+  A_f    +1.2520492962e-05  (scaled)
+  B      +8.4389486121e-03  (scaled)
+  D      +3.0582987332e+00  (scaled)
+  tau    +8.6672511966e-07  (scaled)
+from an existing log, not computed again: 1 pairs, 3 k-points
+computed in this run: 1 pairs, 333 k-points
+PROVEN, given the assumptions above: -2.81189987 <= E <= -2.81131410 Ry per cell
+  exactly: [-106230573391085456874439/37778931862957161709568, -1699335104069932351594533/604462909807314587353088]
+check.py exit 0, 2026-12-29T16:51:51Z
