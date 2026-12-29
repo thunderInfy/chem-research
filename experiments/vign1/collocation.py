@@ -53,7 +53,7 @@ class Batch(np.ndarray):
         return bool((np.asarray(self) < other).all())
 
     def exp(self):
-        return np.exp(np.maximum(self, -700.0))
+        return np.exp(self)
 
     def log(self):
         return np.log(self)

@@ -13,6 +13,7 @@ import cantera as ct
 import numpy as np
 import pytest
 from cantera import ck2yaml
+from flint import arb
 from made_up import mechanism_text, run_and_count, sources, thermo_text
 from scipy.integrate import quad
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OURS = "check", "search", "reactor"
 theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
 sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
-from check import GUARD, check, main, reactor_of  # noqa: E402
+from check import GUARD, ball, check, main, reactor_of  # noqa: E402
 from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
 sys.path.remove(str(ROOT / "experiments" / "vign1"))
 for name in OURS:
@@ -261,6 +262,35 @@ def test_third_body_forms(tmp_path):
     for name, line in (("T", "A+T=>B+T 1.0E13 0 3000"), ("m", "A(+m)=>B(+m) 1.0E13 0 3000\nLOW/1E16 0 3000/")):
         with pytest.raises(ValueError, match="named T or m"):
             reactor(line, name)
+
+
+def decomposition(tmp_path, line):
+    """D2 => A + A with cp/R = 5/2 for both and h_A = 30000 R K more, at 800 K and 1 atm. T is the only variable."""
+    files = tmp_path / "mech.txt", tmp_path / "therm.txt"
+    files[0].write_text(mechanism_text(line))
+    files[1].write_text(thermo_text(A=("H   1", 30000, 0)))
+    return reactor_of(problem_of(sources(files), 800, 101325, {"D2": "1"}, ["A", "D2"]), *sources(files))
+
+
+def test_a_float_rate_constant_below_exp_of_minus_700(tmp_path):
+    """The float branch of exp had a floor at -700, so this rate was exp(-700), 22000 times too large. By hand: k = exp(-710), and
+    dT/dt = -(2 u_A - u_D2) k/cv = -(1.5 T + 60000) k/1.5 with u and cv in units of R."""
+    reactor = decomposition(tmp_path, "D2=>A+A 1 0 568000")
+    (ours,), (proven,) = reactor.at(float).f([800.0]), reactor.at(ball).f([arb(800)])
+    expected = -(1.5 * 800 + 60000) / 1.5 * math.exp(-710)
+    assert 0 < -ours < 1e-300 and ours == pytest.approx(expected, rel=1e-10, abs=0)
+    assert float(proven) == pytest.approx(expected, rel=1e-10, abs=0) and proven.rel_accuracy_bits() > 30
+
+
+def test_a_float_that_underflows_is_not_put_into_a_logarithm(tmp_path):
+    """exp(-1000) is 0 as a float. As a rate that is harmless. In a falloff formula a logarithm of it follows, or 1/0."""
+    assert decomposition(tmp_path, "D2=>A+A 1 0 800000").at(float).f([800.0]) == [0]
+    for line, message in (("D2(+M)=>A+A(+M) 1E13 0 0\nLOW/1E16 0 800000/\nTROE/0.5 100 1000/", "logarithm.*underflow"),
+                          ("D2(+M)=>A+A(+M) 1 0 800000\nLOW/1 0 800000/\nTROE/0.5 100 1000/", "denominator.*underflow")):
+        reactor = decomposition(tmp_path, line)
+        with pytest.raises(ArithmeticError, match=message):
+            reactor.at(float).f([800.0])
+        assert reactor.at(ball).f([arb(800)])[0] < 0
 
 
 REFUSED = {

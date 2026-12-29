@@ -30,17 +30,25 @@ R = GAS_CONSTANT
 
 
 def exp(x):
-    return math.exp(max(x, -700.0)) if isinstance(x, float) else x.exp()
+    """A float below about 5e-324 is 0. `log` and `inverse` refuse that 0."""
+    return math.exp(x) if isinstance(x, float) else x.exp()
 
 
 def _lead(x):
     return x[0] if isinstance(x, arb_series) else x
 
 
+def _finite(x):
+    """x. Raises ArithmeticError if it is a float that overflowed."""
+    if isinstance(x, float) and not math.isfinite(x):
+        raise ArithmeticError("a denominator too close to zero for a float")
+    return x
+
+
 def log(x):
     """Raises ArithmeticError unless the argument is proven positive."""
     if not _lead(x) > 0:
-        raise ArithmeticError("the logarithm of a number that is not proven positive")
+        raise ArithmeticError("the logarithm of a number that is not proven positive (a float can be 0 by underflow)")
     return math.log(x) if isinstance(x, float) else x.log()
 
 
@@ -48,8 +56,8 @@ def inverse(x):
     """Raises ArithmeticError unless the argument is proven nonzero. (In arb, 0 times an unbounded ball is 0, so a
     division by zero need not show in the result.)"""
     if not (_lead(x) > 0 or _lead(x) < 0):
-        raise ArithmeticError("a denominator that is not proven nonzero")
-    return 1 / x
+        raise ArithmeticError("a denominator that is not proven nonzero (a float can be 0 by underflow)")
+    return _finite(1 / x)
 
 
 class D:
@@ -86,7 +94,7 @@ class D:
 
     def inv(self):
         i = inverse(self.v)
-        return self.chain(i, -(i * i))
+        return self.chain(i, -_finite(i * i))
 
     def exp(self):
         e = exp(self.v)
