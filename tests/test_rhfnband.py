@@ -11,6 +11,7 @@ import subprocess
 import sys
 import types
 from contextlib import contextmanager
+from dataclasses import replace
 from fractions import Fraction as Fr
 from pathlib import Path
 from types import SimpleNamespace
@@ -595,3 +596,321 @@ def test_sides():
     for bad in (arb(1) / 0, arb("nan")):
         with refused("up"):
             zone.up(bad)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 6. The strip
+
+
+AT, FACES = ref.triangles()
+NAMES = list(AT)
+
+
+def ten(faces=FACES):
+    return zone.Polytope([AT[i] for i in NAMES], [[NAMES.index(i) for i in f] for f in faces], HCP.A)
+
+
+def strip_case(s, **p):
+    """A model of tests/test_nband_zone.py as (point, family, free). Its z and X are integers over 8 and 256."""
+    X = np.array([[int(256 * x) for x in r] for r in s["X"]])
+    Xt = ref.transpose(X.tolist())
+    C = ref.inverse(ref.matmul(Xt, X.tolist()))
+    M = ref.matmul(Xt, ref.matmul(s["H_rat"], X.tolist()))
+    Z = np.array([[int(8 * x) for x in z] for z in s["z"]])
+    given = dict(A=HCP.A, Z=Z, L=8, X=X, C=C, M=M, delta=s["delta"], pairs=[(s["a"], s["b"])], nu=s["nu"], counted=X)
+    point = strips.Point(**(given | {k: v for k, v in p.items() if k in given}))
+    family = strips.Family("energy", s["mu"], s["h"], s["eta"], s["rel"], s["t"])
+    return point, family, strips.Free(0, s["sigma"], s["omega"], s["r1_"], s["r1"], s["r2"])
+
+
+def wide_model(seed, N, rel=Fr(0)):
+    """The widest strip of the reference; eta is rounded down, so that eta^2 is rational and the r's stay valid."""
+    s, rng = ref.model(seed, N)
+    s["rel"] = Fr(rel)
+    ref.widest(s, AT)
+    s["eta"] = Fr(int(float(s["v"])**0.5 * 10**6), 10**6)
+    return s, rng
+
+
+def verdict(s, U=None):
+    """None, or the tag of the condition that fails."""
+    try:
+        point, family, free = strip_case(s)
+        strips.strip(point, family, ten(), free, s["mu"] - Fr(1, 2) if U is None else U)
+    except Exception as e:
+        assert type(e).__name__ == "NotProven", repr(e)
+        return str(e)[1:].split(")")[0]
+
+
+@pytest.mark.parametrize("N", [2, 3])
+@pytest.mark.parametrize("rel", [0, Fr(1, 100)])
+def test_strip_against_the_operator(N, rel):
+    """The alphas are those of the reference, both choices of the parameters are accepted, and N levels stay left of mu in the strip."""
+    for seed in (0, 1):
+        s, rng = wide_model(seed, N, rel)
+        point, family, free = strip_case(s)
+        U = s["mu"] - Fr(1, 2)
+        given = strips.strip(point, family, ten(), free, U)
+        same = s | {"v": s["eta"]**2}
+        assert (given["alpha_0"], given["alpha_1"]) == ref.blocks(same, (0, 0, 0))[3:5]
+        chosen = strips.choose(point, family, ten())
+        ours = strips.strip(point, family, ten(), chosen, U)
+        assert ours["h r_1 + v r_2"] <= given["h r_1 + v r_2"] * Fr(1001, 1000)
+        n, w = len(s["z"]), np.sqrt([float(ref.form(HCP.A, z) + s["t"]) for z in s["z"]])
+        for x, y in zip(ref.directions(rng, 40), ref.directions(rng, 40)):
+            E, C = (B + B.T for B in rng.normal(size=(2, n, n)))
+            E *= float(s["delta"]) / np.linalg.norm(E, 2)
+            C = float(rel) * np.exp(2j * np.pi * rng.random()) * w[:, None] * C / np.linalg.norm(C, 2) * w
+            assert ref.levels_left(s, ref.floats(s["H_rat"]) + E, float(s["h"]) * x, 0.99 * float(s["eta"]) * y, 0.99 * C) == N
+
+
+@pytest.mark.parametrize("rel", [0, Fr(1, 100)])
+def test_forged_strip(rel):
+    s, _ = wide_model(0, 2, rel)
+    v, low = s["eta"]**2, Fr(9, 10)
+    assert verdict(s) is None
+    changes = [
+        ({"rel": Fr(-1, 100)}, "rel"), ({"eta": Fr(0)}, "rel"), ({"h": Fr(0)}, "rel"), ({"t": Fr(0)}, "t>0"),
+        ({"omega": Fr(0)}, "C1-sigma"), ({"sigma": Fr(11, 10)}, "C1-sigma"), ({"sigma": Fr(-1, 10)}, "C1-sigma"),
+        ({"mu": s["nu"]}, "C1-mu"), ({"a": Fr(1)}, "C2"), ({"a": Fr(0)}, "C2"), ({"delta": Fr(-1, 100)}, "C1-delta"),
+        ({"rel": s["a"]}, "C4-1"), ({"sigma": Fr(0)}, "C4-1"), ({"sigma": Fr(1)}, "C4-0"), ({"mu": s["mu"] - 10}, "C5"),
+        ({"r1_": s["r1_"] * low}, "C6"), ({"r1_": 1 / s["h"]}, "C6-h"), ({"r1": s["r1"] * low}, "C7-1"), ({"r2": s["r2"] * low}, "C7-2"),
+        ({"r2": (1 - s["h"] * s["r1"]) / v}, "C7-h"),                       # h r_1 + v r_2 = 1 exactly
+    ]
+    for change, tag in changes:
+        assert verdict(s | change) == tag, change
+    assert verdict(s, U=s["mu"]) == "C1-mu"                                 # U < mu is strict
+    point, family, free = strip_case(s)
+    with refused("pairs"):
+        strips.strip(point, family, ten(), replace(free, pair=1), s["mu"] - 1)
+    with refused("T1"):                                                     # a triangle missing: the list of the strip is a Polytope
+        ten(FACES[1:])
+
+
+def test_forged_strip_point():
+    """The columns, their Gram matrix, its inverse and the metric that a Point takes."""
+    s, _ = wide_model(1, 2)
+    X = np.array([[int(256 * x) for x in r] for r in s["X"]])
+    other = X.copy()
+    other[0, 0] += 1
+    with refused("C3"):
+        strip_case(s, counted=other)
+    with refused("C3"):
+        strip_case(s, counted=X[:, :1])
+    C = strip_case(s)[0].Gamma
+    C = ref.inverse(C)
+    with refused("inverse"):
+        strip_case(s, C=ref.transpose([[C[0][0], C[0][1] + Fr(1, 10**12)], [C[1][0], C[1][1]]]))
+    twice = np.stack([X[:, 0], X[:, 0]], 1)
+    with refused("C1-gram"):
+        strip_case(s, X=twice, counted=twice)
+    with refused("Z4d-A"):
+        strip_case(s, A=[[1, 0, 0], [0, 1, 0], [0, 0, -1]])
+
+
+FREE = dict(z=[(0, 0, 0), (0, 0, 4)], X=[[Fr(1)], [Fr(0)]], H_rat=[[Fr(-1), Fr(0)], [Fr(0), Fr(6)]], a=Fr(1, 2), b=Fr(1), nu=Fr(5), delta=Fr(0),
+            h=Fr(1, 50), eta=Fr(1, 10), rel=Fr(0), t=Fr(2), mu=Fr(-1), sigma=Fr(1, 2), omega=Fr(1), r1_=Fr(0), r1=Fr(0), r2=Fr(0))
+
+
+@pytest.mark.parametrize("term, change, lost", [
+    ("h^2", {}, Fr(1, 2500)),
+    ("delta", {"h": Fr(1, 10**4), "delta": Fr(1, 50), "b": Fr(51, 50)}, Fr(1, 50) + Fr(1, 10**8)),
+    ("rel", {"h": Fr(1, 10**4), "rel": Fr(1, 100)}, Fr(2, 100) + Fr(1, 10**8)),
+])
+def test_attained(term, change, lost):
+    """One wave K = 0 at the level -1. In the strip, with this h, delta or rel, the level reaches -1 + lost. So the claim "left of mu" is true
+    for mu just above and false for mu at 1/1.0001 of it: (C5) decides exactly there."""
+    s = FREE | change
+    assert verdict(s | {"mu": -1 + lost * Fr(10001, 10000)}) is None
+    assert verdict(s | {"mu": -1 + lost}) == "C5"                           # strict
+    assert verdict(s | {"mu": -1 + lost / Fr(10001, 10000)}) == "C5"
+    x = np.array([0, 0, float(s["h"]) / (8 / 3)**0.5])
+    H = ref.floats(s["H_rat"]) + float(s["delta"]) * np.eye(2)
+    C = float(s["rel"]) * np.diag([2.0, 8.0])
+    for factor, left in ((1.0001, 1), (1 / 1.0001, 0)):
+        assert ref.levels_left(s | {"mu": -1 + float(lost) * factor}, H, x, np.zeros(3), C) == left
+
+
+def test_attained_size_of_the_strip():
+    """N = 1: the smallest r_1', r_1, r_2 are rational numbers. Each is accepted as it is and refused divided by 1.0001."""
+    s, _ = wide_model(0, 1)
+    sharp = s | {"v": s["eta"]**2}
+    P0, Pv = (ref.blocks(sharp, (0, 0, 0))[i][0][0] for i in (1, 2))
+    parts = [[M[0][0] for M in ref.blocks(sharp, v)[5:]] for v in AT.values()]
+    sharp["r1_"], sharp["r1"] = (max(abs(N) for N, _ in parts) / P for P in (P0, Pv))
+    assert min(max(abs(x) for x in part) for part in zip(*parts)) > 0
+    sharp["r2"] = max(W for _, W in parts) / Pv * (1 + Fr(1, 10**12))       # ours rounds 1/(alpha_0 + alpha_1 T) up
+    assert verdict(sharp) is None
+    for name, tag in (("r1_", "C6"), ("r1", "C7-1"), ("r2", "C7-2")):
+        assert verdict(sharp | {name: sharp[name] / Fr(10001, 10000)}) == tag
+
+
+def test_attained_schur():
+    """Two waves of equal diagonal, coupled by 1: for |y.K| > 1 both levels have the real part -|y|^2 < mu. No r_2 is accepted."""
+    s = FREE | {"z": [(0, 0, 0), (0, 0, 16)], "X": [[Fr(1)], [Fr(-1)]], "H_rat": [[Fr(0), Fr(1)], [Fr(1), Fr(0)]], "a": Fr(1, 100), "b": Fr(3), "nu": Fr(1),
+                "h": Fr(1, 10**5), "mu": Fr(0), "sigma": Fr(1, 20), "eta": Fr(1414, 10**4), "r1_": Fr(40), "r1": Fr(40), "r2": Fr(1000)}
+    assert ref.levels_left(s, ref.floats(s["H_rat"]), np.zeros(3), np.array([0, 0, 0.99 * 0.1414 / (8 / 3)**0.5])) == 2
+    assert verdict(s) == "C7-h"
+    assert verdict(s | {"r2": Fr(49)}) == "C7-2"
+    point, family, _ = strip_case(s)
+    with refused("C7-h"):                                                   # nor does the free choice find one
+        strips.strip(point, family, ten(), strips.choose(point, family, ten()), Fr(-1, 2))
+
+
+def test_forms():
+    """delta: a pair and nu are for H, M is for H_rat. The strip pays delta in P_0; a pair proven for H_rat has to be given with b + delta."""
+    s, _ = wide_model(0, 2)
+    assert verdict(s) is None
+    assert verdict(s | {"delta": Fr(0)}) is None and verdict(s | {"delta": Fr(4)}) == "C5"
+    given = strip_case(s)[0]
+    more = strip_case(s | {"delta": s["delta"] + Fr(1, 7)})[0]
+    f = strip_case(s)[1]
+    difference = ref.add((1, given.P0(f, Fr(0))), (-1, more.P0(f, Fr(0))))
+    assert difference == [[x / 7 for x in row] for row in given.Gamma]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 7. Definite matrices
+
+
+def determinant(M):
+    """Leibniz, for a route without elimination."""
+    if not M:
+        return 1
+    return sum((-1)**k * M[0][k] * determinant([r[:k] + r[k + 1:] for r in M[1:]]) for k in range(len(M)) if M[0][k])
+
+
+def test_definite():
+    """Against exact determinants: > 0 by the leading minors, >= 0 by all principal minors. A third of the matrices is singular."""
+    rng = random.Random(5)
+    seen = dict.fromkeys(("definite", "semidefinite", "indefinite"), 0)
+    for case in range(240):
+        n = rng.randint(1, 5)
+        rank = n - (case % 3 == 0)
+        B = [[rng.randint(-3, 3) for _ in range(n)] for _ in range(rank)]
+        M = [[sum(b[i] * b[k] for b in B) for k in range(n)] for i in range(n)]
+        if case % 3 == 1:
+            i = rng.randrange(n)
+            M[i][i] -= rng.randint(1, 6)
+        minors = [determinant([[M[i][k] for k in part] for i in part]) for part in ([i for i in range(n) if mask >> i & 1] for mask in range(1, 2**n))]
+        strict = all(determinant([r[:k] for r in M[:k]]) > 0 for k in range(1, n + 1))
+        weak = all(x >= 0 for x in minors)
+        exact = [[Fr(x) for x in r] for r in M]
+        assert strips.semidefinite(exact, strict=True) == strict and strips.semidefinite(exact) == weak
+        assert bool(block.is_positive_definite(np.array(M, object))) == strict
+        seen["definite" if strict else "semidefinite" if weak else "indefinite"] += 1
+    assert min(seen.values()) > 30, seen
+    with refused("semidef"):
+        strips.semidefinite([[Fr(1), Fr(1)], [Fr(0), Fr(1)]])
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 8. Whole models: a copy of the checker with one more model, simple cubic, a given potential and the Hartree potential of rho
+
+TOY = '''
+
+# --- the toy of tests/test_rhfnband.py: simple cubic, a fixed potential on the shells `outer` and the Hartree potential of rho ---
+
+def toy(table):
+    from types import SimpleNamespace
+    from flint import arb
+    given = json.loads(table)
+    block, crystal, kappa = LOADER.get("rhfblock/kpoint.py"), crystals.sc(), Fr(given["kappa"])
+    rho = {tuple(map(int, name.split())): Fr(x) for name, x in given["rho"].items()}
+    outer = {int(name): Fr(x) for name, x in given["outer"].items()}
+    G = np.array([g for g in np.ndindex(9, 9, 9)]) - 4
+    size = (G * G).sum(1)
+    G, size = G[(size > 0) & (size <= 16)], size[(size > 0) & (size <= 16)].tolist()
+    W = np.array([round(2**44 * (outer.get(s, 0) + kappa * rho.get(tuple(g), 0) / s)) for g, s in zip(crystal.symmetry(G)[0].tolist(), size)], np.int64)
+    pot = SimpleNamespace(unit=arb(3) / 2, kappa=arb(3) / 2 * arb(kappa.numerator) / kappa.denominator, G=G, W=W, square=sum(int(x)**2 for x in W), rho=rho,
+                          delta=Fr(1, 2**36), tau=Fr(1, 2**36))
+
+    def solver(j, m, trial, N, kinetic=1.0):
+        waves, t = block.SC.waves(j, m, trial)
+        box = block.Box(block.SC, 2 * waves, G)
+        at = box.at(waves)
+        H = np.diag(t / m**2) + box.table(G, W)[at[:, None] - at[None] + box.zero] / 2.0**44
+        return np.rint(np.linalg.eigh(H)[1][:, :N] * (2**30 - 8)).astype(np.int64)
+    return Model("toy", given["N"], crystal, pot, solver)
+
+
+MODELS["toy"] = (crystals.sc, toy)
+'''
+
+
+@pytest.fixture(scope="module")
+def root(tmp_path_factory):
+    """The source files of the checker in a new directory, with the toy at the end of check.py."""
+    root = tmp_path_factory.mktemp("rhfnband")
+    for name in load.FILES:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(EXPERIMENTS / name, root / name)
+    path = root / "rhfnband" / "check.py"
+    path.write_text(path.read_text() + TOY)
+    return root
+
+
+def table(N, kappa, outer, rho):
+    return json.dumps(dict(N=N, kappa=str(kappa), outer={str(k): str(x) for k, x in outer.items()}, rho={" ".join(map(str, g)): str(x) for g, x in rho.items()})).encode()
+
+
+def largest_c(grid, g0, waves, kappa, t=Fr(1)):
+    return max(float(zone.weight(grid, n, [t], g0, waves, kappa)[t]) for n, _ in grid.find())
+
+
+def one_dimension(V, points=64, size=12):
+    """-d^2/dx^2 + 2 V cos x: mean, minimum and maximum over the zone of its three lowest bands. Float, no plane-wave cutoff that matters."""
+    n = np.arange(-size, size + 1)
+    H = [np.diag((n + k)**2.0) + V * (np.eye(len(n), k=1) + np.eye(len(n), k=-1)) for k in (np.arange(points) + 0.5) / points - 0.5]
+    levels = np.array([np.linalg.eigvalsh(h)[:3] for h in H])
+    return levels.mean(0), levels.min(0), levels.max(0)
+
+
+def separable(V=-3.5):
+    """W = 2V (cos x + cos y + cos z): the levels are sums of three levels of one dimension."""
+    mean, low, high = one_dimension(V)
+    return 3 * mean[0], 3 * high[0], 2 * low[0] + low[1]
+
+
+def two_wells(V=-1.0, points=4, cut=26):
+    """W = V on the shell |G|^2 = 2: two equal wells per cube, so two levels of the cube at k are the lowest ones of the body-centred
+    lattice at k and k + (1, 1, 1). A dense float matrix for each, on a shifted grid."""
+    g = np.array([x for x in np.ndindex(15, 15, 15)]) - 7
+    g = g[g.sum(1) % 2 == 0]
+    levels = []
+    at = [(i + 0.5) / points for i in range(points // 2)]
+    for k in ((a, b, c) for a in at for b in at for c in at if a >= b >= c):
+        weight = {1: 1, 2: 3, 3: 6}[len(set(k))]
+        for shift in (0, 1):
+            q = ((g + np.array(k) + shift)**2).sum(1)
+            G = g[q <= cut]
+            H = np.diag(q[q <= cut]) + V * (((G[:, None] - G[None])**2).sum(2) == 2)
+            levels.append([weight, *np.linalg.eigvalsh(H)[:2]])
+    w, first, second = np.array(levels).T
+    return 2 * (w @ first) / w.sum(), first.max(), second.min()
+
+
+@pytest.mark.parametrize("N, known, shells, m, eta, count", [
+    (1, separable, {1: -3.5}, 4, 0.3, dict(c=4, E=20, F=80)), (2, two_wells, {2: -1}, 4, 0.2, dict(c=4, E=20, F=80))])
+def test_known_zone_integral(root, N, known, shells, m, eta, count, tmp_path):
+    """Almost no Hartree term, and a potential whose zone integral another route gives. The enclosure contains it."""
+    code = load.Loader(root=root).get("check")
+    exact, top, over = known()
+    exact *= 2 * 1.5
+    kappa = Fr(1, 10**9)
+    text = table(N, kappa, shells, {(1, 0, 0): Fr(1, 2)})
+    grid = zone.Grid(SC, (m, m, m))
+    c = largest_c(grid, Fr(2), Fr(400), kappa)
+    size = {1: 6, 2: 12}
+    b = sum(size[s] * abs(V) for s, V in shells.items()) + 1e-3
+    cert = make.certificate("toy", N, grid, make.directions(SC, 1), mu=round(top + (over - top) * 0.35, 4), U=round(top + 0.05, 4), nu=round(over - 0.1, 4),
+                            pairs=dict(p=(0.97, b, dict(by="norm"))), energy=(eta, "p"), density=(eta, 0.01, 1, "p"), trial=(1, "p"), c_w={1: c * 1.001},
+                            cuts=dict(rho=30, g0=2, waves=400, R_energy=2000, R_density=2000, trial=30, count=count))
+    make.write(tmp_path / "cert.json", cert)
+    (tmp_path / "rho.json").write_bytes(text)
+    job = code.Job(tmp_path / "cert.json", tmp_path / "rho.json")
+    out = [json.loads(json.dumps(job.do(task, {}))) for task in job.cert.tasks()]
+    ends = code.result(job.model, job.cert, job.cutoff, dict(p=out[0]), out[1:])
+    assert ends["low_ry"] <= exact <= ends["high_ry"]
+    assert ends["high_ry"] - ends["low_ry"] < dict(((1, 0.1), (2, 2.5)))[N]
+    assert abs(3 * float(ends["ubar"]) - exact) < 0.01
