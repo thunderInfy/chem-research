@@ -17,6 +17,7 @@ import sys
 from collections import namedtuple
 from dataclasses import replace
 from fractions import Fraction as F
+from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -86,13 +87,17 @@ def parsed(reactions=REACTIONS):
 
 # --- What a checker compares a certificate with. Balls are printed with their radius. ---
 
-def seen_by_check(files, certificates=[]):  # noqa: B006, filled once with the certificates of the unchanged files
-    if not certificates:
-        base = parsed()
-        certificates += search.certify(base.thermo, reactions_of(base.mechanism))
+@cache
+def certificates():
+    """Of the unchanged files. Making them reads the parsed classes, so a test that patches such a class calls this before."""
+    base = parsed()
+    return tuple(search.certify(base.thermo, reactions_of(base.mechanism)))
+
+
+def seen_by_check(files):
     reactions = files.reactions or reactions_of(files.mechanism)
     out = {}
-    for i, certificate in enumerate(certificates):
+    for i, certificate in enumerate(certificates()):
         try:
             check.verify(certificate, files.thermo, reactions)
         except check.Rejected as err:
@@ -406,6 +411,7 @@ def test_an_entry_is_true(field, checker):
         def read(self, name):
             raise AssertionError(f"{checker} reads {field.split('.')[0]}.{name}")
         files = parsed()
+        certificates()  # not under the patch: the search may read the class, only the checker may not
         with patch.object(PARSED[field.split(".")[0]], "__getattribute__", read):
             SEEN[checker](files)
         return
