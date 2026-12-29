@@ -16,7 +16,7 @@ open then and is proven since, the strip conditions in section 9, the float gain
 no longer assumed: section 6 proves it from (C1) to (C7), and "conditional on (S)" in sections 1.3, 7 and 8 means these conditions. The symmetry has to be exact and to map the grid to itself (section 1.3). The proofs of the grid note use the cubic lattice only through a cell
 volume, a covering radius, a complete list of short vectors, and the fact that the symmetries are orthogonal and map lattice and grid to
 themselves. One bound gets sharper: Fourier coefficients that the symmetry forces to 0 may be left out of c_w (section 7.4). For hcp this makes c_w about 1.9 to
-2.6 times smaller [estimate], and the published cost estimate for hcp did not use it.
+2.6 times smaller [estimate], and brings the cost estimate for hcp from 3.9 to 3.3 CPU h with the same fine list of directions, and to 3.6 CPU h with the list a checker would use (section 10) [estimate].
 
 ## 1. Conventions and assumptions
 
@@ -677,7 +677,28 @@ Some of these are stricter than the mathematics. For example, another X in the c
 
 1. (S) is proven from (C1) to (C7) in section 6, but nobody else has read that proof yet, and no crystal has been checked against the conditions. Projectors are not covered.
 2. The gain of section 7.4 is new and matters for the cost. The second reader confirmed it, under the conditions that are now (A0) and the table of section 7.4. It makes (S) harder in one respect: for the same rel the disk of c is larger.
-3. The gain is a float number. The hcp estimate should be repeated with (Z22) before a grid is chosen.
+3. The gain is a float number. The cost below depends on it, on a density from a 4 × 4 × 3 grid, and on times per k-point measured on a shared machine.
+
+**Cost of hcp helium with the reduced c_w [estimate].** All of this is in floats, for a width of at most 1e-3 Ry per cell. η is in 1/bohr.
+
+| c_w | list of directions | mu | grid | orbits | CPU h, central (low to high) |
+|---|---|---|---|---|---|
+| all G | ℓ < 1.005 | one per k_0 | 22 × 22 × 13 | 364 | 3.9 (3.3 to 6.8) |
+| reduced | ℓ < 1.005 | one for all | 20 × 20 × 13 | 308 | 3.3 (2.8 to 5.8) |
+| reduced | the 162 vertices of 6.3, ℓ < 1.0383 | one for all | 21 × 21 × 13 | 336 | **3.6** (central case only) |
+
+**The cost of the statement in this note is the last row, 3.6 CPU h.** The first two rows use the fine list of `estimate.py`, which has not been tested in rational arithmetic; (S) as a checker would test it needs a list like the one of 6.3. It is the first of two ratios m3/m1 that the plan asks for; the second was not finished, and a cheaper grid is possible.
+
+*The gain* is the step from the first row to the second. c_w is about half as large, and the width depends on it through 2B, which falls roughly exponentially with the grid. So the factor of 2 is worth only two steps in m1. In the second row the density term is 87 % of the width, and 4A_f is 1.0e-4 of 8.8e-4 Ry. We tried 21 grids m1 × m1 × m3 with 240 to 305 orbits
+and an h at most 12 % larger, with a free mu, and none fits.
+
+*All orbits.* At rel = 0 the smallest strip over the 308 orbits, K and H is η = 0.1250, at k = (0.1, 0.35, 0.077). With the rel used it is 0.1149, at (0.2, 0.3, 0.077). Both are at most 0.5 % below the smallest one of the 12 points that the estimate had used, and the grid stays.
+
+*One mu* for all k_0 and both families, as (S) asks, costs nothing here: mu = 0.141 Ry gives the same grid as a free mu. On the real k-points of this grid any mu from −0.080 to 0.385 Ry will do for rel = 0, and from −0.068 to 0.359 with the rel used. The lower end comes from (0.25, 0.3, 0), the upper one from Γ.
+
+*(Z16) is too coarse.* With its 12 vertices the strip at 20 × 20 × 13 is 0.0987 in place of 0.1250. 4A_f alone is then about 1.5e-3 Ry, so this grid does not fit. The cost with (Z16) was not computed.
+
+*Not covered:* for the last row the strip was computed at the k_0 of the 20 × 20 × 13 grid, and c_w is the largest over the orbits of 20 × 20 × 13 and 22 × 22 × 13. Numbers and plan: [`results-reduced.toml`](../experiments/rhfstrip/results-reduced.toml), [`PLAN-reduced.md`](../experiments/rhfstrip/PLAN-reduced.md).
 
 **Added on 29 December 2026**, after the second reading: section 6 (it was an open slot), (Z28) to (Z36), and in section 9 the strip conditions and four refusals that the text used without listing them: C Γ = 1, the hypotheses of (Z11), the completeness of the finite sums, and proven upper bounds in place of rounded values.
 
