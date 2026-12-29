@@ -103,7 +103,7 @@ The local part alone has a level at −13.2 Ry, which the projectors push up. Th
 **Replacement [proven, given (A)].** Let (3)' hold at k₀ with a, b, V_nl included, and let δ = |q| d with d the joint slope at u for real q. Then at k₀ + q it holds with a' = (a − δ)/(1 + δ) and b' = b + uδ(1 + a').
 *Proof.* H(k₀+q) ≥ aD² − b + q² − δ(D² + u) and a'|D+q|² ≤ a'(D² + q² + δ(D² + u)), the latter by the kinetic slope, which is at most 1/√u; take d as the larger of the two. Subtract: the coefficient of D² is
 a − a' − δ − a'δ = 0, the rest at least −b − uδ(1 + a'). ∎ A 16³ mesh (145 orbits) covers all k. The grid goes from m = 87 to 95 and the cost from 156 to 201 CPU h [estimate], plus 1.5 to 9 for the 145 proofs; the 9 uses
-0.06 CPU h each, the hcp helium figure. That proof is with a second reader, and we use it for costs only.
+0.06 CPU h each, the hcp helium figure. That proof has since been read by a second reader and found sound; we use it for costs only.
 
 **Indefinite h.** Dropping V_nl is then not allowed; its negative part would have to be charged. The replacement and the lemmas never use the sign of h. Tests with an indefinite h, strong off-diagonal element included, pass.
 
@@ -151,6 +151,7 @@ Switching the projectors off for real is no fair comparison: in the same W the f
 
 **What a better bound could gain.** 20 CPU h allows m = 42 (1,903 orbits), so a strip of about 0.055, twice ours. The quantity that Lemma 1 bounds stays positive up to 0.142 at Γ, the smallest of four k tried
 (25 Ry, imaginary shifts), five times ours. The loss is in going through a and b. Showing that positivity directly at each k₀, with a matrix, might make argon affordable. We have not worked it out, and the extra matrix has a cost too.
+Worked out since: [`direct-strip.md`](direct-strip.md).
 
 ## The zone checker, not written
 

@@ -7,6 +7,7 @@ PLAN.md says what is computed, ../../notes/direct-strip.md states and proves the
     uv run experiments/rhfstrip/estimate.py <command>         results go to results.toml (Ry, bohr)
 """
 import os
+import pickle
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 import importlib.util
 import sys
@@ -25,7 +26,7 @@ nl = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = nl
 spec.loader.exec_module(nl)
 screen, lih, e3, TS = nl.base, nl.lih, nl.e3, nl.TS
-US = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)
+US = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0)
 TARGET = 1e-3
 
 
@@ -93,17 +94,17 @@ def table(values, u):
 
 
 def margin(p, x, h, v, nu, ab, rel=0.0, t=1.0, level=2, parts=False, joint=False):
-    """The condition of the lemma at eta^2 = v: positive means it holds. x = (mu, sigma, a, u, u1, u2). `ab`: arrays a, b with (3)'; between them b
-    is taken on the chord, which is (3)' again."""
-    mu, sigma, a, u, u1, u2 = x
-    b, N, one = np.interp(a, *ab), len(p.L), np.eye(len(p.L))
+    """The condition of the lemma at eta^2 = v: positive means it holds. x = (mu, slope, a, u, u1, u2), where slope is alpha_1 >= 0; it fixes the weight
+    sigma of (3)'. `ab`: arrays a, b with (3)'; between them b is taken on the chord, which is (3)' again."""
+    mu, slope, a, u, u1, u2 = x
+    b, one = np.interp(a, *ab), np.eye(len(p.L))
     d, d1, r = h * u**-0.5, h * table(p.d1, u1) * (not joint), (h * h + v) * table(p.r, u2)
-    slope = sigma * a - d - d1 - r - rel
+    sigma = (slope + d + d1 + r + rel) / a
     flat = (1 - sigma) * nu - sigma * b - mu - v - d * u - d1 * u1 - r * u2 - rel * t
     P0 = (mu + v - h * h - r * u2 - rel * t) * one - p.L - (r + rel) * p.tx
     w, Y = np.linalg.eigh(P0)
-    bad = min(w[0], flat, slope)
-    if w[0] <= 0 or flat <= 0 or slope < 0:
+    bad = min(w[0], flat, 1 - sigma)
+    if w[0] <= 0 or flat <= 0 or sigma > 1 or slope < 0:
         return bad - 1.0
     W = (Y / w**0.5) @ Y.conj().T
     real = h * linear_sup(p.M, W, level) if h else 0.0
@@ -112,15 +113,9 @@ def margin(p, x, h, v, nu, ab, rel=0.0, t=1.0, level=2, parts=False, joint=False
     return (real, imag) if parts else 1 - real - imag
 
 
-def unpack(p, y, nu, ab):
-    s = lambda z: 1 / (1 + np.exp(-np.clip(z, -30, 30)))
-    lo, hi = ab[0][0], ab[0][-1]
-    U = np.exp(np.clip(y[3:], np.log(0.05), np.log(200)))
-    return (p.top + (nu - p.top) * s(y[0]), s(y[1]), lo + (hi - lo) * s(y[2]), U[0], np.clip(U[1], US[0], US[-1]), np.clip(U[2], US[0], US[-1]))
-
-
 def eta_of(p, x, h, nu, ab, rel=0.0, t=1.0, level=2, joint=False, steps=16):
-    """An eta, as large as bisection finds it, for which the condition holds at eta^2 and at 0; the lemma covers all smaller ones."""
+    """An eta, as large as bisection finds it, for which the condition holds at eta^2 and at 0; the lemma covers all smaller ones. (sigma of the larger
+    eta serves at 0 too: alpha_0 and alpha_1 only grow.) A negative number if there is none."""
     zero = margin(p, x, h, 0.0, nu, ab, rel, t, level, joint=joint)
     if zero <= 0:
         return zero
@@ -131,20 +126,27 @@ def eta_of(p, x, h, nu, ab, rel=0.0, t=1.0, level=2, joint=False, steps=16):
     return lo
 
 
-START = np.array([0.3, -1.0, 0.5, np.log(6.0), np.log(4.0), np.log(2.0)])
+FINE = np.geomspace(US[0], US[-1], 60)
 
 
-def best(p, h, nu, ab, rel=0.0, t=1.0, start=None, joint=False, evals=260):
-    """(eta, x, y) with the parameters optimised; y is a start for a neighbouring problem. eta is 0 if nothing was found."""
+def unpack(p, y, nu, ab):
+    """Three parameters are searched: mu, alpha_1 and a kinetic energy tau. The rest follows. A slope s on Q costs s (nu + b)/a in height, so the best a
+    minimises (nu + b)/a, and at that energy tau a loss d(u)(T + u) is smallest at the u that minimises d(u)(tau + u); for d = 1/sqrt(u), u = tau."""
+    ratio = (nu + ab[1]) / ab[0]
+    tau = ratio.min() * np.exp(np.clip(y[2], -4, 4))
+    u1, u2 = (1.0 if d is None else FINE[np.argmin(np.interp(np.log(FINE), np.log(US), d) * (FINE + tau))] for d in (p.d1, p.r))
+    return p.top + (nu - p.top) / (1 + np.exp(-np.clip(y[0], -30, 30))), y[1]**2, ab[0][ratio.argmin()], tau, u1, u2
+
+
+def best(p, h, nu, ab, rel=0.0, t=1.0, start=None, joint=False, evals=70):
+    """(eta, x, y) with the parameters optimised; y is a start for a neighbouring problem, given up if it fails. eta is 0 if nothing was found."""
     f = lambda y: -eta_of(p, unpack(p, y, nu, ab), h, nu, ab, rel, t, 1, joint, 13)
-    found = None
-    for y0 in ([start] if start is not None else [START, START + np.array([0.5, 1.5, 0, 0, 0, 0])]):
-        o = minimize(f, y0, method="Nelder-Mead", options={"maxfev": evals, "initial_simplex": y0 + 0.5 * np.vstack([np.zeros(6), np.eye(6)]),
-                                                           "xatol": 1e-3, "fatol": 1e-6})
-        if found is None or o.fun < found.fun:
-            found = o
-    x = unpack(p, found.x, nu, ab)
-    return max(eta_of(p, x, h, nu, ab, rel, t, 3, joint), 0.0), x, found.x
+    if start is None or f(start) >= 0:
+        start = min((np.array([z, 0.03, 0.0]) for z in (-2.0, -1.2, -0.6, 0.0, 0.6, 1.2)), key=f)
+    o = minimize(f, start, method="Nelder-Mead", options={"maxfev": evals, "initial_simplex": start + np.vstack([np.zeros(3), np.diag([0.3, 0.1, 0.3])]),
+                                                          "xatol": 1e-3, "fatol": 1e-6})
+    x = unpack(p, o.x, nu, ab)
+    return max(eta_of(p, x, h, nu, ab, rel, t, 3, joint), 0.0), x, o.x
 
 
 # --- a point of a crystal ---------------------------------------------------------------------------------------------------------
@@ -220,7 +222,7 @@ class Direct(nl.Problem):
                 self.starts[i] = y
             if old is not None:
                 p.r = old
-            out.append((eta, x[0], i))
+            out.append((eta, x[0], i, x))
         return min(out)[0], max(o[1] for o in out), min(out)[2], out
 
     def strip(self):
@@ -297,7 +299,10 @@ def crystal(name, extra=()):
     """Points of the 4-grid and `extra`, at the cutoff of the stored ground states."""
     c = nl.ground(name, 80 if name == "ar" else 200, 4)
     W_r, ks = c.real_space(c.W), list(c.ks) + list(extra)
-    out = [point(c, k, W_r) for k in ks]
+    path = HERE / "cache" / f"points-{name}.pickle"                                        # git-ignored; delete it after a change of `Point`
+    out = pickle.loads(path.read_bytes()) if path.exists() else [point(c, k, W_r) for k in ks]
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(pickle.dumps(out))
     return c, ks, [p for p, _ in out], np.array([e[:c.N + 1] for _, e in out])
 
 
@@ -349,9 +354,11 @@ def hcp():
             found.append(report(name, Direct(*args, points), nl.Problem(*args), shape, loss, sec, lambda s: screen.orbits(c.ops, s), z["tau"],
                                 d * z["mismatch"], z["hours_3prime"]))
             for label in ("old", "new"):
-                found[-1][f"{name}_{label}"].insert(1, shape(found[-1][f"{name}_{label}"][0])[2])
+                row = found[-1][f"{name}_{label}"]
+                if row[0] != "none":
+                    row.insert(1, shape(row[0])[2])
         for label in ("old", "new"):
-            row = min(found, key=lambda r: r[f"{name}_{label}"][2])
+            row = min((r for r in found if r[f"{name}_{label}"][0] != "none"), key=lambda r: r[f"{name}_{label}"][3])
             out[f"{name}_{label}"] = row[f"{name}_{label}"]
             if label == "new":
                 out[f"{name}_eta_h_rel_t"], out[f"{name}_strips"] = row[f"{name}_eta_h_rel_t"], row[f"{name}_strips"]
@@ -365,7 +372,7 @@ def argon():
     c, ks, points, levels = crystal("ar", EXTRA)
     cs, joint = list(zip(TS, z["slopes"]["c_w"])), [(t, t**-0.5) for t in np.geomspace(1, 40, 25)]
     ds = list(zip(TS, nl.slopes(c, TS, 0.1)))                                               # Lemma 2 at the larger |zeta|
-    out = {"slopes_at_0.1": [d for _, d in ds], "d1": np.max([p.d1 for p in points], 0), "r": np.max([p.r for p in points], 0)}
+    out = {"slopes_at_tenth": [d for _, d in ds], "d1": np.max([p.d1 for p in points], 0), "r": np.max([p.r for p in points], 0)}
     cases = {"low": (nxt, 1.0, 0.0, sec / 2, 1.0), "central": (nxt - 0.01, 1.01, e, sec, 1.0), "high": (nxt - 0.02, 1.05, e, 2 * sec, 1.5)}
     fcc = (lambda m: (m,) * 3, lambda s: lih.orbits(s[0]))
     for name, (nu, f, loss, seconds, r) in cases.items():
@@ -390,10 +397,23 @@ def table_of_strips():
     rows = p.etas(p.h)[3]
     zero = p.etas(0.0)[3]
     for k, row, z, l, q in zip(ks, rows, zero, levels, points):
-        x, y = margin(q, best(q, p.h, nu, p.pairs)[1], p.h, row[0]**2, nu, p.pairs, parts=True)
+        x, y = margin(q, row[3], p.h, row[0]**2, nu, p.pairs, level=3, parts=True) if row[0] > 0 else (np.nan, np.nan)
         print(k, "eta", round(row[0], 4), "h = 0:", round(z[0], 4), "mu", round(row[1], 3), "levels", l.round(4), "real, imaginary part", round(x, 3), round(y, 3))
     save(f"points-{name}-{m}", {"h": p.h, "k": [str(k) for k in ks], "eta": [r[0] for r in rows], "eta_h0": [r[0] for r in zero], "mu": [r[1] for r in rows]})
 
 
+def more_points():
+    """The strip at k-points outside the sample, for the grid the central case ends with: is the smallest one really in the sample?"""
+    name, t = sys.argv[2], 1 / 3
+    if name == "ar":
+        ks, m, nu, ab = [(0.02, 0, 0), (0.02, 0.02, 0), (0.05, 0.02, 0), (0.25, 0.5, 0.75), (0.375, 0.375, 0.75)], 54, nl.levels_ar()[1] - 0.01, nl.table_ab(1.01)
+    else:
+        ks, m, nu, ab = [(t, t, 0), (t, 2 * t, 0), (0.3, 0.3, 0), (0.2, 0.2, 0), (0.4, 0.2, 0), (t, t, 0.5), (0, 0.5, 0.5)], 22, 0.625, [(0.3, 1.17), (0.7, 5.77)]
+    c = nl.ground(name, 80 if name == "ar" else 200, 4)
+    W_r = c.real_space(c.W)
+    p = Direct(c.A, c.N, 0.0, nu, ab, [], [point(c, k, W_r)[0] for k in ks]).on(screen.mesh(c.A, m, screen.third(c.A, m)))
+    save(f"more-{name}-{m}", {"h": p.h, "k": [str(k) for k in ks], "eta": [r[0] for r in p.etas(p.h)[3]], "eta_h0": [r[0] for r in p.etas(0.0)[3]]})
+
+
 if __name__ == "__main__":
-    {"helium": helium, "hcp": hcp, "argon": argon, "strips": table_of_strips}[sys.argv[1]]()
+    {"helium": helium, "hcp": hcp, "argon": argon, "strips": table_of_strips, "more": more_points}[sys.argv[1]]()

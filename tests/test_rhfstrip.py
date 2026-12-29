@@ -103,7 +103,7 @@ def test_never_above_the_true_strip(kind, which):
     case, rng = random_case(which) if kind == "random" else crystal_case(kind, which)
     p, h = case.p, 0.02
     for rel, t in ((0.0, 1.0), (0.004, 2.0)):
-        eta, x, _ = s.best(p, h, case.nu, case.ab, rel, t, evals=60 if kind == "argon" else 40)
+        eta, x, _ = s.best(p, h, case.nu, case.ab, rel, t, evals=40)
         assert eta > 0.01
         w = (case.T + t)**0.5
         for i, zeta in enumerate(balls(h, 0.9999 * eta, rng, 20)):
@@ -145,7 +145,7 @@ def test_wrong_signs_and_dropped_terms_are_caught():
     assert abs(case.holds(1j * right * y, mu)[0]) < 1e-9                           # sharp here, so every error on the bad side shows
     x = (mu, 0.0, 0.5, 50.0, 1.0, 1.0)
     assert s.eta_of(case.p, x, 0.0, case.nu, case.ab, steps=30) == pytest.approx(right, abs=1e-6)       # the same condition in the estimator
-    assert 0 < s.eta_of(case.p, (mu, 0.3, 0.5, 1.2, 1.0, 1.0), 0.03, case.nu, case.ab) <= broken(case, mu, 0.03)
+    assert 0 < s.eta_of(case.p, (mu, 0.05, 0.5, 1.2, 1.0, 1.0), 0.03, case.nu, case.ab) <= broken(case, mu, 0.03)
     assert case.holds(1j * broken(case, mu, 0.0, sign_q=-1) * y, mu)[0] < -1e-3    # + eta^2 on Q
     h = 0.03
     good, bad = broken(case, mu, h), broken(case, mu, h, real=False)

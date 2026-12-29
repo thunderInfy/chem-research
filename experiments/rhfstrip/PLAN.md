@@ -46,3 +46,13 @@ If the proof breaks and cannot be repaired, no estimate is made and the note say
 ## What we expect
 S = sgn(H − mu) allows 0.142 at Γ of argon for imaginary shifts, against 0.027 for (5)'. A grid of 42³ would be 20 CPU h. We expect a strip of 0.05 to 0.09 at that grid, so an outcome near the
 limit; for helium a smaller gain, since its trial vector is flat and its gap wide. The part most likely to go wrong is the sup over e with four levels, and R.
+
+## Changes
+All made on 2026-12-29. The bound itself, the inputs and the rule are unchanged.
+
+- **Search of the parameters, after a first table of argon at m = 42 had been seen.** The search over six free parameters got stuck where the condition fails: at Γ it returned a strip of 0 where
+  0.032 exists. Now mu, α₁ and one kinetic energy are searched and the others follow in closed form. Every choice of parameters is valid, so this can only find more of the strip that the lemma gives.
+- The table of the constants of V_nl over u goes to 64 Ry instead of 32.
+- The B part of the width is optimised at the k0 with the smallest strip and then evaluated at all k0.
+- Levels of the recomputed argon ground state against the stored ones at Γ, X and L: largest difference 1.02e-5 Ry, a hair above the 1e-5 asked for, and the same as in the earlier comparison.
+- Outcome against the expectation: at m = 42 the smallest strip of argon is 0.035, below the 0.05 to 0.09 we expected, because of the real shift. Helium gained more than we expected.
