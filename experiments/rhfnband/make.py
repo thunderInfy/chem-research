@@ -102,12 +102,9 @@ def hcp(load, m=(21, 21, 13), c_w=None):
     grid = zone.Grid(crystal, m)
     up = lambda x: Fr(int(np.ceil(x / u * 10**9)) + 1, 10**9)                 # b: rounded up; so are nu and, away from 0, -U
     t = Fr(round(10**4 / u), 10**4)                                           # 1 Ry
-    if c_w is None:                                                           # the largest c_k at some orbits, and 1 % more
-        orbits, kappa = grid.find(), Fr(float((8 * np.pi / (np.sqrt(0.5) * float(kp.A2)**1.5)) / u))
-        c_w = 0.0
-        for n, _ in orbits[::len(orbits) // 12]:
-            c_w = max(c_w, float(zone.weight(grid, n, [t], Fr(4), Fr(400), kappa)[t]))
-        c_w = round(1.01 * c_w, 5)
+    if c_w is None:                                                           # the largest c_k over all orbits, and 1 % more
+        pot = kp.Potential({}, g2=4, far=None)                                # for its kappa only, scaled as in check.Model
+        c_w = round(1.01 * max(float(zone.weight(grid, n, [t], Fr(4), Fr(400), pot.kappa / pot.unit)[t]) for n, _ in grid.find()), 5)
     kinetic = {x: {"by": "blocks", "E": y["E"], "F": y["F"], "floor": y["floor"], "c": y["c"], "s": y["s"], "part": y["part"]} for x, y in kp.KINETIC.items()}
     return certificate("hcp-helium", 2, grid, directions(crystal, 2), mu=0.14415158 / u, U=-up(0.083), nu=up(0.625),
                        pairs={"low": (Fr("0.3"), up(1.17), kinetic["0.3"]), "high": (Fr("0.7"), up(5.77), kinetic["0.7"])},
