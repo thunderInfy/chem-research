@@ -590,9 +590,23 @@ def test_without_asserts_and_with_two_processes():
     assert script(["-O"], jobs=2, move=0.001).startswith("REJECTED")
 
 
-def test_a_process_that_dies_gives_no_verdict():
-    """The pool never hears of the lost subinterval and waits: no verdict, but no end either (a finding, not a hole)."""
-    assert script(jobs=2, victim=3, timeout=15) == ""
+@pytest.mark.parametrize("victim", [0, 3, 7])
+def test_a_process_that_dies_gives_no_verdict(victim):
+    """multiprocessing.Pool never hears of a lost subinterval and waits for ever."""
+    assert script(jobs=2, victim=victim, timeout=15) == f"REJECTED a process died before it finished subinterval {victim}\n"
+
+
+def test_a_process_that_dies_ends_the_program(program, monkeypatch):
+    good, run = program
+    parent, original = os.getpid(), cf.local
+
+    def local(model, chain, k):
+        if k == 5 and os.getpid() != parent:
+            os._exit(0)  # not even a bad exit code
+        return original(model, chain, k)
+    monkeypatch.setattr(cf, "local", local)
+    passed, out = run(json.dumps(good), "--jobs", "2")
+    assert not passed and "a process died before it finished subinterval 5" in out
 
 
 # --- The equations and the reading of the mechanism ---

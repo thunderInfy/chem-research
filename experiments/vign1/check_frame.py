@@ -38,6 +38,7 @@ chemcert.source; python-flint; Python; and that NumPy stores and returns the dou
 underflow)."""
 import argparse
 import base64
+import contextlib
 import json
 import lzma
 import math
@@ -47,6 +48,7 @@ import sys
 import time
 from fractions import Fraction
 from math import comb
+from multiprocessing.connection import wait
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -445,11 +447,51 @@ def march(chain, start, results, target, a, b):
     return margins
 
 
-SHARED = {}  # for the processes of `examine`
+def _work(function, numbers, reader, writer):
+    """One of the processes of `in_order`. A failure is its last message; an error that is not one of FAILURES ends it without."""
+    reader.close()
+    for k in numbers:
+        try:
+            result = function(k)
+        except (Rejected, *FAILURES) as error:
+            writer.send(Rejected(single.reason(error)))
+            return
+        writer.send(result)
 
 
-def _local(k):
-    return local(SHARED["model"], SHARED["chain"], k)
+def in_order(function, count, jobs):
+    """function(0), ..., function(count - 1), computed by `jobs` processes. Raises Rejected in the turn of a k that failed, and as soon
+    as a process has died. That shows because each has a pipe of its own, and nobody else holds the end it writes to: the pipe ends.
+    (multiprocessing.Pool would wait for ever.)"""
+    context, processes, owed, done = multiprocessing.get_context("fork"), [], {}, {}
+    try:
+        for i in range(min(jobs, count)):
+            reader, writer = context.Pipe(duplex=False)
+            numbers = range(i, count, jobs)
+            process = context.Process(target=_work, args=(function, numbers, reader, writer), daemon=True)
+            process.start()
+            writer.close()  # before the next process starts, which would inherit it
+            processes.append(process)
+            owed[reader] = list(reversed(numbers))
+        for k in range(count):
+            while k not in done:
+                for reader in wait(list(owed)):
+                    try:
+                        result = reader.recv()
+                    except (EOFError, OSError) as error:
+                        raise Rejected(f"a process died before it finished subinterval {owed[reader][-1]}") from error
+                    done[owed[reader].pop()] = result
+                    if not owed[reader] or isinstance(result, Rejected):
+                        del owed[reader]
+            result = done.pop(k)
+            if isinstance(result, Rejected):
+                raise result
+            yield result
+    finally:
+        for process in processes:
+            process.terminate()
+        for process in processes:
+            process.join()
 
 
 def examine(model, certificate, target, jobs=1):
@@ -457,12 +499,12 @@ def examine(model, certificate, target, jobs=1):
     chain = Chain(certificate, len(model.start))
     a, b = certificate["a"], certificate["b"]
     require(type(a) is int and type(b) is int and 0 <= a <= b, "the interval [a, b]")
-    count = range(len(chain.where))
+    require(jobs >= 1, "the number of processes")
+    count = len(chain.where)
     if jobs == 1:
-        return march(chain, model.start, (local(model, chain, k) for k in count), target, a, b)
-    SHARED.update(model=model, chain=chain)
-    with multiprocessing.get_context("fork").Pool(jobs) as pool:
-        return march(chain, model.start, pool.imap(_local, count), target, a, b)
+        return march(chain, model.start, (local(model, chain, k) for k in range(count)), target, a, b)
+    with contextlib.closing(in_order(lambda k: local(model, chain, k), count, jobs)) as results:
+        return march(chain, model.start, results, target, a, b)
 
 
 def check(certificate, mechanism, thermo, jobs=1):
