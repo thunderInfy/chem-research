@@ -33,3 +33,16 @@ All of it goes to `results-reduced.toml`; `results.toml` stays as it is. Everyth
 
 ## What we expect
 A_f does not depend on c_w. If it is what limits the grid, the gain is small. We expect 18 to 21 in place of 22, and 2.5 to 3.5 CPU h.
+
+## Added 2026-12-29, while the control ran and before any other number
+Writing section 6 of the note showed two things that the estimate leaves out. Both make the grid larger, so they are computed too:
+
+5. **One mu.** `estimate.py` takes at each k0 the mu that is best there. (S) of the note has one mu for all k0, for the energy (rel = 0) and the density
+   (rel > 0), at v = eta² and not only at v = 0. The three cases are repeated with this, at every orbit of the grid of step 4, starting from the grids of
+   step 3 and raising m until the width fits. The mu is the one with the largest strip at rel = 0; another choice might do slightly better.
+6. **The list of directions.** The estimate uses a list with vertices of length at most 1.005. The central case of step 5 is repeated with (Z16), 12 vertices
+   of length 1.27, and with the 162 vertices of section 6.3, length 1.04.
+
+Step 4 repeats the central case with those points of the whole grid that have the smallest strips (15 for rel = 0, 15 for the chosen rel) or end an interval of
+mu, not with all of them: the others do not enter a minimum. It does so whether or not the smallest strip is below that of the sample. Both costs are
+reported, with a free mu (comparable to the old number) and with one mu (what (S) needs). The second is the cost of the statement in the note.

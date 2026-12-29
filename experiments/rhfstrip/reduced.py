@@ -8,7 +8,8 @@ PLAN-reduced.md says what is computed. The strip, the box and the search are tho
     uv run experiments/rhfstrip/reduced.py constants <m1> <m3>     c_w over the orbits of a grid
     uv run experiments/rhfstrip/reduced.py control                 the old rows with the old c_w
     uv run experiments/rhfstrip/reduced.py cases                   c_w only, then the wider search
-    uv run experiments/rhfstrip/reduced.py whole <m1> <m3>         strip and mu at every orbit; the central case again with these points
+    uv run experiments/rhfstrip/reduced.py whole <m1> <m3>         strip and mu at every orbit; the central case again with the worst of these points
+    uv run experiments/rhfstrip/reduced.py onemu <m1> <m3> <list>  the same with one mu for all k0 and both terms, as (S) asks; list: fine, Z16 or 162
 """
 import contextlib
 import importlib.util
@@ -19,6 +20,8 @@ import tomllib
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import minimize, minimize_scalar
+from scipy.spatial import ConvexHull
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("rhfstrip_estimate", HERE / "estimate.py")
@@ -98,6 +101,82 @@ class Wide(es.Direct):
         return value
 
 
+def best_at(p, mu, h, nu, ab, rel, t, start=None):
+    """es.best for a given mu: (eta, x, y), searched over alpha_1 and the kinetic energy tau."""
+    ratio = (nu + ab[1]) / ab[0]
+    x = lambda y: (mu, y[0]**2, ab[0][ratio.argmin()], ratio.min() * math.exp(min(max(y[1], -4), 4)), 1.0, 1.0)
+    f = lambda y: -es.eta_of(p, x(y), h, nu, ab, rel, t, 1, False, 13)
+    if start is None or f(start) >= 0:
+        start = min((np.array(y) for y in ((0.03, 0.0), (0.1, 0.0), (0.03, 1.0), (0.1, -1.0), (0.2, 0.0))), key=f)
+    o = minimize(f, start, method="Nelder-Mead", options={"maxfev": 40, "initial_simplex": start + np.array([[0, 0], [0.08, 0], [0, 0.3]]), "xatol": 1e-3, "fatol": 1e-6})
+    return max(es.eta_of(p, x(o.x), h, nu, ab, rel, t, 3), 0.0), x(o.x), o.x
+
+
+class OneMu(Wide):
+    """(S) as section 6.4 asks for it: one mu at every k0, the same for the energy and the density. mu is chosen for the largest strip with rel = 0.
+    It is searched with the points that limit it (`active`) and then tried at all."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.active, self.at = list(range(0, len(self.points), max(1, len(self.points) // 10))), {}
+
+    def etas(self, h, rel=0.0, t=1.0, which=None, mu=None):
+        mu, out = self.fixed if mu is None else mu, []
+        for i in which if which is not None else range(len(self.points)):
+            eta, x, y = best_at(self.points[i], mu, h, self.nus[i], self.pairs, rel, t, self.at.get(i))
+            if eta > 0:
+                self.at[i] = y
+            out.append((eta, mu, i, x))
+        return min(out)[0], mu, min(out)[2], out
+
+    def energy_part(self):
+        lo, hi = self.common_mu(self.h)
+        self.eta = 0.0
+        if lo >= hi:
+            return np.inf
+        while True:
+            f = lambda mu: -self.etas(self.h, which=self.active, mu=mu)[0]
+            o = minimize_scalar(f, bounds=(lo, hi), method="bounded", options={"xatol": 2e-3, "maxiter": 14})
+            self.fixed = float(o.x)
+            self.eta, _, self.worst, rows = self.etas(self.h)
+            new = [r[2] for r in sorted(rows)[:5] if r[2] not in self.active]
+            if self.eta >= -o.fun * 0.999 or not new:
+                break
+            self.active += new
+        return self.N * self.around(self.eta, self.fixed)[0] * self.lattice_sum(self.eta) if self.eta > 0 else np.inf
+
+    def strip(self):
+        return max(-minimize_scalar(lambda mu: -self.etas(0.0, which=self.active, mu=mu)[0], bounds=(TOP, NU), method="bounded", options={"maxiter": 14}).fun, 0.0)
+
+
+# (Z16): 8 v_1 ... 8 v_6, one of each pair of opposite vertices
+Z16 = [(6, 0, 5), (0, 6, 5), (-6, -6, 5), (-10, 0, 1), (0, -10, 1), (10, 10, 1)]
+
+
+def use_list(c, name):
+    """Put the vertices of the note in place of the fine ones of estimate.py: those of (Z16), or the 162 of section 6.3. A dual vector epsilon of the note is the
+    Cartesian vector e with K.e = z.epsilon in scaled units."""
+    if name == "fine":
+        return
+    B = c.B / 1.4419**0.5
+    assert np.allclose(B @ B.T, [[4 / 3, 2 / 3, 0], [2 / 3, 4 / 3, 0], [0, 0, 3 / 8]], atol=1e-3)
+    B = np.linalg.cholesky(np.array([[4 / 3, 2 / 3, 0], [2 / 3, 4 / 3, 0], [0, 0, 3 / 8]]))  # the same up to a rotation, for the lengths
+    v = np.array(Z16 + [tuple(-x for x in y) for y in Z16]) / 8
+    unit = lambda v: v / np.linalg.norm(np.linalg.solve(B, v.T), axis=0)[:, None]
+    if name == "162":
+        for _ in range(2):
+            v = unit(v)
+            tri = ConvexHull(np.linalg.solve(B, v.T).T).simplices
+            v = np.concatenate([v, np.unique(np.concatenate([unit(v[tri[:, i]] + v[tri[:, j]]) for i, j in ((0, 1), (1, 2), (0, 2))]).round(12), axis=0)])
+        v = np.rint(1.024 * 48 * v) / 48
+    length = np.linalg.norm(np.linalg.solve(B, v.T), axis=0).max()
+    assert len(v) == {"Z16": 12, "162": 162}[name] and length < {"Z16": 1.2666, "162": 1.0383}[name]
+    e = np.linalg.solve(c.B / 1.4419**0.5, v.T).T
+    e = e[np.sign(e.round(9)) @ np.array([9, 3, 1]) > 0]
+    assert 2 * len(e) == len(v)
+    es.vertices = lambda level: e
+
+
 def inputs():
     z = tomllib.loads((HERE.parent / "rhfhcp" / "results.toml").read_text())
     s, e = z["seconds"], z["width_6N"]
@@ -105,8 +184,8 @@ def inputs():
     return z, cases
 
 
-def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2)):
-    """The rows of estimate.hcp for given (t, c_w), with the parts of the width."""
+def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2), start=None):
+    """The rows of estimate.hcp for given (t, c_w), with the parts of the width. start: {case: {ratio: m}}, a grid known to be too small or just enough, in place of the bisection."""
     z, cases = inputs()
     natural, out = screen.third(c.A, 1000) / 1000, {}
     for name in names:
@@ -116,7 +195,7 @@ def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2)):
             p = cls(c.A, 2, TOP, NU, PAIRS, [(t, x * f) for t, x in cs], points)
             shape = lambda m: screen.mesh(c.A, m, screen.third(c.A, m, ratio * natural))
             args = (loss, z["tau"], d * z["mismatch"])
-            m = es.smallest(p, args[0], shape, *args[1:])
+            m = start[name].get(ratio) if start else es.smallest(p, args[0], shape, *args[1:])
             if not m:
                 continue
             w = es.width(p, shape(m), *args, True)
@@ -124,12 +203,13 @@ def run(c, points, cs, names, cls=es.Direct, ratios=(0.9, 1.0, 1.1, 1.2)):
                 m += 1
                 w = es.width(p, shape(m), *args, True)
             n = screen.orbits(c.ops, shape(m))
-            rows.append({"grid": [m, shape(m)[2], n, n * sec / 3600 + z["hours_3prime"], w[2]], "parts": [w[0], w[1], nl.e3.alpha(p, loss)],
-                         "eta_h_rel_t": [p.eta, p.h, *p.choice[:2]], "strip": p.strip(), "mu": list(p.common_mu(p.h)), "mu_rel": list(p.common_mu(p.h, *p.choice[:2]))})
+            rows.append({"ratio": ratio, "grid": [m, shape(m)[2], n, n * sec / 3600 + z["hours_3prime"], w[2]], "parts": [w[0], w[1], nl.e3.alpha(p, loss)],
+                         "eta_h_rel_t": [p.eta, p.h, *p.choice[:2]], "strip": p.strip(), "mu": list(p.common_mu(p.h)), "mu_rel": list(p.common_mu(p.h, *p.choice[:2]))} | ({"the_mu": p.fixed} if cls is OneMu else {}))
             print(name, ratio, rows[-1]["grid"], rows[-1]["parts"], rows[-1]["eta_h_rel_t"], flush=True)
         if not rows:
             out[f"{name}_grid"] = ["none"]
             continue
+        out[f"{name}_ratio_m"] = [[r["ratio"], r["grid"][0]] for r in rows]
         row = min(rows, key=lambda r: r["grid"][3])
         out |= {f"{name}_{x}": row[x] for x in row}
     return out
@@ -204,6 +284,8 @@ def main(command, *shape):
         save("wider_search", run(c, points, slopes(MORE_TS), ("low", "central", "high"), Wide))
     elif command == "whole":
         whole(c, *shape)
+    elif command == "onemu":
+        onemu(c, *shape)
     else:
         raise SystemExit(__doc__)
 
@@ -214,19 +296,34 @@ def whole(c, m, m3):
     rel, t = row["central_eta_h_rel_t"][2:]
     p = es.Direct(c.A, 2, TOP, NU, PAIRS, [], points).on((m, m, m3))
     name = lambda i: str(tuple(round(float(x), 4) for x in ks[i]))
-    out = {"shape": [m, m, m3], "orbits": len(ks) - 3, "h": p.h, "rel": rel, "t": t, "highest_occupied": levels[:, 1].max(), "lowest_empty": levels[:, 2].min()}
+    sample = es.Direct(c.A, 2, TOP, NU, PAIRS, [], es.crystal("he-hcp", es.EXTRA)[2]).on((m, m, m3))
+    out = {"sample_smallest_eta": sample.etas(p.h)[0], "sample_smallest_eta_rel": sample.etas(p.h, rel, t)[0]}
+    worst = set()
+    out |= {"shape": [m, m, m3], "orbits": len(ks) - 3, "h": p.h, "rel": rel, "t": t, "highest_occupied": levels[:, 1].max(), "lowest_empty": levels[:, 2].min()}
     for label, args in (("", ()), ("_rel", (rel, t))):
         rows = p.etas(p.h, *args)[3]
         eta = np.array([r[0] for r in rows])
         mus = [es.mu_interval(q, p.h, NU, p.pairs, *args) for q in points]
         lo, hi = max(range(len(ks)), key=lambda i: mus[i][0]), min(range(len(ks)), key=lambda i: mus[i][1])
+        worst |= {lo, hi, *map(int, eta.argsort()[:15])}
         out |= {f"smallest_eta{label}": eta.min(), f"smallest_eta{label}_k": name(eta.argmin()), f"smallest_eta{label}_five": [name(i) for i in eta.argsort()[:5]],
                 f"eta{label}_five": np.sort(eta)[:5], f"mu{label}": [mus[lo][0], mus[hi][1]], f"mu{label}_k": [name(lo), name(hi)]}
     print(out, flush=True)
     save(f"whole-{m}-{m3}", out)
-    # The central case again with all orbits in place of the sample.
-    save(f"central_all_orbits-{m}-{m3}", run(c, points, slopes(MORE_TS), ("central",), Wide))
+    # The central case again, with the points of all orbits that have the smallest strips or end the interval of mu in place of the sample.
+    save(f"central_all_orbits-{m}-{m3}", run(c, [points[i] for i in sorted(worst)], slopes(MORE_TS), ("central",), Wide))
+
+
+def onemu(c, m, m3, name):
+    """The three cases with one mu, at every orbit of the grid m x m x m3 (the k0 of larger grids lie between them). Starts at the grids of wider_search."""
+    use_list(c, name)
+    _, points, _ = bands(c, m, m3)
+    old = stored()["wider_search"]
+    start = {x: dict(old[f"{x}_ratio_m"]) for x in ("low", "central", "high")}
+    if name != "fine":
+        start = {"central": start["central"]}
+    save(f"one_mu-{name}", run(c, points, slopes(MORE_TS), list(start), OneMu, start=start))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], *map(int, sys.argv[2:]))
+    main(sys.argv[1], *(int(x) if x.isdigit() and i < 2 else x for i, x in enumerate(sys.argv[2:])))
