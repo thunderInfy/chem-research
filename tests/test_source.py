@@ -65,6 +65,8 @@ def test_a_source_is_the_file(tmp_path):
     source = Source.read(file)
     assert Source.read(source) is source and str(source) == str(file)
     assert source.columns == file.read_text(encoding="latin-1") == "a\nb\nc\xe9\n"
+    with pytest.raises(UnicodeDecodeError):  # a command says in its own words that its file is not UTF-8
+        source.text
 
 
 FILES = "certificate.json", "mech.txt", "thermo.txt", "transport.txt"

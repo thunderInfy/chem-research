@@ -413,8 +413,13 @@ def thermo_of(source, duplicates=None, repair_columns=False, skip_unreadable=Fal
     """Read a thermo file, a Source; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
     if _is_yaml(source.path, duplicates or repair_columns or skip_unreadable):
         from chemcert.yaml_reader import read_yaml
+        try:
+            text = source.text
+        except UnicodeDecodeError as err:
+            line = source.data.count(b"\n", 0, err.start) + 1
+            raise InputError(f"line {line}: not UTF-8 text (byte 0x{source.data[err.start]:02x})", source.path) from None
         with source.named():
-            return read_yaml(source.text)
+            return read_yaml(text)
     with source.named():
         return read_chemkin(source.columns, duplicates, repair_columns, skip_unreadable)
 

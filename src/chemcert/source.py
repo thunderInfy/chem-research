@@ -70,11 +70,8 @@ class Source:
 
     @property
     def text(self):
-        try:
-            return self._decoded("utf-8")
-        except UnicodeDecodeError as err:
-            line = self.data.count(b"\n", 0, err.start) + 1
-            raise InputError(f"line {line}: not UTF-8 text (byte 0x{self.data[err.start]:02x})", self.path) from None
+        """The text of a UTF-8 file. Other bytes are a UnicodeDecodeError, which each reader puts into its own words."""
+        return self._decoded("utf-8")
 
     def _decoded(self, encoding):
         """With every line ended by \\n, as `open` in text mode gives it."""
