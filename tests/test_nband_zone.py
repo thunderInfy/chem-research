@@ -1,4 +1,5 @@
-"""The formulas of notes/nband-zone.md: covering radii, tails, the triangles for hcp, the density of a trial state that is not orthonormal.
+"""The formulas of notes/nband-zone.md: covering radii, tails, the triangles for hcp, the density of a trial state that is not orthonormal,
+the grids and phases that the symmetry allows, the units of a test function, the contour of the aliasing bound.
 Every bound is also tried with a wrong constant, which must fail. There is no zone checker yet; the functions here are for the tests."""
 import importlib.util
 from fractions import Fraction as Fr
@@ -91,6 +92,148 @@ def test_operations_keep_the_metric_and_the_grid():
         M = M.tolist()
         assert all(form(A, [dot(z, c) for c in zip(*M)]) == form(A, z) for z in product((-1, 0, 1, 2), repeat=3))
         assert M[0][2] == M[1][2] == M[2][0] == M[2][1] == 0 and abs(M[2][2]) == 1
+
+
+# --- the symmetry of the grid and the phases --------------------------------------------------------------------------------------
+
+HCP = [(M.tolist(), int(flip)) for M, flip in kp.GROUP]
+
+
+def times(z, M):
+    return tuple(dot(z, c) for c in zip(*M))
+
+
+def grid_problem(m, d, group=HCP):
+    """None if all operations map d + L to itself, L = the (j_1/m_1, j_2/m_2, j_3/m_3) with integer j; else what is wrong. (Z4b)"""
+    def inside(x):
+        return all((Fr(c) * n).denominator == 1 for c, n in zip(x, m))
+    for M, _ in group:
+        if not all(inside(times([Fr(int(i == j), m[i]) for j in range(3)], M)) for i in range(3)):
+            return "lattice"
+        if not inside([a - b for a, b in zip(times(d, M), d)]):
+            return "shift"
+    return None
+
+
+def grid(m, d):
+    return {tuple((Fr(j, n) + s) % 1 for j, n, s in zip(J, m, d)) for J in product(*map(range, m))}
+
+
+def test_which_grids_the_hcp_operations_allow():
+    q, h = Fr(1, 4), Fr(1, 2)
+    for m1, m3 in ((1, 1), (3, 2), (4, 3), (41, 24)):
+        assert grid_problem((m1, m1, m3), (0, 0, 0)) is None
+        assert grid_problem((m1, m1, m3), (0, 0, h / m3)) is None           # half a step along 3
+        assert grid_problem((m1, m1, m3), (0, 0, q / m3)) == "shift"        # a quarter of a step
+        assert grid_problem((m1, m1, m3), (h / m1, 0, 0)) == "shift"
+    assert grid_problem((1, 1, 1), (q, 0, q)) == "shift"
+    assert grid_problem((2, 3, 1), (0, 0, 0)) == "lattice"
+    for m1, m3 in ((1, 1), (2, 1), (1, 2)):                                 # against the images of the points, and against (Z4c)
+        for d in product([Fr(i, 12) for i in range(0, 12, 2)] + [q], repeat=3):
+            m, K = (m1, m1, m3), grid((m1, m1, m3), d)
+            allowed = grid_problem(m, d) is None
+            assert allowed == all((x * n).denominator == 1 for x, n in zip(d, (m1, m1, 2 * m3)))
+            assert allowed == all({tuple(x % 1 for x in times(k, M)) for k in K} == K for M, _ in HCP)
+
+
+def phase_problem(group, chi):
+    """None if the signs chi(g, G) belong to operations of a crystal, on a box of G; else the condition of (Z4a) that fails."""
+    box = list(product(range(-2, 3), range(-1, 2), range(-2, 3)))
+    number = {str(M): g for g, M in enumerate(group)}
+    for g, M in enumerate(group):
+        for G, H in product(box, box[::7]):
+            if chi(g, tuple(a - b for a, b in zip(G, H))) != chi(g, G) * chi(g, H):         # real, so no conjugate
+                return "differences"
+        for h, M2 in enumerate(group):
+            gh = number[str([list(times(row, M2)) for row in M])]
+            if any(chi(gh, G) != chi(g, G) * chi(h, times(G, M)) for G in box[::3]):
+                return "products"
+    return None
+
+
+def test_the_phases_are_characters():
+    group = [M for M, _ in HCP]
+    assert phase_problem(group, lambda g, G: (-1)**(HCP[g][1] * G[2] % 2)) is None
+    for wrong in range(0, 24, 5):                                           # one flag changed
+        assert phase_problem(group, lambda g, G: (-1)**((HCP[g][1] + (g == wrong)) * G[2] % 2)) == "products"
+
+    # an involution with S = 1 and the sign -1 at +-2 e_1 only: it keeps a W that lives on +-e_1, but not the density of that W
+    def spurious(G):
+        return -1 if G in ((2, 0, 0), (-2, 0, 0)) else 1
+    assert all(spurious(G)**2 == 1 for G in product(range(-3, 4), repeat=3)) and spurious((1, 0, 0)) == spurious((-1, 0, 0)) == 1
+    assert phase_problem([[[1, 0, 0], [0, 1, 0], [0, 0, 1]]], lambda g, G: spurious(G)) == "differences"
+    v, n = 1e-3, np.arange(-5, 6)
+    x = np.linalg.eigh(np.diag(n * n * 1.0) + v * (np.eye(11, k=1) + np.eye(11, k=-1)))[1][:, 0]
+    assert abs(2 * (x[2:] * x[:-2]).sum() / v**2 - 3) < 1e-4                # 2 for the spin; the sign would force 0
+
+
+def test_a_moved_grid_breaks_the_symmetry():
+    """One point k = (1/4, 0, 1/4), N = 2, W = lambda V with the symmetry of hcp: at the forced zero e_3 the density is not 0."""
+    A, e3, V = METRIC["hcp"], (0, 0, 1), {}
+
+    def add(*v):
+        return tuple(map(sum, zip(*v)))
+    for h, j in product((-1, 0, 1), repeat=2):
+        if h * h + h * j + j * j == 1:
+            s = 1 if (h + 2 * j) % 3 == 1 else -1
+            V.update({(h, j, 2): 1, (h, j, -2): 1, (h, j, 1): s, (h, j, -1): -s})
+    assert len(V) == 24 and all(V[times(G, M)] == (-1)**(flip * G[2] % 2) * x for G, x in V.items() for M, flip in HCP)
+    assert kp.symmetry(np.array([e3]))[2][0]
+
+    def second_order(k):
+        """The coefficient of lambda^2 in the density of one spin at e_3, for the two lowest free waves."""
+        size = {G: form(A, add(k, G)) for G in product(range(-5, 6), repeat=3)}
+        low = sorted(size, key=size.get)[:3]
+        assert size[low[1]] < size[low[2]]                                  # a gap above N = 2
+        low, total = low[:2], Fr(0)
+        first = [{G: V[add(G, (-p[0], -p[1], -p[2]))] / (size[p] - size[G]) for G in size
+                  if add(G, (-p[0], -p[1], -p[2])) in V} for p in low]
+        assert not any(p in f for p in low for f in first)                  # V does not couple the two
+        for p, f in zip(low, first):
+            total += sum(x * f.get(add(G, e3), 0) for G, x in f.items())
+            for q in (add(p, e3), add(p, (0, 0, -1))):                      # the second-order part of the state, at q outside
+                if q not in low:
+                    total += sum(V.get(add(q, (-G[0], -G[1], -G[2])), 0) * x for G, x in f.items()) / (size[p] - size[q])
+        # between the two occupied waves the second order of P is -sum of f_p f_q
+        total -= sum(x * first[1].get(G, 0) for G, x in first[0].items()) * (1 if abs(low[0][2] - low[1][2]) == 1 else 0)
+        return total
+
+    q = Fr(1, 4)
+    assert sorted(form(A, add((q, 0, q), G)) * 384 for G in product(range(-2, 3), repeat=3))[:3] == [41, 113, 257]
+    assert abs(second_order((q, 0, q)) + Fr("0.7308987074")) < Fr(1, 10**9)
+    assert second_order((-q, 0, q)) == -second_order((q, 0, q))             # the grid of both points has the zero again
+
+
+# --- units and rounding -----------------------------------------------------------------------------------------------------------
+
+def test_units_of_a_normalised_test_function():
+    """From u |G|^2 and Rydberg to |G|^2: w with the norm (1)' and its c go with 1/sqrt(u), c w with 1/u. Squares only, all exact."""
+    A, G, coulomb, t, c2 = METRIC["hcp"], (1, 0, 1), Fr(5, 7), Fr(2, 5), Fr(3, 11)            # coulomb stands for 8 pi / Omega
+    waves = [(n + Fr(1, 4), j, m + Fr(1, 3)) for n, j, m in product((-1, 0, 1), repeat=3)]
+
+    def norm2_of(w2, coupling):
+        return 2 * form(A, G) * w2 / coupling                               # w at G and -G, scaled |G|^2 as in the note
+
+    def constant2(w2, unit, shift):
+        """The square of c_w for this w, on the few waves above."""
+        return w2 * sum(1 / ((unit * form(A, K) + shift) * (unit * form(A, [a + b for a, b in zip(K, G)]) + shift)) for K in waves)
+    for u in (Fr(1, 4), Fr(3, 2)):
+        kappa, w2 = coulomb / u, coulomb / (2 * u * form(A, G))             # sum of u |G|^2 w^2 = 8 pi / Omega, all in Ry
+        assert norm2_of(w2, kappa) == norm2_of(w2 / u, kappa / u) == 1
+        assert norm2_of(w2 / u**2, kappa / u) == 1 / u                      # w converted as an energy has the wrong norm, 4 for u = 1/4
+        assert constant2(w2 / u, 1, t / u) == u * constant2(w2, u, t)       # so |c| c_w does not change with c -> c / sqrt(u)
+        assert (c2 / u) * constant2(w2 / u, 1, t / u) == c2 * constant2(w2, u, t)
+        assert (c2 / u) * (w2 / u) == c2 * w2 / u**2                        # c w is an energy
+
+
+def test_rounding_of_complex_averages():
+    """chi(G) = i^(G_1) with the reversal of coordinate 1: both parts of the mean rounded to the nearest is worse than q/2."""
+    rho, q = density([(0, 0, 0), (1, 0, 0)], [[1], [2]], [[Fr(1, 5)]]), Fr(1, 2**60)
+    assert rho[1, 0, 0] == rho[-1, 0, 0] == Fr(4, 5)
+    mean = rho[1, 0, 0] / 2, -rho[-1, 0, 0] / 2                             # (rho(e_1) + i^(-1) rho(-e_1)) / 2, real and imaginary part
+    off = sum((x - q * round(x / q))**2 for x in mean)
+    assert mean == (Fr(2, 5), Fr(-2, 5)) and off == 8 * q * q / 25
+    assert (q / 2)**2 < off <= q * q / 2                                    # not (Z11); q/sqrt(2) holds
 
 
 # --- tails ------------------------------------------------------------------------------------------------------------------------
@@ -287,6 +430,45 @@ def test_average_over_the_operations():
     assert max(abs(mean[tuple(G)]) for G, z in zip(keys.tolist(), kp.symmetry(keys)[2]) if z) < 1e-14
     size = [sum(abs(x)**2 / float(form(METRIC["hcp"], G)) for G, x in f.items() if any(G)) for f in (mean, rho)]
     assert size[0] <= size[1]
+
+
+def test_average_at_a_point_with_a_stabiliser():
+    """At k = 0 all operations fix k, and one image is not the average: (1, 1) on the waves 0, e_3 has the density 1 at a forced zero."""
+    rho = density([(0, 0, 0), (0, 0, 1)], [[1], [1]], [[Fr(1, 2)]])
+    values = [(-1)**flip * rho[times((0, 0, 1), M)] for M, flip in HCP]     # M is its own inverse on the third axis
+    assert rho[0, 0, 1] == 1 and set(values) == {1, -1} and sum(values) == 0
+
+
+# --- the contour ------------------------------------------------------------------------------------------------------------------
+
+def test_the_shift_of_the_contour():
+    """Two levels, x = k.R, R > 0: f = sum of f_n e^(inx), f_1 is the mean of f e^(-ix), and the contour goes to x - i eta."""
+    w = np.array([[0, 1], [1, 0]])
+
+    def coupling(x, c=0.0):
+        return 0.12 + 0.3 * np.cos(x) + c
+
+    def f(x, c=0.0):
+        return -np.sqrt(1 + coupling(x, c)**2 + 0j)                         # the lower level; analytic for |Im x| <= 1.1
+    x, eta, centre = 2 * pi * np.arange(256) / 256, 1.1, -1.1
+    real = np.mean(f(x) * np.exp(-1j * x))
+    size = max(abs(f(x + 1j * y) - centre).max() for y in np.linspace(-eta, eta, 23))
+    line = {s: (f(x + s * 1j * eta) - centre) * np.exp(-1j * (x + s * 1j * eta)) for s in (1, -1)}
+    bound = size * exp(-eta)
+    assert all(abs(line[s].mean() - real) < 1e-12 for s in line)            # the same coefficient on both lines
+    assert 1e-3 < abs(real) <= bound and abs(line[-1]).max() <= bound * (1 + 1e-12)
+    assert abs(line[1]).max() > 2 * bound                                   # the other sign bounds nothing
+    turn = 0.85 * np.exp(2j * pi * np.arange(256) / 256)                    # a circle around the lower level only
+    for at in (0.3, 1.0 - 1.1j, 2.5 + 0.7j):
+        H = np.array([[1, 0], [0, -1]]) + coupling(at) * w
+        assert abs(f(at) + 1) < 0.85 < abs(-f(at) + 1)
+        resolvent = [np.linalg.inv((z - 1) * np.eye(2) - H) for z in turn]
+        P = sum(G * z for G, z in zip(resolvent, turn)) / 256               # dz / (2 pi i) = turn / 256
+        HP = sum((z - 1) * G * z for G, z in zip(resolvent, turn)) / 256
+        assert abs(P @ P - P).max() < 1e-12 and abs(np.trace(P) - 1) < 1e-12
+        assert abs(np.trace(HP) - f(at)) < 1e-12                            # with the factor z; without it the trace is 1
+        step = 1e-5
+        assert abs((f(at, step) - f(at, -step)) / (2 * step) - np.trace(w @ P)) < 1e-8
 
 
 # --- the error of the trial states ------------------------------------------------------------------------------------------------
