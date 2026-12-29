@@ -68,6 +68,7 @@ PRESSURES = """A+B=>C+C 1.0E13 0.0 0.0
 PLOG/1.0 1.0E13 0.0 0.0/
 PLOG/10.0 2.0E13 0.0 0.0/"""
 # cp and the entropy differ between the species and jump at Tmid. The zeros are printed with an exponent.
+PLOG_WITH_M = PRESSURES.replace("A+B=>C+C", "A+B+M=>C+C+M")
 THERMO = {name: (composition, [2.5 + k, k * 1e-4, 0, 0, 0, 100 * k, k], [2.6 + k, k * 2e-4, 0, 0, 0, 90 * k, 2 * k])
           for k, (name, composition) in enumerate([("A", "H   1"), ("B", "H   1"), ("C", "H   1"), ("D2", "H   2")], 1)}
 TRANSPORT = """A   0  100.0  3.0  0.0  0.0  0.0
@@ -308,7 +309,7 @@ TABLE = {
                               refused("not all marked DUPLICATE")),
     "RateLine.efficiencies": row(lines(2, efficiencies={"C": F(5)}), NO_RATES,
                                  used("lines with the same efficiencies are one entry", lines(0, efficiencies={"C": F(5)}), THIRD_BODY),
-                                 ignored("a line with +M is excluded, and the printed kinf of a falloff line does not depend on them"),
+                                 refused(collision_check.PLOG_EFFICIENCIES, lines(0, efficiencies={"C": F(5)}), PLOG_WITH_M),
                                  ignored("a rate with a third body is left out; it vanishes as [M] -> 0 for any efficiencies"), used()),
     "RateLine.keywords": row(lines(0, keywords=("LT",), data=("1.0 2.0",)), NO_RATES, refused(RATE_FORM), refused(RATE_FORM),
                              refused(RATE_FORM), refused("this rate form is not supported")),
@@ -427,7 +428,7 @@ def test_an_entry_is_true(field, checker):
 @pytest.mark.parametrize("keyword, one, other", [("TROE", "0.5 100.0 1000.0", "0.9 50.0 2000.0 300.0"),
                                                  ("SRI", "0.5 100.0 1000.0 1.0 0.0", "0.9 50.0 2000.0 7.0 1.0")])
 def test_the_printed_kinf_does_not_depend_on_low_troe_or_sri(keyword, one, other):
-    """The entries of RateLine.data and RateLine.efficiencies say so. The line is tested alone and in the second sums."""
+    """The entries of RateLine.data say so, and it holds for the efficiencies too. The line is tested alone and in the second sums."""
     found = []
     for low, data, efficiency in (("1.0E16 0.0 0.0", one, 2), ("3.0E15 1.0 50.0", other, 0)):
         files = parsed()
