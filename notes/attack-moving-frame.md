@@ -1,6 +1,6 @@
 # Attack on the moving-frame checker for ignition delays
 
-**The hole found here was repaired on 2026-12-29. A second one, in the reader, was found later and is still open** ([validated-ignition.md](validated-ignition.md), top). The rest of this note is the record of the attack and describes the checkers as they were then.
+**The hole found here was repaired on 2026-12-29. A second one, in the reader, was found later and repaired the same day** ([the reader after the repair](#the-reader-after-the-repair)). The rest of this note is the record of the attack and describes the checkers as they were then.
 
 - *Finding 1, the hole.* `check.py` and `check_frame.py` open the certificate, the mechanism and the thermo file once each (`src/chemcert/source.py`). The hash, the parser
   and the printed remarks get the same bytes. The pipe of `attack_two_readings.py` now gives UNKNOWN. The checkers of balances and of collision
@@ -181,8 +181,8 @@ service stopped both with "This content was flagged for possible cybersecurity r
 none or two is an error. A second count knows nothing of sections: lines with "=" against reactions read plus lines named as ignored.
 The ignition checkers also refuse a file in which such a line was ignored, and they print the number of species and reactions with each verdict.
 
-**Until the certificates are checked again with this reader, all earlier verdicts stand as "verified by a checker with a known reader hole; the files show no such
-line [inferred]".** For the inference: the old and the repaired reader give the same species, reactions and thermo data on all 13 survey files, GRI-Mech 3.0 among them.
+**The ignition certificates and the survey of all 13 mechanisms were checked again with the repaired reader, after all repairs of this note: every certificate was accepted and no published number changed.** Until then the earlier verdicts
+stood as "verified by a checker with a known reader hole; the files show no such line [inferred]". For the inference: the old and the repaired reader give the same species, reactions and thermo data on all 13 survey files, GRI-Mech 3.0 among them.
 
 *Silent before, refused now* (each with a test in `test_mechanism.py` or `test_reader.py`):
 

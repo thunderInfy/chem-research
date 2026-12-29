@@ -1,9 +1,9 @@
 # Can an ignition delay be proved?
 
-**Open hole in the reader (2026-12-29), repair under way.** Inside REACTIONS our reader takes a line whose first word is SPEC or SPECIES for a species list. A reaction that starts
-with a species of that name is dropped without a remark, and the checker can then print VERIFIED for a mechanism without that reaction. The status of every ignition verdict in this note, for
-hydrogen and for methane at 1 and at 10 atm (the reader is the same): verified by a checker with a known reader hole; the files show no such line [inferred]. This rests on a text search
-of the mechanism files, which found no section word (SPECIES, ELEMENTS, THERMO, REACTIONS, END or a short form) at the start of a reaction line. The certificates have not been checked again with a repaired reader.
+**A hole in the reader, found and repaired on 2026-12-29.** Inside REACTIONS our reader took a line whose first word is SPEC or SPECIES for a species list. A reaction that starts
+with a species of that name was dropped without a remark, and the checker could then print VERIFIED for a mechanism without that reaction ([a forged methane certificate](attack-moving-frame.md#forged-methane-certificates) showed it).
+We repaired it the same day: the reader refuses what it does not understand exactly, and every line is accounted for ([the rule](attack-moving-frame.md#the-reader-after-the-repair)). Later attacks that day found more misreadings of unusual
+input, which are repaired too. Every verdict in this note was first made with a reader that had the hole. **The certificates, for hydrogen and for methane at 1 and at 10 atm, were then checked again with the repaired reader and accepted.**
 
 **Yes, for a hydrogen mechanism, and for one methane mixture at two pressures with GRI-Mech 3.0.** For stoichiometric hydrogen/air at 1100 K and
 1 atm in an adiabatic constant-volume reactor, the LLNL hydrogen mechanism as printed first reaches T0 + 400 K at a time in
@@ -16,7 +16,7 @@ first reaches T0 + 400 K at a time in
     [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
 
 This needed another bound and another checker, which takes 78 CPU minutes and rejected the certificate at first (section 4). A second engine has attacked it: the mathematics held, and one hole, a file
-that changes between two readings, was found and is repaired ([attack-moving-frame.md](attack-moving-frame.md)). The hole in the reader named at the top was found later and is open.
+that changes between two readings, was found and is repaired ([attack-moving-frame.md](attack-moving-frame.md)). The hole in the reader named at the top was found later and is repaired too.
 
 The same methane problem at 10 atm, fixed in advance and run once with the same settings and the same checker, was accepted too:
 
@@ -251,7 +251,7 @@ The inequalities, their margins and the certificate are as before. Each step is 
 (in subintervals 409, 411, 414, 415, 423 and 456), with 16 steps instead of 8. For hydrogen no step is halved, and the interval and the margins are the same as before.
 
 **How far to trust it.** The argument and `check_frame.py` were read by us and attacked by a second engine ([attack-moving-frame.md](attack-moving-frame.md)). It found no error in the mathematics,
-and one hole: a file that changes between two readings could get VERIFIED for a mechanism that was not used. Each file is now read once. A second hole, in the reader, was found later and is not repaired yet (see the top of this note). In that attack forged versions were tried for hydrogen only; later also for the methane certificate at 1 atm ([result](attack-moving-frame.md#forged-methane-certificates)), not for the one at 10 atm. There is no second checker for the methane certificates. For hydrogen `check.py` proves a wider interval that contains this one.
+and one hole: a file that changes between two readings could get VERIFIED for a mechanism that was not used. Each file is now read once. A second hole, in the reader, was found later and is repaired too (see the top of this note). In that attack forged versions were tried for hydrogen only; later also for the methane certificate at 1 atm ([result](attack-moving-frame.md#forged-methane-certificates)), not for the one at 10 atm. There is no second checker for the methane certificates. For hydrogen `check.py` proves a wider interval that contains this one.
 The unproved delays of section 5 agree: the solver's own is inside, and Cantera at its tightest tolerance differs by 1.6e-13.
 
 **f and J for GRI-Mech 3.0 against Cantera** (tested in floats, `attack_cantera.py`). Five states on the methane path. f is compared at our amounts of the base species (CH4, O2, H2O, N2, CO2),
@@ -272,7 +272,7 @@ the rate of NCO, which is made from it, comes out wrong by a factor of 2.8e7 the
 
 ### Reruns with the repaired checker
 
-On 2026-12-29, after the repairs listed in [attack-moving-frame.md](attack-moving-frame.md) (the hole in the reader is not among them), we ran `check_frame.py` again on both certificates, with 2 processes, Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0) and NumPy 2.5.5:
+On 2026-12-29, after the repairs listed in [attack-moving-frame.md](attack-moving-frame.md) (without the one of the hole in the reader, which came later; the certificates were checked again after it, see the top of this note), we ran `check_frame.py` again on both certificates, with 2 processes, Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0) and NumPy 2.5.5:
 
 | Certificate | Result | Printed width | Time |
 |---|---|---|---|
@@ -575,7 +575,7 @@ delay but do not bound it; we saw only titles and abstracts.
 | Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
 | Methane with bound c) | **Go**: proved for one mixture and temperature at two pressures, 1 and 10 atm | Certificates accepted by `check_frame.py` in 73 and 66 CPU minutes: at 1 atm after a repair of how it proposes w, at 10 atm on the first run with nothing changed |
 
-- **Proved**, given the trusted code, and that code has the open reader hole named at the top: the intervals of section 4, for hydrogen and for the two methane cases. That the hole does not touch them is inferred from a text search of the files. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
+- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
 - **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0, the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
 - **Measured without proof:** the delay of the reduced methane mechanism, the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.

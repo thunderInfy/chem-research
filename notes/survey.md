@@ -20,10 +20,10 @@ as inferred. For four places we compared the numbers with the literature and wit
 PLOG lines we looked for the range of the fit: [survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
 The definitions are in [collision-limit.md](collision-limit.md).
 
-**Open hole in the reader (2026-12-29), repair under way.** Inside REACTIONS our reader takes a line whose first word is SPEC or SPECIES for a species list, so a reaction that
-starts with a species of that name is dropped without a remark. This concerns every table here: the verdicts come from checkers with a known reader hole; the files show no such line [inferred].
-A text search of the 13 mechanism files found no section word at the start of a reaction line. The [comparison with Cantera's converter](#is-the-reader-right-comparison-with-cantera) of
-2026-12-28 found no reaction missing on our side in any of the 13 files, but with an earlier version of the reader. NOT rerun yet, and neither are the tables.
+**A hole in the reader, found and repaired on 2026-12-29.** Inside REACTIONS our reader took a line whose first word is SPEC or SPECIES for a species list, so a reaction that
+starts with a species of that name was dropped without a remark. Every table here was first made with that reader. We repaired it the same day: the reader refuses what it does not understand exactly, and every line is
+accounted for ([the rule and the later repairs](attack-moving-frame.md#the-reader-after-the-repair)). The old and the repaired reader give the same species, reactions and thermo data on all 13 files, and the
+[comparison with Cantera's converter](#is-the-reader-right-comparison-with-cantera), repeated with the repaired reader, leaves no difference unexplained. **The survey of all 13 mechanisms was then run and checked again with the repaired reader (`tools/recheck.py --all`): the published numbers are the same.**
 
 **Correction (2026-12-29).** For falloff lines this note and our certificates spoke about the limit P -> infinity. What was tested is the
 printed kinf(T). No verdict changes, but what the verdicts say does: [the correction](#correction-29-december-2026-falloff-lines).
@@ -803,12 +803,12 @@ PLOG lines at their highest printed pressure.
 *No verdict changes under the new claim,* because the number tested is the same. We compared the program before and after the change for
 all 13 mechanisms and both temperature ranges: the directions, their classes, what is left out and why, and the sums are the same, and the
 enclosures of ln(k/k_lim) at 41 temperatures are identical as printed. For 6 mechanisms (both hydrogen files, Galway NOx, San Diego, FFCM-1 and GRI-Mech 3.0)
-we also made the certificates again, with the published numbers (`tools/recheck.py --quick`). The other 7 were not. Certificates made before the change carry
+we also made the certificates again, with the published numbers (`tools/recheck.py --quick`). The other 7 followed with the last wording, below. Certificates made before the change carry
 the old claim, so the checkers now reject them, and they have to be made again.
 
 *The words changed once more on the same day.* The claim said "in reverse kinf/Kc" without the exception for a printed REV rate, which the calculation and the
 assumptions of every certificate had ([round 5](attack-moving-frame.md#the-fifth-attack-both-collision-checkers-against-an-independent-implementation)). The number tested is the same, and no
-falloff line in the 13 files has a REV line (our count), so nothing in the tables depends on it. But the checkers compare the claim word for word: the certificates of the 6 mechanisms above are rejected too and have to be made again.
+falloff line in the 13 files has a REV line (our count), so nothing in the tables depends on it. But the checkers compare the claim word for word: the certificates of the 6 mechanisms above are rejected too. With this wording the certificates of all 13 mechanisms were made and checked again (`tools/recheck.py --all`), with the published numbers.
 
 *What Finf would change: a float estimate, not certified.* `experiments/survey1/finf.py` computes the largest k/k_lim with kinf and with
 kinf Finf at every 1 K of both ranges, for 562 single directions and 519 sums. With kinf its counts above F = 1, 2, 10 and 100 are the
