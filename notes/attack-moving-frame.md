@@ -225,9 +225,59 @@ ck2yaml may share blind spots with our reader: agreement is a test, not a proof.
 *Limit of the comparison* (tested on a small file): ck2yaml can lose reactions too. With a species named THERM or THERMO and the thermo data in a file of their own, it
 drops the reaction that starts with this name and all after it, without a word. There only our own account protects.
 
+## The second attack on the reader
+
+**It found one more silent misreading (A1): a species whose name starts with a digit was read as a coefficient times another species.** With CH2 and 1CH2 both declared, the reader took
+`1CH2+H2=CH3+H` for `CH2+H2=CH3+H`, without a remark, and `reactor_of` accepted the mechanism. We confirmed this on the code, and both ways to it are now tests in `test_vign1_attack_frame.py`.
+No species name in the mechanism files of our cache starts with a digit or a point (our scan of the SPECIES blocks), so no number of ours is known to be affected.
+
+**Neither line count saw it, and neither could.** Both were satisfied: every line had its use, and there were as many reactions as lines with "=". They count lines and do not see a line that is read wrongly.
+**The comparison with Cantera did not find it either,** because none of its 13 files has such a name.
+
+*Who and what.* The attacker was a language model of the same family as the author of the first repair, so it may share its blind spots. It had `reader.py`, `mechanism.py`, `source.py`,
+`check.py` and `reactor.py` unchanged, GRI-Mech 3.0 and its thermo file. It did not have the balance checker, the rounding and python-flint modules (it wrote stand-ins), CHEMKIN, Cantera or a Fortran
+compiler; what it says about CHEMKIN is from memory. By its own count it tried 296 inputs written by hand and about 105,000 generated ones (20,985 mechanism texts, 60,349 equations, 23,239 thermo cards).
+We did not repeat those runs.
+
+| | Input | Read before | Now |
+|---|---|---|---|
+| A1 | `1CH2+H2=CH3+H` with CH2 and 1CH2 declared; also `2NO` beside NO, and both lines marked DUPLICATE | 1 x CH2, no remark | refused, both readings named |
+| B1 | thermo data in a THERMO section of the mechanism file | ignored, a remark only | the ignition checkers refuse the file, unless it is also the thermo file (same SHA-256) |
+| C1 | a carriage return alone in a file with line feeds | ends the line, also inside a comment | refused |
+| C2 | a7 that runs on into column 61 of card 4 | last digit dropped | refused |
+| C3 | Thigh and Tmid with a digit on both sides of the column border, `3500.0001391.000000` | 3500.0001 and 391 | refused |
+| C4 | default temperatures out of order | taken as they stand | refused |
+| C5 | a NASA coefficient without a decimal point, `328253784` | 328253784 (a Fortran format can mean 3.28253784) | refused, except zero |
+| C6 | a rate line that passes column 80 | read whole | the same, with a remark |
+| C7 | a DUPLICATE mark without a second such reaction | nothing | a remark |
+
+For A1 the attacker gives the error of the equilibrium constant with the data of GRI-Mech 3.0 as a factor of 188 at 1000 K and 21 at 2000 K (its numbers, not checked by us).
+
+*The property now* (`_side` in `reader.py`): **a side of an equation is accepted only if it has exactly one meaning.** A reading splits the whole text into terms joined by "+", each a declared name or the third
+body, with or without a coefficient in front, and takes a collider (+X) off the end or not. All readings are tried, so also those with names that contain "+", a point or (+M). Two readings with the same net
+counts and the same collider are one meaning. With two meanings the line is refused and both are printed, with "rename the species". So `1CH2` is read as the species if there is no CH2.
+
+*Its limits.* It is relative to the declared names: if SPECIES misses a name or has it wrong, the one meaning can be the wrong one. The arrow is found before the sides are read, so a name that
+ends in "<" or starts with ">" is outside it. Blanks are taken out first: `1 CH2` with only 1CH2 declared is that species.
+
+*Tests.* An enumerator that shares no code with the reader (`tests/test_equation_side.py`) tries every choice of "+" signs as separators, on random small sets of names with digits, points, "+", (+M), M and E. In
+990,000 cases (seeds 2 to 4, 330,000 each; the test itself runs 20,000 with seed 1) the reader accepted exactly the sides with one meaning, and with that meaning: 339,823 were accepted, 204,316 had no meaning,
+33,932 several, and 411,929 one with M not taken once, which is refused too. Reading the 13 survey mechanisms took 20.3 CPU s before and 16.6 s after, on a busy machine.
+
+*Real files.* No new refusal hits a file in our cache. We read every file with the old and the new code, as a mechanism and, under twelve settings of the options, as a thermo file: 507 readings, 177 of them accepted,
+all with equal objects, and 330 refused, with the same messages. The comparison with Cantera for the 13 survey files gives the same result file, byte for byte. New are only remarks about rate lines past column 80:
+CRECK 14,462 lines, AramcoMech 3.0 3,037, FFCM-1 291, Galway NOx 42, JetSurF 2.0 one (line 4774). We read them whole, as before. So C6 cannot be a refusal. For C2, many files have a fifteenth number on card 4 whose
+sign touches a7; that stays accepted.
+
+*THERMO sections in our files.* Three have one. `h2o2.inp` (from Cantera) and the DLR mechanism have data there, and our results used these data, since the same file was given as the thermo file. In the LLNL ethanol mechanism the
+section is empty; our results used the thermo file that belongs to it. So no result ignored such data. Outside the ignition checkers the section is still ignored with a remark.
+
+*Not tried by the attacker:* any comparison with CHEMKIN, Cantera or Fortran; the YAML reader (it reads thermo data only, no equations); the options for repeated, shifted and unreadable cards; the numerical part;
+real mechanisms other than GRI-Mech 3.0; random changes to whole large files; names at the length limit.
+
 ## Not attacked
 
-- The repaired reader: we wrote its tests ourselves, and nobody else has attacked it yet.
+- The reader as it is after the second attack: we wrote the repair and its tests ourselves, and nobody else has attacked it yet.
 - For the methane certificate, what the section above lists as not tried.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
