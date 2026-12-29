@@ -777,6 +777,8 @@ The width is 0.5858 mRy per cell, or 0.293 mRy = 4.0 meV per atom. The decimals 
 
     [ −106230573391085456874439/37778931862957161709568,  −1699335104069932351594533/604462909807314587353088 ] Ry.
 
+An attack on this result found no false bound, but it recomputed only 4 of the 338 rows of the log (details: 11.6).
+
 This is a statement about a model and not about the real crystal. It is not a total energy either: two constants are left out (11.2).
 
 Code: `experiments/rhfnband/check.py` at commit d435edb. Its output, the certificate and a table with one line per task are in [`experiments/rhfnband/runs/hcp-21-21-13`](../experiments/rhfnband/runs/hcp-21-21-13/).
@@ -823,10 +825,10 @@ The largest ubar − l is 2.10e-7 Ry, at k 318 = (6/21, 6/21, 3/13); our own lim
 
 ### 11.5 Comparison with DFTK [tested]
 
-The plane-wave code DFTK, on the same model in floats, gives −2.811858 Ry per cell ([`experiments/rhfnband/dftk`](../experiments/rhfnband/dftk/)). This is inside the interval, 0.042 mRy above the lower end and 0.544 mRy below the upper one. It is an interim estimate: it adds a cutoff correction to a k-grid run, and the planned run that combines the two is not finished.
+The plane-wave code DFTK, on the same model in floats, gives −2.8118584 Ry per cell on 8×8×5 at 350 Ha, with an estimated error of 4e-7 Ry ([`experiments/rhfnband/dftk`](../experiments/rhfnband/dftk/)). This is inside the interval, 0.041 mRy above the lower end and 0.544 mRy below the upper one. It is a test and not a proof: the error of the DFTK number is an estimate, not a bound.
 The comparison cannot see an error in our ends that is smaller than those two distances.
 
-*Which number came first:* the DFTK number was public before our interval was read or passed on, and the workers that made it did not see the log. And: we looked at the raw log twice before the DFTK number existed. At 13:50 UTC we saw the first 160 characters of five rows, that is the lower bound b of the pair, and l at k 288, 289, 0 and 1.
+*Which number came first:* a first DFTK number, −2.811858 Ry from smaller runs, was public before our interval was read or passed on, and the workers that made it did not see the log. The combined run that gives the number above was made after the interval was known, with the script and settings fixed before; it moved the first number by −1.3e-7 Ry. And: we looked at the raw log twice before the first DFTK number existed. At 13:50 UTC we saw the first 160 characters of five rows, that is the lower bound b of the pair, and l at k 288, 289, 0 and 1.
 At 14:49 UTC we saw l and ubar at k 100, 101 and 102. No sum was formed and nothing was passed on.
 
 ### 11.6 The attack
@@ -852,7 +854,7 @@ The first point does not touch this run. Our log has 338 rows, exactly one per t
     wanted = {("pair", "low"), ("pair", "high")} | {("k", i) for i in range(len(orbits))}
     need(len(rows) == 338 and set(count) == wanted and set(count.values()) == {1}, "not one row per task")
 
-and on our log it prints "338 rows, one per task, one key, all checksums right; 15724.055 CPU s". The second point stays: whoever does not trust our log has to run the program again. The log is not in git; its sha256 and size are in the README of that folder. The checker is being changed separately. This result belongs to d435edb.
+and on our log it prints "338 rows, one per task, one key, all checksums right; 15724.055 CPU s". The second point stays: whoever does not trust our log has to run the program again. The log is not in git; its sha256 and size are in the README of that folder. The first and fourth points are repaired in the checker since then. The third is repaired by a label: the scaled lines are still rounded to nearest, and the output now says that they are approximate and no bounds. The result belongs to d435edb.
 
 ## Changes to this note
 

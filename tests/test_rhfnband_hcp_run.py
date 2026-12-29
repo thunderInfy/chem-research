@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import re
+import tomllib
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -106,7 +107,11 @@ def test_parts_add_up_to_the_width():
 
 
 def test_dftk_number_lies_inside():
-    low, high = (float(x) for x in ends())
-    dftk = -2.811858
-    assert (round(1e3 * (dftk - low), 3), round(1e3 * (high - dftk), 3)) == (0.042, 0.544)
-    assert "−2.811858 Ry per cell" in NOTE and "0.042 mRy above the lower end and 0.544 mRy below" in NOTE
+    low, high = ends()
+    summary = tomllib.loads((RUN.parents[1] / "dftk" / "results.toml").read_text())["summary"]
+    dftk = Fr("-2.8118584")
+    assert round(summary["energy"], 7) == float(dftk) and 3.5e-7 < summary["error_estimate"] < 4e-7
+    assert low < dftk < high
+    assert (round(float(1000 * (dftk - low)), 3), round(float(1000 * (high - dftk)), 3)) == (0.041, 0.544)
+    assert "−2.8118584 Ry per cell" in NOTE and "0.041 mRy above the lower end and 0.544 mRy below" in NOTE
+    assert "gives −2.8118584 Ry (estimated error 4e-7), inside the interval" in README
