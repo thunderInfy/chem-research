@@ -553,13 +553,16 @@ def main():
     problem, digits = certificate["problem"], 3
     while digits < 60 and Fraction(1, 10**digits) > (b - a) / b / 10:
         digits += 1
+    ends = decimal(a, digits, False), decimal(b, digits, True)
+    width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
     print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
           f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
-          f"[{decimal(a, digits, False)}, {decimal(b, digits, True)}] s, width {decimal(b - a, 2, True)} s")
+          f"[{ends[0]}, {ends[1]}] s, width {decimal(width, 2, True)} s")
     cuts = [cut for piece in certificate["pieces"] for cut in piece["cuts"]]
     spent = time.process_time(), sum(os.times()[2:4])
     print(f"  {len(certificate['pieces'])} pieces, {len(cuts)} subintervals, {sum(parts for _, parts in cuts)} parts, "
           f"{time.perf_counter() - begin:.0f} s, {sum(spent):.0f} CPU s")
+    print("  The tightest place of each kind of check. These are plain doubles, for information, and not certified:")
     for name, (value, where) in margins.items():
         print(f"    {name} {value:.2e}, {where}")
     single.print_inputs(*sources)

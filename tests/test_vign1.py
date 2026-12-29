@@ -178,6 +178,17 @@ def test_a_machine_that_is_too_small_gives_no_verdict(small, tmp_path, monkeypat
     assert main() == 1
     assert capsys.readouterr().out == f"UNKNOWN: rejected, {error.__name__}: too much\n"
 
+
+def test_the_printed_width_is_not_below_that_of_the_printed_ends(small, tmp_path, monkeypatch, capsys):
+    path = tmp_path / "certificate.json"
+    monkeypatch.setattr(sys, "argv", ["check.py", str(path), *map(str, small[1])])
+    for wider in range(0, 10**14, 3 * 10**13):
+        path.write_text(json.dumps({**small[0], "b": small[0]["b"] + wider}))
+        assert main() == 0
+        low, high, width, relative = map(F, re.search(r"is\n? *\[(\S+), (\S+)\] s, width (\S+) s, relative (\S+)", capsys.readouterr().out).groups())
+        assert high - low <= width <= (high - low) * F(102, 100) and width / low * F(98, 100) <= relative <= width / low * F(102, 100)
+
+
 def test_each_file_is_opened_once(small, tmp_path):
     path = tmp_path / "certificate.json"
     path.write_text(json.dumps(small[0]))

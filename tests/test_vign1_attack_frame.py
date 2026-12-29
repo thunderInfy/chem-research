@@ -511,6 +511,17 @@ def test_numbers_that_would_fill_the_memory(program, change, message):
     passed, out = run(json.dumps({**good, **change}))
     assert not passed and message in out
 
+
+def test_the_printed_numbers(program):
+    """The width is not below the difference of the printed ends, and the margins are called what they are."""
+    good, run = program
+    for wider in range(0, 10**15, 3 * 10**14):
+        passed, out = run(json.dumps(dict(good, b=good["b"] + wider)))
+        low, high, width = map(Fraction, re.search(r"that is\n  \[(\S+), (\S+)\] s, width (\S+) s", out).groups())
+        assert passed and high - low <= width <= (high - low) * Fraction(12, 10)
+    assert "plain doubles, for information, and not certified:\n    " in out
+
+
 @pytest.mark.parametrize("jobs", ["1", "2"])
 @pytest.mark.parametrize("error", [MemoryError, RecursionError])
 def test_a_machine_that_is_too_small_gives_no_verdict(program, monkeypatch, error, jobs):
