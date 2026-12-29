@@ -709,7 +709,7 @@ Some of these are stricter than the mathematics. For example, another X in the c
 | reduced | ℓ < 1.005 | one for all | 20 × 20 × 13 | 308 | 3.3 (2.8 to 5.8) |
 | reduced | the 162 vertices of 6.3, ℓ < 1.0383 | one for all | 21 × 21 × 13 | 336 | **3.6** (central case only) |
 
-**The cost of the statement in this note is the last row, 3.6 CPU h.** The first two rows use the fine list of `estimate.py`, which has not been tested in rational arithmetic; (S) as a checker would test it needs a list like the one of 6.3. It is the cheaper of the two ratios m3/m1 that the plan asks for: the other one ends at 21 × 21 × 14, 384 orbits and 4.1 CPU h. Other shapes were not tried with this list, so a cheaper grid is possible.
+**The cost of the statement in this note is the last row, 3.6 CPU h.** The first two rows use the fine list of `estimate.py`, which has not been tested in rational arithmetic; (S) as a checker would test it needs a list like the one of 6.3. The last row is the cheaper of the two ratios m3/m1 that the plan asks for: the other one ends at 21 × 21 × 14, 384 orbits and 4.1 CPU h. Other shapes were not tried with this list, so a cheaper grid is possible.
 
 *The gain* is the step from the first row to the second. c_w is about half as large, and the width depends on it through 2B, which falls roughly exponentially with the grid. So the factor of 2 is worth only two steps in m1. In the second row the density term is 87 % of the width, and 4A_f is 1.0e-4 of 8.8e-4 Ry. We tried 21 grids m1 × m1 × m3 with 240 to 305 orbits
 and an h at most 12 % larger, with a free mu, and none fits.
