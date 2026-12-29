@@ -1,3 +1,25 @@
+[bands_21_21_13_E200]
+Ecut_Ha = 200.0
+band_2_highest = -0.08410430727591
+band_2_highest_at = [0.23809523809523808, 0.23809523809523808, 0.0]
+band_3_lowest = 0.6353863460882336
+band_3_lowest_at = [0.0, 0.0, 0.0]
+cpu_seconds = 471.4
+grid = [21, 21, 13]
+k_points = 336
+largest_residual_Ha = 9.998143491423199e-8
+
+[bands_8_8_5_E350]
+Ecut_Ha = 350.0
+band_2_highest = -0.0838228655555534
+band_2_highest_at = [0.25, 0.25, 0.0]
+band_3_lowest = 0.6353861492399431
+band_3_lowest_at = [0.0, 0.0, 0.0]
+cpu_seconds = 174.3
+grid = [8, 8, 5]
+k_points = 30
+largest_residual_Ha = 9.757266332417546e-8
+
 [control_half_hartree_k443_E200]
 AtomicLocal = -16.730100123360394
 Ecut_Ha = 200
@@ -16,6 +38,13 @@ k_points = 8
 peak_memory_GB = 3.09
 plane_waves = 27430
 wall_seconds = 58.8
+
+[extrema_E350]
+band_2_highest = -0.08410621358408953
+band_2_highest_at = [0.23809523809523808, 0.23809523809523808, 0.0]
+band_3_lowest = 0.6353861492399426
+band_3_lowest_at = [0.0, 0.0, 0.0]
+largest_residual_Ha = 5.821249408986509e-8
 
 [k443_E100]
 AtomicLocal = -12.826939429198255
@@ -244,6 +273,72 @@ peak_memory_GB = 3.09
 plane_waves = 27414
 wall_seconds = 206.1
 
+[k885_E200]
+AtomicLocal = -12.841763780773169
+Ecut_Ha = 200
+Hartree = 2.204825361574093
+Kinetic = 7.825099360028338
+converged = true
+cpu_seconds = 168.6
+density_change = 3.68959039817824e-11
+energy = -2.8118390591707385
+energy_change = 1.0658141036401503e-14
+fft_size = [72, 72, 120]
+hartree_factor = 1.0
+iterations = 18
+k_grid = [8, 8, 5]
+k_points = 30
+levels_cpu_seconds = 7.5
+levels_largest_residual_Ha = 9.320932230561249e-8
+peak_memory_GB = 3.09
+plane_waves = 27420
+wall_seconds = 2871.7
+
+    [k885_E200.levels]
+    0_0_0 = [-0.33067340058559364, -0.14126651953926533, 0.6353863460882312]
+    0_3_2 = [-0.29787345658207004, -0.14186198146996953, 0.691754174372939]
+    2_9_4 = [-0.1291337894691717, -0.10022252203584003, 0.6897540873801609]
+    5_5_1 = [-0.16368048740785407, -0.08528034543392489, 0.7406137270261356]
+
+    [k885_E200.two_level_sums]
+    0_0_0 = -0.47193992012485897
+    0_3_2 = -0.4397354380520396
+    2_9_4 = -0.22935631150501173
+    5_5_1 = -0.24896083284177895
+
+[k885_E350]
+AtomicLocal = -12.8418875255136
+Ecut_Ha = 350
+Hartree = 2.204838043567295
+Kinetic = 7.825191091951279
+converged = true
+cpu_seconds = 570.5
+density_change = 3.4432570709059403e-11
+energy = -2.8118583899950265
+energy_change = 8.881784197001252e-15
+fft_size = [96, 96, 150]
+hartree_factor = 1.0
+iterations = 18
+k_grid = [8, 8, 5]
+k_points = 30
+levels_cpu_seconds = 30.5
+levels_largest_residual_Ha = 9.032074327791536e-8
+peak_memory_GB = 4.12
+plane_waves = 63428
+wall_seconds = 1132.8
+
+    [k885_E350.levels]
+    0_0_0 = [-0.3306745495663614, -0.14126825385332348, 0.6353861492399415]
+    0_3_2 = [-0.29787459108896785, -0.1418636806044433, 0.691753805971488]
+    2_9_4 = [-0.12913555051214132, -0.1002243851040276, 0.6897538369786479]
+    5_5_1 = [-0.16368206766246898, -0.08528228656043926, 0.7406129971506537]
+
+    [k885_E350.two_level_sums]
+    0_0_0 = -0.47194280341968486
+    0_3_2 = -0.4397382716934112
+    2_9_4 = -0.2293599356161689
+    5_5_1 = -0.24896435422290825
+
 [model]
 Ewald_left_out = -4.956411265660715
 PspCorrection_left_out = -0.000273586688456346
@@ -255,6 +350,31 @@ neighbours_at_a = 12
 shipped_equals_note = true
 symmetries = 24
 volume_bohr3 = 202.61200000000002
+
+[summary]
+control_moves_energy_by = -1.3946803713624116
+cpu_seconds_all_runs = 2305.0
+cutoff_steps_at_least_halve = true
+energy = -2.8118583899950265
+error_estimate = 3.845670382141009e-7
+
+    [summary.errors]
+    additivity = 5.7543654730096705e-8
+    cutoff = 2.5329391561967896e-7
+    k_grid = 7.372945898254102e-8
+    self_consistency = 8.881784197001252e-15
+
+    [summary.two_level_sum_errors]
+    0_0_0 = 6.381560618828885e-8
+    0_3_2 = 6.779330941064643e-8
+    2_9_4 = 9.153619603963215e-8
+    5_5_1 = 8.871214832173457e-8
+
+    [summary.two_level_sums]
+    0_0_0 = -0.47194280341968486
+    0_3_2 = -0.4397382716934112
+    2_9_4 = -0.2293599356161689
+    5_5_1 = -0.24896435422290825
 
 [versions]
 DFTK = "0.8.2"
