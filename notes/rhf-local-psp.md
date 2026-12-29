@@ -651,7 +651,8 @@ A run that uses nothing old: a fresh checkout, a log name that does not exist ye
 - `Log.begin` should refuse a file that is not empty after locking it;
 - `--recompute` should start with an empty table and not read the log;
 - duplicate names in the JSON files should be rejected;
-- `kpoint.py` should add δ to the sum |W_G| it prints.
+- `kpoint.py` should add δ to the sum |W_G| it prints;
+- two different rows for one task should be refused. Today the first row wins when a log is read, and the last one within a run. Neither can have acted in our two full runs: each log has 1663 rows for 1663 tasks (counted afterwards).
 
 ### U, and the pairs (a, b)
 
