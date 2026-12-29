@@ -165,7 +165,8 @@ The directions and what belongs to them:
 No code tests the following. Whoever uses a result has to accept them or check them elsewhere.
 
 1. **The model.** Reduced Hartree-Fock (no exchange, no correlation), the pseudopotential, G = 0 dropped, states with the
-   period of the lattice. The checker prints this; it cannot compare it with real helium.
+   period of the lattice. The checker prints this, and before it the crystal, the potential and the constants that are left
+   out; it cannot compare it with real helium.
 2. **The mathematics of the note:** that the conditions above imply (Z27), and in particular the row "class". The tests
    compare with exact spectra of small models. That is evidence, not a proof.
 3. **The imported proofs:** (6N) to (8N), δ and the tail of the hcp potential, (A1) by blocks. We test them from outside, on

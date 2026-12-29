@@ -1077,7 +1077,7 @@ def toy(table):
         at = box.at(waves)
         H = np.diag(t / m**2) + box.table(G, W)[at[:, None] - at[None] + box.zero] / 2.0**44
         return np.rint(np.linalg.eigh(H)[1][:, :N] * (2**30 - 8)).astype(np.int64)
-    return Model("toy", given["N"], crystal, pot, solver)
+    return Model("toy", given["N"], crystal, pot, solver, f"  - a toy crystal, simple cubic, kappa = {kappa};")
 
 
 MODELS["toy"] = (crystals.sc, toy)
@@ -1264,6 +1264,47 @@ def test_the_origin_of_the_results_is_printed(toy):
         at = next(i for i, x in enumerate(lines) if x.startswith("PROVEN"))
         assert lines[at - 2:at] == [f"from an existing log, not computed again: {old[0]} pairs, {old[1]} k-points",
                                     f"computed in this run: {1 - old[0]} pairs, {toy.n - old[1]} k-points"]
+
+
+@SHARED
+def test_what_was_computed_is_printed(toy):
+    """The description of this model, u and the versions of the key, before the assumptions; and the parts of the sum are no bounds."""
+    out = toy.third[1]
+    head, rest = out.split("What is assumed, not proven:")
+    assert head.splitlines() == ["What is computed:", f"  - a toy crystal, simple cubic, kappa = {KAPPA};", "  - unit of the scaled numbers: u = 1.5 Ry (rounded);",
+                                 "  - versions, part of the key: " + ", ".join(f"{name} {x}" for name, x in toy.code.LOADER.versions.items()) + "."]
+    assert set(toy.code.LOADER.versions) == {"python", "numpy", "scipy", "python-flint"} and "helium" not in out
+    lines, ends = rest.splitlines(), toy.code.result(toy.job.model, toy.job.cert, toy.job.cutoff, toy.pairs, toy.rows)
+    at = next(i for i, x in enumerate(lines) if x.startswith("Parts of the sum"))
+    assert "approximate" in lines[at] and "NOT bounds" in lines[at]
+    parts = [x for x in ends if not x.endswith("_ry")]
+    assert lines[at + 1:at + 1 + len(parts)] == [f"  {x:6s} {float(ends[x]):+.10e}  (scaled, approximate, NOT a bound)" for x in parts]
+    assert out.count("(scaled") == len(parts) == 9
+
+
+def test_description_of_hcp_helium(monkeypatch):
+    """The numbers are those of the objects that the computation reads: another value there gives another text."""
+    kp = LOADER.get("rhfhcp/kpoint.py")
+    text = check.about_hcp(kp, HCP, 2)
+    for x in ("a^2 = 27.38 bohr^2 (a = 5.232590 bohr", "(c/a)^2 = 8/3", "2 atoms, 4 electrons, 2 doubly occupied bands", "per primitive cell of 2 atoms, in Ry",
+              "Z = 2, r_loc = 0.2 bohr, C1 = -9.11202340 Ha, C2 = 1.69836797 Ha", "ion-ion (Ewald)", "at G = 0"):
+        assert x in text, x
+    monkeypatch.setattr(kp, "A2", Fr(30))
+    monkeypatch.setitem(kp.q.HELIUM, "C1", "-9.5")
+    changed = check.about_hcp(kp, SimpleNamespace(A=((1, 0, 0), (0, 1, 0), (0, 0, Fr(2, 5)))), 3)
+    for x in ("a^2 = 30.0 bohr^2 (a = 5.477226 bohr", "(c/a)^2 = 5/2", "6 electrons, 3 doubly", "C1 = -9.5 Ha"):
+        assert x in changed, x
+
+
+def test_hcp_helium_describes_itself():
+    """The model that the program builds: its text, and the same numbers in its potential and crystal."""
+    model = check.MODELS["hcp-helium"][1](b'{"bits": 1, "description": "", "rho": {}}')
+    kp = LOADER.get("rhfhcp/kpoint.py")
+    assert model.about == check.about_hcp(kp, model.crystal, model.N)
+    a = (arb(2738) / 100).sqrt()
+    c = a * (arb(8) / 3).sqrt()
+    assert model.pot.unit.overlaps(4 * arb.pi()**2 / a**2) and model.pot.omega.overlaps(arb(3).sqrt() / 2 * a**2 * c)
+    assert {x: float(y.mid()) for x, y in model.pot.psp.items()} == {x: float(y) for x, y in kp.q.HELIUM.items()}
 
 
 @SHARED

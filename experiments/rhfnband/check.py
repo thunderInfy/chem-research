@@ -164,11 +164,24 @@ class Model:
     crystal: object
     pot: object
     solver: object
+    about: str = "  - (this model has no description)"                         # printed before the assumptions; the numbers in it come from the objects used here
 
     def __post_init__(self):
         self.crystal.symmetric(self.pot.G, self.pot.W, "W")
         self.unit, self.kappa = self.pot.unit, self.pot.kappa / self.pot.unit                                                          # kappa scaled
         self.tau, self.delta = up(ball(self.pot.tau) / self.unit), Fr(self.pot.delta)
+
+
+def about_hcp(kp, crystal, N):
+    """What `helium_hcp` computes. The names in it are text; every number is read from what the computation reads."""
+    (atoms, root), ratio, p = kp.structure(np.zeros((1, 3), np.int64))[0].tolist(), 1 / crystal.A[2][2], kp.q.HELIUM       # S_0 = atoms + root sqrt(3)
+    need(root == 0, "about", "S_0 is not an integer")
+    return f"""  - crystal: hcp helium, a^2 = {float(kp.A2)} bohr^2 (a = {float(kp.A2)**0.5:.6f} bohr, rounded), (c/a)^2 = {ratio};
+    per primitive cell: {atoms} atoms, {2 * N} electrons, {N} doubly occupied bands;
+  - E: the energy per primitive cell of {atoms} atoms, in Ry;
+  - potential: GTH-PADE-q2 for He, local part only (it has no other), with Z = {p["Z"]}, r_loc = {p["r"]} bohr, C1 = {p["C1"]} Ha, C2 = {p["C2"]} Ha;
+  - left out of E: the ion-ion (Ewald) energy, and the finite rest of the local potential at G = 0. Both are constants that do not
+    depend on the electrons' state. E cannot be compared with a total energy that includes them;"""
 
 
 def helium_hcp(rho):
@@ -187,7 +200,8 @@ def helium_hcp(rho):
         if trial not in kept:
             kept[trial] = kp.Solver(pot, trial)
         return kept[trial](j, m, N, kinetic)[0]
-    return Model("hcp-helium", 2, crystals.hcp(), pot, solver)
+    crystal, N = crystals.hcp(), 2
+    return Model("hcp-helium", N, crystal, pot, solver, about_hcp(kp, crystal, N))
 
 
 MODELS = {"hcp-helium": (crystals.hcp, helium_hcp)}
@@ -507,6 +521,9 @@ def main(argv=None):
             chosen = [[a, int(b) if a == "k" else b] for a, b in (x.split(":", 1) for x in args.only)]
             need(all(x in tasks for x in chosen), "cert", "--only: no such task")
             tasks = chosen
+        say(f"What is computed:\n{job.model.about}")
+        say(f"  - unit of the scaled numbers: u = {float(job.model.unit.mid()):.10g} Ry (rounded);")
+        say("  - versions, part of the key: " + ", ".join(f"{name} {x}" for name, x in LOADER.versions.items()) + ".")
         say(ASSUMES)
         say(f"key {job.key}")
         log = Log(args.log, job.key, args.resume)
@@ -524,9 +541,10 @@ def main(argv=None):
     except NotProven as e:
         say(f"UNKNOWN: {e}")
         return 1
+    say("Parts of the sum, for information only. These are approximate values, rounded to nearest: they are NOT bounds.")
     for name, x in out.items():
         if not name.endswith("_ry"):
-            say(f"  {name:6s} {float(x):+.10e}  (scaled)")
+            say(f"  {name:6s} {float(x):+.10e}  (scaled, approximate, NOT a bound)")
     say(f"from an existing log, not computed again: {old['pair']} pairs, {old['k']} k-points")
     say(f"computed in this run: {len(job.cert.pairs) - old['pair']} pairs, {len(rows) - old['k']} k-points")
     say(f"PROVEN, given the assumptions above: {decimal(out['low_ry'], up=False)} <= E <= {decimal(out['high_ry'], up=True)} Ry per cell")
