@@ -93,6 +93,22 @@ def test_tail_bounds_against_sums(kind):
     assert 0 < sum((-x / (4 * eta**2)).exp() / x for x in g2) < ewald.reciprocal_tail(metric, eta, cut[1])
 
 
+@pytest.mark.parametrize("kind, rho, dual_rho", [
+    ("fcc", 54.76**0.5 * 3**0.5 / 2, 11**0.5 / 54.76**0.5 / 2), ("hcp", (27.38 * 17 / 3)**0.5 / 2, (4.375 / 27.38)**0.5 / 2)])
+def test_tail_bounds_against_their_integrals(kind, rho, dual_rho):
+    """Sections 2.2 and 2.3 of the note. The sums above are far below the bounds, so a lost factor would not show there. The radii are by hand."""
+    from scipy.integrate import quad
+    from math import exp, inf, pi
+    metric, eta, omega = CRYSTALS[kind].metric, 0.4, float(ewald.volume(CRYSTALS[kind]))
+    s = 5.0
+    integral = 4 * pi / omega * (1 + rho / s)**2 * quad(lambda t: exp(-(eta * t)**2) * t, s, inf, epsabs=0)[0]
+    assert float(ewald.real_tail(metric, ewald.ball("0.4"), Fr(s + 2 * rho))) == pytest.approx(integral, rel=1e-9)
+    s, rho = 4.0, 2 * pi * dual_rho
+    integral = 4 * pi / ((2 * pi)**3 / omega) * (1 + rho / s)**2 * quad(lambda t: exp(-t * t / (4 * eta**2)), s, inf, epsabs=0)[0]
+    bound = float(ewald.reciprocal_tail(metric, ewald.ball("0.4"), Fr((s + 2 * rho) / (2 * pi))))
+    assert integral < bound < 1.05 * integral
+
+
 def test_a_cut_without_a_bound_is_refused():
     with pytest.raises(ValueError, match="too early"):
         ewald.real_tail(CRYSTALS["fcc"].metric, ewald.ball("0.4"), Fr(12))
