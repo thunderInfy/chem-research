@@ -56,3 +56,11 @@ All made on 2026-12-29. The bound itself, the inputs and the rule are unchanged.
 - The B part of the width is optimised at the k0 with the smallest strip and then evaluated at all k0.
 - Levels of the recomputed argon ground state against the stored ones at Γ, X and L: largest difference 1.02e-5 Ry, a hair above the 1e-5 asked for, and the same as in the earlier comparison.
 - Outcome against the expectation: at m = 42 the smallest strip of argon is 0.035, below the 0.05 to 0.09 we expected, because of the real shift. Helium gained more than we expected.
+
+**Later on 2026-12-29, after an independent reading of the proof.** The rule and the inputs are unchanged. The lemma now asks for a bounded C; its inequalities are the same.
+
+- d1 and r are taken at the next smaller tabulated u. Linear interpolation in log u can fall below the true value. A 2 x 2 example in the tests passes with the old table and has its level above mu.
+- The box of Lemma 2 is now derived from the strip pair, with d1 and r. The sampled slope at complex zeta (assumption (A)) is gone.
+- The energy needs one mu for all k0 at v = 0, which this plan had missed. `estimate.py` now returns no estimate where there is none. New command `grid`: the test at every orbit of a grid.
+- Joint slope: still a variant only, and now named as leaving out a cost that is not proven.
+- Outcome: one mu exists at every k-point looked at: the whole grid for helium (hcp: 364 orbits, K and H), 17 k-points for argon. All grids and hours are as before: 0.48, 3.9 and 40 CPU h central. hcp helium stays go, argon stays no-go.

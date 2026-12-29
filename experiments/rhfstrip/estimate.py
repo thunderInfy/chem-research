@@ -446,7 +446,7 @@ def table_of_strips():
 
 
 def more_points():
-    """The strip at k-points outside the sample, for the grid the central case ends with: is the smallest one really in the sample?"""
+    """The strip and the common interval of mu at k-points outside the sample, for the grid the central case ends with: is the smallest one really in the sample?"""
     name, t = sys.argv[2], 1 / 3
     if name == "ar":
         ks, m, nu, ab = [(0.02, 0, 0), (0.02, 0.02, 0), (0.05, 0.02, 0), (0.25, 0.5, 0.75), (0.375, 0.375, 0.75)], 54, nl.levels_ar()[1] - 0.01, nl.table_ab(1.01)
@@ -455,7 +455,7 @@ def more_points():
     c = nl.ground(name, 80 if name == "ar" else 200, 4)
     W_r = c.real_space(c.W)
     p = Direct(c.A, c.N, 0.0, nu, ab, [], [point(c, k, W_r)[0] for k in ks]).on(screen.mesh(c.A, m, screen.third(c.A, m)))
-    save(f"more-{name}-{m}", {"h": p.h, "k": [str(k) for k in ks], "eta": [r[0] for r in p.etas(p.h)[3]], "eta_h0": [r[0] for r in p.etas(0.0)[3]]})
+    save(f"more-{name}-{m}", {"h": p.h, "one_mu": list(p.common_mu(p.h)), "k": [str(k) for k in ks], "eta": [r[0] for r in p.etas(p.h)[3]], "eta_h0": [r[0] for r in p.etas(0.0)[3]]})
 
 
 def whole_grid():
@@ -481,7 +481,7 @@ def whole_grid():
     for label, extra in (("mu", ()), ("mu_rel", row[2:])):
         rows = [mu_interval(q, p.h, nu, p.pairs, *extra) for q in p.points]
         lo, hi = max(range(len(ks)), key=lambda i: rows[i][0]), min(range(len(ks)), key=lambda i: rows[i][1])
-        out |= {label: [rows[lo][0], rows[hi][1]], f"{label}_k": [str(ks[lo]), str(ks[hi])], f"{label}_corners": [str(rows[i][:2]) for i in range(len(ks) - len(corners), len(ks))]}
+        out |= {label: [rows[lo][0], rows[hi][1]], f"{label}_k": [str(ks[lo]), str(ks[hi])], f"{label}_corners": [str(tuple(round(float(z), 6) for z in rows[i][:2])) for i in range(len(ks) - len(corners), len(ks))]}
     print(out)
     save(f"grid-{name}", out)
 

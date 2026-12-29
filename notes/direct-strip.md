@@ -1,7 +1,8 @@
 # A direct strip bound with S = 1 − 2P
 
-**The bound holds, after one sign correction, and real shifts are included.** Under (3)' and (7N) at each grid point the proof is complete for local potentials. With projectors it needs one constant r that is only sampled so far, and Lemma 2 still
-needs its assumption (A). **Go for hcp helium: 3.9 CPU h instead of 21.9. No-go for fcc argon: 40 CPU h instead of 156,** twice the limit of 20 for a width of 1e-3 Ry per cell. Every strip and cost is a float estimate; no full run was made.
+**The bound holds, after corrections, and real shifts are included.** Under (3)' and (7N) at each grid point the proof is complete for local potentials. With projectors it needs constants that are only sampled so far.
+**Go for hcp helium: 3.9 CPU h instead of 21.9. No-go for fcc argon: 40 CPU h instead of 156,** twice the limit of 20 for a width of 1e-3 Ry per cell. Every strip and cost is a float estimate; no full run was made.
+A second reading led to three corrections: C is bounded, the energy needs one mu for all k, and tabulated constants are rounded to the safe side. No grid and no cost moved.
 
 | crystal | strip, h = 0: old → new | strip at the grid used | grid: old → new | orbits | CPU h, central: old → new | low, high (new) |
 |---|---|---|---|---|---|---|
@@ -87,7 +88,7 @@ For the upper bound nothing is needed. Section 5 tests the condition. The proven
 
     −B − h²/A ≤ Re l,   |Im l| ≤ 2η(w + h) + η d₁(w² + u₁) + s² r(w² + u₂) + rel(w² + t),   w = (h + √(h² + A(mu + B)))/A.
 
-Let f be a unit eigenvector and w_f = |Df|. The form gives mu ≥ Re l ≥ A w_f² − 2h w_f − B, hence the lower end and w_f ≤ w; the terms of the imaginary part are read off A in the same way. The pair of the lemma always has
+Let f be a unit eigenvector and w_f = |Df|. The form gives mu ≥ Re l ≥ A w_f² − 2h w_f − B, hence the lower end and w_f ≤ w; each part of the operator gives its term of the imaginary part. The pair of the lemma always has
 A > 0: mu + b > 0 and α₀ > 0 force σ < 1, and then A ≥ (1−σ)a + h/√u. Any pair with A > 0 may be taken for the box. So the slope for complex ζ, assumption (A) of `nonlocal-scoping.md`, is not needed. For one box at all k₀ we
 take the largest mu, d₁ and r. The constants grow with η, and that is in every cost below.
 
@@ -98,9 +99,8 @@ take the largest mu, d₁ and r. The constants grow with η, and that is in ever
 - **The Gram matrix** of the columns QG_jX is 3N × 3N. It is split into 60 shells of T, each with K at its lower edge; K increases with T, so this is on the safe side.
 - **Parameters.** mu, α₁ and one kinetic energy are searched; σ, a, u, u₁, u₂ follow from them in closed form. Any choice is valid, so a poor optimum costs strip and never correctness.
 - **The real shift** is paid with (3)' and |x| ≤ h; the grid points are the centres. No additional centres are used.
-- **d₁ and r** are tabulated over u and fall with u. We use the entry at the next smaller u. The first version interpolated, and that can lie below the true value: a 2 × 2 example then passes with its lowest level above mu.
-- **Provable per k₀:** Λ, the Gram matrix, d₁ (rank ≤ 2p in each direction, linear in e). **Open:** r is sampled over directions and phases in C³, on the radii 0.03 and 0.1; the maximum principle along x ↦ R(xe) covers smaller
-  radii only for the directions taken. d₁, r and V'X are computed on the waves up to 22 bohr⁻¹; what lies beyond has no bound yet.
+- **d₁ and r** are tabulated over u and fall with u. We use the entry at the next smaller u. An earlier version interpolated, and that can lie below the true value: a 2 × 2 example then passes with its lowest level above mu.
+- **Provable per k₀:** Λ, the Gram matrix, d₁ (rank ≤ 2p in each direction, linear in e). What is only tested or open is in the table of section 5.
 
 ## 4. Tests [tested]
 
@@ -116,6 +116,7 @@ take the largest mu, d₁ and r. The constants grow with η, and that is in ever
 ## 5. Cost [estimate]
 
 Same formulas (7)', (8)', (11)', inputs and times per k as before; only the strip changed. The times per k are those of the earlier notes, since the machine is too busy to time anything. The old column repeats the published grids and hours.
+After the corrections of the second reading every grid is the same as before. Argon's strip at its grid fell by 0.1% (0.04128 → 0.04124) from the tables, and its central width went from 8.3e-4 to 8.0e-4 Ry with the new box; helium has no V_nl and did not move.
 
 | case | old: grid, CPU h | new: grid, orbits, CPU h |
 |---|---|---|
@@ -126,19 +127,27 @@ Same formulas (7)', (8)', (11)', inputs and times per k as before; only the stri
 | **fcc argon central** | 87³, 156 | 54³, 3,864, **40** |
 | fcc argon high (nu − 0.02, b + 5%, twice the time, r × 1.5) | 92³, 367 | 57³, 4,495, **92** |
 
-- **The old argon column assumes the joint slope, the new one does not** in the strip: kinetic and nonlocal parts are bounded one by one, in Lemma 2 too. Like for like, the old central number is 408 CPU h, so the gain is a factor of 10.
+- **The old argon column assumes the joint slope, the new one does not** in the strip: kinetic and nonlocal parts are bounded one by one, in the box too. Like for like, the old central number is 408 CPU h, so the gain is a factor of 10.
 - **Variants, argon central.** With the joint slope: 49³, 2,925 orbits, 30 CPU h, still no go. With nu per k₀: 54³ again, no gain, because Γ decides the strip and has the lowest band 5.
+  The joint variant **leaves out a cost that is not proven**: it sets the loss h d₁ of V' on Q to zero, and a small model breaks the bound without it. It is no estimate of a proof.
 - **Argon would need m = 42.** There the strip is 0.035; 40 CPU h against 20 is not a matter of tuning. The low case passes, at 17, with half the time and no losses.
 - **Left out:** the Gram matrix (one product of a 3N-column matrix per k₀, small against the proofs, not timed) and, for argon, (3)' at every k₀. Carried from a coarse mesh it costs more k-points, as in the old estimate (156 → 201).
 
-**What the real shift costs.** At m = 42 (h = 0.0167), nu 0.01 below band 5, b + 1%:
+**What is assumed beyond the proof.** Intervals of mu in Ry, on the grid of each central estimate; the lemma holds at v = 0 with any one mu inside them.
 
-| k₀ of argon | Γ | (⅛,0,0) | L | general | X |
-|---|---|---|---|---|---|
-| strip with h | 0.035 | 0.035 | 0.040 | 0.041 | 0.051 |
-| strip with h = 0 | 0.063 | 0.064 | 0.068 | 0.071 | 0.080 |
-| S = sgn(H − mu), imaginary shifts, 25 Ry, earlier note | 0.142 | | 0.203 | 0.280 | 0.210 |
+| assumption | fcc helium | hcp helium | fcc argon |
+|---|---|---|---|
+| one mu for all k₀, (2)' | [tested] all 256 orbits: −0.080 to 0.392 | [tested] **all 364 orbits, K (both corners) and H: −0.080 to 0.400** | [tested] at 12 + 5 k-points, not on the grid: 0.512 to 0.680 |
+| the same with the rel of (8)' | −0.067 to 0.366 | −0.070 to 0.380 | at 12: 0.514 to 0.675 |
+| the strip holds at every orbit | [tested] at 12 k-points | [tested] at 12 + 7 | [tested] at 12 + 5 |
+| r | not needed | not needed | [open] sampled over directions and phases in C³, on the radii 0.03 and 0.1; the maximum principle along x ↦ R(xe) covers smaller radii for those directions alone |
+| waves beyond 22 bohr⁻¹ in d₁, r and V'X | not needed | not needed | [open] left out, no bound yet |
 
+One mu exists at all k₀ looked at, so no estimate is withdrawn; this is a float test, for hcp helium with the density of a 4-grid and nu = 0.625 read off the levels (lowest empty one 0.6354). For argon the upper end is 0.685 in the low case, 0.673 in the high one, 0.680 with nu per k₀ and 0.698 with the joint slope; the lower end is 0.511 in all (12 k-points; near Γ it rises to 0.512).
+Without projectors and with one nu this is no accident: the upper end is then the same at all k₀, so an interval at each gives a common one. For argon d₁ and r vary with k₀, and a larger nu at some k₀ only raises the upper end there.
+
+**What the real shift costs.** Argon at m = 42 (h = 0.0167), nu 0.01 below band 5, b + 1%: the strip is 0.035 at Γ and (⅛,0,0), 0.040 at L, 0.041 at a general point, 0.051 at X. With h = 0 it is 0.063, 0.064, 0.068, 0.071, 0.080.
+The earlier note had, for S = sgn(H − mu) and imaginary shifts at 25 Ry, 0.142 at Γ, 0.203 at L, 0.280 and 0.210.
 At Γ it takes 44% of the strip, in the imaginary direction alone. The rest of the way to 0.142 is the Schur step, which treats all of Q through K. More centres than grid points would remove the first loss, but each needs its own proof (7N), the dear part. We have not tried it.
 
 ## 6. Known results
