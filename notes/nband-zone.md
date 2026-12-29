@@ -503,6 +503,8 @@ d/dc f_c at c = 0 is Tr(wP) + Tr(HP'), with P' the derivative of P_c at 0. From 
 
     V_m = (2π)³ √2 m_1² m_3,     c_m of (Z8),     |R|² = 4π² (m_1²(n_1² − n_1n_2 + n_2²) + (8/3) m_3² n_3²).      (Z21)
 
+V_m, c_m and |R|² are written here for m_1 = m_2, see the sentence after (Z8); the code (`Grid` in `experiments/rhfnband/zone.py`) computes all three for general m_1, m_2, m_3.
+
 The rest is an explicit sum over 0 < |R| ≤ r. As n_1² − n_1n_2 + n_2² ≥ (3/4) n_i² for i = 1, 2, the list is complete if it runs over |n_1|, |n_2| ≤ r/(√3 π m_1) and |n_3| ≤ (r/2πm_3)(3/8)^{1/2}. V may be replaced by a lower bound and
 c by an upper bound: the right side of (Z20) is e^{ηc}∫_{r−c}, which grows with c. [tested against direct sums, for fcc and for hcp with (1, 1) and (41, 24): twice the volume or c = 0 fails]
 
