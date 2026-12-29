@@ -914,3 +914,380 @@ def test_known_zone_integral(root, N, known, shells, m, eta, count, tmp_path):
     assert ends["low_ry"] <= exact <= ends["high_ry"]
     assert ends["high_ry"] - ends["low_ry"] < dict(((1, 0.1), (2, 2.5)))[N]
     assert abs(3 * float(ends["ubar"]) - exact) < 0.01
+
+
+# --- 9. a self-consistent toy from the certificate to the energy, through the command line --------------------------------------------------------
+
+SHARED = pytest.mark.xdist_group("rhfnband")
+WELLS, KAPPA = {1: Fr(-7, 2), 2: Fr(-3, 10)}, Fr(1, 5)
+
+
+def self_consistent(m=6, cut=16):
+    """Float: the lowest energy on a grid m, per cell, in scaled units, and its density up to |G|^2 = 16. No code of the checker but the
+    grid. The Hartree sum is complete for these waves, so this is the energy of a trial state, up to the grid error of a fast sum."""
+    grid = zone.Grid(SC, (m, m, m))
+    ks = [(np.array([float(x) for x in grid.z(n)]), w / m**3) for n, w in grid.find()]
+    n = int(cut**0.5) + 2
+    g = np.array(list(np.ndindex(*(2 * n + 1,) * 3))) - n
+    side, mid = 8 * n + 1, 4 * n
+    base = np.array([side**2, side, 1])
+    D = np.array(list(np.ndindex(*(side,) * 3))) - mid
+    s2 = (D * D).sum(1)
+    _, orbit, size = np.unique(np.sort(abs(D), 1) @ base, return_inverse=True, return_counts=True)
+    outer = sum(float(v) * (s2 == s) for s, v in WELLS.items())
+    f = np.where((s2 > 0) & (s2 <= 4 * cut), float(KAPPA) / np.maximum(s2, 1), 0)
+    rho = np.where(s2 == 1, 1.8, np.where(s2 == 2, 1.5, 0))
+    for _ in range(25):
+        V, new, energy = outer + f * rho, np.zeros(len(D)), 0
+        for k, w in ks:
+            q = ((g + k)**2).sum(1)
+            h, q = g[q <= cut], q[q <= cut]
+            at = h @ base
+            d = at[:, None] - at[None] + mid * base.sum()
+            level, x = np.linalg.eigh(np.diag(q) + V[d])
+            energy += 2 * w * level[0]
+            new += 2 * w * np.bincount(d.ravel(), np.outer(x[:, 0], x[:, 0]).ravel(), len(D))
+        new = np.bincount(orbit, new)[orbit] / size[orbit]
+        change, energy, rho = abs(new - rho).max(), energy - (f * rho * rho).sum() / 2, new
+        if change < 1e-10:
+            break
+    assert change < 1e-10
+    return energy, {tuple(sorted((abs(int(x)) for x in d), reverse=True)): r for d, r, s in zip(D, rho, s2) if 0 < s <= 16}
+
+
+def run(root, *args):
+    p = subprocess.run([sys.executable, str(root / "rhfnband" / "check.py"), *map(str, args)], capture_output=True, text=True, timeout=300)
+    return p.returncode, p.stdout, p.stderr
+
+
+@pytest.fixture(scope="module")
+def toy(root, tmp_path_factory):
+    """The files of the toy, two parts proven in a first run, the rest in a second one with --resume."""
+    at = tmp_path_factory.mktemp("toy")
+    energy, rho = self_consistent()
+    rho = {tuple(int(x) for x in SC.symmetry(np.array([g]))[0][0]):
+           Fr(round(r * 10**6), 10**6) for g, r in rho.items()}
+    text = table(1, KAPPA, WELLS, rho)
+    code = load.Loader(root=root).get("check")
+    b = sum(abs(int(x)) for x in code.MODELS["toy"][1](text).pot.W) / 2**44 + 1e-6
+    grid = zone.Grid(SC, (6, 6, 6))
+    c = largest_c(grid, Fr(2), Fr(400), KAPPA)
+    cert = make.certificate("toy", 1, grid, make.directions(SC, 1), mu=-13, U=-13.92, nu=-11.2, pairs=dict(p=(0.97, b, dict(by="norm"))),
+                            energy=(0.3, "p"), density=(0.28, 0.01, 1, "p"), trial=(1, "p"), c_w={1: round(c * 1.001, 6)},
+                            cuts=dict(rho=30, g0=2, waves=400, R_energy=400, R_density=400, trial=30, count=dict(c=4, E=17, F=67)))
+    make.write(at / "cert.json", cert)
+    (at / "rho.json").write_bytes(text)
+    files = (at / "cert.json", "--rho", at / "rho.json", "--log", at / "log.jsonl")
+    first = run(root, *files, "--only", "pair:p", "k:3")
+    early = (at / "log.jsonl").read_bytes()
+    second = run(root, *files)                                                # no --resume: refused
+    untouched = (at / "log.jsonl").read_bytes() == early
+    third = run(root, *files, "--resume")
+    job = code.Job(at / "cert.json", at / "rho.json")
+    lines = [json.loads(x) for x in (at / "log.jsonl").read_text().splitlines()]
+    rows = {json.dumps(x["task"]): x["out"] for x in lines}
+    n = len(job.cert.orbits)
+    return SimpleNamespace(at=at, files=files, energy=1.5 * energy, code=code, job=job, first=first, second=second, untouched=untouched, third=third,
+                           pairs=dict(p=rows['["pair", "p"]']), rows=[rows[f'["k", {i}]'] for i in range(n)], n=n)
+
+
+@SHARED
+def test_toy_end_to_end(toy):
+    code, out, err = toy.first
+    assert code == 0 and "Only a part was asked for: no enclosure" in out and "<= E <=" not in out, out + err
+    code, out, err = toy.second
+    assert code != 0 and "(log)" in err and "use --resume" in err and toy.untouched and "<= E <=" not in out
+    code, out, err = toy.third
+    assert code == 0 and f"2 of {toy.n + 1} results taken from the log" in out, out + err
+    for assumed in ("no exchange", "pseudopotential", "G = 0", "period"):
+        assert assumed in out, assumed
+    low, high = map(Fr, out.split("exactly: [")[1].split("]")[0].split(", "))
+    assert low < Fr(toy.energy) - Fr(4, 1000) and Fr(toy.energy) < high and high - low < 2      # the waves above |k+G|^2 = 16 lower it by .003
+    ends = toy.code.result(toy.job.model, toy.job.cert, toy.job.cutoff, toy.pairs, toy.rows)
+    assert (ends["low_ry"], ends["high_ry"]) == (low, high)
+
+
+def changed(row, **p):
+    return json.loads(json.dumps({**row, **p}))
+
+
+@SHARED
+def test_forged_results(toy):
+    """Results as a log could give them: every number is tested again when it enters the mean."""
+    cert, model, cutoff, rows, N = toy.job.cert, toy.job.model, toy.job.cutoff, toy.rows, 1
+    def end(rows=rows, pairs=toy.pairs):
+        return toy.code.result(model, cert, cutoff, pairs, rows)
+    end()
+    def first(**p):
+        return [changed(rows[0], **p), *rows[1:]]
+    with refused("once"):                                                     # one orbit missing
+        end(rows[:-1])
+    with refused("once"):
+        end([rows[0], rows[0], *rows[2:]])                                    # one twice, another missing
+    with refused("once"):
+        end([rows[1], rows[0], *rows[2:]])
+    l, ubar = Fr(rows[0]["l"]), Fr(rows[0]["ubar"])
+    with refused("order"):                                                    # e = ubar - l < 0
+        end(first(l=str(ubar + Fr(1, 10**12))))
+    with refused("order"):
+        end(first(ubar=str(l - Fr(1, 10**12))))
+    with refused("order"):
+        end(first(l="-1000"))
+    with refused("order"):
+        end(first(ubar=str(cert.U + Fr(1, 100))))
+    with refused("order"):
+        end(first(F="-1/10"))
+    at = next(i for i, zero in enumerate(cutoff.zero) if not zero)
+    values = list(rows[0]["rho"])
+    values[at] = 2 * N * 2**60 + 1
+    with refused("order"):
+        end(first(rho=values))
+    with refused("cert"):
+        end(first(rho=rows[0]["rho"][:-1]))
+    c = [[t, str(cert.c_w[Fr(t)] + Fr(1, 10**9))] for t, _ in rows[0]["c"]]
+    with refused("Z24"):
+        end(first(c=c))
+    with refused("Z24"):                                                      # c_w at another t
+        end(first(c=[["2", rows[0]["c"][0][1]]]))
+    with refused("cert"):
+        end(first(c=[]))
+    strip = rows[0]["strip"]
+    with refused("both"):
+        end(first(strip=dict(energy=strip["energy"])))
+    with refused("C7-h"):
+        end(first(strip=dict(strip, density=changed(strip["density"], far="1"))))
+    with refused("cert"):
+        end(first(l=float(l)))
+    with refused("cert"):
+        end(first(more=1))
+    with refused("A1"):
+        end(pairs=dict())
+    with refused("A1"):
+        end(pairs=dict(p=dict(b=str(cert.pairs["p"].b + Fr(1, 10**9)))))
+
+
+@SHARED
+def test_weights_enter_every_mean(toy):
+    """The mean of the rows with the weights of the orbits, each written out here."""
+    cert, rows = toy.job.cert, toy.rows
+    l, ubar, F, alpha, rho = toy.code.mean(cert, toy.job.cutoff, rows)
+    w = [Fr(x, 216) for _, x in cert.orbits]
+    assert sum(w) == 1 and len(set(w)) > 2
+    assert l == sum(a * Fr(x["l"]) for a, x in zip(w, rows)) and ubar == sum(a * Fr(x["ubar"]) for a, x in zip(w, rows))
+    F_mean = sum(a * Fr(x["F"]) for a, x in zip(w, rows))
+    assert F_mean <= F < F_mean + Fr(1, 10**15)
+    direct = [sum(a * x["rho"][i] for a, x in zip(w, rows)) / 2**60 for i in range(len(rows[0]["rho"]))]
+    assert max(abs(float(Fr(x) - y)) for x, y in zip(rho, direct)) < 1e-15
+    p = cert.trial_pair
+    each = sum(a * zone.alpha(Fr(x["l"]), Fr(x["ubar"]), cert.U, cert.nu, (p.a, p.b), cert.trial_t, cert.c_w[cert.trial_t]) for a, x in zip(w, rows))
+    assert abs(float(alpha - each)) < 1e-12
+
+
+@SHARED
+def test_log(toy, tmp_path):
+    code, key, path = toy.code, toy.job.key, tmp_path / "log"
+    good = (toy.at / "log.jsonl").read_bytes().splitlines(keepends=True)
+    def read(data, key=key):
+        path.write_bytes(data)
+        log = code.Log(path, key, resume=True)
+        log.file.close()
+        return len(log.done), log.unused
+    n = len(good)
+    assert read(b"".join(good)) == (n, 0)
+    assert read(b"".join(good) + good[0][:50]) == (n, 0) and path.read_bytes() == b"".join(good)              # a torn last line is cut off
+    assert read(b"".join(good), "0" * 64) == (0, n)                           # another certificate, rho or code
+    line = json.loads(good[1])
+    assert line["task"][0] == "k"
+    def again(line):
+        line = dict(line)
+        line.pop("seal")
+        return (json.dumps(dict(line, seal=code.seal(line))) + "\n").encode()
+    assert again(line) == good[1]
+    for bad in (json.dumps(dict(line, out=dict(line["out"], l="-14"))).encode() + b"\n",                      # a number changed, old seal
+                good[1].replace(b'"key"', b'"task": 1, "key"', 1), good[1].replace(b'"cpu_ms": ', b'"cpu_ms": 1.5e', 1), b"[]\n", b"nonsense\n",
+                again(dict(line, more=1)), again(dict(line, cpu_ms=float("nan")))):
+        assert bad != good[1] and read(bad) == (0, 1), bad[:80]
+    assert read(good[1] + again(dict(line, out=dict(line["out"], l="-14"))))[0] == 1                          # the first one counts
+    path.write_bytes(b"x\n")
+    with pytest.raises(SystemExit, match="use --resume"):
+        code.Log(path, key)
+    assert path.read_bytes() == b"x\n"
+    empty = tmp_path / "empty"
+    one = code.Log(empty, key)
+    with pytest.raises(SystemExit, match="in use by another run"):            # one writer
+        code.Log(empty, key)
+    one.file.close()
+
+
+@SHARED
+def test_key_binds_what_was_read(toy, root, tmp_path):
+    """A change of the certificate, of rho or of any source file gives another key."""
+    keys = {toy.job.key}
+    cert, rho = (toy.at / "cert.json").read_bytes(), (toy.at / "rho.json").read_bytes()
+    for i, (a, b) in enumerate(((cert + b"\n", rho), (cert, rho + b"\n"))):
+        (tmp_path / "c").write_bytes(a)
+        (tmp_path / "r").write_bytes(b)
+        keys.add(toy.code.Job(tmp_path / "c", tmp_path / "r").key)
+        assert len(keys) == i + 2
+    for name in load.FILES:
+        other = load.Loader(root=root, read=dict(((name, (root / name).read_bytes() + b"\n# x\n"),)))
+        keys.add(other.key(certificate=toy.code.hashlib.sha256(cert).hexdigest(), rho=toy.code.hashlib.sha256(rho).hexdigest()))
+    assert len(keys) == 3 + len(load.FILES)
+
+
+def test_loader(tmp_path, monkeypatch):
+    """Every file is read once, the module comes from the bytes that were hashed, and no other file is loaded."""
+    reads, real = [], Path.read_bytes
+    def read_bytes(path):
+        data = real(path)
+        if path.suffix == ".py":
+            reads.append(str(path))
+            data += b"\nMARK = 7\n" if path.name == "zone.py" else b""
+        return data
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    new = load.Loader()
+    assert new.get("zone").MARK == 7 and not hasattr(zone, "MARK")
+    new.get("check")
+    new.get("rhfhcp/kpoint.py")
+    assert len(reads) == len(set(reads)) == len(load.FILES)
+    monkeypatch.undo()
+    import hashlib
+    path = EXPERIMENTS / "rhfnband" / "zone.py"
+    digest = hashlib.sha256(path.read_bytes() + b"\nMARK = 7\n").hexdigest()
+    assert digest in new.hashes.values() and digest not in load.Loader().hashes.values()
+    other = tmp_path / "other.py"
+    other.write_text("x = 1\n")
+    with pytest.raises(Exception, match="is not in the list of source files"):
+        new.spec("other", other)
+
+
+@SHARED
+def test_forged_certificate(toy):
+    """One change each. The first group breaks a condition of the proof, the second the format."""
+    text = (toy.at / "cert.json").read_text()
+    Certificate, crystal = toy.code.Certificate, crystal_of(toy)
+    Certificate(text.encode(), crystal)
+
+    def forged(tag, change):
+        cert = json.loads(text)
+        change(cert)
+        with refused(tag):
+            Certificate(json.dumps(cert).encode(), crystal)
+
+    def put(*path, to):
+        def change(cert):
+            for x in path[:-1]:
+                cert = cert[x]
+            cert[path[-1]] = to
+        return change
+    forged("C1-mu", put("mu", to="-14"))
+    forged("C1-mu", put("nu", to="-13"))
+    forged("a<1", put("pairs", "p", "a", to="1"))
+    forged("a<1", put("pairs", "p", "a", to="0"))
+    forged("pairs", put("energy", "box", to="q"))
+    forged("pairs", put("trial", "pair", to="q"))
+    forged("eta>0", put("energy", "eta", to="0"))
+    forged("eta>0", put("density", "eta", to="-1"))
+    forged("Z19", put("density", "rel", to="0"))
+    forged("Z17", put("density", "rel", to="97/100"))
+    forged("t>0", put("density", "t", to="0"))
+    forged("t-4", put("trial", "t", to="2"))                                  # alpha_k needs c_w at ITS t
+    forged("t-4", lambda c: c["c_w"].append(list(c["c_w"][0])))
+    forged("T0", put("vertices", to=[]))
+    forged("orbit-4", lambda c: c["orbits"].pop())
+    forged("Z4b", put("grid", "d", to=["1/3", "0", "0"]))
+
+    forged("cert", put("eta", to="1/4"))                                      # a second eta, mu or rel has no place
+    forged("cert", put("density", "mu", to="-13"))
+    forged("cert", put("energy", "rel", to="1/100"))
+    forged("cert", put("c_w", 0, to=["1", "2", "1/100"]))
+    forged("cert", lambda c: c.pop("U"))
+    forged("cert", lambda c: c["cuts"].pop("g0"))
+    forged("cert", put("mu", to=-13))
+    forged("cert", put("mu", to=-13.0))
+    forged("cert", put("mu", to="-13 "))
+    forged("cert", put("mu", to="1/0"))
+    forged("cert", put("mu", to="nan"))
+    forged("cert", put("N", to=True))
+    forged("cert", put("N", to="1"))
+    forged("cert", put("N", to=0))
+    forged("cert", put("cuts", "count", "c", to=0))                           # c = 0: no sum of squares at all
+    forged("cert", put("cuts", "count", "F", to=16))
+    forged("cert", put("cuts", "rho", to="-1"))
+    forged("cert", put("pairs", "p", "proof", to=dict(by="trust")))
+    for bad in (text.replace('"mu"', '"mu":"-13","mu"', 1), text[:-3], "[1]", text.replace('"N":1', '"N":NaN', 1)):
+        assert bad != text
+        with refused("cert"):
+            Certificate(bad.encode(), crystal)
+
+
+def crystal_of(toy):
+    return toy.job.cert.grid.crystal
+
+
+@SHARED
+def test_forged_pair(toy):
+    """(A1): b one part in a million below what the norm of W proves; and the other proof is tied to hcp."""
+    job = toy.job
+    W = sum(abs(int(x)) for x in job.model.pot.W)
+    assert Fr(W, 2**44) <= Fr(toy.pairs["p"]["b"]) <= job.cert.pairs["p"].b
+    def cert(**p):
+        pair = replace(job.cert.pairs["p"], **p)
+        return SimpleNamespace(pairs=dict(p=pair), N=1, nu=job.cert.nu, U=job.cert.U)
+    toy.code.floor_of(job.model, cert(b=Fr(W, 2**44) + Fr(1, 10**6)), "p", {})
+    with refused("A1"):
+        toy.code.floor_of(job.model, cert(b=Fr(W, 2**44) * (1 - Fr(1, 10**6))), "p", {})
+    with refused("A1", "rhfhcp"):
+        toy.code.floor_of(job.model, cert(proof=dict(by="blocks", E=14, F=208, floor=Fr(1), c=1, s=1, part=Fr(1, 2))), "p", {})
+
+
+@SHARED
+def test_forged_point(toy):
+    """One k-point with one input changed: the trial vectors, nu, U, mu, c_w."""
+    code, job, clock = toy.code, toy.job, {}
+    cert, model, cutoff = job.cert, job.model, job.cutoff
+    index = 3
+
+    def but(model=model, **p):
+        new = SimpleNamespace(**{**vars(cert), **p})
+        return code.one_k(model, new, index, cutoff, clock)
+    assert json.loads(json.dumps(but())) == toy.rows[index]                   # the same answer as in the other process
+
+    two = lambda j, m, trial, N, kinetic: model.solver(j, m, trial, 2, kinetic)
+    with refused("X-N"):                                                      # N + 1 columns
+        but(replace(model, solver=two))
+    with refused("X-N"):
+        but(replace(model, N=2))
+    second = lambda j, m, trial, N, kinetic: model.solver(j, m, trial, 2, kinetic)[:, 1:]
+    with pytest.raises(Exception, match="largest Ritz value|matrix not positive|U"):                         # the second level for the first
+        but(replace(model, solver=second))
+    levels = np.linalg.eigvalsh(dense(model, cert, index))
+    with pytest.raises(Exception, match="matrix not positive"):               # nu above the level N + 1: the count fails
+        but(nu=Fr(float(levels[1])) + Fr(1, 100))
+    with pytest.raises(Exception, match="largest Ritz value|<= U|U"):         # U below the level N
+        but(U=Fr(float(levels[0])) - Fr(1, 100))
+    small = {t: c / 2 for t, c in cert.c_w.items()}
+    with refused("Z24"):
+        but(c_w=small)
+    other = replace(cert.families[0], mu=(cert.nu + cert.U) / 2)              # mu' of section 4 in the strip: proves another statement,
+    assert other.mu != cert.mu                                                # so the certificate has one mu for both families
+    assert all(f.mu == cert.mu for f in cert.families)
+
+
+def dense(model, cert, index):
+    """Float: H at this k-point on the waves of the trial vectors."""
+    j, m, _ = model.crystal.point(cert.grid.z(cert.orbits[index][0]))
+    waves, t = model.crystal.lattice.waves(j, m, cert.trial)
+    at = dict(zip(map(tuple, model.pot.G.tolist()), (model.pot.W / 2.0**44).tolist()))
+    return np.diag(np.array(t, float) / m**2) + np.array([[at.get(tuple(g), 0) for g in row] for row in (waves[:, None] - waves[None]).tolist()])
+
+
+def test_cross_check():
+    """One X for the count and for the density: Tr(C M) from our convolutions must be the ubar of the imported code."""
+    C, M, delta = [[Fr(1, 3), Fr(1, 7)], [Fr(1, 7), Fr(1, 2)]], [[Fr(2), Fr(-1)], [Fr(-1), Fr(5)]], Fr(1, 2**36)
+    ubar = Fr(2, 3) - Fr(2, 7) + Fr(5, 2) + 2 * delta
+    check.cross_check(C, M, delta, ubar)
+    check.cross_check(C, M, delta, ubar + Fr(1, 2**51))
+    for wrong in (Fr(1, 2**49), -Fr(1, 2**80)):
+        with refused("X-two"):
+            check.cross_check(C, M, delta, ubar + wrong)
