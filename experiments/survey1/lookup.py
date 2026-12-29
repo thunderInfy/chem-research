@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mechanisms import MECHANISMS, options, paths  # noqa: E402
-from survey import RESULTS, read  # noqa: E402
+from survey import RESULTS, read, sources  # noqa: E402
 
 from chemcert.mechanism import plog_table  # noqa: E402
 from chemcert.outward import below  # noqa: E402
@@ -37,7 +37,7 @@ def rate(entry, t, unit):
 
 
 def findings(key, number, name, group=None):
-    mechanism, thermo, _ = read(key)
+    mechanism, thermo, _ = read(key, sources(key))
     lines = paths(key)[0].read_text(encoding="latin-1").split("\n")
     by_line = {r.line: r for r in mechanism.reactions}
     rows = json.loads((RESULTS / f"{key}.json").read_text(encoding="utf-8"))["collision"][name]["exceeding"]

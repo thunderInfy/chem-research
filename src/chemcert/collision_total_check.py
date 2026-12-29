@@ -35,6 +35,7 @@ from chemcert.check import Rejected, require
 from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                       TRANSPORT, ZERO, Direction, channel, ways)
 from chemcert.mechanism import OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, parse_rate_number
+from chemcert.source import Source
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure, or for "
          "P -> infinity if it has high-pressure limits")
@@ -331,7 +332,7 @@ def meaning_lines():
 def main():
     parser = argparse.ArgumentParser(description="Check a certificate on all reactions of A + B together.")
     for name in ("certificate", "reactions", "thermo", "transport"):
-        parser.add_argument(name)
+        parser.add_argument(name, type=Source.read)
     args = parser.parse_args()
     accepted, problems, totals = check_file(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:

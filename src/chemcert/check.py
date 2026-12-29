@@ -9,7 +9,6 @@ Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps
 h/R, s/R. Only the a1 entries of the s row are irrational (ln Tmid), so every quantity below has the form p + q*ln(Tmid)
 with p and q rational."""
 import argparse
-import hashlib
 import json
 import re
 import sys
@@ -20,7 +19,8 @@ from math import comb
 from flint import arb, ctx, fmpq
 
 from chemcert.mechanism import read_mechanism
-from chemcert.reader import ReadError, reactions_of, read_thermo
+from chemcert.reader import ReadError, reactions_of, thermo_of
+from chemcert.source import Source
 
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
@@ -39,8 +39,9 @@ def require(condition, message):
 
 
 def exact(text, name):
-    """The exact value of a decimal or a fraction n/d. Only plain strings, so that what a checker prints is what it checked."""
-    require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]+)?)", text),
+    """The exact value of a decimal or a fraction n/d. Only plain strings, so that what a checker prints is what it checked.
+    An exponent has at most four digits: 1e1000000000 would fill the memory."""
+    require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]{1,4})?)", text),
             f"{name} is not a string with a decimal or a fraction")
     return Fraction(text)
 
@@ -306,16 +307,14 @@ def verify(cert, thermo, reactions=None):
 
 
 def sha256(path):
-    with open(path, "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
+    """For a file that is not parsed. Whoever also parses it reads a Source and takes the hash of that."""
+    return Source.read(path).sha256
 
 
 def read_json(path):
-    """The content of a certificate file. Rejected unless it is JSON."""
-    with open(path, "rb") as handle:
-        data = handle.read()
+    """The content of a certificate file, a path or a Source. Rejected unless it is JSON."""
     try:
-        return json.loads(data.decode("utf-8"))
+        return json.loads(Source.read(path).data.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as err:
         raise Rejected(f"not JSON ({err})") from None
 
@@ -339,15 +338,16 @@ def check_certificates(certificates_path, thermo_path, reactions_path=None):
         certificates = read_certificates(certificates_path)
     except Rejected as err:
         return [], [f"certificate file: {err}"], []
-    thermo = read_thermo(thermo_path)
-    thermo_hash, remarks = sha256(thermo_path), list(thermo.remarks)
+    thermo_file = Source.read(thermo_path)
+    thermo = thermo_of(thermo_file)
+    thermo_hash, remarks = thermo_file.sha256, list(thermo.remarks)
     reactions = reactions_hash = None
     if reactions_path:
-        with open(reactions_path, encoding="latin-1") as handle:
-            mechanism = read_mechanism(handle.read())
+        reactions_file = Source.read(reactions_path)
+        mechanism = read_mechanism(reactions_file.columns)
         reactions = reactions_of(mechanism)
         remarks += mechanism.remarks
-        reactions_hash = sha256(reactions_path)
+        reactions_hash = reactions_file.sha256
     accepted, problems = [], []
     missing = {(name, claim) for name, species in thermo.species.items() for claim in claims_for(species)}
     if reactions is not None:

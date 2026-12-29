@@ -11,6 +11,7 @@ from chemcert import balance_check
 from chemcert.balance import print_input, reading, reading_arguments, table, write
 from chemcert.balance_count_check import COUNT_CLAIMS, FEWEST
 from chemcert.balance_count_search import certify_counts
+from chemcert.source import Source
 
 
 def print_counts(problem, certificates):
@@ -41,8 +42,8 @@ def print_list(problem, certificate):
 
 def main():
     parser = argparse.ArgumentParser(prog="chemcert.balance_count", description=__doc__.split("\n\n")[1])
-    parser.add_argument("reactions", help="CHEMKIN reaction file")
-    parser.add_argument("thermo", help="CHEMKIN thermo file")
+    parser.add_argument("reactions", type=Source.read, help="CHEMKIN reaction file")
+    parser.add_argument("thermo", type=Source.read, help="CHEMKIN thermo file")
     parser.add_argument("--temperatures", nargs="+", type=Fraction, required=True, metavar="T", help="in K")
     parser.add_argument("--factors", nargs="+", type=Fraction, required=True, metavar="F")
     reading_arguments(parser)

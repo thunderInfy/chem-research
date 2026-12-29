@@ -20,7 +20,8 @@ from math import ceil
 
 from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
                                     open_files, read_cycle, temperature)
-from chemcert.check import Rejected, exact, require, sha256
+from chemcert.check import Rejected, exact, require
+from chemcert.source import Source
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
@@ -82,10 +83,11 @@ def verify(cert, problem):
 
 def check_file(certificates_path, reactions_path, thermo_path):
     """Return (accepted certificates, list of problems, Problem or None)."""
-    certificates, options, problem, complaint = open_files(certificates_path, reactions_path, thermo_path)
+    reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
+    certificates, options, problem, complaint = open_files(certificates_path, reactions, thermo)
     if complaint:
         return [], [complaint], None
-    hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
+    hashes = {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256}
     accepted, problems, seen = [], [], set()
     if not certificates:
         problems.append("there is no certificate")

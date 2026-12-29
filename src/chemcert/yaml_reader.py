@@ -6,9 +6,8 @@ from ruamel.yaml import YAML
 from chemcert.reader import ReadError, Species, Thermo, parse_number
 
 
-def read_yaml(path) -> Thermo:
-    with open(path, encoding="utf-8") as handle:
-        document = YAML(typ="base", pure=True).load(handle)  # "base": every scalar stays a string
+def read_yaml(text) -> Thermo:
+    document = YAML(typ="base", pure=True).load(text)  # "base": every scalar stays a string
     gas = {name for phase in document.get("phases", []) if phase.get("thermo") == "ideal-gas"
            for name in phase.get("species", []) if isinstance(name, str)}
     species = {}

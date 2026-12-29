@@ -33,10 +33,11 @@ from flint import arb
 
 from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                     log_ball, temperature)
-from chemcert.check import Rejected, exact, interval, read_json, require, sha256
+from chemcert.check import Rejected, exact, interval, read_json, require
 from chemcert.mechanism import (ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                 _mass_action, imbalance, plog_table, read_mechanism)
 from chemcert.reader import read_thermo
+from chemcert.source import Source
 from chemcert.transport import ATOMIC_WEIGHTS, read_transport
 
 AVOGADRO = Fraction("6.02214076e23")
@@ -542,17 +543,15 @@ def verify_pressures(item, direction, problem, high):
 
 
 def load(reactions_path, thermo_path, transport_path, first, last, definition=None, **reading):
-    """reading: duplicates, repair_columns, skip_unreadable; see chemcert.reader."""
-    with open(reactions_path, encoding="latin-1") as handle:
-        mechanism = read_mechanism(handle.read())
-    with open(transport_path, encoding="latin-1") as handle:
-        transport = read_transport(handle.read())
+    """The files are paths or Sources. reading: duplicates, repair_columns, skip_unreadable; see chemcert.reader."""
+    mechanism = read_mechanism(Source.read(reactions_path).columns)
+    transport = read_transport(Source.read(transport_path).columns)
     return Problem(mechanism, read_thermo(thermo_path, **reading), transport, first, last, definition)
 
 
-def hashes(reactions_path, thermo_path, transport_path):
-    return {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path),
-            "transport_sha256": sha256(transport_path)}
+def hashes(reactions, thermo, transport):
+    """Of three Sources, the ones that `load` gets."""
+    return {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256, "transport_sha256": transport.sha256}
 
 
 MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError
@@ -578,13 +577,14 @@ def read_certificate(path):
 
 def check_header(cert, paths, claim, assumed):
     """(Problem, factors) of a certificate with this claim and the assumptions that `assumed` returns."""
-    for field, value in hashes(*paths).items():
+    files = [Source.read(path) for path in paths]
+    for field, value in hashes(*files).items():
         require(cert[field] == value, f"different {field}")
     first, last = map(temperature, cert["range"])
     require(first < last, "the range is empty")
     factors = [exact(x, "a factor") for x in cert["factors"]]
     require(factors and min(factors) > 0, "the factors must be positive")
-    problem = load(*paths, first, last, cert["definition"], **cert["reading"])
+    problem = load(*files, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")
     require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit),
             "the assumptions are not the ones used")
@@ -664,7 +664,7 @@ def input_lines(problem):
 def main():
     parser = argparse.ArgumentParser(description="Check a collision-limit certificate against its input files.")
     for name in ("certificate", "reactions", "thermo", "transport"):
-        parser.add_argument(name)
+        parser.add_argument(name, type=Source.read)
     args = parser.parse_args()
     accepted, problems, problem = check_file(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:

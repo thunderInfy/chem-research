@@ -13,9 +13,9 @@ from pathlib import Path
 from chemcert import balance_check as check
 from chemcert.balance_check import AT, CLAIMS, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_search import NAMES, certify
-from chemcert.check import sha256
 from chemcert.mechanism import undeclared
 from chemcert.outward import above, below, exp
+from chemcert.source import Source
 
 
 def number(text):
@@ -202,7 +202,7 @@ def reading(args):
 
 def write(certificates, args, options):
     """To args.out, with the hashes of the two input files."""
-    hashes = {"reactions_sha256": sha256(args.reactions), "input_sha256": sha256(args.thermo), "reading": options}
+    hashes = {"reactions_sha256": args.reactions.sha256, "input_sha256": args.thermo.sha256, "reading": options}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps([{**c, **hashes} for c in certificates], indent=1) + "\n", encoding="utf-8")
     print(f"\n{len(certificates)} certificates written to {args.out}")
@@ -210,8 +210,8 @@ def write(certificates, args, options):
 
 def main():
     parser = argparse.ArgumentParser(prog="chemcert.balance", description=__doc__.split("\n\n")[1])
-    parser.add_argument("reactions", help="CHEMKIN reaction file")
-    parser.add_argument("thermo", help="CHEMKIN thermo file")
+    parser.add_argument("reactions", type=Source.read, help="CHEMKIN reaction file")
+    parser.add_argument("thermo", type=Source.read, help="CHEMKIN thermo file")
     parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
     parser.add_argument("--factor", type=Fraction, required=True, help="the error in kf/kr that matters to you, e.g. 2")
     reading_arguments(parser)

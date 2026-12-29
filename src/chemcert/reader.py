@@ -25,6 +25,8 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from chemcert.source import Source
+
 
 class OptionError(ValueError):
     """An option that does not fit the file it is for."""
@@ -311,14 +313,24 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
 
 
 def read_thermo(path, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
-    """Read a thermo file; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
-    if str(path).endswith((".yaml", ".yml")):
-        if duplicates or repair_columns or skip_unreadable:
-            raise OptionError("the options for defective files apply to CHEMKIN files only")
+    """`thermo_of` for a file that is not hashed. Whoever also hashes it reads a Source and calls thermo_of."""
+    _is_yaml(path, duplicates or repair_columns or skip_unreadable)
+    return thermo_of(Source.read(path), duplicates, repair_columns, skip_unreadable)
+
+
+def _is_yaml(path, options):
+    yaml = str(path).endswith((".yaml", ".yml"))
+    if yaml and options:
+        raise OptionError("the options for defective files apply to CHEMKIN files only")
+    return yaml
+
+
+def thermo_of(source, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
+    """Read a thermo file, a Source; .yaml/.yml means Cantera YAML, anything else CHEMKIN. The options are for CHEMKIN only."""
+    if _is_yaml(source.path, duplicates or repair_columns or skip_unreadable):
         from chemcert.yaml_reader import read_yaml
-        return read_yaml(path)
-    with open(path, encoding="latin-1") as handle:  # one byte is one column
-        return read_chemkin(handle.read(), duplicates, repair_columns, skip_unreadable)
+        return read_yaml(source.text)
+    return read_chemkin(source.columns, duplicates, repair_columns, skip_unreadable)
 
 
 # --- Reactions: only what ln Kc needs, i.e. stoichiometry and reversibility ---

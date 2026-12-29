@@ -17,6 +17,7 @@ from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, Ratio, c
                                       load)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
+from chemcert.source import Source
 
 
 def missed(items, problem, temperatures, directions=None):
@@ -89,9 +90,9 @@ def print_report(items, problem, top):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="chemcert collision", description=__doc__.split("\n\n")[1])
-    parser.add_argument("reactions", help="CHEMKIN reaction file")
-    parser.add_argument("thermo", help="CHEMKIN thermo file")
-    parser.add_argument("transport", help="CHEMKIN transport file")
+    parser.add_argument("reactions", type=Source.read, help="CHEMKIN reaction file")
+    parser.add_argument("thermo", type=Source.read, help="CHEMKIN thermo file")
+    parser.add_argument("transport", type=Source.read, help="CHEMKIN transport file")
     parser.add_argument("--range", nargs=2, type=Fraction, required=True, metavar=("LOW", "HIGH"), help="in K")
     parser.add_argument("--factor", nargs="+", type=Fraction, required=True, help="F, one or several")
     parser.add_argument("--total", action="store_true",

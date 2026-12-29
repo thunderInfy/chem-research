@@ -1,6 +1,10 @@
 """Made-up mechanisms for the rate reader and the detailed-balance tests, and the comparison of rates with Cantera."""
+import os
+import subprocess
+import sys
 from fractions import Fraction as F
 from math import log
+from pathlib import Path
 
 import cantera as ct
 from ruamel.yaml import YAML
@@ -8,6 +12,7 @@ from ruamel.yaml import YAML
 from chemcert.balance_check import Problem
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import read_chemkin
+from chemcert.source import Source
 
 # name: (composition, a6, a7). cp/R = 5/2 for all, so ln Kc of A=B is a7(B) - a7(A) - (a6(B) - a6(A))/T.
 # A test may give (composition, high, low) instead, with all seven coefficients of both ranges, which meet at 1000 K.
@@ -107,3 +112,32 @@ BAD_READINGS = [
     ({"leave_out": None}, "leave_out"), ({"leave_out": 8}, "leave_out"), ({"leave_out": "8"}, "leave_out"),
     ({"leave_out": ["8"]}, "leave_out"), ({"leave_out": [8.0]}, "leave_out"), ({"leave_out": [True]}, "leave_out"),
     ({"leave_out": [[8]]}, "leave_out"), ({"leave_out": [9999]}, "cannot leave out line 9999")]
+
+
+# --- What a checker reads ---
+
+def sources(files):
+    return [Source.read(file) for file in files]
+
+
+COUNTER = """
+import os, runpy, sys
+def hook(event, arguments):
+    if event == "open" and isinstance(arguments[0], str):
+        os.write({end}, (arguments[0] + "\\n").encode())
+sys.addaudithook(hook)
+del sys.argv[0]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
+def run_and_count(program, *arguments):
+    """A run of a checker, and how often it opened each file named in its arguments, its child processes included."""
+    end, start = os.pipe()
+    with open(end) as opened:
+        run = subprocess.Popen([sys.executable, "-c", COUNTER.format(end=start), str(program), *map(str, arguments)], pass_fds=[start],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        os.close(start)
+        names = opened.read().split("\n")
+    out = run.communicate()[0]
+    return run.returncode, out, {str(a): names.count(str(a)) for a in arguments if Path(str(a)).exists()}

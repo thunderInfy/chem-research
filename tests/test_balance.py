@@ -19,6 +19,7 @@ from chemcert.balance_check import AT, COMPATIBLE, EVERY, OWN, PRINTED, SOME
 from chemcert.balance_search import NAMES, Search, certify
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import ReadError, read_chemkin
+from chemcert.source import Source
 
 # L = 900/T, 0, 0 around A > B > C > A, so size(T) = 300/T. Every two of the three reactions agree with some thermo.
 TRIANGLE = """
@@ -568,7 +569,7 @@ def test_changed_rate_is_rejected(files, tmp_path):
     changed.write_text((files[0] / "mech.inp").read_text().replace("-900E0", "-600E0"))
     assert len(problems(files, files[2], tmp_path, changed)) >= len(files[2])
     # With the hash updated as well, the witness itself must fail.
-    updated = [{**c, "reactions_sha256": check.sha256(changed)} for c in files[2]]
+    updated = [{**c, "reactions_sha256": Source.read(changed).sha256} for c in files[2]]
     assert any("does not prove the lower bound" in p for p in problems(files, updated, tmp_path, changed))
 
 

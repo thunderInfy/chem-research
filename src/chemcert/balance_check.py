@@ -23,9 +23,10 @@ from functools import lru_cache
 
 from flint import arb, ctx, fmpq
 
-from chemcert.check import Rejected, exact, interval, read_certificates, require, sha256
+from chemcert.check import Rejected, exact, interval, read_certificates, require
 from chemcert.mechanism import classify, read_mechanism
 from chemcert.reader import OptionError, read_thermo
+from chemcert.source import Source
 
 ctx.prec = 256
 GAS_CONSTANT = Fraction("8.31446261815324")  # J/(mol K), exact in the SI since 2019
@@ -347,9 +348,8 @@ def verify(cert, problem):
 
 
 def load(reactions_path, thermo_path, duplicates=None, repair_columns=False, leave_out=()):
-    """duplicates and repair_columns: see chemcert.reader. leave_out: see Problem."""
-    with open(reactions_path, encoding="latin-1") as handle:
-        mechanism = read_mechanism(handle.read())
+    """The files are paths or Sources. duplicates and repair_columns: see chemcert.reader. leave_out: see Problem."""
+    mechanism = read_mechanism(Source.read(reactions_path).columns)
     return Problem(mechanism, read_thermo(thermo_path, duplicates, repair_columns), leave_out)
 
 
@@ -386,10 +386,11 @@ def open_files(certificates_path, reactions_path, thermo_path):
 
 def check_file(certificates_path, reactions_path, thermo_path):
     """Return (list of (certificate label, verdict), list of problems, Problem or None)."""
-    certificates, options, problem, complaint = open_files(certificates_path, reactions_path, thermo_path)
+    reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
+    certificates, options, problem, complaint = open_files(certificates_path, reactions, thermo)
     if complaint:
         return [], [complaint], None
-    hashes = {"reactions_sha256": sha256(reactions_path), "input_sha256": sha256(thermo_path)}
+    hashes = {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256}
     accepted, problems, seen = [], [], set()
     settings = {(str(cert.get("factor")), str(cert.get("range"))) for cert in certificates}
     if len(settings) != 1:

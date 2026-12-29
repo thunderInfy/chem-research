@@ -275,8 +275,9 @@ def ratios(certificate, prefix, kinds, limit_kind):
 def survey_case(out, key):
     survey.OUT = out
     survey.run_search(key)
-    result = {"name": MECHANISMS[key][0], "thermo": survey.check_thermo(key), "elements": survey.balance(key),
-              "collision": {name: survey.check_collisions(key, name) for name in RANGES}}
+    files = survey.sources(key)
+    result = {"name": MECHANISMS[key][0], "thermo": survey.check_thermo(key, files), "elements": survey.balance(key, files),
+              "collision": {name: survey.check_collisions(key, name, files) for name in RANGES}}
     now = survey_tables(json.loads(json.dumps(result)))
     now |= {f"g/RT jump of {species}": jump for species, jump in result["thermo"]["largest g/RT jumps"]}
     for name in RANGES:  # the certificates have been accepted above

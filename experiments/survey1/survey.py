@@ -18,25 +18,31 @@ from mechanisms import FACTORS, MECHANISMS, OUT, RANGES, options, paths  # noqa:
 from chemcert import check, collision, collision_check, collision_total_check, search  # noqa: E402
 from chemcert.mechanism import imbalance, read_mechanism  # noqa: E402
 from chemcert.outward import below  # noqa: E402
-from chemcert.reader import ReadError, read_thermo  # noqa: E402
+from chemcert.reader import ReadError, thermo_of  # noqa: E402
+from chemcert.source import Source  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
 READING = "duplicates", "repair_columns", "skip_unreadable"
 
 
-def read(key):
-    """(mechanism, its thermo data without the species it does not use, used species without thermo data)."""
-    reactions, thermo_path, _ = paths(key)
-    mechanism = read_mechanism(reactions.read_text(encoding="latin-1"))
-    thermo = read_thermo(thermo_path, **options(key))
+def sources(key):
+    """The input files, each read once, so that the hashes in a result are those of the data behind it."""
+    return [Source.read(path) for path in paths(key)]
+
+
+def read(key, files):
+    """(mechanism, its thermo data without the species it does not use, used species without thermo data). files: sources(key)."""
+    mechanism = read_mechanism(files[0].columns)
+    thermo = thermo_of(files[1], **options(key))
     used = {name: thermo.species[name] for name in mechanism.species if name in thermo.species}
     return mechanism, replace(thermo, species=used), [n for n in mechanism.species if n not in used]
 
 
 def run_search(key):
     OUT.mkdir(parents=True, exist_ok=True)
-    _, thermo, _ = read(key)
-    certificates = [{**c, "input_sha256": check.sha256(paths(key)[1])} for c in search.certify(thermo)]
+    files = sources(key)
+    _, thermo, _ = read(key, files)
+    certificates = [{**c, "input_sha256": files[1].sha256} for c in search.certify(thermo)]
     (OUT / f"{key}-thermo.json").write_text(json.dumps(certificates), encoding="utf-8")
     flags = []
     for name, value in options(key).items():
@@ -49,14 +55,14 @@ def run_search(key):
                 raise SystemExit(f"{key} {name}: no certificate")
 
 
-def check_thermo(key):
+def check_thermo(key, files):
     """Verdict counts by claim, and what stands out."""
-    _, thermo, missing = read(key)
+    _, thermo, missing = read(key, files)
     certificates = json.loads((OUT / f"{key}-thermo.json").read_text(encoding="utf-8"))
     wanted = {(name, claim) for name, species in thermo.species.items() for claim in check.claims_for(species)}
     counts, jumps, refuted = {}, [], {}
     for c in certificates:
-        check.require(c["input_sha256"] == check.sha256(paths(key)[1]), "another thermo file")
+        check.require(c["input_sha256"] == files[1].sha256, "another thermo file")
         check.require((c["species"], c["claim"]) in wanted, "given twice, or not a claim about this input")
         check.verify(c, thermo)
         wanted.discard((c["species"], c["claim"]))
@@ -131,12 +137,12 @@ def total_facts(sums, totals, singles):
                 (single[c]["high"] for c in i["channels"]), key=Fraction)} for i in items] for f, items in alone.items()}}
 
 
-def check_collisions(key, name):
+def check_collisions(key, name, files):
     """One range: the singles, and the sums over all channels of a pair."""
-    accepted, problems, problem = collision_check.check_file(OUT / f"{key}-{name}.json", *paths(key))
+    accepted, problems, problem = collision_check.check_file(OUT / f"{key}-{name}.json", *files)
     if problems or len(accepted) != len(problem.directions):
         raise SystemExit(f"{key} {name}: {problems}")
-    sums, problems, totals = collision_total_check.check_file(OUT / f"{key}-{name}-total.json", *paths(key))
+    sums, problems, totals = collision_total_check.check_file(OUT / f"{key}-{name}-total.json", *files)
     if problems or len(sums) != len(totals.sums):
         raise SystemExit(f"{key} {name} total: {problems}")
     if problem.excluded and {len(x) for x in problem.excluded} != {4}:
@@ -155,9 +161,9 @@ def check_collisions(key, name):
                                     if i["verdicts"]["1"] != "VERIFIED"]}}
 
 
-def balance(key):
+def balance(key, files):
     """Exact element and charge balance of every reaction line. No rate is used, so no line is left out for its form."""
-    mechanism, thermo, _ = read(key)
+    mechanism, thermo, _ = read(key, files)
     unbalanced, undecided, lumped = [], [], 0
     for r in mechanism.reactions:
         fractional = any(Fraction(n).denominator != 1 for side in (r.left, r.right) for n in side.values())
@@ -176,10 +182,11 @@ def balance(key):
 
 def run_check(key):
     RESULTS.mkdir(exist_ok=True)
+    files = sources(key)
     result = {"name": MECHANISMS[key][0], "files": MECHANISMS[key][1:4], "reading": options(key),
-              "sha256": [check.sha256(p) for p in paths(key)],
-              "thermo": check_thermo(key), "elements": balance(key),
-              "collision": {name: check_collisions(key, name) for name in RANGES}}
+              "sha256": [file.sha256 for file in files],
+              "thermo": check_thermo(key, files), "elements": balance(key, files),
+              "collision": {name: check_collisions(key, name, files) for name in RANGES}}
     (RESULTS / f"{key}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{key}: every certificate accepted", flush=True)
 

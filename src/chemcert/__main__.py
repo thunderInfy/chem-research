@@ -8,7 +8,8 @@ from pathlib import Path
 
 from chemcert import check, search
 from chemcert.outward import below
-from chemcert.reader import read_reactions, read_thermo
+from chemcert.reader import read_reactions, thermo_of
+from chemcert.source import Source
 
 
 def middle(entry):
@@ -84,24 +85,21 @@ def main():
         from chemcert import collision
         return collision.main(sys.argv[2:])
     parser = argparse.ArgumentParser(prog="chemcert", description="Certify NASA-7 thermo data.")
-    parser.add_argument("thermo", help="CHEMKIN thermo file, or Cantera .yaml (precision unreliable)")
-    parser.add_argument("--reactions", help="CHEMKIN reaction file, to report jumps in ln Kc")
+    parser.add_argument("thermo", type=Source.read, help="CHEMKIN thermo file, or Cantera .yaml (precision unreliable)")
+    parser.add_argument("--reactions", type=Source.read, help="CHEMKIN reaction file, to report jumps in ln Kc")
     parser.add_argument("--out", type=Path, help="write the certificates here as JSON")
     parser.add_argument("--rounding", choices=("nearest", "truncate"), default="nearest")
     parser.add_argument("--threshold", type=Fraction, help="size of jump in g/RT and ln Kc that matters to you")
     args = parser.parse_args()
     if args.threshold is not None and args.threshold < 0:
         parser.error("--threshold must not be negative")
-    thermo = read_thermo(args.thermo)
-    reactions = None
-    if args.reactions:
-        with open(args.reactions, encoding="latin-1") as handle:
-            reactions = read_reactions(handle.read())
+    thermo = thermo_of(args.thermo)
+    reactions = read_reactions(args.reactions.columns) if args.reactions else None
     certificates = search.certify(thermo, reactions, args.rounding, args.threshold)
     for certificate in certificates:
-        certificate["input_sha256"] = check.sha256(args.thermo)
+        certificate["input_sha256"] = args.thermo.sha256
         if certificate["claim"] == check.LN_KC:
-            certificate["reactions_sha256"] = check.sha256(args.reactions)
+            certificate["reactions_sha256"] = args.reactions.sha256
     print_report(thermo, reactions, certificates, args.threshold)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
