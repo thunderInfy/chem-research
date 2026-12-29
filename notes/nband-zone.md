@@ -7,9 +7,12 @@ proof, from which a zone checker can be written. There is no checker, no run and
 Labels: **[proven]** the proof is complete here, given what it cites; **[assumed]** a hypothesis that a checker or another proof must supply;
 **[tested]** by [`tests/test_nband_zone.py`](../tests/test_nband_zone.py); **[estimate]** a float number that nothing certifies. A primed number is
 an equation of [rhf-kgrid-3d.md](rhf-kgrid-3d.md) ("the grid note"). (6N), (7N) and (8N) are in [rhf-block-kpoint.md](rhf-block-kpoint.md)
-("the block note"). No second reader has gone through this note yet.
+("the block note").
 
-**Result.** Everything but the strip (section 6) carries over to N bands and to any lattice. The proofs of the grid note use the cubic lattice only through a cell
+**Second reading.** A second reader, a language model of another family, has gone through the note. It worked from the statements before it looked at the proofs, and its verdict was "sound with corrections". We derived each correction again before we made it; they are listed at the end. *Not checked by that reader:* the strip (section 6), which is
+open, the float gain over six k-points in section 7.4, and the estimates of CPU time.
+
+**Result.** Everything but the strip (section 6) carries over to N bands and to any lattice. The final enclosure (Z27) is therefore *conditional on (S)*, the statement of section 6, and on a symmetry that is exact and maps the grid to itself (section 1.3). The proofs of the grid note use the cubic lattice only through a cell
 volume, a covering radius, a complete list of short vectors, and the fact that the symmetries are orthogonal and map lattice and grid to
 themselves. One bound gets sharper: Fourier coefficients that the symmetry forces to 0 may be left out of c_w (section 7.4). For hcp this makes c_w about 1.9 to
 2.6 times smaller [estimate], and the published cost estimate for hcp did not use it.
@@ -34,12 +37,15 @@ The volume of a cell of Λ* is V_r = √(det A), and that of Λ is (2π)³/V_r, 
 
 | quantity | unit | scaled value |
 |---|---|---|
-| H, M, w, a level, mu, nu, U, g, b, t, δ, e, l, ubar, Y, tau_o, A_f, R_box, D, τ | Ry | value / u |
+| H, M, W, a level, the product c w, mu, nu, U, g, b, t, δ, e, l, ubar, Y, tau_o, A_f, R_box, D, τ | Ry | value / u |
 | a, rel, beta, η·\|R\| | none | the same |
 | k, h, η, R_1 | Ry^{1/2} | value / √u |
 | kappa = 8π/(Ωu), with \|G\|² scaled | Ry | kappa / u |
 | c_w | Ry^{−1/2} | value · √u |
+| a test function w with the norm (1)', and the number c in front of it | Ry^{1/2} | value / √u |
 | dual norm, alpha, B | Ry^{1/2} | value / √u |
+
+*The row for w.* (1)' reads sum |G|² |w_G|² ≤ kappa with |G|² scaled, so w² goes like kappa. Dividing such a w by u would turn the bound 1 into 1/u, which is 4 for u = 1/4 [tested]. The product c w is a potential and is divided by u, and c c_w has no unit.
 
 All formulas of sections 3 to 8 hold with every quantity at its scaled value, kappa included. (Z11), (Z12), (Z19) and (Z27) then hold in Ry too, since both sides have the same unit. **A checker must not
 mix the two:** either everything is scaled and the final sum is multiplied by u, or A_f, B and alpha are converted before the sum.
@@ -61,8 +67,18 @@ on the Fourier coefficients of every function with the symmetry. This is `GROUP`
 [hcp-helium-kpoint.md](hcp-helium-kpoint.md). Each S satisfies S A S' = A and is block diagonal, an integer 2 × 2 block and ±1 [tested]. If
 G S = G and s G_3 is odd for some operation, then f(G) = 0. We call these G *forced zeros*. (0, 0, ±1) is one, and it is the shortest vector of Λ*.
 
-For any crystal the text below needs a finite list of pairs (S, phase), S integer with S A S' = A and |phase| = 1, that form a group and leave
-the external potential unchanged. No other property of the symmetry is used.
+**Other crystals.** The text below needs a finite group of space-group operations g: x → an isometry with a translation, taken modulo Λ. Each gives an integer matrix S_g with
+S_g A S_g' = A and Λ* S_g = Λ*, and phases χ_g(G) of modulus 1 with f(G S_g) = χ_g(G) f(G) for the external potential and rho. The phases must be the *characters of the translations*. For all g, h and all G, H in Λ*
+
+    χ_g(G − H) = χ_g(G) conj(χ_g(H)),      χ_gh(G) = χ_g(G) χ_h(G S_g).      (Z4a)
+
+*Why the first is needed.* W acts by differences, its matrix element from H to G is W_{G−H}. The map x(G) → χ_g(G) x(G), moved to G S_g, turns this element into χ_g(G) conj(χ_g(H)) W_{G−H}, and the element at (G S_g, H S_g) is χ_g(G − H) W_{G−H}. So the map
+carries H(k) to H(k S_g), up to a common phase, because of the first condition. The second makes the maps a group and is used for the forced zeros in (Z24). A forced zero is then a G with G S_g = G and χ_g(G) ≠ 1 for some g.
+
+*A group of isometries with phases that leaves the potential unchanged is not enough [proven].* Take the simple cubic Λ*, S = 1, and the sign −1 at ±2e_1 only, +1 elsewhere. With itself this is a group, and it fixes W if W_{±e_1} = v and all else is 0. It would make 2e_1 a
+forced zero. But at k = 0 the lowest state has the density of one spin 3v²/2 + O(v³) at 2e_1, in units with |e_1|² = 1. The first condition fails, as χ(e_1 − (−e_1)) = −1.
+
+*The signs of hcp satisfy both [proven, tested].* (−1)^{s G_3} is a character of G_3. S keeps the parity of G_3, and the flags add modulo 2 in a product.
 
 ### 1.3 The operator, the grid and what is assumed
 
@@ -70,20 +86,34 @@ rho is the input density: real, with the symmetry, finitely many Fourier coeffic
 multiplication by the external plus the Hartree potential of rho, a finite sum as in the helium note. The dropped tail of the external
 potential has norm at most τ. H_rat is H with rational coefficients, and |H − H_rat| ≤ δ.
 
-The grid is k = (j_1/m_1, j_2/m_2, j_3/m_3), or this set moved by a fixed vector. < > is the mean over it. For hcp m_1 = m_2: the operations mix z_1 and z_2.
-Unmoved, the grid is then invariant modulo Λ*, by the block form of S. One k from each orbit is enough, with the size of the orbit as weight. **The checker must prove that the list of orbits is
-complete:** the weights add up to m_1² m_3 and the images are distinct.
+The grid is d + L modulo Λ*, where L is the set of all (j_1/m_1, j_2/m_2, j_3/m_3) with integer j, and d is a fixed vector. < > is the mean over it, with equal weights. The aliasing
+argument of section 7.2 allows any d. The symmetry does not. Our grid is the unmoved one, d = 0.
 
-[assumed], at every grid point k_0 (or at one from each orbit):
+[assumed], for the operations in use:
 
-- **(A1)** a T − b ≤ H(k_0) for each pair (a, b) in use, 0 < a < 1. By (3)' it is enough to prove it at k = 0.
-- **(A2)** exactly N levels of H(k_0) are ≤ U and the others are ≥ nu, with U < nu. One U and one nu hold for the whole grid. The tools are (7N) and (8N) with their
-  conditions Γ > 0, UΓ − M − δΓ ≥ 0, F ≥ E and nu + δ in place of nu.
-- **(A3)** N integer real columns X(k_0) in finitely many plane waves, Γ = X'X > 0, and numbers l ≤ sum of the N lowest levels, ubar ≥ Tr(Γ⁻¹ X'HX). These come from (6N), and
-  both contain the ±Nδ.
-- **(A4)** the statement (S) of section 6, for one real number mu with U < mu < nu, the same at all k.
+- **(A0)** The symmetry is exact. Each operation satisfies (Z4a) and leaves the retained external potential and rho unchanged, hence W. And it maps the grid to itself:
 
-X in (A2) and (A3) is the same matrix.
+      L S = L      and      d S − d ∈ L.      (Z4b)
+
+[assumed], at every grid point k_0 (or, given (A0), at one from each orbit):
+
+- **(A1)** a T − b ≤ H(k_0) for each pair (a, b) in use, 0 < a < 1, as forms on the full space, not for a cut matrix. By (3)' it is enough to prove it at k = 0.
+- **(A2)** exactly N levels of H(k_0) are ≤ U and the others are ≥ nu, with U < nu. One U and one nu hold for the whole grid. The tools are the gap condition of the block note, (7N) and (8N), applied to H_rat.
+- **(A3)** N integer real columns X(k_0) in finitely many plane waves, Γ = X'X > 0, and numbers l ≤ sum of the N lowest levels, ubar ≥ Tr(Γ⁻¹ X'HX). These come from (6N) for H_rat, and
+  each contains Nδ on its own side.
+- **(A4)** the statement (S) of section 6, for one real number mu with U < mu < nu, the same at all k. It is needed for the parameters of each use: those of (Z18) with rel = 0, and those of (Z19) with rel > 0.
+
+X in (A2) and (A3) is the same matrix. Section 9 lists what a checker has to test for (A0) to (A3).
+
+**(Z4b) for hcp [proven, tested].** For the 24 operations it holds exactly if m_1 = m_2 and
+
+    m_1 d_1,  m_1 d_2  and  2 m_3 d_3   are integers.      (Z4c)
+
+*Proof.* The threefold rotation has a last row and column of the unit matrix, and it does not map (1/m_1)ℤ × (1/m_2)ℤ to itself unless m_1 = m_2. With m_1 = m_2 the block form gives L S = L. Let p be the plane part of d and L_p that of L. The planar block R of the rotation has
+det(R − 1) = 3, so p(R − 1) ∈ L_p gives 3p ∈ L_p. The operation that reverses the plane only gives 2p ∈ L_p. So p ∈ L_p. The one that reverses the third direction gives 2d_3 ∈ (1/m_3)ℤ. Conversely, with (Z4c) d S − d is in L for each S, by the block form. ∎
+
+So the unmoved grid is allowed and so is a half step along 3, d = (0, 0, 1/(2m_3)). A quarter step along 3 is refused. (A0) then lets one k from each orbit stand for the orbit, with the number of its distinct points as weight. **The checker must prove that the orbits
+partition the grid:** each distinct image is a grid point modulo Λ*, no point occurs in two orbits, and the weights add up to m_1 m_2 m_3. A correct sum of the weights alone does not show this.
 
 ## 2. Covering radii
 
@@ -126,15 +156,20 @@ same reason
 These are N(N+1)/2 integer convolutions. With Γ⁻¹ = adj Γ / det Γ everything is an integer over one denominator det Γ. rho~_0 = 2N exactly is a
 good check in a checker, but as the test shows it does not detect a wrong Γ⁻¹.
 
-**Averaging [proven].** Let (S, s) be an operation. The image of the trial state at k is a trial state at k S. Its density has the coefficients (−1)^{s G_3} rho~_G at G S. So the
+**Averaging [proven, given (A0)].** Let (S, s) be an operation. The image of the trial state at k is a trial state at k S, which is a grid point by (Z4b). Its density has the coefficients (−1)^{s G_3} rho~_G at G S. So the
 mean over all operations, called rho~ again,
 
-- is what one gets with the images as trial states at all points of the orbit, also when some operations fix k;
+- is what one gets with the images as trial states at all points of the orbit, also when some operations fix k (then with the mean of several images at each point);
 - needs only the signs in (Z4), although the images themselves have complex phases when k_3 is not an integer;
 - is 0 at every forced zero.
 
-*Proof.* The image has the coefficient e^{iπ s z_3} x(K) at K S, with z_3 = K_3 + k_3. In (Z9) the phases of K + G and K combine to e^{iπ s G_3} = (−1)^{s G_3}, and Γ does not change. If k S = k + G' for
-a nontrivial operation, the images are several trial states at the same point; section 4 holds for each, hence for their mean. At a forced zero the images cancel in pairs under the operation that fixes G. ∎ [tested]
+*Proof.* Write a wave as n + k with n integer, and k S = k' + q with k' the grid point in the list and q ∈ Λ*. The entry x(n) goes to the index n S + q at k', with the phase e^{iπ s (n_3 + k_3)}. In (Z9) two indices enter by their difference only. So q drops out, the phases of n + G and n combine to
+e^{iπ s G_3} = (−1)^{s G_3}, and Γ does not change.
+
+*Stabiliser.* If ν operations fix k modulo Λ*, each distinct point of the orbit is reached by ν operations. The mean over all operations is the mean of the ν images at each point, then the mean over the points with equal weights. Section 4 holds for each image, which is a trial state, hence for their mean, which
+need not be one. *One* image, picked at such a point, is not enough: at k = 0 one column with the entries 1, 1 at 0 and (0, 0, 1) has rho~ = 1 at (0, 0, 1), and the mean over the operations is 0 there.
+
+At a forced zero G let g fix G with the sign −1. The sum over the operations does not change when g is put in front of each, and it changes its sign. So it is 0. ∎ [tested]
 
 **Dual norm.** For real f with coefficients f_G, the norm (1)' is |f|² = kappa sum_{G≠0} |f_G|²/|G|². The operations keep |G| and |f_G|, so the
 norm of the mean is at most the mean of the norms.
@@ -148,6 +183,10 @@ a multiple of 2^{−60} and carried over the orbit with the signs of (Z4), 0 at 
 *Proof.* The parts on 𝒮 and off 𝒮 are orthogonal. On 𝒮 the rounding changes each coefficient by at most 2^{−61}; use the triangle inequality. Off 𝒮 the norm
 of a mean is at most the mean of the norms. ∎
 
+(Z11) is for real columns, signs ±1 and rounding to the *nearest* multiple, as for hcp. With complex phases the averaged coefficients are complex, and 2^{−61} must be replaced by a proven bound on the error in *modulus* of each coefficient. Rounding the two components to the nearest multiple of
+q gives q/√2 and not q/2. An example where the printed form fails: χ(G) = i^{G_1} with the reflection of coordinate 1, one column with entries 1, 2 at 0 and e_1. The mean is (2/5)(1 − i) at e_1, each component is off by 2q/5 for q = 2^{−60}, and the error is 1.13 times what (Z11) allows [tested]. For complex columns (Z9) and (Z10)
+need the complex conjugates too.
+
 F_k is an exact finite sum: the waves of X are finitely many, so rho~_{k,G} = 0 unless G is a difference of two of them. **The sum over i, j in (Z9) must be done
 before the square.** A sum of squares over the pairs i, j is not a bound. F may also be replaced by <F_k²>^{1/2}, which is larger.
 
@@ -157,9 +196,9 @@ At a grid point put mu' = (nu + U)/2 and g = (nu − U)/2. For one pair (a, b) o
 
     M' = mu' + b,   Y = (g + M')/a,   beta = (Y + t)/g,   tau_o = (M' − g)/a + t,   e = ubar − l.
 
-c_w is the constant of (4)' at this t: ‖(T+t)^{−1/2} w (T+t)^{−1/2}‖_HS ≤ c_w at the grid point, for every w in question (section 7.4).
+c_w is the constant of (4)' at this t: ‖(T+t)^{−1/2} w (T+t)^{−1/2}‖_HS ≤ c_w at the grid point, for every w in the class 𝒲 of section 7.4 (the reduced c_w, if the forced zeros are left out).
 
-**(9)' for N bands [proven].** Let P be the projector on the N lowest levels at the grid point and Q = P~ − P. For every such w, |2 Tr(wQ)| ≤ alpha_k, so the mean densities satisfy
+**(9)' for N bands [proven].** Let P be the projector on the N lowest levels at the grid point and Q = P~ − P. For every w in 𝒲, |2 Tr(wQ)| ≤ alpha_k. Given (A0), and with rho~ averaged as in section 3, the mean densities satisfy
 
     |rho~ − rho_P,grid|  ≤  alpha = < alpha_k >,      alpha_k = 2 c_w ( beta e + 2 sqrt(beta tau_o e) ).      (Z12)
 
@@ -183,7 +222,8 @@ M' + at ≥ 0, and at X = g it is beta. *Why M' + at ≥ 0:* by (A1) H + b ≥ 0
 ‖(T+t)^{1/2}Z‖_HS² ≤ beta e. Further Z = ZP and ‖P(T+t)^{1/2}‖² ≤ tau_o in the *operator* norm by step 3. Hence
 ‖(T+t)^{1/2} Z (T+t)^{1/2}‖_HS ≤ sqrt(beta e tau_o), and |2 Re Tr(wZ)| ≤ 2 c_w sqrt(beta tau_o e) by Cauchy–Schwarz in the HS norm.
 
-*Step 6.* Spin gives the outer 2. The images under the operations satisfy the same bound, and so does the mean. ∎ [tested on random matrices, N = 1, 2, 4, against the
+*Step 6.* Spin gives the outer 2. The images under the operations are trial states at grid points, by (Z4b), and w is symmetric, so they satisfy the same bound. So does the mean: |Σ conj(f_G) w_G| ≤ alpha for f = rho~ − rho_P,grid and each w in 𝒲. Only now take the supremum over w. It is |f| because f has the
+symmetry (section 7.4). The single trial states need not have it. ∎ [tested on random matrices, N = 1, 2, 4, against the
 worst w; without the square root the inequality fails]
 
 **No N appears, as we expected [proven].** The place where one could enter is ‖P(T+t)^{1/2}‖. Its HS norm would bring √N; the operator norm does not. N is hidden
@@ -200,7 +240,7 @@ For a real vector ε write ε_i = b_i·ε (scaled). Then K·ε = z_1 ε_1 + z_2 
 
     |ε|² = (ε_1, ε_2, ε_3) A⁻¹ (ε_1, ε_2, ε_3)'.      (Z13)
 
-So an operator that is linear in ε, such as D·ε, has integer or rational entries for rational ε_i. Below ε is identified with (ε_1, ε_2, ε_3).
+So D·ε has rational entries if the ε_i *and* the wave coordinates z_i = n_i + k_i are rational, hence the shift d of the grid too. Another operator that is linear in ε needs rational coefficient matrices. Below ε is identified with (ε_1, ε_2, ε_3).
 
 **Triangles [proven].** Let v_1, …, v_q ∈ ℚ³, and let 𝒯 be a nonempty finite list of ordered triples of them such that
 
@@ -221,7 +261,8 @@ together contain a neighbourhood. So C is open and closed in the sphere without 
 
 *Proof.* P_0 + Q(ε) = sum c_i (P_0 + Q(v_i)) + (1 − sum c_i) P_0. ∎
 
-P_0 ≥ 0 is needed because the sum of the c_i may be less than 1. It follows from the hypothesis if with v also −v is a vertex. Then P_0 ± Q(v_i) ≥ 0. In the same way |Q(ε)| ≤ max_i |Q(v_i)| in norm. For a ball of radius η use η v_i.
+P_0 ≥ 0 is used because the sum of the c_i may be less than 1. It need not be tested: it follows from (T1) to (T3) and the hypothesis at *all* vertices. *Proof.* −v_1 lies in one of the cones, so v_1 + sum c_i v_i = 0 with c_i ≥ 0. Divide by 1 + sum c_i. Then 0 is a mean of vertices with
+weights ≥ 0, and the same mean of the inequalities P_0 + Q(v_i) ≥ 0 is P_0 ≥ 0. ∎ If with v also −v is a vertex, as for hcp below, then |Q(ε)| ≤ max_i |Q(v_i)| in norm. For a ball of radius η use η v_i.
 
 **The list for hcp [proven, in rational arithmetic; tested].** Six vectors and their negatives, v_{−i} = −v_i:
 
@@ -255,7 +296,7 @@ complex c with |c| c_w ≤ rel, the operator H(k_0 + x + iy) + c w has no spectr
 
 ### 7.1 The box
 
-**(6)' for a general lattice [proven].** Assume (A1), |x| ≤ h, |y| ≤ η, |c| c_w ≤ rel, and put a' = a − rel > 0, M = mu + b and R_1 = (h + sqrt(h² + a'(M + η² + rel t)))/a'. Every eigenvalue ω of H(k_0 + x + iy) + c w with Re ω ≤ mu satisfies
+**(6)' for a general lattice [proven].** Assume (A1), |x| ≤ h, |y| ≤ η, w in the class 𝒲 of section 7.4, |c| c_w ≤ rel, and put a' = a − rel > 0, M = mu + b and R_1 = (h + sqrt(h² + a'(M + η² + rel t)))/a'. Every eigenvalue ω of H(k_0 + x + iy) + c w with Re ω ≤ mu satisfies
 
     −b − η² − rel t − h²/a'  ≤  Re ω  ≤  mu,      |Im ω|  ≤  2ηR_1 + 2hη + rel(R_1² + t).      (Z17)
 
@@ -264,7 +305,7 @@ R_box is half the diagonal of this rectangle.
 *Proof.* Let u be a unit eigenvector and K = ⟨T⟩ at k_0. H(k_0 + ζ) = H(k_0) + 2ζ·D + ζ·ζ with D the wave vector at k_0. By (4)' |c⟨w⟩| ≤ rel(K + t). |⟨D⟩| ≤ √K, and Re ζ·ζ ≥ −η². So
 mu ≥ Re ω ≥ aK − b − 2h√K − η² − rel(K + t). This gives √K ≤ R_1, and the least value of a'K − 2h√K is −h²/a'. The imaginary part is 2y·⟨D⟩ + 2x·y + Im(c⟨w⟩). ∎
 
-*Where the lattice enters:* only through h. c_w is needed at grid points only. The box is for one eigenvalue, so N does not enter. It must be the **same** rectangle at all k, because its centre must drop out below. So a, b, t, η, rel and mu are common to the grid.
+*Where the lattice enters:* only through h. c_w is needed at grid points only, and neither the eigenvector nor x + iy needs a symmetry. The box is for one eigenvalue, so N does not enter. We use the **same** rectangle at all k and c of one use, because its centre must drop out below. So a, b, t, η, rel and mu are common to the grid.
 
 ### 7.2 Aliasing
 
@@ -275,15 +316,21 @@ Let Λ_m be the lattice with basis m_1 a_1, m_2 a_2, m_3 a_3, and S(η) = sum ov
     |<f> − ∫f|  ≤  A_f = N R_box(η_F) S(η_F),      with rel = 0,      (Z18)
     |<Tr(wP)> − ∫Tr(wP)|  ≤  B = (c_w/rel) N R_box(η_B) S(η_B),      with rel > 0,      (Z19)
 
-for every w of section 7.4. ∫ is the mean over the zone. Each has its own η, a, b, t; the mu is the same. (Z19) says that the dual norm of the density of one spin has a grid error of at most B.
+for every w in the class 𝒲 of section 7.4. ∫ is the mean over the zone. Each has its own η, a, b, t; the mu is the same. Given (A0), (Z19) says that the dual norm of the density of one spin has a grid error of at most B. rel = 0 gives no statement (Z19), since Cauchy's estimate needs a disk.
 
 *Proof.* Let f_c(k) be the sum of the N eigenvalues of H(k) + c w to the left of mu. Every real k is within h of a grid point, so by (S) f_c is defined for all k = x + iy with |y| ≤ η. Take a rectangle with its right side on Re z = mu and the other sides just outside the box of (Z17). There is no spectrum on its
-boundary, and the N eigenvalues are inside. So f_c is the trace of a Riesz integral of rank N, analytic in k and in c. The levels at k + G are those at k, for G ∈ Λ*. So f_c is periodic, f_c(k) = sum_{R∈Λ} f_c^(R) e^{ik·R}. For R ≠ 0 shift the contour by
-iη R/|R|. A constant has no coefficient at R ≠ 0, so subtract N times the centre of the box. This gives |f_c^(R)| ≤ N R_box e^{−η|R|}.
+boundary, and the N eigenvalues are inside. With H_c = H(k) + c w put
+
+    P_c = (1/2πi) ∮ (z − H_c)⁻¹ dz,      f_c = Tr(H_c P_c) = Tr( (1/2πi) ∮ z (z − H_c)⁻¹ dz ).
+
+P_c is a projector of rank N, not orthogonal in general, and its own trace is only the number N. The trace is taken *after* the integration, of an operator of rank at most N. So f_c is analytic in k and in c, also where levels inside the box cross.
+
+The levels at k + G are those at k, for G ∈ Λ*. So f_c is periodic, f_c(k) = sum_{R∈Λ} f_c^(R) e^{ik·R}, and f_c^(R) is the mean of f_c(k) e^{−ik·R} over the zone. At k = x + iy the factor has modulus e^{y·R}. So for R ≠ 0 shift the contour to **x − iη R/|R|**, where it is e^{−η|R|}. The faces of the cell cancel by periodicity. A constant has no
+coefficient at R ≠ 0, so subtract N times the centre of the box. This gives |f_c^(R)| ≤ N R_box e^{−η|R|}. [tested on a model with two levels; with the shift to x + iη R/|R| the integrand is not bounded by this]
 
 The mean of e^{ik·R} over the grid, R = sum n_i a_i, is 0 unless m_i divides n_i for each i, that is unless R ∈ Λ_m. Then it has modulus 1, also for a moved grid. This proves (Z18), with c = 0.
 
-d/dc f_c at c = 0 is Tr(wP(k)). The coefficient f_c^(R) is analytic for |c| < rel/c_w and bounded there, so Cauchy's estimate gives |d/dc f_c^(R)| ≤ (c_w/rel) N R_box e^{−η|R|} at c = 0. Sum over Λ_m. ∎
+d/dc f_c at c = 0 is Tr(wP) + Tr(HP'), with P' the derivative of P_c at 0. From P_c² = P_c, PP'P = 0 and (1−P)P'(1−P) = 0, so P' is off-diagonal. H commutes with P, so Tr(HP') = 0 and the derivative is Tr(wP(k)). The coefficient f_c^(R) is analytic for |c| < rel/c_w and bounded there, so Cauchy's estimate gives |d/dc f_c^(R)| ≤ (c_w/rel) N R_box e^{−η|R|} at c = 0. Sum over Λ_m. ∎
 
 *Where the lattice enters:* only the aliasing lattice. For the cubic grid Λ_m = mΛ, and m could be put into the exponent. For m_1 ≠ m_3 it cannot. The bound is the same for every w, so no sum over G is needed, as in the grid note. The factor N comes from the N eigenvalues, each in the box.
 
@@ -304,16 +351,42 @@ c by an upper bound: the right side of (Z20) is e^{ηc}∫_{r−c}, which grows 
 
 ### 7.4 c_w
 
-**Which w [proven].** In (Z12) and (Z19) it is enough to take w with the symmetry (Z4), so w_G = 0 at the forced zeros.
+**The class 𝒲.** It consists of the real functions w with finitely many Fourier coefficients, w_0 = 0, sum_G |G|² |w_G|² ≤ kappa as in (1)', and the symmetry (Z4). So w_G = 0 at the forced zeros.
 
-*Proof.* The norms wanted are those of rho~ − rho_P,grid and rho_P,grid − rho_P. All three densities have the symmetry: rho~ by averaging, and the other two because W has it and the grid and the zone are
-invariant. For such a difference f, and w̄ the mean of w over the operations, Σ conj(f_G) w_G = Σ conj(f_G) w̄_G, and the norm of w̄ is at most that of w. So the supremum in (1)' is the same over symmetric w. ∎
+**Which w [proven, given (A0)].** In (Z12) and (Z19) it is enough to take w in 𝒲.
 
-Let 𝒵 be the set of forced zeros and L_k(G) = sum_{K∈k+Λ*} 1/((|K|² + t)(|K+G|² + t)). For symmetric w in the unit ball of (1)' the squared HS norm in (4)' is sum_G |w_G|² L_k(G). So (4)' holds with
+*Proof.* The norms wanted are those of rho~ − rho_P,grid and rho_P,grid − rho_P. All three densities have the symmetry: rho~ by averaging, rho_P because W has it, and rho_P,grid because W has it *and the grid is invariant*, (Z4b): the operation carries P(k) to P(k S), and both points are in the grid. For such a
+difference f, and w̄ the mean of w over the operations, Σ conj(f_G) w_G = Σ conj(f_G) w̄_G, and the norm of w̄ is at most that of w. So the supremum in (1)' is the same over symmetric w. Finitely many coefficients are enough by density. ∎
+
+**Where the class is used.** The reduced c_w of (Z22) belongs to 𝒲 and to no larger class. It may stand in four places, and each time for w in 𝒲 only:
+
+| place | what is used |
+|---|---|
+| (Z12) | the bound for each trial state and each w in 𝒲; the supremum over w after the averaging |
+| (Z17) | (4)' at real grid points, for w in 𝒲 |
+| (S) | every w in 𝒲 and **every** complex c in the disk \|c\| ≤ rel/c_w, with this same reduced c_w |
+| (Z19) | Cauchy's estimate on that disk, for each w in 𝒲 |
+
+For a given rel the disk is *larger* than with the c_w of all G. A strip that was proven only for |c| ≤ rel/c_w with the larger c_w is not enough. With all w in place of 𝒲, take 𝒵 = ∅ everywhere, in (S) too.
+
+**A moved grid can break this [proven].** Take the grid of one point k = (1/4, 0, 1/4), which violates (Z4c), N = 2, a constant rho, and W = λV with, for the six (h, j) with h² + hj + j² = 1,
+
+    V_{h,j,±2} = 1,      V_{h,j,±1} = ±σ,      σ = 1 if h + 2j ≡ 1 mod 3, else −1,
+
+and 0 elsewhere. V satisfies (Z4). At this k the two lowest free levels are simple and apart from the rest (41/384 and 113/384, then 257/384), and perturbation theory to second order gives the density of one spin at the forced zero (0, 0, 1),
+
+    −0.7309 λ² + O(λ³),      and the opposite sign at (−1/4, 0, 1/4)      [the coefficient tested in rational arithmetic].
+
+So for small λ > 0 rho_P,grid does not have the symmetry. The averaged rho~ is 0 at (0, 0, 1). As the trial states get better, e and alpha go to 0 and |rho~ − rho_P,grid| does not, so (Z12) is false there. This is an example against (Z12) without (A0). It does not touch (Z27), and it is no statement about a gap in the whole zone.
+
+*For a moved grid* one can put the averaged Π rho_P,grid in the place of rho_P,grid, Π being the mean over the operations, and rho~ = Π of the trial mean over **all** grid points. Then (Z12) and (Z19) hold for the averaged differences, because Π is a projection, orthogonal for (1)', and Π rho_P = rho_P. Or one uses only the operations that satisfy (Z4b), with
+their own forced zeros.
+
+Let 𝒵 be the set of forced zeros and L_k(G) = sum_{K∈k+Λ*} 1/((|K|² + t)(|K+G|² + t)). For w in 𝒲 the squared HS norm in (4)' is sum_G |w_G|² L_k(G). So (4)' holds with
 
     c_w² = kappa · max over grid points k and 0 ≠ G ∉ 𝒵 of L_k(G)/|G|².      (Z22)
 
-If one does not want to use the symmetry, 𝒵 = ∅ is right as well. (S) must then be used for the same class of w.
+Every place in the table above uses this one number. A larger number is allowed as well, if it is used in all of them.
 
 **(12)' for a general lattice [proven].** Let c cover Λ*, k real, G ∈ Λ*, c' = c + |G| and s = r − 2c − |G| > 0. Then
 
@@ -328,12 +401,12 @@ sum is at most (4π/V_r) ∫_{r−c}^∞ x²(x − c')^{−4} dx = (4π/V_r) ∫
 
     c_k² = kappa · max( max_{G∈𝒢} U_k(G)/|G|²,  U_k(0)/g_0 ).      (Z24)
 
-Then c_w = max_k c_k satisfies (Z22).
+Then c_w = max_k c_k is an upper bound of the c_w of (Z22), so (4)' holds with it for w in 𝒲. G = 0 is not in 𝒢. If 𝒢 is empty the second term stands alone. The condition s > 0 of (Z23) is needed for each G in 𝒢 and for G = 0.
 
-*Proof.* For |G|² ≥ g_0, L_k(G) ≤ L_k(0) by Cauchy–Schwarz over K. For the others L_k(−G) = L_k(G) by K → K + G. For another point k' = kS + G' of the orbit, L_{k'}(G) = L_{kS}(G) = L_k(G S⁻¹), because S keeps |·| and maps
-Λ* to itself. G S⁻¹ is a forced zero only if G is one: if S_0 fixes G S⁻¹ with sign −1, then S⁻¹S_0S fixes G, with the product of the signs, −1. ∎
+*Proof.* L_k is the infinite sum, and U_k(G) ≥ L_k(G). For |G|² ≥ g_0, L_k(G) ≤ L_k(0) by Cauchy–Schwarz over K. For the others L_k(−G) = L_k(G) by K → K + G (the finite sum over |K| ≤ r alone need not be even). For another point k' = kS + G' of the orbit, L_{k'}(G) = L_{kS}(G) = L_k(G S⁻¹), because S keeps |·| and
+K → K S⁻¹ maps kS + Λ* onto k + Λ*. As G runs over all G ∉ 𝒵, so does G S⁻¹: let S = S_g and let h fix H = G S_g⁻¹ with χ_h(H) ≠ 1. Then g⁻¹hg fixes G, and by (Z4a) its phase there is χ_{g⁻¹}(G) χ_h(H) χ_g(H) = χ_h(H), because χ_{g⁻¹}(G) χ_g(H) = 1. So H ∈ 𝒵 only if G ∈ 𝒵. ∎
 
-*What was cubic:* the list, its bound 8, and the completeness by |G|² mod 8. The symmetry step uses only S A S' = A. *For hcp* g_0 = 4 is possible: z_1² + z_1z_2 + z_2² ≥ (3/4)z_i², so
+*What was cubic:* the list, its bound 8, and the completeness by |G|² mod 8. The symmetry step uses S A S' = A, Λ* S = Λ* and 𝒵 S = 𝒵. *For hcp* g_0 = 4 is possible: z_1² + z_1z_2 + z_2² ≥ (3/4)z_i², so
 |G|² < 4 gives |z_1|, |z_2| < 2 and |z_3| < 3.27. In this box there are 36 vectors with 0 < |G|² < 4, 18 up to sign [tested]:
 
 | \|G\|² | 3/8 | 4/3 | 3/2 | 41/24 | 17/6 | 27/8 |
@@ -371,15 +444,17 @@ orbital, as in section 1 of the grid note. D(f, f) = |f|².
 ∫Tr(Hγ_k) = mu N + ∫Tr((H(k) − mu)γ_k) ≥ mu N + ∫Tr((H(k) − mu)P(k)) = ∫f. The last term of (Z26) is ≥ 0. This is the lower bound, and γ = P is the upper one. ∎
 
 **Why one mu for all k [proven].** The constraint fixes only the integral of Tr γ_k. With a mu(k) that depends on k, the term ∫mu(k) Tr γ_k would not be the same for all γ. The bands of two k-points can then overlap in energy, and moving
-electrons from one k to the other may lower the energy. A gap at each k is not enough. Therefore U < mu < nu with one mu for the whole grid. (S) with c = 0 and y = 0 carries it from the grid to every real k.
+electrons from one k to the other may lower the energy. A gap at each k is not enough. *Example:* two k-points of equal weight with the levels 0, 1 and 2, 3, N = 1, and no density term. One electron pair at each point costs 2·(0 + 2)/2 = 2, both pairs at the first point cost 2·(0 + 1)/2 = 1.
 
-**The result [proven, given (A1) to (A4)].**
+What the minimisation needs is a *global order*: no occupied level at any k is above an empty level at any other. One common mu is sufficient for it, and (S) asks for one anyway. It need not be the middle of a gap. Therefore U < mu < nu with one mu for the whole grid. (S) with c = 0 and y = 0 carries it from the grid to every real k.
+
+**The result [proven, given (A0) to (A4)], so conditional on (S), which is open.** (S) is needed for the parameters of A_f with rel = 0 and for those of B with rel > 0.
 
     2<l> − 2A_f − ½D(rho, rho) − 2Nτ  ≤  E_inf  ≤  2<ubar> + 2A_f − ½D(rho, rho) + ½( |rho~ − rho| + alpha + 2B )² + 2Nτ,      (Z27)
 
     width = 2<e> + 4A_f + ½( |rho~ − rho| + alpha + 2B )² + 4Nτ.
 
-*Proof.* l ≤ f ≤ ubar at each grid point, and (Z18) for the integral. For the density rho_P − rho = (rho_P − rho_P,grid) + (rho_P,grid − rho~) + (rho~ − rho). The norms are at most 2B by (Z19), with the 2 for spin, alpha by (Z12), and
+*Proof.* l ≤ f ≤ ubar at each grid point (the trace of H over a trial space is at least the sum of the N lowest levels), and (Z18) for the integral. For the density rho_P − rho = (rho_P − rho_P,grid) + (rho_P,grid − rho~) + (rho~ − rho). The norms are at most 2B by (Z19), with the 2 for spin, alpha by (Z12), and
 (Z11). *The tail:* leaving out a potential of norm ≤ τ changes E(γ) by at most τ times the number of electrons 2N, for each γ, hence also the infimum. ∎
 
 **The factors, in one place.**
@@ -395,21 +470,55 @@ electrons from one k to the other may lower the energy. A gap at each k is not e
 
 (Z27) is in Ry. With scaled numbers from sections 4 and 7 multiply A_f, e, l, ubar and D by u, and |·|, alpha and B by √u (section 1.1).
 
-For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of the helium note.
+For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of the helium note, also conditional on (S).
 
-## 9. What a checker must refuse
+## 9. What a checker must enforce
 
+**For (A1) to (A3), at one k.** One system of units, H_rat with |H − H_rat| ≤ δ, M_rat = X'H_rat X. The equations are those of the block note.
+
+| condition | why | from |
+|---|---|---|
+| aT − (b + δ) as the lower form of H_rat, for each pair | (A1) is for H. A bound proven for H_rat itself needs no δ | section 5, "From H_rat to H" |
+| Γ > 0 | dim ran X = N | gap condition, section 2 |
+| (U − δ)Γ − M_rat ≥ 0 | N levels of H are ≤ U | gap condition with section 5 |
+| nu + δ in (7N), (8N) and (6N) for H_rat, and in (8N) the bound ε on the rounding of the matrix besides | the other levels of H are ≥ nu | section 5; section 3, "Rounding" |
+| c > 0 in front of XX' | the first arrow | (7N) |
+| F ≥ E, and aE − b − nu > 0 with the b and nu in use | otherwise a term that is subtracted may count as a gain | (8N) |
+| S_1 − λ ≥ 0, with λ, on the complete lists T_K ≤ E and E < T_K ≤ F | this is the hypothesis of (7N) in the full space | (8N) |
+| ⟨y, H_rat y⟩ ≥ (nu + δ)\|y\|² for y ⊥ ran X, for the *same* X as in (6N) | see below | middle statement of (7N), used in (6N) |
+| sΓ − M_rat ≥ 0, 0 ≤ σ ≤ 1, A_K > 0 for all K | the order of the levels, and the mean of two lower bounds | (6N) |
+| l = l_rat − Nδ, ubar = Tr(Γ⁻¹M_rat) + Nδ | N levels move by at most δ each, and \|Tr(P~(H − H_rat))\| ≤ Nδ | section 5 |
+
+*A bound on level N + 1 alone is not enough for (6N).* H = diag(0, 2) has second level 2. For X = (cos θ, sin θ)' the unit vector orthogonal to it has ⟨H⟩ = 2cos²θ < 2.
+
+*If H_rat does not have the symmetry exactly,* go from H_rat to H first, and only then from one k to its orbit.
+
+**The checker refuses**
+
+- a grid, a shift or a list of operations that violates (Z4b); for hcp with the 24 operations m_1 ≠ m_2 or a shift that violates (Z4c);
+- signs or phases that violate (Z4a), or a rho or a retained potential without the exact symmetry;
+- an orbit with an image that is not in the grid modulo Λ*, two orbits with a common point, a weight that is not the number of *distinct* images over m_1 m_2 m_3, or a total number of points that is not m_1 m_2 m_3. The same point several times within the list of the images is normal;
 - another X in the count than in l, ubar and the density;
 - mu, a, b, η, rel or t that differ between k-points within one use of (Z17) to (Z19), or U ≥ mu or mu ≥ nu at some k;
-- F < E or Γ not positive in the block bounds;
-- an orbit of k missing, or weights that do not add up to m_1² m_3; m_1 ≠ m_2 for hcp with the 24 operations;
+- any of the conditions in the table above not proven;
 - a triple left out, or one with det ≤ 0 or n A n' > 1;
-- rel ≥ a, r < c_m in (Z20), s ≤ 0 in (Z23), or a list 𝒢 that is not proven complete below g_0;
-- a forced zero left out of 𝒢 when rho, the operations or the averaging of rho~ do not have that symmetry exactly;
+- t ≤ 0, η ≤ 0, rel ≥ a, rel = 0 in (Z19), r < c_m in (Z20), s ≤ 0 in (Z23) for some G in 𝒢 or for G = 0, or a list 𝒢 that is not proven complete below g_0;
+- a forced zero left out of 𝒢 when rho, the operations, the grid or the averaging of rho~ do not have that symmetry exactly;
+- a proof of (S) for another class of w, or for a smaller disk, than the c_w in use requires (section 7.4);
 - scaled and unscaled numbers in one sum.
+
+Some of these are stricter than the mathematics. For example, another X in the count would do if the statement on the complement of ran X were proven for the trial X as well.
 
 ## 10. Open, and least certain
 
 1. (S), the strip for N bands: section 6.
-2. The gain of section 7.4 is new and matters for the cost. Its proof is short, but it changes the class of w in every place where c_w is used, (S) included. A second reader should start there.
+2. The gain of section 7.4 is new and matters for the cost. The second reader confirmed it, under the conditions that are now (A0) and the table of section 7.4. It makes (S) harder in one respect: for the same rel the disk of c is larger.
 3. The gain is a float number. The hcp estimate should be repeated with (Z22) before a grid is chosen.
+
+**Corrected on 29 December 2026**, after the second reading. (Z1) to (Z27) have the same factors as before. What changed:
+
+- *Conditions that were missing.* The invariance of the grid, now (A0) with (Z4b) and (Z4c). The earlier version allowed any shift of the grid, and with a shift that breaks the symmetry (Z12) with the reduced c_w can be false (example in section 7.4). Our unmoved grid was and is allowed. The class of w is spelled out for each place where c_w is used.
+- *A claim that was too wide.* "Any crystal" with arbitrary phases; the phases must satisfy (Z4a). (Z11) is for real columns, signs and nearest rounding.
+- *Errors in the text.* The scaling of a w with the norm (1)' in the table of units; the sign of the shift in the proof of (Z18) and (Z19), which does not change the bound, and the Riesz integral there, which lacked the factor z.
+- *Section 9* now lists every condition of (6N), (7N) and (8N) that a checker has to test, and how to test the orbits.
+- *Wording.* Points with a stabiliser, rational wave coordinates in section 5, P_0 ≥ 0 in (Z15), (Z24) as an upper bound, and what one common mu is needed for.
