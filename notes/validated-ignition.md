@@ -251,7 +251,7 @@ The inequalities, their margins and the certificate are as before. Each step is 
 (in subintervals 409, 411, 414, 415, 423 and 456), with 16 steps instead of 8. For hydrogen no step is halved, and the interval and the margins are the same as before.
 
 **How far to trust it.** The argument and `check_frame.py` were read by us and attacked by a second engine ([attack-moving-frame.md](attack-moving-frame.md)). It found no error in the mathematics,
-and one hole: a file that changes between two readings could get VERIFIED for a mechanism that was not used. Each file is now read once. A second hole, in the reader, was found later and is not repaired yet (see the top of this note). In that attack forged versions were tried for hydrogen, not for methane, and there is no second checker for the methane certificate. For hydrogen `check.py` proves a wider interval that contains this one.
+and one hole: a file that changes between two readings could get VERIFIED for a mechanism that was not used. Each file is now read once. A second hole, in the reader, was found later and is not repaired yet (see the top of this note). In that attack forged versions were tried for hydrogen only; later also for the methane certificate at 1 atm ([result](attack-moving-frame.md#forged-methane-certificates)), not for the one at 10 atm. There is no second checker for the methane certificates. For hydrogen `check.py` proves a wider interval that contains this one.
 The unproved delays of section 5 agree: the solver's own is inside, and Cantera at its tightest tolerance differs by 1.6e-13.
 
 **f and J for GRI-Mech 3.0 against Cantera** (tested in floats, `attack_cantera.py`). Five states on the methane path. f is compared at our amounts of the base species (CH4, O2, H2O, N2, CO2),
@@ -327,8 +327,8 @@ We stop if search and check together pass 6 CPU hours.
 
 The statement is about the exact solution of the stated model, not about real methane. It holds for this mixture, temperature and pressure.
 
-The certificate is 21.48 MB (21479720 bytes) and is not committed; the command in section 8 makes one again (we did not test that the bytes come out the same). The SHA-256 of the checker's
-files, taken just before the check, are those listed under "Reruns with the repaired checker"; the mechanism and thermo files are the same two as at 1 atm (SHA-256 `a7726208…` and `8d918b77…`).
+The certificate is 21.48 MB (21479720 bytes) and is not committed; the command in section 8 makes one again (we did not test that the bytes come out the same). The checker does not print
+the SHA-256 of its own files, and the output above does not show them. What is recorded: in the commit of the plan and in the commit of this result, these files have the SHA-256 listed under "Reruns with the repaired checker" (compared later). The mechanism and thermo files are the same two as at 1 atm (SHA-256 `a7726208…` and `8d918b77…`).
 
 The two cases side by side. Same: files, mixture, T0, reactor, event, all settings, checker, 48 variables.
 
@@ -360,6 +360,33 @@ relative to creation + destruction, and J to 2.5e-8. So the falloff reactions we
 balances alone, NCO is off by 2.3e-4 at the first state.
 
 *Not checked.* Other pressures, temperatures and mixtures. There is no second checker for this certificate, and no forged version of it was tried here. The search was not repeated with other settings.
+
+### Known limits of the float search
+
+An attack on 2026-12-29 ([round 5](attack-moving-frame.md#the-fifth-attack-both-collision-checkers-against-an-independent-implementation)) found inputs for which f or J in floats is wrong or NaN
+although every rate constant is a finite double. We did not repair them. Numbers in this table are the attacker's, not repeated by us; pure O at 800 K and 101325 Pa.
+
+| | Where | What happens | Example | Float | Ball arithmetic |
+|---|---|---|---|---|---|
+| B4 | derivative of a falloff rate, `reactor.py` | terms far apart in size are combined in the wrong order | `2O(+M)=>O2(+M) 1 0 0`, `LOW/1e180 0 0/` | one entry of J: -4.126e-5 | -2.602e-5 |
+| B5 | the same | an intermediate product overflows | kinf = 1e-150, `LOW/1e20 0 0/`, `O/1e-170/` | NaN in J | 2.320e10 |
+| B6 | many states at once, `reactor.py` and `collocation.py` | overflow or 0/0 without an exception; the same state alone raises one | kinf = k0 = 1e-310 | NaN in f and J | f about 9.1e-316 |
+| B7 | product of rate constant and amounts, `reactor.py` | underflow before a large factor | kinf = 1e-150, `LOW/1e-170 0 0/` | f = -0.0 | 9.104e-176 |
+| B8 | exponential, `reactor.py` | exp(-E/RT) underflows before it is multiplied by a large factor | `2O+M=>O2+M 1 0 640000`, `O/1e100/` | f = -0.0 | 3.339e-253 |
+
+**Such a value cannot give a false VERIFIED** (by reading the code). Both checkers evaluate f and J only in ball arithmetic (`reactor.at(ball)` in `Model` of `check.py`, which `check_frame.py` uses too). What the search computes in floats
+reaches a certificate only as a proposal, and each is tested in balls:
+
+| Float value of f or J | Reaches the certificate as | Tested by |
+|---|---|---|
+| Newton steps and first guess (`collocation.py`), after a residual in ball arithmetic | the polynomials p | the defect p' - f(p) over every whole subinterval |
+| trajectory (`scaling.py`) | the scaling S, the floor and the width of the tube | the bound of \|x - p\| must stay inside the tube |
+| J along the path (`closing.py`) | the frame P and the lengths of the subintervals | \|I - VP\| < 1/2, and w' > M w + g with M and g enclosed for the whole tube |
+| slope of T at the end (`certify.py`) | the ends a and b | T < T0 + rise on [0, a] and T > T0 + rise at b |
+| eigenvalues at midpoints of ball values (`search.py`) | the number of parts of a subinterval | jump, coverage and growth in `check.py` |
+
+The checkers also use doubles for bounds that were rounded up from balls, and in proposals of their own for V and w, which they test in balls in the same way. So a wrong or NaN value makes the search fail, makes it slow, or gives a certificate that is rejected.
+That is a loss of reach, for extreme numbers such as 1e-310 or 1e180, and not of rigour.
 
 ### Settings and tests
 

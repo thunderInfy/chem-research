@@ -139,8 +139,8 @@ None of the other forgeries that got an answer passed. That is not a proof that 
 added `SPEC +CH4=>SPEC+CH3+H 1.0E+12 0 0.0`. The checker gave the old interval, 1.10020155838986887224850e-03 to ...882e-03 s (width 3.20e-25 s), after 5026 CPU s, and
 printed no remark. Certificate SHA-256 03a08664...81af. A line `SPECIES` before an added reaction is dropped in the same way; that one was tested in the reader only.
 
-*How wrong it is.* With the added reaction (N2 not renamed) Cantera gets 3.98468e-06 s instead of 1.10020e-03 s, so the verified delay is 276 times too
-long. This ratio is a float computation with Cantera, not certified: `attack_methane.py cantera TRUE.json reaction-added`.
+*How wrong it is.* With the added reaction (N2 not renamed) Cantera gets 3.98468e-06 s instead of 1.10020e-03 s. By this float comparison with Cantera the verified delay is 276 times too
+long. The ratio is not certified: `attack_methane.py cantera TRUE.json reaction-added`.
 
 *Two ways to run a forgery.* The command line is the real check, stopped here after 100 CPU s. The driver of `attack_methane.py` is faster because
 it uses stored results of the true certificate, so **its result is not a verdict of the checker**. In mode *exact* it repeats the computation of the checker for every subinterval that
@@ -381,10 +381,40 @@ arrow strings 7 were accepted, each with one arrow.
 
 *Not tested by the attacker:* the integration, any ignition certificate, the Jacobian and the series; the YAML reader; another CHEMKIN program; our own test suite; names in all their forms; transport data and rounding only in part.
 
+## The fifth attack: both collision checkers against an independent implementation
+
+**It found no wrong number in the collision checkers, one wrong sentence in their claim, three errors in a float estimate, and five weaknesses of the float search for ignition certificates.** No verdict changes.
+
+*Who and what.* Codex CLI 0.177.3, model gpt-6.3-astra, effort medium, web search off, in a clean folder, on 29 December 2026. It had our code after the repairs of the fourth attack, and wrote its own implementation of the collision ratios.
+By the log of that run, none of its 27 commands named a path outside its folder.
+
+| | Input | Our program | Correct | Now |
+|---|---|---|---|---|
+| A1 | `O2(+M)<=>2O(+M) 1e10 0 0`, `LOW/1e18 0 0/`, `REV/1e10 0 0/`, 800-801 K, F = 1 | the reverse is VERIFIED, k/k_lim = 1.165e-4, and the claim says "in reverse kinf/Kc" | the number is that of REV; kinf/Kc would give 1.2e27 | the same number, and the claim names REV |
+| B1 | Finf for `TROE/.5 1 1/` and for `TROE/.5 1 1 800000/`, 800 K | undefined, so taken as 1 | 2.095e-7 | 2.095e-7 |
+| B2 | Finf for `SRI/1 100 300 1e300 -120/`, 800 K | 0 | 4.258e-49 | 4.258e-49 |
+| B3 | Finf for `SRI/-1 800 800/`, 800 K, where the bracket is exactly 0 | 1 | 0 | 0 |
+| B4-B8 | rate constants and factors from 1e-310 to 1e180 | f or J wrong or NaN in floats | as our ball arithmetic gives | not repaired, [known limits](validated-ignition.md#known-limits-of-the-float-search) |
+
+*A1 is a mistake in the words.* The calculation used the REV rate and the assumptions in the certificate said so. The claim, the explanation of the sums and the printed text left the exception out. They now share one clause: in reverse the printed REV rate
+if there is one, otherwise kinf/Kc. We reproduced A1 before the change, with both checkers, and it is a test in `test_printed_kinf.py`. No falloff line in our 13 survey mechanisms has a REV line. The checkers reject certificates with the
+earlier claim, so these have to be made again.
+
+*B1 to B3 are in `experiments/survey1/finf.py`,* the estimate of what Finf would change, which no certificate uses. An exponential was lost in floats, and an undefined Finf counts as 1. The script now computes Finf in ball arithmetic and decides exactly whether a bracket is
+0. A negative bracket is still undefined. All four inputs are tests in `test_finf.py`. The estimate for the 13 mechanisms comes out as before, in every digit of `results/finf.json`.
+
+*B4 to B8 cannot give a false VERIFIED:* the float values only propose, and the checkers use ball arithmetic. We went through each place where such a value reaches a certificate; the list is with the known limits. The code is unchanged.
+
+*Its own counts, not repeated by us:* 6,846 comparisons of k/k_lim at points (GRI-Mech 3.0 and three small files, 7 temperatures from 500 to 2000 K, single directions and sums), largest relative difference 3.7e-14, in the reverse of GRI line 49 at 500 K;
+14 comparisons of bounds; 32 certificates of small files, all accepted; Finf for six ordinary sets of parameters at four temperatures, 2.3e-16 or better except for T** = 0, where the convention differs (up to 5.6 %).
+
+*Not tested by the attacker:* the survey as a whole, and mechanisms other than GRI-Mech 3.0 and its small files; whether the bounds hold between the sample points; the bounds for the printed digits; the other options for the collision integral; our own test suite;
+the collocation solver and any ignition certificate; all combinations of units, grammar and invalid input.
+
 ## Not attacked
 
-- What the section on the fourth attack lists as not tested; and the repairs made after the fourth attack, which nobody else has attacked yet.
-- For the methane certificate, what the section above lists as not tried.
+- What the sections on the fourth and the fifth attack list as not tested; and the repairs made after the fifth attack, which nobody else has attacked yet.
+- For the methane certificate at 1 atm, what the section above lists as not tried; the one at 10 atm was not attacked at all.
 - python-flint, NumPy and Python themselves; other processors; a process with flush-to-zero.
 - `check.py` beyond what `check_frame.py` imports; the programs that make certificates.
 - The full hydrogen run with wrong proposals for w: that was done on small matrices only.

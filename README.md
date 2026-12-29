@@ -134,7 +134,7 @@ Effect of replacing the n-heptane reverse rates, or the forward rates, on a simu
 
 `python -m chemcert collision` decides, for each reaction direction with two reactant molecules, whether k(T) <= F k_lim(T)
 at every T of a range you give, with k_lim the Lennard-Jones collision rate, and writes a certificate that
-`chemcert.collision_check` re-checks. For a falloff line k is the printed high-pressure rate constant kinf(T), not the rate at any
+`chemcert.collision_check` re-checks. For a falloff line k is the printed high-pressure rate constant kinf(T) (in reverse the printed REV rate if there is one, otherwise kinf/Kc), not the rate at any
 pressure (a [correction](notes/survey.md#correction-29-december-2026-falloff-lines) of 29 December 2026). For PLOG rates the answer holds at every pressure, given the usual interpolation in
 ln P. With `--total` it does the same for the sum of all reactions of the same two
 reactants, re-checked by `chemcert.collision_total_check`. See [notes/collision-limit.md](notes/collision-limit.md).
@@ -175,7 +175,7 @@ constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It i
 hydrogen. For one methane/air mixture (stoichiometric, 1500 K) with GRI-Mech 3.0 as printed, a second checker accepts an interval at 1 atm
 (1.1002e-3 s, relative width 2.8e-22) and one at 10 atm (1.7216e-4 s, 3.0e-22). The case at 10 atm was fixed in advance and passed on its first run with the same settings. A second engine attacked that checker. The mathematics held; one hole, a file that changes between two readings, was found and is repaired
 ([notes/attack-moving-frame.md](notes/attack-moving-frame.md)). **A second hole is open:** our reader drops, without a remark, a reaction that starts with a species named SPEC or SPECIES.
-So all these intervals, hydrogen included, are verified by a checker with a known reader hole; the files show no such line [inferred from a text search]. The repair is under way. Forged versions of the methane certificates were not tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
+So all these intervals, hydrogen included, are verified by a checker with a known reader hole; the files show no such line [inferred from a text search]. The repair is under way. Forged versions of the methane certificate at 1 atm were tried: only the one that uses this hole passed, and many got no verdict; of the one at 10 atm none was tried. The argument and the numbers: [notes/validated-ignition.md](notes/validated-ignition.md).
 Against one measured methane delay (1770 K, 0.737 atm) such a certificate is not worth building: in floats the model sits 1.35 % outside the edge of the stated uncertainty, less than the effects it leaves out: [notes/measured-delay-scoping.md](notes/measured-delay-scoping.md).
 Nor against the mole fractions of one methane jet-stirred reactor experiment (1175 K, 107 kPa): in floats the model ignites 4 K below that point, inside the stated ±5 K: [notes/jsr-scoping.md](notes/jsr-scoping.md).
 

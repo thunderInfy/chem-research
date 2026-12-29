@@ -78,7 +78,7 @@ verdicts below survive this except one: JetSurF, 300-2500 K, F = 1, reverse from
 always the printed kinf(T). No verdict changes ([the correction](survey.md#correction-29-december-2026-falloff-lines)).*
 
 For a falloff line (LOW alone, with TROE or with SRI) k is the **printed high-pressure rate constant kinf(T)**, the first three
-numbers of the line. In reverse it is kinf/Kc, or the printed REV constant if there is one. This is what the literature compares
+numbers of the line; in reverse the printed REV rate if there is one, otherwise kinf/Kc. This is what the literature compares
 with the collision limit, and what the authors of a mechanism wrote down as a rate constant.
 
 It is not the value of the rate formula at infinite pressure. The CHEMKIN formula is k = kinf Pr/(1 + Pr) F, with Pr = k0 [M]/kinf.

@@ -789,7 +789,7 @@ F = 1.
 tested only in the high-pressure limit, which no experiment may reach".
 
 *Why that was not what was tested.* The checkers test the printed high-pressure rate constant kinf(T), the first three numbers of
-the line, and in reverse kinf/Kc. The rate formula goes to another value at infinite pressure, kinf Finf: Finf = 1 for LOW alone,
+the line, in reverse the printed REV rate if there is one, otherwise kinf/Kc. The rate formula goes to another value at infinite pressure, kinf Finf: Finf = 1 for LOW alone,
 Fcent^(1/(1 + 1/0.14^2)) for TROE and d T^e for SRI, and the rate is 0 if all efficiencies are zero
 ([derivation](collision-limit.md#falloff-lines-what-is-tested)). So VERIFIED and REFUTED could both be false for the claim as we
 worded it. A comparison with an independent implementation found this
@@ -803,8 +803,12 @@ PLOG lines at their highest printed pressure.
 *No verdict changes under the new claim,* because the number tested is the same. We compared the program before and after the change for
 all 13 mechanisms and both temperature ranges: the directions, their classes, what is left out and why, and the sums are the same, and the
 enclosures of ln(k/k_lim) at 41 temperatures are identical as printed. For 6 mechanisms (both hydrogen files, Galway NOx, San Diego, FFCM-1 and GRI-Mech 3.0)
-we also made the certificates again, with the published numbers (`tools/recheck.py --quick`). The other 7 are NOT rerun yet. Certificates made before the change carry
+we also made the certificates again, with the published numbers (`tools/recheck.py --quick`). The other 7 were not. Certificates made before the change carry
 the old claim, so the checkers now reject them, and they have to be made again.
+
+*The words changed once more on the same day.* The claim said "in reverse kinf/Kc" without the exception for a printed REV rate, which the calculation and the
+assumptions of every certificate had ([round 5](attack-moving-frame.md#the-fifth-attack-both-collision-checkers-against-an-independent-implementation)). The number tested is the same, and no
+falloff line in the 13 files has a REV line (our count), so nothing in the tables depends on it. But the checkers compare the claim word for word: the certificates of the 6 mechanisms above are rejected too and have to be made again.
 
 *What Finf would change: a float estimate, not certified.* `experiments/survey1/finf.py` computes the largest k/k_lim with kinf and with
 kinf Finf at every 1 K of both ranges, for 562 single directions and 519 sums. With kinf its counts above F = 1, 2, 10 and 100 are the
@@ -819,7 +823,7 @@ Both are VERIFIED in our tables, and remain so for the printed constant. Over al
 It is above 1 at some temperature on 123 falloff lines of JetSurF, 3 of CRECK and 2 each of AramcoMech 3.0 and FFCM-1. The estimate has two gaps:
 
 - DLR prints `TROE/0.5 0 0 0/` on 8 of the tested lines: 433, 451, 492, 570, 574, 586, 686 and 728. T*** and T* are 0, so Fcent is not
-  defined as printed. The script takes Finf = 1 there, so for these lines it says nothing about the formula.
+  defined as printed. Where Finf is not defined the estimate uses 1 and lists the line, so for these lines it says nothing about the formula.
 - T** = 0 is read as "no third term", as Cantera does. Besides those 8 lines this concerns DLR 563, 579, 713 and 888.
 
 No falloff line in the 13 files has all efficiencies zero. The numbers are in `results/finf.json`.
