@@ -1,0 +1,543 @@
+{
+ "what": "k(T, P) of falloff.py against Cantera, floats",
+ "temperatures": [
+  300,
+  500,
+  1000,
+  2000,
+  2500
+ ],
+ "pressures in atm": [
+  0.01,
+  0.1,
+  1,
+  10,
+  100
+ ],
+ "made up": {
+  "LOW": {
+   "numbers": [],
+   "log10 Fcent or B at the temperatures": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "values": 205,
+   "largest relative difference": 1.1696797565011718e-11,
+   "at T, log10 P": [
+    1000,
+    -6.5
+   ]
+  },
+  "TROE, Fcent < 1": {
+   "numbers": [
+    0.6,
+    100,
+    1000,
+    2000
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -0.3319,
+    -0.4146,
+    -0.4485,
+    -0.3477,
+    -0.3023
+   ],
+   "values": 205,
+   "largest relative difference": 1.1689779776570025e-11,
+   "at T, log10 P": [
+    2500,
+    -10.0
+   ]
+  },
+  "TROE without T**": {
+   "numbers": [
+    0.6,
+    100,
+    1000
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -0.3331,
+    -0.4358,
+    -0.6561,
+    -1.09,
+    -1.308
+   ],
+   "values": 205,
+   "largest relative difference": 1.1684301280752903e-11,
+   "at T, log10 P": [
+    300,
+    -10.0
+   ]
+  },
+  "TROE, T** = 0": {
+   "numbers": [
+    0.6,
+    100,
+    1000,
+    0
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -0.3331,
+    -0.4358,
+    -0.6561,
+    -1.09,
+    -1.308
+   ],
+   "values": 205,
+   "largest relative difference": 1.1684301280752903e-11,
+   "at T, log10 P": [
+    300,
+    -10.0
+   ]
+  },
+  "TROE, T*** = T* = 0": {
+   "numbers": [
+    0.5,
+    0,
+    0,
+    0
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -300.0,
+    -300.0,
+    -300.0,
+    -300.0,
+    -300.0
+   ],
+   "values": 205,
+   "largest relative difference": 1.8762700645431596e-11,
+   "at T, log10 P": [
+    500,
+    -6.0
+   ]
+  },
+  "TROE, tiny Fcent": {
+   "numbers": [
+    0.5,
+    1,
+    1
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -130.3,
+    -217.1,
+    -300.0,
+    -300.0,
+    -300.0
+   ],
+   "values": 205,
+   "largest relative difference": 1.8698917166548592e-11,
+   "at T, log10 P": [
+    2500,
+    -1.0
+   ]
+  },
+  "TROE, Fcent near 2": {
+   "numbers": [
+    0.1,
+    1e+30,
+    1e+30,
+    10
+   ],
+   "log10 Fcent or B at the temperatures": [
+    0.2939,
+    0.2967,
+    0.2989,
+    0.2999,
+    0.3002
+   ],
+   "values": 205,
+   "largest relative difference": 1.1726380317399231e-11,
+   "at T, log10 P": [
+    500,
+    0.5
+   ]
+  },
+  "TROE, Fcent up to 5.4": {
+   "numbers": [
+    -5,
+    10000.0,
+    200
+   ],
+   "log10 Fcent or B at the temperatures": [
+    0.6727,
+    0.724,
+    0.732,
+    0.6913,
+    0.6696
+   ],
+   "values": 205,
+   "largest relative difference": 5.425158189676352e-11,
+   "at T, log10 P": [
+    300,
+    4.0
+   ]
+  },
+  "TROE, Fcent = 3.9 at 300 K": {
+   "numbers": [
+    1,
+    1e+30,
+    1.0,
+    -410
+   ],
+   "log10 Fcent or B at the temperatures": [
+    0.5935,
+    0.3561,
+    0.1781,
+    0.08903,
+    0.07122
+   ],
+   "values": 205,
+   "largest relative difference": 1.1725922175818179e-11,
+   "at T, log10 P": [
+    1000,
+    1.0
+   ]
+  },
+  "SRI, 3 numbers": {
+   "numbers": [
+    0.45,
+    797,
+    979
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -0.1148,
+    -0.1602,
+    -0.2496,
+    -0.3648,
+    -0.3926
+   ],
+   "values": 205,
+   "largest relative difference": 1.1694283953487027e-11,
+   "at T, log10 P": [
+    1000,
+    -10.0
+   ]
+  },
+  "SRI, 5 numbers": {
+   "numbers": [
+    0.45,
+    797,
+    979,
+    1.5,
+    -0.1
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -0.1148,
+    -0.1602,
+    -0.2496,
+    -0.3648,
+    -0.3926
+   ],
+   "values": 205,
+   "largest relative difference": 1.1694217954240742e-11,
+   "at T, log10 P": [
+    1000,
+    -9.5
+   ]
+  },
+  "SRI, B > 1": {
+   "numbers": [
+    5,
+    100,
+    10000.0,
+    2,
+    0.1
+   ],
+   "log10 Fcent or B at the temperatures": [
+    0.6583,
+    0.7029,
+    0.7347,
+    0.7462,
+    0.7468
+   ],
+   "values": 205,
+   "largest relative difference": 1.5296998170016752e-11,
+   "at T, log10 P": [
+    2500,
+    4.0
+   ]
+  },
+  "SRI, B near 0": {
+   "numbers": [
+    1e-06,
+    10,
+    20
+   ],
+   "log10 Fcent or B at the temperatures": [
+    -5.895,
+    -6.009,
+    -6.004,
+    -6.002,
+    -6.002
+   ],
+   "values": 205,
+   "largest relative difference": 4.737311320410792e-11,
+   "at T, log10 P": [
+    1000,
+    4.5
+   ]
+  }
+ },
+ "mechanisms": {
+  "llnl-h2": {
+   "lines": {
+    "TROE": 2
+   },
+   "values": 100,
+   "largest relative difference": [
+    1.1645398352358314e-11,
+    40,
+    "TROE",
+    2500,
+    0.01,
+    "all 1",
+    80082204.5841048,
+    80082204.58317222
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "galway-h2": {
+   "lines": {
+    "TROE": 5,
+    "LOW": 1
+   },
+   "values": 225,
+   "largest relative difference": [
+    1.1683977696057685e-11,
+    127,
+    "LOW",
+    2500,
+    0.01,
+    "all 1",
+    8132030.277403282,
+    8132030.277308268
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "galway-nox": {
+   "lines": {
+    "TROE": 10,
+    "LOW": 3
+   },
+   "values": 650,
+   "largest relative difference": [
+    1.1695694676552874e-11,
+    903,
+    "LOW",
+    2000,
+    0.1,
+    "all 1",
+    134937002.51976398,
+    134937002.5181858
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "sandiego": {
+   "lines": {
+    "TROE": 23
+   },
+   "values": 1150,
+   "largest relative difference": [
+    1.1694780964279633e-11,
+    227,
+    "TROE",
+    2500,
+    0.01,
+    "all 1",
+    4724629.377459279,
+    4724629.377404026
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "ffcm1": {
+   "lines": {
+    "TROE": 25,
+    "LOW": 3,
+    "SRI": 2
+   },
+   "values": 1500,
+   "largest relative difference": [
+    1.170363170291571e-11,
+    214,
+    "TROE",
+    2500,
+    10,
+    "all 1",
+    43666359780.31185,
+    43666359779.8008
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "gri30": {
+   "lines": {
+    "LOW": 3,
+    "TROE": 26
+   },
+   "values": 1450,
+   "largest relative difference": [
+    1.1696253172630637e-11,
+    338,
+    "LOW",
+    2000,
+    0.1,
+    "all 1",
+    316123024.5942258,
+    316123024.59052837
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "ethanol": {
+   "lines": {
+    "LOW": 13,
+    "TROE": 20
+   },
+   "values": 1575,
+   "largest relative difference": [
+    1.1707878255446242e-11,
+    494,
+    "LOW",
+    2000,
+    0.01,
+    "all 1",
+    300495451.10625494,
+    300495451.1027368
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "dlr": {
+   "lines": {
+    "TROE": 15
+   },
+   "values": 750,
+   "largest relative difference": [
+    1.8813131274601257e-11,
+    451,
+    "TROE",
+    2500,
+    0.1,
+    "N2",
+    4.790042427775218e-219,
+    4.7900424276851025e-219
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "jetsurf": {
+   "lines": {
+    "TROE": 382,
+    "LOW": 5
+   },
+   "values": 19350,
+   "largest relative difference": [
+    7.522528054510062e-11,
+    3359,
+    "TROE",
+    300,
+    0.1,
+    "all 1",
+    0.0772989436830884,
+    0.07729894368890323
+   ],
+   "lines above 1e-9": [],
+   "notes": [
+    "line 763: C2H2+OH=HCCOH+H has a species that was taken out, and is not compared",
+    "line 838: HCCOH+H=CH2CO+H has a species that was taken out, and is not compared"
+   ]
+  },
+  "heptane": {
+   "lines": {
+    "TROE": 33,
+    "LOW": 2
+   },
+   "values": 1750,
+   "largest relative difference": [
+    1.1696039493377004e-11,
+    646,
+    "LOW",
+    2500,
+    0.01,
+    "all 1",
+    4707638.168032895,
+    4707638.167977834
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "aramco": {
+   "lines": {
+    "TROE": 53,
+    "LOW": 2
+   },
+   "values": 2750,
+   "largest relative difference": [
+    1.1729301439757729e-11,
+    783,
+    "TROE",
+    2000,
+    0.01,
+    "all 1",
+    85.65548526614583,
+    85.65548526514115
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "isooctane": {
+   "lines": {
+    "TROE": 30,
+    "LOW": 2
+   },
+   "values": 1600,
+   "largest relative difference": [
+    1.1696039493377004e-11,
+    688,
+    "LOW",
+    2500,
+    0.01,
+    "all 1",
+    4707638.168032895,
+    4707638.167977834
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  },
+  "creck": {
+   "lines": {
+    "TROE": 49,
+    "LOW": 2
+   },
+   "values": 2550,
+   "largest relative difference": [
+    1.1729301439757729e-11,
+    385,
+    "TROE",
+    2000,
+    0.01,
+    "all 1",
+    85.65548526614583,
+    85.65548526514115
+   ],
+   "lines above 1e-9": [],
+   "notes": []
+  }
+ },
+ "all": {
+  "lines": {
+   "LOW": 36,
+   "TROE": 673,
+   "SRI": 2
+  },
+  "values": 35400,
+  "largest relative difference": 7.522528054510062e-11
+ }
+}
