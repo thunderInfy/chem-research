@@ -636,7 +636,7 @@ For N = 1, V_r = 4, c² = 5/4 and 𝒵 = ∅ all this is (11)' with the tail of 
 | (U − δ)Γ − M_rat ≥ 0 | N levels of H are ≤ U | gap condition with section 5 |
 | nu + δ in (7N), (8N) and (6N) for H_rat, and in (8N) the bound ε on the rounding of the matrix besides | the other levels of H are ≥ nu | section 5; section 3, "Rounding" |
 | c > 0 in front of XX' | the first arrow | (7N) |
-| F ≥ E, and aE − b − nu > 0 with the b and nu in use | otherwise a term that is subtracted may count as a gain | (8N) |
+| F ≥ E, a > 0, and aT_K − b − nu > 0 for each wave with E < T_K ≤ F and aF − b − nu > 0, with the b and nu in use (nu with δ and ε). aE − b − nu > 0 implies all of these, but is not needed | otherwise a term that is subtracted may count as a gain | (8N) |
 | S_1 − λ ≥ 0, with λ, on the complete lists T_K ≤ E and E < T_K ≤ F | this is the hypothesis of (7N) in the full space | (8N) |
 | ⟨y, H_rat y⟩ ≥ (nu + δ)\|y\|² for y ⊥ ran X, for the *same* X as in (6N) | see below | middle statement of (7N), used in (6N) |
 | sΓ − M_rat ≥ 0, 0 ≤ σ ≤ 1, A_K > 0 for all K | the order of the levels, and the mean of two lower bounds | (6N) |
@@ -750,3 +750,4 @@ and an h at most 12 % larger, with a free mu, and none fits.
 - *Wording.* What gets harder with a bound in place of a number (6.1), h > 0 (6.2, 6.4), certified parameters (6.6), and for which w the reduced c_w holds (7.4).
 - *Added when the checker was written* (`experiments/rhfnband/conditions.md`): nine lines at the end of the list in section 9, from "a pair (a, b) with a ≤ 0 or a ≥ 1" to "a rho~ averaged only over the images of k". Sections 1 to 8 use these conditions, but the list did not name them.
 - *Added after the reading of the checker:* the line on x → −x in section 9. The text used it (real symmetric matrices, rho_{−G} = rho_G), but no condition asked for it. hcp, sc and fcc with our origins satisfy it.
+- *Corrected after a second reading of the checker:* the line on F ≥ E in section 9 asked for aE − b − nu > 0. (8N) divides only by aT_K − b − nu with T_K > E, and by its lower bound aF − b − nu above F. The checker tests these numbers.
