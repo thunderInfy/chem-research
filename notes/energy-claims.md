@@ -95,7 +95,7 @@ In Ha, V(r) = −(Z/r) erf(r/(√2 r_loc)) + e^{−x²/2}(C1 + C2x²), x = r/r_l
 with the digits of the entry `He GTH-PADE-q2` in the CP2K file `GTH_POTENTIALS`.
 
 Write V = −Z/r + (V + Z/r). The first part is that of a point charge. In a neutral cell it is treated together with the Hartree and the Ewald energy, all with potentials of mean zero as in section 2. The second part
-has a finite range, and its mean over the cell is α/Ω per atom, with α = ∫ (V(r) + Z/r) d³r. So the rest is relative to point charges. That our stored interval leaves out exactly this term, and
+falls off like a Gaussian, and its mean over the cell is α/Ω per atom, with α = ∫ (V(r) + Z/r) d³r. So the rest is relative to point charges. That our stored interval leaves out exactly this term, and
 the energy (1), is a premise: the records say so and this note does not prove it. **[proven]**, the value of α:
 
 - V + Z/r = (Z/r) erfc(r/(√2 r_loc)) + e^{−x²/2}(C1 + C2x²).
@@ -169,7 +169,7 @@ After REFUTED the report may list single changes (another unit, per atom or per 
   answer for our DFTK numbers is VERIFIED, which is true as a statement about the number, but the mistake is not seen. With 0.1 mRy it is UNKNOWN for these numbers **[tested]**. So the check may miss this mistake.
   It need not: a number close to the upper end of our interval would be REFUTED at 0.1 mRy.
   The DFTK energy without this rest lies 0.178 mRy above the lower end of our interval with both constants and 0.329 below the upper one for fcc, 0.315 and 0.271 for hcp.
-- With I = [L, U], VERIFIED needs a tolerance ≥ (U − L)/2. This is 0.2537 mRy (fcc) or 0.2929 mRy (hcp) per cell, both rounded up. It is enough only if the claimed energy is the centre of I; in general the tolerance must be at least
+- With I = [L, U], VERIFIED needs a tolerance ≥ (U − L)/2. This is 0.2537 mRy (fcc) or 0.2929 mRy (hcp) per cell, both rounded up. This smallest tolerance is enough only if the claimed energy is the centre of I; in general the tolerance must be at least
   the larger of E − L and U − E. The report says so when the tolerance is below half the width. The program compares with the exact half width, not with the rounded one.
 - REFUTED is about a number and a model. It says nothing about a bug in a program. A coarse k-grid is a possible cause, not a diagnosis.
 - The stored interval is not recomputed when a claim is checked. The certificates are in the repository but not in the installed package, so their hashes are not checked at that moment either.
