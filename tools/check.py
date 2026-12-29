@@ -12,7 +12,10 @@ fixtures ("setup") are listed at the end, so that a jump in the time shows in th
 Beside the tests, every papers/*/main.tex is built with tectonic, from a copy of its directory alone, so a file from elsewhere in the
 repo is not found (one given by an absolute path would be). The build must leave no undefined reference or citation and no label
 defined twice. If there is a paper, tectonic must be installed. It downloads the TeX files it does not have in its cache. Built with
-another version than TECTONIC, a paper still counts, but the version is printed."""
+another version than TECTONIC, a paper still counts, but the version is printed.
+
+There are no options. An unknown argument ends with exit code 2 before any test starts."""
+import argparse
 import os
 import pathlib
 import re
@@ -79,6 +82,7 @@ def report_papers(results):
 
 
 def main():
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     # Tests with the same xdist_group mark share a process. The order is the one set in tests/conftest.py.
     parallel = ["-n", os.environ.get("CHECK_PROCESSES") or "2", "--dist", "loadgroup", "--no-loadscope-reorder"]
     with ThreadPoolExecutor(1) as pool:                                        # the papers beside the tests

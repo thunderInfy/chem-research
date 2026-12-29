@@ -1,7 +1,9 @@
-"""The build step of tools/check.py on tiny papers: one good, and faults that it must refuse."""
+"""tools/check.py: its arguments, and the build step on tiny papers: one good, and faults that it must refuse."""
 import importlib.util
 import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -21,6 +23,18 @@ def paper(root, body):
     (directory / "main.tex").write_text("\\documentclass{article}\n\\begin{document}\n\\section{One}\\label{s}\n" + body + "\n\\end{document}\n")
     (root / "outside.tex").write_text("Text from outside.\n")
     return directory
+
+
+@pytest.mark.parametrize("arguments, code", [(["--help"], 0), (["--fast"], 2), (["tests"], 2), ([], 1)])
+def test_arguments_are_read_before_anything_runs(tmp_path, arguments, code):
+    """With a `uv` that only leaves a file and fails, and no tectonic. Without arguments it is called, so the file is a fair sign."""
+    (tmp_path / "uv").write_text(f"#!/bin/sh\n: > '{tmp_path}/called'\nexit 3\n")
+    (tmp_path / "uv").chmod(0o755)
+    run = subprocess.run([sys.executable, "-I", check.__file__, *arguments], env={**os.environ, "PATH": str(tmp_path)},
+                         capture_output=True, text=True)
+    assert run.returncode == code
+    assert (tmp_path / "called").exists() == (not arguments)
+    assert ("usage: check.py" in run.stdout + run.stderr) == bool(arguments)
 
 
 @needs_tectonic
