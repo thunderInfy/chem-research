@@ -108,6 +108,27 @@ def sides(reaction):
             for side in (reaction.reactants, reaction.products)]
 
 
+def matches(mechanism, reactions, known, absent, note):
+    """(our line, "f" or "r", our rate, reactants, products, Cantera's reaction), in the order of the file. Cantera writes a
+    reaction with REV as two one-way reactions, or as one if A = 0. known: the species of the converted file. The lines
+    that cannot be compared are added to the set `absent`, and `note` gets every difference in the count."""
+    position = 0
+    for r in mechanism.reactions:
+        if any(n not in known for n in {**r.left, **r.right} if n not in ("M", "HV")):
+            absent.add(str(r.line))
+            note(f"line {r.line}: {r.equation} has a species that was taken out, and is not compared")
+            continue
+        for way, rate, left, right in (("f", r.forward, r.left, r.right), ("r", r.reverse, r.right, r.left)):
+            if rate is None or way == "r" and not rate.a.value or "HV" in r.keywords:
+                continue
+            if position == len(reactions):
+                raise SystemExit(f"Cantera has fewer reactions, from line {r.line}")
+            yield r, way, rate, left, right, reactions[position]
+            position += 1
+    if position != len(reactions):
+        note(f"Cantera has {len(reactions) - position} more reactions")
+
+
 def plog_pressures(table):
     """{what: [pressures in atm]}: every printed one, one between the two middle ones, one below and one above all."""
     printed = [pressure.value for pressure, _ in table]
@@ -187,34 +208,21 @@ def compare(key):
         note("the species lists differ")
     composition = {s.name: s.composition for s in species}
 
-    # Cantera writes a reaction with REV as two one-way reactions, or as one if A = 0
-    theirs, position, unbalanced, checked, absent = {}, 0, [], 0, set()
-    for r in ours.reactions:
-        if any(n not in composition for n in {**r.left, **r.right} if n not in ("M", "HV")):
-            absent.add(str(r.line))
-            note(f"line {r.line}: {r.equation} has a species that was taken out, and is not compared")
-            continue
-        for way, rate, left, right in (("f", r.forward, r.left, r.right), ("r", r.reverse, r.right, r.left)):
-            if rate is None or way == "r" and not rate.a.value or "HV" in r.keywords:
-                continue
-            if position == len(reactions):
-                raise SystemExit(f"{key}: Cantera has fewer reactions, from line {r.line}")
-            reaction, position = reactions[position], position + 1
-            theirs[f"{r.line}{way}"] = reaction
-            for side, reference in zip((left, right), sides(reaction)):
-                if {n: float(v) for n, v in side.items() if n != "M"} != reference:
-                    note(f"line {r.line}{way}: {r.equation} against {reaction.equation}")
-            if way == "f":
-                checked += 1
-                total = {}
-                for sign, side in zip((-1, 1), sides(reaction)):
-                    for name, count in side.items():
-                        for element, n in composition[name].items():
-                            total[element] = total.get(element, 0) + sign * Fraction(repr(count)) * Fraction(repr(n))
-                if any(total.values()):
-                    unbalanced.append(r.line)
-    if position != len(reactions):
-        note(f"Cantera has {len(reactions) - position} more reactions")
+    theirs, unbalanced, checked, absent = {}, [], 0, set()
+    for r, way, _, left, right, reaction in matches(ours, reactions, composition, absent, note):
+        theirs[f"{r.line}{way}"] = reaction
+        for side, reference in zip((left, right), sides(reaction)):
+            if {n: float(v) for n, v in side.items() if n != "M"} != reference:
+                note(f"line {r.line}{way}: {r.equation} against {reaction.equation}")
+        if way == "f":
+            checked += 1
+            total = {}
+            for sign, side in zip((-1, 1), sides(reaction)):
+                for name, count in side.items():
+                    for element, n in composition[name].items():
+                        total[element] = total.get(element, 0) + sign * Fraction(repr(count)) * Fraction(repr(n))
+            if any(total.values()):
+                unbalanced.append(r.line)
     result["unbalanced"], result["balance checked"] = unbalanced, checked
 
     thermo = {s.name: s.thermo for s in species}
