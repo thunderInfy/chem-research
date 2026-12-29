@@ -170,6 +170,7 @@ The bounds carry over to nonlocal pseudopotentials, up to one norm not yet prove
 constant-volume reactor. The relative width is 5.3e-15 at 1100 K and 1 atm. It is a statement about the model, not about real
 hydrogen. For one methane/air mixture (stoichiometric, 1500 K, 1 atm) with GRI-Mech 3.0 as printed, a second checker accepts an interval
 of relative width 2.8e-22. We have read that checker; no second engine has attacked it yet: [notes/validated-ignition.md](notes/validated-ignition.md).
+Against one measured methane delay (1770 K, 0.737 atm) such a certificate is not worth building: in floats the model sits 1.35 % outside the edge of the stated uncertainty, less than the effects it leaves out: [notes/measured-delay-scoping.md](notes/measured-delay-scoping.md).
 
 ## Merge check
 

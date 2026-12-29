@@ -1,6 +1,15 @@
 # A measured methane ignition delay to test GRI-Mech 3.0 against: scoping
 
-**Result.** Not computed yet. This version fixes the measurement, the claim and the rule; no candidate has been simulated.
+**Result: no-go**, by the rule fixed in section 2 before the first simulation. For the chosen shot (3.5 % CH4, 7 % O2 in argon, 1770 K, 0.737 atm)
+the measured delay is 477.0 µs, stated to about 20 %. GRI-Mech 3.0 gives **375.2 µs** in floats, 21.4 % too short. The window starts at 381.6 µs, so the
+model misses it by 1.35 % of the measured delay. Three things we do not know move the delay by more than that or change the outcome:
+
+- What the model leaves out: a typical pressure rise (3 %/ms) shifts the delay by −1.7 %, constant pressure instead of constant volume by about +2 to +3 %.
+- The paper also calls its uncertainty 25 %. Then the model is inside.
+- T5 is stated to 2 %. A T5 lower by 0.14 % (2.6 K) puts the model on the edge of the window.
+
+A certificate would prove on which side of the edge the number 375.2 lies. That is not in doubt, and it would say nothing about the measurement. Checking is not the obstacle: we estimate 15 CPU hours.
+Nor can this shot count against the mechanism: within the stated T5 and p5 the model gives anything from 292 to 487 µs, and 21 of 45 grid points are inside the window. No certificate was built, and nothing here is a verdict on the claim.
 
 ## 1. The measurement
 
@@ -79,6 +88,62 @@ within a factor of about 0.6 to 1.6 of the data can fail (R) or pass over the wh
 4. **Cost:** at most 20 CPU hours for finding and checking together. Estimate: 2.8 h (89 + 78 min measured) × (growth over 354, at least 1) × (end of the tube over 1.10 ms, at least 1) × 2 for the new event. The factors are judgement.
 
 Go for (R): only if τ is outside W by more than the sum in 1 at every point of a 9 × 5 grid over the box. The runner-up is judged by nothing; it is shown for comparison.
+
+## 3. What the floats say (computed after section 2 was committed)
+
+`experiments/meas1/delay.py` and `cost.py`; all numbers in `results.json` and `cost.json`. Cantera 3.2, mechanism converted from the pinned files. The bundled `gri30.yaml` has the same
+rate constants and thermodynamics (only the unused Tmid of argon differs) and gives the same delay.
+
+| Definition | Measured, µs | Model, µs | Model / measured |
+|---|---|---|---|
+| **Pressure tangent to the baseline (the claim)** | 477.0 | **375.16** | 0.786 |
+| CH4 mole fraction at 1/3 | 485.0 | 375.99 | 0.775 |
+| Largest dp/dt | – | 385.81 | – |
+| Half of the pressure rise | – | 383.68 | – |
+| T5 + 400 K (exists here: T reaches 2770 K) | – | 381.71 | – |
+
+**Budget**, in per cent of the measured delay, for the claim's definition unless noted:
+
+| Source | Effect | Kind |
+|---|---|---|
+| Stated uncertainty of the delay | ± 20 (or 25) | measured |
+| Model minus measured | −21.4 | computed |
+| T5 ± 2 % | +21.6 / −16.2 | computed |
+| p5 ± 2 % | −1.4 / +1.5 | computed |
+| dp5/dt = 3 %/ms (a typical value, not stated for this shot) | −1.7 | computed |
+| Constant pressure instead of volume | +2.9 (CH4), +2.3 (tangent of T), +5.1 (T5 + 400 K) | computed |
+| Other definitions | +0.2 (CH4) to +2.2 (largest dp/dt) | computed |
+| Rounding of the printed T5; p5 | ± 0.26; ± 0.05 | computed |
+| Numerics | below 1e-6 | computed |
+
+Sensitivities: d ln τ/d ln T5 = −11.8 (−0.67 % per K) and d ln τ/d ln p5 = −0.91. The slope guessed from measured data was −13.
+**Convergence:** relative tolerances from 1e-8 to 1e-12 change the delay by 7e-9 relative; 1e-6 gives 2e-7. A second code (the right-hand side of our checker, with scipy's BDF) agrees with Cantera to 2e-10.
+**dp5/dt:** the volume follows the isentropic compression that would raise p by 3 %/ms without reaction; the baseline is that rising pressure (−1.8 % with a flat one).
+
+**The rule, applied as written:**
+
+| Condition | Found | Holds |
+|---|---|---|
+| 1. Margin above the sum of effects | 1.35 % against 1.7 + 2.9 + 0.3 + 0.05 = 4.9 % (4.3 % with the tangent of T) | **no** |
+| 2. Same outcome | 25 % window (from 357.8 µs): inside instead of outside. p5 = 0.756 atm (366.6 µs) and CH4 (376.0 against 388.0 µs): still outside | **no** |
+| 3. Feasible | T ≤ 2770 K, and 1000 to 3000 K is one range; true growth up to t* 188 to 234, limit 3540 (the same script gives 354 for the certified case) | yes |
+| 4. Cost | 2.8 h × 1 × 3/1.10 × 2 = 15 h, limit 20 h | yes |
+| (R) | needs all grid points outside; 21 of 45 are inside | **no** |
+
+(E) looks true with room to spare: at T5 − 1 % the model gives 423.0 µs. One certificate there could prove it, but it would say little, because T5 ± 2 % alone sweeps through half of the window.
+
+**What went wrong, and doubts about the rule.**
+- Condition 1 asks for the constant-pressure effect on a pressure tangent, but at constant pressure there is no pressure rise. We used CH4 and the tangent of T instead. Either one alone already exceeds the margin.
+- The shot was badly chosen for a decision: preferring the shortest delay picked the one shot of four that sits closest to the edge. We do not change it. The model is too short for all four, by more at lower T5: model / measured is 0.722, 0.738, 0.778 and 0.786 at 1672, 1687, 1749 and 1770 K. The runner-up [2] gives 0.812, outside its stated 10 % (with T5 − 1 %: 0.956, inside).
+- Four misses of the same sign are more telling than one, but an error of T5 common to the tube would explain them too: 0.1 to 0.9 % brings each to the edge of its window, 2 to 3 % removes the difference (estimated with the slope above).
+- The growth past t*, up to 3 ms, is 8e5 relative to the present value of CH3, which almost vanishes; relative to the largest values it stays below 2. A tube needs a floor there. The factor 2 in condition 4 is a judgement.
+- p' has a second maximum 8 µs after t*, 2.8 % as high. A check of "largest p'" has to exclude it by a bound, not by a single sign change.
+
+**What the checker would need for this claim and does not have:** enclosures of p, p' and p'' from the state; a proof that p' has its largest value at t*, over all of (0, 3 ms]; a tube through the ignition and beyond. The CH4 threshold needs
+only one crossing of a ratio of state variables, and here it lies 0.2 % from the pressure tangent. Leaving out the nitrogen species, which stay exactly zero, cuts the variables from 48 to 31.
+
+**What we would do next (opinion).** Any single shock-tube delay with a slope of −12 and T5 known to 1 or 2 % has this problem. A claim worth a certificate needs either a quantity less sensitive to T, or a joint claim over many
+shots with one common T5 error.
 
 ## Sources
 
