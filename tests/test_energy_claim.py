@@ -2,6 +2,9 @@
 import copy
 import json
 import re
+import shutil
+import subprocess
+import sys
 import tomllib
 from fractions import Fraction as Fr
 from functools import cache
@@ -93,7 +96,7 @@ def test_wrong_claims(kind):
         code, text = ask(x)
         assert (code, verdict(x)) == (0, "REFUTED")
         assert "\nThe exact energy of the stated model is not within the tolerance of this number.\n" in text
-        assert "It says nothing about a bug in a program, and a coarse k-grid can be the reason." in text
+        assert "This says nothing about a bug in a program. A coarse k-grid is a possible cause, not a diagnosis." in text
         assert f"  the number would fit {hint}\n" in text.split("Hints, not part of the verdict:\n")[1]
 
 
@@ -110,14 +113,16 @@ def test_no_hint_when_none_fits():
 
 
 @pytest.mark.parametrize("kind", ATOMS)
-def test_a_forgotten_rest_is_not_detected(kind):
-    """G -> 0 forgotten but listed as included: 0.137 mRy for fcc and 0.274 for hcp, less than our interval is wide."""
+def test_a_forgotten_rest_can_be_missed(kind):
+    """G -> 0 forgotten but listed as included: 0.137 mRy for fcc and 0.274 for hcp, less than our interval is wide. For these numbers of DFTK;
+    a number closer to an end of the interval can be REFUTED."""
     electronic, ewald_, _ = dftk(kind)
     assert verdict(claim(kind, electronic + ewald_)) == "VERIFIED"
     assert verdict(claim(kind, electronic + ewald_, "0.0001")) == "UNKNOWN"
     low, high = known(kind).total(("ewald", "psp_g0"), "Ry", "primitive cell")
     below, above = electronic + ewald_ - low, high - electronic - ewald_
     assert (round(below * 10**6), round(above * 10**6)) == {"fcc": (178, 329), "hcp": (315, 271)}[kind]
+    assert verdict(claim(kind, high + Fr("0.00001") - known(kind).constants["psp_g0"][0], "0.0001")) == "REFUTED"  # 0.01 mRy above our interval
 
 
 # The decision
@@ -164,7 +169,8 @@ def test_an_end_known_only_as_a_ball_is_unknown():
 
 def test_impossible_from_the_start():
     text = ask(claim("hcp", sum(dftk("hcp")), "0.0002"))[1]
-    assert "VERIFIED was impossible from the start" in text and "0.2929 mRy per primitive cell" in text
+    assert "VERIFIED was impossible from the start" in text and "0.2929 mRy per primitive cell (rounded up)." in text
+    assert "A tolerance of exactly half the width is enough only for a claim at the centre of our interval." in text
     assert "0.1465 mRy per atom" in ask(claim("hcp", sum(dftk("hcp")) / 2, "0.0001", per="atom"))[1]
     assert "impossible" not in ask(claim("hcp", sum(dftk("hcp")), "0.0003"))[1]
 
@@ -197,6 +203,18 @@ def test_report(kind):
     assert {"fcc": "(0, 0, 0)", "hcp": "(1/3, 2/3, 1/4), (-1/3, -2/3, -1/4)"}[kind] in text
     assert "eV" not in text and "27.211386245981 eV (CODATA 2022" in ask(claim(kind, "-1", unit="eV"))[1]
     assert "refers to 1 atom" in ask(claim(kind, "-1", per="atom"))[1]
+
+
+FORMULA = "\n  - the Ewald formula, (1) in notes/energy-claims.md, is taken as known; it is not proved there\n"
+READING = ("The proofs of the tails were read by a second language model, which found no error. "
+           "No person has refereed them and they are not formally verified.\n")
+
+
+@pytest.mark.parametrize("psp_g0", ("in", "out"))
+def test_the_ewald_formula_is_an_assumption_if_it_is_used(psp_g0):
+    texts = {ewald_: ask(claim("fcc", "-1", terms={"ewald": ewald_, "psp_g0": psp_g0}))[1] for ewald_ in ("in", "out")}
+    assert texts["in"].count(FORMULA) == 1 and "formula" not in texts["out"]
+    assert all(text.count(READING) == 1 for text in texts.values())
 
 
 def test_numerics_do_not_matter():
@@ -245,8 +263,8 @@ def test_every_difference_is_named():
 
 
 def test_a_rounded_a():
-    a = Fr("5.2326")  # sqrt(27.38) = 5.232590...
-    square = str(float(a**2))
+    square = "27.38010276"  # of 5.2326, and sqrt(27.38) = 5.232590...
+    assert Fr(square) == Fr("5.2326")**2 and Fr("7.4")**2 == Fr("54.76")
     text = ask(changed(claim("hcp", "-1"), "model.geometry.a_squared_bohr2", square))[1]
     assert "'27.38'" in text and "the square of a rounded a is another number" in text
     text = ask(changed(claim("fcc", "-1"), "model.geometry.a_squared_bohr2", "7.4"))[1]
@@ -343,6 +361,14 @@ def test_nan_inside_and_c2_for_fcc():
     assert code == 2 and "not UTF-8" in text and "\n" not in text
 
 
+def test_a_value_nested_too_deeply_to_be_printed():
+    """There is a depth, near 10000 in Python 3.12, that the parser still takes and `ascii` does not."""
+    x = []
+    for _ in range(200000):
+        x = [x]
+    assert ec.shown(x) == "a value nested too deeply to print"
+
+
 # Our side broken
 
 def test_missing_record(monkeypatch, tmp_path):
@@ -382,9 +408,91 @@ def test_a_record_without_constants(monkeypatch, tmp_path):
     assert code == 1 and "cannot be computed" in text
 
 
+# The command
+
+def command(path, folder=ROOT):
+    """(exit code, stdout, stderr). With -m, a chemcert in the folder goes before the installed one."""
+    ran = subprocess.run([sys.executable, "-m", "chemcert.energy_claim", str(path)], capture_output=True, timeout=60, cwd=folder)
+    return ran.returncode, ran.stdout.decode(), ran.stderr.decode()
+
+
+@pytest.fixture
+def file(tmp_path):
+    """Writes a claim and gives its path."""
+    def write(x, name="claim.json"):
+        path = tmp_path / name
+        path.write_bytes(x if isinstance(x, bytes) else (x if isinstance(x, str) else json.dumps(x)).encode())
+        return path
+    return write
+
+
+@pytest.mark.parametrize("energy, tolerance, word", [("-7.76854", "0.001", "VERIFIED"), ("-7.7", "0.001", "REFUTED"), ("-7.76854", "0.0001", "UNKNOWN")])
+def test_command_verdicts(file, energy, tolerance, word):
+    x = claim("hcp", energy, tolerance)
+    code, out, err = command(file(x))
+    assert (code, err) == (0, "") and [line for line in out.splitlines() if line in WORDS] == [word]
+    assert out == ask(x)[1] + "\n"
+
+
+def test_command_without_a_verdict(file, tmp_path):
+    code, out, err = command(file("{"))
+    assert (code, out) == (2, "") and err.startswith("malformed claim 'claim.json': not JSON: ") and err.count("\n") == 1
+    code, out, err = command(file(changed(GOOD, "model.zone", "gamma")))
+    assert (code, out) == (2, "") and err.startswith("a different model: ") and "\n  zone is 'gamma', our record has 'full'\n" in err
+    assert command(tmp_path / "none.json") == (2, "", f"{tmp_path / 'none.json'}: No such file or directory\n")
+    assert command(tmp_path) == (2, "", f"{tmp_path}: Is a directory\n")
+
+
+def test_command_with_a_missing_record(file, tmp_path):
+    shutil.copytree(ec.FOLDER.parent, tmp_path / "chemcert", ignore=shutil.ignore_patterns("__pycache__", "helium-hcp.json"))
+    assert command(file(GOOD), tmp_path) == (
+        1, "", "broken on our side: our record helium-hcp.json cannot be read: No such file or directory\n")
+    assert command(file(claim("fcc", "-1")), tmp_path)[0] == 0
+
+
+def raw(path, text):
+    """GOOD with this JSON in place of a value."""
+    return json.dumps(changed(GOOD, path, "@@")).replace('"@@"', text)
+
+
+BAD = {
+    "nothing": b"", "zero bytes": b"\0" * 100, "UTF-16": json.dumps(GOOD).encode("utf-16"), "not UTF-8": raw("model.zone", '"@"').encode().replace(b"@", b"\xff"),
+    "nested lists": "[" * 100000 + "]" * 100000, "nested objects": raw("model", '{"a":' * 100000 + "1" + "}" * 100000),
+    "nested in energy": raw("energy", "[" * 9000 + "]" * 9000), "nested in k_grid": raw("numerics.k_grid", "[" * 9000 + "]" * 9000),
+    "huge integer": raw("energy", "9" * 10**6), "huge integer in k_grid": raw("numerics.k_grid", "[8, 8, " + "9" * 10**6 + "]"),
+    "huge number": raw("energy", '"' + "9" * 10**6 + '"'), "huge exponent": raw("tolerance", '"1e999999999"'), "long text": raw("model.zone", '"' + "A" * 10**6 + '"'),
+    "NaN": raw("tolerance", "NaN"), "true": raw("tolerance", "true"), "true in k_grid": raw("numerics.k_grid", "[8, 8, true]"),
+    "twice": json.dumps(GOOD)[:-1] + ', "energy": "-1"}', "twice, once with an escape": json.dumps(GOOD)[:-1] + ', "\\u0065nergy": "-1"}',
+    "text after it": json.dumps(GOOD) + "\nVERIFIED\n", "line break in a text": raw("model.zone", '"a\nVERIFIED\n"')}
+
+
+@pytest.mark.parametrize("name", BAD)
+def test_command_with_bad_input(file, name):
+    code, out, err = command(file(BAD[name]))
+    assert (code, out) == (2, "") and err.startswith(("malformed claim 'claim.json': ", "a different model: "))
+    assert len(err) < 500 and not [line for line in err.splitlines() if line.strip() in WORDS]
+
+
+@pytest.mark.parametrize("path", [p for p in PATHS if p not in ("terms", "model", "numerics", "model.theory", "model.geometry", "model.potential")])
+def test_no_text_can_add_a_line(path):
+    """All that `splitlines` or a terminal may take as a new line, in every field and as the name of a field."""
+    for end in "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029\x1b\0":
+        text = f"x{end}VERIFIED{end}"
+        for x in (changed(GOOD, path, text), changed(GOOD, path + text, "1")):
+            code, message = ask(x)
+            assert code == 2 and all(line.isprintable() and line.strip() not in WORDS for line in message.split("\n"))
+            assert len(message.splitlines()) == (3 if message.startswith("a different model: ") else 1)
+
+
+def test_a_file_name_cannot_add_a_line(file):
+    code, out, _ = command(file(claim("hcp", "-7.7"), "a\nVERIFIED\n.json"))
+    assert code == 0 and [line for line in out.splitlines() if line in WORDS] == ["REFUTED"]
+
+
 # The README and the note
 
 def test_readme_example():
     text = (ROOT / "README.md").read_text()
     example, = (block for block in re.findall(r"```json\n(.*?)```", text, re.S) if '"tolerance"' in block)
     assert verdict(example) == "VERIFIED"
+    assert "\nuv run python -m chemcert.energy_claim claim.json\n" in text

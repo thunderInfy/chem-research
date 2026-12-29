@@ -1,4 +1,5 @@
 """The commands that write or check certificates open each input file once, so the hash is that of the data used."""
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -51,6 +52,12 @@ def test_each_file_of_the_thermo_check_is_opened_once(tmp_path):
     once("check.py", certificate, thermo, "--reactions", reactions)
 
 
+def test_a_claim_is_opened_once(tmp_path):
+    example, = (block for block in re.findall(r"```json\n(.*?)```", (CODE.parents[1] / "README.md").read_text(), re.S) if '"tolerance"' in block)
+    (tmp_path / "claim.json").write_text(example)
+    once("energy_claim.py", tmp_path / "claim.json")
+
+
 def test_a_source_is_the_file(tmp_path):
     file = tmp_path / "a.txt"
     file.write_bytes(b"a\r\nb\nc\xe9\n")
@@ -70,7 +77,8 @@ PROGRAMS = {  # its files by place in FILES, in the order of its arguments, and 
     "balance_residuals.py": ((1, 2), ("--temperatures", 1000)),
     "collision.py": ((1, 2, 3), (*RANGE, "--factor", 1)),
     "collision_check.py": ((0, 1, 2, 3), ()),
-    "collision_total_check.py": ((0, 1, 2, 3), ())}
+    "collision_total_check.py": ((0, 1, 2, 3), ()),
+    "energy_claim.py": ((0,), ())}
 
 
 def call(monkeypatch, capsys, program, folder):

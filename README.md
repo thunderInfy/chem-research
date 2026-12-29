@@ -190,7 +190,7 @@ and answers VERIFIED (our interval lies inside the claimed range), REFUTED (the 
 ```
 
 ```sh
-uv run python -c "from chemcert import energy_claim, source; print(energy_claim.answer(source.Source.read('claim.json'))[1])"
+uv run python -m chemcert.energy_claim claim.json
 ```
 
 This one is VERIFIED. The stored interval is not recomputed; the answer prints its assumptions and the command that recomputes it. A claim about any other

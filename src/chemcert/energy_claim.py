@@ -1,12 +1,17 @@
 """Check a claimed total energy of a crystal against an interval that we have certified: VERIFIED, REFUTED or UNKNOWN.
 
-The claim is a JSON file; notes/energy-claims.md describes its fields, and `answer` gives the exit code and the text for it. The interval
-comes from a record in chemcert/crystals. It is NOT recomputed here: the record names the certificate and the command that does it. Computed
-here, as balls: the constants that the interval omits (ewald.py). Every decision is made with fractions, rounded outward.
-Trusted: this file, ewald.py, outward.py (for the printed decimals), python-flint, and the record with its assumptions.
+    uv run python -m chemcert.energy_claim claim.json
+
+prints the report and exits with code 0. If there is no verdict, the reason goes to stderr, and the code is 1 if our side is broken and 2 if
+the claim cannot be used. The claim is a JSON file; notes/energy-claims.md describes its fields. The interval comes from a record in
+chemcert/crystals. It is NOT recomputed here: the record names the certificate and the command that does it. Computed here, as balls: the
+constants that the interval omits (ewald.py). Every decision is made with fractions, rounded outward.
+Trusted: this file, ewald.py with the Ewald formula, outward.py (for the printed decimals), python-flint, and the record with its assumptions.
 """
+import argparse
 import json
 import re
+import sys
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
@@ -15,6 +20,7 @@ from flint import ctx
 
 from chemcert import ewald
 from chemcert.outward import above, below
+from chemcert.source import Source, run
 
 FOLDER = Path(__file__).parent / "crystals"
 KINDS = {"fcc": ("type", "a_squared_bohr2"), "hcp": ("type", "a_squared_bohr2", "c2_over_a2")}  # the fields of each geometry
@@ -86,7 +92,10 @@ def require(condition, message):
 
 def shown(x):
     """An untrusted value on one printable line."""
-    text = ascii(x)
+    try:
+        text = ascii(x)
+    except RecursionError:
+        return "a value nested too deeply to print"
     return text if len(text) <= 80 else text[:77] + "..."
 
 
@@ -342,22 +351,26 @@ def explain(claim, known, ours, verdict):
         yield "The exact energy of the stated model is within the tolerance of this number."
     elif verdict == REFUTED:
         yield "The exact energy of the stated model is not within the tolerance of this number."
-        yield "It says nothing about a bug in a program, and a coarse k-grid can be the reason."
+        yield "This says nothing about a bug in a program. A coarse k-grid is a possible cause, not a diagnosis."
     else:
         yield "Our interval is neither inside the claimed range nor apart from it, so it does not decide this claim."
     if Fraction(claim.tolerance) < half:
         yield (f"VERIFIED was impossible from the start: the tolerance is below half the width of our interval, "
-               f"{above(1000 * half, '.4f')} m{claim.unit} per {claim.per}.")
+               f"{above(1000 * half, '.4f')} m{claim.unit} per {claim.per} (rounded up).")
+        yield "A tolerance of exactly half the width is enough only for a claim at the centre of our interval."
     if verdict == REFUTED and (found := hints(claim, known)):
         yield "Hints, not part of the verdict:"
         yield from (f"  the number would fit {text}" for text in found)
 
 
-def describe_trust(known):
+def describe_trust(claim, known):
     record = known.record
     yield "assumptions:"
     yield from (f"  - {line}" for line in record["assumptions"])
-    yield "  - for the constants: python-flint, src/chemcert/ewald.py, and the proofs in notes/energy-claims.md"
+    if "ewald" in claim.terms:
+        yield "  - the Ewald formula, (1) in notes/energy-claims.md, is taken as known; it is not proved there"
+    yield ("  - for the constants: python-flint, src/chemcert/ewald.py, and the proofs in notes/energy-claims.md. The proofs of the tails were "
+           "read by a second language model, which found no error. No person has refereed them and they are not formally verified.")
     yield "The stored interval was NOT recomputed in this run, and its certificate was not opened:"
     yield f"  {record['certificate']['path']}, sha256 {record['certificate']['sha256']}"
     yield f"To recompute it ({record['recompute']['cost']}):"
@@ -368,7 +381,7 @@ def report(claim, known):
     ours, verdict = known.total(claim.terms, claim.unit, claim.per), judge(claim, known)
     return "\n".join([
         *describe_claim(claim, known), f"model, the same as in our record {known.record['name']}:", *describe_model(known),
-        *describe_interval(claim, known, ours), "", verdict, *explain(claim, known, ours, verdict), "", *describe_trust(known)])
+        *describe_interval(claim, known, ours), "", verdict, *explain(claim, known, ours, verdict), "", *describe_trust(claim, known)])
 
 
 def answer(source):
@@ -387,3 +400,15 @@ def answer(source):
                    f"{err}\nTwo descriptions of one crystal can differ in this way; we only compare the fields.")
     except Broken as err:
         return 1, f"broken on our side: {err}"
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="chemcert.energy_claim", description=__doc__.split("\n\n")[0])
+    parser.add_argument("claim", type=Source.read, help="the claim, a JSON file")
+    code, text = answer(parser.parse_args().claim)
+    print(text, file=sys.stderr if code else sys.stdout)
+    return code
+
+
+if __name__ == "__main__":
+    run(main)
