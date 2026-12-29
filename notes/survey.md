@@ -802,7 +802,8 @@ PLOG lines at their highest printed pressure.
 
 *No verdict changes under the new claim,* because the number tested is the same. We compared the program before and after the change for
 all 13 mechanisms and both temperature ranges: the directions, their classes, what is left out and why, and the sums are the same, and the
-enclosures of ln(k/k_lim) at 41 temperatures are identical as printed. We did not rerun the certificates for this. Those made before the change carry
+enclosures of ln(k/k_lim) at 41 temperatures are identical as printed. For 6 mechanisms (both hydrogen files, Galway NOx, San Diego, FFCM-1 and GRI-Mech 3.0)
+we also made the certificates again, with the published numbers (`tools/recheck.py --quick`). The other 7 are NOT rerun yet. Certificates made before the change carry
 the old claim, so the checkers now reject them, and they have to be made again.
 
 *What Finf would change: a float estimate, not certified.* `experiments/survey1/finf.py` computes the largest k/k_lim with kinf and with
