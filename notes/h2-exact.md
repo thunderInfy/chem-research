@@ -4,7 +4,7 @@ For two electrons and two fixed protons at the distance R = 7/5 bohr, Coulomb fo
 
     −1.174714099 ≤ E₀ ≤ −1.174473699 hartree      (width 0.2404 mHa).
 
-`experiments/twoel/h2_check.py` (380 lines) proves this from `certificates/h2-R1.4.json` in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. Every number below is computed in that run; none is read from the file.
+`experiments/twoel/h2_check.py` (380 lines) proves this from `certificates/h2-R1.4.json` in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
 
 | quantity | value | quantity | value |
 |---|---|---|---|
@@ -58,7 +58,7 @@ for x₁ ≠ x₂, uniformly in y₁, y₂. The proof is in section 2 of [`h2-in
 An integral over space is 4π²h⁶ ∫dx₁dy₁dx₂dy₂ ⟨F⟩ e^(−B(x₁+x₂)), F including D₁D₂. By exchange symmetry (`integrands`) 1/D₂ never occurs: |Hu|² D₁D₂ integrates like 2P²D₂/D₁ + 2PP′. We do **not** sum the series under the full integral. The steps are:
 
 1. *Absolute integrability of F before the series is used*, with 1/D₁, 1/ρ₁₂ and the infinite range together. In space each term is at most C e^(−b|r₁|−b|r₂|)(1/D₁ + 1/D₁²)(1+1/ρ₁₂)/D₂. As 1/(D₂ρ₁₂) ≤ ½(1/D₂² + 1/ρ₁₂²), the r₂ integral is bounded uniformly in r₁; the r₁ integral is then finite, 1/D₁² being locally integrable.
-2. *Fubini*: φ, y₂, y₁ are integrated at fixed x₁ ≠ x₂, both > 1. The set x₁ = x₂, where the series fails and the kernel is infinite, has measure zero.
+2. *Fubini*: φ, y₂, y₁ are integrated at fixed x₁ ≠ x₂, both > 1. The set x₁ = x₂ has measure zero and is left out, because the convergence argument does not apply there. (The kernel is infinite there only if y₁ = y₂ too.)
 3. *There the series converges uniformly* in y₁, y₂ and 1/D₁ ≤ 1/(x₁²−1), so it may be integrated term by term. The y₂ integral, m times by parts, is P_n against a polynomial of degree m + d. **It vanishes for n > m + d**, with d the degree in y₂, whatever x₁, x₂. The code stops there.
 4. *The finitely many terms left* are each at most polynomial·(1+L(x₁))(1+L(x_>))e^(−B(x₁+x₂)), integrable, so they may be integrated singly and added in any order.
 
@@ -92,7 +92,7 @@ The code checks all five hypotheses in balls, adds both bounds to the radius, an
 *E₀ belongs to S.* Below, E < ρ ≤ 1/R + g_L − 1/2 with g_L a lower bound of the H2+ level. H ≥ H₀ = H − 1/r12, and the essential spectrum of H₀ starts no lower than 1/R + g_L. So by min-max (Reed and Simon, *Methods of Modern Mathematical Physics* IV, 1978, section XIII.1) E₀ ≤ E is an isolated eigenvalue. Its eigenfunction is unique and can be taken positive (same book, section XIII.12). Exchange and inversion give a positive eigenfunction again, hence the same one.
 It is symmetric in space, so with a singlet spin function it is also the ground state for electrons as fermions.
 
-**e₀ and ρ** come from `h2plus_check.py`, run on the enclosed certificate; its R must equal ours. [`h2plus-exact.md`](h2plus-exact.md) proves H₀ ≥ e₀ and that the second level *in S* is at least ρ. Outside S this is false: 1σg1σu, near −1.18, is odd in total.
+**e₀ and ρ** come from `h2plus_check.py`, run on the enclosed certificate; its R must equal ours. [`h2plus-exact.md`](h2plus-exact.md) proves H₀ ≥ e₀ and that the second level of H₀ *in S* is at least ρ. As H ≥ H₀, the same holds for H in S. On the full space the statement about the second level is false for H₀: its level 1σg1σu, near −1.18, lies below ρ; it is odd in total, so not in S. This is no counterexample for H. It means that the argument gives no such bound for H on the full space, and we claim none.
 
 **Upper bound**: E₀ ≤ E, the variational principle.
 **Lower bound.** With a = E − e₀, ν = ρ − e₀ and 0 < a < ν,
@@ -110,6 +110,10 @@ Exit codes: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error. The report is comp
 - This proof, the three notes it refers to in the sections named, and the textbook theorems cited (Kato, min-max, positivity of the ground state, spectral theorem).
 - `h2_check.py`, `h2plus_check.py`, Python with `json` and `fractions`.
 - python-flint and in FLINT: `acb.integral`, `acb.expint` (E₁), `log`, `exp`, `arb.pi`, ball arithmetic and comparisons, evaluation of `acb_poly` and `arb_poly`, `mid_rad_10exp`; exact arithmetic of `fmpq`, `fmpq_poly`, `fmpq_mpoly`.
+- For `acb.integral`: that the ball is right even if the integration stopped early. The checker sets a limit of 10⁶ evaluations and makes no separate test whether it was reached.
+  FLINT documents that `acb_calc_integrate` returns a valid enclosure also when it reports no convergence ([documentation](https://flintlib.org/doc/acb_calc.html), entry `acb_calc_integrate`, read for version 3.7.0-dev; we use 3.6.0). In the [source of 3.6.0](https://raw.githubusercontent.com/flintlib/flint/v3.6.0/src/acb_calc/integrate.c) the pieces not yet done then enter with their simple enclosure, length times the range of the integrand. So a missed tolerance only gives a wider ball, and a wider interval or UNKNOWN.
+  python-flint 0.9.0 does not pass the report on: `acb.integral` drops the return value ([source](https://raw.githubusercontent.com/flintlib/python-flint/0.9.0/src/flint/types/acb.pyx), `integral` and `acb_calc_func_callback`). If the integrand raises TypeError or ValueError, the callback stores it, gives FLINT "not a number", and `integral` raises it again at the end. Other exceptions are not caught there.
+  Seen by us [tested], which is no proof: a finite result that missed the tolerance contained the exact value (one integrand; in the test file). By hand, not in the test file: TypeError and ValueError came back as they were; five other kinds of exception ended in a SystemError, never in a result; "not a number" at every evaluation, or from some evaluation on, gave a result that is not finite. On such a result the checker stops with an error (section 6).
 
 Not trusted: the certificate, `h2_find.py`, `h2_vectors.py`, `h2_neumann.py`.
 
@@ -126,7 +130,7 @@ Not trusted: the certificate, `h2_find.py`, `h2_vectors.py`, `h2_neumann.py`.
 | B | two-level model in which the bound is attained; E outside (e₀, ρ) | 1e-12 |
 | R | printed bound against the formula; literature energy inside; e₀, ρ against stored H2+ levels | 1e-8 |
 
-Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full certificate; one coefficient of a 9-function vector changed by 1% (valid, wider); energy above ρ (UNKNOWN); 37 malformed certificates. For the 78 functions, E and τ also agree with `h2_neumann.py`, which shares our formulas and is no independent check of them.
+Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full certificate; `acb.integral` stopped after one evaluation (finite, too wide, exact value inside); one coefficient of a 9-function vector changed by 1% (valid, wider); energy above ρ (UNKNOWN); 37 malformed certificates. For the 78 functions, E and τ also agree with `h2_neumann.py`, which shares our formulas and is no independent check of them.
 
 | error put into a copy | noticed by | error put into a copy | noticed by |
 |---|---|---|---|
@@ -142,7 +146,7 @@ Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full ce
 
 ## 10. Limits
 
-- One R, one state. Another R needs another vector and another H2+ certificate; the proof does not change.
+- One R, one state. The supplied certificate is for R = 7/5 only; for another R one has to supply another one, with its own H2+ part. The proof does not change.
 - With ρ at the true second level the width would be about three times smaller [estimate]. A lower ρ is the price of an elementary proof.
-- The proof was written by the authors of the code. An independent reading covered an earlier version of the integral formulas, not this note.
-- H2 is the easy case: the series stops and one integration remains because there are two centres and two electrons. Nothing here extends to a third centre.
+- The proof was written by the authors of the code. A language model that saw only the checker, the certificate and the notes has read them. It found the interval justified and several statements too broad or incomplete; these are corrected here (2026-12-30). What it did not check is in [`claims.md`](claims.md#ground-state-of-h2-at-one-distance).
+- H2 is the easy case: the series stops and one integration remains because there are two centres and two electrons. This reduction of the integrals uses prolate coordinates, and we have none for a third centre. The weighted inequality of section 7 is more general: it holds wherever its hypotheses do.
