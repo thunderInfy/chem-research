@@ -18,3 +18,32 @@ The results and their limits are in [`notes/two-electron-methods.md`](../../note
 4. SVWN5 is tens of mHa too high. PBE and PBE0 are about 10 mHa too high for He, BLYP and B3LYP a few mHa too low. Some functional may hit one system by accident.
 5. D: BLYP and B3LYP are close to 1.6 mHa from the exact D, on which side is open. PBE and PBE0 give a D that is too small, SVWN5 one that is too large, HF one that is about 40 mHa too small.
    E(H) is exact for HF up to the basis, so HF has nothing that could cancel. SVWN5 has large errors in both energies that cancel in part.
+
+## Changed after that list, before any comparison
+
+A first short run was too slow, so we made the grids smaller, (150, 770) to (120, 434) and the finer one (300, 1454) to (200, 974), loosened the gradient tolerance from 1e-7 to 1e-6, and start the functionals from the HF density. Systems, methods, bases and expectations are as written above.
+
+## How it came out
+
+1. Held.
+2. Held.
+3. HF held. MP2 is REFUTED everywhere, but for Li+ it is 30 mHa too high, more than "several".
+4. Held for He with PBE, PBE0 and BLYP. B3LYP is 11 mHa too low for He, more than "a few", and SVWN5 is 137 mHa too high for Li+. The accidental hits are r2SCAN (He, Li+) and BLYP (Li+).
+5. The signs held. B3LYP's D is 1.1 to 1.3 mHa too large in the largest basis, as expected; BLYP's error is at most 0.24 mHa, much smaller than expected.
+
+## Files
+
+| file | |
+|---|---|
+| `compute.py` | the calculation; the only part that needs PySCF |
+| `results.json` | versions, settings, inputs, raw and printed energies, failures, finer grid |
+| `intervals.json` | the ends as the three checkers in [`../twoel`](../twoel) print them |
+| `compare.py` | errors and verdicts in fractions, no PySCF |
+| `tables.md` | all rows, written by `compare.py` |
+
+PySCF is not a dependency of the project. The command, with pinned versions, is at the top of `compute.py`. It took about 30 minutes with two processes on a busy machine.
+
+    uv run python experiments/twoel_methods/compare.py --checkers   # runs the checkers, then writes tables.md
+    uv run pytest tests/test_twoel_methods.py                       # recomputes the verdicts on its own
+
+The basis sets are those shipped with PySCF 2.15.1 (PyPI); nothing else was downloaded.
