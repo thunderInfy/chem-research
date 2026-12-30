@@ -8,6 +8,8 @@ import H2Depth.TwoElectrons
 import H2Depth.Trial
 import H2Depth.Scaling
 import H2Depth.Helium
+import H2Depth.Density
+import H2Depth.GroundState
 
 /-! The axioms behind every headline theorem, printed by the build. `propext`, `Classical.choice` and `Quot.sound` are those of Lean
 and Mathlib. `sorryAx` or `Lean.ofReduceBool` (from `native_decide`) must not appear. -/
@@ -42,3 +44,10 @@ and Mathlib. `sorryAx` or `Lean.ofReduceBool` (from `native_decide`) must not ap
 #print axioms H2Depth.lower_bound_of_trial
 #print axioms H2Depth.lower_bound_of_h2Energy
 #print axioms H2Depth.heliumBound_neg_four
+#print axioms H2Depth.exists_near
+#print axioms H2Depth.CoulombLike.weak
+#print axioms H2Depth.energy_le_H1
+#print axioms H2Depth.H1_bddBelow
+#print axioms H2Depth.E₀_eq_energy
+#print axioms H2Depth.ground_state_lower_bound
+#print axioms H2Depth.ground_state_lower_bound_of_points
