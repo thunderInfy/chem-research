@@ -126,7 +126,9 @@ def assumptions(definition, energy_unit, labelled=()):
             "PLOG: ln k is linear in ln P between the printed pressures (atm) and constant beyond the first and the last; "
             "entries of one line at one pressure are summed first; DUPLICATE lines are summed at each P. CHEMKIN also "
             "uses a printed rate unchanged within 1% of its pressure; that is left out here, and matters only for "
-            "sums over lines with different pressures. The claim is then for every pressure.",
+            "sums over lines with different pressures. The claim is then for every pressure. A lower bound at a pressure P and a T "
+            "needs a positive sum there of the entries that each PLOG line takes at P (beyond its first or last pressure, those of "
+            "that one), because ln k has no value otherwise; within the digits, for all values that they allow.",
             "Thermo data: below Tmid and at T = Tmid the coefficients for low T, above Tmid those for high T.",
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "T > 0. Falloff formulas: k = 0 at [M] = 0, and the TROE factor is 1 at the pole of its exponent; both are limits. A forward "
@@ -202,6 +204,14 @@ class Direction:
         return {f"{c.name} {pressure.text}": rates for c in self.plog() for pressure, rates in c.rate
                 if any(rate.a.value <= 0 for rate in rates)}
 
+    def defined_at(self, pressure, t, kelvin, mode=PRINTED):
+        """True only if every PLOG line certainly has a positive sum in the entry that it takes at this pressure and T, which is that of
+        its nearest pressure beyond its first and last. Without one it has no ln k there, so no rate of the direction is shown,
+        however large the sum with the other lines is. mode COMPATIBLE: for all numbers that round to the printed digits."""
+        taken = [rates_at(c.rate, pressure)[0] for c in self.plog()]  # a Blend is of positive rates, or no exact rate
+        return all(sum_of_rates(rates, kelvin, t, t, mode) > 0 for rates in taken
+                   if any(isinstance(rate, Arrhenius) and rate.a.value <= 0 for rate in rates))
+
 
 def rates_at(table, pressure):
     """(rates whose sum is k of a PLOG line at this pressure, True), or (rates whose sum is at least k, False)."""
@@ -237,9 +247,10 @@ def rate_numbers(rate, mode, kelvin):
     return rate.scale * a, (1 - w) * n1 + w * n2, (1 - w) * e1 + w * e2
 
 
-def sum_of_rates(rates, kelvin, a, b):
-    """Ball around sum k_j / |k_1/A_1| on [a, b] for these printed rates. It has the sign of the sum."""
-    numbers = [_rate(rate, 0, PRINTED, kelvin) for rate in rates]
+def sum_of_rates(rates, kelvin, a, b, mode=PRINTED):
+    """Ball around sum k_j / |k_1/A_1| on [a, b] for these printed rates, or for the lowest ones within the digits. It has the sign of
+    the sum."""
+    numbers = [_rate(rate, 0, mode, kelvin) for rate in rates]
     terms = [Term(x, n - numbers[0][1], numbers[0][2] - e, arb(0)) for x, n, e in numbers]
     middle, t = ball((a + b) / 2), ball(a).union(ball(b))
     centre = sum((term.a * term.exponent(middle, middle.log()).exp() for term in terms), arb(0))
@@ -611,7 +622,10 @@ def verify(item, direction, problem, factors):
         ratio = Ratio(direction, problem)
         require(high is not None, "there is no upper bound")
         check_pieces(item["nodes"], problem, lambda a, b: ratio.at_most(high, a, b), "the upper bound")
+    pressure = direction.pressures()[item["P"]] if direction.plog() else None
+    undefined = "at P and T a PLOG line has no positive sum, so no rate"
     if low > 0:
+        require(direction.defined_at(pressure, t, problem.kelvin), undefined)
         value = ratio.at(t)
         require(value is not None and value >= log_ball(low), "k/k_lim at T does not reach the lower bound")
     verdicts = {str(f): verdict(low, high, f) for f in factors}
@@ -622,6 +636,7 @@ def verify(item, direction, problem, factors):
         t, low = temperature(digits["T"]), exact(digits["low"], "low within the digits")
         require(problem.first <= t <= problem.last and low >= 0, "bad within_digits")
         if low > 0:
+            require(direction.defined_at(pressure, t, problem.kelvin, COMPATIBLE), f"within the digits, {undefined}")
             value = ratio.within_digits(t)
             require(value is not None and value >= log_ball(low), "within the digits k/k_lim can be below the bound")
 

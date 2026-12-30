@@ -6,8 +6,8 @@ from fractions import Fraction
 
 import numpy as np
 
-from chemcert.collision_check import (BATH, CLAIM, PRESSURES, WITNESS_CLAIM, AtPressure, Ratio, assumptions, sum_of_rates,
-                                      verdict)
+from chemcert.collision_check import (BATH, CLAIM, COMPATIBLE, PRESSURES, PRINTED, WITNESS_CLAIM, AtPressure, Direction, Ratio,
+                                      assumptions, sum_of_rates, verdict)
 from chemcert.falloff import Undefined
 from chemcert.outward import below
 
@@ -58,8 +58,8 @@ def segments(ratio, first, last):
     return list(zip(cuts, cuts[1:]))
 
 
-def highest(ratio, parts, points=300):
-    """(ln ratio, T) of the largest value found, with T a rational."""
+def highest(ratio, parts, points=300, defined=None):
+    """(ln ratio, T) of the largest value found, with T a rational. defined: tells for an exact T whether a value there counts."""
     best = -np.inf, parts[0][0]
     for i, (a, b) in enumerate(parts):
         function = Floats(ratio, a, b)
@@ -68,6 +68,8 @@ def highest(ratio, parts, points=300):
         for _ in range(4):
             grid = np.linspace(low, high, points)
             values = function(grid)
+            if defined:
+                values = np.where([defined(Fraction(float(t))) for t in grid], values, -np.inf)
             k = int(np.argmax(values))
             low, high = grid[max(k - 1, 0)], grid[min(k + 1, points - 1)]
         t = min(max(round(Fraction(float(grid[k])) / STEP) * STEP, start), b)
@@ -182,19 +184,33 @@ def certify(direction, problem, factors):
     bounded = set(positive) == set(doubtful)
     ratios = {text: Ratio(d, problem) for text, (d, _) in at.items()}
     parts = segments(next(iter(ratios.values())), problem.first, problem.last)
-    found = {text: highest(ratio, parts) for text, ratio in ratios.items() if at[text][1]}
-    pressure = max(found, key=lambda text: found[text][0])
-    ratio, t = ratios[pressure], found[pressure][1]
-    value, digits = ratio.at(t), None
-    if value is None:  # k is nowhere certainly positive, so any bound will do
-        low, start, tolerance = "0", min(factors) / 2, Fraction(1)
+
+    def largest(count):
+        """(ball or None, pressure, T) of the largest sum at a printed pressure at which count(pressure, T) is true."""
+        found = {text: highest(ratio, parts, defined=count and (lambda t, text=text: count(text, t)))
+                 for text, ratio in ratios.items() if at[text][1]}
+        pressure = max(found, key=lambda text: found[text][0])
+        t = found[pressure][1]
+        return ratios[pressure].at(t) if count is None or count(pressure, t) else None, pressure, t
+
+    def defined(text, t, mode=PRINTED):
+        return not direction.plog() or direction.defined_at(pressures[text], t, problem.kelvin, mode)
+
+    pressures, digits = direction.pressures(), None
+    top, pressure, t = largest(None)
+    value = top
+    if Direction.doubtful(direction):  # the upper bound is for the sum of the numbers, a lower one only where each PLOG line has a rate
+        value, pressure, t = largest(defined)
+    ratio, low = ratios[pressure], "0" if value is None else rounded_down(value)
+    if top is None:  # k is nowhere certainly positive, so any bound will do
+        start, tolerance = min(factors) / 2, Fraction(1)
     else:
-        low = rounded_down(value)
-        start, tolerance = Fraction(low), tolerance_at(Fraction(low), factors)
-    high, nodes = enclose(ratios, parts, start, tolerance, factors if value is not None else (),
+        start = Fraction(rounded_down(top))
+        tolerance = tolerance_at(start, factors)
+    high, nodes = enclose(ratios, parts, start, tolerance, factors if top is not None else (),
                           direction.name) if bounded else (None, None)
     if Fraction(low) > min(factors):
-        smallest = ratio.within_digits(t)
+        smallest = ratio.within_digits(t) if defined(pressure, t, COMPATIBLE) else None
         digits = {"T": str(t), "low": "0" if smallest is None else rounded_down(smallest)}
     item = {"channels": [c.name for c in direction.channels], "direction": direction.label, "class": direction.kind,
             "T": str(t), "low": low, "high": high,

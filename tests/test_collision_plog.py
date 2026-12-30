@@ -13,6 +13,7 @@ from test_collision import FLAT, TRANSPORT, items, k_lim, problem, run
 from chemcert import collision_check as check
 from chemcert import collision_total_check, mechanism
 from chemcert.collision import missed
+from chemcert.collision_search import certify
 from chemcert.reader import ReadError
 
 PEAK = k_lim(1000)
@@ -121,6 +122,59 @@ def test_a_sum_that_is_not_positive():
     # Below 1442 K the same line is positive, and everything is bounded
     item = one(plog("A+B=>D2", ("1", 0.01), *entries, rate=rate), 1, last=1440)
     assert item["verdicts"] == {"1": "VERIFIED"} and list(item["positive"]) == ["8f 10"]
+
+
+@pytest.mark.parametrize("pressure", ["1", "0.1"])
+def test_no_lower_bound_where_a_line_has_a_negative_sum(pressure):
+    """The numbers add up to 2.6 k_lim, but the -0.4 of the first line at 1 atm has no ln k. It holds below 1 atm too."""
+    p = problem(plog("A+B=>D2", ("1", -0.5), ("1", 0.1), ("10", 0.1), extra="DUPLICATE\n")
+                + plog("A+B=>D2", (pressure, 3), ("10", 0.1), extra="DUPLICATE\n"))
+    (direction,) = p.directions.values()
+    found = certify(direction, p, [F(1)])
+    check.verify(found, direction, p, [F(1)])
+    assert found["verdicts"] == {"1": "UNKNOWN"} and F(found["low"]) < 1 and found["high"] is None
+    forged = {**found, "P": pressure, "T": "1000", "low": "2", "verdicts": {"1": "REFUTED"},
+              "within_digits": {"T": "1000", "low": "0"}}
+    with pytest.raises(check.Rejected, match="at P and T a PLOG line has no positive sum"):
+        check.verify(forged, direction, p, [F(1)])
+
+
+def test_a_witness_where_every_line_has_a_positive_sum():
+    """1 - 2 exp(-1000/T) is negative above 1442.7 K, where the other line is largest. The search takes a T below, where both have a
+    rate, and the checker takes no T above."""
+    rate = f"{5 * PEAK / 2000:.12E} 1E0 0E0"
+    signed = f"PLOG/1 {PEAK:.12E} 0E0 0E0/\nPLOG/1 {-2 * PEAK:.12E} 0E0 1000E0/\nPLOG/10 {PEAK:.12E} 0E0 0E0/\nDUPLICATE\n"
+    text = f"A+B=>D2 {OWN}\n{signed}A+B=>D2 {OWN}\nPLOG/1 {rate}/\nPLOG/10 {rate}/\nDUPLICATE\n"
+    p = problem(text)
+    (direction,) = p.directions.values()
+    found = certify(direction, p, [F(1)])
+    check.verify(found, direction, p, [F(1)])
+    assert found["verdicts"] == {"1": "REFUTED"} and found["high"] is None
+    assert found["P"] != "1" or F(found["T"]) < F("1442.7")
+    for t, accepted in (("1442", True), ("1443", False)):
+        forged = {**found, "P": "1", "T": t, "low": "2", "within_digits": {"T": t, "low": "0"}}
+        if accepted:
+            check.verify(forged, direction, p, [F(1)])
+        else:
+            with pytest.raises(check.Rejected, match="no positive sum"):
+                check.verify(forged, direction, p, [F(1)])
+
+
+def test_within_the_digits_a_sum_can_turn_negative():
+    """9 - 8 = 1 as printed, 8.5 - 8.5 = 0 at worst; 9.0 - 8.0 stays above 0. The other line is far above the limit."""
+    for a, b, accepted in (("9E10", "-8E10", False), ("9.0E10", "-8.0E10", True)):
+        text = (f"A+B=>D2 {OWN}\nPLOG/1 {a} 0E0 0E0/\nPLOG/1 {b} 0E0 0E0/\nPLOG/10 1E10 0E0 0E0/\nDUPLICATE\n"
+                f"A+B=>D2 {OWN}\nPLOG/1 {3 * PEAK:.12E} 0E0 0E0/\n"
+                f"PLOG/10 {3 * PEAK:.12E} 0E0 0E0/\nDUPLICATE\n")
+        p = problem(text)
+        (direction,) = p.directions.values()
+        found = {**certify(direction, p, [F(1)]), "P": "1", "T": "1000", "low": "2", "within_digits": {"T": "1000", "low": "2"}}
+        if accepted:
+            check.verify(found, direction, p, [F(1)])
+        else:
+            with pytest.raises(check.Rejected, match="within the digits, at P and T a PLOG line"):
+                check.verify(found, direction, p, [F(1)])
+            check.verify({**found, "within_digits": {"T": "1000", "low": "0"}}, direction, p, [F(1)])
 
 
 def test_sums_between_two_pressures_are_bounded_from_above_only():
