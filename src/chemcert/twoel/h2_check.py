@@ -16,9 +16,8 @@ A term is c/d (x1^m x2^n y1^j y2^k + x2^m x1^n y2^j y1^k) r12^p, r12 in bohr, c 
 Format "h2-2" has one more field, "s": a rational, 0 < s <= 1. The repulsion is then s/r12 (P5 in notes/h2-well-depth.md). For s < 1
 only lower <= E0 is proven: the energy of the vector lacks a part of the repulsion and is no upper bound.
 
-Exit code 0: PROVEN, with the interval, or with the lower end alone if s < 1. 1: UNKNOWN, no bound. 2: certificate refused, or wrong
-usage. 3: internal error, see the last line on stderr. What is printed is proven only if the code is 0 and the report is complete, down
-to its last line."""
+Exit code 0: PROVEN, with the interval (only its lower end if s < 1). 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage.
+3: internal error, see the last line on stderr. A bound is proven only if the code is 0 and the report is complete, to its last line."""
 import json
 import sys
 from fractions import Fraction
@@ -381,14 +380,14 @@ def report(arguments):
     ends = interval(certificate, lines)
     if ends is None:
         return 1, f"UNKNOWN: {lines[0]}"
-    upper, weak, proofs = (f" <= {up(ends[1], 9)}", [], "notes/h2-exact.md and notes/h2plus-exact.md") if ends[1] is not None else (
+    upper, weak, p5 = (f" <= {up(ends[1], 9)}", [], []) if ends[1] is not None else (
         "", [f"  no upper bound, because the repulsion is s/r12 with s = {certificate[4]} (P5 in notes/h2-well-depth.md)"],
-        "notes/h2-exact.md, notes/h2plus-exact.md and notes/h2-well-depth.md (P5)")
+        ["Also assumed, because s < 1: the proof of P5 in notes/h2-well-depth.md."])
     return 0, "\n".join([
         f"PROVEN for H2 at R = {certificate[0]} bohr, in hartree, 1/R included, rounded outwards:",
         f"  {down(ends[0], 9)} <= E0{upper}", *weak, *lines,
-        f"""Assumptions: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs in
-{proofs}; this program, h2plus_check.py, Python and python-flint (FLINT) are correct."""])
+        """Assumptions: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs in
+notes/h2-exact.md and notes/h2plus-exact.md; this program, h2plus_check.py, Python and python-flint (FLINT) are correct.""", *p5])
 
 
 def main(arguments):
