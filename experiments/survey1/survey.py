@@ -13,7 +13,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mechanisms import FACTORS, MECHANISMS, OUT, RANGES, options, paths  # noqa: E402
+from mechanisms import FACTORS, MECHANISMS, OUT, RANGES, bath, options, paths  # noqa: E402
 
 from chemcert import check, collision, collision_check, collision_total_check, search  # noqa: E402
 from chemcert.mechanism import imbalance, read_mechanism  # noqa: E402
@@ -50,7 +50,8 @@ def run_search(key):
     for name, ends in RANGES.items():
         for total in ([], ["--total"]):
             out = OUT / f"{key}-{name}{'-total' if total else ''}.json"
-            arguments = [*paths(key), "--range", *ends, "--factor", *FACTORS, *total, *flags, "--out", out]
+            arguments = [*paths(key), "--range", *ends, "--factor", *FACTORS, *total, *flags, "--bath", bath(key),
+                         "--out", out]
             if collision.main(list(map(str, arguments))):
                 raise SystemExit(f"{key} {name}: no certificate")
 
@@ -85,6 +86,11 @@ def check_thermo(key, files):
 def row(item):
     names = "channels", "direction", "class", "T", "P", "low", "within_digits", "verdicts"
     return {name: item[name] for name in names if name in item}
+
+
+def counted(items):
+    """{F: {verdict: number}}"""
+    return {str(f): Counter(i["verdicts"][str(f)] for i in items) for f in FACTORS}
 
 
 def verdict_table(items):
@@ -139,11 +145,11 @@ def total_facts(sums, totals, singles):
 
 def check_collisions(key, name, files):
     """One range: the singles, and the sums over all channels of a pair."""
-    accepted, problems, problem = collision_check.check_file(OUT / f"{key}-{name}.json", *files)
-    if problems or len(accepted) != len(problem.directions):
+    accepted, witnesses, problems, problem = collision_check.check_all(OUT / f"{key}-{name}.json", *files)
+    if problems or len(accepted) != len(problem.directions) or len(witnesses) != len(problem.falloffs()):
         raise SystemExit(f"{key} {name}: {problems}")
-    sums, problems, totals = collision_total_check.check_file(OUT / f"{key}-{name}-total.json", *files)
-    if problems or len(sums) != len(totals.sums):
+    sums, bounded, problems, totals = collision_total_check.check_all(OUT / f"{key}-{name}-total.json", *files)
+    if problems or len(sums) != len(totals.sums) or len(bounded) != len(totals.bounded):
         raise SystemExit(f"{key} {name} total: {problems}")
     if problem.excluded and {len(x) for x in problem.excluded} != {4}:
         raise SystemExit("unexpected form of the excluded directions")
@@ -155,6 +161,15 @@ def check_collisions(key, name, files):
             "thermo range": range_lines,
             "exceeding": [row(i) for i in sorted(accepted, key=lambda i: -Fraction(i["low"]))
                           if i["verdicts"]["1"] != "VERIFIED"],
+            "falloff at a pressure": {
+                "gas": bath(key), "tested": len(witnesses), "verdicts": counted(witnesses),
+                "no witness possible": {"+".join(i["channels"]): i["reason"] for i in witnesses if i["reason"]},
+                "witnesses": [{name: i[name] for name in ("channels", "direction", "at")}
+                              for i in witnesses if any(i["at"].values())]},
+            "total at every pressure": {
+                "tested": len(bounded), "verdicts": counted(bounded), "without a bound": totals.not_bounded,
+                "not verified": [{name: i[name] for name in ("channels", "direction", "high", "verdicts")}
+                                 for i in bounded if i["verdicts"]["1"] != "VERIFIED"]},
             "total": {"tested": len(sums), "verdicts": verdict_table(sums), "no limit": len(totals.no_limit),
                       "only left out": len(totals.only_left_out), **total_facts(sums, totals, accepted),
                       "exceeding": [row(i) for i in sorted(sums, key=lambda i: -Fraction(i["low"]))

@@ -39,5 +39,10 @@ def paths(key):
     return [CACHE / name for name in MECHANISMS[key][1:4]]
 
 
+def bath(key):
+    """Nitrogen as the file writes it. Names are matched exactly."""
+    return "n2" if key in ("llnl-h2", "ethanol") else "N2"
+
+
 def options(key):
     return MECHANISMS[key][4]

@@ -9,6 +9,7 @@ import numpy as np
 from chemcert.collision_check import (BATH, CLAIM, PRESSURES, WITNESS_CLAIM, AtPressure, Ratio, assumptions, sum_of_rates,
                                       verdict)
 from chemcert.falloff import Undefined
+from chemcert.outward import below
 
 TOLERANCE = Fraction(1, 100)  # high/low - 1, for a ratio that is not far below every F
 COARSE = Fraction(1, 2)  # the same for one that is
@@ -205,7 +206,7 @@ def witness(direction, problem, factors, gas, pressures):
         parts = segments(rate.ratio, problem.first, problem.last)
         for pressure in sorted(pressures, key=Fraction):
             best = peak(lambda t: rate.at(t, Fraction(pressure)), parts)
-            low = best and rounded_down(best[0])
+            low = best and below(Fraction(rounded_down(best[0])), ".6g")  # the reports print it as it is
             for f in factors if best else ():
                 if points[str(f)] is None and Fraction(low) > f:
                     points[str(f)] = {"T": str(best[1]), "P": pressure, "low": low}
