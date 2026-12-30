@@ -47,3 +47,5 @@ PySCF is not a dependency of the project. The command, with pinned versions, is 
     uv run pytest tests/test_twoel_methods.py                       # recomputes the verdicts on its own
 
 The basis sets are those shipped with PySCF 2.15.1 (PyPI); nothing else was downloaded.
+
+Tried once: with BLYP/cc-pVQZ for Li+ changed from -7.278353242 to -7.278253242 in `results.json`, which turns VERIFIED into REFUTED, three tests fail.
