@@ -108,9 +108,10 @@ def planted(text, function, statement):
     return new
 
 
-def start(root, file, *arguments, path=()):
+def start(root, file, *arguments, path=(), stdout=subprocess.PIPE):
     environment = {**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (*path, root / "src"))), "OPENBLAS_NUM_THREADS": "1"}
-    return subprocess.run([sys.executable, str(root / file), *arguments], cwd=root / "in", env=environment, capture_output=True, text=True, timeout=120)
+    return subprocess.run([sys.executable, str(root / file), *arguments], cwd=root / "in", env=environment, stdout=stdout, stderr=subprocess.PIPE,
+                          text=True, timeout=120)
 
 
 @pytest.fixture
@@ -152,6 +153,17 @@ def test_an_error_in_the_decision(tree, plant, name):
     file, arguments, function, *_ = case(name)
     plant(file, function, BUG)
     is_internal(start(tree, file, *arguments), "planted")
+
+
+@PROGRAMS
+def test_an_answer_that_cannot_be_written(tree, plant, name):
+    """Standard output on a full disk. Nobody has read an answer then, so the code may not be that of one."""
+    file, arguments, *_ = case(name)
+    with open("/dev/full", "w") as full:
+        run = start(tree, file, *arguments, stdout=full)
+    assert run.returncode == 3, run.stderr
+    last = run.stderr.splitlines()[-1]
+    assert last.startswith(LAST) and "No space left on device" in last, run.stderr
 
 
 @pytest.mark.parametrize("name", [name for name in CASES if name != "h2plus_check"])  # that one does not use it

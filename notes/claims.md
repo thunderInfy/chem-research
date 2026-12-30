@@ -20,7 +20,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 ### Exit codes
 
-They differ between programs. An internal error is an exception that the program does not expect, or a package that cannot be imported. It says nothing about the claim. Most programs then end with 3: the last line on stderr is "INTERNAL ERROR, nothing proven: ...", and stdout has no verdict. Some programs do not catch it. Python then ends them with 1, which is also one of their answers; the table calls this a crash.
+They differ between programs. An internal error is an exception that the program does not expect, or a package that cannot be imported. It says nothing about the claim. Most programs then end with 3: the last line on stderr is "INTERNAL ERROR, nothing proven: ...", and stdout has no verdict. An answer that cannot be written, for example to a full disk, is an internal error too. Some programs do not catch it. Python then ends them with 1, which is also one of their answers; the table calls this a crash.
 
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
