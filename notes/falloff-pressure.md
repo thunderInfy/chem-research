@@ -597,22 +597,13 @@ for all eight, but the history does not record how the sentence was made. The ri
   corrected. The second reading was of the repaired text and confirmed the three propositions. After it we made the list of what a checker must
   test more exact, and four side statements (two rows of the table, REV, and REFUTED for kinf). This last change was part of the next reading.
 - The two checkers with their falloff code, and section 1, were read in a clean room on 30 December 2026 (gpt-6.3-astra, effort high). The bounds, the units and the
-  three propositions held. It found these ways to a false verdict, all repaired since:
-  a range that starts exactly at a Tmid was not tested with the data that count there; a product with the coefficient 0 made a channel that changes nothing count as one that
-  consumes the pair; the temperature of a witness was printed rounded; `refuted_extends` could be true although a left-out rate is negative or not defined; text of a
-  certificate could print a line that looks like a verdict; a line with rate 0 and no LOW, or with kinf = 0, vanished from the reasons; a temperature of 1e309 ended in a
-  crash; a certificate with repeated keys was accepted. It also corrected wording here and in the claims.
-- The first repair and section 1 were read once more in the same way, on the same day, by the same model. The cases above were closed and section 1 held, up to side
-  statements that we have qualified since. It found more, all repaired since:
-  a reverse rate with A = 0 was left out as zero although its Kc does not exist, so an undefined total was VERIFIED; `refuted_extends` was true over a reverse rate of a
-  species that is not a gas, of a line that does not balance, or with FORD or RORD orders; a rate without thermo data was said to vanish for P -> 0; a lower bound was accepted at a
-  PLOG pressure where one PLOG line has no positive sum; the assumptions did not say that a zero printed with an exponent is exact within the digits; an UNKNOWN item could count
-  as refuted within the digits; two gas names could print alike; a valid certificate with a very long node was rejected, and a huge coefficient could exhaust the memory;
-  NaN was accepted in unused fields.
+  three propositions held. It found ways to a false verdict, repaired since. All faults of this and the next two readings are listed in
+  [claims.md](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026). It also corrected wording here and in the claims.
+- The first repair and section 1 were read once more in the same way, on the same day, by the same model. The faults of the first reading were closed and section 1 held,
+  up to side statements that we have qualified since. It found more, all repaired since.
   Since then `refuted_extends` is decided at the temperature of the refutation; the first repair had asked for the left-out rates on the whole range, which is more than a REFUTED needs.
 - The repaired checkers were read a third time in the same way, on the same day, by the same model, which could now run them. It found no false verdict for a species with one
-  transport entry and a positive mass, and Propositions 1 and 3 sufficed for the bounds. It found six points, listed in
-  [claims.md](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026) and repaired since.
+  transport entry and a positive mass, and Propositions 1 and 3 sufficed for the bounds. It found six points, repaired since.
   **The repairs after this reading were reviewed only by us**, and nothing here has been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.

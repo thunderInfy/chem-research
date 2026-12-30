@@ -95,11 +95,15 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 
 Until the repairs of 30 December 2026, `chemcert.collision_check` and `chemcert.collision_total_check` could accept a certificate whose verdict or stated scope is false. The normal search could produce some of these certificates too. This concerns the four collision claims below. If you used an earlier version, run the current checker on your certificates; it needs new ones where the printed claim or assumptions changed.
 
-The first repair closed, among others, these three:
+These are all the faults we know of, in the order in which they were found. The first repair closed these:
 
 - A range that starts exactly at the Tmid of a species. The data that count at that one temperature were not tested, so the answer could be VERIFIED with a rate above the limit there.
 - A species with the coefficient 0, as in `H+H=>H+H+0H2`. A line that changes nothing counted in the sum over A + B, which could make the sum falsely VERIFIED or REFUTED.
 - A REFUTED sum was said to extend to the total although a left-out rate is not defined on the whole range, or could be negative. Only the signs of the printed numbers were tested.
+- A line with rate 0 and no LOW, or with kinf = 0, vanished from the reasons.
+- The temperature of a witness was printed rounded.
+- Text in a certificate could print a line that looks like a verdict.
+- A certificate with repeated keys was accepted, and a temperature of 1e309 ended in a crash.
 
 After it, the repaired checkers still did the following. All of it is repaired now:
 
@@ -108,6 +112,8 @@ After it, the repaired checkers still did the following. All of it is repaired n
 - They accepted a lower bound at a printed PLOG pressure where the rates of one PLOG line do not have a positive sum, so that ln k has no value.
 - "REFUTED within digits" takes a zero printed with an exponent (`0e1`) as exact. The printed assumptions did not say so. They do now; the rule is the same. The summary could also count such an item when its verdict was UNKNOWN.
 - Two different gas names could look the same in the report of a falloff rate at one pressure.
+- A rate without thermo data was said to vanish for P -> 0.
+- A valid certificate with a very long node was rejected, a huge coefficient could exhaust the memory, and NaN was accepted in unused fields.
 
 A third reading found the following, repaired since:
 
@@ -117,8 +123,6 @@ A third reading found the following, repaired since:
 - A species card with a negative number of atoms could give a negative mass, and still a collision limit.
 - The claim about a falloff rate at one pressure was printed as its opposite, `k > F k_lim`, next to the word REFUTED. For a line with (+X) the report named the chosen bath gas and not X.
 - An item that gives no bound and says only UNKNOWN was rejected, against the printed assumptions, unless a PLOG line was in it.
-
-The full list is in [falloff-pressure.md](falloff-pressure.md#what-was-not-tested).
 
 Found after that, and repaired since:
 
