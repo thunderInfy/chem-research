@@ -3,6 +3,7 @@
 Species as in test_collision: A, B and C have the mass of one H atom, D2 that of two, and every Kc of A+B=C+C is 1."""
 import copy
 import json
+from dataclasses import replace
 from fractions import Fraction as F
 from math import exp
 
@@ -99,6 +100,24 @@ def test_a_direction_that_returns_its_reactants_is_listed():
     (item,) = items(sums, 1).values()
     assert item["channels"] == ["8f"] and item["class"] == check.COMPLETE
     assert sums.not_reactions == [("9f", "A+B=>B+A")]
+
+
+@pytest.mark.parametrize("line", ["A+B=>B+A {}", "A+B+M=>B+A+M {}", "A+B(+M)=>B+A(+M) {}\nLOW/1E16 0E0 0E0/"])
+def test_a_line_without_a_net_change_takes_part_in_no_sum(line):
+    """A negative rate of such a line would hide what the others do together."""
+    sums = totals(f"A+B(+M)=>C+C(+M) {flat(2)}\nLOW/1E16 0E0 0E0/\nA+B=>D2 {flat(0.1)}\n{line.format(flat(-2))}")
+    assert [name for name, _ in sums.not_reactions] == ["11f"]
+    assert all("11f" not in name for name in [*sums.sums, *sums.bounded]) and not sums.not_bounded
+    assert all(not pair.left_out or pair.left_out == (("8f", "A+B(+M)=>C+C(+M)", check.FALLOFF),) for pair in sums.sums.values())
+
+
+def test_zero_coefficient_in_a_mechanism_from_elsewhere():
+    """The reader refuses A+B=>A+B+0C, so we put the zero in afterwards."""
+    p = problem(f"A+B=>D2 {flat(1.5)}\nA+B=>A+B {flat(-1)}", 900, 1100)
+    first, second = p.mechanism.reactions
+    p.mechanism = replace(p.mechanism, reactions=(first, replace(second, right={**second.right, "C": F(0)})))
+    sums = check.Totals(p)
+    assert list(sums.sums) == ["8f"] and [name for name, _ in sums.not_reactions] == ["9f"]
 
 
 # --- What is left out ---

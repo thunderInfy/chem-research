@@ -186,12 +186,12 @@ class Totals:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
                 if reason in (NO_REVERSE, ZERO) or rate.a.value == 0 and not r.keywords:
-                    if reason == ZERO and r.falloff and kind != EXPLICIT and left != right:
+                    if reason == ZERO and r.falloff and kind != EXPLICIT and r.nu:
                         for pair, _ in _pairs_of(left, right):
                             zero.setdefault(pair, []).append((name, ZERO_KINF))
                     continue
                 pairs = _pairs_of(left, right)
-                if left == right:
+                if not r.nu:  # the net change decides, not how the sides are written
                     if pairs:
                         self.not_reactions.append((name, r.equation))
                     continue

@@ -62,6 +62,13 @@ def test_one_meaning_is_read(species, equation, left, right):
     assert (reaction.left, reaction.right, reaction.collider) == (left, right, None)
 
 
+@pytest.mark.parametrize("equation", ["A+A=>A+A+0B", "0B+A=>A", "A=>A+0.B", "A(+M)=>A+.0B(+M)", "A=>2A+00B"])
+def test_a_coefficient_of_zero_is_refused(equation):
+    with pytest.raises(ReadError, match="B with the coefficient 0 in") as error:
+        read("A B", equation)
+    assert (error.value.line, error.value.field) == (5, "equation") and equation in str(error.value)
+
+
 def test_names_on_auxiliary_lines_are_taken_whole():
     reaction, = read("CH2 1CH2 A B", "A+M=B+M", "1CH2/3/ CH2/2/")
     assert reaction.efficiencies == {"1CH2": 3, "CH2": 2}
@@ -97,7 +104,7 @@ def splittings(text, known):
 
 
 def brute_force(text, names):
-    """The set of meanings, each (counts without zeros, collider), and whether a reading has the third body zero times."""
+    """The set of meanings, each (counts without zeros, collider), and what a reading has zero times (M for the third body)."""
     bodies = {"M", "m"} - names
     known = names | bodies
     found = [(s, None) for s in splittings(text, known)]
@@ -109,14 +116,14 @@ def brute_force(text, names):
             for k in range(len(text)):
                 if text.startswith(mark + "+", k):
                     found += [(a + b, name) for a in splittings(text[:k], known) for b in splittings(text[k + len(mark) + 1:], known)]
-    meanings, zero_body = set(), False
+    meanings, zero = set(), set()
     for splitting, collider in found:
         counts = Counter()
         for name, count in splitting:
             counts["M" if name in bodies else name] += count
-        zero_body |= "M" in counts and not counts["M"]
+        zero |= {name for name, count in counts.items() if not count}
         meanings.add((frozenset((n, v) for n, v in counts.items() if v), "M" if collider in bodies else collider))
-    return meanings, zero_body
+    return meanings, zero
 
 
 FIXED = ("M", "E", "E+", "A", "1A", "2A", ".5A", "A+", "A(+M)", "(+M)", "A+E", "m", "HV")
@@ -140,21 +147,23 @@ def one_case(draw):
 
 
 def compare(seed, cases):
-    """How often there was no meaning (0), several (2), one (1), or one with a third body that is not taken once. Raises if the reader
-    differs from the brute force."""
+    """How often there was no meaning (0), several (2), one (1), one with a third body that is not taken once, or one with a species
+    that is taken zero times. Raises if the reader differs from the brute force."""
     draw, seen = random.Random(seed), Counter()
     for _ in range(cases):
         names, side = one_case(draw)
-        meanings, zero_body = brute_force(side, names)
+        meanings, zero = brute_force(side, names)
         try:
             counts, collider = _side(side, names, 1, side)
-            outcome = {(frozenset((n, v) for n, v in counts.items() if v), collider)}
+            outcome = {(frozenset(counts.items()), collider)}
         except ReadError as error:
-            outcome = "third body" if "third body M is counted" in str(error) else "refused"
+            outcome = next((kind for kind in ("third body", "coefficient 0") if kind in str(error)), "refused")
         if len(meanings) != 1:
             expected, kind = "refused", 2 if meanings else 0
-        elif zero_body or dict(next(iter(meanings))[0]).get("M", 1) != 1:
+        elif "M" in zero or dict(next(iter(meanings))[0]).get("M", 1) != 1:
             expected = kind = "third body"
+        elif zero:
+            expected = kind = "coefficient 0"
         else:
             expected, kind = meanings, 1
         assert outcome == expected, (names, side)
@@ -164,7 +173,7 @@ def compare(seed, cases):
 
 def test_the_reader_agrees_with_brute_force():
     seen = compare(seed=1, cases=20_000)
-    assert sum(seen.values()) == 20_000 and all(seen[kind] > 500 for kind in (0, 1, 2)), seen
+    assert sum(seen.values()) == 20_000 and all(seen[kind] > 500 for kind in (0, 1, 2, "coefficient 0")), seen
 
 
 if __name__ == "__main__":  # more cases: uv run python tests/test_equation_side.py SEED CASES

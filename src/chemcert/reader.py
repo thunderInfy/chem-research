@@ -484,7 +484,8 @@ def _side(text, names, line, equation):
     A side is accepted only if it has exactly one meaning. A reading splits the whole text into terms joined by '+', each a declared name
     or the third body with or without a coefficient in front, and takes a collider (+X) off the end or not. Names may contain '+', a
     point or (+M) and may start with a digit, so all readings are tried; those with the same net counts and the same collider are one
-    meaning. This is relative to the declared names: if SPECIES misses a name or has it wrong, the one meaning can be the wrong one."""
+    meaning. A species that is counted zero times is refused. This is relative to the declared names: if SPECIES misses a name or has it
+    wrong, the one meaning can be the wrong one."""
     bodies = {"M", "m"} - names
     meanings = _meanings(text, names, bodies)
     if not meanings:
@@ -499,6 +500,10 @@ def _side(text, names, line, equation):
     if counts.get("M", 1) != 1:
         raise ReadError(line, None, "equation", f"the third body M is counted {counts['M']} times in {text!r} of {equation}: rate laws "
                         "take it once, so write a plain +M (or (+M) for falloff), and put a factor into A")
+    none = [name for name, count in counts.items() if not count]
+    if none:
+        raise ReadError(line, None, "equation", f"{', '.join(none)} with the coefficient 0 in {text!r} of {equation}: we do not guess "
+                        "what is meant, so leave the species out or correct the number")
     return counts, collider
 
 
