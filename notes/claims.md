@@ -397,7 +397,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md).
-- **Read by:** us only; an independent reading of the checker is still to come. The proof of Neumann's series was read separately by a language model that saw only the files it was given. It found the proof sound and did not check the code.
+- **Read by:** us, and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers.
 - **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).
 
