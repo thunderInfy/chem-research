@@ -20,7 +20,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 ### Exit codes
 
-They differ between programs. "Crash" is an uncaught Python exception, which gives 1. Only `twoel/he_check.py` catches it and gives 3.
+They differ between programs. "Crash" is an uncaught Python exception, which gives 1. Only the three checkers in `twoel` catch it and give 3.
 
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -33,9 +33,10 @@ They differ between programs. "Crash" is an uncaught Python exception, which giv
 | `rhfhcp/kpoint.py` | nothing failed | one argument failed; no arguments; crash | two arguments failed: the code is the number of failures | three failed |
 | `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN; crash, also for a missing file | wrong usage | |
 | `twoel/he_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
-| `twoel/h2plus_check.py` | proven | UNKNOWN; crash | certificate REFUSED; missing file; wrong usage | |
+| `twoel/h2plus_check.py` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `twoel/h2_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first two rows does not mean VERIFIED: read the output. Except for `he_check.py`, 1 can also be a crash: read the last line.
+So 0 from the first two rows does not mean VERIFIED: read the output. Except for the three checkers in `twoel`, 1 can also be a crash: read the last line.
 
 ## Overview
 
@@ -63,8 +64,9 @@ So 0 from the first two rows does not mean VERIFIED: read the output. Except for
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `twoel/he_check.py` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `twoel/h2plus_check.py` |
+| [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `twoel/h2_check.py` |
 
-Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)).
+Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `twoel/h2_check.py` gives one and does not use it.
 
 ## The claims
 
@@ -375,7 +377,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Names in the code:** `h2plus-1`
 - **Meaning:** For one electron and two fixed protons at distance R, without relativity and without the repulsion 1/R of the protons, the lowest even level and the lowest odd level lie in the intervals given.
 - **Answer:** two intervals, each of which can be UNKNOWN. A certificate that is not of the right form is REFUSED. The program also prints two numbers that a lower bound for H2 may use.
-- **What it does not say:** Nothing here bounds H2 itself, and the bounds are not bounds for the molecule in nature.
+- **What it does not say:** This program does not bound H2 itself; [the next one](#ground-state-of-h2-at-one-distance) does. The bounds are not bounds for the molecule in nature.
 - **Program:** `experiments/twoel/h2plus_check.py`; [how to run it](h2plus-exact.md)
 - **Our files:** `experiments/twoel/h2plus_check.py`
 - **Search, not trusted:** `experiments/twoel/h2plus_find.py`
@@ -383,6 +385,21 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Proof:** [h2plus-exact.md, in the order of the code](h2plus-exact.md#proof-in-the-order-of-the-code).
 - **Read by:** not recorded.
 - **Assumptions:** the constant `ASSUMPTIONS`, printed by the program: fixed point nuclei, no relativity, Coulomb's law.
+
+### Ground state of H2 at one distance
+
+- **Names in the code:** `h2-1`
+- **Meaning:** For two electrons and two fixed protons at the rational distance R of the certificate, without relativity, the lowest energy lies in the interval given. The repulsion 1/R of the protons is included.
+- **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. We have one certificate, for R = 7/5 bohr.
+- **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. It is not a bound for the molecule in nature.
+- **Program:** `experiments/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
+- **Our files:** `experiments/twoel/h2_check.py`, `experiments/twoel/h2plus_check.py`
+- **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md).
+- **Read by:** us only; an independent reading of the checker is still to come. The proof of Neumann's series was read separately by a language model that saw only the files it was given. It found the proof sound and did not check the code.
+- **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
+- **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).
 
 ## Programs that look like a checker and are not one
 
