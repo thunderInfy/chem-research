@@ -94,12 +94,9 @@ def test_well_depth():
     assert (lower, upper) == tuple(map(F, INTERVAL)) and lower <= DEPTH <= upper and upper - lower <= F("0.0016")
     rows = [line.split() for line in run.stdout.splitlines() if ".json" in line and line.startswith("   ")]
     assert [(row[0], row[1], row[3]) for row in rows] == [(R, PROVEN[file][0], file) for R, _, file in LIST["points"]]
-    assert run.stdout == checker_text(FOLDER / "h2-depth.json")                   # so PROVEN also holds for the atom and the upper bound
-
-
-def checker_text(path):
-    code, text = quick.report([str(path)])
-    return text + "\n"
+    # PROVEN also holds for the atom and the upper bound: the same report from its 9 decimals, where the program has 12
+    got, want = (re.split(r"(-?\d+\.\d{4,})", text) for text in (run.stdout, quick.report([str(FOLDER / "h2-depth.json")])[1] + "\n"))
+    assert got[::2] == want[::2] and all(abs(F(x) - F(y)) <= F(2, 10**9) for x, y in zip(got[1::2], want[1::2], strict=True))
 
 
 def test_the_curve_lies_below_the_reference_energies():
@@ -205,6 +202,15 @@ def test_an_excited_level_of_h2plus_is_not_taken_for_the_lowest(folder, levels):
     assert code == 0 and interval(text)[0] == F(INTERVAL[0]) and interval(text)[1] > F(INTERVAL[1])       # a true bound, but a weak one
     for kind, file in ("h2plus", "bad.json"), ("h2", "pair.json"):
         assert report(folder, points=with_point("11/2", kind, file)) == (1, f"UNKNOWN: {file}: its checker proves no bound")
+
+
+def test_a_file_that_changes_between_two_reads(folder, monkeypatch):
+    """One name at two distances, and another certificate at the second read: each would fit its own R, but the file is read once."""
+    space, files = quick.report.__globals__, iter(("h2-depth-R1.35.json", "h2-depth-R1.4.json"))
+    load = space["load"]
+    monkeypatch.setitem(space, "load", lambda where, kind, name: load(where, kind, next(files) if name == "x.json" else name))
+    points = [[R, kind, "x.json" if R in ("27/20", "7/5") else file] for R, kind, file in POINTS]
+    assert report(folder, points=points) == (2, "REFUSED: x.json: the certificate is for R = 27/20, the list says 7/5")
 
 
 # ---- errors in the program ----

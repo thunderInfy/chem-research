@@ -122,18 +122,20 @@ def report(arguments):
     """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
     if len(arguments) not in (1, 2) or not all(re.fullmatch("[1-9][0-9]?", n) and int(n) <= MAX_PROCESSES for n in arguments[1:]):
         return 2, f"usage: h2_depth_check.py LIST [PROCESSES, 1 to {MAX_PROCESSES}]"
-    path, jobs = Path(arguments[0]), {}
+    path, loaded = Path(arguments[0]), {}
     try:
         with open(path, "rb") as file:
             helium, upper, left, points, right = read(file.read(MAX_BYTES + 1))
         for kind, name, R in (("helium", helium, None), ("h2", upper, None), *((kind, name, R) for R, kind, name in points)):
-            data, certificate = load(path.parent, kind, name)
-            jobs[kind, name] = kind, data
+            if (kind, name) not in loaded:                                          # once, so that what is compared here is what is proven
+                loaded[kind, name] = load(path.parent, kind, name)
+            certificate = loaded[kind, name][1]
             need(kind != "helium" or certificate[0] == 2, f"{name}: the nuclear charge is {certificate[0]}, not 2")
             need(R is None or certificate[0] == R, f"{name}: the certificate is for R = {certificate[0]}, the list says {R}")
             need(R is not None or kind != "h2" or certificate[4] == 1, f"{name}: with s < 1 the energy is no upper bound")
     except (Refused, OSError) as error:
         return 2, one_line(f"REFUSED: {error}")
+    jobs = {(kind, name): (kind, data) for (kind, name), (data, _) in loaded.items()}
     with ProcessPoolExecutor(int(arguments[1]) if arguments[1:] else min(len(jobs), os.cpu_count() or 1)) as pool:
         found = dict(zip(jobs, pool.map(bounds, jobs.values()), strict=True))        # a process that dies raises here
     for (_, name), ends in found.items():
