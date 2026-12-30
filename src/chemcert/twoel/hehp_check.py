@@ -156,7 +156,7 @@ def report(arguments):
     if arguments[1:]:
         separate = atom.interval(helium)
         if separate is None:
-            return 1, "UNKNOWN: the certificate of the atom proves no interval"
+            return 1, "UNKNOWN: he_check.py proves no interval for the atom: the `temple` vector fails its gap test"
         low, high = reaction(ends, separate)
         lines += [f"PROVEN for the reaction A + B -> AB, A with two electrons and the nuclear charge {ZA}, B a bare nucleus of charge {ZB}:",
                   f"  {down(separate[0], 9)} <= E(A) <= {up(separate[1], 9)}",

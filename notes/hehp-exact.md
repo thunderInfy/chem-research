@@ -12,7 +12,7 @@ Two electrons, point nuclei of charges 2 and 1 fixed at R = 73/50 bohr, Coulomb 
 
     uv run python -m chemcert.twoel.hehp_check src/chemcert/twoel/certificates/hehp-R1.46.json src/chemcert/twoel/certificates/he-2.json
 
-The run takes about 32 s of CPU time. Without the second file it gives E₀ alone. The certificate holds 416 James-Coolidge functions with rational coefficients and the certificate for HeH2+. The program computes every number in this table from them:
+The run takes about 32 s of CPU time. Without the second file it gives E₀ alone. It prints the ends; the widths are their differences, rounded up. The certificate holds 416 James-Coolidge functions with rational coefficients and the certificate for HeH2+. The program computes every number in this table from them:
 
 | quantity | value | quantity | value |
 |---|---|---|---|
@@ -43,7 +43,7 @@ The kinetic energy and the mixed term of r12 are geometry and contain no charge.
 *Proof.* The integral converges absolutely: this is step 1 of section 4 of the H2 note, whose bound contains 1/D₁, 1/D₁² and 1/r12 in space and does not use parity. Reflect both electrons in the plane halfway between the nuclei. This keeps x₁, x₂, r12, D₁ and the volume, and changes the sign of y₁ and y₂, so of the integrand. ∎
 
 We claim it for q ≥ −1 only, the powers that occur. For lower powers convergence can fail: y₁/r12³ is not absolutely integrable.
-As every monomial is absolutely integrable, a finished integrand may be split and its odd part dropped. **This is done after all products are formed.** Two odd factors give an even product, so dropping odd terms in U or in Hu would change the energy. For what is left, the y₂ integral of the term (n, m) vanishes unless n + m + d is even; then n + m + b is even too, and `first` sees even powers of y₁ only.
+As every monomial is absolutely integrable, a finished integrand may be split and its odd part dropped. **This is done after all products are formed.** Two odd factors give an even product, so dropping odd terms in U or in Hu can change the energy. For what is left, the y₂ integral of the term (n, m) vanishes unless n + m + d is even; then n + m + b is even too, and `first` sees even powers of y₁ only.
 
 ## 4. The class of functions
 
@@ -60,7 +60,7 @@ e₀ and ρ are computed in the same call by `heh2plus_check.py` from the enclos
 
     E₀ ≥ e₀ + a²(ν − a)/(a(ν − a) + ντ),      that is  E − E₀ ≤ aντ/(a(ν − a) + ντ).
 
-The proof is in section 2 of [`two-electron-scoping.md`](two-electron-scoping.md). Its hypotheses: u in the domain; H − e₀ ≥ 1/r12, from H₀ ≥ e₀; τ < ∞; E < ρ ≤ the second min-max value. It needs no symmetry class. The right side is the exact width; aντ/(a(ν − a)) is its form for small τ. Balls are inserted as in the H2 note. If e₀ < E < ρ is not certain for the whole ball, the answer is UNKNOWN.
+The proof is in section 2 of [`two-electron-scoping.md`](two-electron-scoping.md). Its hypotheses: u in the domain; H − e₀ ≥ 1/r12, from H₀ ≥ e₀; τ < ∞; E < ρ ≤ the second min-max value. It needs no symmetry class. The right side is the width before rounding; aντ/(a(ν − a)) is its form for small τ. Balls are inserted as in the H2 note. If e₀ < E < ρ is not certain for the whole ball, the answer is UNKNOWN.
 
 **Reaction.** H+ alone has energy 0 in this model. For E₀ in [l, u] and E(He) in [l′, u′], the difference lies in [l − u′, u − l′]. The nuclear charge of the atom must equal Z_A.
 
@@ -77,7 +77,7 @@ The proof is in section 2 of [`two-electron-scoping.md`](two-electron-scoping.md
 | 2^15 × 40, other seeds | −0.6 ± 8.7 | 5.485 ± 0.013 |
 | 2^17 × 20, other seeds | −0.2 ± 6.8 | 5.481 ± 0.011 |
 
-The last three were made to see whether the 2.6 is a bias of the method. They show none.
+The last three were made to see whether the 2.6 is a bias. They show none, but cannot exclude a small one.
 
 | short name | what must hold | sharpness |
 |---|---|---|
@@ -109,12 +109,13 @@ The last three were made to see whether the 2.6 is a bias of the method. They sh
 The last right side is exact if ψ = Δη. For η = e^(−Bx)D² × (a polynomial), ψ is of the form above; then it is −96π∫ηζ. With ζ = Δθ of the same kind, r12⁵ gives −2880π∫ηθ. The one-electron integrals are rational.
 In T, U and P are chosen freely and are not a function and its Hu. J and E: U = r12 × Δη(2), P/D₁ = Δψ(1). τ: U = 1 and two P that differ in one sign, so that the squares cancel in the difference; what is left has 1/r12 with 1/D₁ and with P·P′. A single τ has no exact value of this kind: ∫Δψ = 0, but P² is not negative.
 
-Also: E and τ of a 9-function H2 vector agree with the H2 tests to 1e-12; UNKNOWN for E ≥ ρ, for useless one-electron vectors and for an atom without interval; 32 malformed certificates refused.
+Also: E and τ of a 9-function H2 vector agree with the H2 tests to 1e-12; UNKNOWN for E ≥ ρ, for useless one-electron vectors and if `he_check.py` gives no interval; 32 malformed certificates refused.
 
 ## 7. What a wrong checker could still pass, and limits
 
-- **Odd terms together with odd powers of r12** have exact tests, O and T, for r12^−1 to r12⁵ and chosen polynomials. Tests = and X compare the code with itself or its parent. Otherwise tested by sampling only: such terms with r12⁷ and higher (P² r12 of the certificate goes up to r12¹⁵); with 1/D₁ and any odd power above r12^−1; and the value of a single τ with such terms for charges 2, 1. Sampling is good to about 1% for the small vector, which has powers up to r12³. For the certificate the test allows 80 µHa in E and 3% in τ. An error of 3% in τ would move the lower end by 9 µHa.
+- **Odd terms together with odd powers of r12** have exact tests, O and T, for r12^−1 to r12⁵ and chosen polynomials. Tests = and X compare the code with itself or its parent. Our tests have sampling only for: such terms with r12⁷ and higher (P² r12 of the certificate goes up to r12¹⁵); with 1/D₁ and any odd power above r12^−1; and the value of a single τ with such terms for charges 2, 1. Sampling is good to about 1% for the small vector, which has powers up to r12³. For the certificate the test allows 80 µHa in E and 3% in τ. An error of 3% in τ would move the lower end by 9 µHa. The reader's quadrature (below) has all these terms, but only in sum.
 - An error in `h2_check.py` or `heh2plus_check.py` that their own tests miss is inherited. Test B takes e₀ and ρ from the latter, so it finds a wrong use of them, not wrong values.
-- A wrong sentence in the proof need not show in any test. The proof was written by the authors of the code, and nobody else has read sections 1 to 5.
+- A wrong sentence in the proof need not show in any test. The proof was written by the authors of the code. A language model read it once, in a clean room, and found no false interval. Its own quadrature agrees with our τ to 2.7e-8 relative for the 416 functions, and to 2.8e-8 for two small vectors with odd terms times r12 and r12³. That accuracy is empirical; its program is not in the repo and we did not rerun it. Only we reviewed the corrections, and no person outside the team has read the proof ([details](claims.md#ground-state-of-heh-at-one-distance-and-he--h---heh)).
 - Trusted: this proof, the notes it names, `hehp_check.py`, the four checkers it imports, `chemcert.source`, Python, python-flint and FLINT as in section 8 of the H2 note. Not trusted: the certificates, `hehp_find.py`, `hehp_sample.py`. A second run of the search gave slightly other coefficients and the same printed interval.
+- A tiny common factor of all coefficients (denominator 10⁸⁰) leaves E and τ unchanged but can end in exit code 3, norm not certainly positive. This is safe.
 - One R has a certificate, and we do not say where the energy is lowest. The whole-space argument needs E < ρ. For H2 at R = 7/5 it fails, since the level 1σg1σu of H₀, near −1.18, lies below E(H2) = −1.1745; there this program answers UNKNOWN and `h2_check.py`, with its smaller class, gives the bound.
