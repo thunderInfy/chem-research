@@ -1,0 +1,45 @@
+ion 5 14 7 9 12 16 20 24 28 34 40 50 60
+R = 7
+  H2+ search, one exponent for each parity: CPU 4.3 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.154045152, rho = -1.135400569
+R = 9
+  H2+ search, one exponent for each parity: CPU 4.1 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.113502017, rho = -1.110198771
+R = 12
+  H2+ search, one exponent for each parity: CPU 4.0 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.083669948, rho = -1.083449123
+R = 16
+  H2+ search, one exponent for each parity: CPU 3.5 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.062572751, rho = -1.062567356
+R = 20
+  H2+ search, one exponent for each parity: CPU 3.4 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.050028519, rho = -1.050028396
+R = 24
+  H2+ search, one exponent for each parity: CPU 3.4 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.041680337, rho = -1.041680334
+R = 28
+  H2+ search, one exponent for each parity: CPU 3.5 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.035721647, rho = -1.035721647
+R = 34
+  H2+ search, one exponent for each parity: CPU 3.4 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.029415145, rho = -1.029415145
+R = 40
+  H2+ search, one exponent for each parity: CPU 3.4 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.025001763, rho = -1.025001763
+R = 50
+  H2+ search, one exponent for each parity: CPU 3.5 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.020000731, rho = -1.020000723
+R = 60
+  H2+ search, one exponent for each parity: CPU 3.4 s
+  H2+ check: CPU 0.5 s
+  from these vectors: e0 = -1.016668001, rho = -1.016667187

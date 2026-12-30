@@ -1,0 +1,100 @@
+The 11 distances of the 1.6 mHa list that need P5, from cost.py h2 0.9,6,1 1.2,6,1 ... (two processes, 2026-12-30)
+R = 0.9, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.8 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.891652509, rho = -0.890270699
+0.900 6   138 1.000  0.72  -1.083651 +- 6e-06  1.43e-05 +- 1e-07  -1.89165 -0.89027  -1.08373     0.07
+      CPU 4 s
+  search for the vector: CPU 5.0 s
+  E and tau in ball arithmetic: CPU 24.8 s
+  E = -1.083642518, tau = 1.4098e-05, radii 2e-31 and 4e-07, lower bound -1.083715521
+R = 1.2, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.7 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.891282440, rho = -1.028974554
+1.200 6   138 1.000  0.96  -1.164938 +- 4e-06  6.97e-06 +- 5e-08  -1.89128 -1.02897  -1.16498     0.04
+      CPU 4 s
+  search for the vector: CPU 4.9 s
+  E and tau in ball arithmetic: CPU 24.3 s
+  E = -1.164934883, tau = 6.9191e-06, radii 7e-31 and 9e-30, lower bound -1.164978764
+R = 1.35, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.7 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.864868462, rho = -1.062063861
+1.350 6   138 1.000  1.08  -1.173965 +- 4e-06  5.75e-06 +- 3e-08  -1.86487 -1.06206  -1.17401     0.04
+      CPU 5 s
+  search for the vector: CPU 5.2 s
+  E and tau in ball arithmetic: CPU 19.6 s
+  E = -1.173963429, tau = 5.7485e-06, radii 6e-31 and 9e-30, lower bound -1.174004668
+R = 1.4, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.8 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.854252796, rho = -1.069983541
+1.400 6   138 1.000  1.12  -1.174477 +- 3e-06  5.55e-06 +- 3e-08  -1.85425 -1.06998  -1.17452     0.04
+      CPU 4 s
+  search for the vector: CPU 5.2 s
+  E and tau in ball arithmetic: CPU 19.2 s
+  E = -1.174475426, tau = 5.5649e-06, radii 4e-31 and 6e-30, lower bound -1.174517191
+R = 1.5, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.7 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.831313086, rho = -1.082323210
+1.500 6   138 1.000  1.20  -1.172856 +- 3e-06  5.44e-06 +- 3e-08  -1.83131 -1.08232  -1.17290     0.05
+      CPU 4 s
+  search for the vector: CPU 5.0 s
+  E and tau in ball arithmetic: CPU 19.4 s
+  E = -1.172854794, tau = 5.4765e-06, radii 4e-31 and 5e-30, lower bound -1.1729001
+R = 1.8, size 6, s = 1
+  H2+ search, one exponent for each parity: CPU 2.8 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.756062827, rho = -1.100253636
+1.800 6   138 1.000  1.26  -1.155069 +- 3e-06  7.01e-06 +- 1e-07  -1.75606 -1.10025  -1.15515     0.08
+      CPU 4 s
+  search for the vector: CPU 5.0 s
+  E and tau in ball arithmetic: CPU 20.0 s
+  E = -1.155068318, tau = 6.9663e-06, radii 4e-31 and 6e-30, lower bound -1.155151652
+R = 2.5, size 7:2, s = 0.95
+  H2+ search, one exponent for each parity: CPU 2.7 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.587647023, rho = -1.093823512
+2.500 7:2 186 0.950  1.75  -1.114987 +- 5e-06  7.06e-06 +- 5e-08  -1.58765 -1.09382  -1.11516     0.17
+      CPU 6 s
+  search for the vector: CPU 6.4 s
+  E and tau in ball arithmetic: CPU 22.8 s
+  E = -1.114990891, tau = 7.0896e-06, radii 3e-30 and 4e-29, lower bound -1.115164929
+R = 3.5, size 7:2, s = 0.7
+  H2+ search, one exponent for each parity: CPU 2.8 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.407425364, rho = -1.116705739
+3.500 7:2 186 0.700  2.10  -1.127881 +- 2e-06  7.78e-06 +- 7e-08  -1.40743 -1.11671  -1.12817     0.29
+      CPU 6 s
+  search for the vector: CPU 6.5 s
+  E and tau in ball arithmetic: CPU 23.0 s
+  E = -1.127879833, tau = 7.8405e-06, radii 2e-29 and 3e-28, lower bound -1.128170943
+R = 4.5, size 7:2, s = 0.4
+  H2+ search, one exponent for each parity: CPU 2.6 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.290102285, rho = -1.151880172
+4.500 7:2 186 0.400  2.70  -1.155931 +- 6e-06  1.89e-05 +- 6e-08  -1.29010 -1.15188  -1.15752     1.59
+      CPU 5 s
+  search for the vector: CPU 6.0 s
+  E and tau in ball arithmetic: CPU 22.9 s
+  E = -1.155922218, tau = 1.8909e-05, radii 2e-28 and 4e-27, lower bound -1.157519538
+R = 5.5, size 7:2, s = 0.2
+  H2+ search, one exponent for each parity: CPU 3.0 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.216281200, rho = -1.152584470
+5.500 7:2 186 0.200  3.30  -1.157929 +- 1e-05  1.02e-04 +- 4e-07  -1.21628 -1.15258  -1.16346     5.53
+      CPU 5 s
+  search for the vector: CPU 6.2 s
+  E and tau in ball arithmetic: CPU 23.1 s
+  E = -1.157931813, tau = 1.0123e-04, radii 5e-28 and 2e-26, lower bound -1.163396173
+R = 6.5, size 7:2, s = 0.09
+  H2+ search, one exponent for each parity: CPU 2.6 s
+  H2+ check: CPU 0.3 s
+  from these vectors: e0 = -1.170277119, rho = -1.141966788
+6.500 7:2 186 0.090  3.90  -1.146358 +- 3e-05  4.74e-04 +- 2e-06  -1.17028 -1.14197  -1.16040    14.04
+      CPU 5 s
+  search for the vector: CPU 5.7 s
+  E and tau in ball arithmetic: CPU 23.3 s
+  E = -1.146405753, tau = 4.6970e-04, radii 1e-26 and 4e-25, lower bound -1.16030717
