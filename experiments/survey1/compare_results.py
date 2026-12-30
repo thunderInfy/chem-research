@@ -2,7 +2,8 @@
 
 For every mechanism and range: the verdict counts of every class, every row above the limit with its bounds, T and
 within_digits, the sums over a pair, the thermo and element results, and the number of directions. Prints what differs, and
-exits with 1 if anything does. Two things are set aside:
+exits with 1 if anything does. Three things are set aside:
+- The two claims about falloff lines at a finite pressure, if the older results do not have them.
 - PLOG. If the older results have no single PLOG directions, ours are taken out; only their number must fit. The sums of a
   mechanism with PLOG lines are made again without these lines, as they were before, and must then be the older ones.
 - "largest g/RT jumps" may differ by one unit in the last of 4 digits: they were once rounded to nearest, now outward.
@@ -125,6 +126,8 @@ if __name__ == "__main__":
         if not jumps_agree(old, new):
             found.append("largest g/RT jumps")
         for name, c in new["collision"].items():
+            for claim in {"falloff at a pressure", "total at every pressure"} - old["collision"][name].keys():
+                del c[claim]
             if c["PLOG"]["lines"]:
                 problem = collision_check.load(*paths(mechanism_key), *map(Fraction, RANGES[name]), **options(mechanism_key))
                 totals, items = sums_without_plog(problem)

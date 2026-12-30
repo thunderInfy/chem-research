@@ -565,6 +565,322 @@
      }
     }
    ],
+   "falloff at a pressure": {
+    "gas": "N2",
+    "tested": 262,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 258,
+      "REFUTED": 4
+     },
+     "2": {
+      "UNKNOWN": 258,
+      "REFUTED": 4
+     },
+     "10": {
+      "UNKNOWN": 261,
+      "REFUTED": 1
+     },
+     "100": {
+      "UNKNOWN": 262
+     }
+    },
+    "no witness possible": {
+     "1961r": "line 1961: TROE, not a number: '0.902,'"
+    },
+    "witnesses": [
+     {
+      "channels": [
+       "4152r"
+      ],
+      "direction": "C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)",
+      "at": {
+       "1": {
+        "T": "2000",
+        "P": "1",
+        "low": "1.39215"
+       },
+       "2": {
+        "T": "2000",
+        "P": "100",
+        "low": "3.8324"
+       },
+       "10": null,
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "4172r"
+      ],
+      "direction": "C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "5.86432"
+       },
+       "2": {
+        "T": "500",
+        "P": "1",
+        "low": "5.86432"
+       },
+       "10": null,
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "4507r"
+      ],
+      "direction": "C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "49.9723"
+       },
+       "2": {
+        "T": "500",
+        "P": "1",
+        "low": "49.9723"
+       },
+       "10": {
+        "T": "500",
+        "P": "1",
+        "low": "49.9723"
+       },
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "4522r"
+      ],
+      "direction": "C5H8-14+nC3H7(+M)=>S4XC8H15(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "3.37287"
+       },
+       "2": {
+        "T": "500",
+        "P": "1",
+        "low": "3.37287"
+       },
+       "10": null,
+       "100": null
+      }
+     }
+    ]
+   },
+   "total at every pressure": {
+    "tested": 234,
+    "verdicts": {
+     "1": {
+      "VERIFIED": 230,
+      "UNKNOWN": 4
+     },
+     "2": {
+      "VERIFIED": 230,
+      "UNKNOWN": 4
+     },
+     "10": {
+      "VERIFIED": 231,
+      "UNKNOWN": 3
+     },
+     "100": {
+      "VERIFIED": 233,
+      "UNKNOWN": 1
+     }
+    },
+    "without a bound": [
+     [
+      "H + OH",
+      [
+       [
+        "471f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + H",
+      [
+       [
+        "465f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "468f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "469f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "470f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + O",
+      [
+       [
+        "474f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "5311f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "O + O",
+      [
+       [
+        "477f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CO + H",
+      [
+       [
+        "543r",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "545r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH2CO + H",
+      [
+       [
+        "838r",
+        "a species has no thermo data"
+       ],
+       [
+        "966r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH4 + CO",
+      [
+       [
+        "947r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH3 + CO",
+      [
+       [
+        "931r",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "964r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H2 + H2CC",
+      [
+       [
+        "973r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + o-C6H4",
+      [
+       [
+        "1961r",
+        "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'"
+       ]
+      ]
+     ],
+     [
+      "C6H5CHO + H2",
+      [
+       [
+        "1908r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ]
+    ],
+    "not verified": [
+     {
+      "channels": [
+       "4152r",
+       "4157r"
+      ],
+      "direction": "C2H5 + CH2-3-1C6H10",
+      "high": "9705361e-6",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4172r"
+      ],
+      "direction": "C6H10-12 + nC3H7",
+      "high": "15075220e-6",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4465f",
+       "4507r"
+      ],
+      "direction": "C2H5 + C6H10-12",
+      "high": "12846225e-5",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "4522r"
+      ],
+      "direction": "C5H8-14 + nC3H7",
+      "high": "17437768e-6",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   },
    "total": {
     "tested": 1995,
     "verdicts": {
@@ -1679,6 +1995,529 @@
      }
     }
    ],
+   "falloff at a pressure": {
+    "gas": "N2",
+    "tested": 262,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 257,
+      "REFUTED": 5
+     },
+     "2": {
+      "UNKNOWN": 258,
+      "REFUTED": 4
+     },
+     "10": {
+      "UNKNOWN": 259,
+      "REFUTED": 3
+     },
+     "100": {
+      "UNKNOWN": 259,
+      "REFUTED": 3
+     }
+    },
+    "no witness possible": {
+     "1961r": "line 1961: TROE, not a number: '0.902,'"
+    },
+    "witnesses": [
+     {
+      "channels": [
+       "4152r"
+      ],
+      "direction": "C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)",
+      "at": {
+       "1": {
+        "T": "2500",
+        "P": "1",
+        "low": "3.05008"
+       },
+       "2": {
+        "T": "2500",
+        "P": "1",
+        "low": "3.05008"
+       },
+       "10": null,
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "4172r"
+      ],
+      "direction": "C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "25772.2"
+       },
+       "2": {
+        "T": "300",
+        "P": "1",
+        "low": "25772.2"
+       },
+       "10": {
+        "T": "300",
+        "P": "1",
+        "low": "25772.2"
+       },
+       "100": {
+        "T": "300",
+        "P": "1",
+        "low": "25772.2"
+       }
+      }
+     },
+     {
+      "channels": [
+       "4507r"
+      ],
+      "direction": "C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "471466"
+       },
+       "2": {
+        "T": "300",
+        "P": "1",
+        "low": "471466"
+       },
+       "10": {
+        "T": "300",
+        "P": "1",
+        "low": "471466"
+       },
+       "100": {
+        "T": "300",
+        "P": "1",
+        "low": "471466"
+       }
+      }
+     },
+     {
+      "channels": [
+       "4522r"
+      ],
+      "direction": "C5H8-14+nC3H7(+M)=>S4XC8H15(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "1666.9"
+       },
+       "2": {
+        "T": "300",
+        "P": "1",
+        "low": "1666.9"
+       },
+       "10": {
+        "T": "300",
+        "P": "1",
+        "low": "1666.9"
+       },
+       "100": {
+        "T": "300",
+        "P": "1",
+        "low": "1666.9"
+       }
+      }
+     },
+     {
+      "channels": [
+       "4799r"
+      ],
+      "direction": "C2H5+CH3-2-C4H5-13(+M)=>CH3-3-TAXC6H10(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "1.0392"
+       },
+       "2": null,
+       "10": null,
+       "100": null
+      }
+     }
+    ]
+   },
+   "total at every pressure": {
+    "tested": 234,
+    "verdicts": {
+     "1": {
+      "VERIFIED": 229,
+      "UNKNOWN": 5
+     },
+     "2": {
+      "VERIFIED": 229,
+      "UNKNOWN": 5
+     },
+     "10": {
+      "VERIFIED": 230,
+      "UNKNOWN": 4
+     },
+     "100": {
+      "VERIFIED": 231,
+      "UNKNOWN": 3
+     }
+    },
+    "without a bound": [
+     [
+      "H + OH",
+      [
+       [
+        "471f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + H",
+      [
+       [
+        "465f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "468f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "469f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "470f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + O",
+      [
+       [
+        "474f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "5311f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "O + O",
+      [
+       [
+        "477f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CO + H",
+      [
+       [
+        "543r",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "545r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH2CO + H",
+      [
+       [
+        "838r",
+        "a species has no thermo data"
+       ],
+       [
+        "966r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH4 + CO",
+      [
+       [
+        "947r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH3 + CO",
+      [
+       [
+        "931r",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "964r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H2 + H2CC",
+      [
+       [
+        "973r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + o-C6H4",
+      [
+       [
+        "1961r",
+        "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + CO",
+      [
+       [
+        "1870r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1969r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1994r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C6H5CHO + H2",
+      [
+       [
+        "1908r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + HCO",
+      [
+       [
+        "1956r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1992r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + H2",
+      [
+       [
+        "2011r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + OH",
+      [
+       [
+        "2012r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + H2O",
+      [
+       [
+        "2018r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + H2O2",
+      [
+       [
+        "2019r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + HO2",
+      [
+       [
+        "2020r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + CH2O",
+      [
+       [
+        "2021r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5 + CH4",
+      [
+       [
+        "2022r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5O(2,4) + O",
+      [
+       [
+        "2030r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H4O + H",
+      [
+       [
+        "2032r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CO + nC4H5",
+      [
+       [
+        "2033r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H4OH + H",
+      [
+       [
+        "2034r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5O(2,4) + H",
+      [
+       [
+        "2035r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H5O(2,4) + OH",
+      [
+       [
+        "2036r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C5H4O + OH",
+      [
+       [
+        "2043r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ]
+    ],
+    "not verified": [
+     {
+      "channels": [
+       "4152r",
+       "4157r"
+      ],
+      "direction": "C2H5 + CH2-3-1C6H10",
+      "high": "3817201e-5",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "4172r"
+      ],
+      "direction": "C6H10-12 + nC3H7",
+      "high": "14315287e-2",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "4465f",
+       "4507r"
+      ],
+      "direction": "C2H5 + C6H10-12",
+      "high": "26187755e-1",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "4522r"
+      ],
+      "direction": "C5H8-14 + nC3H7",
+      "high": "10185965e-3",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "4784r",
+       "4799r"
+      ],
+      "direction": "C2H5 + CH3-2-C4H5-13",
+      "high": "55599460e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   },
    "total": {
     "tested": 1983,
     "verdicts": {

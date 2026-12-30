@@ -841,6 +841,245 @@
      }
     }
    ],
+   "falloff at a pressure": {
+    "gas": "N2",
+    "tested": 54,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 51,
+      "REFUTED": 3
+     },
+     "2": {
+      "UNKNOWN": 52,
+      "REFUTED": 2
+     },
+     "10": {
+      "UNKNOWN": 53,
+      "REFUTED": 1
+     },
+     "100": {
+      "UNKNOWN": 54
+     }
+    },
+    "no witness possible": {},
+    "witnesses": [
+     {
+      "channels": [
+       "1397f"
+      ],
+      "direction": "C2H+H(+M)=>C2H2(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "1.96541"
+       },
+       "2": {
+        "T": "500",
+        "P": "100",
+        "low": "47.6044"
+       },
+       "10": {
+        "T": "500",
+        "P": "100",
+        "low": "47.6044"
+       },
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "3364r"
+      ],
+      "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "1.00986"
+       },
+       "2": null,
+       "10": null,
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "3563r"
+      ],
+      "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+      "at": {
+       "1": {
+        "T": "500",
+        "P": "1",
+        "low": "4.36109"
+       },
+       "2": {
+        "T": "500",
+        "P": "1",
+        "low": "4.36109"
+       },
+       "10": null,
+       "100": null
+      }
+     }
+    ]
+   },
+   "total at every pressure": {
+    "tested": 48,
+    "verdicts": {
+     "1": {
+      "VERIFIED": 44,
+      "UNKNOWN": 4
+     },
+     "2": {
+      "VERIFIED": 46,
+      "UNKNOWN": 2
+     },
+     "10": {
+      "VERIFIED": 47,
+      "UNKNOWN": 1
+     },
+     "100": {
+      "VERIFIED": 47,
+      "UNKNOWN": 1
+     }
+    },
+    "without a bound": [
+     [
+      "H + H",
+      [
+       [
+        "594r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + OH",
+      [
+       [
+        "601f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "O + O",
+      [
+       [
+        "598f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + O",
+      [
+       [
+        "604f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "606f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH + CO",
+      [
+       [
+        "1557f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "C + H",
+      [
+       [
+        "721f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CO + H",
+      [
+       [
+        "846r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH3 + CO2",
+      [
+       [
+        "1503r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ]
+    ],
+    "not verified": [
+     {
+      "channels": [
+       "749r",
+       "808f",
+       "786r"
+      ],
+      "direction": "CH2OH + H",
+      "high": "14813623e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1397f"
+      ],
+      "direction": "C2H + H",
+      "high": "1782979e-4",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "3364r"
+      ],
+      "direction": "C2H5 + CH2OH",
+      "high": "10549430e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3563r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "high": "44051062e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   },
    "total": {
     "tested": 2864,
     "verdicts": {
@@ -2950,6 +3189,1388 @@
      }
     }
    ],
+   "falloff at a pressure": {
+    "gas": "N2",
+    "tested": 54,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 51,
+      "REFUTED": 3
+     },
+     "2": {
+      "UNKNOWN": 51,
+      "REFUTED": 3
+     },
+     "10": {
+      "UNKNOWN": 53,
+      "REFUTED": 1
+     },
+     "100": {
+      "UNKNOWN": 53,
+      "REFUTED": 1
+     }
+    },
+    "no witness possible": {},
+    "witnesses": [
+     {
+      "channels": [
+       "1397f"
+      ],
+      "direction": "C2H+H(+M)=>C2H2(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "10.7144"
+       },
+       "2": {
+        "T": "300",
+        "P": "1",
+        "low": "10.7144"
+       },
+       "10": {
+        "T": "300",
+        "P": "1",
+        "low": "10.7144"
+       },
+       "100": {
+        "T": "300",
+        "P": "100",
+        "low": "113.211"
+       }
+      }
+     },
+     {
+      "channels": [
+       "3364r"
+      ],
+      "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+      "at": {
+       "1": {
+        "T": "300",
+        "P": "1",
+        "low": "2.43464"
+       },
+       "2": {
+        "T": "300",
+        "P": "1",
+        "low": "2.43464"
+       },
+       "10": null,
+       "100": null
+      }
+     },
+     {
+      "channels": [
+       "3563r"
+      ],
+      "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+      "at": {
+       "1": {
+        "T": "9913/20",
+        "P": "1",
+        "low": "4.36287"
+       },
+       "2": {
+        "T": "9913/20",
+        "P": "1",
+        "low": "4.36287"
+       },
+       "10": null,
+       "100": null
+      }
+     }
+    ]
+   },
+   "total at every pressure": {
+    "tested": 47,
+    "verdicts": {
+     "1": {
+      "VERIFIED": 42,
+      "UNKNOWN": 5
+     },
+     "2": {
+      "VERIFIED": 43,
+      "UNKNOWN": 4
+     },
+     "10": {
+      "VERIFIED": 45,
+      "UNKNOWN": 2
+     },
+     "100": {
+      "VERIFIED": 45,
+      "UNKNOWN": 2
+     }
+    },
+    "without a bound": [
+     [
+      "H + H",
+      [
+       [
+        "594r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + OH",
+      [
+       [
+        "601f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "O + O",
+      [
+       [
+        "598f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "H + O",
+      [
+       [
+        "604f",
+        "third body, vanishes as [M] -> 0"
+       ],
+       [
+        "606f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CH + CO",
+      [
+       [
+        "1557f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "C + H",
+      [
+       [
+        "721f",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CO + H",
+      [
+       [
+        "846r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "CHCHO + OH",
+      [
+       [
+        "1071r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1081r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1251r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1261r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CH2CHO + O",
+      [
+       [
+        "1271r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1281r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CHOCHO + H",
+      [
+       [
+        "1291r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1301r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CH2CO + OH",
+      [
+       [
+        "1311r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1321r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CH2O + HCO",
+      [
+       [
+        "1331r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "1341r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "CH3 + CO2",
+      [
+       [
+        "1503r",
+        "third body, vanishes as [M] -> 0"
+       ]
+      ]
+     ],
+     [
+      "C2H3 + C2H3",
+      [
+       [
+        "5544r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H2 + C2H4",
+      [
+       [
+        "5549r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H6 + HCO",
+      [
+       [
+        "4182r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H4-P + CH3",
+      [
+       [
+        "4902r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6221r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6228r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H4-A + CH3",
+      [
+       [
+        "6220r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H3 + CH3",
+      [
+       [
+        "5559r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H3O + OH",
+      [
+       [
+        "3284r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H3CHO + CH3",
+      [
+       [
+        "4695r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "H + IC3H5CHO",
+      [
+       [
+        "4174r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H5-T + CH2O",
+      [
+       [
+        "4158r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + H",
+      [
+       [
+        "4880r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + H2O",
+      [
+       [
+        "4468r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + H2O2",
+      [
+       [
+        "4469r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + H2",
+      [
+       [
+        "4470r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4472r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + OH",
+      [
+       [
+        "4474r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + HO2",
+      [
+       [
+        "4475r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-1 + CH4",
+      [
+       [
+        "4476r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + H2O",
+      [
+       [
+        "4477r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + H2O2",
+      [
+       [
+        "4478r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + H2",
+      [
+       [
+        "4479r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + OH",
+      [
+       [
+        "4480r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + HO2",
+      [
+       [
+        "4481r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-2 + CH4",
+      [
+       [
+        "4482r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + H2O",
+      [
+       [
+        "4483r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4881r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + H2O2",
+      [
+       [
+        "4484r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4883r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + H2",
+      [
+       [
+        "4485r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4885r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + OH",
+      [
+       [
+        "4486r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4887r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + HO2",
+      [
+       [
+        "4487r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4889r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + CH4",
+      [
+       [
+        "4488r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4891r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + CH3O2H",
+      [
+       [
+        "4489r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + CH3OH",
+      [
+       [
+        "4490r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4893r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + CH3CO3H",
+      [
+       [
+        "4491r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H6 + C4H71-3",
+      [
+       [
+        "4492r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H5O2H + C4H71-3",
+      [
+       [
+        "4493r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + NC3H7O2H",
+      [
+       [
+        "4494r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4894r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + IC3H7O2H",
+      [
+       [
+        "4495r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4895r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + PC4H9O2H",
+      [
+       [
+        "4496r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4896r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + SC4H9O2H",
+      [
+       [
+        "4497r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4897r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + IC4H9O2H",
+      [
+       [
+        "4498r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4898r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + TC4H9O2H",
+      [
+       [
+        "4499r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4899r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + H2O",
+      [
+       [
+        "4500r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + H2O2",
+      [
+       [
+        "4501r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + H2",
+      [
+       [
+        "4502r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + OH",
+      [
+       [
+        "4503r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + HO2",
+      [
+       [
+        "4504r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + CH4",
+      [
+       [
+        "4505r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + CH3O2H",
+      [
+       [
+        "4506r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-4 + CH3OH",
+      [
+       [
+        "4507r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + HO2",
+      [
+       [
+        "4657r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "4868r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H7O2-1 + OH",
+      [
+       [
+        "4705r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "H2O + SC3H5CHO",
+      [
+       [
+        "4714r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H3COCH3 + H2O",
+      [
+       [
+        "4759r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H7O2-1 + CH3O",
+      [
+       [
+        "4822r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + H2",
+      [
+       [
+        "4869r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H6 + C4H6",
+      [
+       [
+        "4870r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H4 + C4H6",
+      [
+       [
+        "4871r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H6 + C4H6",
+      [
+       [
+        "4872r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H4 + C4H8-1",
+      [
+       [
+        "4873r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H8-1 + CH2O",
+      [
+       [
+        "4874r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + H2O",
+      [
+       [
+        "4882r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + H2O2",
+      [
+       [
+        "4884r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + H2",
+      [
+       [
+        "4886r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + OH",
+      [
+       [
+        "4888r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + HO2",
+      [
+       [
+        "4890r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + CH4",
+      [
+       [
+        "4892r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6-2 + H",
+      [
+       [
+        "4900r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H612 + H",
+      [
+       [
+        "4901r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6227r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H612 + OH",
+      [
+       [
+        "4974r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + OH",
+      [
+       [
+        "5578r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H3 + CH2CHO",
+      [
+       [
+        "5680r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + OH",
+      [
+       [
+        "5099r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + H",
+      [
+       [
+        "6219r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + H2",
+      [
+       [
+        "5574r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "5576r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + H2O",
+      [
+       [
+        "5579r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "5581r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + H2O2",
+      [
+       [
+        "5583r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + HO2",
+      [
+       [
+        "5584r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-N + CH4",
+      [
+       [
+        "5585r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H4 + C4H5-N",
+      [
+       [
+        "5586r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + H2",
+      [
+       [
+        "5587r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6215r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + HO2",
+      [
+       [
+        "5588r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + OH",
+      [
+       [
+        "5589r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6217r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + H2O",
+      [
+       [
+        "5590r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "5592r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6218r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + H2O2",
+      [
+       [
+        "5594r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + CH4",
+      [
+       [
+        "5595r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6216r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H4 + C4H5-I",
+      [
+       [
+        "5596r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + CH2O",
+      [
+       [
+        "5597r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + CH2OH",
+      [
+       [
+        "6767r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + CH3OH",
+      [
+       [
+        "5598r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-I + CH3O2H",
+      [
+       [
+        "5599r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H6 + C4H5-I",
+      [
+       [
+        "5600r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H3 + C2H4",
+      [
+       [
+        "5656r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "5666r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "5671r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C3H4-A + CH2O",
+      [
+       [
+        "5676r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H4 + CH2CO",
+      [
+       [
+        "6222r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-2 + H",
+      [
+       [
+        "6224r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + CO",
+      [
+       [
+        "6188r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6189r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6802r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-2 + H2",
+      [
+       [
+        "6225r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H5-2 + CH4",
+      [
+       [
+        "6226r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H71-3 + CH2O",
+      [
+       [
+        "6364r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H72-2 + CH3",
+      [
+       [
+        "6436r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C2H3 + C4H72-2",
+      [
+       [
+        "6594r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + C6H5O",
+      [
+       [
+        "6699r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C4H6 + C5H5",
+      [
+       [
+        "6747r",
+        "the thermo data do not cover the range"
+       ],
+       [
+        "6748r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ],
+     [
+      "C10H9 + C4H6",
+      [
+       [
+        "6910r",
+        "the thermo data do not cover the range"
+       ]
+      ]
+     ]
+    ],
+    "not verified": [
+     {
+      "channels": [
+       "749r",
+       "808f",
+       "786r"
+      ],
+      "direction": "CH2OH + H",
+      "high": "19876747e-5",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "923r",
+       "4459f"
+      ],
+      "direction": "C2H3 + C2H5",
+      "high": "19336691e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "VERIFIED",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "1397f"
+      ],
+      "direction": "C2H + H",
+      "high": "19218334e-5",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      }
+     },
+     {
+      "channels": [
+       "3364r"
+      ],
+      "direction": "C2H5 + CH2OH",
+      "high": "24775924e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     },
+     {
+      "channels": [
+       "3563r"
+      ],
+      "direction": "CH3 + NC3H7",
+      "high": "44067007e-7",
+      "verdicts": {
+       "1": "UNKNOWN",
+       "2": "UNKNOWN",
+       "10": "VERIFIED",
+       "100": "VERIFIED"
+      }
+     }
+    ]
+   },
    "total": {
     "tested": 2790,
     "verdicts": {

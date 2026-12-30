@@ -1,0 +1,1712 @@
+{
+ "what": "certified claims against the floats of falloff.py",
+ "all mechanisms": {
+  "500-2000": {
+   "at a pressure": {
+    "directions": 562,
+    "kinf REFUTED": 29,
+    "F = 1: above at 1 atm": 20,
+    "kinf REFUTED, above at 1 atm": 20,
+    "F = 2: above at 1 atm": 13,
+    "no witness possible": 9,
+    "F = 1: above at 100 atm": 1,
+    "kinf REFUTED, above at 100 atm": 1,
+    "F = 2: above at 100 atm": 5,
+    "F = 10: above at 1 atm": 5,
+    "F = 10: above at 100 atm": 3,
+    "F = 100: above at 1 atm": 2
+   },
+   "at every pressure": {
+    "pairs with a tested falloff line": 519,
+    "with a bound": 506,
+    "F = 1: VERIFIED": 477,
+    "F = 2: VERIFIED": 486,
+    "F = 10: VERIFIED": 493,
+    "F = 100: VERIFIED": 499,
+    "F = 1: UNKNOWN": 29,
+    "F = 2: UNKNOWN": 20,
+    "F = 10: UNKNOWN": 13,
+    "F = 100: UNKNOWN": 7
+   }
+  },
+  "300-2500": {
+   "at a pressure": {
+    "directions": 562,
+    "kinf REFUTED": 35,
+    "F = 1: above at 1 atm": 26,
+    "kinf REFUTED, above at 1 atm": 25,
+    "F = 2: above at 1 atm": 23,
+    "F = 10: above at 1 atm": 17,
+    "F = 100: above at 1 atm": 12,
+    "no witness possible": 9,
+    "F = 1: above at 100 atm": 1,
+    "kinf REFUTED, above at 100 atm": 1,
+    "F = 2: above at 100 atm": 1,
+    "kinf VERIFIED, above at 1 atm": 1,
+    "F = 100: above at 100 atm": 3
+   },
+   "at every pressure": {
+    "pairs with a tested falloff line": 519,
+    "with a bound": 505,
+    "F = 1: VERIFIED": 469,
+    "F = 2: VERIFIED": 476,
+    "F = 10: VERIFIED": 482,
+    "F = 100: VERIFIED": 485,
+    "F = 1: UNKNOWN": 36,
+    "F = 2: UNKNOWN": 29,
+    "F = 10: UNKNOWN": 23,
+    "F = 100: UNKNOWN": 20
+   }
+  }
+ },
+ "mechanisms": {
+  "llnl-h2": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 2,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 2,
+      "with a bound": 2,
+      "F = 1: VERIFIED": 2,
+      "F = 2: VERIFIED": 2,
+      "F = 10: VERIFIED": 2,
+      "F = 100: VERIFIED": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999940936353813,
+       "oh + oh"
+      ],
+      [
+       0.010000038509371922,
+       "h + o2"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 2,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 2,
+      "with a bound": 2,
+      "F = 1: VERIFIED": 2,
+      "F = 2: VERIFIED": 2,
+      "F = 10: VERIFIED": 2,
+      "F = 100: VERIFIED": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.01000002365728947,
+       "h + o2"
+      ],
+      [
+       0.010000194466451173,
+       "oh + oh"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "galway-h2": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 3,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 3,
+      "with a bound": 3,
+      "F = 1: VERIFIED": 3,
+      "F = 2: VERIFIED": 3,
+      "F = 10: VERIFIED": 3,
+      "F = 100: VERIFIED": 3
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.010000026903302928,
+       "OH + OH"
+      ],
+      [
+       0.5000000016804815,
+       "CO + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 3,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 3,
+      "with a bound": 3,
+      "F = 1: VERIFIED": 3,
+      "F = 2: VERIFIED": 3,
+      "F = 10: VERIFIED": 3,
+      "F = 100: VERIFIED": 3
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999878338050827,
+       "H + O2"
+      ],
+      [
+       0.499999534324975,
+       "CO + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "galway-nox": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 12,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 12,
+      "with a bound": 11,
+      "F = 1: VERIFIED": 11,
+      "F = 2: VERIFIED": 11,
+      "F = 10: VERIFIED": 11,
+      "F = 100: VERIFIED": 11
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999958945582144,
+       "NO2 + O"
+      ],
+      [
+       0.5000000521014512,
+       "N2 + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 12,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 12,
+      "with a bound": 11,
+      "F = 1: VERIFIED": 11,
+      "F = 2: VERIFIED": 11,
+      "F = 10: VERIFIED": 11,
+      "F = 100: VERIFIED": 11
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999967195879478,
+       "NH2 + NH2"
+      ],
+      [
+       0.49999999765160497,
+       "N2 + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "sandiego": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 23,
+      "no witness possible": 0,
+      "kinf REFUTED": 1,
+      "F = 1: above at 1 atm": 1,
+      "kinf REFUTED, above at 1 atm": 1,
+      "F = 2: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "358r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "9.14707",
+       "float": 9.147
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -5.711781321249276e-07,
+      -5.711781321249276e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 22,
+      "with a bound": 22,
+      "F = 1: VERIFIED": 21,
+      "F = 2: VERIFIED": 21,
+      "F = 10: VERIFIED": 22,
+      "F = 100: VERIFIED": 22,
+      "F = 1: UNKNOWN": 1,
+      "F = 2: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999910616212304,
+       "C2H5 + C2H5"
+      ],
+      [
+       0.5000000790545036,
+       "CO + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 23,
+      "no witness possible": 0,
+      "kinf REFUTED": 3,
+      "F = 1: above at 1 atm": 3,
+      "kinf REFUTED, above at 1 atm": 3,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 2,
+      "F = 100: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "242r",
+       "direction": "CH2OH+CH3(+M)=>C2H5OH(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "19.6625",
+       "float": 19.66
+      },
+      {
+       "channels": "325r",
+       "direction": "C2H5+CH3(+M)=>C3H8(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "9.56072",
+       "float": 9.561
+      },
+      {
+       "channels": "358r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "10184.7",
+       "float": 10180.0
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -6.2535207261404935e-06,
+      -1.867004681965767e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 22,
+      "with a bound": 22,
+      "F = 1: VERIFIED": 19,
+      "F = 2: VERIFIED": 19,
+      "F = 10: VERIFIED": 20,
+      "F = 100: VERIFIED": 21,
+      "F = 1: UNKNOWN": 3,
+      "F = 2: UNKNOWN": 3,
+      "F = 10: UNKNOWN": 2,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999793971229076,
+       "C2H4 + H"
+      ],
+      [
+       0.5000001259111619,
+       "C3H3 + H"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "ffcm1": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 29,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 27,
+      "with a bound": 26,
+      "F = 1: VERIFIED": 25,
+      "F = 2: VERIFIED": 26,
+      "F = 10: VERIFIED": 26,
+      "F = 100: VERIFIED": 26,
+      "F = 1: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999342842311743,
+       "CH2O + H"
+      ],
+      [
+       0.5000001924891899,
+       "CO + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 29,
+      "no witness possible": 0,
+      "kinf REFUTED": 0
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 27,
+      "with a bound": 26,
+      "F = 1: VERIFIED": 25,
+      "F = 2: VERIFIED": 26,
+      "F = 10: VERIFIED": 26,
+      "F = 100: VERIFIED": 26,
+      "F = 1: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999881726908466,
+       "CH + CO"
+      ],
+      [
+       0.5000000587611868,
+       "CH2 + CO"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "gri30": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 29,
+      "no witness possible": 0,
+      "kinf REFUTED": 1
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 28,
+      "with a bound": 28,
+      "F = 1: VERIFIED": 27,
+      "F = 2: VERIFIED": 28,
+      "F = 10: VERIFIED": 28,
+      "F = 100: VERIFIED": 28,
+      "F = 1: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999666548314412,
+       "CH2 + H"
+      ],
+      [
+       0.5000002135567416,
+       "CO + O"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 29,
+      "no witness possible": 0,
+      "kinf REFUTED": 1
+     },
+     "above k_lim": [],
+     "differ": [],
+     "certified over float - 1": [
+      0,
+      0
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 28,
+      "with a bound": 28,
+      "F = 1: VERIFIED": 27,
+      "F = 2: VERIFIED": 28,
+      "F = 10: VERIFIED": 28,
+      "F = 100: VERIFIED": 28,
+      "F = 1: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999657927574512,
+       "CH + H2"
+      ],
+      [
+       0.5000001502679052,
+       "CH + N2"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "ethanol": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 30,
+      "no witness possible": 0,
+      "kinf REFUTED": 2,
+      "F = 1: above at 1 atm": 2,
+      "kinf REFUTED, above at 1 atm": 2,
+      "F = 2: above at 1 atm": 2
+     },
+     "above k_lim": [
+      {
+       "channels": "211r",
+       "direction": "c2h5+oh(+M)=>c2h5oh(+M)",
+       "kinf": "REFUTED",
+       "T": "11787/20",
+       "P": "1",
+       "low": "2.94037",
+       "float": 2.94
+      },
+      {
+       "channels": "355r",
+       "direction": "ch2+co(+M)=>ch2co(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "2.6569",
+       "float": 2.657
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -3.2019203529687346e-06,
+      -1.2076707549546484e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 27,
+      "with a bound": 27,
+      "F = 1: VERIFIED": 25,
+      "F = 2: VERIFIED": 25,
+      "F = 10: VERIFIED": 27,
+      "F = 100: VERIFIED": 27,
+      "F = 1: UNKNOWN": 2,
+      "F = 2: UNKNOWN": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.00999992299419672,
+       "h + h2ccch"
+      ],
+      [
+       0.5000001911091374,
+       "c2h4 + ch3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 30,
+      "no witness possible": 0,
+      "kinf REFUTED": 3,
+      "F = 1: above at 1 atm": 3,
+      "kinf REFUTED, above at 1 atm": 3,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 2,
+      "F = 100: above at 1 atm": 2
+     },
+     "above k_lim": [
+      {
+       "channels": "97r",
+       "direction": "ch2(s)+h2o(+M)=>ch3oh(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "148.245",
+       "float": 148.2
+      },
+      {
+       "channels": "211r",
+       "direction": "c2h5+oh(+M)=>c2h5oh(+M)",
+       "kinf": "REFUTED",
+       "T": "29469/50",
+       "P": "1",
+       "low": "2.94037",
+       "float": 2.94
+      },
+      {
+       "channels": "355r",
+       "direction": "ch2+co(+M)=>ch2co(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "623.952",
+       "float": 624.0
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -1.2076707549546484e-06,
+      -7.365070833209586e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 27,
+      "with a bound": 27,
+      "F = 1: VERIFIED": 24,
+      "F = 2: VERIFIED": 24,
+      "F = 10: VERIFIED": 25,
+      "F = 100: VERIFIED": 25,
+      "F = 1: UNKNOWN": 3,
+      "F = 2: UNKNOWN": 3,
+      "F = 10: UNKNOWN": 2,
+      "F = 100: UNKNOWN": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999935271149729,
+       "ch3 + h"
+      ],
+      [
+       0.5000000827772342,
+       "ch2o + co"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "dlr": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 14,
+      "no witness possible": 8,
+      "kinf REFUTED": 2,
+      "F = 1: above at 100 atm": 1,
+      "kinf REFUTED, above at 100 atm": 1,
+      "F = 2: above at 100 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "611r",
+       "direction": "CH3+H(+M)=>CH4(+M)",
+       "kinf": "REFUTED",
+       "T": "3246/5",
+       "P": "100",
+       "low": "3.41646",
+       "float": 3.416
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -1.6783373832929271e-06,
+      -1.6783373832929271e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 13,
+      "with a bound": 5,
+      "F = 1: VERIFIED": 4,
+      "F = 2: VERIFIED": 4,
+      "F = 10: VERIFIED": 4,
+      "F = 100: VERIFIED": 4,
+      "F = 1: UNKNOWN": 1,
+      "F = 2: UNKNOWN": 1,
+      "F = 10: UNKNOWN": 1,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999988351807154,
+       "CH3 + H"
+      ],
+      [
+       0.49999992493794676,
+       "C2H4 + H"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 14,
+      "no witness possible": 8,
+      "kinf REFUTED": 3,
+      "F = 1: above at 100 atm": 1,
+      "kinf REFUTED, above at 100 atm": 1,
+      "F = 2: above at 100 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "611r",
+       "direction": "CH3+H(+M)=>CH4(+M)",
+       "kinf": "REFUTED",
+       "T": "64923/100",
+       "P": "100",
+       "low": "3.41646",
+       "float": 3.416
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -1.6783373832929271e-06,
+      -1.6783373832929271e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 13,
+      "with a bound": 5,
+      "F = 1: VERIFIED": 4,
+      "F = 2: VERIFIED": 4,
+      "F = 10: VERIFIED": 4,
+      "F = 100: VERIFIED": 4,
+      "F = 1: UNKNOWN": 1,
+      "F = 2: UNKNOWN": 1,
+      "F = 10: UNKNOWN": 1,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.00999979142401708,
+       "CH3 + CH3"
+      ],
+      [
+       0.01000097072985029,
+       "C2H5 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "jetsurf": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 262,
+      "no witness possible": 1,
+      "kinf REFUTED": 4,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 100 atm": 1,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "4152r",
+       "direction": "C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)",
+       "kinf": "REFUTED",
+       "T": "2000",
+       "P": "1",
+       "low": "1.39215",
+       "float": 1.392
+      },
+      {
+       "channels": "4172r",
+       "direction": "C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "5.86432",
+       "float": 5.864
+      },
+      {
+       "channels": "4507r",
+       "direction": "C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "49.9723",
+       "float": 49.97
+      },
+      {
+       "channels": "4522r",
+       "direction": "C5H8-14+nC3H7(+M)=>S4XC8H15(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "3.37287",
+       "float": 3.373
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -5.5481179488392485e-06,
+      -1.4145832938350367e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 237,
+      "with a bound": 234,
+      "F = 1: VERIFIED": 230,
+      "F = 2: VERIFIED": 230,
+      "F = 10: VERIFIED": 231,
+      "F = 100: VERIFIED": 233,
+      "F = 1: UNKNOWN": 4,
+      "F = 2: UNKNOWN": 4,
+      "F = 10: UNKNOWN": 3,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [
+      {
+       "pair": "H + o-C6H4",
+       "bound certified": false,
+       "float": true,
+       "why": [
+        [
+         "1961r",
+         "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'"
+        ]
+       ]
+      }
+     ],
+     "certified over float - 1": [
+      [
+       0.009999495805596448,
+       "C6H10-12 + nC3H7"
+      ],
+      [
+       0.5000004653587575,
+       "C2H5 + C8H16"
+      ]
+     ]
+    },
+    "differences to falloff.json": [
+     {
+      "count": "pairs with a bound",
+      "certified": 234,
+      "falloff.json": 235
+     },
+     {
+      "count": "F = 1: VERIFIED",
+      "certified": 230,
+      "falloff.json": 231
+     },
+     {
+      "count": "F = 2: VERIFIED",
+      "certified": 230,
+      "falloff.json": 231
+     },
+     {
+      "count": "F = 10: VERIFIED",
+      "certified": 231,
+      "falloff.json": 232
+     },
+     {
+      "count": "F = 100: VERIFIED",
+      "certified": 233,
+      "falloff.json": 234
+     }
+    ]
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 262,
+      "no witness possible": 1,
+      "kinf REFUTED": 4,
+      "F = 1: above at 1 atm": 5,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 1 atm": 4,
+      "F = 10: above at 1 atm": 3,
+      "F = 100: above at 1 atm": 3,
+      "kinf VERIFIED, above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "4152r",
+       "direction": "C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)",
+       "kinf": "REFUTED",
+       "T": "2500",
+       "P": "1",
+       "low": "3.05008",
+       "float": 3.05
+      },
+      {
+       "channels": "4172r",
+       "direction": "C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "25772.2",
+       "float": 25770.0
+      },
+      {
+       "channels": "4507r",
+       "direction": "C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "471466",
+       "float": 471500.0
+      },
+      {
+       "channels": "4522r",
+       "direction": "C5H8-14+nC3H7(+M)=>S4XC8H15(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "1666.9",
+       "float": 1667.0
+      },
+      {
+       "channels": "4799r",
+       "direction": "C2H5+CH3-2-C4H5-13(+M)=>CH3-3-TAXC6H10(+M)",
+       "kinf": "VERIFIED",
+       "T": "300",
+       "P": "1",
+       "low": "1.0392",
+       "float": 1.039
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -8.324311724039468e-06,
+      -1.9781074868108206e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 237,
+      "with a bound": 234,
+      "F = 1: VERIFIED": 229,
+      "F = 2: VERIFIED": 229,
+      "F = 10: VERIFIED": 230,
+      "F = 100: VERIFIED": 231,
+      "F = 1: UNKNOWN": 5,
+      "F = 2: UNKNOWN": 5,
+      "F = 10: UNKNOWN": 4,
+      "F = 100: UNKNOWN": 3
+     },
+     "differ": [
+      {
+       "pair": "H + o-C6H4",
+       "bound certified": false,
+       "float": true,
+       "why": [
+        [
+         "1961r",
+         "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'"
+        ]
+       ]
+      }
+     ],
+     "certified over float - 1": [
+      [
+       0.00999981583949583,
+       "H + SAXC4H7"
+      ],
+      [
+       0.5000032656024096,
+       "C2H3-2-1C4H7 + H"
+      ]
+     ]
+    },
+    "differences to falloff.json": [
+     {
+      "count": "pairs with a bound",
+      "certified": 234,
+      "falloff.json": 235
+     },
+     {
+      "count": "F = 1: VERIFIED",
+      "certified": 229,
+      "falloff.json": 230
+     },
+     {
+      "count": "F = 2: VERIFIED",
+      "certified": 229,
+      "falloff.json": 230
+     },
+     {
+      "count": "F = 10: VERIFIED",
+      "certified": 230,
+      "falloff.json": 231
+     },
+     {
+      "count": "F = 100: VERIFIED",
+      "certified": 231,
+      "falloff.json": 232
+     }
+    ]
+   }
+  },
+  "heptane": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 34,
+      "no witness possible": 0,
+      "kinf REFUTED": 6,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 100 atm": 1,
+      "F = 10: above at 100 atm": 1,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 2,
+      "F = 100: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "765f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "1.96541",
+       "float": 1.965
+      },
+      {
+       "channels": "1585r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "27.5493",
+       "float": 27.55
+      },
+      {
+       "channels": "1589r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "5606.57",
+       "float": 5607.0
+      },
+      {
+       "channels": "2277r",
+       "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "2.84779",
+       "float": 2.848
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -3.343955328638515e-06,
+      -7.876226936209818e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 33,
+      "with a bound": 33,
+      "F = 1: VERIFIED": 27,
+      "F = 2: VERIFIED": 28,
+      "F = 10: VERIFIED": 29,
+      "F = 100: VERIFIED": 31,
+      "F = 1: UNKNOWN": 6,
+      "F = 2: UNKNOWN": 5,
+      "F = 10: UNKNOWN": 4,
+      "F = 100: UNKNOWN": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999556978627533,
+       "CH2OH + H"
+      ],
+      [
+       0.5000005193622419,
+       "C2H5 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 34,
+      "no witness possible": 0,
+      "kinf REFUTED": 6,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 1 atm": 4,
+      "F = 10: above at 1 atm": 4,
+      "F = 100: above at 100 atm": 1,
+      "F = 100: above at 1 atm": 3
+     },
+     "above k_lim": [
+      {
+       "channels": "765f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "10.7144",
+       "float": 10.71
+      },
+      {
+       "channels": "1585r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "65770.5",
+       "float": 65770.0
+      },
+      {
+       "channels": "1589r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "1.32135e+09",
+       "float": 1321000000.0
+      },
+      {
+       "channels": "2277r",
+       "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "514.603",
+       "float": 514.6
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -5.456969503381259e-06,
+      -4.3285647166602104e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 33,
+      "with a bound": 33,
+      "F = 1: VERIFIED": 27,
+      "F = 2: VERIFIED": 28,
+      "F = 10: VERIFIED": 28,
+      "F = 100: VERIFIED": 28,
+      "F = 1: UNKNOWN": 6,
+      "F = 2: UNKNOWN": 5,
+      "F = 10: UNKNOWN": 5,
+      "F = 100: UNKNOWN": 5
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999294368937539,
+       "CH2O + H"
+      ],
+      [
+       0.5000005193622419,
+       "C2H5 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "aramco": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 54,
+      "no witness possible": 0,
+      "kinf REFUTED": 4,
+      "F = 1: above at 1 atm": 3,
+      "kinf REFUTED, above at 1 atm": 3,
+      "F = 2: above at 100 atm": 1,
+      "F = 10: above at 100 atm": 1,
+      "F = 2: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "1397f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "1.96541",
+       "float": 1.965
+      },
+      {
+       "channels": "3364r",
+       "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "1.00986",
+       "float": 1.01
+      },
+      {
+       "channels": "3563r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "4.36109",
+       "float": 4.361
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -8.581649549532777e-06,
+      -3.063380358270251e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 48,
+      "with a bound": 48,
+      "F = 1: VERIFIED": 44,
+      "F = 2: VERIFIED": 46,
+      "F = 10: VERIFIED": 47,
+      "F = 100: VERIFIED": 47,
+      "F = 1: UNKNOWN": 4,
+      "F = 2: UNKNOWN": 2,
+      "F = 10: UNKNOWN": 1,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999720215508212,
+       "C5H5 + H"
+      ],
+      [
+       0.5000013392331486,
+       "C3H3 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 54,
+      "no witness possible": 0,
+      "kinf REFUTED": 4,
+      "F = 1: above at 1 atm": 3,
+      "kinf REFUTED, above at 1 atm": 3,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 1,
+      "F = 100: above at 100 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "1397f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "10.7144",
+       "float": 10.71
+      },
+      {
+       "channels": "3364r",
+       "direction": "C2H5+CH2OH(+M)=>NC3H7OH(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "2.43464",
+       "float": 2.435
+      },
+      {
+       "channels": "3563r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "9913/20",
+       "P": "1",
+       "low": "4.36287",
+       "float": 4.363
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -3.95889800897109e-06,
+      2.001164108200726e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 48,
+      "with a bound": 47,
+      "F = 1: VERIFIED": 42,
+      "F = 2: VERIFIED": 43,
+      "F = 10: VERIFIED": 45,
+      "F = 100: VERIFIED": 45,
+      "F = 1: UNKNOWN": 5,
+      "F = 2: UNKNOWN": 4,
+      "F = 10: UNKNOWN": 2,
+      "F = 100: UNKNOWN": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999809400871085,
+       "CH3 + H"
+      ],
+      [
+       0.5000002156843246,
+       "H2 + H2CC"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "isooctane": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 32,
+      "no witness possible": 0,
+      "kinf REFUTED": 6,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 100 atm": 1,
+      "F = 10: above at 100 atm": 1,
+      "F = 2: above at 1 atm": 3,
+      "F = 10: above at 1 atm": 2,
+      "F = 100: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "807f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "1.96541",
+       "float": 1.965
+      },
+      {
+       "channels": "1627r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "27.5493",
+       "float": 27.55
+      },
+      {
+       "channels": "1631r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "5606.57",
+       "float": 5607.0
+      },
+      {
+       "channels": "2319r",
+       "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "2.84779",
+       "float": 2.848
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -3.343955328638515e-06,
+      -7.876226936209818e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 31,
+      "with a bound": 31,
+      "F = 1: VERIFIED": 25,
+      "F = 2: VERIFIED": 26,
+      "F = 10: VERIFIED": 27,
+      "F = 100: VERIFIED": 29,
+      "F = 1: UNKNOWN": 6,
+      "F = 2: UNKNOWN": 5,
+      "F = 10: UNKNOWN": 4,
+      "F = 100: UNKNOWN": 2
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999556978627533,
+       "CH2OH + H"
+      ],
+      [
+       0.5000005193622419,
+       "C2H5 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 32,
+      "no witness possible": 0,
+      "kinf REFUTED": 6,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 1 atm": 4,
+      "F = 10: above at 1 atm": 4,
+      "F = 100: above at 100 atm": 1,
+      "F = 100: above at 1 atm": 3
+     },
+     "above k_lim": [
+      {
+       "channels": "807f",
+       "direction": "C2H+H(+M)=>C2H2(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "10.7144",
+       "float": 10.71
+      },
+      {
+       "channels": "1627r",
+       "direction": "2 C2H5(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "65770.5",
+       "float": 65770.0
+      },
+      {
+       "channels": "1631r",
+       "direction": "CH3+NC3H7(+M)=>C4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "1.32135e+09",
+       "float": 1321000000.0
+      },
+      {
+       "channels": "2319r",
+       "direction": "CH3+IC3H7(+M)=>IC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "514.603",
+       "float": 514.6
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -5.456969503381259e-06,
+      -4.3285647166602104e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 31,
+      "with a bound": 31,
+      "F = 1: VERIFIED": 25,
+      "F = 2: VERIFIED": 26,
+      "F = 10: VERIFIED": 26,
+      "F = 100: VERIFIED": 26,
+      "F = 1: UNKNOWN": 6,
+      "F = 2: UNKNOWN": 5,
+      "F = 10: UNKNOWN": 5,
+      "F = 100: UNKNOWN": 5
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999294368937539,
+       "CH2O + H"
+      ],
+      [
+       0.5000005193622419,
+       "C2H5 + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  },
+  "creck": {
+   "500-2000": {
+    "at a pressure": {
+     "counts": {
+      "directions": 38,
+      "no witness possible": 0,
+      "kinf REFUTED": 3,
+      "F = 1: above at 1 atm": 2,
+      "kinf REFUTED, above at 1 atm": 2
+     },
+     "above k_lim": [
+      {
+       "channels": "2197r",
+       "direction": "CH3+NC3H7(+M)=>NC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "13627/25",
+       "P": "1",
+       "low": "1.68724",
+       "float": 1.687
+      },
+      {
+       "channels": "24620r",
+       "direction": "H+RXYLENE(+M)=>XYLENE(+M)",
+       "kinf": "REFUTED",
+       "T": "500",
+       "P": "1",
+       "low": "1.3848",
+       "float": 1.385
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -5.627887578518731e-06,
+      -2.4509020594143394e-06
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 36,
+      "with a bound": 36,
+      "F = 1: VERIFIED": 33,
+      "F = 2: VERIFIED": 36,
+      "F = 10: VERIFIED": 36,
+      "F = 100: VERIFIED": 36,
+      "F = 1: UNKNOWN": 3
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.00999971269584976,
+       "OH + OH"
+      ],
+      [
+       0.5000011202144521,
+       "CH2CHO + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   },
+   "300-2500": {
+    "at a pressure": {
+     "counts": {
+      "directions": 38,
+      "no witness possible": 0,
+      "kinf REFUTED": 5,
+      "F = 1: above at 1 atm": 4,
+      "kinf REFUTED, above at 1 atm": 4,
+      "F = 2: above at 1 atm": 2,
+      "F = 10: above at 1 atm": 1
+     },
+     "above k_lim": [
+      {
+       "channels": "1022r",
+       "direction": "CH2+CO(+M)=>CH2CO(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "57.1638",
+       "float": 57.16
+      },
+      {
+       "channels": "2197r",
+       "direction": "CH3+NC3H7(+M)=>NC4H10(+M)",
+       "kinf": "REFUTED",
+       "T": "5451/10",
+       "P": "1",
+       "low": "1.68724",
+       "float": 1.687
+      },
+      {
+       "channels": "19361r",
+       "direction": "BENZYNE+H(+M)=>C6H5(+M)",
+       "kinf": "REFUTED",
+       "T": "300",
+       "P": "1",
+       "low": "8.89904",
+       "float": 8.899
+      },
+      {
+       "channels": "24620r",
+       "direction": "H+RXYLENE(+M)=>XYLENE(+M)",
+       "kinf": "REFUTED",
+       "T": "54608/125",
+       "P": "1",
+       "low": "1.41406",
+       "float": 1.414
+      }
+     ],
+     "differ": [],
+     "certified over float - 1": [
+      -3.528865443080953e-06,
+      -1.5178192436238191e-07
+     ]
+    },
+    "at every pressure": {
+     "counts": {
+      "pairs with a tested falloff line": 36,
+      "with a bound": 36,
+      "F = 1: VERIFIED": 31,
+      "F = 2: VERIFIED": 33,
+      "F = 10: VERIFIED": 34,
+      "F = 100: VERIFIED": 35,
+      "F = 1: UNKNOWN": 5,
+      "F = 2: UNKNOWN": 3,
+      "F = 10: UNKNOWN": 2,
+      "F = 100: UNKNOWN": 1
+     },
+     "differ": [],
+     "certified over float - 1": [
+      [
+       0.009999228632878499,
+       "CH2CO + H"
+      ],
+      [
+       0.5000010058213278,
+       "CH2CHO + CH3"
+      ]
+     ]
+    },
+    "differences to falloff.json": []
+   }
+  }
+ }
+}
