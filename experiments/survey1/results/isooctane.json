@@ -1001,6 +1001,25 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 196,
+    "tested": 196,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 196
+     },
+     "2": {
+      "UNKNOWN": 196
+     },
+     "10": {
+      "UNKNOWN": 196
+     },
+     "100": {
+      "UNKNOWN": 196
+     }
+    },
+    "exceeding": []
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 32,
@@ -3140,6 +3159,25 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 196,
+    "tested": 196,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 196
+     },
+     "2": {
+      "UNKNOWN": 196
+     },
+     "10": {
+      "UNKNOWN": 196
+     },
+     "100": {
+      "UNKNOWN": 196
+     }
+    },
+    "exceeding": []
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 32,

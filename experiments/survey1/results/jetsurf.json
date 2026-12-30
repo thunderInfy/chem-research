@@ -565,6 +565,25 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 86,
+    "tested": 86,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 86
+     },
+     "2": {
+      "UNKNOWN": 86
+     },
+     "10": {
+      "UNKNOWN": 86
+     },
+     "100": {
+      "UNKNOWN": 86
+     }
+    },
+    "exceeding": []
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 262,
@@ -1995,6 +2014,74 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 86,
+    "tested": 86,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 85,
+      "REFUTED": 1
+     },
+     "2": {
+      "UNKNOWN": 85,
+      "REFUTED": 1
+     },
+     "10": {
+      "UNKNOWN": 86
+     },
+     "100": {
+      "UNKNOWN": 86
+     }
+    },
+    "exceeding": [
+     {
+      "channels": [
+       "4978r"
+      ],
+      "direction": "C2H5+C4H6(+M)=>PXCH2-3-1C5H9(+M)",
+      "class": "high-pressure limit",
+      "T": "300",
+      "low": "5500140e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "5338450e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H5": [
+        {
+         "line": 25,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ],
+       "C4H6": [
+        {
+         "line": 52,
+         "eps": "357.000",
+         "sigma": "5.180"
+        },
+        {
+         "line": 121,
+         "eps": "357.000",
+         "sigma": "5.180"
+        },
+        {
+         "line": 129,
+         "eps": "357.000",
+         "sigma": "5.176"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     }
+    ]
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 262,

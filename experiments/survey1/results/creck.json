@@ -1394,6 +1394,300 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 2783,
+    "tested": 2754,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 2749,
+      "REFUTED": 5
+     },
+     "2": {
+      "UNKNOWN": 2751,
+      "REFUTED": 3
+     },
+     "10": {
+      "UNKNOWN": 2753,
+      "REFUTED": 1
+     },
+     "100": {
+      "UNKNOWN": 2754
+     }
+    },
+    "exceeding": [
+     {
+      "channels": [
+       "2770r"
+      ],
+      "direction": "C6H5+HO2=>C6H6+O2",
+      "class": "reverse from thermo",
+      "T": "500",
+      "low": "22384031e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "22309254e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C6H5": [
+        {
+         "line": 466,
+         "eps": "412.300",
+         "sigma": "5.349"
+        },
+        {
+         "line": 960,
+         "eps": "412.300",
+         "sigma": "5.349"
+        },
+        {
+         "line": 1093,
+         "eps": "468.500",
+         "sigma": "5.230"
+        }
+       ],
+       "HO2": [
+        {
+         "line": 18,
+         "eps": "107.400",
+         "sigma": "3.458"
+        },
+        {
+         "line": 512,
+         "eps": "107.400",
+         "sigma": "3.458"
+        },
+        {
+         "line": 1156,
+         "eps": "107.400",
+         "sigma": "3.458"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "3147r"
+      ],
+      "direction": "C2H+C3H5-A=>C2H2+C3H4-A",
+      "class": "reverse from thermo",
+      "T": "500",
+      "low": "6534254e-6",
+      "within_digits": {
+       "T": "500",
+       "low": "65123104e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H": [
+        {
+         "line": 57,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 551,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1072,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C3H5-A": [
+        {
+         "line": 117,
+         "eps": "316.000",
+         "sigma": "4.220"
+        },
+        {
+         "line": 611,
+         "eps": "316.000",
+         "sigma": "4.220"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "27284r"
+      ],
+      "direction": "C3H3+HCO=>FURAN",
+      "class": "reverse from thermo",
+      "T": "500",
+      "low": "46910781e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "46751425e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C3H3": [
+        {
+         "line": 137,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 630,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 1078,
+         "eps": "252.000",
+         "sigma": "4.760"
+        }
+       ],
+       "HCO": [
+        {
+         "line": 36,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 530,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 1153,
+         "eps": "498.000",
+         "sigma": "3.590"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "3149r"
+      ],
+      "direction": "C2H3+C3H5-A=>C2H2+C3H6",
+      "class": "reverse from thermo",
+      "T": "500",
+      "low": "16092865e-7",
+      "within_digits": {
+       "T": "500",
+       "low": "16038779e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C3H5-A": [
+        {
+         "line": 117,
+         "eps": "316.000",
+         "sigma": "4.220"
+        },
+        {
+         "line": 611,
+         "eps": "316.000",
+         "sigma": "4.220"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "1076r"
+      ],
+      "direction": "C2H5+OH=>C2H5OH",
+      "class": "PLOG",
+      "T": "818717/1000",
+      "P": "1.000000e+02",
+      "low": "11097751e-7",
+      "within_digits": {
+       "T": "818717/1000",
+       "low": "11093900e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ],
+       "OH": [
+        {
+         "line": 15,
+         "eps": "80.000",
+         "sigma": "2.750"
+        },
+        {
+         "line": 509,
+         "eps": "80.000",
+         "sigma": "2.750"
+        },
+        {
+         "line": 1218,
+         "eps": "80.000",
+         "sigma": "2.750"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     }
+    ]
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 38,
@@ -2508,7 +2802,7 @@
      "low": "47673281e-7",
      "within_digits": {
       "T": "300",
-      "low": "4766427e-6"
+      "low": "4758639e-6"
      },
      "verdicts": {
       "1": "REFUTED",
@@ -2787,6 +3081,831 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 2783,
+    "tested": 2754,
+    "verdicts": {
+     "1": {
+      "UNKNOWN": 2739,
+      "REFUTED": 15
+     },
+     "2": {
+      "UNKNOWN": 2743,
+      "REFUTED": 11
+     },
+     "10": {
+      "UNKNOWN": 2747,
+      "REFUTED": 7
+     },
+     "100": {
+      "UNKNOWN": 2751,
+      "REFUTED": 3
+     }
+    },
+    "exceeding": [
+     {
+      "channels": [
+       "27284r"
+      ],
+      "direction": "C3H3+HCO=>FURAN",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "5345574e-1",
+      "within_digits": {
+       "T": "300",
+       "low": "53287579e-2"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      },
+      "entries": {
+       "C3H3": [
+        {
+         "line": 137,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 630,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 1078,
+         "eps": "252.000",
+         "sigma": "4.760"
+        }
+       ],
+       "HCO": [
+        {
+         "line": 36,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 530,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 1153,
+         "eps": "498.000",
+         "sigma": "3.590"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "2770r"
+      ],
+      "direction": "C6H5+HO2=>C6H6+O2",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "10448179e-3",
+      "within_digits": {
+       "T": "300",
+       "low": "10415896e-3"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      },
+      "entries": {
+       "C6H5": [
+        {
+         "line": 466,
+         "eps": "412.300",
+         "sigma": "5.349"
+        },
+        {
+         "line": 960,
+         "eps": "412.300",
+         "sigma": "5.349"
+        },
+        {
+         "line": 1093,
+         "eps": "468.500",
+         "sigma": "5.230"
+        }
+       ],
+       "HO2": [
+        {
+         "line": 18,
+         "eps": "107.400",
+         "sigma": "3.458"
+        },
+        {
+         "line": 512,
+         "eps": "107.400",
+         "sigma": "3.458"
+        },
+        {
+         "line": 1156,
+         "eps": "107.400",
+         "sigma": "3.458"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "3147r"
+      ],
+      "direction": "C2H+C3H5-A=>C2H2+C3H4-A",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "15670471e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "15621774e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "REFUTED"
+      },
+      "entries": {
+       "C2H": [
+        {
+         "line": 57,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 551,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1072,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C3H5-A": [
+        {
+         "line": 117,
+         "eps": "316.000",
+         "sigma": "4.220"
+        },
+        {
+         "line": 611,
+         "eps": "316.000",
+         "sigma": "4.220"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "3149r"
+      ],
+      "direction": "C2H3+C3H5-A=>C2H2+C3H6",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "6070434e-5",
+      "within_digits": {
+       "T": "300",
+       "low": "6051555e-5"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C3H5-A": [
+        {
+         "line": 117,
+         "eps": "316.000",
+         "sigma": "4.220"
+        },
+        {
+         "line": 611,
+         "eps": "316.000",
+         "sigma": "4.220"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "27250r"
+      ],
+      "direction": "C3H3+HCO=>CH2CCHCHO",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "30444145e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "30349467e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C3H3": [
+        {
+         "line": 137,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 630,
+         "eps": "324.800",
+         "sigma": "4.290"
+        },
+        {
+         "line": 1078,
+         "eps": "252.000",
+         "sigma": "4.760"
+        }
+       ],
+       "HCO": [
+        {
+         "line": 36,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 530,
+         "eps": "498.000",
+         "sigma": "3.590"
+        },
+        {
+         "line": 1153,
+         "eps": "498.000",
+         "sigma": "3.590"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "3125r"
+      ],
+      "direction": "C2H+C2H3=>2 C2H2",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "25882251e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "25801227e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H": [
+        {
+         "line": 57,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 551,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1072,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "16572r"
+      ],
+      "direction": "C2H5+C3H5-A=>NC5H10",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "10453247e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "10420683e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "REFUTED",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ],
+       "C3H5-A": [
+        {
+         "line": 117,
+         "eps": "316.000",
+         "sigma": "4.220"
+        },
+        {
+         "line": 611,
+         "eps": "316.000",
+         "sigma": "4.220"
+        }
+       ]
+      },
+      "above 10 k_lim": true
+     },
+     {
+      "channels": [
+       "3127r"
+      ],
+      "direction": "C2H3+C2H5=>C2H2+C2H6",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "9771114e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "9740638e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "3239r"
+      ],
+      "direction": "C2H3+C4H3=>C2H2+C4H4",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "5951016e-6",
+      "within_digits": {
+       "T": "300",
+       "low": "5932631e-6"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C4H3": [
+        {
+         "line": 1084,
+         "eps": "357.000",
+         "sigma": "5.180"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "16576r"
+      ],
+      "direction": "C2H3+NC3H7=>NC5H10",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "24992030e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "24913774e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "NC3H7": [
+        {
+         "line": 95,
+         "eps": "303.400",
+         "sigma": "4.810"
+        },
+        {
+         "line": 589,
+         "eps": "303.400",
+         "sigma": "4.810"
+        },
+        {
+         "line": 1212,
+         "eps": "303.400",
+         "sigma": "4.810"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "3616r"
+      ],
+      "direction": "C2H3+C4H8-1=>C3H5-A+C3H6",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "24209164e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "24133962e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "REFUTED",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C4H8-1": [
+        {
+         "line": 291,
+         "eps": "355.000",
+         "sigma": "4.650"
+        },
+        {
+         "line": 785,
+         "eps": "355.000",
+         "sigma": "4.650"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "577r"
+      ],
+      "direction": "C2H3+C2H5=>2 C2H4",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "18228691e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "18172107e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H3": [
+        {
+         "line": 51,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 545,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1302,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "3257r"
+      ],
+      "direction": "C2H+C4H3=>C2H2+C4H2",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "13464297e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "13422700e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H": [
+        {
+         "line": 57,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 551,
+         "eps": "265.300",
+         "sigma": "3.721"
+        },
+        {
+         "line": 1072,
+         "eps": "209.000",
+         "sigma": "4.100"
+        }
+       ],
+       "C4H3": [
+        {
+         "line": 1084,
+         "eps": "357.000",
+         "sigma": "5.180"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "16564r"
+      ],
+      "direction": "C2H5+NC3H7=>NC5H12",
+      "class": "reverse from thermo",
+      "T": "300",
+      "low": "11791853e-7",
+      "within_digits": {
+       "T": "300",
+       "low": "11755000e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ],
+       "NC3H7": [
+        {
+         "line": 95,
+         "eps": "303.400",
+         "sigma": "4.810"
+        },
+        {
+         "line": 589,
+         "eps": "303.400",
+         "sigma": "4.810"
+        },
+        {
+         "line": 1212,
+         "eps": "303.400",
+         "sigma": "4.810"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     },
+     {
+      "channels": [
+       "1076r"
+      ],
+      "direction": "C2H5+OH=>C2H5OH",
+      "class": "PLOG",
+      "T": "818717/1000",
+      "P": "1.000000e+02",
+      "low": "11097751e-7",
+      "within_digits": {
+       "T": "818717/1000",
+       "low": "11093900e-7"
+      },
+      "verdicts": {
+       "1": "REFUTED",
+       "2": "UNKNOWN",
+       "10": "UNKNOWN",
+       "100": "UNKNOWN"
+      },
+      "entries": {
+       "C2H5": [
+        {
+         "line": 47,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 541,
+         "eps": "247.500",
+         "sigma": "4.350"
+        },
+        {
+         "line": 1075,
+         "eps": "252.300",
+         "sigma": "4.302"
+        }
+       ],
+       "OH": [
+        {
+         "line": 15,
+         "eps": "80.000",
+         "sigma": "2.750"
+        },
+        {
+         "line": 509,
+         "eps": "80.000",
+         "sigma": "2.750"
+        },
+        {
+         "line": 1218,
+         "eps": "80.000",
+         "sigma": "2.750"
+        }
+       ]
+      },
+      "above 10 k_lim": false
+     }
+    ]
+   },
    "falloff at a pressure": {
     "gas": "N2",
     "tested": 38,
@@ -3556,7 +4675,7 @@
       "low": "47673281e-7",
       "within_digits": {
        "T": "300",
-       "low": "4766427e-6"
+       "low": "4758639e-6"
       },
       "verdicts": {
        "1": "REFUTED",

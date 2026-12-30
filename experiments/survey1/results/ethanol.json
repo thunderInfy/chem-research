@@ -254,6 +254,17 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 0,
+    "tested": 0,
+    "verdicts": {
+     "1": {},
+     "2": {},
+     "10": {},
+     "100": {}
+    },
+    "exceeding": []
+   },
    "falloff at a pressure": {
     "gas": "n2",
     "tested": 30,
@@ -926,6 +937,17 @@
      }
     }
    ],
+   "transport entries differ": {
+    "directions": 0,
+    "tested": 0,
+    "verdicts": {
+     "1": {},
+     "2": {},
+     "10": {},
+     "100": {}
+    },
+    "exceeding": []
+   },
    "falloff at a pressure": {
     "gas": "n2",
     "tested": 30,

@@ -25,11 +25,18 @@ starts with a species of that name was dropped without a remark. Every table her
 accounted for ([the rule and the later repairs](attack-moving-frame.md#the-reader-after-the-repair)). The old and the repaired reader give the same species, reactions and thermo data on all 13 files, and the
 [comparison with Cantera's converter](#is-the-reader-right-comparison-with-cantera), repeated with the repaired reader, leaves no difference unexplained. **The survey of all 13 mechanisms was then run and checked again with the repaired reader (`tools/recheck.py --all`): the published numbers are the same.**
 
+**The numbers here come from commit `6935c3f`** (30 December 2026): with the code of that commit the survey was run and checked again for all 13 mechanisms, and the result files and
+tables were written again. Against the files before it, one bound changed: in CRECK on 300-2500 K, for 21865r, 2 C7H7 => C6H5C2H4C6H5, the
+lower bound within the digits is 4.758 k_lim where it was 4.766, for the direction and for its sum. It stays REFUTED at F = 1 and 2. The part "transport entries differ" is new in the files. Nothing
+else in them is different, and no number in the tables of this note is.
+
 **Correction (2026-12-29).** For falloff lines this note and our certificates spoke about the limit P -> infinity. What was tested is the
 printed kinf(T). No verdict changes, but what the verdicts say does: [the correction](#correction-29-december-2026-falloff-lines).
 
 **Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
-arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict is UNKNOWN.
+arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict in these tables is UNKNOWN. Directions with
+[transport entries that differ](collision-limit.md#transport-entries-that-differ-only-refuted) are not in them; there UNKNOWN is common, since such a
+direction is never VERIFIED.
 
 ## Rates against the collision limit, 500-2000 K
 
@@ -112,9 +119,10 @@ direction, counts under both and once in "lines they belong to". The lines come 
   500-2000 K, more on 300-2500 K (table below).
 - **A = 0.** The LLNL files switch a printed reverse rate off this way.
 - **No thermo data.** HCCOH in JetSurF 2.0, see below. **Other rate form.** The line with a photon (`HV`) in Galway 2013.
-- **Transport entries that differ.** A species with several different entries is not tested, since the format does not say
+- **Transport entries that differ.** A direction with such a species is not in these tables, since the format does not say
   which one holds. For thermo data the format does (the first entry), and we follow it. Since 30 December 2026 the checker can refute such
-  a direction [for all entries at once](collision-limit.md#transport-entries-that-differ-only-refuted). The tables here were made before that.
+  a direction [for all entries at once](collision-limit.md#transport-entries-that-differ-only-refuted). These are listed there, not here: on 500-2000 K five of
+  CRECK, one of them above 10 k_lim, and two of AramcoMech.
 
 ## Sums over all channels of a pair, 500-2000 K
 
@@ -665,7 +673,7 @@ DUPLICATE lines are told apart by the number.
   limit only below 500 K. The other 4 have a reactant with several transport entries that differ (4768r, 5786f, 5791f,
   6037r), so we do not test them. *(30 December 2026: with the later [rule for such entries](collision-limit.md#transport-entries-that-differ-only-refuted)
   5786f and 5791f are above the limit for every entry, and 6037r, summed with its duplicate 6027r, is at 300 K. 4768r is
-  UNKNOWN. The table above is from before that rule.)*
+  UNKNOWN. The table above does not count them.)*
 - **Only in their list, 300-2500 K.** The same 4, and 4 whose thermo data do not cover this range, so that we do not test them
   there (4974r, 5099r, 6224r, 6594r).
 - **Only ours, 300-2500 K.** All 5 have their largest ratio at 2500 K, and their grid ends at 2000 K (2029r, 2053r, 5790r,
