@@ -1,0 +1,2173 @@
+{
+ "versions": {
+  "pyscf": "2.15.1",
+  "libxc": "7.1.2",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "python": "3.12.15",
+  "machine": "x86_64"
+ },
+ "settings": {
+  "scf_energy_tolerance": 1e-11,
+  "scf_gradient_tolerance": 1e-06,
+  "grid": [
+   120,
+   434
+  ],
+  "finer_grid": [
+   200,
+   974
+  ],
+  "prune": null,
+  "functions": "spherical",
+  "unit": "bohr, hartree",
+  "date": "2026-12-30"
+ },
+ "systems": {
+  "H": {
+   "atoms": "H 0 0 0",
+   "charge": 0,
+   "unpaired": 1
+  },
+  "He": {
+   "atoms": "He 0 0 0",
+   "charge": 0,
+   "unpaired": 0
+  },
+  "Li+": {
+   "atoms": "Li 0 0 0",
+   "charge": 1,
+   "unpaired": 0
+  },
+  "H2": {
+   "atoms": "H 0 0 0; H 0 0 1.4",
+   "charge": 0,
+   "unpaired": 0
+  }
+ },
+ "functionals": {
+  "SVWN5": {
+   "pyscf_name": "slater,vwn5",
+   "libxc": "((0, 0, 0), ((1, 1), (7, 1)))"
+  },
+  "PBE": {
+   "pyscf_name": "pbe,pbe",
+   "libxc": "((0, 0, 0), (((101), 1), ((130), 1)))"
+  },
+  "BLYP": {
+   "pyscf_name": "b88,lyp",
+   "libxc": "((0, 0, 0), ((106, 1), ((131), 1)))"
+  },
+  "B3LYP": {
+   "pyscf_name": "b3lypg",
+   "libxc": "((0, 0, 0), ((402, 1),))"
+  },
+  "PBE0": {
+   "pyscf_name": "pbe0",
+   "libxc": "((0, 0, 0), ((406, 1),))"
+  },
+  "r2SCAN": {
+   "pyscf_name": "r2scan",
+   "libxc": "((0, 0, 0), (((497), 1), ((498), 1)))"
+  }
+ },
+ "combinations": [
+  {
+   "system": "H",
+   "basis": "cc-pVDZ",
+   "orbitals": 5,
+   "smallest_overlap_eigenvalue": 0.31513974850724863,
+   "rows": {
+    "HF": {
+     "energy": "-0.499278403",
+     "raw": -0.49927840341958307,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499278403",
+     "raw": -0.49927840341958307,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499278403",
+     "raw": -0.49927840341958307,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.477466856",
+     "raw": -0.47746685590978866,
+     "cycles": 4,
+     "seconds": 1.5
+    },
+    "PBE": {
+     "energy": "-0.498628118",
+     "raw": -0.4986281184957738,
+     "cycles": 4,
+     "seconds": 2.8
+    },
+    "BLYP": {
+     "energy": "-0.496403255",
+     "raw": -0.49640325498851406,
+     "cycles": 4,
+     "seconds": 2.2
+    },
+    "B3LYP": {
+     "energy": "-0.501257937",
+     "raw": -0.5012579369349617,
+     "cycles": 3,
+     "seconds": 2.3
+    },
+    "PBE0": {
+     "energy": "-0.500289864",
+     "raw": -0.5002898639683433,
+     "cycles": 4,
+     "seconds": 2.3
+    },
+    "r2SCAN": {
+     "energy": "-0.499208461",
+     "raw": -0.49920846105366523,
+     "cycles": 2,
+     "seconds": 3.8
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "cc-pVTZ",
+   "orbitals": 14,
+   "smallest_overlap_eigenvalue": 0.10927857055501516,
+   "rows": {
+    "HF": {
+     "energy": "-0.499809811",
+     "raw": -0.49980981130184265,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499809811",
+     "raw": -0.49980981130184265,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499809811",
+     "raw": -0.49980981130184277,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478347509",
+     "raw": -0.47834750925609604,
+     "cycles": 5,
+     "seconds": 1.8
+    },
+    "PBE": {
+     "energy": "-0.499619348",
+     "raw": -0.4996193477004567,
+     "cycles": 5,
+     "seconds": 3.1
+    },
+    "BLYP": {
+     "energy": "-0.497555421",
+     "raw": -0.4975554205002138,
+     "cycles": 5,
+     "seconds": 2.5
+    },
+    "B3LYP": {
+     "energy": "-0.502156339",
+     "raw": -0.5021563388901749,
+     "cycles": 4,
+     "seconds": 3.1
+    },
+    "PBE0": {
+     "energy": "-0.501038466",
+     "raw": -0.5010384662002609,
+     "cycles": 4,
+     "seconds": 2.7
+    },
+    "r2SCAN": {
+     "energy": "-0.499927969",
+     "raw": -0.49992796925800065,
+     "cycles": 4,
+     "seconds": 6.1
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "cc-pVQZ",
+   "orbitals": 30,
+   "smallest_overlap_eigenvalue": 0.04654760263339976,
+   "rows": {
+    "HF": {
+     "energy": "-0.499945569",
+     "raw": -0.49994556858298855,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499945569",
+     "raw": -0.49994556858298855,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499945569",
+     "raw": -0.499945568582988,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478552553",
+     "raw": -0.47855255295183774,
+     "cycles": 5,
+     "seconds": 1.9
+    },
+    "PBE": {
+     "energy": "-0.499854838",
+     "raw": -0.4998548375580586,
+     "cycles": 5,
+     "seconds": 2.8
+    },
+    "BLYP": {
+     "energy": "-0.497780637",
+     "raw": -0.4977806366912373,
+     "cycles": 5,
+     "seconds": 2.5
+    },
+    "B3LYP": {
+     "energy": "-0.502346047",
+     "raw": -0.5023460474772927,
+     "cycles": 4,
+     "seconds": 2.9
+    },
+    "PBE0": {
+     "energy": "-0.501227669",
+     "raw": -0.5012276690395907,
+     "cycles": 4,
+     "seconds": 3.2
+    },
+    "r2SCAN": {
+     "energy": "-0.500092723",
+     "raw": -0.5000927231520305,
+     "cycles": 5,
+     "seconds": 6.4
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "cc-pV5Z",
+   "orbitals": 55,
+   "smallest_overlap_eigenvalue": 0.015034871587732297,
+   "rows": {
+    "HF": {
+     "energy": "-0.499994535",
+     "raw": -0.4999945351589018,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499994535",
+     "raw": -0.4999945351589018,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499994535",
+     "raw": -0.49999453515890274,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478647916",
+     "raw": -0.4786479156985802,
+     "cycles": 5,
+     "seconds": 2.4
+    },
+    "PBE": {
+     "energy": "-0.499971639",
+     "raw": -0.49997163851735926,
+     "cycles": 5,
+     "seconds": 4.0
+    },
+    "BLYP": {
+     "energy": "-0.497888664",
+     "raw": -0.4978886640873623,
+     "cycles": 5,
+     "seconds": 3.5
+    },
+    "B3LYP": {
+     "energy": "-0.502427915",
+     "raw": -0.5024279152142725,
+     "cycles": 5,
+     "seconds": 5.4
+    },
+    "PBE0": {
+     "energy": "-0.501311348",
+     "raw": -0.5013113479646119,
+     "cycles": 4,
+     "seconds": 4.5
+    },
+    "r2SCAN": {
+     "energy": "-0.500160120",
+     "raw": -0.5001601196530296,
+     "cycles": 5,
+     "seconds": 10.1
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "aug-cc-pVDZ",
+   "orbitals": 9,
+   "smallest_overlap_eigenvalue": 0.15546690252088527,
+   "rows": {
+    "HF": {
+     "energy": "-0.499334315",
+     "raw": -0.4993343154395857,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499334315",
+     "raw": -0.4993343154395857,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499334315",
+     "raw": -0.49933431543958556,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478009988",
+     "raw": -0.4780099882639873,
+     "cycles": 5,
+     "seconds": 1.4
+    },
+    "PBE": {
+     "energy": "-0.499224421",
+     "raw": -0.49922442118206134,
+     "cycles": 5,
+     "seconds": 2.6
+    },
+    "BLYP": {
+     "energy": "-0.497006563",
+     "raw": -0.49700656346730626,
+     "cycles": 5,
+     "seconds": 2.0
+    },
+    "B3LYP": {
+     "energy": "-0.501657291",
+     "raw": -0.5016572908698034,
+     "cycles": 4,
+     "seconds": 2.1
+    },
+    "PBE0": {
+     "energy": "-0.500651196",
+     "raw": -0.5006511961633815,
+     "cycles": 4,
+     "seconds": 2.1
+    },
+    "r2SCAN": {
+     "energy": "-0.499470647",
+     "raw": -0.49947064701000343,
+     "cycles": 4,
+     "seconds": 4.5
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "aug-cc-pVTZ",
+   "orbitals": 23,
+   "smallest_overlap_eigenvalue": 0.06823439510432974,
+   "rows": {
+    "HF": {
+     "energy": "-0.499821176",
+     "raw": -0.4998211760239594,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499821176",
+     "raw": -0.4998211760239594,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499821176",
+     "raw": -0.4998211760239593,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478507531",
+     "raw": -0.47850753114735134,
+     "cycles": 5,
+     "seconds": 1.4
+    },
+    "PBE": {
+     "energy": "-0.499804401",
+     "raw": -0.49980440122499553,
+     "cycles": 5,
+     "seconds": 2.5
+    },
+    "BLYP": {
+     "energy": "-0.497721796",
+     "raw": -0.497721795639957,
+     "cycles": 5,
+     "seconds": 1.7
+    },
+    "B3LYP": {
+     "energy": "-0.502259676",
+     "raw": -0.502259675750022,
+     "cycles": 4,
+     "seconds": 2.0
+    },
+    "PBE0": {
+     "energy": "-0.501146392",
+     "raw": -0.5011463923326445,
+     "cycles": 4,
+     "seconds": 2.2
+    },
+    "r2SCAN": {
+     "energy": "-0.499997654",
+     "raw": -0.4999976540184817,
+     "cycles": 5,
+     "seconds": 5.4
+    }
+   },
+   "finer_grid": {
+    "SVWN5": {
+     "energy": "-0.478507531",
+     "raw": -0.47850753114809136,
+     "cycles": 5,
+     "seconds": 4.3
+    },
+    "PBE": {
+     "energy": "-0.499804401",
+     "raw": -0.4998044012259847,
+     "cycles": 5,
+     "seconds": 9.6
+    },
+    "BLYP": {
+     "energy": "-0.497721796",
+     "raw": -0.49772179567122893,
+     "cycles": 5,
+     "seconds": 7.5
+    },
+    "B3LYP": {
+     "energy": "-0.502259676",
+     "raw": -0.5022596757627475,
+     "cycles": 4,
+     "seconds": 8.3
+    },
+    "PBE0": {
+     "energy": "-0.501146392",
+     "raw": -0.501146392332969,
+     "cycles": 4,
+     "seconds": 8.9
+    },
+    "r2SCAN": {
+     "energy": "-0.499997654",
+     "raw": -0.4999976540195032,
+     "cycles": 5,
+     "seconds": 23.6
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "aug-cc-pVQZ",
+   "orbitals": 46,
+   "smallest_overlap_eigenvalue": 0.03224968738895001,
+   "rows": {
+    "HF": {
+     "energy": "-0.499948321",
+     "raw": -0.4999483214691186,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499948321",
+     "raw": -0.4999483214691186,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499948321",
+     "raw": -0.49994832146911966,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478623814",
+     "raw": -0.47862381407295745,
+     "cycles": 5,
+     "seconds": 2.4
+    },
+    "PBE": {
+     "energy": "-0.499934113",
+     "raw": -0.4999341134320589,
+     "cycles": 5,
+     "seconds": 4.1
+    },
+    "BLYP": {
+     "energy": "-0.497860134",
+     "raw": -0.49786013366510545,
+     "cycles": 5,
+     "seconds": 3.1
+    },
+    "B3LYP": {
+     "energy": "-0.502391544",
+     "raw": -0.5023915435575506,
+     "cycles": 5,
+     "seconds": 4.1
+    },
+    "PBE0": {
+     "energy": "-0.501270211",
+     "raw": -0.5012702105319133,
+     "cycles": 5,
+     "seconds": 4.2
+    },
+    "r2SCAN": {
+     "energy": "-0.500121741",
+     "raw": -0.5001217406117698,
+     "cycles": 5,
+     "seconds": 7.6
+    }
+   }
+  },
+  {
+   "system": "H",
+   "basis": "aug-cc-pV5Z",
+   "orbitals": 80,
+   "smallest_overlap_eigenvalue": 0.01097790665430265,
+   "rows": {
+    "HF": {
+     "energy": "-0.499994785",
+     "raw": -0.4999947845837094,
+     "cycles": 0
+    },
+    "MP2": {
+     "energy": "-0.499994785",
+     "raw": -0.4999947845837094,
+     "by": "HF: one electron has no correlation energy",
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-0.499994785",
+     "raw": -0.4999947845837165,
+     "by": "eigenvalue",
+     "seconds": 0.0
+    },
+    "SVWN5": {
+     "energy": "-0.478665385",
+     "raw": -0.47866538479544496,
+     "cycles": 5,
+     "seconds": 5.0
+    },
+    "PBE": {
+     "energy": "-0.499984805",
+     "raw": -0.4999848051106881,
+     "cycles": 5,
+     "seconds": 7.0
+    },
+    "BLYP": {
+     "energy": "-0.497908016",
+     "raw": -0.4979080158160442,
+     "cycles": 5,
+     "seconds": 7.4
+    },
+    "B3LYP": {
+     "energy": "-0.502437662",
+     "raw": -0.5024376617657434,
+     "cycles": 5,
+     "seconds": 8.8
+    },
+    "PBE0": {
+     "energy": "-0.501317198",
+     "raw": -0.5013171984084602,
+     "cycles": 5,
+     "seconds": 9.2
+    },
+    "r2SCAN": {
+     "energy": "-0.500167353",
+     "raw": -0.5001673533742319,
+     "cycles": 5,
+     "seconds": 16.1
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "cc-pVDZ",
+   "orbitals": 5,
+   "smallest_overlap_eigenvalue": 0.3658322683064307,
+   "rows": {
+    "HF": {
+     "energy": "-2.855160477",
+     "raw": -2.8551604772427406,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-2.880988817",
+     "raw": -2.8809888167941216,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.887594831",
+     "raw": -2.8875948310909365,
+     "by": "pyscf.fci",
+     "ccsd": -2.8875948313951803,
+     "ccsd_converged": true,
+     "seconds": 0.6
+    },
+    "SVWN5": {
+     "energy": "-2.826706554",
+     "raw": -2.826706554190295,
+     "cycles": 4,
+     "seconds": 0.8
+    },
+    "PBE": {
+     "energy": "-2.884462949",
+     "raw": -2.8844629491598495,
+     "cycles": 4,
+     "seconds": 1.1
+    },
+    "BLYP": {
+     "energy": "-2.897851840",
+     "raw": -2.897851840031358,
+     "cycles": 4,
+     "seconds": 0.8
+    },
+    "B3LYP": {
+     "energy": "-2.907054094",
+     "raw": -2.9070540938369307,
+     "cycles": 2,
+     "seconds": 0.6
+    },
+    "PBE0": {
+     "energy": "-2.887698801",
+     "raw": -2.8876988008984394,
+     "cycles": 4,
+     "seconds": 0.8
+    },
+    "r2SCAN": {
+     "energy": "-2.897496089",
+     "raw": -2.8974960893686967,
+     "cycles": 4,
+     "seconds": 1.8
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "cc-pVTZ",
+   "orbitals": 14,
+   "smallest_overlap_eigenvalue": 0.11243046437591911,
+   "rows": {
+    "HF": {
+     "energy": "-2.861153345",
+     "raw": -2.8611533447844217,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.894290907",
+     "raw": -2.8942909065406415,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.900232169",
+     "raw": -2.900232169008982,
+     "by": "pyscf.fci",
+     "ccsd": -2.9002321689509034,
+     "ccsd_converged": true,
+     "seconds": 0.5
+    },
+    "SVWN5": {
+     "energy": "-2.834078797",
+     "raw": -2.834078796966204,
+     "cycles": 5,
+     "seconds": 0.7
+    },
+    "PBE": {
+     "energy": "-2.892135903",
+     "raw": -2.892135902665827,
+     "cycles": 5,
+     "seconds": 1.5
+    },
+    "BLYP": {
+     "energy": "-2.906217591",
+     "raw": -2.906217590774771,
+     "cycles": 5,
+     "seconds": 1.3
+    },
+    "B3LYP": {
+     "energy": "-2.914506555",
+     "raw": -2.9145065546812905,
+     "cycles": 5,
+     "seconds": 1.6
+    },
+    "PBE0": {
+     "energy": "-2.894515627",
+     "raw": -2.894515627072824,
+     "cycles": 5,
+     "seconds": 1.6
+    },
+    "r2SCAN": {
+     "energy": "-2.904315441",
+     "raw": -2.904315440712831,
+     "cycles": 5,
+     "seconds": 2.7
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "cc-pVQZ",
+   "orbitals": 30,
+   "smallest_overlap_eigenvalue": 0.044422309803001235,
+   "rows": {
+    "HF": {
+     "energy": "-2.861514227",
+     "raw": -2.8615142272283407,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.896992231",
+     "raw": -2.8969922310904095,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.902410878",
+     "raw": -2.902410877946184,
+     "by": "pyscf.fci",
+     "ccsd": -2.9024108779782396,
+     "ccsd_converged": true,
+     "seconds": 1.6
+    },
+    "SVWN5": {
+     "energy": "-2.834564743",
+     "raw": -2.8345647429099805,
+     "cycles": 5,
+     "seconds": 1.0
+    },
+    "PBE": {
+     "energy": "-2.892650317",
+     "raw": -2.8926503168298057,
+     "cycles": 5,
+     "seconds": 1.6
+    },
+    "BLYP": {
+     "energy": "-2.906769864",
+     "raw": -2.906769864136399,
+     "cycles": 5,
+     "seconds": 1.2
+    },
+    "B3LYP": {
+     "energy": "-2.914981381",
+     "raw": -2.91498138145112,
+     "cycles": 5,
+     "seconds": 1.5
+    },
+    "PBE0": {
+     "energy": "-2.894954799",
+     "raw": -2.8949547987828916,
+     "cycles": 5,
+     "seconds": 1.7
+    },
+    "r2SCAN": {
+     "energy": "-2.904739399",
+     "raw": -2.9047393994827373,
+     "cycles": 6,
+     "seconds": 3.2
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "cc-pV5Z",
+   "orbitals": 55,
+   "smallest_overlap_eigenvalue": 0.02076827857905779,
+   "rows": {
+    "HF": {
+     "energy": "-2.861624835",
+     "raw": -2.8616248345819146,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.898031347",
+     "raw": -2.8980313470138817,
+     "seconds": 0.1
+    },
+    "FCI": {
+     "energy": "-2.903151884",
+     "raw": -2.903151884048995,
+     "by": "pyscf.fci",
+     "ccsd": -2.903151884000864,
+     "ccsd_converged": true,
+     "seconds": 21.3
+    },
+    "SVWN5": {
+     "energy": "-2.834727603",
+     "raw": -2.8347276033566433,
+     "cycles": 5,
+     "seconds": 1.4
+    },
+    "PBE": {
+     "energy": "-2.892829462",
+     "raw": -2.8928294617067434,
+     "cycles": 5,
+     "seconds": 2.7
+    },
+    "BLYP": {
+     "energy": "-2.906957523",
+     "raw": -2.9069575226102415,
+     "cycles": 5,
+     "seconds": 2.2
+    },
+    "B3LYP": {
+     "energy": "-2.915135573",
+     "raw": -2.9151355733926483,
+     "cycles": 5,
+     "seconds": 2.8
+    },
+    "PBE0": {
+     "energy": "-2.895099812",
+     "raw": -2.8950998116187616,
+     "cycles": 5,
+     "seconds": 2.6
+    },
+    "r2SCAN": {
+     "energy": "-2.904874635",
+     "raw": -2.9048746348404944,
+     "cycles": 6,
+     "seconds": 5.2
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "aug-cc-pVDZ",
+   "orbitals": 9,
+   "smallest_overlap_eigenvalue": 0.17542681228544094,
+   "rows": {
+    "HF": {
+     "energy": "-2.855704668",
+     "raw": -2.8557046677104303,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.882667179",
+     "raw": -2.882667179266369,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.889548485",
+     "raw": -2.8895484853653515,
+     "by": "pyscf.fci",
+     "ccsd": -2.8895484852918134,
+     "ccsd_converged": true,
+     "seconds": 0.5
+    },
+    "SVWN5": {
+     "energy": "-2.829151623",
+     "raw": -2.829151622573341,
+     "cycles": 5,
+     "seconds": 0.7
+    },
+    "PBE": {
+     "energy": "-2.886955971",
+     "raw": -2.8869559712088515,
+     "cycles": 5,
+     "seconds": 1.1
+    },
+    "BLYP": {
+     "energy": "-2.900664954",
+     "raw": -2.9006649542857805,
+     "cycles": 5,
+     "seconds": 0.9
+    },
+    "B3LYP": {
+     "energy": "-2.909095970",
+     "raw": -2.9090959702374475,
+     "cycles": 5,
+     "seconds": 1.0
+    },
+    "PBE0": {
+     "energy": "-2.889361752",
+     "raw": -2.889361751597228,
+     "cycles": 5,
+     "seconds": 1.1
+    },
+    "r2SCAN": {
+     "energy": "-2.898986685",
+     "raw": -2.8989866854262036,
+     "cycles": 5,
+     "seconds": 2.1
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "aug-cc-pVTZ",
+   "orbitals": 23,
+   "smallest_overlap_eigenvalue": 0.07011013649812099,
+   "rows": {
+    "HF": {
+     "energy": "-2.861183426",
+     "raw": -2.861183426115568,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.894804241",
+     "raw": -2.8948042411205375,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.900597923",
+     "raw": -2.9005979229206003,
+     "by": "pyscf.fci",
+     "ccsd": -2.900597922930745,
+     "ccsd_converged": true,
+     "seconds": 1.2
+    },
+    "SVWN5": {
+     "energy": "-2.834348909",
+     "raw": -2.834348908706219,
+     "cycles": 5,
+     "seconds": 1.0
+    },
+    "PBE": {
+     "energy": "-2.892425595",
+     "raw": -2.892425594777793,
+     "cycles": 5,
+     "seconds": 1.3
+    },
+    "BLYP": {
+     "energy": "-2.906511608",
+     "raw": -2.906511608215284,
+     "cycles": 5,
+     "seconds": 1.0
+    },
+    "B3LYP": {
+     "energy": "-2.914693818",
+     "raw": -2.914693817736542,
+     "cycles": 5,
+     "seconds": 1.2
+    },
+    "PBE0": {
+     "energy": "-2.894687050",
+     "raw": -2.894687049512316,
+     "cycles": 5,
+     "seconds": 1.3
+    },
+    "r2SCAN": {
+     "energy": "-2.904453717",
+     "raw": -2.9044537169783573,
+     "cycles": 6,
+     "seconds": 2.4
+    }
+   },
+   "finer_grid": {
+    "SVWN5": {
+     "energy": "-2.834348909",
+     "raw": -2.834348908706219,
+     "cycles": 5,
+     "seconds": 2.8
+    },
+    "PBE": {
+     "energy": "-2.892425595",
+     "raw": -2.8924255947777953,
+     "cycles": 5,
+     "seconds": 4.5
+    },
+    "BLYP": {
+     "energy": "-2.906511608",
+     "raw": -2.9065116082151423,
+     "cycles": 5,
+     "seconds": 4.1
+    },
+    "B3LYP": {
+     "energy": "-2.914693818",
+     "raw": -2.9146938177364796,
+     "cycles": 5,
+     "seconds": 4.3
+    },
+    "PBE0": {
+     "energy": "-2.894687050",
+     "raw": -2.8946870495123145,
+     "cycles": 5,
+     "seconds": 3.8
+    },
+    "r2SCAN": {
+     "energy": "-2.904453717",
+     "raw": -2.904453716978713,
+     "cycles": 6,
+     "seconds": 9.3
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "aug-cc-pVQZ",
+   "orbitals": 46,
+   "smallest_overlap_eigenvalue": 0.03140853623599155,
+   "rows": {
+    "HF": {
+     "energy": "-2.861521996",
+     "raw": -2.86152199563247,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.897246125",
+     "raw": -2.897246125152623,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-2.902533599",
+     "raw": -2.9025335994179513,
+     "by": "pyscf.fci",
+     "ccsd": -2.902533599425256,
+     "ccsd_converged": true,
+     "seconds": 6.8
+    },
+    "SVWN5": {
+     "energy": "-2.834689123",
+     "raw": -2.834689123248182,
+     "cycles": 5,
+     "seconds": 1.1
+    },
+    "PBE": {
+     "energy": "-2.892779590",
+     "raw": -2.892779590151734,
+     "cycles": 5,
+     "seconds": 2.3
+    },
+    "BLYP": {
+     "energy": "-2.906905059",
+     "raw": -2.906905059008263,
+     "cycles": 5,
+     "seconds": 1.8
+    },
+    "B3LYP": {
+     "energy": "-2.915060249",
+     "raw": -2.915060249215774,
+     "cycles": 5,
+     "seconds": 2.3
+    },
+    "PBE0": {
+     "energy": "-2.895025460",
+     "raw": -2.8950254595596814,
+     "cycles": 5,
+     "seconds": 2.2
+    },
+    "r2SCAN": {
+     "energy": "-2.904799834",
+     "raw": -2.904799834375643,
+     "cycles": 6,
+     "seconds": 4.4
+    }
+   }
+  },
+  {
+   "system": "He",
+   "basis": "aug-cc-pV5Z",
+   "orbitals": 80,
+   "smallest_overlap_eigenvalue": 0.01568050520765328,
+   "rows": {
+    "HF": {
+     "energy": "-2.861626929",
+     "raw": -2.8616269292458183,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-2.898161154",
+     "raw": -2.898161154091616,
+     "seconds": 0.3
+    },
+    "FCI": {
+     "energy": "-2.903200530",
+     "raw": -2.903200529539673,
+     "by": "pyscf.fci",
+     "ccsd": -2.903200529544845,
+     "ccsd_converged": true,
+     "seconds": 173.8
+    },
+    "SVWN5": {
+     "energy": "-2.834785919",
+     "raw": -2.8347859194318943,
+     "cycles": 5,
+     "seconds": 2.7
+    },
+    "PBE": {
+     "energy": "-2.892883091",
+     "raw": -2.892883091363808,
+     "cycles": 5,
+     "seconds": 4.2
+    },
+    "BLYP": {
+     "energy": "-2.907012957",
+     "raw": -2.9070129569728147,
+     "cycles": 5,
+     "seconds": 4.0
+    },
+    "B3LYP": {
+     "energy": "-2.915165355",
+     "raw": -2.9151653549543446,
+     "cycles": 5,
+     "seconds": 4.9
+    },
+    "PBE0": {
+     "energy": "-2.895127160",
+     "raw": -2.895127159716908,
+     "cycles": 5,
+     "seconds": 4.5
+    },
+    "r2SCAN": {
+     "energy": "-2.904903251",
+     "raw": -2.904903250819654,
+     "cycles": 6,
+     "seconds": 8.4
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "cc-pVDZ",
+   "orbitals": 14,
+   "smallest_overlap_eigenvalue": 0.13040846567279743,
+   "rows": {
+    "HF": {
+     "energy": "-7.236118642",
+     "raw": -7.236118642286902,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.236234277",
+     "raw": -7.236234277062425,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-7.236223746",
+     "raw": -7.236223745850538,
+     "by": "pyscf.fci",
+     "ccsd": -7.236223745851451,
+     "ccsd_converged": true,
+     "seconds": 0.4
+    },
+    "SVWN5": {
+     "energy": "-7.141051830",
+     "raw": -7.141051829907143,
+     "cycles": 4,
+     "seconds": 1.1
+    },
+    "PBE": {
+     "energy": "-7.255500310",
+     "raw": -7.255500310412113,
+     "cycles": 4,
+     "seconds": 1.5
+    },
+    "BLYP": {
+     "energy": "-7.277865269",
+     "raw": -7.277865269316841,
+     "cycles": 4,
+     "seconds": 1.1
+    },
+    "B3LYP": {
+     "energy": "-7.285113317",
+     "raw": -7.285113316531606,
+     "cycles": 3,
+     "seconds": 1.3
+    },
+    "PBE0": {
+     "energy": "-7.261734225",
+     "raw": -7.261734225479687,
+     "cycles": 4,
+     "seconds": 1.4
+    },
+    "r2SCAN": {
+     "energy": "-7.280987432",
+     "raw": -7.280987432008455,
+     "cycles": 4,
+     "seconds": 2.3
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "cc-pVTZ",
+   "orbitals": 30,
+   "smallest_overlap_eigenvalue": 0.015146258007732056,
+   "rows": {
+    "HF": {
+     "energy": "-7.236380068",
+     "raw": -7.236380068111749,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.247260288",
+     "raw": -7.247260288183867,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-7.249353390",
+     "raw": -7.249353389768871,
+     "by": "pyscf.fci",
+     "ccsd": -7.249353389752357,
+     "ccsd_converged": true,
+     "seconds": 1.3
+    },
+    "SVWN5": {
+     "energy": "-7.142289057",
+     "raw": -7.142289056759504,
+     "cycles": 4,
+     "seconds": 1.3
+    },
+    "PBE": {
+     "energy": "-7.255784979",
+     "raw": -7.25578497945139,
+     "cycles": 4,
+     "seconds": 2.3
+    },
+    "BLYP": {
+     "energy": "-7.278141545",
+     "raw": -7.278141544643024,
+     "cycles": 4,
+     "seconds": 1.8
+    },
+    "B3LYP": {
+     "energy": "-7.285384422",
+     "raw": -7.28538442169881,
+     "cycles": 5,
+     "seconds": 2.0
+    },
+    "PBE0": {
+     "energy": "-7.262007284",
+     "raw": -7.262007283658736,
+     "cycles": 5,
+     "seconds": 2.2
+    },
+    "r2SCAN": {
+     "energy": "-7.281262530",
+     "raw": -7.281262529601159,
+     "cycles": 5,
+     "seconds": 4.6
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "cc-pVQZ",
+   "orbitals": 55,
+   "smallest_overlap_eigenvalue": 0.008556867098270233,
+   "rows": {
+    "HF": {
+     "energy": "-7.236384379",
+     "raw": -7.23638437917739,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.250252439",
+     "raw": -7.250252438669636,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-7.252492832",
+     "raw": -7.252492832142523,
+     "by": "pyscf.fci",
+     "ccsd": -7.252492832160708,
+     "ccsd_converged": true,
+     "seconds": 17.2
+    },
+    "SVWN5": {
+     "energy": "-7.142388122",
+     "raw": -7.142388121594999,
+     "cycles": 4,
+     "seconds": 1.5
+    },
+    "PBE": {
+     "energy": "-7.255940190",
+     "raw": -7.255940190403802,
+     "cycles": 4,
+     "seconds": 2.5
+    },
+    "BLYP": {
+     "energy": "-7.278353242",
+     "raw": -7.278353242084717,
+     "cycles": 4,
+     "seconds": 2.5
+    },
+    "B3LYP": {
+     "energy": "-7.285506906",
+     "raw": -7.285506906138539,
+     "cycles": 5,
+     "seconds": 3.1
+    },
+    "PBE0": {
+     "energy": "-7.262082065",
+     "raw": -7.262082064576935,
+     "cycles": 5,
+     "seconds": 3.1
+    },
+    "r2SCAN": {
+     "energy": "-7.281311248",
+     "raw": -7.281311247967258,
+     "cycles": 5,
+     "seconds": 4.7
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "cc-pV5Z",
+   "orbitals": 91,
+   "smallest_overlap_eigenvalue": 0.0011656869142161977,
+   "rows": {
+    "HF": {
+     "energy": "-7.236411042",
+     "raw": -7.2364110417352565,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-7.258796212",
+     "raw": -7.258796211545818,
+     "seconds": 0.4
+    },
+    "FCI": {
+     "energy": "-7.262177085",
+     "raw": -7.262177084586643,
+     "by": "pyscf.fci",
+     "ccsd": -7.262177084549991,
+     "ccsd_converged": true,
+     "seconds": 315.6
+    },
+    "SVWN5": {
+     "energy": "-7.142744084",
+     "raw": -7.142744083709756,
+     "cycles": 4,
+     "seconds": 4.8
+    },
+    "PBE": {
+     "energy": "-7.256696082",
+     "raw": -7.256696082320432,
+     "cycles": 4,
+     "seconds": 7.4
+    },
+    "BLYP": {
+     "energy": "-7.279352330",
+     "raw": -7.2793523303617516,
+     "cycles": 5,
+     "seconds": 8.6
+    },
+    "B3LYP": {
+     "energy": "-7.286098127",
+     "raw": -7.2860981272937755,
+     "cycles": 5,
+     "seconds": 8.5
+    },
+    "PBE0": {
+     "energy": "-7.262452188",
+     "raw": -7.262452188158307,
+     "cycles": 5,
+     "seconds": 8.8
+    },
+    "r2SCAN": {
+     "energy": "-7.281577705",
+     "raw": -7.2815777047113635,
+     "cycles": 5,
+     "seconds": 11.0
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "aug-cc-pVDZ",
+   "orbitals": 23,
+   "smallest_overlap_eigenvalue": 0.05338262655310864,
+   "rows": {
+    "HF": {
+     "energy": "-7.236121047",
+     "raw": -7.236121046715572,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.236241769",
+     "raw": -7.236241769043294,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-7.236230822",
+     "raw": -7.236230821919918,
+     "by": "pyscf.fci",
+     "ccsd": -7.236230821917544,
+     "ccsd_converged": true,
+     "seconds": 0.6
+    },
+    "SVWN5": {
+     "energy": "-7.141071174",
+     "raw": -7.141071173659434,
+     "cycles": 4,
+     "seconds": 0.9
+    },
+    "PBE": {
+     "energy": "-7.255534309",
+     "raw": -7.255534308807601,
+     "cycles": 4,
+     "seconds": 1.2
+    },
+    "BLYP": {
+     "energy": "-7.277909620",
+     "raw": -7.27790961957028,
+     "cycles": 4,
+     "seconds": 1.3
+    },
+    "B3LYP": {
+     "energy": "-7.285142470",
+     "raw": -7.2851424701169485,
+     "cycles": 3,
+     "seconds": 1.1
+    },
+    "PBE0": {
+     "energy": "-7.261754553",
+     "raw": -7.261754552648003,
+     "cycles": 4,
+     "seconds": 1.3
+    },
+    "r2SCAN": {
+     "energy": "-7.281003252",
+     "raw": -7.281003251795627,
+     "cycles": 4,
+     "seconds": 2.1
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "aug-cc-pVTZ",
+   "orbitals": 46,
+   "smallest_overlap_eigenvalue": 0.01446709878825856,
+   "rows": {
+    "HF": {
+     "energy": "-7.236380386",
+     "raw": -7.236380386343733,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.247323804",
+     "raw": -7.247323804458583,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-7.249419294",
+     "raw": -7.249419294409328,
+     "by": "pyscf.fci",
+     "ccsd": -7.249419294396483,
+     "ccsd_converged": true,
+     "seconds": 6.3
+    },
+    "SVWN5": {
+     "energy": "-7.142301351",
+     "raw": -7.1423013508152335,
+     "cycles": 4,
+     "seconds": 1.0
+    },
+    "PBE": {
+     "energy": "-7.255805687",
+     "raw": -7.2558056872049725,
+     "cycles": 4,
+     "seconds": 1.8
+    },
+    "BLYP": {
+     "energy": "-7.278169377",
+     "raw": -7.278169376616402,
+     "cycles": 4,
+     "seconds": 1.5
+    },
+    "B3LYP": {
+     "energy": "-7.285401424",
+     "raw": -7.285401424015153,
+     "cycles": 5,
+     "seconds": 1.8
+    },
+    "PBE0": {
+     "energy": "-7.262018278",
+     "raw": -7.262018277515934,
+     "cycles": 5,
+     "seconds": 2.0
+    },
+    "r2SCAN": {
+     "energy": "-7.281270403",
+     "raw": -7.28127040282859,
+     "cycles": 5,
+     "seconds": 3.7
+    }
+   },
+   "finer_grid": {
+    "SVWN5": {
+     "energy": "-7.142301351",
+     "raw": -7.142301350815306,
+     "cycles": 4,
+     "seconds": 3.4
+    },
+    "PBE": {
+     "energy": "-7.255805687",
+     "raw": -7.255805687294636,
+     "cycles": 4,
+     "seconds": 5.4
+    },
+    "BLYP": {
+     "energy": "-7.278169379",
+     "raw": -7.278169378925668,
+     "cycles": 4,
+     "seconds": 6.5
+    },
+    "B3LYP": {
+     "energy": "-7.285401423",
+     "raw": -7.285401423497483,
+     "cycles": 5,
+     "seconds": 7.3
+    },
+    "PBE0": {
+     "energy": "-7.262018277",
+     "raw": -7.262018277490885,
+     "cycles": 5,
+     "seconds": 5.6
+    },
+    "r2SCAN": {
+     "energy": "-7.281270403",
+     "raw": -7.281270403006673,
+     "cycles": 5,
+     "seconds": 13.0
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "aug-cc-pVQZ",
+   "orbitals": 80,
+   "smallest_overlap_eigenvalue": 0.00628898817725736,
+   "rows": {
+    "HF": {
+     "energy": "-7.236384484",
+     "raw": -7.236384483949062,
+     "cycles": 4
+    },
+    "MP2": {
+     "energy": "-7.250324328",
+     "raw": -7.250324327633175,
+     "seconds": 0.3
+    },
+    "FCI": {
+     "energy": "-7.252573528",
+     "raw": -7.252573527522631,
+     "by": "pyscf.fci",
+     "ccsd": -7.252573527542516,
+     "ccsd_converged": true,
+     "seconds": 134.8
+    },
+    "SVWN5": {
+     "energy": "-7.142394615",
+     "raw": -7.142394614943499,
+     "cycles": 4,
+     "seconds": 2.6
+    },
+    "PBE": {
+     "energy": "-7.255953005",
+     "raw": -7.255953004808687,
+     "cycles": 4,
+     "seconds": 3.4
+    },
+    "BLYP": {
+     "energy": "-7.278370731",
+     "raw": -7.278370731033937,
+     "cycles": 4,
+     "seconds": 3.5
+    },
+    "B3LYP": {
+     "energy": "-7.285517458",
+     "raw": -7.285517458360718,
+     "cycles": 5,
+     "seconds": 4.2
+    },
+    "PBE0": {
+     "energy": "-7.262088679",
+     "raw": -7.262088679120073,
+     "cycles": 5,
+     "seconds": 6.4
+    },
+    "r2SCAN": {
+     "energy": "-7.281315804",
+     "raw": -7.281315803694479,
+     "cycles": 5,
+     "seconds": 12.0
+    }
+   }
+  },
+  {
+   "system": "Li+",
+   "basis": "aug-cc-pV5Z",
+   "rows": {
+    "HF": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "MP2": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "FCI": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "SVWN5": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "PBE": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "BLYP": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "B3LYP": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "PBE0": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    },
+    "r2SCAN": {
+     "failed": "BasisNotFoundError: Basis set not found for Li in aug-cc-pV5Z"
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "cc-pVDZ",
+   "orbitals": 10,
+   "smallest_overlap_eigenvalue": 0.043746977591863724,
+   "rows": {
+    "HF": {
+     "energy": "-1.128709449",
+     "raw": -1.1287094489798908,
+     "cycles": 5
+    },
+    "MP2": {
+     "energy": "-1.155088688",
+     "raw": -1.155088688268031,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-1.163398732",
+     "raw": -1.1633987319971437,
+     "by": "pyscf.fci",
+     "ccsd": -1.1633987320303778,
+     "ccsd_converged": true,
+     "seconds": 1.2
+    },
+    "SVWN5": {
+     "energy": "-1.131458098",
+     "raw": -1.1314580981630424,
+     "cycles": 4,
+     "seconds": 1.8
+    },
+    "PBE": {
+     "energy": "-1.159880345",
+     "raw": -1.1598803450147956,
+     "cycles": 5,
+     "seconds": 2.5
+    },
+    "BLYP": {
+     "energy": "-1.161718314",
+     "raw": -1.1617183140315275,
+     "cycles": 5,
+     "seconds": 2.1
+    },
+    "B3LYP": {
+     "energy": "-1.173306226",
+     "raw": -1.1733062256360984,
+     "cycles": 4,
+     "seconds": 2.4
+    },
+    "PBE0": {
+     "energy": "-1.163321749",
+     "raw": -1.1633217491327303,
+     "cycles": 4,
+     "seconds": 2.3
+    },
+    "r2SCAN": {
+     "energy": "-1.165883712",
+     "raw": -1.165883711790432,
+     "cycles": 5,
+     "seconds": 4.1
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "cc-pVTZ",
+   "orbitals": 28,
+   "smallest_overlap_eigenvalue": 0.0015995344819100818,
+   "rows": {
+    "HF": {
+     "energy": "-1.132960525",
+     "raw": -1.1329605254828987,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.164639619",
+     "raw": -1.1646396189792045,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-1.172334594",
+     "raw": -1.1723345935443157,
+     "by": "pyscf.fci",
+     "ccsd": -1.1723345935759277,
+     "ccsd_converged": true,
+     "seconds": 2.4
+    },
+    "SVWN5": {
+     "energy": "-1.136855191",
+     "raw": -1.136855191051791,
+     "cycles": 5,
+     "seconds": 2.9
+    },
+    "PBE": {
+     "energy": "-1.166083667",
+     "raw": -1.166083666574298,
+     "cycles": 5,
+     "seconds": 4.6
+    },
+    "BLYP": {
+     "energy": "-1.169564042",
+     "raw": -1.1695640424197413,
+     "cycles": 5,
+     "seconds": 3.7
+    },
+    "B3LYP": {
+     "energy": "-1.179995959",
+     "raw": -1.1799959590095646,
+     "cycles": 5,
+     "seconds": 5.1
+    },
+    "PBE0": {
+     "energy": "-1.168468550",
+     "raw": -1.1684685500237184,
+     "cycles": 4,
+     "seconds": 4.0
+    },
+    "r2SCAN": {
+     "energy": "-1.171281105",
+     "raw": -1.171281104696623,
+     "cycles": 5,
+     "seconds": 9.0
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "cc-pVQZ",
+   "orbitals": 60,
+   "smallest_overlap_eigenvalue": 0.0003222438402900806,
+   "rows": {
+    "HF": {
+     "energy": "-1.133459034",
+     "raw": -1.1334590335944053,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.166573009",
+     "raw": -1.166573009226325,
+     "seconds": 0.1
+    },
+    "FCI": {
+     "energy": "-1.173795792",
+     "raw": -1.1737957922495807,
+     "by": "pyscf.fci",
+     "ccsd": -1.1737957922876836,
+     "ccsd_converged": true,
+     "seconds": 41.7
+    },
+    "SVWN5": {
+     "energy": "-1.137326718",
+     "raw": -1.1373267180572375,
+     "cycles": 5,
+     "seconds": 3.7
+    },
+    "PBE": {
+     "energy": "-1.166534891",
+     "raw": -1.166534890927264,
+     "cycles": 5,
+     "seconds": 6.9
+    },
+    "BLYP": {
+     "energy": "-1.170132743",
+     "raw": -1.1701327428607806,
+     "cycles": 5,
+     "seconds": 5.9
+    },
+    "B3LYP": {
+     "energy": "-1.180535446",
+     "raw": -1.1805354456706585,
+     "cycles": 5,
+     "seconds": 6.7
+    },
+    "PBE0": {
+     "energy": "-1.168905552",
+     "raw": -1.1689055524022303,
+     "cycles": 5,
+     "seconds": 7.4
+    },
+    "r2SCAN": {
+     "energy": "-1.171754830",
+     "raw": -1.1717548302603475,
+     "cycles": 5,
+     "seconds": 13.0
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "cc-pV5Z",
+   "orbitals": 110,
+   "smallest_overlap_eigenvalue": 4.5651337507844366e-05,
+   "rows": {
+    "HF": {
+     "energy": "-1.133608187",
+     "raw": -1.1336081870268178,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.167263410",
+     "raw": -1.167263410381677,
+     "seconds": 0.8
+    },
+    "FCI": {
+     "energy": "-1.174222670",
+     "raw": -1.1742226699146894,
+     "by": "pyscf.fci",
+     "ccsd": -1.1742226699271991,
+     "ccsd_converged": true,
+     "seconds": 1008.0
+    },
+    "SVWN5": {
+     "energy": "-1.137462815",
+     "raw": -1.1374628147285915,
+     "cycles": 5,
+     "seconds": 7.9
+    },
+    "PBE": {
+     "energy": "-1.166673397",
+     "raw": -1.1666733966690912,
+     "cycles": 5,
+     "seconds": 10.4
+    },
+    "BLYP": {
+     "energy": "-1.170290003",
+     "raw": -1.1702900031155692,
+     "cycles": 5,
+     "seconds": 10.9
+    },
+    "B3LYP": {
+     "energy": "-1.180688041",
+     "raw": -1.1806880412867402,
+     "cycles": 5,
+     "seconds": 12.2
+    },
+    "PBE0": {
+     "energy": "-1.169041484",
+     "raw": -1.1690414843910952,
+     "cycles": 5,
+     "seconds": 12.1
+    },
+    "r2SCAN": {
+     "energy": "-1.171895511",
+     "raw": -1.171895510829831,
+     "cycles": 6,
+     "seconds": 21.6
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "aug-cc-pVDZ",
+   "orbitals": 18,
+   "smallest_overlap_eigenvalue": 0.00028593763487596516,
+   "rows": {
+    "HF": {
+     "energy": "-1.128787753",
+     "raw": -1.1287877531746964,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.156077901",
+     "raw": -1.1560779008780184,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-1.164607791",
+     "raw": -1.164607790588153,
+     "by": "pyscf.fci",
+     "ccsd": -1.164607790544473,
+     "ccsd_converged": true,
+     "seconds": 1.0
+    },
+    "SVWN5": {
+     "energy": "-1.131855589",
+     "raw": -1.1318555891072513,
+     "cycles": 5,
+     "seconds": 1.8
+    },
+    "PBE": {
+     "energy": "-1.160428879",
+     "raw": -1.1604288786409955,
+     "cycles": 5,
+     "seconds": 2.5
+    },
+    "BLYP": {
+     "energy": "-1.162455202",
+     "raw": -1.162455201964642,
+     "cycles": 5,
+     "seconds": 2.1
+    },
+    "B3LYP": {
+     "energy": "-1.173756165",
+     "raw": -1.17375616485951,
+     "cycles": 5,
+     "seconds": 2.3
+    },
+    "PBE0": {
+     "energy": "-1.163613718",
+     "raw": -1.1636137182725022,
+     "cycles": 5,
+     "seconds": 2.6
+    },
+    "r2SCAN": {
+     "energy": "-1.166143492",
+     "raw": -1.1661434917750277,
+     "cycles": 6,
+     "seconds": 5.2
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "aug-cc-pVTZ",
+   "orbitals": 46,
+   "smallest_overlap_eigenvalue": 5.410489441473262e-05,
+   "rows": {
+    "HF": {
+     "energy": "-1.133026847",
+     "raw": -1.133026847205087,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.165015061",
+     "raw": -1.1650150607250644,
+     "seconds": 0.0
+    },
+    "FCI": {
+     "energy": "-1.172632571",
+     "raw": -1.1726325713269405,
+     "by": "pyscf.fci",
+     "ccsd": -1.172632571587584,
+     "ccsd_converged": true,
+     "seconds": 7.9
+    },
+    "SVWN5": {
+     "energy": "-1.136882208",
+     "raw": -1.1368822082985854,
+     "cycles": 5,
+     "seconds": 1.2
+    },
+    "PBE": {
+     "energy": "-1.166098247",
+     "raw": -1.1660982468736822,
+     "cycles": 5,
+     "seconds": 4.2
+    },
+    "BLYP": {
+     "energy": "-1.169585466",
+     "raw": -1.1695854660573861,
+     "cycles": 5,
+     "seconds": 3.8
+    },
+    "B3LYP": {
+     "energy": "-1.180021161",
+     "raw": -1.1800211613794391,
+     "cycles": 5,
+     "seconds": 3.8
+    },
+    "PBE0": {
+     "energy": "-1.168484997",
+     "raw": -1.1684849966168005,
+     "cycles": 5,
+     "seconds": 5.1
+    },
+    "r2SCAN": {
+     "energy": "-1.171307242",
+     "raw": -1.1713072419014954,
+     "cycles": 6,
+     "seconds": 7.8
+    }
+   },
+   "finer_grid": {
+    "SVWN5": {
+     "energy": "-1.136882208",
+     "raw": -1.1368822081627554,
+     "cycles": 5,
+     "seconds": 8.4
+    },
+    "PBE": {
+     "energy": "-1.166098247",
+     "raw": -1.1660982466641534,
+     "cycles": 5,
+     "seconds": 15.2
+    },
+    "BLYP": {
+     "energy": "-1.169585466",
+     "raw": -1.1695854656067257,
+     "cycles": 5,
+     "seconds": 11.5
+    },
+    "B3LYP": {
+     "energy": "-1.180021161",
+     "raw": -1.1800211610500972,
+     "cycles": 5,
+     "seconds": 13.8
+    },
+    "PBE0": {
+     "energy": "-1.168484997",
+     "raw": -1.1684849965180217,
+     "cycles": 5,
+     "seconds": 14.6
+    },
+    "r2SCAN": {
+     "energy": "-1.171307242",
+     "raw": -1.1713072417649184,
+     "cycles": 6,
+     "seconds": 29.5
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "aug-cc-pVQZ",
+   "orbitals": 92,
+   "smallest_overlap_eigenvalue": 3.286445953526257e-05,
+   "rows": {
+    "HF": {
+     "energy": "-1.133473021",
+     "raw": -1.133473021242295,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.166725568",
+     "raw": -1.166725568201046,
+     "seconds": 0.9
+    },
+    "FCI": {
+     "energy": "-1.173866580",
+     "raw": -1.1738665802701052,
+     "by": "pyscf.fci",
+     "ccsd": -1.1738665802740007,
+     "ccsd_converged": true,
+     "seconds": 372.1
+    },
+    "SVWN5": {
+     "energy": "-1.137332702",
+     "raw": -1.1373327019814683,
+     "cycles": 5,
+     "seconds": 5.4
+    },
+    "PBE": {
+     "energy": "-1.166540880",
+     "raw": -1.1665408803640522,
+     "cycles": 5,
+     "seconds": 8.8
+    },
+    "BLYP": {
+     "energy": "-1.170138751",
+     "raw": -1.1701387512026091,
+     "cycles": 5,
+     "seconds": 7.9
+    },
+    "B3LYP": {
+     "energy": "-1.180540821",
+     "raw": -1.1805408205331336,
+     "cycles": 5,
+     "seconds": 9.0
+    },
+    "PBE0": {
+     "energy": "-1.168910843",
+     "raw": -1.1689108431354938,
+     "cycles": 5,
+     "seconds": 9.5
+    },
+    "r2SCAN": {
+     "energy": "-1.171759303",
+     "raw": -1.1717593026135495,
+     "cycles": 6,
+     "seconds": 17.8
+    }
+   }
+  },
+  {
+   "system": "H2",
+   "basis": "aug-cc-pV5Z",
+   "orbitals": 160,
+   "smallest_overlap_eigenvalue": 5.618004236581199e-06,
+   "rows": {
+    "HF": {
+     "energy": "-1.133610655",
+     "raw": -1.133610654913947,
+     "cycles": 6
+    },
+    "MP2": {
+     "energy": "-1.167351202",
+     "raw": -1.167351201964569,
+     "seconds": 5.4
+    },
+    "FCI": {
+     "energy": "-1.174251828",
+     "raw": -1.174251828043823,
+     "by": "CCSD",
+     "seconds": 188.4
+    },
+    "SVWN5": {
+     "energy": "-1.137464006",
+     "raw": -1.13746400575398,
+     "cycles": 5,
+     "seconds": 20.7
+    },
+    "PBE": {
+     "energy": "-1.166674101",
+     "raw": -1.166674101220745,
+     "cycles": 5,
+     "seconds": 21.4
+    },
+    "BLYP": {
+     "energy": "-1.170290930",
+     "raw": -1.1702909297130577,
+     "cycles": 5,
+     "seconds": 22.0
+    },
+    "B3LYP": {
+     "energy": "-1.180688949",
+     "raw": -1.1806889486409586,
+     "cycles": 5,
+     "seconds": 29.3
+    },
+    "PBE0": {
+     "energy": "-1.169042447",
+     "raw": -1.169042447033918,
+     "cycles": 5,
+     "seconds": 28.3
+    },
+    "r2SCAN": {
+     "energy": "-1.171896354",
+     "raw": -1.171896353785359,
+     "cycles": 6,
+     "seconds": 47.2
+    }
+   }
+  }
+ ]
+}

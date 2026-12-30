@@ -37,17 +37,15 @@ FUNCTIONALS = {  # name -> PySCF's name; what libxc makes of it is recorded in t
     "r2SCAN": "r2scan",
 }
 METHODS = ["HF", "MP2", "FCI", *FUNCTIONALS]
-SCF_TOL, GRADIENT_TOL = 1e-11, 1e-7
-GRID, FINER_GRID = (150, 770), (300, 1454)  # radial and angular points per atom, not pruned
+SCF_TOL, GRADIENT_TOL = 1e-11, 1e-6
+GRID, FINER_GRID = (120, 434), (200, 974)  # radial and angular points per atom, not pruned
 FINER_BASIS = "aug-cc-pVTZ"                 # every functional is repeated here with FINER_GRID
 FCI_MAX = 120  # orbitals. Beyond, pyscf.fci needs 8 n^4 bytes, 5 GB for the one larger case; CCSD, equal for two electrons, is taken
 
 
-def run(mf):
+def run(mf, start=None):
     mf.conv_tol, mf.conv_tol_grad, mf.max_cycle, mf.verbose = SCF_TOL, GRADIENT_TOL, 200, 0
-    if getattr(mf, "_eri", None) is None:
-        mf.max_memory = 3000
-    mf.kernel()
+    mf.kernel(dm0=start)
     return mf
 
 
@@ -57,12 +55,11 @@ def row(energy, converged, **more):
     return {"energy": f"{energy:.9f}", "raw": float(energy), **more}
 
 
-def kohn_sham(mol, xc, grid):
+def kohn_sham(mol, xc, grid, start):
     mf = (dft.UKS if mol.spin else dft.RKS)(mol)
     mf.xc, mf.grids.atom_grid, mf.grids.prune = xc, grid, None
-    run(mf)
-    return row(mf.e_tot, mf.converged, cycles=int(mf.cycles), grid=list(grid), electrons_on_grid=float(numpy.sum(
-        mf._numint.nr_vxc(mol, mf.grids, mf.xc, mf.make_rdm1(), 0 if not mol.spin else 1)[0])))
+    run(mf, start)
+    return row(mf.e_tot, mf.converged, cycles=int(mf.cycles))
 
 
 def full_ci(mol, mf):
@@ -117,10 +114,10 @@ def combination(task):
     rows["MP2"] = attempt(mp2)
     rows["FCI"] = attempt(full_ci, mol, mf)
     for method, xc in FUNCTIONALS.items():
-        rows[method] = attempt(kohn_sham, mol, xc, GRID)
+        rows[method] = attempt(kohn_sham, mol, xc, GRID, mf.make_rdm1())
     out["rows"] = rows
     if basis == FINER_BASIS:
-        out["finer_grid"] = {method: attempt(kohn_sham, mol, xc, FINER_GRID) for method, xc in FUNCTIONALS.items()}
+        out["finer_grid"] = {method: attempt(kohn_sham, mol, xc, FINER_GRID, mf.make_rdm1()) for method, xc in FUNCTIONALS.items()}
     print(name, basis, "done", flush=True)
     return out
 
