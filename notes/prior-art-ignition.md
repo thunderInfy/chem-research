@@ -101,7 +101,7 @@ and throws "possible nontransversal return to the section" if the flow might not
 
 ### Results
 
-**CAPD reached the crossing in every run finished so far, and each interval contains ours.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
+**CAPD reached the crossing in all four double precision runs we finished, and each interval contains ours. The three runs with 100 bits are not done.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
 
 Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 
@@ -110,16 +110,23 @@ Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 | double, 10 | [7.82903318766e-05, 7.82903318831e-05] | 6.4e-15 | 2079 | 12.1 / 10.6 |
 | double, 20 | [7.829033187906e-05, 7.829033188071e-05] | 1.6e-15 | 416 | 7.9 / 7.9 |
 | double, 30 | [7.829033187923e-05, 7.829033188054e-05] | 1.3e-15 | 252 | 10.2 / 10.4 |
+| double, 30, rescaled (seventh run) | [7.829033187926e-05, 7.829033188051e-05] | 1.2e-15 | 230 | 8.0 / 10.5 |
+| 100 bits, 20 | not run | | | |
+| 100 bits, 30 | not finished: we stopped it after a few steps | | | about 2 per step |
+| 100 bits, 40 | not run | | | |
 
-**Not finished yet:** the three runs with 100 bits and the seventh run.
+**What is missing.** The runs with 100 bits did not fit into our time, on a machine shared with other work. CAPD did not fail in them: order 30 was in its first steps, all accepted, when we stopped it. A step cost about 2 CPU s. If order 30 needs at least as many steps as in double precision, one pass takes 500 CPU s or more. The tolerance is 1e-33 instead of 1e-18, so we expect about three times as many steps, and then the two passes come near the limit of 60 CPU minutes (an estimate). We therefore chose the seventh run as the best of the three finished runs, not of six as the rule says. A 100-bit run that crossed would probably have been narrower.
 
-Ends are rounded outward. The steps are those of the logged run, which goes on to the first step end above the target. No run threw an exception or came near the limit of 60 CPU minutes. Widths of the enclosures at the end of the logged run:
+So CAPD has crossed only for the slightly different equation, with the falloff terms below exp(−10^4) left out, and its intervals are for that one.
+
+Ends are rounded outward. The steps are those of the logged run, which goes on to the first step end above the target. None of the four finished runs threw an exception or came near the limit of 60 CPU minutes. Widths of the enclosures at the end of the logged run:
 
 | Run | T, K | H | O | OH | HO2 | H2O2, all mol/cm³ |
 |---|---|---|---|---|---|---|
 | double, 10 | 1.3e-6 | 2.5e-15 | 6.2e-16 | 5.6e-16 | 1.5e-18 | 8.9e-19 |
 | double, 20 | 3.3e-7 | 6.3e-16 | 1.6e-16 | 1.4e-16 | 3.8e-19 | 2.0e-19 |
 | double, 30 | 2.6e-7 | 4.8e-16 | 1.2e-16 | 1.1e-16 | 2.9e-19 | 1.4e-19 |
+| double, 30, rescaled | 2.5e-7 | 4.6e-16 | 1.1e-16 | 1.0e-16 | 2.8e-19 | 1.4e-19 |
 
 Length of a step in µs, just after the time named:
 
@@ -128,19 +135,22 @@ Length of a step in µs, just after the time named:
 | double, 10 | 0.115 | 0.075 | 0.050 | 0.025 | 0.0030 |
 | double, 20 | 0.48 | 0.40 | 0.28 | 0.13 | 0.016 |
 | double, 30 | 0.92 | 0.72 | 0.48 | 0.22 | 0.027 |
+| double, 30, rescaled | 0.92 | 0.72 | 0.48 | 0.22 | 0.027 |
+
+Rescaling changed little. It saves about 20 short steps at the start, where the radicals grow from 0 (first step 1.3e-2 µs instead of 1.5e-9 µs); after that the step lengths agree, and the final widths agree to about 10 %.
 
 **Is this an independent check of our interval?** Largely. The integrator, the arithmetic and the bound on the error are other people's, and the method differs. The equations are not independent: we derived the export from section 1 of the other note, but we knew `reactor.py` when we did, and we use the same mechanism files. A wrong equation in section 1 would be in both.
 
 ### How it was built and checked
 
-- **Build.** From the tarball of the commit above (SHA-256 of our download e93fcc95d2891ac7fd27874facbdef0d6ed5bbc403733f8e3ba9099bb7603c1a), GCC 13.3.0, release mode, FILIB intervals, `-O3 -O2 -DNDEBUG -std=gnu++17 -frounding-math`.
+- **Build.** From the tarball of the commit above (SHA-256 of our download e93fcc95d2891ac7fd27874facbdef0d6ed5bbc403733f8e3ba9099bb7603c1a), GCC 13.3.0, release mode, FILIB intervals, `-O3 -O2 -DNDEBUG -std=gnu++17 -frounding-math`. For 100 bits we compiled only the parts of CAPD that the run needs, with GMP 10.5.0 and MPFR 6.2.2 as shipped in the gmpy2 2.3.2 wheel, and let the linker drop unused code.
 - **Export.** `capd_export.py` writes the C++ function, `capd_run.cpp` runs it, `capd_compare.py` compares and summarises. Decimals that a double cannot hold exactly become quotients of integers, evaluated as intervals.
 - **A stiff problem with a known answer.** y' = −1000 (y − sin t) + cos t with y(0) = 0 has the solution y = sin t. For the crossing of sin t = 1/2 at π/6, orders 10, 20 and 30 in double precision give intervals that contain π/6, of widths 5.4e-13, 6.6e-14 and 2.6e-14. With the section on y itself, order 20 stopped with "possible nontransversal return to the section": the enclosure of y over one step was too wide to decide the sign of y'. The documentation recommends sections "locally orthogonal to the vector field" (`poincare.dox`), and y = 1/2 is not close to that.
-- **Right-hand side.** At 20 states, 12 on the path and 8 off it, CAPD's interval for each of the 6 components contains the value of `reactor.py`: no component is outside in double precision (largest relative width 5.4e-11).
+- **Right-hand side.** At 20 states, 12 on the path and 8 off it, CAPD's interval for each of the 6 components contains the value of `reactor.py`: no component is outside, in double precision (largest relative width 5.4e-11), rescaled in double precision (5.4e-11), or with 100 bits and every falloff term (1.2e-25).
 
 ### What limits it
 
-Not the enclosure on this case: no run lost control of its widths or met the smallest step. The steps are short because of the tolerance, as far as we can tell. In the induction phase they double from order 20 to order 30, which is what a step chosen from the last Taylor term gives at a tolerance of 1e-18. We did not isolate the cause.
+Not the enclosure on this case: no finished run lost control of its widths or met the smallest step. The steps are short because of the tolerance, as far as we can tell. In the induction phase they double from order 20 to order 30, which is what a step chosen from the last Taylor term gives at a tolerance of 1e-18. We did not isolate the cause.
 
 Our own explicit Taylor steps (degree 24, tolerance 1e-16) are longer: about 1.8 µs in the induction phase and 0.26 µs at 77.3 µs, 59 in total. CAPD needs 4 to 35 times as many in double precision, but each is much cheaper: a run to the crossing takes 8 to 12 CPU s, against 11.5 s for our solution and 12 s for our bounds, which are in Python. Our interval is narrower, because we compute with 160 bits.
 
