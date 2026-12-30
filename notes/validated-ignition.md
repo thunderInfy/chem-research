@@ -297,6 +297,23 @@ we changed the steps (the first, third and last), the largest differences moved 
 Cantera can also get the base species from the elements and the energy alone, without our reduction. In doubles this misses them by up to 2e-21 mol/cm³. At the first state CO2 is only 1.4e-32 mol/cm³, so
 the rate of NCO, which is made from it, comes out wrong by a factor of 2.8e7 there, and by 1.8e-7 at the second state. With our amount of CO2 alone put in, NCO agrees to 2e-15 at both. So at these two states the reduction is tested only down to 1e-21 mol/cm³, and not for CO2 itself.
 
+### A blind recomputation
+
+On 2026-12-30 a language model of another family got part 1 of [ignition-model.md](ignition-model.md), with our values and results taken out, and the four mechanism files. It had no web search and none of our code. It wrote its own parser, its own f and its own integrators:
+Radau IIA with 13 stages in 128-bit floats on the full system, and SciPy's BDF on the reduced one as a check. Its answer is in [experiments/vign1/blind](../experiments/vign1/blind/README.md), unchanged.
+
+| Case | Its delay / s | Its error estimate / s | In our proved interval |
+|---|---|---|---|
+| Hydrogen, 1100 K, 1 atm | 7.82903318798869796546422488242e-5 | 8.0e-34 | yes |
+| Methane, 1500 K, 1 atm | 1.10020155838986887224865870004e-3 | 1.2e-32 | yes |
+| Methane, 1500 K, 10 atm | 1.72156346870215747409084399436e-4 | 1.9e-33 | yes |
+
+All 32 values of f and of the base species in section 1.9 of the model note agree to the 25 digits printed there. The largest relative gap is 3.8e-25. `tests/test_vign1_blind.py` checks both comparisons in exact decimals.
+
+What this shows: the text of part 1 is enough to rebuild f, and at these four states our program computes what the text says. At a few places the text left the reader to guess; the file lists them under `choices`, and we have since written the rules down.
+
+What it does not show: it is no second checker. Its delays are floats with error estimates, not proofs. The mechanism files, the constants and the meaning of the model are the same on both sides, so an error there would not be seen. Both sides were written by language models, which can make the same mistake.
+
 ### Reruns with the repaired checker
 
 On 2026-12-29, after the repairs listed in [attack-moving-frame.md](attack-moving-frame.md) (without the one of the hole in the reader, which came later; the certificates were checked again after it, see the top of this note), we ran `check_frame.py` again on both certificates, with 2 processes, Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0) and NumPy 2.5.5:

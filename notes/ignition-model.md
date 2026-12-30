@@ -286,6 +286,8 @@ Third bodies, falloff, Troe and reverse rates all count here. Switching one of t
 **[run]** [tests/test_ignition_model.py](../tests/test_ignition_model.py) holds a second evaluation of f. It was written from the formulas of sections 1.4 to 1.6, for all species and without elimination. It shares the file readers and the number type with `reactor.py`.
 In the four states it agrees with `reactor.py` to a relative 1e-40 in every free variable. The test also checks that state B has the atoms and the energy of the start.
 
+**[run]** Another program was written from part 1 alone, without our code and our values. All 32 values above agree with its result to the printed digits. See "A blind recomputation" in [validated-ignition.md](validated-ignition.md) and [tests/test_vign1_blind.py](../tests/test_vign1_blind.py).
+
 **[run]** `tests/test_ignition_model.py` also compares our second evaluation with Cantera 3.2.0 for GRI-Mech 3.0: states A and B, dT/dt and omega of all 53 species. Cantera reads its own copy of the mechanism, `gri30.yaml`, with its own reader, and computes in doubles with its own constants.
 Relative differences (Cantera minus ours, over ours); `uv run python tests/test_ignition_model.py cantera` prints all 54 for each state:
 
@@ -502,7 +504,7 @@ If one of these is wrong, a printed interval can be false, and neither program w
 
 1. **The constants** R, cal and P0. The files do not state them, and other programs may use other values. The intervals hold for the values in section 1.2 only.
 2. **The meaning of the files**: the default units, Kc with 1 atm, efficiency 1 for unnamed species, the order of the TROE numbers, the powers for a species on both sides, that DUPLICATE rates add, the columns of the species cards. Sections 1.1 to 1.5 state our reading. The hash shows which bytes were read, not that they are the right version of a mechanism.
-3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0 at states A and B, every species, to 1.7e-14. These are tests at single points, in doubles.
+3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0 at states A and B, every species, to 1.7e-14. These are tests at single points, in doubles. A program written from part 1 alone, with its own parser, gives the values of section 1.9 too, to 25 digits.
 4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. That is one point for each mechanism, not a proof.
 5. **The proofs**: those in section 2 of [validated-ignition.md](validated-ignition.md), the equivalence in section 1.6 and the bounds in section 2.2.1. They are written by hand and not checked by a proof assistant.
 6. **FLINT and python-flint**: that every ball contains the exact result, also for series, polynomials and matrix inverses, and that a comparison is true only when it is certain.
