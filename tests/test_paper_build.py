@@ -13,6 +13,7 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
 needs_tectonic = pytest.mark.skipif(shutil.which("tectonic") is None, reason="tectonic is not installed: the build of papers is not tested")
+DOWNLOAD_FAILED = "could not download its TeX files"
 LONG = "a-long-label-" * 12
 GOOD = r"Section~\ref{s} and \cite{k}. \begin{thebibliography}{1}\bibitem{k} A book.\end{thebibliography}"
 
@@ -60,7 +61,15 @@ def test_faults_are_refused(tmp_path, body, message):
     paper(tmp_path, body)
     problem = check.build_papers(tmp_path)["tiny"]
     assert problem and message in problem
-    assert "download" not in problem
+    assert DOWNLOAD_FAILED not in problem
+
+
+@needs_tectonic
+def test_fault_is_not_a_failed_download_with_an_empty_cache(tmp_path):
+    """Needs the network. The report then has lines such as "note: downloading size10.clo" beside the fault."""
+    problem = check.build_paper(paper(tmp_path, r"\nosuchcommand"), {**os.environ, "TECTONIC_CACHE_DIR": str(tmp_path / "cache")})
+    assert "Undefined control sequence" in problem and "note: downloading" in problem
+    assert DOWNLOAD_FAILED not in problem
 
 
 @needs_tectonic
@@ -75,7 +84,7 @@ def test_failed_download_is_named(tmp_path):
     """An empty cache and no network: a proxy on a port where nothing listens."""
     env = {**os.environ, "TECTONIC_CACHE_DIR": str(tmp_path / "cache"), "HTTPS_PROXY": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9"}
     problem = check.build_paper(paper(tmp_path, GOOD), env)
-    assert "could not download its TeX files" in problem
+    assert DOWNLOAD_FAILED in problem
 
 
 def test_missing_tectonic_fails_only_if_there_is_a_paper(tmp_path, monkeypatch, capsys):
