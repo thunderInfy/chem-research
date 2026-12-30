@@ -141,7 +141,7 @@ measured this in floating point before building anything (`growth.py`, `scaling.
 
 - a) one logarithmic norm with the best fixed weights;
 - b) componentwise bounds, as in section 2;
-- c) componentwise bounds in moving orthogonal coordinates, as in Lohner's method.
+- c) componentwise bounds in moving orthogonal coordinates, as in Lohner's method, but turning continuously and not once per step.
 
 Growth up to T0 + 400 K, with each component measured against its own value at that time:
 
@@ -569,37 +569,22 @@ crossings. A start below 1478 K needs the crossing argument of section 1.
 
 ## 6. Earlier work
 
-**We found no precedent in what we read** for a proved interval on an ignition delay, or for a validated integration of a detailed combustion
-mechanism. Several of these sources we know only from the abstract, so this is weak evidence.
+We searched and read for this on 2026-12-30: [prior-art-ignition.md](prior-art-ignition.md) has the sources, quotations, queries and what we could not read.
 
-| Source | What is bounded | Size, stiffness, ignition | Read |
-|---|---|---|---|
-| Scott and Barton 2010 [1] | Componentwise bounds in time for kinetics models over a range of parameters, using reaction invariants | Several case studies; no ignition mentioned | Abstract |
-| Singer and Barton 2006 [2] | Solutions of parameter-dependent ODEs, by differential inequalities | Two examples | Abstract |
-| Neumaier 1993 [3] | Distance to a given approximate solution, by logarithmic norms; aimed at stiff problems | Theory, no numerical results | Introduction |
-| Nedialkov and Jackson 2001 [4] | Interval Taylor and Hermite–Obreschkoff methods, Lohner's coordinates | Says that the error term limits the step on stiff problems even for the implicit formula; no kinetics | Full text |
-| ARCH-COMP 2021 [5] | Reachable sets of the Robertson problem, 3 species, stiff, to t = 40: four tools (Ariadne, CORA, DynIbex, JuliaReach) finish | 22 to 5094 s and 3400 to 123 677 steps; width of x + y + z from 1.2e-9 to 1.4e-3; no temperature, no ignition | Robertson section |
-| Matsue and Takayasu 2019 [6] | Blow-up times of ODEs with exponential nonlinearity, with thermal runaway as motivation | A discretised heat equation; another event and no mechanism | Part |
-| Feyzishendi et al. 2025 [7] | Machine-checked bounds on concentrations in isothermal reactors | Small networks; the authors call the bounds quite broad | Abstract, introduction |
-| Qian and Platzer 2026 [8] | Reachable sets from an untrusted search, checked by a proof checker | Polynomial right-hand sides | Abstract, introduction |
-| Lin and Stadtherr 2006 [9] | ODEs with interval parameters by Taylor models | Bioreactor kinetics, pendulum | Part |
-| Walawska and Wilczak 2015 [10] | Implicit Hermite–Obreschkoff for variational equations | Few variables, not stiff kinetics | Part |
+**The parts of the method are known; the result as a whole we did not find.** No source we read gives a proved interval for the ignition delay of a
+detailed combustion mechanism with its temperature equation, or a validated integration of one. Important texts are still unread, among them the
+full papers of Scott and Barton (2010) and Singer and Barton (2006) and the thesis of Marcowitz (1973).
 
-The method of section 2 is a componentwise differential inequality around an approximate solution, so its parts are known. The closest are [1] for
-kinetics with invariants, [3] for the approximate solution, and [8] for separating search and checker. We did not
-read a paper on VNODE-LP, COSY or Flow* themselves; what we know of them is from the sources above. Adjoint methods estimate the error of a computed
-delay but do not bound it; we saw only titles and abstracts.
+- **Application:** Morozov, Reviznikov and Gidaspov (2025, doi:10.22363/2658-4670-2025-33-2-184-198) give a range of 22 to 29 µs for a hydrogen ignition delay with uncertain rate constants,
+  with 6 species, 8 reactions and the energy equation. It is computed by interpolation between ordinary numerical solutions; we saw no proved error bound.
+- **Argument of section 2:** an approximate solution with componentwise differential inequalities for the error goes back to Hunger (1971) and Marcowitz (1973), as described by
+  Eijgenraam (1981). Scott and Barton (2010) have componentwise bounds for kinetics with invariants.
+- **Moving frame:** Lohner's method renews orthogonal coordinates at each step. Neumaier (1993) allows a transformation that varies in time, and Fazal and Neumaier (2013) compute one, for up to 3
+  variables. We did not find a continuous triangular frame with componentwise bounds.
+- **Separate checker:** Qian and Platzer (arXiv:2611.25303) check traces from untrusted tools, for polynomial right-hand sides with up to 7 variables.
+- **Crossing time:** CAPD (arXiv:2010.07097) proves the times at which a solution crosses a section.
 
-1. J. K. Scott, P. I. Barton, Comput. Chem. Eng. 34 (2010) 717–731, doi:10.1016/j.compchemeng.2009.11.021
-2. A. B. Singer, P. I. Barton, SIAM J. Sci. Comput. 27 (2006) 2167–2182, doi:10.1137/040604388
-3. A. Neumaier, "Global, rigorous and realistic bounds for the solution of dissipative differential equations. Part I: Theory" (1993), arnold-neumaier.at/ms/ode.pdf
-4. N. S. Nedialkov, K. R. Jackson, "Some recent advances in validated methods for IVPs for ODEs" (2001)
-5. L. Geretti et al., ARCH-COMP21 category report: continuous and hybrid systems with nonlinear dynamics (2021), section 3.1
-6. K. Matsue, A. Takayasu, arXiv:1902.01842
-7. Feyzishendi et al., "Formal verification of isothermal chemical reactors", arXiv:2509.01130
-8. Qian, Platzer, "Proof Checking Continuous Reachability", arXiv:2611.25303
-9. Y. Lin, M. A. Stadtherr, validated solution of ODEs with interval parameters, REC 2006
-10. I. Walawska, D. Wilczak, arXiv:1509.07388
+We found no run of a validated integrator on a combustion mechanism, so we do not know how one would do on ours. The note describes a test with CAPD on the hydrogen case.
 
 ## 7. Verdict
 
