@@ -11,7 +11,8 @@ The trial function is f = exp(-a t) p(t, y). A polynomial is a dict {(power of t
 Certificate: {"format": "h2plus-1", "R": "7/5", "even": LEVEL, "odd": LEVEL} with
 LEVEL = {"exponent": "11/10", "terms": [[i, j, c], ...]} for p = sum of c t^i y^j, c integer, j even in "even", odd in "odd".
 
-Exit code 0: both levels enclosed. 1: UNKNOWN for at least one level. 2: certificate refused."""
+Exit code 0: both levels enclosed. 1: UNKNOWN for at least one level. 2: certificate refused, or wrong usage.
+3: internal error, one line on stderr and nothing proven."""
 import json
 import re
 import sys
@@ -188,25 +189,33 @@ def up(x, digits):
     return text[1:] if text[0] == "-" else "-" + text
 
 
-def main(arguments):
+def report(arguments):
+    """(exit code, text). Prints nothing, so that no bound appears before every number is computed and formatted."""
     if len(arguments) != 1:
-        print("usage: h2plus_check.py CERTIFICATE", file=sys.stderr)
-        return 2
+        return 2, "usage: h2plus_check.py CERTIFICATE"
     try:
         with open(arguments[0], "rb") as file:
             R, even, odd = read(file.read(MAX_BYTES + 1))
     except (Refused, OSError) as error:
-        print(f"REFUSED: {error}", file=sys.stderr)
-        return 2
+        return 2, f"REFUSED: {error}"
     bounds = [enclose(p, a, R, parity) for parity, (a, p) in enumerate((even, odd))]
-    print(f"H2+ at R = {R} bohr, electronic energy without 1/R, hartree")
+    rows = [f"H2+ at R = {R} bohr, electronic energy without 1/R, hartree"]
     for name, bound in zip(("even", "odd"), bounds):
-        print(f"{down(bound[0], 14)} <= lowest {name} level <= {up(bound[1], 14)}" if bound else
-              f"lowest {name} level: UNKNOWN, the energy of the vector is not below {SEPARATOR}")
+        rows.append(f"{down(bound[0], 14)} <= lowest {name} level <= {up(bound[1], 14)}" if bound else
+                    f"lowest {name} level: UNKNOWN, the energy of the vector is not below {SEPARATOR}")
     for name, value in zip(("e0", "rho"), shifts(R, *bounds)):
-        print(f"{name}: any number <= {down(value, 10)} is allowed" if value is not None else f"{name}: UNKNOWN")
-    print(ASSUMPTIONS)
-    return 0 if all(bounds) else 1
+        rows.append(f"{name}: any number <= {down(value, 10)} is allowed" if value is not None else f"{name}: UNKNOWN")
+    return 0 if all(bounds) else 1, "\n".join([*rows, ASSUMPTIONS])
+
+
+def main(arguments):
+    try:
+        code, text = report(arguments)
+        print(text, flush=True)
+    except Exception as error:
+        print(f"INTERNAL ERROR, nothing proven: {error!r}", file=sys.stderr)
+        return 3
+    return code
 
 
 if __name__ == "__main__":

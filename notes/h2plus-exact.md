@@ -15,7 +15,7 @@ A lower bound for H2 needs a number e₀ below H2 without the electron repulsion
 | 7/5 | −1.8542527705 | −1.0699835281 |
 | 2 | −1.7052684290 | −1.1026342145 |
 
-So e₀ = −1.854254 and ρ = −1.069984, used in [`two-electron-scoping.md`](two-electron-scoping.md) as estimates, are proven to be allowed at R = 7/5.
+So e₀ = −1.854254 and ρ = −1.069984, first used in [`two-electron-scoping.md`](two-electron-scoping.md) as estimates, are proven to be allowed at R = 7/5.
 The checker takes 0.4 s of CPU time per certificate.
 
     python3 -I experiments/twoel/h2plus_check.py experiments/twoel/certificates/h2plus-R1.4.json
@@ -77,7 +77,7 @@ Both numbers need lower ends only. The checker prints them rounded down, and the
 
 | test | result |
 |---|---|
-| quadrature, three small vectors | E agrees to 1e-7 (relative) or better. The variance bound is 22.4, 8.5 and 14.6 times the variance |
+| quadrature, five small vectors | E agrees to 1e-7 (relative) or better. The variance bound is 22.4, 8.5, 14.6, 9.4 and 2.7 times the variance |
 | exact case: e^(−r_A−r_B), with −2(1 − y²)/D added to h | E = −2 and V = 0 exactly |
 | exact case: one nucleus, e^(−r_A) | residual zero in every power of y the truncation leaves complete |
 | published level at R = 2 | Liu's value enclosed; −1.1026342145 agrees to its last digit |
@@ -93,14 +93,17 @@ The interval at R = 2 is narrower than the rounding of −1.1026342145. That num
 | separator −0.4 or −0.6 | vectors with E = −0.470 (must be UNKNOWN) and −0.547 (must not); the value of ρ |
 | the same in Temple's formula only | comparison with the formula written out in the test |
 | variance integral without the 1/D that the volume element leaves | quadrature: the "bound" is 0.68 of the variance for the vector concentrated at the nuclei |
-| norm in the variance without D; term with c² missing | only the recorded ratios 22.4, 8.5, 14.6 |
+| term with c² missing | quadrature: 0.18 of the variance for (535 y + 24 y³ − 1000 t y) e^(−t/2) |
+| norm in the variance without D | quadrature: 0.75 of the variance for an odd vector of seven terms with exponent 14, at the nuclei |
 
-With the separator at −0.6 the intervals are wider and still valid; at −0.4 they are narrower and nothing proves them. The last row is weaker than the rest: on these vectors the slack in step 5 hides both errors, so no computed variance is violated.
+With the separator at −0.6 the intervals are wider and still valid; at −0.4 they are narrower and nothing proves them. The vectors of the last two rows were found by a search; on the first three vectors the slack in step 5 hides both errors.
+
+Exit codes: 0 both levels enclosed, 1 UNKNOWN, 2 refused or wrong usage, 3 internal error. The report is built before anything is printed.
 
 ## Limits
 
-- The factor 8 to 22 in the variance bound is the price of step 5. It costs width, not validity. For the final vectors the ratio was not measured.
+- The factor 3 to 22 in the variance bound is the price of step 5. It costs width, not validity. For the final vectors the ratio was not measured.
 - **UNKNOWN speaks about the vector, not the level.** We expected the odd level to rise above −1/2 at small R. It does not at R = 1/10: the vector (1 + t)y with a = 1/20 proves it is below −0.5006. A poorer vector, p = y,
   has E > −1/2 there and gets UNKNOWN; both are tests. For R → 0 first-order perturbation of the 2p level of He⁺ gives −1/2 − R²/15 (−0.50067 at R = 1/10), so Temple's bound stays possible but the gap σ − E closes [estimate].
 - Other R need a new certificate: about 2 minutes on a busy machine with `h2plus_find.py`.
-- Nothing here bounds H2 itself.
+- Nothing here bounds H2 itself. [`h2-exact.md`](h2-exact.md) does, with e₀ and ρ from this checker.

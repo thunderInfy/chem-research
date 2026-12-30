@@ -44,8 +44,12 @@ def rational_vector(terms):
 
 SMALL = [(F(7, 5), F(11, 10), 0, rational_vector({(0, 0): 10, (0, 2): 3, (1, 0): 1, (1, 2): -1})),
          (F(2), F(6, 5), 1, rational_vector({(0, 1): 10, (0, 3): 1, (1, 1): 3})),
-         (F(7, 5), F(6), 0, rational_vector({(0, 0): 1}))]                # concentrated at the nuclei, where D < 1
-RATIOS = (22.381, 8.4542, 14.633)        # variance bound / variance: not needed to be this large, but a change must be noticed
+         (F(7, 5), F(6), 0, rational_vector({(0, 0): 1})),                # concentrated at the nuclei, where D < 1
+         # Found by a search. Without the term c^2/D the "bound" of the fourth is 0.18 of its variance, and with a norm without the
+         # factor D that of the fifth is 0.75 of its variance. So these two errors break the inequality, not only the recorded ratio.
+         (F(7, 5), F(1, 2), 1, rational_vector({(0, 1): 535, (0, 3): 24, (1, 1): -1000})),
+         (F(7, 5), F(14), 1, rational_vector({(0, 1): 2, (0, 3): 27, (0, 5): 53, (0, 7): -456, (0, 9): 318, (1, 1): 350, (1, 3): -1000}))]
+RATIOS = (22.381, 8.4542, 14.633, 9.3568, 2.6660)        # variance bound / variance: not needed to be this large, but a change must be noticed
 
 
 def by_quadrature(R, a, parity, p):
@@ -63,7 +67,7 @@ def by_quadrature(R, a, parity, p):
         weight.append((2 * 2 * pi * rr[:, None] ** 2 * (w * (hi - lo) / 2)[:, None] * (1 - low)[:, None] / 2 * w).ravel())
     r, u, weight = map(np.concatenate, (r, u, weight))
     s = np.sqrt(r * r + R * R + 2 * r * R * u)                            # rB
-    h = 4e-3
+    h = min(4e-3, 0.02 / a)                                               # the step of the differences
 
     def f(ra, rb):
         t, y = (ra + rb) / R - 1, (ra - rb) / R
@@ -167,8 +171,8 @@ MUTANTS = {                              # error: (text, replacement, the probes
     "separator -0.4 in Temple only": ("variance / (SEPARATOR - energy)", "variance / (Fraction(-2, 5) - energy)", {"separator"}),
     "separator -0.6 in Temple only": ("variance / (SEPARATOR - energy)", "variance / (Fraction(-3, 5) - energy)", {"separator"}),
     "variance: 1/D missing": (RETURN, "q = add(hp, times(-energy, dp)); return energy, integral(mul(q, q), a) / norm", {"quadrature", "ratio"}),
-    "variance: norm without D": (RETURN, RETURN.replace("/ norm", "/ integral(mul(p, p), a)"), {"ratio"}),
-    "variance: term c^2/D missing": (RETURN, "return energy, rest / norm", {"ratio"}),
+    "variance: norm without D": (RETURN, RETURN.replace("/ norm", "/ integral(mul(p, p), a)"), {"quadrature", "ratio"}),
+    "variance: term c^2/D missing": (RETURN, "return energy, rest / norm", {"quadrature", "ratio"}),
 }
 
 
@@ -286,7 +290,7 @@ def test_swapped_parity_is_refused(tmp_path, capsys):
     c = cert()
     c["even"], c["odd"] = c["odd"], c["even"]
     assert run(tmp_path, c) == 2
-    assert "wrong parity" in capsys.readouterr().err
+    assert "wrong parity" in capsys.readouterr().out
 
 
 def level(**change):
@@ -342,13 +346,25 @@ MALFORMED = {
 def test_malformed_file_is_refused(tmp_path, capsys, fault):
     assert run(tmp_path, MALFORMED[fault]) == 2
     out, err = capsys.readouterr()
-    assert err.startswith("REFUSED: ") and not out
+    assert out.startswith("REFUSED: ") and not err
 
 
 def test_missing_file_and_missing_argument(tmp_path, capsys):
     assert check.main([str(tmp_path / "none.json")]) == 2
     assert check.main([]) == 2
-    assert not capsys.readouterr().out
+    out, err = capsys.readouterr()
+    assert out.startswith("REFUSED: ") and "usage: " in out and not err
+
+
+@pytest.mark.parametrize("broken", ["enclose", "shifts", "up", "down"])
+def test_internal_error_has_its_own_exit_code_and_prints_no_bound(monkeypatch, capsys, broken):
+    """1 is UNKNOWN, a statement about the vector. An exception, also a late one while a number is formatted, must not look like it."""
+    def fail(*_):
+        raise ZeroDivisionError("seeded")
+    monkeypatch.setattr(check, broken, fail)
+    assert check.main([str(FILES[F(7, 5)])]) == 3
+    out, err = capsys.readouterr()
+    assert not out and err.startswith("INTERNAL ERROR, nothing proven: ") and err.count("\n") == 1
 
 
 def test_search_writes_an_accepted_certificate(tmp_path, monkeypatch):
