@@ -38,11 +38,12 @@ They differ between programs. An internal error is an exception that the program
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.h2_depth_check` | proven, if the report is complete | UNKNOWN | list or certificate REFUSED; missing file; wrong usage | internal error, also a process that dies |
 | `chemcert.twoel.hehp_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the five in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -80,6 +81,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
 | [Two lowest levels of HeH2+](#two-lowest-levels-of-heh2) | interval | `chemcert.twoel.heh2plus_check` |
 | [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
+| [Well depth of H2](#well-depth-of-h2) | interval | `chemcert.twoel.h2_depth_check` |
 | [Ground state of HeH+ at one distance, and He + H+ -> HeH+](#ground-state-of-heh-at-one-distance-and-he--h---heh) | interval | `chemcert.twoel.hehp_check` |
 | [An energy of He, Li+, H2 or HeH+ stated by someone else](#an-energy-of-he-li-h2-or-heh-stated-by-someone-else) | verdict | `chemcert.molecule_claim` |
 
@@ -540,18 +542,33 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 ### Ground state of H2 at one distance
 
-- **Names in the code:** `h2-1`
+- **Names in the code:** `h2-1`, `h2-2`
 - **Meaning:** For two electrons and two fixed protons at the rational distance R of the certificate, without relativity, the lowest energy lies in the interval given. The repulsion 1/R of the protons is included.
-- **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. We have one certificate, for R = 7/5 bohr.
-- **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. It is not a bound for the molecule in nature.
+- **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. The one for R = 7/5 bohr has the format h2-1. In h2-2 the repulsion may be s/r12 with 0 < s ≤ 1; for s < 1 the answer is a lower bound only. We have twelve certificates in h2-2, four of them with s < 1, for [the well depth](#well-depth-of-h2).
+- **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. For s < 1 the energy of the vector is no upper bound. It is not a bound for the molecule in nature.
 - **Program:** `src/chemcert/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
 - **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/source.py`
-- **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`
+- **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`, `experiments/h2_depth/find.py`
 - **Outside packages:** `python-flint`
-- **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md).
-- **Read by:** us, and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers.
+- **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md). For s < 1: P5 in [h2-well-depth.md](h2-well-depth.md#1-proofs).
+- **Read by:** for h2-1, us and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers. It did not see the format h2-2.
 - **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).
+
+### Well depth of H2
+
+- **Names in the code:** `h2-depth-1`
+- **Meaning:** For two electrons and two protons held fixed, without relativity, let E₀(R) be the lowest energy at distance R, 1/R included. The well depth D_e = −1 − inf E₀(R), over all R > 0, lies in the interval given.
+- **Answer:** an interval, with PROVEN or UNKNOWN. A list or a certificate that is not of the right form is REFUSED. We have one list: 0.174473699 ≤ D_e ≤ 0.174763064 hartree.
+- **What it does not say:** This is not the dissociation energy D_0, which contains the zero-point motion of the nuclei, and not a measured number. The program does not say at which distance the energy is lowest; the R that it prints is where its own lower bound is lowest.
+- **Program:** `src/chemcert/twoel/h2_depth_check.py`; [how to run it](h2-well-depth.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_depth_check.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/twoel/he_check.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/h2_depth/find.py`, `experiments/h2_depth/cost.py`, `experiments/h2_depth/scan.py`, `experiments/h2_depth/ion.py`, `experiments/twoel/h2plus_find.py`, `experiments/twoel/h2_find.py`, `experiments/twoel/he_find.py`
+- **Outside packages:** `python-flint`
+- **Proof:** P1 to P8 in [h2-well-depth.md](h2-well-depth.md#1-proofs), with those of [H2 at one distance](#ground-state-of-h2-at-one-distance), [H2+](#two-lowest-levels-of-h2) and [the helium atom](#ground-state-of-a-two-electron-atom).
+- **Read by:** nobody but the authors has read P1 to P8.
+- **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
+- **Not printed:** the textbook theorems that the proofs use (self-adjointness, min-max, the spectral theorem, positivity of the ground state).
 
 ### Ground state of HeH+ at one distance, and He + H+ -> HeH+
 

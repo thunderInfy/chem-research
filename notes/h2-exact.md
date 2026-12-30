@@ -4,7 +4,7 @@ For two electrons and two fixed protons at the distance R = 7/5 bohr, Coulomb fo
 
     −1.174714099 ≤ E₀ ≤ −1.174473699 hartree      (width 0.2404 mHa).
 
-`src/chemcert/twoel/h2_check.py` (390 lines) proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
+`src/chemcert/twoel/h2_check.py` (398 lines) proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
 
 | quantity | value | quantity | value |
 |---|---|---|---|
@@ -102,6 +102,7 @@ It is symmetric in space, so with a singlet spin function it is also the ground 
 Proof: section 2 of [`two-electron-scoping.md`](two-electron-scoping.md). Its hypotheses are u ∈ S in the domain (section 2 here), H − e₀ ≥ 1/r12 (from H₀ ≥ e₀), τ < ∞ and E < ρ.
 *Why balls may be inserted.* e₀ and ρ are exact rationals. The true E and τ of this u are single numbers inside their balls. The theorem is applied to them; ball arithmetic encloses the value of the formula at them, so the lower end of the result is a bound. No monotonicity is used. `a > 0` and `a < nu` are true for balls only if they hold for all numbers in them; otherwise the answer is UNKNOWN. Likewise J > 0 must be certain before anything is divided by it.
 Printed numbers are rounded outwards, e₀ and ρ down.
+**Format h2-2** has a field s, 0 < s ≤ 1, and the repulsion s/r12 in H. The lower bound then has τ/s in place of τ (proof: P5 in [`h2-well-depth.md`](h2-well-depth.md)), and for s < 1 there is no upper bound. With s = 1 it is this proof.
 
 Exit codes: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error. The report is complete before anything is printed; only code 0 comes with an interval.
 
@@ -146,7 +147,7 @@ Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full ce
 
 ## 10. Limits
 
-- One R, one state. The supplied certificate is for R = 7/5 only; for another R one has to supply another one, with its own H2+ part. The proof does not change. What a bound for all R would need: [`h2-well-depth.md`](h2-well-depth.md).
+- One R, one state. This interval is for R = 7/5 only; another R needs another certificate, with its own H2+ part. The proof does not change. For eleven more distances there are certificates that serve the bound for all R: [`h2-well-depth.md`](h2-well-depth.md).
 - With ρ at the true second level the width would be about three times smaller [estimate]. A lower ρ is the price of an elementary proof.
 - The proof was written by the authors of the code. A language model that saw only the checker, the certificate and the notes has read them. It found the interval justified and several statements too broad or incomplete; these are corrected here (2026-12-30). What it did not check is in [`claims.md`](claims.md#ground-state-of-h2-at-one-distance).
 - H2 is the easy case: the series stops and one integration remains because there are two centres and two electrons. This reduction of the integrals uses prolate coordinates, and we have none for a third centre. The weighted inequality of section 7 is more general: it holds wherever its hypotheses do.

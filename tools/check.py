@@ -6,7 +6,7 @@ Needs uv, and PyPI for packages that are not cached. Tests of downloaded files a
 cache/ lacks the file (see tools/fetch.py).
 
 The tests run in 2 pytest processes. The environment variable CHECK_PROCESSES sets another number, or "auto" for one
-per core. A test may start processes of its own: the largest certificate of experiments/band1 uses 3. The slowest tests and
+per core. A test may start processes of its own: the largest certificate of experiments/band1 and the well depth of H2 use 3. The slowest tests and
 fixtures ("setup") are listed at the end, so that a jump in the time shows in the log of the run that caused it.
 
 Beside the tests, every papers/*/main.tex is built with tectonic, from a copy of its directory alone, so a file from elsewhere in the

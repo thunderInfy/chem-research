@@ -1,20 +1,22 @@
-# The well depth of H2: is a proven upper bound within reach?
+# A proven interval for the well depth of H2
 
-E₀(R) is the ground-state energy of H2 with nuclei fixed at the distance R, 1/R included, in hartree; D_e = −1 − inf_{R>0} E₀(R). This is not the measured D₀, which contains the zero-point motion.
-From [`h2-exact.md`](h2-exact.md), −1.174714099 ≤ E₀(7/5) ≤ −1.174473699, hence D_e ≥ 0.174473699. An upper bound for D_e needs a lower bound for E₀(R) at every R.
+E₀(R) is the ground-state energy of H2 with nuclei fixed at the distance R, 1/R included, in hartree and bohr, without relativity; D_e = −1 − inf_{R>0} E₀(R). Then
 
-**Result: GO.** A proven upper bound on D_e is within reach with the tools we have. No such bound is proven here: section 1 is proven, the energies behind sections 2 and 3 are floats or exact runs without a certificate.
+    0.174473699 ≤ D_e ≤ 0.174763064 hartree      (width 0.2894 mHa, or 0.18 kcal/mol).
 
-| rule fixed before the work | found | |
-|---|---|---|
-| the argument for all R > 0 holds in full | yes, after two additions to the ideas: a weaker repulsion (P5) and an explicit bound for R ≥ 33 (P7) | proven |
-| at most 25 distances for a width of 1.6 mHa (1 kcal/mol) | 14, width 0.83 mHa; 16 give 0.39 mHa, below the 0.5 asked for | float |
-| search at most 10 CPU h, check at most 2 CPU h | below 1 h, about 5 min | estimate from timed runs |
-| gap condition met at each distance that needs Temple's bound | yes at all 11, of which 5 need s < 1 | float, and exact runs |
+    uv run python -m chemcert.twoel.h2_depth_check src/chemcert/twoel/certificates/h2-depth.json
 
-With the 14 distances the statement would be 0.174473 ≤ D_e ≤ 0.175299. The plan lowers every float bound by 0.1 mHa first.
-Labels: *proven*; *float* (double precision, sampled integrals, no error bound); *exact run* (the ball arithmetic of our checker, but no certificate that a checker accepts); *estimate*.
-The proofs were committed before any computation for the distances or the costs.
+This command proves it, or prints UNKNOWN. It takes about 4 minutes of CPU time; in three processes it took 2 min 23 s on a busy machine. **D_e is not D₀**, which contains the zero-point motion, and not a measured number: the nuclei are fixed, and relativity and radiation are left out.
+The lower end is an upper bound on E₀(7/5), from [`h2-exact.md`](h2-exact.md). The upper end needs a lower bound for E₀(R) at every R > 0. Section 1 gets it from lower bounds at finitely many R, and the checker computes those from certificates.
+The best energies in the literature, without a proven error, give D_e = 0.17447593 (K. Pachucki, arXiv:1007.0322). That is inside, 2 µHa above the lower end; so nearly all of the width comes from the lower bound on the curve.
+
+| rule fixed before the work | found |
+|---|---|
+| width at most 1.6 mHa (1 kcal/mol) | 0.289 mHa |
+| aim: at most 0.5 mHa | met |
+| at most 25 distances, at most 10 CPU h of search | 16 and two free ends, 112 CPU s |
+
+**Nobody but the authors has read the proofs in section 1.** Until someone has, the interval rests on them.
 
 ## 1. Proofs
 
@@ -58,60 +60,59 @@ On the support of J_A, z ≤ w and r_B ≥ R/2 − w; there −Δ/2 − 1/r_A �
 With w = R/6: b(R) ≥ −1 − 5/R − 9π²/(4R²). The right side increases with R and at R = 33 it is above −1 − 0.1720. So **E₀(R) > −1.1720 for all R ≥ 33**, with no computation.
 
 **P8. The whole half line [proven].** Let 0 < R₁ < … < R_n with proven L_i ≤ E₀(R_i), where L_i may come from P3, P5, P6 or P7. If R₁ ≤ 0.578 and R_n ≥ 33, then inf_R E₀(R) ≥ min(−1.17447, the chord minima of P2 over all neighbours), and D_e ≤ −1 − this number.
-Whether the number is good enough depends on the list of distances: section 2.
+The checker does not use the constant −1.17447: it takes P3 at R₁ and P7 at R_n, which hold on (0, R₁] and [R_n, ∞), into the minimum. How good the number is depends on the list of distances: section 2.
 
-## 2. Which bound at which distance [float]
+## 2. The distances and their bounds [proven, given section 1]
 
-`plan.py` picks, for each number n of computed distances, the list from a grid of 45 candidates whose smallest chord minimum is largest.
+Output of the command. "Chord" is the minimum of the bound P2 between this R and the next one; every number is rounded down.
 
-| n | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-|---|---|---|---|---|---|---|---|---|---|
-| bound on inf E₀ | −1.194439 | −1.185421 | −1.181936 | −1.179136 | −1.176674 | −1.175299 | −1.175100 | −1.174864 | −1.174799 |
-| width of D_e, mHa | 19.97 | 10.95 | 7.46 | 4.66 | 2.20 | 0.83 | 0.63 | 0.39 | 0.33 |
+| R | from | s | functions | E₀(R) ≥ | chord ≥ |
+|---|---|---|---|---|---|
+| 0.46 | P3, for all smaller R too |  |  | −0.729846537 | −1.122781478 |
+| 0.9 | P5 | 1 | 138 | −1.083717588 | −1.167759478 |
+| 1.2 | P5 | 1 | 138 | −1.164978765 | −1.172402392 |
+| 1.3 | P5 | 1 | 138 | −1.172388271 | −1.174006606 |
+| 1.35 | P5 | 1 | 138 | −1.174004669 | −1.174695682 |
+| 1.4 | P5 | 1 | 138 | −1.174517191 | −1.174696831 |
+| 1.45 | P5 | 1 | 138 | −1.174099870 | **−1.174763064** |
+| 1.6 | P5 | 1 | 138 | −1.168636230 | −1.170691116 |
+| 2 | P5 | 1 | 138 | −1.138243476 | −1.160881088 |
+| 3 | P5 | 0.9 | 186 | −1.093881923 | −1.152787511 |
+| 4 | P5 | 0.55 | 186 | −1.145324053 | −1.171113732 |
+| 5 | P5 | 0.28 | 186 | −1.163376296 | −1.173163686 |
+| 6 | P5 | 0.14 | 186 | −1.163544306 | −1.166188459 |
+| 7 | P6, H2+ only |  |  | −1.154045233 | −1.164599394 |
+| 10 | P6, H2+ only |  |  | −1.101177819 | −1.139684658 |
+| 16 | P6, H2+ only |  |  | −1.062572751 | −1.094443665 |
+| 24 | P6, H2+ only |  |  | −1.041680337 | −1.172924167 |
+| 33 | P7, for all larger R too |  |  | −1.171906897 |  |
 
-The list for 1.6 mHa. "Exact run" is the bound from ball arithmetic at the same R and s, with H2+ levels enclosed by the functions of `h2plus_check.py`; "slack" is how much this one bound could be lower, the others unchanged, before 1.6 mHa is missed.
+The smallest number is the chord from 1.45 to 1.6, near R = 1.4844. It alone sets the upper end of D_e. The next two, from 1.35 to 1.45, are 0.07 mHa higher.
+All 16 certificates planned were accepted, and none was replaced. Each bound lies 0.08 to 0.23 mHa above the value in the plan, which had been lowered by 0.1 mHa for safety.
+From R = 3 on the bounds are far below E₀: by 37 mHa at 3 and by 163 mHa at 6, compared with the reference energies. That does no harm as long as the chords stay above the lowest one.
 
-| R | from | s | functions | bound used in the plan | exact run | chord minimum to the next R | slack, mHa |
-|---|---|---|---|---|---|---|---|
-| 0.46 | P3, free |  |  | −0.729847 |  | −1.122887 | > 99 |
-| 0.9 | P5 | 1 | 138 | −1.083830 | −1.083716 | −1.167863 | 43.10 |
-| 1.2 | P5 | 1 | 138 | −1.165080 | −1.164979 | −1.175100 | 3.65 |
-| 1.35 | P5 | 1 | 138 | −1.174110 | −1.174005 | −1.174799 | 1.22 |
-| 1.4 | P5 | 1 | 138 | −1.174620 | −1.174517 | −1.175299 | 1.13 |
-| 1.5 | P5 | 1 | 138 | −1.173000 | −1.172900 | −1.175228 | 1.16 |
-| 1.8 | P5 | 1 | 138 | −1.155250 | −1.155152 | −1.166442 | 2.72 |
-| 2.5 | P5 | 0.95 | 186 | −1.115260 | −1.115165 | −1.155250 | 20.91 |
-| 3.5 | P5 | 0.7 | 186 | −1.128270 | −1.128171 | −1.165642 | 29.53 |
-| 4.5 | P5 | 0.4 | 186 | −1.157620 | −1.157520 | −1.172797 | 7.58 |
-| 5.5 | P5 | 0.2 | 186 | −1.163560 | −1.163396 | −1.170101 | 5.11 |
-| 6.5 | P5 | 0.09 | 186 | −1.160500 | −1.160307 | −1.168728 | 10.36 |
-| 9 | P6, H2+ only |  |  | −1.113602 |  | −1.174879 | 2.54 |
-| 16 | P6, H2+ only |  |  | −1.062673 |  | −1.094548 | 1.94 |
-| 24 | P6, H2+ only |  |  | −1.041780 |  | −1.172930 | 33.22 |
-| 33 | P7, free |  |  | −1.171907 |  |  | 3.31 |
+## 3. What the checker does
 
-- *Accuracy needed.* About 1 mHa from 1.35 to 1.5, 2 to 4 mHa at 1.2, 1.8, 9 and 16, more elsewhere. These are slacks for one bound at a time; if all bounds are lowered by the same amount, 0.77 mHa is allowed.
-- *For 0.5 mHa:* 0.9, 1.2, 1.3, 1.35, 1.4, 1.45, 1.6, 2 with s = 1; 3, 4, 5, 6 with s = 0.9, 0.55, 0.28, 0.14; 7, 10, 16, 24 from H2+ alone; free ends 0.46 and 33. Slack 0.15 to 0.44 mHa from 1.35 to 1.6, at least 2 mHa elsewhere (`plan.txt`).
-- *Limit of this grid:* 0.33 mHa. What remains is the lower bound at 1.4 (0.15 mHa with the margin) and the chords next to it (loss about 0.1 h² hartree at spacing h).
+`h2_depth_check.py` reads a list: names of certificate files, a distance for each, and the two ends. There is no energy in it.
+- *Every bound is computed* from its certificate by `h2_check.py` (P5), `h2plus_check.py` (P6) or `he_check.py` (helium, for P3). Each file is read once. π in P7 is a ball. The bounds are then fractions, and so is all arithmetic with chords.
+- *Refused:* distances that do not increase strictly, a left end above 0.578, a right end below 33, a certificate for another R than the list says, a nuclear charge other than 2, an s outside (0, 1].
+- *UNKNOWN:* if the bound of any certificate in the list cannot be proven, there is no interval at all.
+- *s < 1 gives no upper bound*, as part of the repulsion is missing. `h2_check.py` prints none, and the depth checker refuses such a file as the source of the upper bound.
+- *Left out, a distance costs width and not truth:* the chord then spans the gap.
+- *Processes:* each certificate is one job. The result does not depend on their number, and a process that dies ends the program with an internal error.
 
-## 3. What one more distance costs
+**Why an excited level of H2+ cannot pass as the lowest one.** At R = 11/2 the search `h2plus_find.py`, started at −2, finds an even level near −0.31; the lowest one is −0.699. The checker does not ask which level a vector is meant for.
+In each parity every level but the lowest is ≥ −1/2, for every R > 0 ([`h2plus-exact.md`](h2plus-exact.md), step 1). `enclose` answers only if the energy of the vector is below −1/2, and then Temple's inequality with this separator bounds the *lowest* level, whatever the vector looks like. A vector near an excited level has an energy above −1/2, and the answer is UNKNOWN. A poor mixture below −1/2 gives a true bound that is wide.
 
-*What depends on R.* The proofs and the integral formulas do not. The two H2+ levels, the exponent and the vector do. Three things change with R:
-- The room for Temple's bound with s = 1, ρ − E₀(R), shrinks: 0.19 at R = 0.9, 0.10 at 1.4, 0.036 at 2, 0.0001 at 2.5 for the trial energy, and none at 3 [float]. At 2.5 the bound is 28 mHa wide and useless. **So the s = 1 bound works up to about R = 2.2**; with s = 0.95 the width at 2.5 is 0.17 mHa.
-- From R between 3 and 3.5 on, ρ comes from two electrons in the odd level, and ρ − e₀ = 2(o − g) closes: 0.29 at 3.5, 0.064 at 5.5, 0.028 at 6.5. With smaller s the bound loses the repulsion it leaves out, and its width grows: 0.3 mHa at 3.5, 1.6 at 4.5, 5.5 at 5.5, 14 at 6.5. The chords there have room for it.
-- b(R) of P6 alone passes −1.1745 near R = 6.4, so from 7 on H2+ is enough, and H2+ is cheap.
-
-*Timed, one distance, CPU s on this machine:* H2+ search 3 to 7, H2+ check 0.3 to 0.6; vector search 5 (138 functions) to 6.5 (186); E and τ in ball arithmetic 19 to 25. All 11 exact runs: `cost.txt`. Ball radii are at most 4e-7 in τ (R = 0.9) and far smaller elsewhere.
-*Total [estimate].* Check: 11 × 25 s + 14 × 0.5 s, about 5 min. Search: the whole scan of 28 distances with several s took 205 s; with finer grids of exponents and s, below 1 h.
-*Floats against exact runs.* E agrees within 1e-5 up to R = 5.5 and within 5e-5 at 6.5, the bounds within 1e-4; no plan value lies above its exact run. With the exact runs in place of the floats and no margin the width would be 0.72 mHa.
-
-*Needed for the proof itself (none of it done):* a certificate format with s, and τ/s in the bound (`h2_check.py` fixes s = 1 today; 186 functions are within its limit of 200); H2+ certificates at 14 distances, where `h2plus_find.py` must start near the energy, because from its present start it finds a wrong level at 5.5; a small checker for chords, P3 and P7 in fractions; an independent reading of P1 to P8.
+*Cost.* Search, `experiments/h2_depth/find.py`: 112 CPU s for all 16, of which 8 to 9 s for each with two electrons and about 3 s for H2+ alone. Check: 246 CPU s, 2 min 23 s in three processes while other jobs were running. The certificates have 145 kB together.
+*Why these distances.* `plan.py` picked them from a grid of 45 candidates, with float bounds (`plan.txt`). In that plan 14 distances give a width of 0.83 mHa, 16 give 0.39 and 17 give 0.33; more from this grid do not help. The width that remains comes mostly from the chords near the minimum, which lose about 0.1 h² hartree at spacing h; the bound at 1.4 itself is 0.04 mHa below the reference energy.
+*Where s = 1 stops.* Temple's bound needs E_s < ρ. For s = 1 the room ρ − E₀(R) shrinks from 0.10 at R = 1.4 to 0.036 at 2 and is gone at 3 [float], hence s < 1 from 3 on. From 7 on H2+ alone is enough.
 
 ## 4. Mistakes and gaps in the ideas we started from
 
 - Concavity and small R are right as stated; no minimiser is needed. The loss of 3.3 and 2.5 mHa in [1.2, 1.4] and [1.4, 1.6] is confirmed from reference energies.
 - H2+ alone from R near 6 on: from about 6.4, since b(6) = −1.1906. More important, *joining* b to the s = 1 bound fails: between 2.2 and 6.4 neither works, and the best chord across the gap falls to −1.51 [float]. P5 with s < 1 fills it.
-- Localisation with an error c/R²: the tail of the other nucleus costs a multiple of 1/R, so P7 has −5/R where the truth is −1/R. It suffices, as b only has to stay above −1.1745, but only from R = 33 (b itself is far better), so three H2+ points (9, 16, 24) are spent on reaching 33.
+- Localisation with an error c/R²: the tail of the other nucleus costs a multiple of 1/R, so P7 has −5/R where the truth is −1/R. It suffices, as b only has to stay above −1.1745, but only from R = 33 (b itself is far better), so three H2+ points (10, 16, 24) are spent on reaching 33.
 
 ## 5. Prior art (`office search`, `office extract`, 30 December 2026)
 
@@ -123,12 +124,22 @@ The list for 1.6 mHa. "Exact run" is the bound from ball arithmetic at the same 
 - *Not found:* a proven upper bound on D_e, a proven lower bound on the H2 curve for all R, or a statement of P1 for a molecule. A few searches are no proof of absence.
 - Reference energies, used only for comparison and in a test: J. S. Sims and S. A. Hagstrom, J. Chem. Phys. 124, 094101 (2006); minimum −1.17447593 at R = 1.4011, K. Pachucki, arXiv:1007.0322.
 
-## 6. Not checked
+## 6. Tests and limits
 
-- The proofs were read by nobody but their author. P5 with s < 1 and P7 are not in `h2-exact.md` and need a second reading before anything rests on them.
-- No certificate was written for any R other than 7/5. The exact runs share the code of `h2_check.py`, so an error there would show in both; the checker was tested at R = 7/5, not at the exponents and distances used here.
-- At R = 9, 16 and 24 the H2+ levels come from the interval functions of the checker, but the vectors were not kept. The float H2+ program fails beyond R of about 14 and was not used there.
-- The list is best on our grid only; exponents and s were not optimised, so fewer distances may do.
-- The CPU times are from one machine. The checker's memory use was not measured.
+`tests/test_h2_depth_check.py` runs the whole check and compares each bound with the table. It also tries the ways to cheat named in section 3. Errors put into copies of the two programs are noticed:
 
-Files: `experiments/h2_depth/` (`chords.py` in fractions; `ion.py`, `scan.py`, `scan_all.py` floats; `cost.py` exact runs; `plan.py` the lists; `.txt` their output), `tests/test_h2_depth.py`.
+| error | noticed by |
+|---|---|
+| τ in place of τ/s; full repulsion in E_s; an upper bound returned for s < 1 | `test_h2_check.py`: P5 applied to the printed e₀, ρ, E_s and τ |
+| maximum over the pieces in place of the minimum; R E₀ in place of R² E₀; minimum of the chord outside its piece; ends of the piece alone | chords by hand, and `chords.py` |
+| P7 rounded up; 2/R in P3 | the ends by hand |
+
+For s = 1/2 and four functions, E_s is compared with E₁ − (1 − s)⟨1/r12⟩, and E_s and τ with sampling; s = 1 in the format with s gives the interval of `h2-exact.md`. The proven curve lies below the energies of Sims and Hagstrom at all distances in `tests/test_h2_depth.py`.
+
+- The proofs: see the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
+- All bounds with two electrons come from `h2_check.py`, so an error there would show in all of them. Its integrals were compared with other routes for small vectors, mostly at R = 7/5, and not for the vectors used here.
+- The comparison with reference energies notices a bound that is too high only once it passes them. They are 0.04 to 0.11 mHa above the bounds with s = 1, but 37 mHa and more above those with s < 1.
+- What is trusted: the four checkers, `chemcert.source`, Python, python-flint, and the proofs named above ([`claims.md`](claims.md#well-depth-of-h2)).
+- The CPU times are from one machine. Memory was not measured. The list is not optimal.
+
+Files: `experiments/h2_depth/` (`find.py` the search; `chords.py`, `plan.py`, `ion.py`, `scan.py`, `scan_all.py`, `cost.py` the plan, in floats but for the first; `.txt` their output), `tests/test_h2_depth.py`. The plan itself is in the git history of this file.

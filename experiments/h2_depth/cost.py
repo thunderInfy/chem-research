@@ -1,8 +1,8 @@
 """What would one exact lower bound cost at another distance? Times the search and the ball arithmetic of the checkers in src/.
 
 The float fit of scan.py is rounded to rational coefficients; E and tau then come from h2_check.py in ball arithmetic, with the
-repulsion s/r12, and e0 and rho from h2plus_check.py. h2_check.py refuses such a certificate today (s < 1), so this is a
-measurement of cost and a test of the floats, not a certificate.
+repulsion s/r12, and e0 and rho from h2plus_check.py. This is a measurement of cost and a test of the floats; find.py writes
+certificates, which h2_check.py reads in its format h2-2.
 
     uv run python experiments/h2_depth/cost.py h2 R,size,s ...   (R and s as fractions or decimals; size as in scan.py)
     uv run python experiments/h2_depth/cost.py ion M K R ...     (only H2+; ion_large.txt has M = 5, K = 14)
