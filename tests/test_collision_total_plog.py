@@ -121,12 +121,13 @@ def test_high_pressure_limits_with_two_pressure_lists():
     assert high["P"] == "100" and high["verdicts"] == {"1": "REFUTED", "3/2": "VERIFIED"} and 1.2 <= low(high) < 1.21
 
 
-@pytest.mark.parametrize("a, extends", [(0.1, True), (-0.1, False)])
-def test_a_plog_line_that_stays_left_out(a, extends):
+@pytest.mark.parametrize("a", [0.1, -0.1])
+def test_a_plog_line_that_stays_left_out(a):
+    """With one pressure the line has no defined rate at another one, so the refutation does not extend, whatever its sign."""
     sums = totals(INNER + plog("A+B=>D2", ("1", a)))
     item = one(sums, 1)
     assert (item["class"], item["P"], item["verdicts"]) == (check.INCOMPLETE, "1.0", {"1": "REFUTED"})
-    assert item["left_out"] == [["13f", "A+B=>D2", mechanism.PLOG_ONE]] and item["refuted_extends"] is extends
+    assert item["left_out"] == [["13f", "A+B=>D2", mechanism.PLOG_ONE]] and item["refuted_extends"] is False
 
 
 def test_a_pair_with_plog_lines_only_has_a_sum():
