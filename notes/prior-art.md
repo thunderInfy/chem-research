@@ -5,7 +5,8 @@ mean nobody has done it. The two closest papers on collision limits (Chen et al.
 in full on 2026-12-28, and so were the lists in the Supporting Information of the second.
 
 A second search the same day covered thermodynamic consistency in biochemistry, surface catalysis, ion channels and
-atmospheric chemistry. It changed the answer to (c).
+atmospheric chemistry. It changed the answer to (c). A third search, on 2026-12-30, was about
+[counting the fewest entries that are off](#the-fewest-entries-to-leave-out).
 
 ## Answers
 
@@ -293,6 +294,64 @@ We found no precedent for these, and can say only that:
 
 Going from least squares to the max norm is standard linear programming, so in our view it is a small novelty on its own.
 
+## The fewest entries to leave out
+
+N(T, F) in [count-survey.md](count-survey.md) is the smallest number of entries to leave out so that some thermo data bring
+all others within a factor F at T. Third search, 2026-12-30.
+
+**The problem and the method are known.** Each entry asks for two linear inequalities on the free energies. Asking for the
+fewest constraints to delete from a system without a solution is the *minimum IIS cover* problem, the complement of the
+*maximum feasible subsystem* problem (MAX FS). An IIS is an irreducible infeasible subsystem; ours are violating cycles.
+
+| Part of our method | Where it was before us |
+|---|---|
+| N as a covering problem: every violating cycle must lose an entry | Parker & Ryan (1996); Amaldi et al. (2003) credit the covering view to Gleeson and Ryan |
+| Violating cycles as vertices of a polyhedron given by the Farkas lemma | Gleeson and Ryan, as cited by Amaldi et al. (2003) and Pfetsch (2008) |
+| Cycles are made when they are needed, by a linear program whose costs are the current LP solution | Parker & Ryan (1996); it is method "Single" in Pfetsch (2008) |
+| A lower bound from the linear program of the covering problem | Pfetsch (2008) uses this relaxation inside branch-and-cut. Our fractional packing of cycles is its dual, so by LP duality it gives nothing stronger |
+| An exact answer | Parker & Ryan and Pfetsch have exact algorithms. We stop at two bounds, so theirs go further |
+
+**What differs, and it is little.** An entry has two inequalities but counts once; Pfetsch treats an equation as a pair of
+opposite inequalities and says weights are easy to add, and in any solution at most one of our two can fail, so this is no
+new problem. We list all short cycles first, which uses that many reactions have the same net change. The weights are exact
+fractions, each cycle is closed exactly, and its violation is shown in ball arithmetic with room for the printed digits, so
+a separate program can check both bounds. We saw no such certificate in the parts of these papers that we read. For a related
+problem, the smallest IIS of a mixed-integer program, Fischetti (2026) reports exact certificates for both bounds.
+
+**The count for detailed balance.** Our searches (51 to 62 below) found no count of the fewest reactions, or fewest
+rate constants, that keep a kinetic model from agreeing with some thermo data. The nearest are counts of other things:
+
+- **Jenkinson & Goutsias (2011)**, BMC Syst. Biol. 5:64. *In part, see above.* 8 of 18 independent cycle conditions fail in
+  one model. That counts conditions, not reactions, and which independent conditions one tests is a choice.
+- **Buerger et al. (2017)**, "A big data framework to validate thermodynamic data for chemical species", Combust. Flame
+  176:584-591, preprint of 7 November 2016 from the Cambridge repository. *In part: abstract, method, and passages found
+  by keyword.* Enthalpies of formation of 920 species against each other through balanced reactions. The species with
+  the largest errors are excluded one after another, and the number excluded is given for three thresholds. A count of
+  species, by a heuristic; we saw no claim that it is the smallest, and no rate constants.
+- **Simons & Washburn (2026)**, arXiv 2607.02784. *In part: abstract and start of the text.* Equilibrium constants from enzyme
+  kinetics against measured ones, one reaction at a time: 18 of 21 records within a factor 2. It needs thermo data.
+- **De Martino et al. (2013)**, arXiv 1310.3693. *Abstract only.* Counts infeasible cycles of fluxes in metabolic networks, not
+  of rate constants.
+- **Milinanni et al. (2026)**, arXiv 2610.17155. *In part: abstract, introduction, section 2.1 to eq. 9.* Penalises violated
+  Wegscheider conditions while parameters are fitted. No count in what we read.
+
+**Sources on the covering problem**
+
+- **Parker & Ryan (1996)**, "Finding the minimum weight IIS cover of an infeasible system of linear inequalities", Ann. Math.
+  Artif. Intell. 17:107-126, doi 10.1007/BF02284626. *Abstract only*; the rest is behind a paywall. What the table says beyond
+  the abstract is from Pfetsch and Amaldi et al.
+- **Amaldi, Pfetsch & Trotter (2003)**, "On the maximum feasible subsystem problem, IISs and IIS-hypergraphs", Math. Program.
+  Ser. A 95:533-554, doi 10.1007/s10107-002-0363-5. *In part: abstract, sections 1 and 2, start of section 3, in a preprint of 2002.*
+- **Pfetsch (2008)**, "Branch-and-cut for the maximum feasible subsystem problem", SIAM J. Optim. 19:21-38, doi
+  10.1137/050645828. *In part: abstract and sections 1 to 3.2.2, in ZIB-Report 05-46 of 2005.* Finding a violated IIS inequality is
+  NP-hard in general, so it uses heuristics, as we do.
+- **Amaldi & Kann (1995)**, Theor. Comput. Sci. 147:181-210, on the complexity of MAX FS. *Not opened.* We read the *abstract only* of
+  their "On the approximability of some NP-hard minimization problems for linear systems", ECCC TR96-015: the fewest relations to
+  violate cannot be approximated within any constant factor unless P = NP. That is for general systems, not proved for ours.
+- **Chinneck**, tutorial slides of CPAIOR'07. *In part, by keyword*: give every constraint a slack and minimise the sum, which
+  is also the first step of our upper bound. His book "Feasibility and Infeasibility in Optimization": *not opened*.
+- **Fischetti (2026)**, arXiv 2611.39046. *In part: abstract and start of the introduction.*
+
 ## What we could not get
 
 - Full text of the silane paper (2020).
@@ -301,6 +360,7 @@ Going from least squares to the max norm is standard linear programming, so in o
 - The default tolerances of the Ansys inspector.
 - Full text of Mhadeshwar et al. (2003), Tischer & Deutschmann (2026) and Feinberg (1989), the body of Yang et al. (2006),
   the additional files of Jenkinson et al. (2010) and Jenkinson & Goutsias (2011), and the DETCHEM manual.
+- Full text of Parker & Ryan (1996).
 - USC Mech II: the official links answer HTTP 400. It is in `data/mechanisms.toml` without hashes or counts.
 
 Yalamanchi et al. (2020) name collision-limit violations in two of the versions listed in `data/mechanisms.toml`: 63
@@ -364,6 +424,21 @@ Second search, thermodynamic consistency, same day:
 48. `duplicate reverse reactions "both forward and reverse" rate coefficients mechanism "violate" thermodynamic equilibrium combustion mechanisms compared irreversible explicit reverse "PLOG" OR "REV" equilibrium composition deviation Cantera long time`
 49. `DETCHEM ADJUST "thermodynamically consistent" least squares minimize deviation original rate coefficients surface mechanism Mhadeshwar comparison ammonia decomposition nickel mechanism adjustment`
 50. `papers citing Jenkinson Goutsias "thermodynamically consistent model calibration" thermodynamic infeasibility of published kinetic models BioModels cycles tested number of models infeasible`
+
+Third search, the fewest entries to leave out, 2026-12-30:
+
+51. `Parker Ryan "Finding the minimum weight IIS cover of an infeasible system of linear inequalities" 1996`
+52. `Amaldi Pfetsch Trotter "On the maximum feasible subsystem problem, IISs and IIS-hypergraphs" pdf`
+53. `Pfetsch "Branch-and-Cut for the Maximum Feasible Subsystem Problem" ZIB-Report 05-46`
+54. `Chinneck Feasibility and Infeasibility in Optimization tutorial minimum IIS set cover MAX FS`
+55. `Amaldi Kann complexity and approximability of finding maximum feasible subsystems of linear relations`
+56. `minimum number of rate constants to change to satisfy detailed balance Wegscheider conditions reaction network maximum feasible subsystem`
+57. `smallest set of thermodynamically inconsistent reactions kinetic mechanism reverse rate constants Wegscheider cycles count combustion mechanism`
+58. `how many reactions violate thermodynamic consistency "reverse rate" kinetic mechanism detailed balance "minimum number" reactions inconsistent`
+59. `"detailed balance" OR "Wegscheider" "maximum feasible subsystem" OR "irreducible infeasible subsystem" kinetic rate constants thermodynamic infeasibility`
+60. `sparse correction fewest rate constants modified Wegscheider conditions L1 minimization biochemical model thermodynamically infeasible parameters`
+61. `thermochemical network inconsistent reactions smallest set to remove "Bound-to-Bound" OR "Active Thermochemical Tables" consistency measure outlier reactions linear programming`
+62. `Buerger Akroyd Mosbacher Kraft systematic method to estimate and validate enthalpies of formation using error-cancelling balanced reactions inconsistent reference data`
 
 Not searched: non-English literature, and theses beyond the one listed. In the second search we did not go through the
 full lists of papers that cite the closest sources.
