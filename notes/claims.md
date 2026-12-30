@@ -36,9 +36,10 @@ They differ between programs. An internal error is an exception that the program
 | `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
 | `chemcert.twoel.he_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the three in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the four in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -74,6 +75,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
+| [Two lowest levels of HeH2+](#two-lowest-levels-of-heh2) | interval | `chemcert.twoel.heh2plus_check` |
 | [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
 | [An energy of He, Li+ or H2 stated by someone else](#an-energy-of-he-li-or-h2-stated-by-someone-else) | verdict | `chemcert.molecule_claim` |
 
@@ -488,6 +490,20 @@ taken as no rate at all. A sum that is REFUTED "within digits" can then be wrong
 - **Outside packages:** none
 - **Proof:** [h2plus-exact.md, in the order of the code](h2plus-exact.md#proof-in-the-order-of-the-code).
 - **Read by:** not recorded.
+- **Assumptions:** the constant `ASSUMPTIONS`, printed by the program: fixed point nuclei, no relativity, Coulomb's law.
+
+### Two lowest levels of HeH2+
+
+- **Names in the code:** `heh2plus-1`
+- **Meaning:** For one electron and two fixed nuclei of the charges and at the rational distance R of the certificate, without relativity and without the repulsion of the nuclei, the lowest level and the second level lie in the intervals given.
+- **Answer:** two intervals, or UNKNOWN for both. A certificate that is not of the right form is REFUSED. The program also prints two numbers that a lower bound for two electrons may use. We have one certificate, for charges 2 and 1 at R = 73/50 bohr.
+- **What it does not say:** This program does not bound HeH+, which has two electrons. The intervals hold at one distance only. They are not bounds for the molecule in nature.
+- **Program:** `src/chemcert/twoel/heh2plus_check.py`; [how to run it](heh2plus-exact.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/heh2plus_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/twoel/heh2plus_find.py`
+- **Outside packages:** none
+- **Proof:** [heh2plus-exact.md, in the order of the code](heh2plus-exact.md#proof-in-the-order-of-the-code-proven).
+- **Read by:** nobody but its author.
 - **Assumptions:** the constant `ASSUMPTIONS`, printed by the program: fixed point nuclei, no relativity, Coulomb's law.
 
 ### Ground state of H2 at one distance
