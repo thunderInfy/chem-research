@@ -2,6 +2,7 @@
 
     uv run python tests/test_ignition_model.py            prints them
     uv run python tests/test_ignition_model.py lines      prints the code lines of the trusted files
+    uv run python tests/test_ignition_model.py cantera    prints f for GRI-Mech 3.0 against Cantera, species by species
 
 `plain` is a second evaluation, written from the formulas of the note and not from reactor.py: all species and T, no elimination.
 It shares with reactor.py only the file readers and the number type."""
@@ -13,6 +14,8 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+import cantera as ct
+import numpy as np
 import pytest
 from flint import arb, ctx, fmpq
 
@@ -235,6 +238,42 @@ def test_the_jacobian_is_the_derivative(case):
             assert abs(c - row[j]) < arb("1e-30") * size
 
 
+def our_f(state):
+    """T, the concentrations, dT/dt and omega of all 53 species of GRI-Mech 3.0 in that state, by `plain`, as floats (mol, cm3, s, K)."""
+    made, x = state("methane, 1 atm")
+    c = values(made, x)[2]
+    c = {n: c.get(n, arb(0)) for n in read(GRI)[0].species}
+    dt, omega = plain(GRI, x[0], c)
+    return float(x[0]), *({n: float(v) for n, v in d.items()} for d in (c, {"dT/dt": dt} | omega))
+
+
+def cantera_gaps(gas, t, c, ours):
+    """(Cantera - ours) / |ours| for dT/dt and the omega of every species. The text of the names is the same up to the case of the letters."""
+    names = [n.upper() for n in gas.species_names]
+    assert sorted(names) == sorted(c)
+    gas.TD = t, 1
+    gas.concentrations = [c[n] * 1e3 for n in names]  # kmol/m3; this sets the density too
+    rates = gas.net_production_rates
+    slope = -(gas.partial_molar_int_energies @ rates) / (gas.density * gas.cv_mass)
+    theirs = {"dT/dt": slope} | dict(zip(names, rates * 1e-3))
+    return {n: (theirs[n] - v) / abs(v) if v else 0.0 if theirs[n] == 0 else np.inf for n, v in ours.items()}
+
+
+@needs_files
+@pytest.mark.parametrize("state", [state_a, state_b])
+def test_gri_agrees_with_the_mechanism_that_comes_with_cantera(state):
+    """Cantera's own gri30.yaml, its own constants, in doubles. The largest gap we saw is 1.7e-14."""
+    gas = ct.Solution("gri30.yaml")
+    assert (gas.n_species, gas.n_reactions) == (53, 325)
+    t, c, ours = our_f(state)
+    gaps = cantera_gaps(gas, t, c, ours)
+    assert len(gaps) == 54 and max(map(abs, gaps.values())) < 1e-12, gaps
+    assert [n for n, v in ours.items() if v == 0] == ["AR"]
+    # The bound can fail: one rate of 325 changed by 1e-6 (H + O2 <=> O + OH).
+    gas.set_multiplier(1 + 1e-6, next(i for i, r in enumerate(gas.reactions()) if r.equation == "H + O2 <=> O + OH"))
+    assert max(map(abs, cantera_gaps(gas, t, c, ours).values())) > 1e-9
+
+
 TRUSTED = [*(f"experiments/vign1/{n}.py" for n in ("reactor", "check", "check_frame")),
            *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward"))]
 
@@ -255,4 +294,12 @@ def test_code_lines():
 
 if __name__ == "__main__":
     ctx.prec = 256
-    print("\n".join(f"{code_lines((ROOT / name).read_text())} {name}" for name in TRUSTED) if sys.argv[1:] == ["lines"] else "\n".join(shown()))
+    if sys.argv[1:] == ["lines"]:
+        print("\n".join(f"{code_lines((ROOT / name).read_text())} {name}" for name in TRUSTED))
+    elif sys.argv[1:] == ["cantera"]:
+        for name, state in (("A", state_a), ("B", state_b)):
+            t, c, ours = our_f(state)
+            for n, gap in cantera_gaps(ct.Solution("gri30.yaml"), t, c, ours).items():
+                print(f"{name} {n:7} {ours[n]: .10e} relative difference {gap: .1e}")
+    else:
+        print("\n".join(shown()))

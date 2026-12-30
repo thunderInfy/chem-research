@@ -279,6 +279,28 @@ Third bodies, falloff, Troe and reverse rates all count here. Switching one of t
 **[run]** [tests/test_ignition_model.py](../tests/test_ignition_model.py) holds a second evaluation of f. It was written from the formulas of sections 1.4 to 1.6, for all species and without elimination. It shares the file readers and the number type with `reactor.py`.
 In the four states it agrees with `reactor.py` to a relative 1e-40 in every free variable. The test also checks that state B has the atoms and the energy of the start.
 
+**[run]** The same file compares that second evaluation with Cantera 3.2.0 for GRI-Mech 3.0: states A and B, dT/dt and omega of all 53 species. Cantera reads its own copy of the mechanism, `gri30.yaml`, with its own reader, and computes in doubles with its own constants.
+Relative differences (Cantera minus ours, over ours); `uv run python tests/test_ignition_model.py cantera` prints all 54 for each state:
+
+| State | dT/dt | Largest among the species | Next | AR |
+|---|---|---|---|---|
+| A | 1.9e-15 | HCCOH 1.3e-14 | CH -8.2e-15, C2H4 7.9e-15, C3H7 -7.7e-15 | 0 in both |
+| B | -3.9e-16 | NH3 -1.7e-14 | C2H6 -1.6e-14, HCCOH 1.2e-14, C3H7 -1.2e-14 | 0 in both |
+
+This is round-off of doubles. The two programs use the same R, cal and P0, and the numbers of all 325 reactions in `gri30.yaml` are those of the original file. We converted the original with Cantera's `ck2yaml` and compared. One thing differs: the middle temperature of AR is 1000 K in one
+and 5000 K in the other. Both ranges of AR have the same coefficients, so it changes nothing.
+
+The agreement depends on the constants. With other ones in our program the largest difference of a species would be:
+
+| Changed constant | State A | State B |
+|---|---|---|
+| R = 1.987 cal/(mol K) in the rates | 4.4e-3 (C) | 9.6e-4 (HNO) |
+| R = 8.314 J/(mol K) | 2.4e-3 (C) | 4.8e-4 (HNO) |
+| P0 = 1 bar | 1.6e-2 (CH3) | 2.3e-2 (CH2CHO) |
+
+Not every reaction is tested well by two states. We multiplied the rate of one reaction at a time by 1 + 1e-6. For 316 of the 325 some value moves by more than 1e-12, the bound of the test, in at least one of the two states. For the other nine (numbers 2, 31, 39, 40, 41, 42, 242, 243 and 263 in the order of the file) an error
+of that size would not be seen.
+
 # Part 2: what the checkers compute
 
 All of part 2 is **[code]**, except where a label says otherwise. "Condition n" is a condition of section 2 of [validated-ignition.md](validated-ignition.md): 1 to 3 for `check.py`, 1 to 6 for `check_frame.py`.
@@ -473,7 +495,7 @@ If one of these is wrong, a printed interval can be false, and neither program w
 
 1. **The constants** R, cal and P0. The files do not state them, and other programs may use other values. The intervals hold for the values in section 1.2 only.
 2. **The meaning of the files**: the default units, Kc with 1 atm, efficiency 1 for unnamed species, the order of the TROE numbers, the powers for a species on both sides, that DUPLICATE rates add, the columns of the species cards. Sections 1.1 to 1.5 state our reading. The hash shows which bytes were read, not that they are the right version of a mechanism.
-3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. [tests/test_vign1.py](../tests/test_vign1.py) compares f with Cantera for hydrogen at three states.
+3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0 at states A and B, every species, to 1.7e-14. These are tests at single points, in doubles.
 4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. That is one point for each mechanism, not a proof.
 5. **The proofs**: those in section 2 of [validated-ignition.md](validated-ignition.md), the equivalence in section 1.6 and the bounds in section 2.2.1. They are written by hand and not checked by a proof assistant.
 6. **FLINT and python-flint**: that every ball contains the exact result, also for series, polynomials and matrix inverses, and that a comparison is true only when it is certain.
