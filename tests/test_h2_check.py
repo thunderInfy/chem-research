@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from flint import arb, ctx, fmpq, fmpq_poly
+from flint import acb, arb, ctx, fmpq, fmpq_poly
 
 DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
 SOURCE = (DIR / "h2_check.py").read_text()
@@ -497,6 +497,13 @@ def test_no_number_without_an_enclosure():
     with pytest.raises(ArithmeticError):
         checker.enclose({(0, "one"): fmpq_poly([1]), **{(i, n): fmpq_poly([0]) for i in (0, 1) for n in checker.FUNCTIONS if (i, n) != (0, "one")}},
                         fmpq(1, 2))
+
+
+def test_quadrature_that_misses_its_tolerance():
+    """`acb.integral` does not report that it stopped at eval_limit. For exp on [0, 1] the ball is then finite, too wide and still right."""
+    goal = arb(2)**-60
+    ball = acb.integral(lambda z, _: z.exp(), 0, 1, rel_tol=goal, abs_tol=goal, eval_limit=1).real
+    assert ball.is_finite() and ball.rad() > goal and ball.contains(arb(1).exp() - 1)
 
 
 def test_flint_missing():
