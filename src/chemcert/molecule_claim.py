@@ -10,6 +10,7 @@ twoel/he_check.py, or twoel/h2_check.py with twoel/h2plus_check.py. The certific
 """
 import argparse
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
@@ -30,15 +31,37 @@ NO_MINIMUM = "R = 7/5 bohr, the only distance we have, is not exactly the minimu
 DISSOCIATION = dict.fromkeys(("D_e", "De"), NO_MINIMUM) | dict.fromkeys(("D_0", "D0"), f"{NO_MINIMUM}, and D_0 also needs the zero-point energy")
 
 
+def itself(total):
+    return total
+
+
+def binding(total):
+    """D = 2 E(H) - E falls when E rises, so its ends come from the opposite ends."""
+    return 2 * HYDROGEN - total[1], 2 * HYDROGEN - total[0]
+
+
+@dataclass(frozen=True)
+class Quantity:
+    """`of` makes the interval for this quantity from those for the total energies of the system and of the systems in `needs`, in hartree."""
+    trust: tuple                 # the assumptions, as printed
+    of: Callable = itself
+    needs: tuple = ()
+    notes: tuple = ()            # lines of the report; {} is the interval in hartree
+
+
 @dataclass(frozen=True)
 class System:
     checker: object
     certificate: str
-    parameter: str      # the first thing that the checker reads from the certificate,
-    value: Fraction     # and what it must be for this system
-    quantities: tuple
+    parameters: tuple            # (name, value) of what the checker reads first from the certificate, in its order
+    quantities: dict             # name: Quantity
+    refused: dict                # name of a quantity that we cannot check: the reason
     about: str
-    trust: tuple
+    repulsion: tuple = ()        # of the nuclei: its name and its value in hartree
+
+    @property
+    def distance(self):
+        return dict(self.parameters).get("R")
 
 
 ATOM = ("two electrons, one point nucleus that does not move, Coulomb forces, no relativity, no radiation",
@@ -49,9 +72,15 @@ MOLECULE = ("two electrons, two protons as fixed points, Coulomb forces, no rela
             "src/chemcert/twoel/h2_check.py and h2plus_check.py, molecule_claim.py, claim.py, outward.py and source.py, Python and python-flint "
             "(FLINT) are correct")
 MODELS = {
-    "He": System(he_check, "he-2.json", "Z", Fraction(2), (TOTAL,), "two electrons, one nucleus of charge 2", ATOM),
-    "Li+": System(he_check, "he-3.json", "Z", Fraction(3), (TOTAL,), "two electrons, one nucleus of charge 3", ATOM),
-    "H2": System(h2_check, "h2-R1.4.json", "R", Fraction(7, 5), (TOTAL, BINDING), "two electrons, two protons at the distance R = 7/5 bohr", MOLECULE)}
+    "He": System(he_check, "he-2.json", (("Z", Fraction(2)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 2"),
+    "Li+": System(he_check, "he-3.json", (("Z", Fraction(3)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 3"),
+    "H2": System(
+        h2_check, "h2-R1.4.json", (("R", Fraction(7, 5)),),
+        {TOTAL: Quantity(MOLECULE),
+         BINDING: Quantity(MOLECULE, binding, notes=(
+             "binding energy D = 2 E(H) - E, with E(H) = -1/2 Ha exactly in this model; positive if the molecule is bound at this R",
+             "so D is in {} Ha: its lower end comes from the upper end of E"))},
+        DISSOCIATION, "two electrons, two protons at the distance R = 7/5 bohr", ("1/R of the protons", Fraction(5, 7)))}
 
 
 @dataclass(frozen=True)
@@ -67,20 +96,27 @@ class Claim:
         energy, tolerance = Fraction(self.energy), Fraction(self.tolerance)
         return energy - tolerance, energy + tolerance
 
+    @property
+    def rule(self):
+        return MODELS[self.system].quantities[self.quantity]
+
+    @property
+    def systems(self):
+        """Those whose total energy this claim needs, its own first."""
+        return self.system, *self.rule.needs
+
 
 @dataclass(frozen=True)
 class Known:
-    """What this run has proven: lower <= total energy <= upper, in hartree."""
+    """What this run has proven for one system: lower <= total energy <= upper, in hartree."""
     interval: tuple
     sha256: str  # of the certificate
 
-    def of(self, quantity, unit):
-        """The interval for this quantity in this unit. D = 2 E(H) - E0 falls when E0 rises, so its ends come from the opposite ends."""
-        lower, upper = self.interval
-        if quantity == BINDING:
-            lower, upper = 2 * HYDROGEN - upper, 2 * HYDROGEN - lower
-        factor = UNITS[unit] / UNITS["Ha"]
-        return factor * lower, factor * upper
+
+def proven(claim, known, unit="Ha"):
+    """The interval for the quantity of the claim in this unit. `known` has one entry for each of claim.systems."""
+    factor = UNITS[unit] / UNITS["Ha"]
+    return tuple(factor * end for end in claim.rule.of(*(x.interval for x in known)))
 
 
 # Reading
@@ -97,15 +133,15 @@ def read_claim(text):
     if x["system"] not in MODELS:
         raise DifferentModel(f"system is {shown(x['system'])}, we have {', '.join(map(repr, MODELS))}")
     system = MODELS[x["system"]]
-    if x["quantity"] in DISSOCIATION:
-        raise DifferentModel(f"quantity is {x['quantity']}, which we cannot check: {DISSOCIATION[x['quantity']]}")
-    choice(x["quantity"], system.quantities, f"the quantity for {x['system']}")
-    if system.parameter == "R":
-        require(lengths, "the claim has no field 'R_bohr', which H2 needs")
+    if x["quantity"] in system.refused:
+        raise DifferentModel(f"quantity is {x['quantity']}, which we cannot check: {system.refused[x['quantity']]}")
+    choice(x["quantity"], tuple(system.quantities), f"the quantity for {x['system']}")
+    if system.distance:
+        require(lengths, f"the claim has no field 'R_bohr', which {x['system']} needs")
         if "R_angstrom" in lengths:
-            raise DifferentModel(f"the distance is given in angstrom, ours is exactly R_bohr = {system.value}; a converted length is another number")
-        if lengths["R_bohr"] != system.value:
-            raise DifferentModel(f"R_bohr is {x['R_bohr']}, ours is exactly {system.value}")
+            raise DifferentModel(f"the distance is given in angstrom, ours is exactly R_bohr = {system.distance}; a converted length is another number")
+        if lengths["R_bohr"] != system.distance:
+            raise DifferentModel(f"R_bohr is {x['R_bohr']}, ours is exactly {system.distance}")
     else:
         require(not lengths, f"{' and '.join(lengths)} given, but {x['system']} has only one nucleus")
     if x["model"] != MODEL:
@@ -115,8 +151,8 @@ def read_claim(text):
 
 # Our side
 
-def prove(name):
-    """Runs the checker of this system on our certificate."""
+def read_certificate(name):
+    """What the checker of this system reads from our certificate, and the sha256."""
     system = MODELS[name]
     try:
         source = Source.read(FOLDER / system.certificate)
@@ -125,18 +161,27 @@ def prove(name):
         raise Broken(f"our certificate {system.certificate} cannot be read: {err.strerror}") from None
     except system.checker.Refused as err:
         raise Broken(f"our certificate {system.certificate} is refused: {err}") from None
-    if certificate[0] != system.value:
-        raise Broken(f"our certificate {system.certificate} has {system.parameter} = {certificate[0]}, and {name} needs {system.value}")
-    interval = system.checker.interval(certificate)
-    if interval is None:
-        raise Broken(f"our certificate {system.certificate} proves no interval")
-    return Known(interval, source.sha256)
+    for (parameter, value), found in zip(system.parameters, certificate):
+        if found != value:
+            raise Broken(f"our certificate {system.certificate} has {parameter} = {found}, and {name} needs {value}")
+    return certificate, source.sha256
+
+
+def prove(names):
+    """Runs the checker of each of these systems on our certificate. All certificates are read before the first run."""
+    read, known = [read_certificate(name) for name in names], []
+    for name, (certificate, sha256) in zip(names, read):
+        interval = MODELS[name].checker.interval(certificate)
+        if interval is None:
+            raise Broken(f"our certificate {MODELS[name].certificate} proves no interval")
+        known.append(Known(interval, sha256))
+    return tuple(known)
 
 
 # The verdict
 
 def judge(claim, known):
-    return decide(known.of(claim.quantity, claim.unit), claim.range)
+    return decide(proven(claim, known, claim.unit), claim.range)
 
 
 def hints(claim, known):
@@ -144,11 +189,11 @@ def hints(claim, known):
     for unit in UNITS:
         if unit != claim.unit and judge(replace(claim, unit=unit), known) == VERIFIED:
             yield f"if its unit were {unit}"
-    if claim.system == "H2" and claim.quantity == TOTAL:
-        repulsion = 1 / MODELS["H2"].value
-        electrons = replace(known, interval=tuple(end - repulsion for end in known.interval))
+    if claim.quantity == TOTAL and (repulsion := MODELS[claim.system].repulsion):
+        name, value = repulsion
+        electrons = [replace(x, interval=tuple(end - value for end in x.interval)) for x in known]
         if judge(claim, electrons) == VERIFIED:
-            yield f"the energy without the repulsion 1/R of the protons, which is {repulsion} hartree less"
+            yield f"the energy without the repulsion {name}, which is {value} hartree less"
 
 
 # The report
@@ -173,21 +218,20 @@ def explain(claim, ours, known, verdict):
 
 
 def report(claim, known):
-    system, ours, verdict = MODELS[claim.system], known.of(claim.quantity, claim.unit), judge(claim, known)
+    system, ours, verdict = MODELS[claim.system], proven(claim, known, claim.unit), judge(claim, known)
     lines = [f"claim: the {claim.quantity} of {claim.system} is {claim.energy} +- {claim.tolerance} {claim.unit}",
              f"model: {MODEL}; {system.about}"]
-    if claim.system == "H2":
-        lines.append("  the total energy includes the repulsion 1/R of the protons")
-    lines.append(f"proven in this run: {bounds(known.interval, '.9f')} Ha for the total energy")
-    if claim.quantity == BINDING:
-        lines += ["  binding energy D = 2 E(H) - E, with E(H) = -1/2 Ha exactly in this model; positive if the molecule is bound at this R",
-                  f"  so D is in {bounds(known.of(BINDING, 'Ha'), '.9f')} Ha: its lower end comes from the upper end of E"]
+    if system.repulsion:
+        lines.append(f"  the total energy includes the repulsion {system.repulsion[0]}")
+    lines.append(f"proven in this run: {bounds(known[0].interval, '.9f')} Ha for the total energy")
+    lines += [f"  {note.format(bounds(proven(claim, known), '.9f'))}" for note in claim.rule.notes]
     if claim.unit == "eV":
         lines.append(f"  1 Ha = {HARTREE_EV} eV (CODATA 2022, NIST), taken as exact by convention")
     lines += [f"our interval for the claimed energy: {bounds(ours, '.10f')} {claim.unit}", f"the claimed range: {bounds(claim.range, '.10f')} {claim.unit}",
               "", verdict, *explain(claim, ours, known, verdict), "",
-              "assumptions:", *(f"  - {line}" for line in system.trust),
-              f"certificate, read and checked in this run: src/chemcert/twoel/certificates/{system.certificate}", f"  sha256 {known.sha256}"]
+              "assumptions:", *(f"  - {line}" for line in claim.rule.trust)]
+    for name, x in zip(claim.systems, known):
+        lines += [f"certificate, read and checked in this run: src/chemcert/twoel/certificates/{MODELS[name].certificate}", f"  sha256 {x.sha256}"]
     return "\n".join(lines)
 
 
@@ -203,7 +247,7 @@ def answer(source):
         return 2, f"malformed claim {shown(source.name)}: {err}"
     except DifferentModel as err:
         return 2, f"a different model: the claim is not about one of ours, so there is no verdict\n  {err}"
-    return 0, f"claim file {shown(source.name)}, sha256 {source.sha256}\n{report(claim, prove(claim.system))}"
+    return 0, f"claim file {shown(source.name)}, sha256 {source.sha256}\n{report(claim, prove(claim.systems))}"
 
 
 def main():

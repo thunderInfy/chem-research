@@ -29,10 +29,20 @@ APPROXIMATE = ("If the number comes from an approximate method or a finite basis
 BREAKS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029\x1b\0"
 
 
+def known(systems):
+    return tuple(KNOWN[name] for name in systems)
+
+
+def ours(system, quantity, unit="Ha"):
+    """The interval for this quantity that follows from the stated ones."""
+    x = mc.Claim(system, quantity, "0", "0", unit)
+    return mc.proven(x, known(x.systems), unit)
+
+
 @pytest.fixture
 def stated(monkeypatch):
     """The stated intervals, so that no checker runs."""
-    monkeypatch.setattr(mc, "prove", KNOWN.get)
+    monkeypatch.setattr(mc, "prove", known)
 
 
 def claim(system="He", quantity=mc.TOTAL, energy="-2.90372", tolerance="0.0001", unit="Ha", **others):
@@ -70,7 +80,7 @@ def of_range(system, quantity, unit, lower, upper):
 
 @EACH
 def test_the_ends(stated, system, quantity, unit):
-    lower, upper = KNOWN[system].of(quantity, unit)
+    lower, upper = ours(system, quantity, unit)
     for low, high, word in (
             (lower, upper, "VERIFIED"), (lower - 1, upper, "VERIFIED"), (lower, upper + 1, "VERIFIED"), (lower - 1, upper + 1, "VERIFIED"),
             (lower + ULP, upper + 1, "UNKNOWN"), (lower - 1, upper - ULP, "UNKNOWN"), (lower + ULP, upper - ULP, "UNKNOWN"),
@@ -86,7 +96,7 @@ def test_the_interval_in_each_unit(system, quantity, unit):
         lower, upper = -1 - upper, -1 - lower
         assert (lower, upper) == (Fraction("0.174473699"), Fraction("0.174714099"))
     factor = {"Ha": 1, "Ry": 2, "eV": Fraction("27.211386245981")}[unit]
-    assert KNOWN[system].of(quantity, unit) == (factor * lower, factor * upper)
+    assert ours(system, quantity, unit) == (factor * lower, factor * upper)
 
 
 def test_the_binding_energy_is_positive_and_its_ends_swap(stated):
@@ -112,7 +122,7 @@ def test_published_values(stated, system, energy, others):
 
 @EACH
 def test_a_tolerance_below_half_the_width(stated, system, quantity, unit):
-    lower, upper = KNOWN[system].of(quantity, unit)
+    lower, upper = ours(system, quantity, unit)
     middle, half = (lower + upper) / 2, (upper - lower) / 2
     _, text = ask(claim(system, quantity, exact(middle), exact(half), unit))
     assert verdict(text) == "VERIFIED" and "impossible" not in text
@@ -124,13 +134,13 @@ def test_a_tolerance_below_half_the_width(stated, system, quantity, unit):
 
 @EACH
 def test_the_report(stated, system, quantity, unit):
-    lower, upper = KNOWN[system].of(quantity, unit)
+    lower, upper = ours(system, quantity, unit)
     data = json.dumps(claim(system, quantity, exact(upper + 1), "0.5", unit)).encode()
     code, text = ask(data)
     assert (code, verdict(text)) == (0, "REFUTED") and APPROXIMATE in text.splitlines()
     source = Source("claim.json", data)
     assert text.startswith(f"claim file 'claim.json', sha256 {source.sha256}\n") and text.endswith(f"  sha256 {'0' * 64}")
-    assert mc.MODEL in text and f"the {quantity} of {system} is" in text and all(line in text for line in mc.MODELS[system].trust)
+    assert mc.MODEL in text and f"the {quantity} of {system} is" in text and all(line in text for line in mc.MODELS[system].quantities[quantity].trust)
     assert ("CODATA 2022, NIST), taken as exact by convention" in text) == (unit == "eV")
     low, high = map(Fraction, re.search(rf"our interval for the claimed energy: \[(\S+), (\S+)\] {unit}", text).groups())
     assert lower - Fraction(1, 10**10) < low <= lower and upper <= high < upper + Fraction(1, 10**10)
@@ -152,7 +162,7 @@ def test_the_assumptions_are_those_of_the_checker(checker, trust):
 @pytest.mark.parametrize("unit", UNITS)
 @pytest.mark.parametrize("meant", UNITS)
 def test_the_hint_of_another_unit(stated, system, quantity, unit, meant):
-    middle = sum(KNOWN[system].of(quantity, meant)) / 2
+    middle = sum(ours(system, quantity, meant)) / 2
     text = ask(claim(system, quantity, exact(middle), "0.01", unit))[1]
     assert verdict(text) == ("VERIFIED" if unit == meant else "REFUTED")
     assert re.findall(r"the number would fit (.*)", text) == ([] if unit == meant else [f"if its unit were {meant}"])
@@ -163,7 +173,7 @@ def test_the_hint_of_another_unit(stated, system, quantity, unit, meant):
 @pytest.mark.parametrize("unit, less", [("Ha", Fraction(5, 7)), ("Ry", Fraction(10, 7)), ("eV", Fraction(5, 7) * Fraction("27.211386245981"))])
 def test_the_hint_of_the_repulsion(stated, unit, less):
     hint = "  the number would fit the energy without the repulsion 1/R of the protons, which is 5/7 hartree less"
-    middle = sum(KNOWN["H2"].of(mc.TOTAL, unit)) / 2 - less
+    middle = sum(ours("H2", mc.TOTAL, unit)) / 2 - less
     energy = f"{float(middle):.8f}"
     text = ask(claim("H2", energy=energy, tolerance="0.01", unit=unit))[1]
     assert verdict(text) == "REFUTED" and hint in text.splitlines()
@@ -180,7 +190,7 @@ def test_no_hint_without_a_reason(stated):
 
 @pytest.fixture
 def no_run(monkeypatch):
-    def prove(name):
+    def prove(systems):
         raise AssertionError("the checker was started for a claim that cannot be used")
     monkeypatch.setattr(mc, "prove", prove)
 
@@ -269,9 +279,9 @@ def test_the_name_of_the_file_cannot_add_a_line(stated, mark):
 
 @pytest.mark.parametrize("name", MODELS := list(mc.MODELS))
 def test_the_interval_is_computed_in_the_run(name):
-    known = mc.prove(name)
+    found, = mc.prove([name])
     path = ROOT / "src/chemcert/twoel/certificates" / mc.MODELS[name].certificate
-    assert (known.interval, known.sha256) == (KNOWN[name].interval, Source.read(path).sha256)
+    assert (found.interval, found.sha256) == (KNOWN[name].interval, Source.read(path).sha256)
 
 
 @pytest.fixture
