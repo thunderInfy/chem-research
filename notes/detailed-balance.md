@@ -23,7 +23,8 @@ how far rounding of the printed rate parameters can move ln(kf_r/kr_r) in the di
 An as-printed size below the resolution can be explained by rounding along that cycle. The resolution belongs to that one
 cycle and is not a bound over all cycles, so it can jump where the worst cycle changes. It is informational.
 
-A size is a maximum, so a single bad line sets it. For n-heptane the more useful number is how many entries are off:
+A size is a maximum over the tested reactions, so one bad line is enough to make it large. It does not say which line is
+bad: several can share the maximum. For n-heptane the more useful number is how many entries are off:
 see [How many entries are off](#how-many-entries-are-off).
 
 ## What was known
@@ -62,7 +63,8 @@ rate parameters that round to the printed ones are consistent. This is a weak st
 Along the worst cycle the resolution is 0.085 to 0.116 (computed in floats, not certified), more than the size at every T
 listed, so the check could not have seen an inconsistency along that cycle smaller than about a factor of 1.09 to 1.12
 (from the same floats). The consistent parameters may
-differ from one T to the next; we have not shown that one set works at every T.
+differ from one T to the next; we have not shown that one set works at every T. This holds for every claim "compatible with ...
+at every T in the range": the rate parameters are chosen anew at each T, and the checker prints that.
 
 | T/K | size as printed | resolution | own thermo as printed | own thermo within digits | least squares (17 entries) |
 |---|---|---|---|---|---|
@@ -88,7 +90,8 @@ in floats and informational.
 
 From about 332 K up, the worst cycle is h+o2=o+oh (line 20) with the dissociations of oh (34) and o2 (31).
 
-**Own thermo.** Largest ln(kf/kr) - ln Kc of each entry over the 24 temperatures. The last columns give the distance
+**Own thermo.** For each entry, ln(kf/kr) - ln Kc with its sign, at that one of the 24 temperatures where its absolute value
+is largest. The last columns give the distance
 that rounding of the rate parameters cannot explain. The thermo coefficients are taken as exact.
 
 | Line | Reaction | as printed | T/K | within digits | T/K |
@@ -212,7 +215,7 @@ ln K = 2.1 for the same reaction.
 | -2 | 1329 | C3H4-P+HO2<=>C2H4+CO+OH | 9.60729 |
 | 1 | 1349 | C3H4-P+C2H3<=>C3H3+C2H4 | 47.5088 |
 
-A cycle proves that at least one of its reactions is off. It cannot say which one.
+A cycle proves that at least one of its reactions is off. It cannot say which one, whatever the size of its coefficients.
 
 **Own thermo.** The entries with the largest |ln(kf/kr) - ln Kc| over the 24 temperatures. A positive number means that
 kf/kr is larger than Kc. Lines marked * are among the 19.
@@ -293,8 +296,10 @@ with nothing left out.
 
 What the numbers mean:
 
-- The lower bound holds for the whole file. Testing the 808 excluded lines too could only add cycles. The upper bound
-  holds for the tested entries only.
+- The lower bound holds for the whole file if the 808 excluded lines are added as further entries, each of which counts as
+  one when it is left out: more entries can only add cycles. It need not hold if an added line changes a tested entry, for
+  example as one more term of a sum of duplicates, or if leaving out some entries costs nothing. The upper bound holds for the
+  tested entries only.
 - N belongs to one temperature. The entries to leave out may differ from one T to the next, so counts at different T
   must not be added or otherwise combined.
 - The list behind an upper bound is one set that is sufficient. It does not say which reactions are wrong: other sets of
@@ -426,10 +431,13 @@ uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.tx
 - The claims are about one T, every T in the range, or some T in the range. The last two are proved between the listed temperatures too.
   Each claim is decided twice: `as printed`, and as `compatible with ...`, where rate parameters may be any values that round to the
   printed digits.
+- "Some thermodynamic data" and "the file's thermo data" are different claims. The first is decided with free energies that need
+  not belong to any thermo file, the second with the file alone.
 - REFUTED for "some thermodynamic data" comes with a cycle of reactions whose net reaction is empty. No thermo data can reproduce these
   kf/kr within F. It does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose.
 - VERIFIED comes with one free energy per species. These are free numbers, not a fit that you could use as thermo data.
-- Lines with non-integer coefficients are marked as lumped; other lumped steps cannot be recognised from the file.
+- Lines with non-integer coefficients are marked as lumped, by the search and by the checker: for them kf/kr = Kc is a formal
+  test of mass action. Other lumped steps cannot be recognised from the file.
 - Pressure-dependent reactions and those without two explicit rates are not tested. The report counts every excluded line by reason.
   Duplicate lines are tested as a sum.
 - You have to trust `balance_check.py`, `mechanism.py`, `reader.py` and the helpers they use from `check.py`; the full list is in
@@ -439,7 +447,8 @@ uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.tx
 species that has several, and `--repair-columns` accepts a missing or shifted card number or phase letter. `--leave-out LINE...` leaves out
 reactions by line number, and `--leave-out-placeholders` those with a placeholder rate: one direction has n = 0, E = 0 and A an exact power
 of ten with 0 < A <= 1. The certificates record these choices. The report and the checker print them, with every card that was repaired
-and every line that was left out.
+and every line that was left out. The checker takes the lines from the certificate ("left out by the certificate"). It does not test that
+they follow the rule for placeholders, or that you asked for them: compare the printed list with your own.
 
 *How many entries are off.* `chemcert.balance_count` bounds N(T, F), defined [above](#how-many-entries-are-off). The lower bound comes from
 cycles that cannot have all their entries within F, with weights. The upper bound is a list of entries that is enough to leave out, with
@@ -474,10 +483,35 @@ number within a factor 1.1, 2, 10 and 1000, and what the large ones have in comm
   non-integer coefficients.
 - R = 8.31446261815324 J/(mol K) and 1 cal = 4.184 J. The authors may have used slightly different values.
 - "Within the printed digits" means rounding to nearest, with trailing zeros counted as digits. A zero printed with an
-  exponent is exact.
-- A `REV` line shares the third-body efficiencies of its reaction, so M cancels in kf/kr.
+  exponent (`0.E0`) is exact. A zero without one (`0.`) stands for an interval, also as a pre-exponential factor: a duplicate line with
+  A = `0.` can then contribute to its sum. If a direction has no certainly positive lowest value, the answer is UNKNOWN.
+- Which lines have both directions is decided by the printed values: a direction whose A are all printed as zero is
+  missing, and the entry is excluded, also from the claims within the printed digits.
+- A `REV` line shares the third-body efficiencies of its reaction, so M cancels in kf/kr. If all efficiencies are zero there is
+  no collider and nothing to cancel: such a line is excluded, with that reason.
+- All species of a tested line are gases, also one that stands on both sides and cancels.
+- A NASA7 record of a YAML file without `reference-pressure` is taken at 1 atm, which is Cantera's default and is printed. A
+  number without a unit has the pressure unit that the `units` of the file, of the species list or of the record give, and Pa
+  if none does. So does Cantera: its documentation says that `units` apply to
+  "[any nested lists and mappings](https://cantera.org/3.2/yaml/general.html)", with inner values before outer ones and Cantera's defaults after
+  them, and its source reads the field with
+  [`convert("reference-pressure", "Pa", OneAtm)`](https://github.com/Cantera/cantera/blob/v3.2.0/src/thermo/SpeciesThermoFactory.cpp).
+  Cantera 3.2.0 gave the values we expect for units at each of these places.
 - The thermo card of oh has a digit in column 79, to which the format gives no meaning. The reader ignores it and says so.
   The same holds for 1325 cards of the n-heptane thermo file.
+
+## What stays undecided
+
+A sum of duplicate lines with a negative term, for example A = `1` and `-.5` in one direction and `.50` in the other. Within the
+printed digits its lowest value may not be positive, and then ln k has no lower end. The checker answers UNKNOWN or refuses the certificate,
+also where a sharper argument could decide. This is safe.
+
+## Repairs of 30 December 2026
+
+A reading of the checkers in a clean room found ways to make them print something false. The worst: a duplicate line with A = `0.` was dropped
+from the claims within the printed digits, so these could be falsely REFUTED and the count could be too high. The repairs are listed in
+[claims.md](claims.md#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026). None of the five mechanisms tested for detailed balance has a zero A
+in a tested entry, and no verdict, bound or count on this page changed when we ran everything again.
 
 ## Sources
 

@@ -13,12 +13,16 @@ Assuming rounding to nearest, with zeros printed as `0.00000000E+00` exact:
 | cp/R > 0 on the whole range | 53 VERIFIED | 9 VERIFIED |
 | cp/R >= 5/2 as printed | 51 VERIFIED, 2 REFUTED (H, N) | 8 VERIFIED, 1 REFUTED (H) |
 | compatible with cp/R >= 5/2 | 52 VERIFIED, 1 REFUTED (N) | 9 VERIFIED |
-| largest jump of g/RT | 5.51e-6 (C3H8) | 9.28e-8 (H2O2) |
-| largest jump of ln Kc | -7.26e-6 (HO2+C3H7<=>O2+C3H8) | 1.69e-7 (H+H2O2<=>OH+H2O) |
+| jump of g/RT of greatest magnitude, with its sign | 5.51e-6 (C3H8) | 9.28e-8 (H2O2) |
+| jump of ln Kc of greatest magnitude, with its sign | -7.26e-6 (HO2+C3H7<=>O2+C3H8) | 1.69e-7 (H+H2O2<=>OH+H2O) |
 
 "Compatible" means that some coefficients that round to the printed digits have the property, not that the printed
 polynomial has it. There were no UNKNOWN verdicts. Jumps are the value just above Tmid minus the value just below,
-with the printed coefficients.
+with the printed coefficients. The checker verifies an interval for each single jump. Which jump is the greatest is read off
+the verified intervals by the search; the checker does not rank them.
+
+At Tmid both polynomials of a species are tested: a claim about cp on the whole range covers the low polynomial on
+[Tlow, Tmid] and the high one on [Tmid, Thigh], with both ends. A value at Tmid that only one of the two has counts.
 
 **Continuity.** For 20 species of GRI-Mech 3.0, no coefficients that round to the printed digits make cp, h and s all
 continuous at Tmid. "Box" is how many times wider the rounding intervals would have to be; it is informational and the
@@ -41,6 +45,9 @@ checker does not verify it.
   their cp/R jumps are about 1e-5 to 4e-5, far more than rounding allows.
 - We do not say that any of these jumps matters in a simulation. That needs a limit from the user.
 - ln Kc was computed for the 309 of 325 reactions that are reversible and have no `REV` rate (28 of 28 in h2o2).
+- A jump of ln Kc at t is claimed only if every net participant is a gas with thermo data on both sides of t
+  (Tlow < t < Thigh). A reaction with a photon (`HV` that is not declared as a species) has no thermal Kc. What is left out for
+  one of these reasons is counted and named by the search and by the checker. In these two files nothing is left out.
 
 **cp/R >= 5/2.** H is below 5/2 by about 1.74e-9 at 1456.31 K (the value at this one temperature, not a proven maximum),
 which rounding of the printed digits can explain. N is below by about 1.36e-3 near 2115.17 K, which rounding cannot explain.
@@ -58,17 +65,38 @@ which rounding of the printed digits can explain. N is below by about 1.36e-3 ne
 ## Assumptions and options
 
 - Tmid and the range limits are exact as printed.
-- Coefficients were rounded to nearest. `--rounding truncate` assumes truncation instead.
+- Coefficients were rounded to nearest. The option `--rounding truncate` of the search assumes truncation instead. The checker has no
+  such option: it reads the rule from the certificates, prints it, and gives no summary if they mix two rules.
+- The sign of a printed zero is ignored: `-0.0` stands for the same interval as `0.0`.
 - A zero printed with an exponent (`0.00000000E+00`) is exactly zero. Refutations of the two `compatible with ...` claims are repeated
   with such zeros treated as rounded ("wide zeros"). The table marks a verdict "flips with wide zeros" when the search then finds no
   refutation. **The checker does not verify that none exists.** If the certificate contains a wide-zeros refutation, the checker verifies it.
 - Cantera YAML files can be read, but they drop trailing zeros, so the number of printed digits is unreliable. The certificates say so.
   Use the original CHEMKIN file for the continuity claim.
 - An UNKNOWN comes with a reason.
-- No tolerance decides a verdict. To ask whether a jump is large enough to matter, give your own limit with `--threshold`. It is compared
-  with the g/RT and ln Kc jumps. There is no default.
-- The checker, `check.py`, does not import the search code, scipy or Cantera. It uses python-flint only for ln Tmid. It reads the files with
+- No tolerance decides a verdict. To ask whether a jump is large enough to matter, give the search your own limit with `--threshold`. It is
+  compared with the g/RT and ln Kc jumps. There is no default. The checker takes the limit from the certificates and prints it: if somebody
+  else made them, compare the printed limit with the one you asked for.
+- The checker, `check.py`, does not import the search code, scipy or Cantera. It uses python-flint for ln Tmid, for the test that a jump
+  lies in its stated interval, and for the comparison with a limit. Everything else is exact arithmetic with fractions. It reads the files with
   the same reader as the search, so a misread file would go unnoticed by both; the comparison with Cantera is under [Sources](#sources).
+
+## What the checker does not decide
+
+These gaps are safe: the answer is UNKNOWN or a refusal, never a wrong verdict.
+
+- With truncation, a bound that is reached only at an end that the interval does not contain. Example: constant cp/R = `2.4` is compatible with
+  every value below 2.5 and not with 2.5. The checker accepts neither verdict on "compatible with cp/R >= 5/2".
+- A lower bound on cp that is attained exactly at an irrational temperature inside the range.
+- In the fixed layout of a CHEMKIN thermo file, some cards that a Fortran program would read: an upper temperature that touches the middle one
+  without a blank, a first card `2A` without the line of default temperatures, and a coefficient such as `2.000-01`. The reader stops with an error.
+
+## Repairs of 30 December 2026
+
+A reading of the checker in a clean room found ways to make it print something false: a wrong count of jumps above the limit, a jump of ln Kc
+for a reaction with a photon, and a jump of ln Kc where the species have no common temperature range. They are repaired
+([list](claims.md#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)). The published certificates were made again,
+because the text of the assumptions changed. No verdict, interval or count on this page changed.
 
 ## Comparison with an earlier float prototype
 
@@ -104,6 +132,7 @@ each, no differences (`uv run python tools/compare_yaml.py cache/thermo30.dat`).
 
 - Whether the thermo values are right. We compared nothing with measurements or with other thermo tables.
 - Whether the data were in fact rounded to nearest, or whether the authors intended cp, h and s to be continuous.
-- Continuity of derivatives of cp at Tmid, and anything outside the stated temperature ranges.
+- Continuity of derivatives of cp at Tmid, and anything outside the stated temperature ranges (for ln Kc: outside the range common to
+  the species that take part).
 - Rate parameters, and the effect of any jump on a simulation.
 - The 16 GRI-Mech 3.0 reactions that are irreversible or have their own reverse rate.
