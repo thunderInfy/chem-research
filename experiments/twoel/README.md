@@ -1,4 +1,4 @@
-# Energy bounds for He, H2+ and H2: estimates and checkers
+# Energy bounds for He, H2+, H2 and HeH2+: estimates and checkers
 
 Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scoping.md). The scripts in the first table estimate; they prove nothing. The checkers in the second table prove (corrected 2026-12-30).
 `h2_neumann.py` belongs to [`notes/h2-integrals.md`](../../notes/h2-integrals.md): its numbers are enclosures provided the code is right, but it is not a checker. Hartree units, fixed nuclei.
@@ -14,6 +14,7 @@ Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scopin
 | `h2_vectors.py make\|sample\|more [omega ...]` | `make` fits the trial vectors as `h2.py` does and rounds them to 12 decimals; `sample` and `more` compute the same three quantities by sampling, with 16 sets of 2^16 and 16 other sets of 2^18 points | not measured |
 | `heh_one.py` | one electron and charges 2, 1 (HeH2+) at two distances: the two lowest levels, float lower bounds, e₀ and ρ for HeH+ | below 1 min |
 | `heh_two.py check\|exact\|sample ...` | HeH+ at R = 73/50, 13 to 416 functions: energy, r12-weighted residual and width of the interval; `check` compares with H2 and with 1/r12 switched off | 10 to 90 CPU s per size |
+| `heh2plus_find.py 2 1 73/50 OUT.json` | searches the certificate for `heh2plus_check`, for any two charges and R; not trusted | about 1 min |
 
 `heh_one.py` and `heh_two.py` belong to [`notes/hehp-scoping.md`](../../notes/hehp-scoping.md): floats, no proof.
 
@@ -26,11 +27,12 @@ The trusted checkers and their certificates are in [`src/chemcert/twoel`](../../
 | `he_check` with `he-2.json` or `he-3.json` | an interval for the ground state of He or Li+ | [`two-electron-helium.md`](../../notes/two-electron-helium.md) |
 | `h2plus_check` with `h2plus-R1.4.json` or `h2plus-R2.0.json` | the lowest even and odd level of H2+, and from them e₀ and ρ for H2 | [`h2plus-exact.md`](../../notes/h2plus-exact.md) |
 | `h2_check` with `h2-R1.4.json` | an interval for the ground state of H2 at R = 7/5, in about 15 CPU s; uses `h2plus_check` | [`h2-exact.md`](../../notes/h2-exact.md) |
+| `heh2plus_check` with `heh2plus-R1.46.json` | the two lowest levels of HeH2+ at R = 73/50, and from them e₀ and ρ for HeH+; uses parts of `h2plus_check` | [`heh2plus-exact.md`](../../notes/heh2plus-exact.md) |
 
 Exit codes of the checkers: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error.
 `h2-R1.4.json` holds the vector of `vectors/h2-omega5.json` and the H2+ certificate; `h2_find.py` puts them together.
 
-Run a checker with `uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json`, and a program of this folder with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`; those of the checkers in `tests/test_he_check.py`, `test_h2plus_check.py` and `test_h2_check.py`.
+Run a checker with `uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json`, and a program of this folder with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`; those of the checkers in `tests/test_he_check.py`, `test_h2plus_check.py`, `test_h2_check.py` and `test_heh2plus_check.py`.
 
 Reference values, used for comparison only (in `he.py` also to pick the eigenvalue and assert that the bounds enclose it, in `h2.py` as the start of an iteration):
 

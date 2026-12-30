@@ -22,6 +22,8 @@ Labels: [proven] argument given here or in the note named; [checked] by a run de
 
 ## 1. One electron: HeH²⁺
 
+*Added 2026-12-30: the bounds of this section are now proven in numbers by a checker, see [`heh2plus-exact.md`](heh2plus-exact.md): e₀ ≤ −4.0609035465 and ρ ≤ −2.7341608184 are allowed. The proof is written again there; it is shorter and needs neither the class S nor an inverse of h − σ.*
+
 h = −Δ/2 − 2/r_A − 1/r_B on the whole space, levels g < g₂ ≤ g₃ ≤ …, without the repulsion 2/R.
 
 **What the two-electron bound needs.** H = h₁ + h₂ + 2/R + 1/r12 ≥ H₀ = h₁ + h₂ + 2/R. Let S be the functions unchanged by exchange of the electrons. *H₀ ≥ 2g + 2/R, and the second level of H₀ in S is g + g₂ + 2/R.* The levels of H₀ in S are the sums of two levels of h, each pair counted once; the lowest is 2g, the next g + g₂ (2g₂ is not lower). Min-max carries the second statement to H. So e₀ ≤ 2g + 2/R and ρ ≤ g + g₂ + 2/R are allowed. [proven]
@@ -37,7 +39,7 @@ Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h
 
 **Trial functions and integrals.** e^(−pt) times a polynomial in t and y, both parities; no factor e^(by) is needed, see the table. A holds polynomial moments, rational. B needs ∫∫e^(−2pt)Q_iQ_j/D with D = x² − y², in one of two ways. [proven]
 - *Exactly*: odd powers of y integrate to 0, even ones give a polynomial and a polynomial times L = log(1 + 2/t); then ∫t^k e^(−Bt)L dt is elementary up to E₁(2B), log B and Euler's constant. Balls suffice.
-- *Rationally, as in h2plus-exact, steps 4 and 5*: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured.
+- *Rationally, as in h2plus-exact, steps 4 and 5*: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.59, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
 
 **Numbers at R = 73/50** [estimate, `heh_one.py`]. (M+1)(K+1) functions; E is the literature value of HeH⁺.
 
@@ -117,7 +119,7 @@ We found no rigorous lower bound for HeH⁺ and none for a reaction energy. This
 
 ## 6. Not checked
 
-- Nothing has been proven in numbers: g, g₂, e₀, ρ are floats, and a second reader has not seen the arguments of sections 1 and 2.
-- Whether the rational bound for B in section 1 is good enough; if not, the exact route applies.
+- Nothing has been proven in numbers: g, g₂, e₀, ρ are floats (2026-12-30: these four are now proven, see section 1), and a second reader has not seen the arguments of sections 1 and 2.
+- Whether the rational bound for B in section 1 is good enough; if not, the exact route applies. (2026-12-30: it is, applied to the residuals.)
 - E and τ for ω = 5 and 7 by a second method.
 - Other R. At R = 1.463283 ρ − E = 0.243; no two-electron run was made there.
