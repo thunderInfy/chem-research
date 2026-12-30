@@ -117,8 +117,8 @@ def print_report(items, bounded, totals, factors, top, print_missed):
                          "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
     fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]
-    print(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate can be negative or is not "
-          "read" + (f": {', '.join(fixed)}" if fixed else ""))
+    print(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate is not proved "
+          "to be defined and >= 0" + (f": {', '.join(fixed)}" if fixed else ""))
     if main:
         print_missed(main, totals.problem, totals.sums)  # names a sum by its channels
     print(f"\nLargest main sums over k_lim ({min(top, len(main))} of {len(main)}):")

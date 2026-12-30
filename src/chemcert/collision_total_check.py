@@ -42,9 +42,10 @@ with imports(__name__):
     from chemcert.balance_check import ball
     from chemcert.check import Rejected, exact, require
     from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
-                                          TRANSPORT, ZERO, Direction, Ratio, channel, ways)
+                                          THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
     from chemcert.falloff import Falloff, Undefined, Unreadable, values
-    from chemcert.mechanism import NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed
+    from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
+                                    plog_table)
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
@@ -94,8 +95,9 @@ NOT_TESTED = "falloff, but its kinf is not tested: "  # followed by the reason
 def assumptions(definition, energy_unit, labelled=()):
     return [*single.assumptions(definition, energy_unit, labelled),
             "A REFUTED sum extends to a total with more channels only if every left-out rate constant is >= 0. "
-            "refuted_extends is true if no printed A of a left-out direction is negative (nor d of SRI) and all are of a "
-            "kind that we read, without an unreadable number.",
+            "refuted_extends is true only if every left-out rate constant is proved to be defined and >= 0 on the whole "
+            "range, at every pressure and in every mixture. It is false for data that we cannot read, a rate form or "
+            "pressure dependence without a formula here, and a reverse rate without thermo data for the range.",
             "A + M and A (+M) are not counted as reactions of A + B, although B can be the third body M.",
             "within_digits takes all rate, thermo and transport numbers of the sum at their worst together, so it is "
             "conservative."]
@@ -125,19 +127,41 @@ def unreadable(mechanism):
     return found
 
 
-def not_negative(r, rate):
-    """True only if every auxiliary number is read and none that sets the sign of this rate constant is negative."""
-    if set(r.keywords) & OTHER_RATE_FORMS or rate.a.value < 0:
+def not_negative(r, kind, rate, problem):
+    """True only if the rate constant of this direction is proved to be defined and >= 0 at every T in the range, every
+    pressure and in every mixture. What we do not read or have no formula for is not proved.
+    The reader refuses negative efficiencies."""
+    keywords, forms = set(r.keywords), set(r.keywords) & PRESSURE_KEYWORDS
+    if keywords & OTHER_RATE_FORMS:
         return False
     try:
         for key, text in zip(r.keywords, r.data):
-            numbers = values(key, text)
-            place = {"LOW": 0, "HIGH": 0, "PLOG": 1, "SRI": 3}.get(key)  # of A, or of d in SRI
-            if place is not None and any(value < 0 for value in numbers[place:place + 1]):
-                return False
+            values(key, text)
     except Unreadable:
         return False
-    return True
+    if kind == THERMAL and not has_kc(r, problem):
+        return False
+    if "PLOG" in forms:
+        table, _ = plog_table(r)
+        return bool(forms == {"PLOG"} and table and not (r.falloff or r.reverse or r.efficiencies)
+                    and all(entry.a.value > 0 for _, entries in table for entry in entries))
+    if r.falloff:
+        if "LOW" not in forms or not forms <= {"LOW", "TROE", "SRI"}:
+            return False
+        if kind == EXPLICIT:  # REV stands alone
+            return rate.a.value >= 0
+        try:
+            falloff = Falloff(r, Fraction(1))  # the energy unit makes no difference here
+        except Undefined:
+            return False
+        return falloff.can_be_positive and falloff.positive(problem.first, problem.last)
+    return not forms and rate.a.value >= 0
+
+
+def has_kc(r, problem):
+    """Whether Kc of this line is defined on the whole range. It is then positive."""
+    species = [problem.thermo.species.get(name) for name in r.nu]
+    return all(s and s.tlow.value <= problem.first and s.thigh.value >= problem.last for s in species)
 
 
 # --- Pairs ---
@@ -146,7 +170,7 @@ def not_negative(r, rate):
 class Pair(Direction):
     """A sum over channels with the same reactants. kind is one of CLASSES."""
     left_out: tuple  # (line and f or r, equation, reason)
-    extends: bool  # whether no left-out rate constant can be negative
+    extends: bool  # whether every left-out rate constant is proved to be >= 0
 
     def pressures(self):
         """With high-pressure limits only the highest one: every PLOG line has the rate of its highest printed pressure."""
@@ -204,7 +228,7 @@ class Totals:
                         continue
                     if reason is None:
                         entry["high"].append(channel(r, way, kind, rate))
-                    entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), not_negative(r, rate)))
+                    entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), not_negative(r, kind, rate, problem)))
         self.sums, self.no_limit, self.only_left_out = {}, [], []
         self.bounded, self.not_bounded = {}, []  # not_bounded: (pair, ((direction, why it has no bound), ...))
         for pair in zero:

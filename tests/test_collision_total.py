@@ -180,7 +180,7 @@ def test_falloff_that_is_read_but_not_proved_to_vanish(data):
     """Fcent < 0, T3 = 0 and c = 0: numbers that are read, so nothing to correct in the format."""
     sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
     main = sums.sums["8f"]
-    assert main.kind == check.INCOMPLETE and main.extends
+    assert main.kind == check.INCOMPLETE and not main.extends
     assert [reason for *_, reason in main.left_out] == ["falloff that we read but cannot show to vanish as [M] -> 0"]
     assert not any("cannot read" in line for line in check.input_lines(sums))
 
@@ -232,15 +232,35 @@ def test_falloff_counts_only_in_the_second_sum():
 @pytest.mark.parametrize("line, extends", [
     ("A+B+M=>D2+M 1E16 0E0 0E0", True), ("A+B+M=>D2+M -1E16 0E0 0E0", False),
     (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
-    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 -1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", True),
+    ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 -1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", False),  # one pressure
     ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 -1E16 0E0 0E0/\nC/2.0/", False),
-    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/\nC/2.0/", True),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/\nC/2.0/", False),  # no defined meaning
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0, 1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0/", False),
     (FALLOFF.format(1e14).replace("0E0/", "0E0,/"), False), (FALLOFF.format(1e14) + "\nTROE/0.9, 700 400/", False),
-    ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False)])
-def test_refuted_extends_only_without_negative_rates(line, extends):
+    ("A+B=>D2 1E13 0E0 0E0\nLT/1E0 1E0/", False),
+    (FALLOFF.format(1e14), True), (FALLOFF.format(1e14) + "\nTROE/0.7 100 2000/", True),
+    (FALLOFF.format(1e14) + "\nSRI/0.5 100 1000/", True),
+    (FALLOFF.format(1e14) + "\nSRI/-2 0 1000/", False),  # B < 0: negative or undefined
+    (FALLOFF.format(1e14) + "\nSRI/0.5 100 1000 -1.2 0/", False),  # d < 0
+    (FALLOFF.format(1e14) + "\nTROE/2 1E30 1E-30/", False),  # Fcent < 0
+    ("A+B(+M)=>D2(+M) 1E13 0E0 0E0", False),  # no LOW
+    ("A+B(+M)=>D2(+M) 1E13 0E0 0E0\nHIGH/1E16 0E0 0E0/", False),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nC/2/", True),
+    ("A+B+M=>D2+M 1E16 0E0 0E0\nPLOG/1E0 1E16 0E0 0E0/\nPLOG/2E0 1E16 0E0 0E0/", None),  # in the sum itself
+    ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nSRI/-2 0 1000/", False),
+    ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/1E10 0E0 0E0/", True),  # REV is that rate alone
+    ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/-1E10 0E0 0E0/", False)])
+def test_refuted_extends_only_if_every_left_out_rate_is_proved_to_be_no_less_than_0(line, extends):
     sums = totals(MAIN + line)
-    assert sums.sums["8f"].extends is extends
+    if extends is None:
+        assert sums.sums["8f+9f"].left_out == ()
+    else:
+        assert sums.sums["8f"].left_out and sums.sums["8f"].extends is extends
+
+
+def test_a_reverse_rate_without_thermo_data_for_the_range_does_not_extend():
+    line = MAIN + "D2+M=A+B+M 1E10 0E0 0E0"
+    assert [totals(line, first=first).sums["8f"].extends for first in (900, 200)] == [True, False]  # the data begin at 300 K
 
 
 @pytest.mark.parametrize("form, expected", [
