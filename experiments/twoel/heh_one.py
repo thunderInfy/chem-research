@@ -12,6 +12,7 @@ import numpy as np
 from h2plus import quadrature
 from scipy.linalg import eigh
 
+MARGIN = 1e-6
 ENERGY = {1.46: -2.978706600342, 1.463283: -2.978708310771}      # HeH+, arXiv:1203.3927v1, table II, repulsion 2/R included
 
 
@@ -50,7 +51,10 @@ def levels(R, za, zb, p, M, K):
     variance = [hh[i, i] - e[i] ** 2 for i in (0, 1)]
     rho = -(za + zb) ** 2 / 8
     low = None
-    if e[1] < rho:                                 # both Ritz values below the separator
+    # Both Ritz values must be below the separator, by far more than rounding (1e-14 here). If a level equals the separator, as for charges
+    # (2, 0), where -(2 + 0)^2/8 = -1/2 is the second level of He+, then (h - rho) f = 0 for its eigenfunction, the matrix of (h - rho)^2 is
+    # singular, and rounding alone would decide whether e[1] < rho. No lower bound is given then.
+    if e[1] < rho - MARGIN:
         # mu: eigenvalues of <f, (h - rho) g> against <(h - rho) f, (h - rho) g>, all negative; the bounds are rho + 1/mu
         mu = eigh(h - rho * s, hh - 2 * rho * h + rho ** 2 * s, eigvals_only=True)
         low = np.sort(rho + 1 / mu)

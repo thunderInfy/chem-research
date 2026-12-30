@@ -26,6 +26,12 @@ def test_one_electron(heh_two):
     assert (low < better[:2]).all() and (better[:2] < ritz[:2]).all() and ritz[1] < -9 / 8 < better[2]
 
 
+def test_a_level_equal_to_the_separator_gives_no_lower_bound(heh_two):
+    """Charges 2, 0: the separator -1/2 is the second level itself, so the Ritz value differs from it by rounding alone."""
+    e, _, low = heh_two.heh_one.levels(1.46, 2, 0, 0.73, 5, 9)
+    assert e[1] == pytest.approx(-0.5, abs=1e-9) and low is None
+
+
 def test_equal_charges_give_the_numbers_of_h2(heh_two):
     E, tau = heh_two.h2_vector(2)                      # notes/h2-exact.md and h2-integrals.md, 9 functions
     assert E == pytest.approx(-1.173419271715, abs=1e-12)
