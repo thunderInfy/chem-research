@@ -6,7 +6,8 @@ Rate numbers may leave out the exponent letter ("4.8749+04"), as Fortran allows.
 exact value. A side of an equation must have exactly one meaning with the names of SPECIES (reader._side). Anything not
 understood is an error; what is ignored is listed in Mechanism.remarks. Every line with content has exactly one use, which
 read_mechanism records and counts at the end. After REACTIONS only END may follow.
-"HV" in an equation is a photon unless SPECIES lists that name. The line then counts as having the keyword HV.
+"HV" in an equation is a photon unless SPECIES lists that name. The line then counts as having the keyword HV. A photon is no
+collider: (+HV) without that species is an error.
 
 Every line gives one-way channels: the printed kf, and kr if there is a REV line. Channels with the same reactants,
 products and third-body efficiencies follow the same rate law, so only their sum is observable; such lines (DUPLICATE)
@@ -301,6 +302,8 @@ def read_mechanism(text):
                 raise ReadError(line, None, "rate parameters", f"expected an equation and three numbers: {content!r}")
             sides = [_side(side, {*names, "HV"}, line, equation) for side in equation.split(arrow, 1)]
             (left, collider), (right, collider_right) = sides
+            if "HV" not in names and "HV" in (collider, collider_right):
+                raise ReadError(line, None, "equation", f"unknown collider 'HV' in {equation}")
             if collider != collider_right or left.get("M", 0) != right.get("M", 0):
                 raise ReadError(line, None, "equation", f"third body on one side only: {equation}")
             if collider and "M" in left:
