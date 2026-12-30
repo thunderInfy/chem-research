@@ -27,7 +27,7 @@ with imports(__name__):                                         # a failure here
                                              inverse_d, keys, mul, need, no_float, rational, split, times, unique, up)
 
 FORMAT = "heh2plus-1"
-ROOT_DIGITS = 30                        # step 7: relative accuracy of a square root
+ROOT_DIGITS = 30                        # step 7: absolute accuracy of a square root
 ASSUMPTIONS = """Assumed: nuclei are fixed points, the electron is nonrelativistic, the interaction is Coulomb's.
 Used as mathematics, proved in notes/heh2plus-exact.md and not by this program: all levels but the two lowest are
 >= -(ZA + ZB)^2/8, the Lehmann-Maehly bound, and the formulas for the integrals."""
@@ -164,7 +164,8 @@ def intervals(certificate):
 
 
 def shifts(ZA, ZB, R, bounds):
-    """Step 9: the largest e0 and rho that the bounds allow for two electrons with these nuclei, ZA ZB/R included."""
+    """Step 9: the largest e0 and rho that the bounds allow for two electrons with these nuclei, ZA ZB/R included: lower bounds of the
+    first and second min-max value (spatial functions, no spin). These need not be eigenvalues."""
     (g, _), (g2, _) = bounds
     return 2 * g + ZA * ZB / R, g + g2 + ZA * ZB / R
 
@@ -194,8 +195,9 @@ def report(arguments):
         return 1, "\n".join([*rows, f"g, g2, e0, rho: UNKNOWN, {bounds}", ASSUMPTIONS])
     for name, (low, high) in zip(("g", "g2"), bounds):
         rows.append(f"{down(low, 10)} <= {name} <= {up(high, 10)}")
-    for name, value, meaning in zip(("e0", "rho"), shifts(ZA, ZB, R, bounds), ("lowest", "second")):
-        rows.append(f"{name}: any number <= {down(value, 10)} is allowed (below the {meaning} level of two electrons, ZA ZB/R included)")
+    for name, value, meaning in zip(("e0", "rho"), shifts(ZA, ZB, R, bounds), ("first", "second")):
+        rows.append(f"{name}: any number <= {down(value, 10)} is allowed (not above the {meaning} min-max value of two electrons, ZA ZB/R included)")
+    rows.append("A min-max value of two electrons need not be an eigenvalue; spatial functions are counted, not spin copies.")
     return 0, "\n".join([*rows, ASSUMPTIONS])
 
 

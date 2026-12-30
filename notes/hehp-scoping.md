@@ -39,7 +39,7 @@ Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h
 
 **Trial functions and integrals.** e^(−pt) times a polynomial in t and y, both parities; no factor e^(by) is needed, see the table. A holds polynomial moments, rational. B needs ∫∫e^(−2pt)Q_iQ_j/D with D = x² − y², x = 1 + t.
 - *Exactly*: withdrawn 2026-12-30. We had claimed that the y integral gives polynomials and polynomials times L = log(1 + 2/t), so that E₁, log and Euler's constant suffice. But the coefficient of L from y^(2k) is x^(2k−1), and k = 0 leaves L/x. Its moment ∫e^(−2pt)L/(1 + t)dt is not among the integrals ∫t^k e^(−2pt)L dt meant there, and we have no such closed form for it. It does not cancel: for f = e^(−pt), Q² at x = y = 0 is (2p²/R²)² ≠ 0.
-- *Rationally* [proven], not affected by this and used by the checker, as in h2plus-exact, steps 4 and 5: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.59, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
+- *Rationally* [proven], not affected by this and used by the checker, as in h2plus-exact, steps 4 and 5: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.60, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
 
 **Numbers at R = 73/50** [estimate, `heh_one.py`]. (M+1)(K+1) functions; E is the literature value of HeH⁺.
 
@@ -50,6 +50,7 @@ Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h
 | 24 | −2.715377 | −1.388640 | −2.715458 | −1.388661 | −4.061052 | −2.734256 | +0.244 |
 | 54 | −2.715383 | −1.388640 | −2.715383 | −1.388643 | −4.060903 | −2.734163 | +0.245 |
 
+The e₀ of the last row is rounded to the unsafe side and is not an allowed value: 2g + 2/R ≤ −4.06090318 (added 2026-12-30). Allowed is e₀ ≤ −4.0609035465, as above.
 So g₂ = −1.38864 is below −9/8 and the bound applies. The third Ritz value is −0.842.
 *How good must g₂ be?* ρ > E needs g₂ above about −1.63. A crude bound does not do it: with one orthogonality condition and any split of the kinetic energy one gets −2.0000 at best. Twelve functions do.
 *Effect on the width.* With a = E − e₀ = 1.082 and ν = ρ − e₀ = 1.327 the width is exactly aντ/(a(ν−a) + ντ), which section 3 uses (added 2026-12-30). For small τ this is τν/(ν−a): a factor 5.4, against about 7.5 for H2 at 7/5. With the 12-function bounds it is 6.4. Below 1.59 mHa means τ < 2.9e-4 (2.5e-4).

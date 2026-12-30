@@ -8,11 +8,11 @@ A certificate of rational numbers and a checker of 210 lines, without floating p
 | g, lowest | −2.7153832801 … −2.7153830995 | 1.8e-7 |
 | g₂, second | −1.3886405521 … −1.3886405081 | 4.4e-8 |
 
-A checker for HeH⁺ needs a number e₀ below the lowest level of two electrons without their repulsion, 2/R included, and a number ρ below the second one. Allowed are
+A checker for HeH⁺ needs a number e₀ below the lowest level of two electrons without their repulsion, 2/R included, and a number ρ below the second min-max value (step 9). Allowed is every number up to
 
-| | up to [proven] | float in [`hehp-scoping.md`](hehp-scoping.md) [estimate] |
+| | proven limit [proven] | for comparison only, not permitted values: floats in [`hehp-scoping.md`](hehp-scoping.md) [estimate] |
 |---|---|---|
-| e₀ ≤ 2g + 2/R | −4.0609035465 | −4.060903 |
+| e₀ ≤ 2g + 2/R | −4.0609035465 | −4.060903, rounded to the unsafe side: 2g + 2/R ≤ −4.06090318 |
 | ρ ≤ g + g₂ + 2/R | −2.7341608184 | −2.734163 |
 
 This takes 0.5 s of CPU time. The aim was 1e-4, or 1e-6 if cheap; more is of no use for HeH⁺.
@@ -64,7 +64,7 @@ C > 0, so x = 0 only for u = 0, and u → x maps R² onto R². By min-max the ν
 A level equal to s does no harm: only T ≥ 0 is used. The upper bounds are the Ritz values, s minus the eigenvalues of C against N. All roots are rounded to the safe side. C > 0 already implies N > 0 and B̄ > 0; the code tests all three.
 
 **9. Two electrons** (`shifts`). H = h₁ + h₂ + Z_AZ_B/R + 1/r₁₂ ≥ H₀ = h₁ + h₂ + Z_AZ_B/R on the whole space. Let φ be the ground state of h. H₀ leaves φ⊗φ and the three parts of its complement invariant, φ⊗φ^⊥, φ^⊥⊗φ and φ^⊥⊗φ^⊥; on these h₁ + h₂ ≥ g + g₂, g + g₂ and 2g₂.
-So H₀ ≥ 2g + Z_AZ_B/R, and by min-max the second level of H, and of H in any symmetry class, is ≥ g + g₂ + Z_AZ_B/R. Lower ends of g and g₂ suffice. If a trial function symmetric under exchange has an energy below ρ, H has exactly one level below ρ, and that one is in the symmetric class. ∎
+So H₀ ≥ 2g + Z_AZ_B/R, and the second min-max value of H, and of H in any symmetry class, is ≥ g + g₂ + Z_AZ_B/R. Lower ends of g and g₂ suffice. It need not be an eigenvalue: below its essential spectrum H may have one or, for tiny charges, none. If a trial function symmetric under exchange has an energy below ρ, H has exactly one eigenvalue below ρ, and that one is in the symmetric class. Spatial functions are counted, not spin copies. ∎
 
 ## The loss in step 5, and the scoping note
 
@@ -79,7 +79,7 @@ Float quadrature of ⟨r_i, r_j⟩ with 120 and 160 nodes, which agree to about 
 For the certificate the loss is 1.8e-7 in g, 4e-8 in g₂, 3.5e-7 in e₀ and 2.2e-7 in ρ. So python-flint is not needed. Section 1 of the scoping note had two false statements and one gap, and it can be simplified twice (corrected 2026-12-30; we had written that it contained no false statement):
 - *False.* Its exact route for B: the y integral of 1/D is L/ξ, L = log(1 + 2/t), and the moment of e^(−2at)L/(1 + t) is not among the integrals it lists. The checker does not use this route.
 - *False.* Its lemma on the third level did not ask for positive charges. Step 1 does.
-- *Gap.* It applies step 5 to (h − s)f itself. That is valid and useless: with our vectors g ≥ −5.01, g₂ ≥ −1.95 and ρ ≤ −5.59 [estimate], far below E(HeH⁺). (h − s)f is not small; step 6 is what makes the rational route work.
+- *Gap.* It applies step 5 to (h − s)f itself. That is valid and useless: with our vectors g ≥ −5.01, g₂ ≥ −1.96 and ρ ≤ −5.60 [estimate], far below E(HeH⁺). (h − s)f is not small; step 6 is what makes the rational route work.
 - (c + dy)² ≤ 2c² + 2d² gives away a factor 2 that parity saves (step 5).
 - Step 9 needs neither the symmetric class nor a unique, positive ground state. Step 8 needs no inverse of h − s, so no special case when s is a level.
 
@@ -100,7 +100,7 @@ For the certificate the loss is 1.8e-7 in g, 4e-8 in g₂, 3.5e-7 in e₀ and 2.
 | ratio | W / true value is what was recorded when the test was written, between 4.2 and 18 |
 | h2plus | charges 1, 1 at R = 7/5: the intervals contain those of [`h2plus-exact.md`](h2plus-exact.md) |
 | scaling, exchange | charges times k and R/k: levels times k², exactly; nuclei exchanged: exactly the same bounds |
-| attained, model | diagonal matrices: the lower bounds are the levels to 1e-28 if none lies above s, and strictly lower with one above |
+| attained, model | diagonal matrices: the lower bounds are the levels to 1e-28 if none lies above s; in the example with one above, both are strictly lower (not in general) |
 | separator, third | −9/8, −1/2; charges 2, 1 at R = 1/10: the third Ritz value is above s by less than 0.03 |
 | shifts, certificate | step 9 with integers; the scoping note's floats |
 
@@ -118,10 +118,10 @@ For the certificate the loss is 1.8e-7 in g, 4e-8 in g₂, 3.5e-7 in e₀ and 2.
 | e₀, ρ from the upper ends; ρ from 2g₂ | shifts; shifts and certificate |
 
 Without d² the "bound" is 0.48 of the true value for a vector found by a search, without c² 0.26. UNKNOWN is tested for a second Ritz value equal to s or 1e-40 above it (1e-40 below, there are bounds), a singular or indefinite B̄, a poor vector and dependent vectors.
-A singular B̄ cannot come from true matrices, so that test calls `enclose` directly. Files that state a bound, a separator or a hypothesis are refused like other malformed ones.
+If C > 0, a singular B̄ cannot come from true matrices (dependent vectors give one, but not C > 0), so that test calls `enclose` directly. Files that state a bound, a separator or a hypothesis are refused like other malformed ones.
 
 ## Limits
 
 - **What a wrong checker could still pass.** An error in step 5 smaller than the slack breaks no inequality in our examples; only the recorded ratio shows it, and that number came from this code. A wrong lemma in step 1 would show only if a third level fell below s in the one case tested. An error in the functions shared with the H2+ checker would be in both, so the comparison with H2+ cannot show it; quadrature covers N, H and W for small vectors only.
-- UNKNOWN speaks about the vectors, not the levels. But for R → ∞ and charges 2, 1 the second level tends to −1/2, above s = −9/8, and then no vector helps. We did not look for the distance where this begins.
-- One R has a certificate; another takes about a minute with `heh2plus_find.py`. Nothing here bounds HeH⁺. No second reader has seen the proof.
+- UNKNOWN speaks about the vectors, not the levels. But for charges 2, 1 and large R the second level is above s = −9/8, and then no vector helps: with J_A² + J_B² = 1, smooth on the scale R, J_X = 0 near the other nucleus, h ≥ J_A(−Δ/2 − 2/r_A)J_A + J_B(−Δ/2 − 1/r_B)J_B − c/R, which is ≥ −1/2 − c/R under one condition, J_A f ⊥ the ground state of He⁺ [proven]. We did not look for the distance where this begins.
+- One R has a certificate; another takes about a minute with `heh2plus_find.py`. For HeH⁺ step 9 gives the crude E ≥ e₀, about 1.08 below E, and no useful interval. A language model has read the proof and the program once, in a clean room, and found no error in the nine steps or in the bounds ([what it saw and did](claims.md#two-lowest-levels-of-heh2)). The corrections after it were reviewed only by us; no person outside the team has read the proof.
