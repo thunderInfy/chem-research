@@ -35,7 +35,7 @@ What is left, not found in what we read: these parts together, on a mechanism of
 
 ## Why do existing validated integrators struggle with such systems?
 
-We found no run of any validated integrator on a combustion mechanism, so **we cannot say that a tool fails on ours.** What there is:
+We found no published run of a validated integrator on a combustion mechanism. Our own run of CAPD on hydrogen **succeeded** ([below](#capd-on-the-hydrogen-case)), so "struggle" is not true of every such system. For larger mechanisms we have no run, and **we cannot say that a tool fails on them.** What there is:
 
 **The step size stays limited, also for implicit formulas**
 
@@ -99,7 +99,67 @@ Each configuration first runs step by step with a log and then, from the start, 
 **What CAPD says about "first".** `BasicPoincareMap.h`: "For given Dynamical System and section it computes first return map", and "@returns P(v) - first intersection of the trajectory of v with Poincare section." In the code (`PoincareMap_templateMembers.h`) it checks each step whose enclosure touches the section,
 and throws "possible nontransversal return to the section" if the flow might not cross transversally there. We rely on this and did not verify the code.
 
-VNODE-LP is the second choice. It takes a C++ template, needs an interval library, and encloses the state at a given time. The crossing would take two runs, to a and to b, and a proof that T stays below the target before a.
+### Results
+
+**CAPD reached the crossing in every run finished so far, and each interval contains ours.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
+
+Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
+
+| Precision, order | Interval for the crossing, s | Width, s | Steps | CPU s: logged run / Poincaré map |
+|---|---|---|---|---|
+| double, 10 | [7.82903318766e-05, 7.82903318831e-05] | 6.4e-15 | 2079 | 12.1 / 10.6 |
+| double, 20 | [7.829033187906e-05, 7.829033188071e-05] | 1.6e-15 | 416 | 7.9 / 7.9 |
+| double, 30 | [7.829033187923e-05, 7.829033188054e-05] | 1.3e-15 | 252 | 10.2 / 10.4 |
+
+**Not finished yet:** the three runs with 100 bits and the seventh run.
+
+Ends are rounded outward. The steps are those of the logged run, which goes on to the first step end above the target. No run threw an exception or came near the limit of 60 CPU minutes. Widths of the enclosures at the end of the logged run:
+
+| Run | T, K | H | O | OH | HO2 | H2O2, all mol/cm³ |
+|---|---|---|---|---|---|---|
+| double, 10 | 1.3e-6 | 2.5e-15 | 6.2e-16 | 5.6e-16 | 1.5e-18 | 8.9e-19 |
+| double, 20 | 3.3e-7 | 6.3e-16 | 1.6e-16 | 1.4e-16 | 3.8e-19 | 2.0e-19 |
+| double, 30 | 2.6e-7 | 4.8e-16 | 1.2e-16 | 1.1e-16 | 2.9e-19 | 1.4e-19 |
+
+Length of a step in µs, just after the time named:
+
+| Run | 10 µs | 30 µs | 50 µs | 70 µs | last |
+|---|---|---|---|---|---|
+| double, 10 | 0.115 | 0.075 | 0.050 | 0.025 | 0.0030 |
+| double, 20 | 0.48 | 0.40 | 0.28 | 0.13 | 0.016 |
+| double, 30 | 0.92 | 0.72 | 0.48 | 0.22 | 0.027 |
+
+**Is this an independent check of our interval?** Largely. The integrator, the arithmetic and the bound on the error are other people's, and the method differs. The equations are not independent: we derived the export from section 1 of the other note, but we knew `reactor.py` when we did, and we use the same mechanism files. A wrong equation in section 1 would be in both.
+
+### How it was built and checked
+
+- **Build.** From the tarball of the commit above (SHA-256 of our download e93fcc95d2891ac7fd27874facbdef0d6ed5bbc403733f8e3ba9099bb7603c1a), GCC 13.3.0, release mode, FILIB intervals, `-O3 -O2 -DNDEBUG -std=gnu++17 -frounding-math`.
+- **Export.** `capd_export.py` writes the C++ function, `capd_run.cpp` runs it, `capd_compare.py` compares and summarises. Decimals that a double cannot hold exactly become quotients of integers, evaluated as intervals.
+- **A stiff problem with a known answer.** y' = −1000 (y − sin t) + cos t with y(0) = 0 has the solution y = sin t. For the crossing of sin t = 1/2 at π/6, orders 10, 20 and 30 in double precision give intervals that contain π/6, of widths 5.4e-13, 6.6e-14 and 2.6e-14. With the section on y itself, order 20 stopped with "possible nontransversal return to the section": the enclosure of y over one step was too wide to decide the sign of y'. The documentation recommends sections "locally orthogonal to the vector field" (`poincare.dox`), and y = 1/2 is not close to that.
+- **Right-hand side.** At 20 states, 12 on the path and 8 off it, CAPD's interval for each of the 6 components contains the value of `reactor.py`: no component is outside in double precision (largest relative width 5.4e-11).
+
+### What limits it
+
+Not the enclosure on this case: no run lost control of its widths or met the smallest step. The steps are short because of the tolerance, as far as we can tell. In the induction phase they double from order 20 to order 30, which is what a step chosen from the last Taylor term gives at a tolerance of 1e-18. We did not isolate the cause.
+
+Our own explicit Taylor steps (degree 24, tolerance 1e-16) are longer: about 1.8 µs in the induction phase and 0.26 µs at 77.3 µs, 59 in total. CAPD needs 4 to 35 times as many in double precision, but each is much cheaper: a run to the crossing takes 8 to 12 CPU s, against 11.5 s for our solution and 12 s for our bounds, which are in Python. Our interval is narrower, because we compute with 160 bits.
+
+So hydrogen does not separate the methods. The reasons above for expecting trouble (many small steps, growth of the bounds) concern larger mechanisms, and one run on a small one does not test them.
+
+### Methane: an estimate, not a run
+
+For the 48 variables of GRI-Mech 3.0 we estimate **between about 10 and 400 CPU hours per crossing** in double precision at order 20, if the enclosure stays narrow. We do not know whether it would.
+
+- *Steps:* our explicit Taylor estimate is 47 000 pieces, uncertain by a factor of 2. CAPD at order 20 took 7 times our number of pieces on hydrogen; where stiffness limits the step the factor may be nearer 1. That gives 47 000 to 330 000 steps.
+- *Cost of a step:* 19 ms on hydrogen at order 20. One of our Taylor pieces costs 30 times more for GRI-Mech 3.0 than for hydrogen. CAPD also carries a derivative in every direction, 8 times as many as for hydrogen, so the factor is somewhere from 30 to 240, or 0.6 to 4.5 s.
+
+Memory, compile time and the growth of the widths are not in the estimate.
+
+### Limits of this test
+
+It is one tool on one mechanism at one temperature. It says that CAPD copes with our hydrogen case, and nothing about other tools or larger mechanisms. We are not experts in CAPD: its authors might choose better settings.
+
+We did not try VNODE-LP, our second choice. It takes a C++ template, needs an interval library, and encloses the state at a given time. The crossing would take two runs, to a and to b, and a proof that T stays below the target before a.
 
 ## Sources
 
