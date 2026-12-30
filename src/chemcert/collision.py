@@ -12,9 +12,9 @@ from pathlib import Path
 
 from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
-from chemcert.check import Rejected, exact
-from chemcert.collision_check import (BATH, CLASSES, DEFINITION, OMEGA, PLOG, PRESSURES, REVERSE, Ratio, columns, count_lines,
-                                      hashes, input_lines, load, plain, witness_lines)
+from chemcert.check import Rejected
+from chemcert.collision_check import (BATH, CLASSES, DEFINITION, HOTTEST, OMEGA, PLOG, PRESSURES, REVERSE, SIZES, Ratio, columns,
+                                      count_lines, hashes, input_lines, load, plain, sized, witness_lines)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
 from chemcert.source import Source, run, say
@@ -114,12 +114,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.range[0] < args.range[1] or min(args.factor) <= 0:
         parser.error("needs 1 <= LOW < HIGH and F > 0")
+    if args.range[1] > HOTTEST or not all(SIZES[0] <= f <= SIZES[1] for f in args.factor):
+        parser.error(f"needs HIGH <= {HOTTEST} and 1e-100 <= F <= 1e100")
     try:
-        positive = all(exact(p, "a pressure") > 0 for p in args.pressures)
+        for p in args.pressures:
+            sized(p, "a pressure")
     except Rejected:
-        positive = False
-    if not positive:
-        parser.error("--pressures needs positive numbers, in atm")
+        parser.error("--pressures needs positive numbers, in atm, from 1e-100 to 1e100")
+    try:
+        for x in (*args.range, *args.factor):
+            str(x)
+    except ValueError:
+        parser.error("a number of --range or --factor has too many digits")
     if args.bath.split() != [args.bath]:
         parser.error("--bath needs the name of one species")
     paths = args.reactions, args.thermo, args.transport

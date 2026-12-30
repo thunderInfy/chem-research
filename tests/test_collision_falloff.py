@@ -472,6 +472,30 @@ def test_pressures_must_be_positive_numbers(pressures, files):
     assert done.returncode == 2 and "--pressures" in done.stderr
 
 
+LONG = "1000." + "3" * 5000  # Python prints no integer of more than 4300 digits
+
+
+@pytest.mark.parametrize("total", [False, True])
+@pytest.mark.parametrize("old, new, complaint", [
+    ("1001", "1e309", "the range ends above"), ("1001", "1e9999", "the range ends above"),
+    ("1001", LONG, "ValueError"), ("1", "1e9999", "a factor is not"), ("1", "1e-9999", "a factor is not")])
+def test_a_number_out_of_all_proportion_ends_in_a_rejection(old, new, complaint, total, files, request, tmp_path):
+    """These ended in an internal error, exit code 3."""
+    text = request.getfixturevalue("of_totals" if total else "of_directions").read_text()
+    (tmp_path / "forged.json").write_text(text.replace(f'"{old}"', f'"{new}"'))
+    done = run(f"chemcert.collision{'_total' * total}_check", tmp_path / "forged.json", *files)
+    assert done.returncode == 1 and complaint in done.stdout and "FAILED: 1 problems" in done.stdout, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("options", [
+    ("--range", "1e309", "2e309"), ("--range", 1000, "1e309"), ("--range", 1000, LONG), ("--factor", "1e9999"),
+    ("--factor", "1e-9999"), ("--pressures", "1e-9999"), ("--pressures", "1e9999")])
+@pytest.mark.parametrize("total", [[], ["--total"]])
+def test_the_search_refuses_such_a_number(options, total, files):
+    done = run("chemcert", "collision", *files, "--range", 1000, 1001, "--factor", 1, *options, *total)
+    assert done.returncode == 2 and "error: " in done.stderr, done.stderr
+
+
 def item(cert):
     return next(i for i in cert["witnesses"] if i["channels"] == ["8f"])
 

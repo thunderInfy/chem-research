@@ -675,7 +675,9 @@ def hashes(reactions, thermo, transport):
 
 
 EXACTLY = Context(prec=MAX_PREC, Emax=MAX_EMAX, Emin=MIN_EMIN)
-MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError
+MALFORMED = KeyError, TypeError, ValueError, ArithmeticError, IndexError, AttributeError
+HOTTEST = 100000  # K, no range may end above it. Far above any use, and every number of a range is then a double
+SIZES = Fraction(1, 10**100), 10**100  # of a factor and of a pressure in atm, for the same reason
 
 
 def check_file(certificate_path, *paths):
@@ -694,7 +696,8 @@ def check_all(certificate_path, *paths):
         gas, pressures = cert["gas"], cert["pressures"]
         require(type(gas) is str and type(pressures) is list, "the gas or the pressures are not given")
         require(gas.split() == [gas], "the gas is not one word")
-        require(all(exact(p, "a pressure") > 0 for p in pressures), "a pressure is not positive")
+        for p in pressures:
+            sized(p, "a pressure")
     except (Rejected, *MALFORMED) as err:
         return [], [], [f"certificate: {type(err).__name__}: {err}"], None
     accepted, problems = check_items(items, problem.directions, problem, factors, verify)
@@ -710,6 +713,13 @@ def read_certificate(path):
     return cert
 
 
+def sized(text, name):
+    """The exact value of a factor or a pressure."""
+    value = exact(text, name)
+    require(SIZES[0] <= value <= SIZES[1], f"{name} is not positive, or not between 1e-100 and 1e100")
+    return value
+
+
 def check_header(cert, paths, claim, assumed):
     """(Problem, factors) of a certificate with this claim and the assumptions that `assumed` returns."""
     files = [Source.read(path) for path in paths]
@@ -717,8 +727,13 @@ def check_header(cert, paths, claim, assumed):
         require(cert[field] == value, f"different {field}")
     first, last = map(temperature, cert["range"])
     require(first < last, "the range is empty")
+    require(last <= HOTTEST, f"the range ends above {HOTTEST} K")
     factors = [exact(x, "a factor") for x in cert["factors"]]
     require(factors and min(factors) > 0, "the factors must be positive")
+    for x in cert["factors"]:
+        sized(x, "a factor")
+    for x in (first, last, *factors):
+        str(x)  # a ValueError here if it has too many digits to be printed
     problem = load(*files, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")
     require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled),
