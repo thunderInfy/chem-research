@@ -134,12 +134,12 @@ PLOG channel, and why some are still incomplete:
 <!-- end -->
 
 The last column counts directions, not pairs. For the pairs complete for [M] -> 0, falloff lines and third bodies are left
-out. In the REFUTED pairs on 500-2000 K every left-out rate is proved to be defined and not negative, so each of these REFUTED
-holds for the total too; the sums with high-pressure limits are no totals. On 300-2500 K five REFUTED sums, all incomplete, are certified for
-the listed channels only, because a left-out reverse rate needs thermo data that end at 2000 K: C4H71-3+HO2, C4H7O2-1+OH, C4H5-N+OH and
-C4H5-I+HO2 in AramcoMech 3.0 and C5H5+OH in JetSurF 2.0. All five are REFUTED at 300 K, where these data are defined and the left-out rates
-positive, so the totals exceed the limit there too; that step is an argument of ours and not part of the certificates. Until
-30 December 2026 the certificates called all five true of the total, because they tested only the signs of the printed numbers.
+out. In every REFUTED pair, on both ranges, each left-out rate is proved to be defined and not negative at the temperature where the pair is
+REFUTED. So each of these REFUTED holds for the total too, at that temperature; the sums with high-pressure limits are no totals. For five
+REFUTED sums on 300-2500 K, all incomplete, this is so at the temperature of the certificate, 300 K, but not proved on the whole range,
+because a left-out reverse rate needs thermo data that end at 2000 K: C4H71-3+HO2, C4H7O2-1+OH, C4H5-N+OH and C4H5-I+HO2 in AramcoMech 3.0
+and C5H5+OH in JetSurF 2.0. Their certificates say nothing about the total at other temperatures. How the statement about these five was
+first published without a certificate is told in [claims.md](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026).
 
 ### Pairs REFUTED only in total
 

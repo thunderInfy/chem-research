@@ -224,7 +224,7 @@ in the four files below. PLOG channels are in the sum, which is then tested
 
 | Kind | Left out | VERIFIED | REFUTED |
 |---|---|---|---|
-| complete | nothing | the total is within F k_lim at every pressure | the total exceeds it, at P if the certificate names a P, otherwise at every pressure |
+| complete | nothing | the total is within F k_lim at every pressure | the total exceeds it at the T of the certificate, at P if the certificate names a P, otherwise at every pressure |
 | complete for [M] -> 0 | only A + B (+M) and A + B + M, whose rates vanish as [M] -> 0 | the same, but only in the limit [M] -> 0 | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if P is the lowest printed pressure of these channels |
 | incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative (at P, if there is one) |
 
@@ -235,12 +235,13 @@ line 1963). We accept only blanks between numbers and do not guess, so the pair 
 names the line and the number. Read as the four numbers 0.902, 696, 358 and 3856, the line would vanish, on both ranges.
 All other LOW and TROE data in the four files can be read, and there is no SRI, HIGH or PLOG.
 
-"No left-out rate is negative" means that every left-out rate is proved to be defined and not negative on the whole range;
-the certificate states it. In these four files it fails for one REFUTED sum: JetSurF C5H5+OH on 300-2500 K (F = 1). There 2012r,
-C5H5+OH=>C5H6+O, is left out, and the thermo data of C5H5 end at 2000 K. So this REFUTED is certified for the listed channels
-only. The excess is at 300 K, where all these data are defined and 2012r is positive, so the total exceeds k_lim there too; this last
-step is an argument of ours and not part of the certificate. Until 30 December 2026 the certificate tested only the signs of
-the printed numbers, and this note said that no REFUTED depends on it.
+A REFUTED is about one temperature T, which the certificate names. "No left-out rate is negative" means that every left-out rate is
+proved to be defined and not negative at this T, at every pressure; the checker decides it and the certificate states it. It says nothing
+about the total at other temperatures. The kind of a pair, and every VERIFIED, are decided on the whole range. In these four files the
+condition holds for every REFUTED sum. For one of them the T matters: JetSurF C5H5+OH on 300-2500 K (F = 1). There 2012r,
+C5H5+OH=>C5H6+O, is left out, and the thermo data of C5H5 end at 2000 K, so 2012r is not defined on the whole range. The excess is at
+300 K, where it is defined and positive, so this REFUTED is certified for the total at 300 K. Until 30 December 2026 the certificate
+tested only the signs of the printed numbers; the history is in [claims.md](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026).
 
 **Why "incomplete" matters.** For JetSurF H + C5H5O(2,4) on 300-2500 K the only listed channel is 2052f. It is at most
 0.108 k_lim, so the pair is VERIFIED at F = 1. But 2035r, C5H5O(2,4)+H=>C5H5+OH, is left out, because the thermo data of

@@ -580,7 +580,8 @@ worked out by hand, and forged certificates, in `tests/test_collision_falloff.py
   PLOG pressure where one PLOG line has no positive sum; the assumptions did not say that a zero printed with an exponent is exact within the digits; an UNKNOWN item could count
   as refuted within the digits; two gas names could print alike; a valid certificate with a very long node was rejected, and a huge coefficient could exhaust the memory;
   NaN was accepted in unused fields.
-  **The repairs after this reading were reviewed only by us**, and nothing here has been read by a person outside the team.
+  Since then `refuted_extends` is decided at the temperature of the refutation; the first repair had asked for the left-out rates on the whole range, which is more than a REFUTED needs.
+  **The repairs after this reading, and this change, were reviewed only by us**, and nothing here has been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.
