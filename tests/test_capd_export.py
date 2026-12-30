@@ -41,6 +41,7 @@ def compiled(header):
     values = values.replace("number<I>", "number").translate(str.maketrans("{}", "[]"))
     body = re.search(r"Node p\[\], int\) \{\n(.*?)\n\}\n", header, re.S)[1]
     lines = [line.strip().removeprefix("Node ").removesuffix(";") for line in body.splitlines()]
+    assert all(re.search(r"[A-Za-z]", re.sub(r"\de[+-]\d", "", line.split("=")[1])) for line in lines)  # C++ has no Node from a double
     program = compile("\n".join(lines), "header", "exec")
 
     def f(x):

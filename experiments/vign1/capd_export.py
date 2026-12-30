@@ -64,6 +64,7 @@ class Text:
         return f"p[{self.index[text]}]"
 
     def let(self, name, value):
+        """value must contain a Node: a double does not become one by itself."""
         self.lines.append(f"Node {name} = {value};")
         return name
 
@@ -142,7 +143,7 @@ def export(mechanism, thermo, t0=1100, pressure=ATMOSPHERE, moles=None, rise=400
     for i, n in enumerate(free):
         text.let(f"c_{n}", text.times(sizes[n], f"x[{i + 1}]"))
     for n in inert:
-        text.let(f"c_{n}", text.number(start[n]))
+        text.let(f"c_{n}", text.parameter(quotient(start[n])))
     for n in active + inert:
         text.let(f"u_{n}", text.horner(energy(n)))
         a = nasa[n]
@@ -160,7 +161,7 @@ def export(mechanism, thermo, t0=1100, pressure=ATMOSPHERE, moles=None, rise=400
 
     def arrhenius(a, n, e):
         exponent = text.sum([(n, "lT"), (-e, "iT")])
-        return text.number(a) if exponent == "0." else text.times(a, f"exp({exponent})")
+        return text.parameter(quotient(a)) if exponent == "0." else text.times(a, f"exp({exponent})")
 
     def constants(k):
         return k.a.value, k.n.value, k.e.value * kelvin
