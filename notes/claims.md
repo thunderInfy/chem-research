@@ -630,10 +630,11 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 ## Programs that look like a checker and are not one
 
-The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print. These five match and decide nothing:
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print. These six match and decide nothing:
 
 - `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
 - `src/chemcert/balance.py`: the same for detailed balance.
 - `experiments/survey1/lookup.py`: prints the lines of the files behind a finding, in floats.
 - `experiments/vign1/forged_cantera.py`: compares our reader with Cantera's on forged files.
 - `experiments/survey1/recompute/manual_checks.py`: another model's check, in floats, of two rows of its own recomputation.
+- `experiments/h2_independent/chord_check.py`: a reader's check, in fractions, of the chords of the independent derivation, from printed bounds that it takes as given.
