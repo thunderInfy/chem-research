@@ -8,17 +8,19 @@ notes/two-electron-helium.md. All numbers are rational (fmpq) until the last ste
 s = r1 + r2, t = r2 - r1, u = r12. A trial function is f = F exp(-a s) with F a polynomial in s, t, u, even in t. A polynomial is
 a dictionary {(i, j, k): coefficient of s^i t^j u^k}.
 Exit code 0: PROVEN, with the interval. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error,
-one line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line.
+see the last line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line.
 """
 import json
 import re
 import sys
+from fractions import Fraction
 from math import factorial
-try:
+from chemcert.source import imports, one_line, run
+
+with imports(__name__):                                       # a failure here is an internal error too
     from flint import arb, ctx, fmpq
-except Exception as problem:
-    print(f"INTERNAL ERROR, nothing proven: python-flint: {problem!r}", file=sys.stderr)
-    sys.exit(3)
+    S2_T2 = {(2, 0, 0): fmpq(1), (0, 2, 0): fmpq(-1)}         # s^2 - t^2 = 4 r1 r2
+    W = {(2, 0, 1): fmpq(1), (0, 2, 1): fmpq(-1)}             # u (s^2 - t^2), the volume element without 2 pi^2
 
 MAX_BYTES, MAX_TERMS, MAX_DEGREE, MAX_LENGTH, MAX_Z = 1_000_000, 1000, 30, 200, 100
 FORMAT = "two-electron-atom-1"
@@ -48,10 +50,6 @@ def times(p, q):
 
 def derivative(p, axis):
     return {key[:axis] + (key[axis] - 1,) + key[axis + 1:]: c * key[axis] for key, c in p.items() if key[axis]}
-
-
-S2_T2 = {(2, 0, 0): fmpq(1), (0, 2, 0): fmpq(-1)}             # s^2 - t^2 = 4 r1 r2
-W = {(2, 0, 1): fmpq(1), (0, 2, 1): fmpq(-1)}                 # u (s^2 - t^2), the volume element without 2 pi^2
 
 # ---- H f, section 2 ----
 def hamiltonian(F, a, Z, repulsion=1):
@@ -216,6 +214,12 @@ def below(x):
     return (middle - radius) * fmpq(10) ** exponent
 
 
+def interval(certificate):
+    """The proven (L, U) as printed: Fractions with DIGITS decimals, rounded outwards. None if nothing is proven."""
+    result = bounds(certificate)
+    return result and (Fraction(decimal(below(result[0]), False)), Fraction(decimal(result[1], True)))
+
+
 def report(arguments):
     """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
     if len(arguments) != 1:
@@ -224,11 +228,11 @@ def report(arguments):
         with open(arguments[0], "rb") as file:
             certificate = read(file.read(MAX_BYTES + 1))
     except (Refused, OSError) as error:
-        return 2, f"REFUSED: {error}"
-    Z, result = certificate[0], bounds(certificate)
+        return 2, one_line(f"REFUSED: {error}")
+    Z, result = certificate[0], interval(certificate)
     if result is None:
         return 1, f"UNKNOWN: Z = {Z}: the trial energy is not below rho = -5 Z^2/8, so Temple's inequality does not apply"
-    L, U, ion = below(result[0]), result[1], -fmpq(Z * Z, 2)
+    L, U, ion = *(fmpq(x.numerator, x.denominator) for x in result), -fmpq(Z * Z, 2)
     return 0, f"""PROVEN, Z = {Z}, in hartree, rounded outwards:
   ground state energy  {decimal(L, False)} <= E <= {decimal(U, True)}
   ionisation energy    {decimal(ion - U, False)} <= I <= {decimal(ion - L, True)}      (I = -Z^2/2 - E)
@@ -237,14 +241,10 @@ the proof in notes/two-electron-helium.md; this program, Python and python-flint
 
 
 def main(arguments):
-    try:
-        code, text = report(arguments)
-        print(text, flush=True)
-    except Exception as error:
-        print(f"INTERNAL ERROR, nothing proven: {error!r}", file=sys.stderr)
-        return 3
+    code, text = report(arguments)
+    print(text)
     return code
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    run(lambda: main(sys.argv[1:]))

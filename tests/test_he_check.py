@@ -8,6 +8,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+from fractions import Fraction
 from functools import lru_cache
 from math import comb, pi, sqrt
 from pathlib import Path
@@ -16,6 +17,8 @@ import numpy as np
 import pytest
 from flint import arb, ctx, fmpq
 from scipy.integrate import dblquad
+
+from chemcert import source
 
 DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
 EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
@@ -268,10 +271,37 @@ def test_checker_has_no_floats_and_no_other_imports():
     tree = ast.parse(SOURCE)
     imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    assert imported == {"json", "re", "sys", "math", "flint"}
+    assert imported == {"json", "re", "sys", "math", "fractions", "flint", "chemcert.source"}
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "float"]
     assert len(SOURCE.splitlines()) <= 250
+
+
+# ---- the interval as a value ----
+
+@pytest.mark.parametrize("Z, L, U", ((2, "-2.903759580", "-2.903724105"), (3, "-7.279935371", "-7.279913170")))
+def test_interval_is_the_printed_one(Z, L, U, capsys):
+    ends = checker.interval(certificate(Z))
+    assert ends == (Fraction(L), Fraction(U)) and {type(x) for x in ends} == {Fraction}
+    lower, upper = checker.bounds(certificate(Z))
+    assert ends[0] <= Fraction(str(checker.below(lower))) and Fraction(str(upper)) <= ends[1]
+    assert checker.main([str(DIR / "certificates" / f"he-{Z}.json")]) == 0
+    assert f"ground state energy  {L} <= E <= {U}\n" in capsys.readouterr().out
+
+
+def test_no_interval_if_nothing_is_proven():
+    value = valid()
+    value["temple"] = {"exponent": "1/10", "terms": [[0, 0, 0, "1"]]}
+    assert checker.interval(checker.read(json.dumps(value).encode())) is None
+
+
+@pytest.mark.parametrize("part", ("upper", "temple"))
+def test_a_term_with_coefficient_zero_changes_no_bound(part):
+    value = valid()
+    assert [3, 2, 9] not in [term[:3] for term in value[part]["terms"]]
+    value[part]["terms"].append([3, 2, 9, "0"])
+    changed_bounds, old = checker.bounds(checker.read(json.dumps(value).encode())), checker.bounds(certificate(2))
+    assert checker.below(changed_bounds[0]) == checker.below(old[0]) and changed_bounds[1] == old[1]
 
 
 # ---- changed certificates ----
@@ -311,10 +341,17 @@ MALFORMED = {
     "not ASCII": '{"format": "\u00e9"}',
     "nested too deeply": "[" * 100000,
     "NaN": changed(("Z",), float("nan")),
+    "NaN as the format": changed(("format",), float("nan")),
+    "NaN as the exponent": changed(("temple", "exponent"), float("nan")),
+    "NaN as a power": changed(TERM, [float("nan"), 0, 8, "1"]),
+    "NaN as a coefficient": changed(TERM, [0, 0, 8, float("nan")]),
+    "infinity as a coefficient": changed(TERM, [0, 0, 8, float("inf")]),
+    "NaN as a term": changed(TERM, float("nan")),
     "unknown key": changed(("comment",), "x"),
     "unknown key inside": changed(("upper", "rho"), "-2"),
     "missing key": json.dumps({key: v for key, v in valid().items() if key != "temple"}),
     "key given twice": json.dumps(valid())[:-1] + ', "Z": 3}',
+    "key given twice inside": json.dumps(valid()).replace('"upper": {', '"upper": {"exponent": "2", '),
     "wrong format": changed(("format",), "other"),
     "Z zero": changed(("Z",), 0),
     "Z negative": changed(("Z",), -2),
@@ -362,11 +399,19 @@ def test_missing_file_and_wrong_usage(tmp_path, capsys):
     assert checker.main([]) == 2 and checker.main(["a", "--repulsion=0"]) == 2
 
 
-# ---- internal errors: exit code 3, one line on stderr, no verdict ----
+# ---- internal errors: exit code 3, the error in the last line on stderr, no verdict ----
+
+def ended(m, *arguments):
+    """The exit code of the program: `main` under chemcert.source.run, as in its last line."""
+    with pytest.raises(SystemExit) as end:
+        source.run(lambda: m.main(list(arguments)))
+    return end.value.code
+
 
 def assert_internal_error(code, out, err):
     assert code == 3 and out == ""
-    assert err.startswith("INTERNAL ERROR, nothing proven: ") and err.count("\n") == 1 and err.endswith("\n")
+    assert err.startswith("Traceback (most recent call last)") and err.endswith("\n")
+    assert err.splitlines()[-1].startswith("INTERNAL ERROR, nothing proven: ") and err.count("INTERNAL ERROR") == 1
 
 
 @pytest.mark.parametrize("name, error", (("bounds", ArithmeticError("norm not positive")), ("bounds", MemoryError()),
@@ -375,13 +420,13 @@ def test_internal_error(name, error, monkeypatch, capsys):
     def fail(*_):
         raise error
     monkeypatch.setattr(checker, name, fail)
-    code = checker.main([str(DIR / "certificates" / "he-2.json")])
+    code = ended(checker, str(DIR / "certificates" / "he-2.json"))
     assert_internal_error(code, *capsys.readouterr())
 
 
-@pytest.mark.parametrize("good", range(4))
+@pytest.mark.parametrize("good", range(6))
 def test_no_verdict_if_a_number_cannot_be_formatted(good, monkeypatch, capsys):
-    """The first `good` of the four numbers are formatted, the next one is not."""
+    """The first `good` of the six numbers (the two ends of the interval, then what is printed) are formatted, the next one is not."""
     calls, decimal = [], checker.decimal
 
     def fail_later(x, up):
@@ -390,7 +435,7 @@ def test_no_verdict_if_a_number_cannot_be_formatted(good, monkeypatch, capsys):
             raise ValueError("cannot format")
         return decimal(x, up)
     monkeypatch.setattr(checker, "decimal", fail_later)
-    code = checker.main([str(DIR / "certificates" / "he-2.json")])
+    code = ended(checker, str(DIR / "certificates" / "he-2.json"))
     assert_internal_error(code, *capsys.readouterr())
     assert len(calls) == good + 1
 

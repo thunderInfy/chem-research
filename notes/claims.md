@@ -20,7 +20,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 ### Exit codes
 
-They differ between programs. An internal error is an exception that the program does not expect, or a package that cannot be imported. It says nothing about the claim. Most programs then end with 3: the last line on stderr is "INTERNAL ERROR, nothing proven: ...", and stdout has no verdict. Some programs do not catch it. Python then ends them with 1, which is also one of their answers; the table calls this a crash. One exception to code 3: if stdout itself cannot be written, for example on a full disk, the three checkers in `twoel` print that line too, but Python adds its own message after it and ends with 120.
+They differ between programs. An internal error is an exception that the program does not expect, or a package that cannot be imported. It says nothing about the claim. Most programs then end with 3: the last line on stderr is "INTERNAL ERROR, nothing proven: ...", and stdout has no verdict. Some programs do not catch it. Python then ends them with 1, which is also one of their answers; the table calls this a crash.
 
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ They differ between programs. An internal error is an exception that the program
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first two rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first two rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim` and the three in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -432,7 +432,7 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED.
 - **What it does not say:** The measured ionisation energy of helium lies outside the interval, because the motion of the nucleus and relativity are left out.
 - **Program:** `src/chemcert/twoel/he_check.py`; [how to run it](../experiments/twoel/README.md)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/he_check.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/he_check.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/twoel/he_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** two-electron-helium.md, [the separator](two-electron-helium.md#4-the-separator-ρ--5z²8) and [the two bounds](two-electron-helium.md#5-the-two-bounds).
@@ -447,7 +447,7 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Answer:** two intervals, each of which can be UNKNOWN. A certificate that is not of the right form is REFUSED. The program also prints two numbers that a lower bound for H2 may use.
 - **What it does not say:** This program does not bound H2 itself; [the next one](#ground-state-of-h2-at-one-distance) does. The bounds are not bounds for the molecule in nature.
 - **Program:** `src/chemcert/twoel/h2plus_check.py`; [how to run it](h2plus-exact.md)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2plus_check.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/twoel/h2plus_find.py`
 - **Outside packages:** none
 - **Proof:** [h2plus-exact.md, in the order of the code](h2plus-exact.md#proof-in-the-order-of-the-code).
@@ -461,7 +461,7 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. We have one certificate, for R = 7/5 bohr.
 - **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. It is not a bound for the molecule in nature.
 - **Program:** `src/chemcert/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md).

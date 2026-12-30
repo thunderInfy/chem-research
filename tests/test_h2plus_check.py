@@ -13,6 +13,8 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
+from chemcert import source
+
 DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
 EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
 CHECKER = DIR / "h2plus_check.py"
@@ -230,11 +232,11 @@ def test_rounding_is_outward():
     assert F(check.up(F(-1, 10**9), 3)) == 0
 
 
-def test_only_the_standard_library_and_no_floats():
+def test_only_the_standard_library_and_our_helper_and_no_floats():
     tree = ast.parse(SOURCE)
     imported = {n.module if isinstance(n, ast.ImportFrom) else n.names[0].name for n in ast.walk(tree)
                 if isinstance(n, (ast.Import, ast.ImportFrom))}
-    assert imported == {"json", "re", "sys", "fractions", "math"}
+    assert imported == {"json", "re", "sys", "fractions", "math", "chemcert.source"}
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)
                 or isinstance(n, ast.Name) and n.id == "float" or isinstance(n, ast.Assert)]
 
@@ -246,6 +248,7 @@ def test_certificate(R):
     run = subprocess.run([sys.executable, "-I", CHECKER, FILES[R]], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0 and not run.stderr
     _, even, odd = bounds(check, FILES[R])
+    assert check.intervals(check.read(FILES[R].read_bytes())) == [even, odd] and {type(x) for x in (*even, *odd)} == {F}
     for (lower, upper), line in zip((even, odd), run.stdout.splitlines()[1:]):
         printed = line.split()
         assert F(printed[0]) <= lower < upper <= F(printed[-1]) and upper - lower < F(1, 10**9)
@@ -272,12 +275,23 @@ def test_changed_coefficient_gives_a_wider_interval(tmp_path):
         assert lower < old[parity][0] < old[parity][1] < upper
 
 
+def test_a_term_with_coefficient_zero_changes_no_bound():
+    old = check.intervals(check.read(json.dumps(cert()).encode()))
+    for parity, name in enumerate(("even", "odd")):
+        changed = cert()
+        assert [20, 20 + parity] not in [term[:2] for term in changed[name]["terms"]]
+        changed[name]["terms"].append([20, 20 + parity, 0])
+        assert check.intervals(check.read(json.dumps(changed).encode())) == old
+
+
 def test_unknown_at_small_distance(tmp_path, capsys):
     """R = 1/10 with p = y: energy above -1/2, no number for the odd level and none for rho."""
     c = cert() | {"R": "1/10", "odd": {"exponent": "1/50", "terms": [[0, 1, 1]]}, "even": {"exponent": "1/10", "terms": [[0, 0, 1]]}}
     assert run(tmp_path, c) == 1
     said = capsys.readouterr().out
     assert "lowest odd level: UNKNOWN" in said and "rho: UNKNOWN" in said and "<= lowest even level <=" in said
+    even, odd = check.intervals(check.read((tmp_path / "c.json").read_bytes()))
+    assert even[0] < even[1] and odd is None
 
 
 def test_the_odd_level_itself_is_below_the_separator_at_small_distance():
@@ -363,9 +377,11 @@ def test_internal_error_has_its_own_exit_code_and_prints_no_bound(monkeypatch, c
     def fail(*_):
         raise ZeroDivisionError("seeded")
     monkeypatch.setattr(check, broken, fail)
-    assert check.main([str(FILES[F(7, 5)])]) == 3
+    with pytest.raises(SystemExit) as end:
+        source.run(lambda: check.main([str(FILES[F(7, 5)])]))                 # as in the last line of the program
     out, err = capsys.readouterr()
-    assert not out and err.startswith("INTERNAL ERROR, nothing proven: ") and err.count("\n") == 1
+    assert end.value.code == 3 and not out and err.startswith("Traceback (most recent call last)")
+    assert err.splitlines()[-1].startswith("INTERNAL ERROR, nothing proven: ") and err.count("INTERNAL ERROR") == 1
 
 
 def test_search_writes_an_accepted_certificate(tmp_path, monkeypatch):

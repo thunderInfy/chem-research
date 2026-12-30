@@ -15,7 +15,7 @@ Each certificate has two trial functions of 70 terms (6 kB). The checker takes a
     uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json     # or he-3.json
     uv run python experiments/twoel/he_find.py 2 7 FILE                                      # search, not trusted
 
-**Exit codes of the checker.** 0: PROVEN. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error (for instance python-flint is missing), with one line on stderr and no verdict.
+**Exit codes of the checker.** 0: PROVEN. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error (for instance python-flint is missing), with the error in the last line on stderr and no verdict.
 A reader should require exit code 0 *and* the complete report, down to the line that ends "are correct.". The report is built in full before any of it is printed.
 
 **This is not the measured ionisation energy.** That is 24.587389011 eV = 0.903570 Ha (NIST Atomic Spectra Database, read December 2026), 0.15 mHa below our interval. The model leaves out the
@@ -109,7 +109,7 @@ and F = 0.
 
 ## 6. Tests
 
-`tests/test_he_check.py` (75 tests, 14 s measured) has seven checks of the mathematics: (Q) the three forms by quadrature in other coordinates and with another formula for Hf; (I) the integrals by quadrature; (1) one function by
+`tests/test_he_check.py` (89 tests) has seven checks of the mathematics: (Q) the three forms by quadrature in other coordinates and with another formula for Hf; (I) the integrals by quadrature; (1) one function by
 hand; (0) without 1/r₁₂ and with a = Z, energy −Z² and variance exactly 0; (L) the published energies lie inside and the widths are below 0.1 mHa; (H) H⁻, where E = −0.5278 [literature] > ρ = −0.625, gives UNKNOWN; (S) ρ
 is the second lowest sum of two one-electron levels. Errors put into the checker, and which checks notice them:
 
@@ -131,7 +131,7 @@ got the same numbers to all printed decimals. That reading did not run `he_check
 
 ## 7. What is trusted, and limits
 
-- **Trusted:** the proof above; the [textbook] facts (Kato-Rellich, the hydrogen spectrum, the spectral theorem); `he_check.py`, Python and python-flint. Not trusted: the search, the certificates.
+- **Trusted:** the proof above; the [textbook] facts (Kato-Rellich, the hydrogen spectrum, the spectral theorem); `he_check.py`, `chemcert.source` (exit codes and escaped text), Python and python-flint. Not trusted: the search, the certificates.
 - **Not done:** no proof assistant, and nobody outside the team has checked the proof.
 - **Model:** no nuclear motion, nuclear size, relativity or radiation. The interval is not an error bar for experiment.
 - **Reach:** the separator needs E(Z) < −5Z²/8. For H⁻ this fails: E = −0.527751 [literature, the table cited above], ρ = −0.625. The method is for one nucleus and two electrons; for H₂ see [two-electron-scoping.md](two-electron-scoping.md).

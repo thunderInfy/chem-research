@@ -14,19 +14,19 @@ A term is c/d (x1^m x2^n y1^j y2^k + x2^m x1^n y2^j y1^k) r12^p, r12 in bohr, c 
 "h2plus" is a complete certificate for h2plus_check.py at the same R. It proves e0 and rho.
 
 Exit code 0: PROVEN, with the interval. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error,
-one line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line."""
+see the last line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line."""
 import json
 import sys
 from fractions import Fraction
 from functools import lru_cache
 from math import factorial
-try:
+
+from chemcert.source import imports, one_line, run
+
+with imports(__name__):
     from flint import Ordering, acb, acb_poly, arb, arb_poly, ctx, fmpq, fmpq_mpoly_ctx, fmpq_poly
     from chemcert.twoel import h2plus_check as h2plus
     from chemcert.twoel.h2plus_check import Refused, down, keys, need, no_float, rational, unique, up
-except Exception as problem:
-    print(f"INTERNAL ERROR, nothing proven: python-flint or h2plus_check.py: {problem!r}", file=sys.stderr)
-    sys.exit(3)
 
 FORMAT = "h2-1"
 MAX_BYTES, MAX_TERMS, MAX_DEGREE, MAX_COEFFICIENT = 10**6, 200, 12, 10**80
@@ -34,12 +34,13 @@ PREC = 256                              # bits of the balls
 TOLERANCE = 100                         # the quadrature aims at an error of 2^-TOLERANCE; the ball says what it reached
 LOW, HIGH = 110, 5                      # the quadrature covers exp(-LOW) <= x1 - 1 <= exp(HIGH); the rest is bounded in `ends`
 
-RING = fmpq_mpoly_ctx.get(("x1", "y1", "x2", "y2"), Ordering.lex)
-X1, Y1, X2, Y2 = RING.gens()
-D1, D2 = X1**2 - Y1**2, X2**2 - Y2**2
-S = X1**2 + Y1**2 + X2**2 + Y2**2 - 2 - 2 * X1 * Y1 * X2 * Y2        # rho^2 = S - 2 w cos(phi), phi the angle between the electrons
-V = (X1**2 - 1) * (1 - Y1**2) * (X2**2 - 1) * (1 - Y2**2)            # w^2
-X = fmpq_poly([0, 1])
+with imports(__name__):                                              # a failure here is an internal error too
+    RING = fmpq_mpoly_ctx.get(("x1", "y1", "x2", "y2"), Ordering.lex)
+    X1, Y1, X2, Y2 = RING.gens()
+    D1, D2 = X1**2 - Y1**2, X2**2 - Y2**2
+    S = X1**2 + Y1**2 + X2**2 + Y2**2 - 2 - 2 * X1 * Y1 * X2 * Y2    # rho^2 = S - 2 w cos(phi), phi the angle between the electrons
+    V = (X1**2 - 1) * (1 - Y1**2) * (X2**2 - 1) * (1 - Y2**2)        # w^2
+    X = fmpq_poly([0, 1])
 
 
 # ---- sums of polynomial * rho^q ----
@@ -335,46 +336,55 @@ def between(x, digits):
     return down((middle - radius) * unit, digits), up((middle + radius) * unit, digits)
 
 
-def report(arguments):
-    """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
-    if len(arguments) != 1:
-        return 2, "usage: h2_check.py CERTIFICATE"
-    try:
-        with open(arguments[0], "rb") as file:
-            R, a, vector, (_, *levels) = read(file.read(MAX_BYTES + 1))
-    except (Refused, OSError) as error:
-        return 2, f"REFUSED: {error}"
+def interval(certificate, lines=None):
+    """The proven (lower, upper) as printed: Fractions with 9 decimals, rounded outwards. None if nothing is proven.
+    The list `lines` gets what else the report prints: the reason for None, or the numbers behind the interval."""
+    lines = [] if lines is None else lines
+    R, a, vector, (_, *levels) = certificate
     e0, rho = h2plus.shifts(R, *(h2plus.enclose(p, b, R, parity) for parity, (b, p) in enumerate(levels)))
     if e0 is None or rho is None:
-        return 1, "UNKNOWN: the H2+ vectors do not give e0 and rho"
+        lines.append("the H2+ vectors do not give e0 and rho")
+        return None
     a, h = exact(a), exact(R / 2)
     with ctx.workprec(PREC):
         U = trial(vector, h)
         J, E, tau = energy_and_tau(U, hamiltonian(U, a, h), a, h)
         lower = weighted_bound(E, tau, exact(e0), exact(rho))
         if lower is None:
-            return 1, "UNKNOWN: the energy of the vector is not certainly between e0 and rho"
+            lines.append("the energy of the vector is not certainly between e0 and rho")
+            return None
         N = 4 * arb.pi()**2 * arb(h)**6 * J
         rows = [f"  {between(value, 20)[0]} <= {name} <= {between(value, 20)[1]}"
                 for name, value in (("<u,u>/(4 pi^2 h^6)", J), ("<u,u>", N), ("E", E), ("tau", tau))]
-        interval = between(lower, 9)[0], between(E, 9)[1]
+        lines += [f"from {len(vector)} functions, e0 = {down(e0, 10)} and rho = {down(rho, 10)} (both rounded down), and", *rows]
+        return Fraction(between(lower, 9)[0]), Fraction(between(E, 9)[1])
+
+
+def report(arguments):
+    """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
+    if len(arguments) != 1:
+        return 2, "usage: h2_check.py CERTIFICATE"
+    try:
+        with open(arguments[0], "rb") as file:
+            certificate = read(file.read(MAX_BYTES + 1))
+    except (Refused, OSError) as error:
+        return 2, one_line(f"REFUSED: {error}")
+    lines = []
+    ends = interval(certificate, lines)
+    if ends is None:
+        return 1, f"UNKNOWN: {lines[0]}"
     return 0, "\n".join([
-        f"PROVEN for H2 at R = {R} bohr, in hartree, 1/R included, rounded outwards:",
-        f"  {interval[0]} <= E0 <= {interval[1]}",
-        f"from {len(vector)} functions, e0 = {down(e0, 10)} and rho = {down(rho, 10)} (both rounded down), and", *rows,
+        f"PROVEN for H2 at R = {certificate[0]} bohr, in hartree, 1/R included, rounded outwards:",
+        f"  {down(ends[0], 9)} <= E0 <= {up(ends[1], 9)}", *lines,
         """Assumptions: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs in
 notes/h2-exact.md and notes/h2plus-exact.md; this program, h2plus_check.py, Python and python-flint (FLINT) are correct."""])
 
 
 def main(arguments):
-    try:
-        code, text = report(arguments)
-        print(text, flush=True)
-    except Exception as error:
-        print(f"INTERNAL ERROR, nothing proven: {error!r}", file=sys.stderr)
-        return 3
+    code, text = report(arguments)
+    print(text)
     return code
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    run(lambda: main(sys.argv[1:]))

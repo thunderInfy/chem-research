@@ -4,7 +4,7 @@ For two electrons and two fixed protons at the distance R = 7/5 bohr, Coulomb fo
 
     −1.174714099 ≤ E₀ ≤ −1.174473699 hartree      (width 0.2404 mHa).
 
-`src/chemcert/twoel/h2_check.py` (380 lines) proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
+`src/chemcert/twoel/h2_check.py` (390 lines) proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
 
 | quantity | value | quantity | value |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Exit codes: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error. The report is comp
 ## 8. What is trusted
 
 - This proof, the three notes it refers to in the sections named, and the textbook theorems cited (Kato, min-max, positivity of the ground state, spectral theorem).
-- `h2_check.py`, `h2plus_check.py`, Python with `json` and `fractions`.
+- `h2_check.py`, `h2plus_check.py`, `chemcert.source` (exit codes and escaped text), Python with `json` and `fractions`.
 - python-flint and in FLINT: `acb.integral`, `acb.expint` (E₁), `log`, `exp`, `arb.pi`, ball arithmetic and comparisons, evaluation of `acb_poly` and `arb_poly`, `mid_rad_10exp`; exact arithmetic of `fmpq`, `fmpq_poly`, `fmpq_mpoly`.
 - For `acb.integral`: that the ball is right even if the integration stopped early. The checker sets a limit of 10⁶ evaluations and makes no separate test whether it was reached.
   FLINT documents that `acb_calc_integrate` returns a valid enclosure also when it reports no convergence ([documentation](https://flintlib.org/doc/acb_calc.html), entry `acb_calc_integrate`, read for version 3.7.0-dev; we use 3.6.0). In the [source of 3.6.0](https://raw.githubusercontent.com/flintlib/flint/v3.6.0/src/acb_calc/integrate.c) the pieces not yet done then enter with their simple enclosure, length times the range of the integrand. So a missed tolerance only gives a wider ball, and a wider interval or UNKNOWN.

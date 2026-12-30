@@ -1,4 +1,4 @@
-"""Checks a certificate for the lowest even and the lowest odd level of H2+, in rational arithmetic. Trusted; standard library only.
+"""Checks a certificate for the lowest even and the lowest odd level of H2+, in rational arithmetic. Trusted; no package but ours.
 
     h = -Laplace/2 - 1/rA - 1/rB,   nuclei A and B fixed at the rational distance R, no nuclear repulsion, hartree and bohr
 
@@ -12,12 +12,14 @@ Certificate: {"format": "h2plus-1", "R": "7/5", "even": LEVEL, "odd": LEVEL} wit
 LEVEL = {"exponent": "11/10", "terms": [[i, j, c], ...]} for p = sum of c t^i y^j, c integer, j even in "even", odd in "odd".
 
 Exit code 0: both levels enclosed. 1: UNKNOWN for at least one level. 2: certificate refused, or wrong usage.
-3: internal error, one line on stderr and nothing proven."""
+3: internal error, see the last line on stderr; nothing proven."""
 import json
 import re
 import sys
 from fractions import Fraction
 from math import factorial, floor, isqrt
+
+from chemcert.source import imports, one_line, run
 
 FORMAT = "h2plus-1"
 SEPARATOR = Fraction(-1, 2)             # step 1: every level of one parity but the lowest is >= -1/2, for every R
@@ -115,11 +117,12 @@ def d_dy(p):
     return {(i, j - 1): j * v for (i, j), v in p.items() if j}
 
 
-ONE = Fraction(1)
-T, XI = {(1, 0): ONE}, {(0, 0): ONE, (1, 0): ONE}
-XI2_1 = {(1, 0): 2 * ONE, (2, 0): ONE}                          # xi^2 - 1
-Y2 = {(0, 0): ONE, (0, 2): -ONE}                                # 1 - y^2
-D = add(XI2_1, Y2)
+with imports(__name__):                                         # a failure here is an internal error too
+    ONE = Fraction(1)
+    T, XI = {(1, 0): ONE}, {(0, 0): ONE, (1, 0): ONE}
+    XI2_1 = {(1, 0): 2 * ONE, (2, 0): ONE}                      # xi^2 - 1
+    Y2 = {(0, 0): ONE, (0, 2): -ONE}                            # 1 - y^2
+    D = add(XI2_1, Y2)
 
 
 def integral(p, a):
@@ -189,16 +192,22 @@ def up(x, digits):
     return text[1:] if text[0] == "-" else "-" + text
 
 
+def intervals(certificate):
+    """The proven (lower, upper) of the lowest even and of the lowest odd level, exact Fractions; None for a level without a proof."""
+    R, *levels = certificate
+    return [enclose(p, a, R, parity) for parity, (a, p) in enumerate(levels)]
+
+
 def report(arguments):
     """(exit code, text). Prints nothing, so that no bound appears before every number is computed and formatted."""
     if len(arguments) != 1:
         return 2, "usage: h2plus_check.py CERTIFICATE"
     try:
         with open(arguments[0], "rb") as file:
-            R, even, odd = read(file.read(MAX_BYTES + 1))
+            certificate = read(file.read(MAX_BYTES + 1))
     except (Refused, OSError) as error:
-        return 2, f"REFUSED: {error}"
-    bounds = [enclose(p, a, R, parity) for parity, (a, p) in enumerate((even, odd))]
+        return 2, one_line(f"REFUSED: {error}")
+    R, bounds = certificate[0], intervals(certificate)
     rows = [f"H2+ at R = {R} bohr, electronic energy without 1/R, hartree"]
     for name, bound in zip(("even", "odd"), bounds):
         rows.append(f"{down(bound[0], 14)} <= lowest {name} level <= {up(bound[1], 14)}" if bound else
@@ -209,14 +218,10 @@ def report(arguments):
 
 
 def main(arguments):
-    try:
-        code, text = report(arguments)
-        print(text, flush=True)
-    except Exception as error:
-        print(f"INTERNAL ERROR, nothing proven: {error!r}", file=sys.stderr)
-        return 3
+    code, text = report(arguments)
+    print(text)
     return code
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    run(lambda: main(sys.argv[1:]))

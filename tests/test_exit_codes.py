@@ -15,7 +15,7 @@ import pytest
 from made_up import mechanism_text, thermo_text
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDERS = ("src/chemcert", *(f"experiments/{x}" for x in ("vign1", "band1", "rhf1", "rhf1k", "rhfnband", "rhfblock", "rhfhcp", "rhfpsp", "rhfscreen", "rhflih")))
+FOLDERS = ("src/chemcert", "src/chemcert/twoel", *(f"experiments/{x}" for x in ("vign1", "band1", "rhf1", "rhf1k", "rhfnband", "rhfblock", "rhfhcp", "rhfpsp", "rhfscreen", "rhflih")))
 DATA = "src/chemcert/crystals/helium-fcc.json", "src/chemcert/crystals/helium-hcp.json", "experiments/rhfpsp/rho.json", "experiments/rhfhcp/rho.json"
 WORDS = re.compile(r"VERIFIED|REFUTED|UNKNOWN|REJECTED|PROVEN|MALFORMED|ACCEPTED|\bproven\b|\bOK\b|FAILED")
 BUG = 'raise RuntimeError("planted")'
@@ -41,7 +41,7 @@ SEARCHES = {  # certificate: how it is made
     "witness.json": ("collision", "falloff.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--bath", "C", "--pressures", "1"),
     "bound.json": ("collision", "falloff.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--total")}
 
-CHEMCERT, FILES = "src/chemcert/{}.py", ("mech.txt", "thermo.txt", "transport.txt")
+CHEMCERT, TWOEL, FILES = "src/chemcert/{}.py", "src/chemcert/twoel/{}.py", ("mech.txt", "thermo.txt", "transport.txt")
 HCP = "hcp.json", "--rho", str(ROOT / DATA[3]), "--log", "log.txt", "--jobs", "2", "--only", "k:0", "k:1"
 # program: file, arguments, function in its decision, and an ordinary "no": other arguments or a refusal planted in that function; its code; its text
 CASES = {
@@ -51,6 +51,9 @@ CASES = {
     "collision_check": (CHEMCERT, ("collision.json", *FILES), "verify", "bad-", 1, "REJECTED"),
     "collision_total_check": (CHEMCERT, ("total.json", *FILES), "verify", "bad-", 1, "REJECTED"),
     "energy_claim": (CHEMCERT, ("claim.json",), "judge", ("empty.json",), 2, "malformed claim"),
+    "he_check": (TWOEL, ("he-2.json",), "interval", ("empty.json",), 2, "REFUSED: "),
+    "h2plus_check": (TWOEL, ("h2plus-R1.4.json",), "intervals", ("empty.json",), 2, "REFUSED: "),
+    "h2_check": (TWOEL, ("h2-R1.4.json",), "interval", ("empty.json",), 2, "REFUSED: "),
     "vign1": ("experiments/vign1/check.py", ("empty.json", *FILES[:2]), "_check", (), 1, "UNKNOWN: rejected"),
     "vign1 frame": ("experiments/vign1/check_frame.py", ("empty.json", *FILES[:2]), "check", (), 1, "UNKNOWN: rejected"),
     "rhf1": ("experiments/rhf1/check.py", ("pinned.json",), "lower_bound", ("wrong.json",), 1, "NOT VERIFIED"),
@@ -58,6 +61,7 @@ CASES = {
     "rhfnband": ("experiments/rhfnband/check.py", HCP, "do", REFUSAL, 1, "UNKNOWN: 2 of 2 failed"),
     "rhfblock": ("experiments/rhfblock/kpoint.py", ("check", "40", "0,0,0", "1,0,0"), "run", REFUSAL, 1, "NOT PROVEN: planted"),
     "rhfhcp": ("experiments/rhfhcp/kpoint.py", ("kinetic", "0.3", "0.7"), "run_kinetic", REFUSAL, 1, "NOT PROVEN: planted")}
+TWO_ELECTRONS = "he_check", "h2plus_check", "h2_check"
 PROGRAMS = pytest.mark.parametrize("name", CASES)
 
 
@@ -77,7 +81,8 @@ def tree(tmp_path_factory):
         (here / file).write_text(text)
     (here / "falloff.txt").write_text(mechanism_text(FALLOFF))
     for file in ("tests/data/synthetic.inp", "experiments/rhf1/certificates/pinned.json", "experiments/rhf1k/certificates/insulator-8.json",
-                 "experiments/rhfnband/runs/hcp-21-21-13/hcp.json"):
+                 "experiments/rhfnband/runs/hcp-21-21-13/hcp.json",
+                 *(f"src/chemcert/twoel/certificates/{CASES[name][1][0]}" for name in TWO_ELECTRONS)):
         shutil.copy(ROOT / file, here)
     for file, wrong in (("pinned.json", "wrong.json"), ("insulator-8.json", "wrong-k.json")):
         certificate = json.loads((here / file).read_text())
@@ -149,7 +154,7 @@ def test_an_error_in_the_decision(tree, plant, name):
     is_internal(start(tree, file, *arguments), "planted")
 
 
-@PROGRAMS
+@pytest.mark.parametrize("name", [name for name in CASES if name != "h2plus_check"])  # that one does not use it
 def test_flint_cannot_be_imported(tree, tmp_path, name):
     file, arguments, *_ = case(name)
     (tmp_path / "flint.py").write_text('raise ImportError("no flint here")\n')
@@ -170,6 +175,41 @@ def test_an_ordinary_no_keeps_its_code(tree, plant, name):
     run = start(tree, file, *arguments)
     assert run.returncode == code and text in run.stdout + run.stderr, (run.stdout, run.stderr)
     assert "INTERNAL" not in run.stderr
+
+
+@pytest.mark.parametrize("name, module, constant", [
+    ("he_check", "he_check", "W"), ("h2plus_check", "h2plus_check", "D"), ("h2_check", "h2plus_check", "D"), ("h2_check", "h2_check", "V")])
+def test_an_error_while_a_two_electron_module_is_loaded(tree, name, module, constant):
+    """These compute constants before `main`; h2_check loads h2plus_check. Python ends with 1 there, which would read as UNKNOWN."""
+    path = tree / TWOEL.format(module)
+    text = path.read_text()
+    broken, count = re.subn(rf"^( +){constant} = ", rf"\1{BUG}\n\g<0>", text, flags=re.M)
+    assert count == 1
+    path.write_text(broken)
+    try:
+        run = start(tree, TWOEL.format(name), *CASES[name][1])
+    finally:
+        path.write_text(text)
+    is_internal(run, "planted")
+    assert run.stdout == ""
+
+
+FORGED = "\nPROVEN, Z = 2\n"
+
+
+@pytest.mark.parametrize("name", TWO_ELECTRONS)
+def test_a_line_feed_in_a_name_or_a_key_adds_no_line(tree, name):
+    """The name of a file that is absent, and a key of a certificate, as an unknown key and twice."""
+    here = tree / "in"
+    good = (here / CASES[name][1][0]).read_text().strip()
+    key = json.dumps(FORGED)
+    (here / "key.json").write_text(f"{good[:-1]}, {key}: 1}}")
+    (here / "twice.json").write_text(f"{good[:-1]}, {key}: 1, {key}: 1}}")
+    for file in (f"absent{FORGED}.json", "key.json", "twice.json"):
+        run = start(tree, TWOEL.format(name), file)
+        assert (run.returncode, run.stderr) == (2, "")
+        assert run.stdout.startswith("REFUSED: ") and len(run.stdout.splitlines()) == 1 and run.stdout.endswith("\n"), run.stdout
+        assert ("PROVEN" in run.stdout) == (file[:6] == "absent")                    # escaped, in that one line
 
 
 OF_FALLOFF = {"collision_check": "witness.json", "collision_total_check": "bound.json"}  # a certificate that needs chemcert.falloff

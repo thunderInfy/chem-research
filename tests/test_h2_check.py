@@ -20,6 +20,7 @@ import numpy as np
 import pytest
 from flint import acb, arb, ctx, fmpq, fmpq_poly
 
+from chemcert import source
 from chemcert.twoel import h2plus_check as h2plus
 
 DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
@@ -407,10 +408,30 @@ def test_no_floats_and_no_other_imports():
     tree = ast.parse(SOURCE)
     imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    assert imported == {"json", "sys", "fractions", "functools", "math", "flint", "chemcert.twoel", "chemcert.twoel.h2plus_check"}
+    assert imported == {"json", "sys", "fractions", "functools", "math", "flint", "chemcert.source", "chemcert.twoel", "chemcert.twoel.h2plus_check"}
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "float"]
     assert len(SOURCE.splitlines()) <= 400
+
+
+# ---- the interval as a value ----
+
+def test_interval_is_the_printed_one():
+    ends, lines = checker.interval(checker.read(json.dumps(small()).encode())), []
+    assert checker.interval(checker.read(json.dumps(small()).encode()), lines) == ends
+    code, text = small_report(checker)
+    assert code == 0 and ends == tuple(map(Fraction, parse(text)[0])) and {type(x) for x in ends} == {Fraction}
+    assert "\n".join(lines) in text and len(lines) == 5
+
+
+def test_no_interval_if_nothing_is_proven():
+    assert checker.interval(checker.read(json.dumps(small(exponent="3")).encode())) is None
+
+
+def test_a_term_with_coefficient_zero_changes_no_bound():
+    """Of the report only the number of functions changes."""
+    (code, text), (code2, text2) = small_report(checker), report_of(checker, small({**SMALL, (2, 1, 1, 1, 3): 0}))
+    assert code == code2 == 0 and "from 4 functions" in text and text2 == text.replace("from 4 functions", "from 5 functions")
 
 
 # ---- refused certificates ----
@@ -472,11 +493,19 @@ def test_missing_file_and_wrong_usage(capsys):
     assert checker.main([]) == 2 and checker.main(["a", "--repulsion=0"]) == 2
 
 
-# ---- internal errors: exit code 3, one line on stderr, no verdict ----
+# ---- internal errors: exit code 3, the error in the last line on stderr, no verdict ----
+
+def ended(m, *arguments):
+    """The exit code of the program: `main` under chemcert.source.run, as in its last line."""
+    with pytest.raises(SystemExit) as end:
+        source.run(lambda: m.main(list(arguments)))
+    return end.value.code
+
 
 def assert_internal_error(code, out, err):
     assert code == 3 and out == ""
-    assert err.startswith("INTERNAL ERROR, nothing proven: ") and err.count("\n") == 1 and err.endswith("\n")
+    assert err.startswith("Traceback (most recent call last)") and err.endswith("\n")
+    assert err.splitlines()[-1].startswith("INTERNAL ERROR, nothing proven: ") and err.count("INTERNAL ERROR") == 1
 
 
 @pytest.mark.parametrize("name, error", (("reduce", ArithmeticError("odd power")), ("enclose", MemoryError()), ("read", RuntimeError("two\nlines")),
@@ -487,7 +516,7 @@ def test_internal_error(name, error, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(checker, name, fail)
     path = tmp_path / "small.json"
     path.write_text(json.dumps(small()))
-    code = checker.main([str(path)])
+    code = ended(checker, str(path))
     assert_internal_error(code, *capsys.readouterr())
 
 

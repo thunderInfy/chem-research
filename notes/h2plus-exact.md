@@ -1,6 +1,6 @@
 # Exact bounds for the two lowest levels of H2+
 
-A certificate of rational numbers and a checker of about 210 lines, standard library only and without floating point, prove for h = −Δ/2 − 1/r_A − 1/r_B
+A certificate of rational numbers and a checker of about 230 lines, without floating point and with no package but the standard library and our `chemcert.source`, prove for h = −Δ/2 − 1/r_A − 1/r_B
 (one electron, fixed nuclei at distance R, no nuclear repulsion; hartree and bohr):
 
 | R | lowest even level | lowest odd level | widths |
@@ -68,7 +68,7 @@ Both numbers need lower ends only. The checker prints them rounded down, and the
 ## What is trusted
 
 - The seven steps above, with the textbook theorems named (Kato, min-max, spectral theorem) and the hydrogen levels.
-- `h2plus_check.py`, Python's `fractions`, `json` and integers. The search `h2plus_find.py` is not trusted.
+- `h2plus_check.py`, `chemcert.source` (exit codes and escaped text), Python's `fractions`, `json` and integers. The search `h2plus_find.py` is not trusted.
 - The model: point nuclei held fixed, no relativity, Coulomb's law. The bounds are not bounds for the molecule in nature.
 
 ## Tests, and which error each one finds
