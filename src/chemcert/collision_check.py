@@ -105,6 +105,7 @@ CHARGED = "a reactant is charged"
 NO_THERMO = "a species has no thermo data"
 THERMO_RANGE = "the thermo data do not cover the range"
 NO_WEIGHT = "a reactant contains an element without an atomic weight in our table"
+NO_MASS = "the mass of a reactant is not positive"
 TRANSPORT = "transport data of a reactant: "
 
 
@@ -543,8 +544,11 @@ class Problem:
         for name in left:
             if self.thermo.species[name].composition.get("E"):
                 return CHARGED
-            if self.mass(name) is None:
+            mass = self.mass(name)
+            if mass is None:
                 return NO_WEIGHT
+            if mass <= 0:  # a card with negative counts; the reduced mass alone would not show it
+                return NO_MASS
             missing = self.transport.find(name)[1]
             if missing:
                 return TRANSPORT + missing
@@ -569,7 +573,7 @@ class Problem:
         return None
 
     def mass(self, name):
-        """In g/mol, or None."""
+        """In g/mol, or None. As the card gives it, so it need not be positive."""
         composition = {k: v for k, v in self.thermo.species[name].composition.items() if v}
         if not composition or not set(composition) <= set(ATOMIC_WEIGHTS):
             return None

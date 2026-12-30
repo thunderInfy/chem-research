@@ -42,6 +42,7 @@ RARE = {
     "a reactant coefficient is not an integer": "non-integer coefficient",
     "a species is not a gas in the thermo data": "not a gas", "a reactant is charged": "charged reactant",
     "a reactant contains an element without an atomic weight in our table": "no atomic weight",
+    "the mass of a reactant is not positive": "mass not positive",
     "transport data of a reactant: eps or sigma is not positive": "eps or sigma not positive",
     "transport data of a reactant: several names fit": "several transport names fit",
     "elements or charge do not balance exactly": "not balanced",

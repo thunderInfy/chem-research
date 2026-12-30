@@ -92,3 +92,18 @@ def test_the_class_of_low_pressure_is_about_p():
     assert "as P -> 0 at fixed T and composition" in total.MEANING[total.LOW_DENSITY]
     texts = [*total.MEANING.values(), *total.CLASSES, total.FALLOFF, total.COLLIDER, total.FALLOFF_UNKNOWN, *total.input_lines(sums)]
     assert not any("[M] -> 0" in text for text in texts)
+
+
+# --- Masses that are not positive ---
+
+@pytest.mark.parametrize("card, reason", [
+    ("H  -2", "the mass of a reactant is not positive"), ("H 667N -48", "the mass of a reactant is not positive"), ("H   1", None)])
+def test_each_mass_must_be_positive(card, reason):
+    """With -2 H and 1 H the reduced mass is that of 2 H, so k_lim looked like a number. 667 H weigh as much as 48 N."""
+    p = problem("A+B=>D2 1E14 0E0 0E0", A=(card, 0, 0), B=ATOM)
+    pairs = total.Totals(p)
+    if reason is None:
+        assert len(p.directions) == len(pairs.sums) == 1
+        return
+    assert not p.directions and p.excluded[0][-1] == reason
+    assert not pairs.sums and [list(x) for x in pairs.no_limit] == [["A + B", reason]]

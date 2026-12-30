@@ -50,7 +50,7 @@ with imports(__name__):
     from chemcert import collision_check as single
     from chemcert.balance_check import COMPATIBLE, _is_zero, ball, temperature
     from chemcert.check import Rejected, exact, require
-    from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
+    from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_MASS, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                           THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
     from chemcert.falloff import Falloff, Undefined, Unreadable, values
     from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, condensed, plog_table)
@@ -322,8 +322,11 @@ class Totals:
                 return NOT_GAS
             if self.problem.thermo.species[name].composition.get("E"):
                 return CHARGED
-            if self.problem.mass(name) is None:
+            mass = self.problem.mass(name)
+            if mass is None:
                 return NO_WEIGHT
+            if mass <= 0:
+                return NO_MASS
             missing = self.problem.transport.find(name)[1]
             if missing:
                 return TRANSPORT + missing

@@ -492,7 +492,7 @@ source of the method.
   "total at every pressure" does for A + B (+M), as an upper bound only. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
   body.
 - Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
-  coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for one of these reasons.
+  coefficients, charged reactants (their capture rates can be far larger), a reactant whose thermo card gives a mass that is not positive. None of these four mechanisms had a direction left out for one of these reasons.
 - For falloff reactions the verdicts in this note are about the printed kinf(T): not the rate at a finite pressure, and not the value
   kinf Finf of the formula at infinite pressure ([what that means](#falloff-lines-what-is-tested)). At a finite pressure we
   can only refute, with one point in one pure gas; that a single falloff line stays below F k_lim at every pressure is not claimed.
