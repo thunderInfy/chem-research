@@ -123,6 +123,31 @@ without PLOG rates. It is not a verdict.
 
 The PLOG numbers count sums of duplicate lines; as single lines they are 9 and 139.
 
+**What came out.** Search and check ran on these five files with the code before and after the rule. The 500-2000 K numbers agree with the
+table. CRECK has one more: a PLOG line, which the estimate did not include. No earlier verdict, bound or witness changed, neither for
+single directions nor for the sums over a pair. The ratio is a lower bound for every entry and every mix, at the T given.
+
+| Mechanism | 500-2000 K | 300-2500 K |
+|---|---|---|
+| JetSurF 2.0 | none | 4978r (high-pressure limit) 5.50 |
+| LLNL n-heptane 3.1 | none | none |
+| LLNL iso-octane | none | none |
+| AramcoMech 3.0 | 5786f and 5791f 1.22 | 5786f and 5791f 3.91; 6027r+6037r (PLOG, 0.1 atm) 2.09 |
+| CRECK C1-C16 | 2770r **22.3**; 3147r 6.53; 27284r 4.69; 3149r 1.60; 1076r (PLOG, 100 atm, 818.717 K) 1.10 | 27284r **534557**; 2770r **10448**; 3147r **156**; 3149r **60.7**; 27250r **30.4**; 3125r **25.8**; 16572r **10.4**; 3127r 9.77; 3239r 5.95; 16576r 2.49; 3616r 2.42; 577r 1.82; 3257r 1.34; 16564r 1.17; 1076r as on the left |
+
+All others are at the lower end of the range, 500 K or 300 K. **Bold** is above 10 k_lim; each of these still needs a recomputation of its own.
+Numbers are rounded down. All of them stay above k_lim within the digits.
+
+- On 300-2500 K, 13 of the 48 directions of AramcoMech are not compared at all: a thermo entry that they need ends at 2000 K.
+- We recomputed each ratio of this table in floating point with a separate short program that has its own reading of the files. The smallest
+  ratio over all choices of eps and sigma among the entries is the bound of the certificate, to 2e-7 relative. That program was
+  written by the same author and is not in the repository.
+- 5786f, 5791f and 6037r are in a published list of violations in AramcoMech 3.0 ([comparison](survey.md)), which we could not
+  confirm before. The fourth of that kind, 4768r, stays UNKNOWN.
+- UNKNOWN here can be close to the limit: 16572r of CRECK has 0.984 at 500 K with the largest numbers. We did not look for directions that are
+  above the limit of some entries but not of all.
+- The survey's published tables were made before this rule and do not contain these rows.
+
 ### Falloff lines: what is tested
 
 *Added on 30 December 2026. This section is about the claim on the printed kinf(T), which is unchanged. The same certificates now

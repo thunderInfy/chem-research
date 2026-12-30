@@ -641,7 +641,9 @@ DUPLICATE lines are told apart by the number.
 
 - **Only in their list, 500-2000 K.** For all 3 in FFCM-1 and 25 of the 29 in AramcoMech, our implementation is above the
   limit only below 500 K. The other 4 have a reactant with several transport entries that differ (4768r, 5786f, 5791f,
-  6037r), so we do not test them.
+  6037r), so we do not test them. *(30 December 2026: with the later [rule for such entries](collision-limit.md#transport-entries-that-differ-only-refuted)
+  5786f and 5791f are above the limit for every entry, and 6037r, summed with its duplicate 6027r, is at 300 K. 4768r is
+  UNKNOWN. The table above is from before that rule.)*
 - **Only in their list, 300-2500 K.** The same 4, and 4 whose thermo data do not cover this range, so that we do not test them
   there (4974r, 5099r, 6224r, 6594r).
 - **Only ours, 300-2500 K.** All 5 have their largest ratio at 2500 K, and their grid ends at 2000 K (2029r, 2053r, 5790r,
