@@ -78,6 +78,21 @@ JetSurF 2.0 has one pair of one-way lines and was left out, as in [survey.md](su
 An entry is one line, or a sum of lines with the same rate law. In the LLNL files the reverse rates are on REV lines. In DLR and
 CRECK every tested entry is made of separate one-way lines, at least one for each direction.
 
+## iso-octane without what it shares with n-heptane
+
+Leaving out every tested entry of iso-octane whose equation is tested in n-heptane leaves 1793 of its 3063 entries. At 1000 K:
+
+<!-- table rest -->
+| F | mode | the 1793 entries | n-heptane, 2014 entries | at least, both together | all 3063 entries of iso-octane |
+| --- | --- | --- | --- | --- | --- |
+| 2 | as printed | [108, 140] | [196, 227] | 304 | [255, 336] |
+| 2 | within digits | [104, 138] | [196, 222] | 300 | [252, 335] |
+| 10 | as printed | [48, 64] | [80, 80] | 128 | [99, 156] |
+| 10 | within digits | [48, 63] | [79, 79] | 127 | [98, 153] |
+| 1000 | as printed | [1, 1] | [11, 11] | 12 | [12, 13] |
+| 1000 | within digits | [1, 1] | [11, 11] | 12 | [12, 13] |
+<!-- end -->
+
 ## n-heptane without 25 suspect lines
 
 Nineteen lines of n-heptane have a direction that looks switched off, and 8 are found by a fixed rule for placeholders. Two are in
@@ -170,6 +185,7 @@ One process at a time, on a shared machine with a load of about 14. The limit wa
 | dlr-500-2000 | ended | 5 | 3 | 92 | 1 | 0.03 |
 | creck-500-2000 | ended | 74 | 32 | 192 | 13 | 0.11 |
 | isooctane-500-2000 | ended | 1577 | 842 | 1351 | 7 | 1.17 |
+| isooctane-rest-1000 | ended | 331 | 144 | 568 | 9 | 0.34 |
 <!-- end -->
 
 The certificates are not in the repository. The sources of the mechanism files are in `data/mechanisms.toml`.

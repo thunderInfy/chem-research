@@ -22,6 +22,13 @@ for key, m in mechanisms.items():
         assert len(m["bounds"][mode]) == 12
         for case, bounds in m["bounds"][mode].items():
             assert bounds is None or 0 <= bounds[0] <= bounds[1] <= m["entries"], (key, mode, case)
+rest, full, small = results["isooctane_rest"], mechanisms["isooctane"], mechanisms["heptane"]
+assert rest["entries"] == full["entries"] - results["overlap"]["same_equation"] == 1793
+for mode in collect.MODES:
+    assert set(rest["bounds"][mode]) == {"1000 2", "1000 10", "1000 1000"}
+    for case, (lower, upper) in rest["bounds"][mode].items():
+        assert 0 <= lower <= upper and lower <= full["bounds"][mode][case][1], (mode, case)  # leaving out entries never raises N
+        assert rest["lower_with_heptane"][mode][case] == lower + small["bounds"][mode][case][0], (mode, case)
 """
 
 

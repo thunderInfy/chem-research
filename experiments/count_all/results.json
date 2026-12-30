@@ -648,6 +648,59 @@
    4423
   ]
  },
+ "isooctane_rest": {
+  "bounds": {
+   "as printed": {
+    "1000 2": [
+     108,
+     140
+    ],
+    "1000 10": [
+     48,
+     64
+    ],
+    "1000 1000": [
+     1,
+     1
+    ]
+   },
+   "within digits": {
+    "1000 2": [
+     104,
+     138
+    ],
+    "1000 10": [
+     48,
+     63
+    ],
+    "1000 1000": [
+     1,
+     1
+    ]
+   }
+  },
+  "lines": 3796,
+  "lines_tested": 1793,
+  "entries": 1793,
+  "not_tested": {
+   "left out by the certificate": 1275,
+   "one direction only: REV with A = 0": 658,
+   "reversible without REV: its reverse rate comes from the thermo data": 38,
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 32
+  },
+  "lower_with_heptane": {
+   "as printed": {
+    "1000 2": 304,
+    "1000 10": 128,
+    "1000 1000": 12
+   },
+   "within digits": {
+    "1000 2": 300,
+    "1000 10": 127,
+    "1000 1000": 12
+   }
+  }
+ },
  "overlap": {
   "isooctane_entries": 3063,
   "heptane_entries": 2014,
@@ -717,6 +770,15 @@
    "certificates": 12,
    "certificates_MB": 1.17,
    "check_s": 7
+  },
+  "isooctane-rest-1000": {
+   "end": "ended",
+   "wall_s": 331,
+   "cpu_s": 144,
+   "memory_MB": 568,
+   "certificates": 6,
+   "certificates_MB": 0.34,
+   "check_s": 9
   }
  }
 }

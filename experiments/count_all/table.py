@@ -42,6 +42,9 @@ def tables(results):
                   for key in NAMES for m in [mechanisms[key]]]
     left = [[F, mode, interval(without["bounds"][mode][f"1000 {F}"]), without["lower_by_subtraction"][mode][f"1000 {F}"]]
             for F in FACTORS for mode in MODES]
+    rest, before, full = results["isooctane_rest"], mechanisms["heptane"]["bounds"], mechanisms["isooctane"]["bounds"]
+    both = [[F, mode, interval(rest["bounds"][mode][case]), interval(before[mode][case]), rest["lower_with_heptane"][mode].get(case, "-"),
+             interval(full[mode][case])] for F in FACTORS for case in [f"1000 {F}"] for mode in MODES]
     cost = [[name, r["end"], *(r.get(k, "-") for k in ("wall_s", "cpu_s", "memory_MB", "check_s", "certificates_MB"))]
             for name, r in runs.items()]
     return {
@@ -49,6 +52,8 @@ def tables(results):
         "all": markdown(["Mechanism", "T/K", *(f"{mode}, F = {F}" for mode in MODES for F in FACTORS)], everything),
         "not tested": markdown(["Mechanism", "lines", "lines tested", "as entries", "not tested, and why"], not_tested),
         "without": markdown(["F", "mode", "direct bounds", "lower bound by subtraction"], left),
+        "rest": markdown(["F", "mode", f"the {rest['entries']} entries", f"n-heptane, {mechanisms['heptane']['entries']} entries",
+                          "at least, both together", f"all {mechanisms['isooctane']['entries']} entries of iso-octane"], both),
         "cost": markdown(["run", "end", "wall/s", "CPU/s", "memory/MB", "check/s", "certificates/MB"], cost)}
 
 
