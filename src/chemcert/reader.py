@@ -11,6 +11,10 @@ SAND89-8009 (1989), as reproduced at https://shepherd.caltech.edu/EDL/PublicReso
 Two later extensions of the element list are read as described in the Ansys Chemkin Input Manual, section 2.2:
 more elements as 4(2A1,I3) in 81-100, and "&" at the end of the card, followed by lines of "symbol count" pairs.
 
+The line of default temperatures may be missing. A line after THERMO that starts with a digit, a sign or a point is that line, unless it
+is the first card of a species with such a name (2A): it has the "1" in column 80, and "&" at its end or a data card "2" after it. If
+that line cannot be read, the file is refused, also under skip_unreadable.
+
 The table assigns no meaning to column 79. A digit there (the THERM program writes a rotor count) is ignored, and
 Thermo.remarks says for which species. Anything else is an error that names the line, the species and the field.
 
@@ -272,6 +276,12 @@ def _refuse_hidden_entries(lines, start, end):
             raise ReadError(number, card.split()[0], "THERMO", "a species entry outside the THERMO section")
 
 
+def _is_first_card(lines, i):
+    """The "1" alone is not enough: a defective line of default temperatures would pass for a species, which skip_unreadable leaves out."""
+    card = lines[i][1]
+    return card[79:80] == "1" and (card.endswith("&") or i + 1 < len(lines) and lines[i + 1][1][79:80] == "2")
+
+
 def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadable=False) -> Thermo:
     """skip_unreadable leaves out, and lists, every entry with an error, up to the next line with a 1 in column 80. Its
     species has no thermo data then, unless the file has another entry for it."""
@@ -288,7 +298,7 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
         raise ReadError(number, None, "THERMO", f"unexpected text after it: {content!r}")
     position = starts[0] + 1
     default_tmid = None
-    if position < len(lines) and re.match(r"\s*[\d.+-]", lines[position][1]):
+    if position < len(lines) and re.match(r"\s*[\d.+-]", lines[position][1]) and not _is_first_card(lines, position):
         number, header = lines[position]
         default_tmid = _default_temperatures(header, number)[1]
         position += 1
