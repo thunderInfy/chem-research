@@ -14,7 +14,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from chemcert.energy_claim import REFUTED, VERIFIED, decide
+from chemcert.claim import REFUTED, VERIFIED, decide
 from chemcert.outward import above, below
 
 HERE = Path(__file__).resolve().parent
