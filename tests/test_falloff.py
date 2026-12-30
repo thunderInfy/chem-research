@@ -166,8 +166,8 @@ def test_what_is_counted_for_single_directions():
 
 
 @pytest.mark.parametrize("extra, today, stays_out", [
-    ("", "complete for [M] -> 0", []), ("\nTROE/.5 0 0 0/", "incomplete", [falloff.UNDEFINED]),
-    ("\nA+B+M=>D2+M 1E10 0E0 0E0", "complete for [M] -> 0", ["third body, vanishes as [M] -> 0"])])
+    ("", "complete for P -> 0", []), ("\nTROE/.5 0 0 0/", "incomplete", [falloff.UNDEFINED]),
+    ("\nA+B+M=>D2+M 1E10 0E0 0E0", "complete for P -> 0", ["third body, vanishes as P -> 0"])])
 def test_pair_sums(extra, today, stays_out):
     """A plain channel at 0.5 k_lim and a falloff one at 0.4 k_lim: 0.9 at every pressure."""
     limit = k_lim(700)

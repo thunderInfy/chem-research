@@ -701,7 +701,7 @@
       [
        [
         "471f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -710,19 +710,19 @@
       [
        [
         "465f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "468f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "469f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "470f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -731,11 +731,11 @@
       [
        [
         "474f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "5311f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -744,7 +744,7 @@
       [
        [
         "477f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -753,11 +753,11 @@
       [
        [
         "543r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "545r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -770,7 +770,7 @@
        ],
        [
         "966r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -779,7 +779,7 @@
       [
        [
         "947r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -788,11 +788,11 @@
       [
        [
         "931r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "964r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -801,7 +801,7 @@
       [
        [
         "973r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -819,7 +819,7 @@
       [
        [
         "1908r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ]
@@ -884,7 +884,7 @@
    "total": {
     "tested": 1995,
     "verdicts": {
-     "complete for [M] -> 0": {
+     "complete for P -> 0": {
       "tested": 149,
       "1": {
        "VERIFIED": 149
@@ -957,19 +957,19 @@
     "with PLOG": {},
     "PLOG lines with different pressures": 0,
     "left out": {
-     "complete for [M] -> 0": {
-      "falloff, vanishes as [M] -> 0": 155,
-      "third body, vanishes as [M] -> 0": 7
+     "complete for P -> 0": {
+      "falloff, vanishes as P -> 0": 155,
+      "third body, vanishes as P -> 0": 7
      },
      "incomplete": {
-      "falloff, vanishes as [M] -> 0": 1,
+      "falloff, vanishes as P -> 0": 1,
       "a species has no thermo data": 1,
-      "third body, vanishes as [M] -> 0": 1,
+      "third body, vanishes as P -> 0": 1,
       "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'": 1
      }
     },
     "REFUTED, not for the total": [],
-    "[M] -> 0, REFUTED only above the lowest P": [],
+    "P -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [
       {
@@ -2168,7 +2168,7 @@
       [
        [
         "471f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2177,19 +2177,19 @@
       [
        [
         "465f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "468f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "469f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "470f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2198,11 +2198,11 @@
       [
        [
         "474f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "5311f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2211,7 +2211,7 @@
       [
        [
         "477f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2220,11 +2220,11 @@
       [
        [
         "543r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "545r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2237,7 +2237,7 @@
        ],
        [
         "966r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2246,7 +2246,7 @@
       [
        [
         "947r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2255,11 +2255,11 @@
       [
        [
         "931r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "964r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2268,7 +2268,7 @@
       [
        [
         "973r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2303,7 +2303,7 @@
       [
        [
         "1908r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -2521,7 +2521,7 @@
    "total": {
     "tested": 1983,
     "verdicts": {
-     "complete for [M] -> 0": {
+     "complete for P -> 0": {
       "tested": 149,
       "1": {
        "VERIFIED": 149
@@ -2596,20 +2596,20 @@
     "with PLOG": {},
     "PLOG lines with different pressures": 0,
     "left out": {
-     "complete for [M] -> 0": {
-      "falloff, vanishes as [M] -> 0": 155,
-      "third body, vanishes as [M] -> 0": 7
+     "complete for P -> 0": {
+      "falloff, vanishes as P -> 0": 155,
+      "third body, vanishes as P -> 0": 7
      },
      "incomplete": {
-      "falloff, vanishes as [M] -> 0": 1,
+      "falloff, vanishes as P -> 0": 1,
       "a species has no thermo data": 1,
-      "third body, vanishes as [M] -> 0": 1,
+      "third body, vanishes as P -> 0": 1,
       "falloff with auxiliary data that we cannot read: TROE, not a number: '0.902,'": 1,
       "the thermo data do not cover the range": 4
      }
     },
     "REFUTED, not for the total": [],
-    "[M] -> 0, REFUTED only above the lowest P": [],
+    "P -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [
       {

@@ -306,10 +306,10 @@ def test_gri30_totals_against_the_collision_limit(gri, gri_totals):
         collision_total_check.verify(item, gri_totals.sums["+".join(item["channels"])], gri, FACTORS)
     counts = {kind: [sum(i["class"] == kind and i["verdicts"][str(f)] == "REFUTED" for i in items) for f in FACTORS]
               for kind in collision_total_check.CLASSES}
-    assert counts == {"complete": [2, 2, 0, 0], "complete for [M] -> 0": [0] * 4, "incomplete": [0] * 4,
+    assert counts == {"complete": [2, 2, 0, 0], "complete for P -> 0": [0] * 4, "incomplete": [0] * 4,
                       "with high-pressure limits": [1, 0, 0, 0]}
     assert Counter(i["class"] for i in items) == {
-        "complete": 297, "complete for [M] -> 0": 36, "with high-pressure limits": 28}
+        "complete": 297, "complete for P -> 0": 36, "with high-pressure limits": 28}
     assert not any(collision_total.only_in_total(items, gri, FACTORS).values())
 
     # CH+NO by hand: lines 352-354 have no temperature dependence, sigma and eps are in lines 37 and 105 of the transport

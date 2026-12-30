@@ -207,7 +207,7 @@ def test_falloff_that_is_read_but_not_proved_to_vanish(data):
     sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
     main = sums.sums["8f"]
     assert main.kind == check.INCOMPLETE and extends(sums, "8f", 900, 1000, 1100) == [False] * 3
-    assert [reason for *_, reason in main.left_out] == ["falloff that we read but cannot show to vanish as [M] -> 0"]
+    assert [reason for *_, reason in main.left_out] == ["falloff that we read but cannot show to vanish as P -> 0"]
     assert not any("cannot read" in line for line in check.input_lines(sums))
 
 
@@ -248,7 +248,7 @@ NO_KC = [("", "no thermo", collision_check.NO_THERMO), ("", "solid", mechanism.N
 @pytest.mark.parametrize("a", ["1E10", "0E0"])
 @pytest.mark.parametrize("extra, how, reason", NO_KC)
 def test_a_reverse_rate_without_a_kc_is_neither_0_nor_positive_nor_vanishing(left, right, a, extra, how, reason):
-    """Its class would say that the total is in the sum, or is in the limit [M] -> 0, and REFUTED would extend to the total. Where
+    """Its class would say that the total is in the sum, or is in the limit P -> 0, and REFUTED would extend to the total. Where
     only the thermo range is short, REFUTED does extend at a T inside it, and the class stays."""
     if extra == "unbalanced":
         left, extra = left.replace("D2", "C"), ""
@@ -551,7 +551,7 @@ def test_which_falloff_forms_vanish(form, expected):
 
 @pytest.fixture(scope="module")
 def files(tmp_path_factory):
-    """One pair of each kind: A + B is complete for [M] -> 0, A + A complete, and B + B incomplete."""
+    """One pair of each kind: A + B is complete for P -> 0, A + A complete, and B + B incomplete."""
     folder = tmp_path_factory.mktemp("total")
     lines = (f"A+B=>C+C {flat(0.7)}\nB+A=>D2 {flat(0.7)}\n{FALLOFF.format(1e14)}\nA+A=>D2 {flat(0.1)}\n"
              f"B+B=>D2 {flat(0.1)}\nB+B=>C+C 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/")
@@ -566,8 +566,8 @@ def written(files):
     out = files[0].with_name("certificate.json")
     done = run("chemcert", "collision", *files, "--range", 900, 1100, "--factor", 1, 2, "--total", "--out", out)
     assert done.returncode == 0, done.stderr
-    for text in ("F = 1: 1\n    A + B [complete for [M] -> 0]: at least 1.4", "8f: A+B=>C+C", "9f: B+A=>D2",
-                 "left out  10f: A+B(+M)=>D2(+M) (falloff, vanishes as [M] -> 0)",
+    for text in ("F = 1: 1\n    A + B [complete for P -> 0]: at least 1.4", "8f: A+B=>C+C", "9f: B+A=>D2",
+                 "left out  10f: A+B(+M)=>D2(+M) (falloff, vanishes as P -> 0)",
                  "VERIFIED holds for the total in that limit",
                  "VERIFIED holds for the listed channels only, not for the total"):
         assert text in done.stdout, text

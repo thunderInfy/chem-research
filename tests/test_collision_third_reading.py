@@ -6,7 +6,9 @@ from made_up import mechanism_text, thermo_text
 from test_collision import TRANSPORT
 
 from chemcert import collision_check as check
+from chemcert import collision_total_check as total
 from chemcert.collision_search import certify
+from chemcert.collision_total import certify_total
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import read_chemkin
 from chemcert.transport import read_transport
@@ -72,3 +74,21 @@ def test_the_digits_of_eps_count_too():
 def test_a_match_that_ignores_case_is_printed():
     lines = check.input_lines(of_aa(f"AA {FINE}", f"C2H {FINE}"))
     assert "Reader: 1 species have their transport data from the one name that fits ignoring case: aa from AA" in lines
+
+
+# --- P -> 0 is not [M] -> 0 ---
+
+def test_the_class_of_low_pressure_is_about_p():
+    """In pure D2 the third-body line has [M] = 0 at every pressure, but the PLOG line has the rate of its lowest pressure only as
+    P -> 0: at 2 atm it has another one, 2e15 times smaller."""
+    p = problem("A+B=>D2 1 0 0\nPLOG /1 2E15 0 0/\nPLOG /2 1 0 0/\nA+B+M=>D2+M 1 0 0\nD2 /0/")
+    sums = total.Totals(p)
+    (pair,) = sums.sums.values()
+    assert pair.kind == total.LOW_DENSITY == "complete for P -> 0" and pair.left_out[0][-1] == "third body, vanishes as P -> 0"
+    item = certify_total(pair, p, [F(1)])
+    total.verify(item, pair, p, [F(1)])
+    assert item["verdicts"] == {"1": "REFUTED"} and item["P"] == "1"
+    assert check.Ratio(pair.slices()["2"][0], p).at(F(1000)) < -30
+    assert "as P -> 0 at fixed T and composition" in total.MEANING[total.LOW_DENSITY]
+    texts = [*total.MEANING.values(), *total.CLASSES, total.FALLOFF, total.COLLIDER, total.FALLOFF_UNKNOWN, *total.input_lines(sums)]
+    assert not any("[M] -> 0" in text for text in texts)

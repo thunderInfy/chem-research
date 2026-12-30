@@ -230,8 +230,13 @@ in the four files below. PLOG channels are in the sum, which is then tested
 | Kind | Left out | VERIFIED | REFUTED |
 |---|---|---|---|
 | complete | nothing | the total is within F k_lim at every pressure | the total exceeds it at the T of the certificate, at P if the certificate names a P, otherwise at every pressure |
-| complete for [M] -> 0 | only A + B (+M) and A + B + M, whose rates vanish as [M] -> 0 | the same, but only in the limit [M] -> 0 | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if P is the lowest printed pressure of these channels |
+| complete for P -> 0 | only A + B (+M) and A + B + M, whose rates vanish as P -> 0 at fixed T and composition | the same, but only in that limit | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if P is the lowest printed pressure of these channels |
 | incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative (at P, if there is one) |
+
+P -> 0 always means at fixed T and composition. Then the effective [M] of each line is proportional to P (or 0), so it goes to 0,
+and PLOG lines are at their lowest printed pressure. The converse is false: with efficiencies near zero the effective [M] can be
+small at any P, where the PLOG lines have another value. The class says nothing about that case. (Until 30 December 2026 it was
+named after [M] -> 0.)
 
 The checker proves for each falloff line that k -> 0 as [M] -> 0 on the whole range. This holds for the Lindemann form, for
 SRI, and for TROE if Fcent(T) > 0. It holds for every falloff line left out here whose numbers we can read. One we cannot
@@ -256,7 +261,7 @@ above 2000 K relies on extrapolated data, and so does the 2275 K. The maximum do
 complete, and there we prove that the largest total is between 18.61 and 18.80 k_lim. (Cantera does not read the commas
 of line 1963 either; we removed them in a scratch copy.)
 
-| Mechanism | T / K | complete | complete for [M] -> 0 | incomplete | REFUTED only in total |
+| Mechanism | T / K | complete | complete for P -> 0 | incomplete | REFUTED only in total |
 |---|---|---|---|---|---|
 | GRI-Mech 3.0 | 500-2000 | 2/2/0/0 of 297 | 0 of 36 | - | 0 |
 | | 300-2500 | 3/2/2/0 of 297 | 0 of 36 | - | 0 |
@@ -401,7 +406,7 @@ if the PLOG rates are positive, the sum has its maximum over P at a merged press
 it there, with the same interpolated rates and the same treatment of A <= 0 as for duplicates. The certificate names the
 pressure, and the checker rebuilds the channels and the pressures from the input files. Three points need care:
 
-- *Limit [M] -> 0.* Where (+M) channels are left out, the total at P -> 0 has the PLOG channels at their lowest printed
+- *Limit P -> 0.* Where (+M) channels are left out, the total at P -> 0 has the PLOG channels at their lowest printed
   pressure. A sum VERIFIED at all merged pressures covers that limit. A sum REFUTED at a higher pressure says nothing about
   the limit; it holds for the total at that pressure if no left-out rate is negative. In our runs no pair of this kind is
   REFUTED at a pressure above its lowest.
@@ -418,7 +423,7 @@ pressure". It can be VERIFIED, never REFUTED: [falloff-pressure.md](falloff-pres
 Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
 nothing but left-out channels, which get no sum.
 
-| Mechanism | T / K | | complete | complete for [M] -> 0 | incomplete | with high-pressure limits | no sum |
+| Mechanism | T / K | | complete | complete for P -> 0 | incomplete | with high-pressure limits | no sum |
 |---|---|---|---|---|---|---|---|
 | Galway NOx | 500-2000 | before | 4/3/1/0 of 235 | 0 of 17 | 0 of 3 | 0 of 12 | 7 |
 | | | now | 4/3/1/0 of 239 | 0 of 17 | - | 0 of 12 | 6 |
@@ -450,7 +455,7 @@ directions and the sums of all three pairs are VERIFIED at F = 1. Largest k/k_li
 |---|---|---|---|---|
 | C2H3+C2H3 | 5544r | 0.00185 | 0.0463 (incomplete) | 0.0465 (complete) |
 | C2H2+C2H4 | 5549r | 1.21e-8 | 7.88e-9 (incomplete) | 1.99e-8 (complete) |
-| C3H3+CH3 | 5559r | 0.00282 | 4.04e-5 (incomplete) | 0.00284 (complete for [M] -> 0) |
+| C3H3+CH3 | 5559r | 0.00282 | 4.04e-5 (incomplete) | 0.00284 (complete for P -> 0) |
 
 On 300-2500 K 34 pairs of AramcoMech are incomplete, these three among them, because thermo data end inside the range.
 "Incomplete" matters there. For C4H6+OH on 300-2500 K the listed channels reach

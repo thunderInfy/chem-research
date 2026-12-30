@@ -227,7 +227,7 @@
       [
        [
         "53f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -236,7 +236,7 @@
       [
        [
         "44r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -245,7 +245,7 @@
       [
        [
         "46f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -254,11 +254,11 @@
       [
        [
         "48f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "173f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -267,7 +267,7 @@
       [
        [
         "145r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ]
@@ -277,7 +277,7 @@
    "total": {
     "tested": 50,
     "verdicts": {
-     "complete for [M] -> 0": {
+     "complete for P -> 0": {
       "tested": 3,
       "1": {
        "VERIFIED": 3
@@ -330,14 +330,14 @@
     "with PLOG": {},
     "PLOG lines with different pressures": 0,
     "left out": {
-     "complete for [M] -> 0": {
-      "falloff, vanishes as [M] -> 0": 5,
-      "third body, vanishes as [M] -> 0": 1
+     "complete for P -> 0": {
+      "falloff, vanishes as P -> 0": 5,
+      "third body, vanishes as P -> 0": 1
      },
      "incomplete": {}
     },
     "REFUTED, not for the total": [],
-    "[M] -> 0, REFUTED only above the lowest P": [],
+    "P -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [],
      "2": [],
@@ -576,7 +576,7 @@
       [
        [
         "53f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -585,7 +585,7 @@
       [
        [
         "44r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -594,7 +594,7 @@
       [
        [
         "46f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -603,11 +603,11 @@
       [
        [
         "48f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ],
        [
         "173f",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ],
@@ -616,7 +616,7 @@
       [
        [
         "145r",
-        "third body, vanishes as [M] -> 0"
+        "third body, vanishes as P -> 0"
        ]
       ]
      ]
@@ -626,7 +626,7 @@
    "total": {
     "tested": 50,
     "verdicts": {
-     "complete for [M] -> 0": {
+     "complete for P -> 0": {
       "tested": 3,
       "1": {
        "VERIFIED": 3
@@ -679,14 +679,14 @@
     "with PLOG": {},
     "PLOG lines with different pressures": 0,
     "left out": {
-     "complete for [M] -> 0": {
-      "falloff, vanishes as [M] -> 0": 5,
-      "third body, vanishes as [M] -> 0": 1
+     "complete for P -> 0": {
+      "falloff, vanishes as P -> 0": 5,
+      "third body, vanishes as P -> 0": 1
      },
      "incomplete": {}
     },
     "REFUTED, not for the total": [],
-    "[M] -> 0, REFUTED only above the lowest P": [],
+    "P -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [],
      "2": [],

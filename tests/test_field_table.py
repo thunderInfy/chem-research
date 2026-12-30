@@ -316,7 +316,7 @@ TABLE = {
     "RateLine.efficiencies": row(lines(2, efficiencies={"C": F(5)}), NO_RATES,
                                  used("lines with the same efficiencies are one entry", lines(0, efficiencies={"C": F(5)}), THIRD_BODY),
                                  refused(collision_check.PLOG_EFFICIENCIES, lines(0, efficiencies={"C": F(5)}), PLOG_WITH_M),
-                                 ignored("a rate with a third body is left out; it vanishes as [M] -> 0 for any efficiencies"), used()),
+                                 ignored("a rate with a third body is left out; it vanishes as P -> 0 for any efficiencies"), used()),
     "RateLine.keywords": row(lines(0, keywords=("LT",), data=("1.0 2.0",)), NO_RATES, refused(RATE_FORM), refused(RATE_FORM),
                              refused(RATE_FORM), refused("this rate form is not supported")),
     "RateLine.orders": row(lines(0, orders={("FORD", "A"): F(2)}), NO_RATES, refused(ORDERS), refused(ORDERS), refused(ORDERS),
@@ -324,7 +324,7 @@ TABLE = {
     "RateLine.data": row(lines(2, data=("-1.0E16 0.0 0.0",)), NO_RATES, ignored("a line with any keyword that has data is excluded"),
                          used("PLOG; not used for the printed kinf of a line with LOW, TROE or SRI",
                               lines(0, data=("1.0 1.0E13 0.0 0.0", "10.0 5.0E13 0.0 0.0")), PRESSURES),
-                         used("PLOG, and whether a falloff rate vanishes as [M] -> 0; not used for the printed kinf of a line with "
+                         used("PLOG, and whether a falloff rate vanishes as P -> 0; not used for the printed kinf of a line with "
                               "LOW, TROE or SRI"), used("LOW", lines(2, data=("3.0E16 0.0 0.0",)))),
     "Mechanism.energy_unit": row(whole(energy_unit="cal/mol"), NO_RATES, used(), used(), used(), used()),
     "Mechanism.species": row(whole(species=lambda old: old[::-1]), *[ignored(

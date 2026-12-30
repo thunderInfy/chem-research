@@ -806,7 +806,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
    "values": {
     "500-2000, sums, complete": "0 of 19",
-    "500-2000, sums, complete for [M] -> 0": "0 of 3",
+    "500-2000, sums, complete for P -> 0": "0 of 3",
     "500-2000, sums, incomplete": "-"
    }
   },
@@ -814,7 +814,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
    "values": {
     "300-2500, sums, complete": "0 of 19",
-    "300-2500, sums, complete for [M] -> 0": "0 of 3",
+    "300-2500, sums, complete for P -> 0": "0 of 3",
     "300-2500, sums, incomplete": "-"
    }
   },
@@ -977,7 +977,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
    "values": {
     "500-2000, sums, complete": "4/3/1/0 of 239",
-    "500-2000, sums, complete for [M] -> 0": "0 of 17",
+    "500-2000, sums, complete for P -> 0": "0 of 17",
     "500-2000, sums, incomplete": "-",
     "500-2000, sums, with high-pressure limits": "0 of 12"
    }
@@ -986,7 +986,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
    "values": {
     "300-2500, sums, complete": "7/4/2/2 of 239",
-    "300-2500, sums, complete for [M] -> 0": "0 of 17",
+    "300-2500, sums, complete for P -> 0": "0 of 17",
     "300-2500, sums, incomplete": "-",
     "300-2500, sums, with high-pressure limits": "0 of 12"
    }
@@ -1254,7 +1254,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
    "values": {
     "500-2000, sums, complete": "2/2/0/0 of 297",
-    "500-2000, sums, complete for [M] -> 0": "0 of 36",
+    "500-2000, sums, complete for P -> 0": "0 of 36",
     "500-2000, sums, incomplete": "-"
    }
   },
@@ -1262,7 +1262,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
    "values": {
     "300-2500, sums, complete": "3/2/2/0 of 297",
-    "300-2500, sums, complete for [M] -> 0": "0 of 36",
+    "300-2500, sums, complete for P -> 0": "0 of 36",
     "300-2500, sums, incomplete": "-"
    }
   },
@@ -1678,7 +1678,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
    "values": {
     "500-2000, sums, complete": "17/10/7/5 of 1607",
-    "500-2000, sums, complete for [M] -> 0": "0 of 149",
+    "500-2000, sums, complete for P -> 0": "0 of 149",
     "500-2000, sums, incomplete": "0 of 2"
    }
   },
@@ -1686,7 +1686,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
    "values": {
     "300-2500, sums, complete": "26/14/10/8 of 1591",
-    "300-2500, sums, complete for [M] -> 0": "0 of 149",
+    "300-2500, sums, complete for P -> 0": "0 of 149",
     "300-2500, sums, incomplete": "1/0/0/0 of 6"
    }
   },
@@ -2012,7 +2012,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 500-2000",
    "values": {
     "500-2000, sums, complete": "21/15/2/0 of 2602",
-    "500-2000, sums, complete for [M] -> 0": "0 of 28",
+    "500-2000, sums, complete for P -> 0": "0 of 28",
     "500-2000, sums, incomplete": "-"
    }
   },
@@ -2020,7 +2020,7 @@
    "source": "notes/collision-limit.md, table of the counts of pairs, 300-2500",
    "values": {
     "300-2500, sums, complete": "29/23/17/11 of 2602",
-    "300-2500, sums, complete for [M] -> 0": "0 of 28",
+    "300-2500, sums, complete for P -> 0": "0 of 28",
     "300-2500, sums, incomplete": "-"
    }
   },
@@ -2190,7 +2190,7 @@
     ],
     "total PLOG": [
      "500-2000 | 188 | 10 | 9 | 0 | 18 | -",
-     "300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 44; falloff, vanishes as [M] -> 0 1"
+     "300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 44; falloff, vanishes as P -> 0 1"
     ],
     "only in total": [
      "500-2000 | C4H61-3OOH4 + HO2 | complete | 5815f + 5817f | 2 | 2.583 | 1.305 | 500 | any",
@@ -2255,7 +2255,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
    "values": {
     "500-2000, sums, complete": "26/22/10/5 of 2775",
-    "500-2000, sums, complete for [M] -> 0": "0 of 41",
+    "500-2000, sums, complete for P -> 0": "0 of 41",
     "500-2000, sums, incomplete": "-",
     "500-2000, sums, with high-pressure limits": "4/2/1/1 of 48"
    }
@@ -2264,7 +2264,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
    "values": {
     "300-2500, sums, complete": "46/32/17/10 of 2668",
-    "300-2500, sums, complete for [M] -> 0": "1/0/0/0 of 40",
+    "300-2500, sums, complete for P -> 0": "1/0/0/0 of 40",
     "300-2500, sums, incomplete": "4/4/3/2 of 34",
     "300-2500, sums, with high-pressure limits": "5/4/2/2 of 48"
    }
@@ -2618,7 +2618,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 500-2000",
    "values": {
     "500-2000, sums, complete": "13/7/5/2 of 7271",
-    "500-2000, sums, complete for [M] -> 0": "0 of 32",
+    "500-2000, sums, complete for P -> 0": "0 of 32",
     "500-2000, sums, incomplete": "-",
     "500-2000, sums, with high-pressure limits": "3/0/0/0 of 36"
    }
@@ -2627,7 +2627,7 @@
    "source": "notes/collision-limit.md, table of the pairs with PLOG, now, 300-2500",
    "values": {
     "300-2500, sums, complete": "29/20/9/5 of 7271",
-    "300-2500, sums, complete for [M] -> 0": "0 of 32",
+    "300-2500, sums, complete for P -> 0": "0 of 32",
     "300-2500, sums, incomplete": "-",
     "300-2500, sums, with high-pressure limits": "5/3/2/1 of 36"
    }

@@ -136,7 +136,7 @@ def total_facts(sums, totals, singles):
                                        for *_, reason in pair.left_out) for kind in collision_total_check.CLASSES[1:3]},
             "REFUTED, not for the total": [i["direction"] for i in refuted if not i["refuted_extends"]
                                            and i["class"] != collision_total_check.AT_HIGH_PRESSURE],
-            "[M] -> 0, REFUTED only above the lowest P": [
+            "P -> 0, REFUTED only above the lowest P": [
                 i["direction"] for i in refuted if i["class"] == collision_total_check.LOW_DENSITY and "P" in i
                 and i["P"] != next(iter(pairs[i["direction"] + i["class"]].pressures()))],
             "REFUTED only as a sum": {f: [{**row(i), "largest single, at most": max(

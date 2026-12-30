@@ -19,7 +19,7 @@ RESULTS, NOTE = Path(__file__).resolve().parent / "results", ROOT / "notes" / "s
 PRIOR = ROOT / "experiments" / "priorart2" / "results"
 F = [str(f) for f in FACTORS]
 CLASSES = "forward", "explicit reverse", "reverse from thermo", "PLOG", "high-pressure limit"
-TOTALS = "complete", "complete for [M] -> 0", "with high-pressure limits", "incomplete"
+TOTALS = "complete", "complete for P -> 0", "with high-pressure limits", "incomplete"
 # the reasons of chemcert.collision_check, in the order of the table, with a short heading
 REASONS = {
     "one reactant molecule": "one reactant", "a third body takes part": "third body",

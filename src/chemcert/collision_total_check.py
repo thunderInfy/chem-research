@@ -28,7 +28,8 @@ proved of it, so it is left out as "anything else".
 Listed apart: directions that return their reactants, which are no reactions; pairs without k_lim; and pairs of which every
 direction is left out.
 
-A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M]/kinf and Fc stays finite as Pr -> 0:
+A + B (+M) goes to zero as P -> 0 at fixed T and composition. Its [M] is then proportional to P, or 0 at every P, and the rate
+goes to zero with [M]: k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M]/kinf, and Fc stays finite as Pr -> 0:
   Lindemann   Fc = 1
   TROE        Fc -> Fcent^(1/(1 + 1/0.14^2)), if Fcent(T) > 0, whether T** = 0 means a term 1 or none
   SRI         Fc -> d T^e, if a exp(-b/T) + exp(-T/c) > 0, because its power 1/(1 + log10(Pr)^2) goes to zero
@@ -63,7 +64,7 @@ BOUND_CLAIM = ("the total k(T, P, mixture) of all channels of A + B is <= F k_li
                "SRI, each divided by Kc if the rate is a reverse one from thermo data. For the printed REV rate of a "
                "falloff line no such bound is certified here, for its forward rate it is")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
-    "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
+    "complete", "complete for P -> 0", "incomplete", "with high-pressure limits")
 BOUNDED = "total at every pressure"  # the class of BOUND_CLAIM; it has a list of its own in the certificate
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
 MEANING = {
@@ -71,8 +72,9 @@ MEANING = {
               "VERIFIED holds at every pressure. REFUTED holds at the T of the item, at P if the item has a P, otherwise at "
               "every pressure.",
     LOW_DENSITY: "Only A + B (+M) with a falloff form and A + B + M (or a named collider) are left out. Both vanish as "
-                 "[M] -> 0. In that limit the total is the sum of the listed channels, with PLOG lines at their lowest "
-                 "printed pressure. VERIFIED holds for the total in that limit and says nothing about the total at any "
+                 "P -> 0 at fixed T and composition. In that limit the total is the sum of the listed channels, with PLOG lines at "
+                 "their lowest printed pressure. It is not the limit of a small effective [M]: that is 0 at every pressure in a "
+                 "mixture whose gases all have efficiency 0, and the PLOG lines then have their rates at that pressure. VERIFIED holds for the total in that limit and says nothing about the total at any "
                  "other pressure. REFUTED is about the T of the item only. Without a P it holds at T for the total in that "
                  "limit, and for the total at every pressure if refuted_extends is true. With a P it holds at T for the "
                  "listed channels at P, and for the total at P if refuted_extends is true. It says nothing about the limit "
@@ -93,9 +95,9 @@ MEANING = {
              "and concentrations that are not negative. VERIFIED: the total is <= F k_lim at every pressure and in every "
              "mixture. UNKNOWN: the certificate shows no bound <= F k_lim, and with nodes: null it gives no "
              "bound. That refutes nothing, because no mixture need reach the bound. All numbers are taken as printed; what their rounding allows is not tested."}
-FALLOFF = "falloff, vanishes as [M] -> 0"
-COLLIDER = "third body, vanishes as [M] -> 0"
-FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
+FALLOFF = "falloff, vanishes as P -> 0"
+COLLIDER = "third body, vanishes as P -> 0"
+FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as P -> 0"
 UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by the keyword and what is wrong
 ZERO_KINF = "falloff with a printed kinf of 0"
 NOT_TESTED = "falloff, but its kinf is not tested: "  # followed by the reason
@@ -119,7 +121,7 @@ def assumptions(definition, energy_unit, labelled=()):
 # --- What a left-out direction does ---
 
 def vanishes(r, first, last):
-    """True only if the falloff rate constant of this line certainly goes to zero with [M] at every T in the range.
+    """True only if the falloff rate constant of this line certainly goes to zero with [M], so with P, at every T in the range.
     Raises Unreadable if a number of its auxiliary lines cannot be read."""
     try:
         return Falloff(r, Fraction(1)).positive(first, last)  # the energy unit makes no difference here

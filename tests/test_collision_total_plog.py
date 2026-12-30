@@ -94,7 +94,7 @@ def test_refuted_at_a_high_pressure_only_says_nothing_about_low_density():
     assert item["refuted_extends"] is True
     pair = sums.sums["8f+11f"]
     assert sum(x for _, x in shares(pair, sums.problem, F(1000), "1")) == pytest.approx(0.6)
-    # The limit [M] -> 0 on its own: the PLOG line has its first rate
+    # The limit P -> 0 on its own: the PLOG line has its first rate
     limit = f"A+B=>D2 {hump(0.1)}\n" + plain
     assert one(totals(limit), 1)["verdicts"] == {"1": "VERIFIED"}
     meaning = check.MEANING[check.LOW_DENSITY]
@@ -205,7 +205,7 @@ def written(files):
     out = files[0].with_name("certificate.json")
     done = run("chemcert", "collision", *files, "--range", 300, 3000, "--factor", 1, 2, "--total", "--out", out)
     assert done.returncode == 0, done.stderr
-    for text in ("A + B [complete for [M] -> 0]: at least 1.2", " K, 1.0 atm, within digits", "8f: A+B=>D2",
+    for text in ("A + B [complete for P -> 0]: at least 1.2", " K, 1.0 atm, within digits", "8f: A+B=>D2",
                  "UNKNOWN at F = 1: A + A [complete]: not every printed PLOG rate is shown to be positive"):
         assert text in done.stdout, text
     return out

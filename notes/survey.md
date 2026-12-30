@@ -98,7 +98,7 @@ rounds to the printed digits. They hold for the numbers as printed.
 All reactions of A + B together against the same limit (`--total`). Cells as above.
 
 <!-- table total 500-2000 -->
-| Mechanism | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
+| Mechanism | complete | complete for P -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
 | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 1 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
@@ -123,17 +123,17 @@ printed pressure. So they mix the two and are not the total rate at any pressure
 PLOG channel, and why some are still incomplete:
 
 <!-- table total PLOG -->
-| Mechanism | T (K) | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | PLOG lines with different pressures | left out of the incomplete sums |
+| Mechanism | T (K) | complete | complete for P -> 0 | with high-pressure limits | incomplete | PLOG lines with different pressures | left out of the incomplete sums |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Galway syngas/NOx 2017 (Zhang et al.) | 500-2000 | 4 | 0 | 0 | 0 | 0 | - |
 | Galway syngas/NOx 2017 (Zhang et al.) | 300-2500 | 4 | 0 | 0 | 0 | 0 | - |
 | AramcoMech 3.0 | 500-2000 | 188 | 10 | 9 | 0 | 18 | - |
-| AramcoMech 3.0 | 300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 44; falloff, vanishes as [M] -> 0 1 |
+| AramcoMech 3.0 | 300-2500 | 166 | 9 | 8 | 16 | 17 | thermo range 44; falloff, vanishes as P -> 0 1 |
 | CRECK C1-C16 high temperature | 500-2000 | 118 | 9 | 9 | 0 | 12 | - |
 | CRECK C1-C16 high temperature | 300-2500 | 118 | 9 | 9 | 0 | 12 | - |
 <!-- end -->
 
-The last column counts directions, not pairs. For the pairs complete for [M] -> 0, falloff lines and third bodies are left
+The last column counts directions, not pairs. For the pairs complete for P -> 0, falloff lines and third bodies are left
 out. In every REFUTED pair, on both ranges, each left-out rate is proved to be defined and not negative at the temperature where the pair is
 REFUTED. So each of these REFUTED holds for the total too, at that temperature; the sums with high-pressure limits are no totals. For five
 REFUTED sums on 300-2500 K, all incomplete, this is so at the temperature of the certificate, 300 K, but not proved on the whole range,
@@ -536,7 +536,7 @@ Not tested, by reason:
 Sums over a pair:
 
 <!-- table total 300-2500 -->
-| Mechanism | complete | complete for [M] -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
+| Mechanism | complete | complete for P -> 0 | with high-pressure limits | incomplete | no k_lim | only channels left out |
 | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 19 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 2 | - | 0 | 3 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 2 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5 |
@@ -846,7 +846,7 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
 - The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested only in the
-  limit [M] -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure. A bound of
+  limit P -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure. A bound of
   the total at every pressure is in [falloff-pressure.md](falloff-pressure.md#now-certified), not in the tables here.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.

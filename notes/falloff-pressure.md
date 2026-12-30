@@ -176,7 +176,7 @@ Known before: the certified verdicts on kinf (562 directions; REFUTED at F = 1: 
    radicals pass first. Pure N2 changes little, because its efficiency is mostly 1.
 3. *Sums.* About three quarters of the 519 sums with (+M) become complete for every pressure; the others keep an A + B + M. More than 90 % of the
    new complete sums are VERIFIED at F = 1.
-4. *Recommendation.* Probably U for the sums, because it turns "in the limit [M] -> 0" into "at every pressure", and little from U for
+4. *Recommendation.* Probably U for the sums, because it turns "in the limit P -> 0" into "at every pressure", and little from U for
    single directions.
 
 ## 3. Results
@@ -332,16 +332,16 @@ mechanism into another (n-heptane, iso-octane and in part AramcoMech), so these 
 
 ### Sums over a pair
 
-519 sums on each range have an A + B (+M) channel. In today's terms they are "complete for [M] -> 0", "incomplete" at [M] -> 0, or have no
+519 sums on each range have an A + B (+M) channel. In today's terms they are "complete for P -> 0", "incomplete" at P -> 0, or have no
 main sum at all because every channel is left out. With main + bounds in their place (Proposition 3), at F = 1:
 
 | Range / K | Today | sums with (+M) | become complete | of these VERIFIED | main > k_lim | undecided |
 |---|---|---|---|---|---|---|
-| 500-2000 | complete for [M] -> 0 | 370 | 367 | 355 | 0 | 12 |
+| 500-2000 | complete for P -> 0 | 370 | 367 | 355 | 0 | 12 |
 | | incomplete | 10 | 1 | 1 | 0 | 0 |
 | | no main sum | 139 | 139 | 122 | 0 | 17 |
 | | together | 519 | **507** | **478** | 0 | 29 |
-| 300-2500 | complete for [M] -> 0 | 369 | 366 | 350 | 1 | 15 |
+| 300-2500 | complete for P -> 0 | 369 | 366 | 350 | 1 | 15 |
 | | incomplete | 11 | 1 | 1 | 0 | 0 |
 | | no main sum | 139 | 139 | 119 | 0 | 20 |
 | | together | 519 | **506** | **470** | 1 | 35 |
@@ -349,7 +349,7 @@ main sum at all because every channel is left out. With main + bounds in their p
 "Undecided": main is below and main + bounds above k_lim. The one incomplete sum that becomes complete is JetSurF H + o-C6H4, with the line 1961r with commas.
 With the checkers' reader as it is, the totals are 506 and 505 complete, 477 and 469 VERIFIED.
 
-What keeps a sum incomplete: an A + B + M without PLOG (3 of the sums complete for [M] -> 0), and of the 9 incomplete ones on 500-2000 K 8 times an
+What keeps a sum incomplete: an A + B + M without PLOG (3 of the sums complete for P -> 0), and of the 9 incomplete ones on 500-2000 K 8 times an
 undefined Fcent and once missing thermo data together with an A + B + M.
 
 **The verdicts hardly differ from what we have.** We already certify the sum with kinf in place of the bounds, as "with high-pressure
@@ -368,7 +368,7 @@ We did not compute (W) for sums.
 | A third of the kinf-REFUTED directions pass k_lim at 1 atm | 69 % and 71 % | **wrong**, by a factor of 2 |
 | Two thirds at 100 atm | 72 % and 74 % | about right |
 | Large radicals first, N2 changes little | yes; N2 changes only DLR | right |
-| Three quarters of the sums become complete, the others keep A + B + M | 98 %; only 3 low-density sums keep A + B + M | **wrong**, too low |
+| Three quarters of the sums become complete, the others keep A + B + M | 98 %; only 3 sums complete for P -> 0 keep A + B + M | **wrong**, too low |
 | More than 90 % of the new complete sums VERIFIED at F = 1 | 94 % and 93 % | right |
 
 Our first error matters for the recommendation: we had thought that most kinf refutations need pressures nobody uses.
@@ -577,7 +577,7 @@ worked out by hand, and forged certificates, in `tests/test_collision_falloff.py
 - The first repair and section 1 were read once more in the same way, on the same day, by the same model. The cases above were closed and section 1 held, up to side
   statements that we have qualified since. It found more, all repaired since:
   a reverse rate with A = 0 was left out as zero although its Kc does not exist, so an undefined total was VERIFIED; `refuted_extends` was true over a reverse rate of a
-  species that is not a gas, of a line that does not balance, or with FORD or RORD orders; a rate without thermo data was said to vanish for [M] -> 0; a lower bound was accepted at a
+  species that is not a gas, of a line that does not balance, or with FORD or RORD orders; a rate without thermo data was said to vanish for P -> 0; a lower bound was accepted at a
   PLOG pressure where one PLOG line has no positive sum; the assumptions did not say that a zero printed with an exponent is exact within the digits; an UNKNOWN item could count
   as refuted within the digits; two gas names could print alike; a valid certificate with a very long node was rejected, and a huge coefficient could exhaust the memory;
   NaN was accepted in unused fields.
