@@ -77,16 +77,28 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 
 Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `twoel/h2_check.py` gives one and does not use it.
 
-## Known fault, repair in progress (30 December 2026)
+## Repaired: the collision checkers could accept false certificates (30 December 2026)
 
-`chemcert.collision_check` and `chemcert.collision_total_check` can accept a certificate with a false verdict in two cases. This concerns the claims [One rate constant against the collision limit](#one-rate-constant-against-the-collision-limit) and [The sum of all rates of A + B against the collision limit](#the-sum-of-all-rates-of-a--b-against-the-collision-limit).
+Until the repairs of 30 December 2026, `chemcert.collision_check` and `chemcert.collision_total_check` could accept a certificate whose verdict or stated scope is false. The normal search could produce some of these certificates too. This concerns the four collision claims below. If you used an earlier version, run the current checker on your certificates; it needs new ones where the printed claim or assumptions changed.
 
-1. **The range starts exactly at the Tmid of a species**, and a reverse rate is computed from the thermo data of that species. At T = Tmid the low-temperature data count, but both checkers bound the rate on the first piece with the high-temperature data only. If the two sets disagree at Tmid, the rate at that one temperature can be above the limit and the answer still VERIFIED. The normal search can produce such a certificate too. A range that ends at a Tmid, or has it inside, is not affected.
-2. **A species has the coefficient 0 in an equation**, for example `H+H=>H+H+0H2`. This line returns its reactants and is no reaction, but the sum over A + B counts it and is still called complete. With a negative rate constant it can make the sum falsely VERIFIED, with a positive one falsely REFUTED. The checker for one rate constant takes `A+B=>C` and `A+B=>C+0D` for two different reactions and does not add their rates. The normal search does the same.
+The first repair closed, among others, these two:
 
-Until the repair: do not start a range at a Tmid, start it below. Remove zero coefficients from the equations. Do not rely on a VERIFIED where either case occurs, nor on a REFUTED where the second does.
+- A range that starts exactly at the Tmid of a species. The data that count at that one temperature were not tested, so the answer could be VERIFIED with a rate above the limit there.
+- A species with the coefficient 0, as in `H+H=>H+H+0H2`. A line that changes nothing counted in the sum over A + B, which could make the sum falsely VERIFIED or REFUTED.
 
-Our own results (`experiments/survey1/results`): we know of no wrong published verdict. A text scan of the surveyed mechanism files found no coefficient 0 in an equation. It found one Tmid at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. We evaluated the four reverse rates concerned and their sums over A + B at 500 K with the low-temperature data, in ball arithmetic. The largest is 2.9e-6 of the limit, so no verdict changes there. The full recheck with repaired checkers has not been done yet.
+After it, the repaired checkers still did the following. All of it is repaired now:
+
+- They called the total of A + B VERIFIED or complete although a reverse rate with A = 0 had no equilibrium constant, for example for want of thermo data. The total was then not defined.
+- They said that a REFUTED sum extends to the total (`refuted_extends`) over a left-out reverse rate for which our formula does not hold: a species that is not a gas, a line that does not balance, or orders printed with FORD or RORD.
+- They accepted a lower bound at a printed PLOG pressure where the rates of one PLOG line do not have a positive sum, so that ln k has no value.
+- "REFUTED within digits" takes a zero printed with an exponent (`0e1`) as exact. The printed assumptions did not say so. They do now; the rule is the same. The summary could also count such an item when its verdict was UNKNOWN.
+- Two different gas names could look the same in the report of a falloff rate at one pressure.
+
+The full list is in [falloff-pressure.md](falloff-pressure.md#what-was-not-tested).
+
+**Our published results.** We know of no wrong published verdict. With the repaired checkers we reran, on 30 December 2026, the collision runs of all 13 surveyed mechanisms in both temperature ranges, and the comparisons with other definitions of the limit and with the last printed digit. No published value changed. We also compared every sum over A + B before and after the last repairs: its class, its lines, what is left out and why, and `refuted_extends`. None changed. The surveyed files have no coefficient 0 in an equation. One Tmid lies at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. The largest of the four reverse rates concerned and their sums is 2.9e-6 of the limit there.
+
+**Who has read the checkers.** No person outside the team. A language model (gpt-6.3-astra, high effort) read them twice, on 30 December 2026, each time in a clean room: a session that sees only the files we give it. The first reading led to the first repair. The second had the repaired checkers, the report of the first reading and the changes made after it, and found the faults of the second list. The repairs after it were reviewed only by us.
 
 ## The claims
 
@@ -166,7 +178,6 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 
 ### One rate constant against the collision limit
 
-- **Known fault:** two cases can give a false verdict; [repair in progress](#known-fault-repair-in-progress-30-december-2026).
 - **Names in the code:** `k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in reverse the printed REV rate if there is one, otherwise kinf/Kc`
 - **Meaning:** For one direction of a reaction with two reactant molecules, k(T) is at most F times the Lennard-Jones collision rate at every T of the range. **For a falloff line k is the printed kinf(T), not the rate at any pressure**; an earlier version of our text got this wrong ([correction of 29 December 2026](survey.md#correction-29-december-2026-falloff-lines)).
 - **Answer:** VERIFIED, REFUTED or UNKNOWN. For PLOG rates it holds at every pressure, given the usual interpolation in ln P.
@@ -176,7 +187,7 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
-- **Read by:** the checker was read once, on 30 December 2026, by a language model (gpt-6.3-astra), which found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
+- **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
 
 ### A falloff rate at one pressure above the collision limit
@@ -190,13 +201,12 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** none is needed beyond the evaluation at one point in ball arithmetic. The formulas and their conditions: [falloff-pressure.md](falloff-pressure.md#now-certified).
-- **Read by:** the proofs were read twice, and the checker with its falloff code once, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
+- **Read by:** the proofs were read four times, and the checker with its falloff code twice, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** those of the block above, and a pure ideal gas, also at 100 atm, where the real substance has another density or is not a gas.
 - **What it does not say:** Digits as printed; what their rounding allows is not tested.
 
 ### The sum of all rates of A + B against the collision limit
 
-- **Known fault:** two cases can give a false verdict; [repair in progress](#known-fault-repair-in-progress-30-december-2026).
 - **Names in the code:** `the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in reverse the printed REV rate if there is one, otherwise kinf/Kc, and each PLOG line at its highest printed pressure`
 - **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
 - **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only.
@@ -206,7 +216,7 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
-- **Read by:** the checker was read once, on 30 December 2026, by a language model (gpt-6.3-astra), which found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
+- **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total if the rates left out are not negative; this is sufficient, not necessary.
 
 ### The total of A + B at every pressure and in every mixture
@@ -220,7 +230,7 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [falloff-pressure.md, section 1](falloff-pressure.md#1-the-bounds-on-paper), Propositions 1 and 3.
-- **Read by:** the proofs were read twice, and the checker with its falloff code once, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
+- **Read by:** the proofs were read four times, and the checker with its falloff code twice, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** those of the block above, and no negative concentration.
 
 ### A total energy stated by someone else

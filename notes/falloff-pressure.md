@@ -1,7 +1,7 @@
 # Falloff lines at finite pressure: what could be said, and is it worth it?
 
 *Sections 1 to 5 are a scoping note of 29 December 2026, written before any checker was changed. On 30 December both statements below were
-built into the collision check; the results are in [Now certified](#now-certified). Proven = on paper, below, and read twice, each time by a
+built into the collision check; the results are in [Now certified](#now-certified). Proven = on paper, below, and read four times, each time by a
 language model ([details](#what-was-not-tested)). Float = a number from a program on a grid, not certified.*
 
 For a falloff line (LOW, alone or with TROE or SRI) the collision check tests only the printed kinf(T)
@@ -557,8 +557,8 @@ The float program reads them, the checkers' reader refuses them, so the pair has
 pairs with 478 and 470 below k_lim, and this section 506 and 505 with 477 and 469. The proven ratios of the witnesses lie within
 1e-5 (relative) of the float maximum on the grid. The proven bounds of the totals are 1% to 50% above the float ones: the search leaves that slack on purpose.
 
-**What has been read.** Section 1 was read twice by a language model. The list of what a checker must test and this implementation were read once more by one, which found
-[false verdicts](#what-was-not-tested). The repairs have not been read by anybody independent. What the implementation was tested with: rates from Cantera 3.2.0, values
+**What has been read.** Section 1 was read four times by a language model. The list of what a checker must test and this implementation were read twice more by one, which found
+[faults](#what-was-not-tested) each time. The repairs after the last reading were reviewed only by us. What the implementation was tested with: rates from Cantera 3.2.0, values
 worked out by hand, and forged certificates, in `tests/test_collision_falloff.py`.
 
 ## What was not tested
@@ -573,7 +573,14 @@ worked out by hand, and forged certificates, in `tests/test_collision_falloff.py
   consumes the pair; the temperature of a witness was printed rounded; `refuted_extends` could be true although a left-out rate is negative or not defined; text of a
   certificate could print a line that looks like a verdict; a line with rate 0 and no LOW, or with kinf = 0, vanished from the reasons; a temperature of 1e309 ended in a
   crash; a certificate with repeated keys was accepted. It also corrected wording here and in the claims.
-  **The repairs have not been read by anybody independent**, and nothing here has been read by a person outside the team.
+- The first repair and section 1 were read once more in the same way, on the same day, by the same model. The cases above were closed and section 1 held, up to side
+  statements that we have qualified since. It found more, all repaired since:
+  a reverse rate with A = 0 was left out as zero although its Kc does not exist, so an undefined total was VERIFIED; `refuted_extends` was true over a reverse rate of a
+  species that is not a gas, of a line that does not balance, or with FORD or RORD orders; a rate without thermo data was said to vanish for [M] -> 0; a lower bound was accepted at a
+  PLOG pressure where one PLOG line has no positive sum; the assumptions did not say that a zero printed with an exponent is exact within the digits; an UNKNOWN item could count
+  as refuted within the digits; two gas names could print alike; a valid certificate with a very long node was rejected, and a huge coefficient could exhaust the memory;
+  NaN was accepted in unused fields.
+  **The repairs after this reading were reviewed only by us**, and nothing here has been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.

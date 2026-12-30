@@ -72,8 +72,6 @@ This one is VERIFIED. A mistake smaller than our intervals, 0.51 (fcc) and 0.59 
 | Helium atom | −2.903759580 ≤ E ≤ −2.903724105 Ha for a fixed point nucleus without relativity. These two effects shift the measured value by about 0.15 mHa, so it is not inside | [two-electron-helium](notes/two-electron-helium.md), [scoping, also H2](notes/two-electron-scoping.md) |
 | H2+, H2 | H2+: two lowest levels at R = 7/5 bohr, about −1.284269242343 and −0.61207998 Ha, to 5e-13 and 9e-10, for fixed nuclei, without their repulsion and without relativity. H2: −1.174714099 ≤ E ≤ −1.174473699 Ha for the ground state at the same R, the protons' repulsion included, for fixed point nuclei without relativity. One distance only, so no dissociation or reaction energy | [h2plus-exact](notes/h2plus-exact.md), [h2-exact](notes/h2-exact.md), [H2 integrals](notes/h2-integrals.md) |
 
-Known fault (30 December 2026): the collision-limit checkers can accept a false verdict if the range starts exactly at a species' Tmid or an equation has a coefficient 0. We know of no wrong published verdict, but the full recheck is not done yet: [conditions, and what to do until the repair](notes/claims.md#known-fault-repair-in-progress-30-december-2026).
-
 None of the crystal numbers is the energy of a real material. On a fixed k-grid nothing is said about the error of the grid.
 
 ## Merge check
