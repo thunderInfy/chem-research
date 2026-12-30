@@ -19,7 +19,7 @@ from chemcert.collision_total import certify_total
 
 CHECKERS = {False: "chemcert.collision_check", True: "chemcert.collision_total_check"}
 STATEMENT = ("k is the printed high-pressure rate constant kinf(T), the first three numbers of the line",
-             "not the value of the rate formula at infinite pressure, which is kinf Finf",
+             "need not equal the limit of the rate formula at high pressure, which is kinf Finf",
              "Both verdicts are about the printed constant, not about the rate that the mechanism uses at any pressure")
 OLD_WORDS = re.compile(r"P ?-> ?inf|\bk (for|at) (P\b|infinite)", re.IGNORECASE)
 

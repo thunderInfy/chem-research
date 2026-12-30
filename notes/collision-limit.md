@@ -86,8 +86,8 @@ For a falloff line (LOW alone, with TROE or with SRI) k is the **printed high-pr
 numbers of the line; in reverse the printed REV rate if there is one, otherwise kinf/Kc. This is what the literature compares
 with the collision limit, and what the authors of a mechanism wrote down as a rate constant.
 
-It is not the value of the rate formula at infinite pressure. The CHEMKIN formula is k = kinf Pr/(1 + Pr) F, with Pr = k0 [M]/kinf.
-For Pr -> infinity it gives kinf Finf:
+It need not equal the limit of the rate formula at high pressure. The CHEMKIN formula is k = kinf Pr/(1 + Pr) F, with Pr = k0 [M]/kinf.
+For Pr -> infinity, which needs k0 and an efficiency that are not 0, it gives kinf Finf:
 
 | Line | Finf |
 |---|---|
@@ -395,7 +395,7 @@ pressure, and the checker rebuilds the channels and the pressures from the input
   the limit; it holds for the total at that pressure if no left-out rate is negative. In our runs no pair of this kind is
   REFUTED at a pressure above its lowest.
 - *Sums with the printed kinf.* The sum with kinf of A + B (+M) takes every PLOG channel at its highest printed pressure only. It
-  mixes two things: kinf is [not the value of the formula at infinite pressure](#falloff-lines-what-is-tested), and the PLOG rate
+  mixes two things: kinf [need not equal the limit of the formula at high pressure](#falloff-lines-what-is-tested), and the PLOG rate
   is that of a finite pressure. So it is a sum of printed constants, not the total at some pressure.
 - *"REFUTED only in total".* A single PLOG direction is tested at every pressure, so "no single direction is REFUTED at this
   F" is about all pressures, not only the one at which the sum is largest.

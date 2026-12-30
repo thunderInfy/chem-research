@@ -176,22 +176,22 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
-- **Read by:** not recorded.
+- **Read by:** the checker was read once, on 30 December 2026, by a language model (gpt-6.3-astra), which found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
 - **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
 
 ### A falloff rate at one pressure above the collision limit
 
-- **Names in the code:** `At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff formula as printed: k = kinf Pr/(1 + Pr) F, Pr = k0 [M]/kinf, F from TROE or SRI, 1 for LOW alone; in reverse the printed REV rate if there is one, otherwise k/Kc. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; for a line with (+X) X counts 1 and nothing else does), for an ideal gas also at high pressure, where a real gas has another density. If T** = 0, both readings (a term 1, no term) are above. REFUTED: the point shows it. UNKNOWN: no witness at the pressures tried, which does not say that k stays below. All numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.`
+- **Names in the code:** `At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff formula as printed: k = kinf Pr/(1 + Pr) G, Pr = k0 [M]/kinf, G the broadening factor of TROE or SRI, 1 for LOW alone; in reverse the printed REV rate if there is one, without a falloff factor, otherwise k/Kc. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; for a line with (+X) X counts 1 and nothing else does), for a pure ideal gas, also where the real substance has another density or is not a gas. If T** = 0, both readings (a term 1, no term) are above. REFUTED: the point shows it. UNKNOWN: the certificate supplies no witness, which does not say that there is none. All numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.`
 - **Meaning:** The certificate names one T, one pressure and one pure bath gas (N2 unless you choose another) at which the falloff formula gives a rate above F times the collision rate. This is about the rate itself, not about kinf.
-- **Answer:** REFUTED, always printed with T, P and gas, or UNKNOWN: no witness at the pressures tried (1 and 100 atm unless you choose others). It is never VERIFIED.
+- **Answer:** REFUTED, always printed with T, P and gas, or UNKNOWN: the certificate supplies no witness. The search tries 1 and 100 atm unless you choose others. It is never VERIFIED.
 - **Program:** `src/chemcert/collision_check.py`; [how to run it](falloff-pressure.md#commands)
 - **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** none is needed beyond the evaluation at one point in ball arithmetic. The formulas and their conditions: [falloff-pressure.md](falloff-pressure.md#now-certified).
-- **Read by:** the proofs were read twice by a language model (gpt-6.3-astra). The last change of the list of what a checker must test, and this checker, have not been read by anyone else yet.
-- **Assumptions:** those of the block above, and an ideal gas, also at 100 atm, where a real gas has another density.
+- **Read by:** the proofs were read twice, and the checker with its falloff code once, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
+- **Assumptions:** those of the block above, and a pure ideal gas, also at 100 atm, where the real substance has another density or is not a gas.
 - **What it does not say:** Digits as printed; what their rounding allows is not tested.
 
 ### The sum of all rates of A + B against the collision limit
@@ -206,21 +206,21 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
-- **Read by:** not recorded.
+- **Read by:** the checker was read once, on 30 December 2026, by a language model (gpt-6.3-astra), which found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
 - **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total only if the rates left out are not negative.
 
 ### The total of A + B at every pressure and in every mixture
 
-- **Names in the code:** `the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for SRI, each divided by Kc if the rate is a reverse one from thermo data. A falloff line with REV has no such bound`
+- **Names in the code:** `the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for SRI, each divided by Kc if the rate is a reverse one from thermo data. The printed REV rate of a falloff line has no such bound; its forward rate has`
 - **Meaning:** All reactions of the same two reactants together, falloff lines included, stay below F times their collision rate, whatever the pressure and the mixture. Each falloff line counts with an upper bound of its rate. Pairs with a channel that has no such bound are listed with the reason and get no verdict.
-- **Answer:** VERIFIED or UNKNOWN, never REFUTED: a sum of upper bounds above the limit shows nothing. The class is called "total at every pressure".
+- **Answer:** VERIFIED or UNKNOWN, never REFUTED: a sum of upper bounds above the limit shows nothing. UNKNOWN can also mean that the certificate gives no bound. The class is called "total at every pressure".
 - **Program:** `src/chemcert/collision_total_check.py`; [how to run it](falloff-pressure.md#commands)
 - **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [falloff-pressure.md, section 1](falloff-pressure.md#1-the-bounds-on-paper), Propositions 1 and 3.
-- **Read by:** the proofs were read twice by a language model (gpt-6.3-astra). The last change of the list of what a checker must test, and this checker, have not been read by anyone else yet.
+- **Read by:** the proofs were read twice, and the checker with its falloff code once, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found [false verdicts](falloff-pressure.md#what-was-not-tested). The repairs have not been read by anybody independent.
 - **Assumptions:** those of the block above, and no negative concentration.
 
 ### A total energy stated by someone else

@@ -446,7 +446,7 @@ def of_directions(files):
         assert "in pure C at 100, 1 atm" in text and "is the one for an ideal gas" in text
         assert "REFUTED at 1000 K, 1 atm of C: k(T, P) at least 1.33" in text  # 4 * 0.5/1.5
         assert "REFUTED at 1000 K, 100 atm of C: k(T, P) at least 3.92" in text  # 4 * 50/51
-        assert "UNKNOWN (no witness at the pressures tried)" in text
+        assert "UNKNOWN (no witness supplied)" in text
     return out
 
 
@@ -463,7 +463,7 @@ def of_totals(files):
 
 def test_without_a_species_of_that_name_there_is_no_witness(files):
     done = run("chemcert", "collision", *files, "--range", 1000, 1001, "--factor", 1)
-    assert done.returncode == 0 and f"UNKNOWN, no witness possible: 8f: A+B(+M)=>D2(+M): {single.NO_GAS}" in done.stdout, done.stdout
+    assert done.returncode == 0 and f"UNKNOWN, no witness is accepted: 8f: A+B(+M)=>D2(+M): {single.NO_GAS}" in done.stdout, done.stdout
 
 
 @pytest.mark.parametrize("pressures", [["0"], ["-1"], ["1", "nan"], ["one"]])
