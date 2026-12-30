@@ -278,3 +278,150 @@ Third bodies, falloff, Troe and reverse rates all count here. Switching one of t
 
 **[run]** [tests/test_ignition_model.py](../tests/test_ignition_model.py) holds a second evaluation of f. It was written from the formulas of sections 1.4 to 1.6, for all species and without elimination. It shares the file readers and the number type with `reactor.py`.
 In the four states it agrees with `reactor.py` to a relative 1e-40 in every free variable. The test also checks that state B has the atoms and the energy of the start.
+
+# Part 2: what the checkers compute
+
+All of part 2 is **[code]**, except where a label says otherwise. "Condition n" is a condition of section 2 of [validated-ignition.md](validated-ignition.md): 1 to 3 for `check.py`, 1 to 6 for `check_frame.py`.
+`check.py` checks a bound w on x - p itself. `check_frame.py` checks a bound w on z, where x - p = S P z. The methane certificates are for `check_frame.py`; hydrogen has certificates of both kinds.
+
+**Arithmetic.** A ball is a midpoint and a radius. An operation on balls gives a ball that contains every result for points of the inputs. A comparison `A < B` of two balls is true only if it holds for all their points; if they overlap, it is false and the check fails.
+A quotient by a ball that contains 0, or a logarithm of a ball that is not positive, is not finite or raises an error, and both reject. The upper end of a ball is an exact number.
+Numbers of the form integer/2^k are exact. T0, the initial amounts and the numbers of the mechanism are enclosed in balls of the current precision when they are used.
+
+**Both programs first** read each file once, compare the two SHA-256 with those in the certificate, and build the reactor of part 1 (`check.py: reactor_of`).
+They require T0 > 0, p > 0, amounts >= 0 and not all 0, different base species, rise > 0, and integers 0 <= a <= b. Times are integers in units of 2^-tick s (ticks), with 0 <= tick <= 1000. The a and b of the claim are a/2^tick and b/2^tick s.
+
+## 2.1 `check.py`
+
+The certificate gives, for each piece in order: its length in ticks; for each variable the coefficients of p_i, integers divided by 2^e_i; and a bound w at both ends of each of `parts` equal parts, integers divided by 2^(e_i + 40). `parts` is a power of two.
+On a piece, p is a polynomial in the scaled time s in [0, 1], with t = t_piece + h s and h the length in seconds. w is linear on each part. Part j has the middle s_m = (2j+1)/(2 parts) and the half width r = 1/(2 parts), both exact.
+
+For each piece (`check.py: _check`):
+
+1. **Jump.** v := v + |p(0) - x_end|, in balls, where v is w at the end of the piece before and x_end is p there. At t = 0, v = 0 and x_end = x(0), the initial state. (Condition 1.)
+
+For each part:
+
+2. **w > 0** at both ends, so on the whole part, since w is linear. The proof uses it where |e_i| = w_i.
+3. **No fall.** w at the left end >= v, for each variable. Afterwards v := w at the right end. (Condition 1, at every boundary.)
+4. **Box.** wmax_i is the larger end value of w_i. p is expanded about s_m and evaluated on the ball |s - s_m| <= r. The box is this ball plus or minus wmax. It contains p(t) + e for every t of the part and every e with |e_i| <= w_i(t).
+5. **Range.** The T side of the box lies strictly inside the range of section 1.5. (Condition 2.)
+6. **J on the box** (`Model.growth`). f and J are evaluated on the box, at 64 bits. Every entry of both must be finite. M_ii is the upper end of the ball for J_ii, with its sign. M_ij, i not j, is the upper end of |J_ij|. (Conditions 2 and 3.)
+7. **Defect** (`Model.defect`). D_i >= |p_i' - f_i(p)| on the whole part; see point 1 of section 2.3. (Condition 3.)
+8. **Growth.** With slope_i = (w_i,right - w_i,left) parts / h, the check is slope_i > SUM_j M_ij w_j + D_i, once with w at the left end and once with w at the right end. The right side is linear in t on the part, so it holds in between. (Condition 3.)
+9. **Event before a.** If the part begins before a: max p_T + wmax_T < T0 + rise; see point 6 of section 2.3.
+10. **Event at b.** In the first part with begin <= b <= end: p_T(b) - wmax_T > T0 + rise.
+
+A certificate that ends before b is rejected. The result is the exact pair a, b. The printed decimals are rounded down for a and up for b (`outward.py: below, above`).
+
+J is computed by exact derivative rules together with f, over the same balls. It includes the dependence of the base species on T and on the free species (`reactor.py: Evaluator.f`).
+
+## 2.2 `check_frame.py`
+
+The certificate gives:
+
+- p as before, with one exponent e_i for all pieces and at most 200 coefficients;
+- a cut of each piece into subintervals of length 2^-depth of the piece, each split into `parts` equal parts, a power of two up to 1024;
+- the diagonal S_i > 0, a floor_i >= 0 and a tube width, all doubles;
+- P at five equally spaced points of each subinterval, integers divided by 2^bits. The last point of a subinterval is stored once and is also the first of the next.
+
+On a part we use s in [-1, 1], with t = t_m + H s. H is half the length of the part in seconds. For each part (`check_frame.py: local`):
+
+1. **p and the tube** (`boxes`). p_i is expanded in s. An enclosure of a polynomial on [-1, 1] is always made like this: it is rewritten in Chebyshev polynomials, SUM_k c_k T_k, with exact weights, and lies in c_0 +- SUM_(k>0) |c_k|, because |T_k| <= 1 (`to_chebyshev`, `ranges`, `largest`).
+   This gives a ball X_i with p_i(s) in X_i for all s. Then rho_i = up(width * max(up(|X_i|), floor_i)); `up` is in section 2.4. The tube is |x_i - p_i(t)| <= rho_i, and it lies in the box X +- rho.
+2. **Range.** X_T +- rho_T is strictly inside the range of section 1.5. (Condition 2.)
+3. **P** (`frame_on`). The polynomial of degree 4 through the five values, rewritten in the s of the part. The interpolation weights are exact rationals, enclosed in balls when they multiply the values.
+4. **M and the bounds of |P| and |P^-1|** (`frame_bounds`), at 96 bits; see section 2.2.1. (Conditions 2 and 3.)
+5. **Defect.** D_i >= |p_i' - f_i(p)| on the part by the same `Model.defect`, 160 bits. d_i = up(D_i/S_i). If D is above a wanted size, the part is halved, up to 4 times, and the largest d of the pieces is taken. The wanted size decides only how sharp d is. (Condition 3.)
+
+Then the parts are joined in order (`check_frame.py: march`), at 160 bits. v = 0 before t = 0.
+
+6. **Jump.** At the first part of each piece: v := v + |P^-1| up(S^-1 |p(0) - x_end|), with the bound of |P^-1| from step 4. For the first piece x_end is x(0). (Condition 5.)
+7. **g** = |P^-1| d, with the same bound of |P^-1|. (Condition 3.)
+8. **w on steps.** The part is divided into 8 equal steps. For each, a floating-point routine (`euler`) proposes w at both ends. If it finds none, the step is halved, up to 12 times. The checks are, in balls: w > 0 at both ends; w at the left end >= v; (w_right - w_left)/h_step > M w + g with w at the left end and at the right end, in every component. Then v := w_right. (Condition 4.)
+   A proposal that exists but fails a check rejects the certificate.
+9. **The steps cover the part.** Positions are integers in units of 1/(8 * 2^12) of the part, and the last one must be exactly 8 * 2^12. (Condition 4.)
+10. **Inside the tube.** err_i = S_i SUM_j Pbar_ij wmax_j < rho_i, strictly. Pbar is the bound of |P| on the part, and wmax_j the largest end value of w_j over all steps of the part. (Condition 6.)
+11. **Event** before a and at b, as in steps 9 and 10 of section 2.1, with err_T instead of wmax_T.
+
+The cuts are checked in integers when the certificate is read (`Chain`, condition 1); see point 7 of section 2.3.
+
+### 2.2.1 The matrix bound
+
+Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt. The matrix in the equation of z is P^-1 B, with J~ at any point y of the tube.
+
+- **J~ along p** (`series`). f and J are evaluated on power series in s with ball coefficients. J~(p(s)) = SUM_(k<10) J_k s^k + s^10 R. R is the coefficient of order 10 about some point of [-1, 1]; it is enclosed by expanding about the ball [-1, 1] (`remainder`).
+- **The main part.** V is a polynomial matrix of degree 8 in doubles, meant to be near P^-1. Any V is allowed. Q = V ( SUM_(k<10) J_k s^k P - P' ) is multiplied out, coefficient by coefficient, and only then is each entry enclosed on [-1, 1]: Q_ij in mid_ij +- spread_ij.
+- **The inverse.** E = I - V P is multiplied out in the same way, and Ebar >= |E| entry by entry on [-1, 1]. The row sums of Ebar must be below 0.5. Then V P = I - E is invertible, so P is, P^-1 = (I - E)^-1 V, and |(I - E)^-1| <= SUM_k Ebar^k = (I - Ebar)^-1. K is an upper bound of the last matrix, from a ball matrix inverse.
+- **The correction.** P^-1 B = (I - E)^-1 (V B) = V B + (I - E)^-1 E (V B). Write Vbar, Pbar, Rbar for the bounds of |V|, |P|, |R|, and rest = Vbar Rbar Pbar. For y = p, V B differs from Q by at most rest, so |V B| <= |mid| + spread + rest, and P^-1 B differs from Q by at most
+
+        extra = rest + K Ebar ( |mid| + spread + rest )
+
+- **The tube** (`tube`). J~(y) - J~(p(s)) is, entry by entry, the derivative of J~ at a point between them in the direction y - p(s) (mean value theorem). One series of order 1 with value X +- rho and slope 0 +- rho encloses that for all y and s. Its coefficient of order 1 gives Tbar. The matrix changes by at most K Vbar Tbar Pbar.
+  In the same evaluation all of f and J, value and slope, must be finite.
+- **Result.** M_ii = mid_ii + spread_ii + extra_ii + (K Vbar Tbar Pbar)_ii, and M_ij the same with |mid_ij|, each rounded up. |P^-1| <= K Vbar.
+
+## 2.3 Ten points
+
+1. **The defect. Confirmed**, for both checkers (`check.py: Model.defect`). d(s) = p'(s)/h - f(p(s)), with p' the derivative in the scaled time s in [0, 1] of the piece. With n = `order` from the certificate (1 to 60), middle s_m and half width r,
+
+        |d(s)| <= SUM_(k<n) |a_k| r^k + |A| r^n
+
+   a_k are the Taylor coefficients of d about s_m. A encloses the coefficient of order n about every point of the part: it is that coefficient of the series about the ball s_m +- r. This is Taylor's theorem with the Lagrange remainder: n terms and the remainder. A series that comes back shorter than n + 1 terms is refused.
+2. **V P is near I, not equal. Confirmed.** Section 2.2.1 has the correction. The condition is that the row sums of the bound of |I - V P| are below 1/2, not only below 1 as condition 3 says. This is stronger, so it does no harm.
+3. **Where P' has its factor. Confirmed.** P' in M is d/dt. P is a polynomial in s on [-1, 1] with t = t_m + H s, so P' = (dP/ds)/H, and the code divides k P_k by H, in seconds. For p the scaled time is that of the piece, so p' = (dp/ds)/h with h the length of the piece in seconds.
+4. **The diagonal. Confirmed.** M_ii is the upper end of an enclosure of the signed entry, and may be negative. The other entries are upper bounds of absolute values. The upper end is the right one because it multiplies w_i > 0.
+5. **w does not fall. Confirmed at every boundary**: between steps, parts, subintervals and pieces, w at the left end is compared with w at the right end before it, plus the jump of p at the start of a piece. Inside a piece p is one polynomial and has no jump. At t = 0 the "before" is w = 0 and p = x(0).
+   In the frame, P has the same value on both sides of every joint, also between pieces, because the value is stored once, and S is the same everywhere. So z changes at a joint only by the jump of p.
+6. **T < T0 + rise on all of [0, a]. Confirmed.** Every part that begins before a is checked. If p_T' > 0 is shown on the whole part, the largest p_T up to a is the value at min(end of the part, a), and this one is used. Otherwise it is the upper bound of p_T over the whole part, also beyond a.
+   To it the largest bound of |x_T - p_T| over the whole part is added. A part is a closed interval, so t = a itself is included when a > 0. For a = 0 nothing is checked before a, and T(0) = T0 < T0 + rise holds because rise > 0 is required. At b the value p_T(b) is used, less the largest bound over the part that contains b.
+7. **Coverage. Confirmed, in integers.** Pieces: each starts where the one before ends, by adding lengths in ticks. Parts of a piece or subinterval: j = 0 ... parts-1, all of them. Subintervals: positions in units of 2^-60 of the piece. Each starts where the one before ends and at a multiple of its own length, and the last must end at exactly 2^60. Steps: step 9 of section 2.2.
+   a and b are compared with the ends of parts in units of a tick divided by the number of parts.
+8. **Rounding. Confirmed**; section 2.4 has the table and what `nextafter` has to guarantee.
+9. **Negative concentrations in the tube.** They occur: at t = 0 the free species are 0 and the bounds are above 0. Nothing in the proof needs a sign. The rates are products of whole powers of c, so f is defined for every sign, apart from the arguments listed in point 10. A tube in which one of those is not shown to be positive, or not 0, is rejected.
+   That x itself has no negative concentration is not claimed.
+10. **Smoothness.** f has to be smooth on a neighbourhood of the tube for the existence of the solution and for the mean value theorem, and f(p(t)) and J(p(t)) need the derivatives that the Taylor expansions use. f is built from polynomials, exp, ln and division, so it is analytic where the following hold. Each is shown on the whole box or tube:
+    - T > 0 and strictly inside one NASA range: one polynomial per species, no kink;
+    - for each Troe reaction [M] > 0, so Pr > 0, and Fcent > 0, since a logarithm is taken; and the denominators 0.75 - 1.27 L - 0.14 y and 1 + (...)^2 are not 0;
+    - for each falloff reaction k_inf + k_0 [M] is not 0;
+    - the heat capacity SUM cv_k c_k and the denominator SUM N_b u_b(T) of section 1.6 are not 0.
+
+    A failure raises an error or gives an infinite ball, and both reject. All powers of concentrations are positive integers, so no root occurs.
+
+## 2.4 Precision and rounding
+
+| Quantity | Arithmetic |
+|---|---|
+| lengths, positions, a, b, cuts, steps | Python integers |
+| p, w of `check.py`, P at its five points | integers divided by a power of two, exact |
+| defect, values of p, comparisons of w, event | balls, 160 bits |
+| f and J on the box, `check.py` | balls, 64 bits |
+| everything in section 2.2.1 | balls, 96 bits |
+| M, Pbar, bound of P^-1, d, rho, largest p_T, `check_frame.py` | upper bounds, stored as doubles |
+| V, S, w of `check_frame.py` | doubles, then taken as exact numbers |
+
+A ball becomes a double only through `check_frame.py: up`: it takes the exact upper end, converts it to a double and applies one `nextafter` towards +infinity. For the result to be an upper bound, two things have to hold: the conversion ends at most one double below the exact number, and `nextafter` returns the next larger double.
+For tiny values this needs subnormal doubles: with flush to zero a small bound could become 0. An infinite or undefined end is refused. A double becomes a ball again exactly, with radius 0. The largest of several doubles is exact.
+Other doubles only steer: whether to split a part or halve a step, the margins in the output, the times in messages. The printed interval is rounded outward from the exact fractions in integers (`check_frame.py: decimal`).
+
+**[run]** This command ends with VERIFIED, 101 pieces, 655 parts and [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s, in 72 CPU s. We did not run the methane certificates for this note.
+
+    uv run python experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+
+## 2.5 Trusted code
+
+**[run]** Lines without blanks, comments and docstrings, by `uv run python tests/test_ignition_model.py lines` at the commit that added this table.
+
+| File | Trusted for | Lines |
+|---|---|---|
+| `experiments/vign1/reactor.py` | f, J, the start, the elimination, the range | 328 |
+| `experiments/vign1/check.py` | section 2.1; `check_frame.py` takes `reactor_of`, `Model` and small helpers from it | 177 |
+| `experiments/vign1/check_frame.py` | section 2.2, without `euler`, `inverse_polynomial`, `Margins`, `pack` | 413 |
+| `src/chemcert/source.py` | the bytes, their hash, the text | 88 |
+| `src/chemcert/reader.py` | numbers, species cards, the two sides of a reaction | 403 |
+| `src/chemcert/mechanism.py` | sections, units, reactions and their auxiliary lines | 395 |
+| `src/chemcert/check.py` | only `Rejected`, `require`, `exact` (the decimals of the certificate) | 388 |
+| `src/chemcert/balance_check.py` | only the three constants of section 1.2 | 388 |
+| `src/chemcert/outward.py` | the printed decimals of `check.py` | 36 |
+
+The counts are for whole files. The libraries, as installed for these runs: Python 3.12.15; python-flint 0.9.0 with FLINT 3.6.0 (all ball arithmetic, series and matrices); NumPy 2.5.5 (`check_frame.py`: storage of doubles, `nextafter`, `maximum`, unpacking of P). NumPy's linear algebra makes only proposals.

@@ -1,10 +1,14 @@
 """The counts and reference values of notes/ignition-model.md, recomputed.
 
-    uv run python tests/test_ignition_model.py      prints them
+    uv run python tests/test_ignition_model.py            prints them
+    uv run python tests/test_ignition_model.py lines      prints the code lines of the trusted files
 
 `plain` is a second evaluation, written from the formulas of the note and not from reactor.py: all species and T, no elimination.
 It shares with reactor.py only the file readers and the number type."""
+import ast
+import io
 import sys
+import tokenize
 from collections import Counter
 from fractions import Fraction
 from pathlib import Path
@@ -215,6 +219,40 @@ def test_the_reduced_system_keeps_elements_and_energy(case):
     assert (energy - at.energy).contains(0) and abs(energy - at.energy) < arb("1e-50")
 
 
+@needs_files
+@pytest.mark.parametrize("case", SHOWN)
+def test_the_jacobian_is_the_derivative(case):
+    """State B, every entry of J against a central difference of f with steps of 1e-20 of the variable."""
+    made, x = state_b(case)
+    at, x = made.at(q), [q(v) for v in x]
+    _, jacobian = at.f(x, True)
+    for j, v in enumerate(x):
+        h = v * arb("1e-20")
+        up, down = (at.f([w + sign * h if i == j else w for i, w in enumerate(x)]) for sign in (1, -1))
+        column = [(a - b) / (2 * h) for a, b in zip(up, down)]
+        size = max(float(abs(c)) for c in column)
+        for c, row in zip(column, jacobian):
+            assert abs(c - row[j]) < arb("1e-30") * size
+
+
+TRUSTED = [*(f"experiments/vign1/{n}.py" for n in ("reactor", "check", "check_frame")),
+           *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward"))]
+
+
+def code_lines(text):
+    """The number of lines that hold something other than blanks, comments and docstrings."""
+    skip = {tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER}
+    lines = {n for t in tokenize.generate_tokens(io.StringIO(text).readline) if t.type not in skip for n in range(t.start[0], t.end[0] + 1)}
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)) and ast.get_docstring(node) is not None:
+            lines -= set(range(node.body[0].lineno, node.body[0].end_lineno + 1))
+    return len(lines)
+
+
+def test_code_lines():
+    assert code_lines('"""Text."""\nx = 1  # one\n\n# two\ndef f():\n    """More\n    text."""\n    return """a\nb"""\n') == 4
+
+
 if __name__ == "__main__":
     ctx.prec = 256
-    print("\n".join(shown()))
+    print("\n".join(f"{code_lines((ROOT / name).read_text())} {name}" for name in TRUSTED) if sys.argv[1:] == ["lines"] else "\n".join(shown()))
