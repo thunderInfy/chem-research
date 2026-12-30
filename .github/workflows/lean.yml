@@ -2,9 +2,9 @@ name: lean
 # The Lean proofs (notes/lean.md). Not part of tools/check.py. That the table in Lean is the one of the note is tested there.
 on:
   push:
-    paths: ["lean/**", "notes/h2-well-depth.md"]
+    paths: ["lean/**", "notes/h2-well-depth.md", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["lean/**", "notes/h2-well-depth.md"]
+    paths: ["lean/**", "notes/h2-well-depth.md", ".github/workflows/lean.yml"]
 permissions:
   contents: read
 jobs:
