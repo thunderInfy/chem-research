@@ -496,6 +496,70 @@ def test_the_search_refuses_such_a_number(options, total, files):
     assert done.returncode == 2 and "error: " in done.stderr, done.stderr
 
 
+def join_channels(cert):
+    long = next(i for name in ("items", "bounded") for i in cert.get(name, ()) if len(i["channels"]) > 1)
+    long["channels"] = ["+".join(long["channels"])]
+
+
+FORMS_OF_A_CERTIFICATE = {
+    "factors": (lambda c: c.update(factors="135"), "the factors is not a list"),
+    "range": (lambda c: c.update(range="12"), "the range is not a list"),
+    "range of three": (lambda c: c.update(range=["1000", "1001", "1002"]), "the range has not 2 entries"),
+    "items": (lambda c: c.update(items={}), "a list of items is not a list"),
+    "channels": (lambda c: c["items"][0].update(channels="8f"), "the channels is not a list"),
+    "nodes": (lambda c: c["items"][0].update(nodes="12"), "the nodes is not a list"),
+    "no reading": (lambda c: c.update(reading={}), "the options for reading the files"),
+    "another reading": (lambda c: c["reading"].update(leave_out=[1]), "the options for reading the files"),
+    "duplicates": (lambda c: c["reading"].update(duplicates="middle"), "duplicates is not"),
+    "repair_columns": (lambda c: c["reading"].update(repair_columns=1), "repair_columns is not true or false")}
+
+
+def rejected_as_a_whole(module, path, files, complaint):
+    """Nothing in the report can be taken for a verdict, whatever else in the certificate holds."""
+    done = run(module, path, *files)
+    lines = done.stdout.splitlines()
+    assert done.returncode == 1 and complaint in done.stdout, done.stdout + done.stderr
+    assert all(text.startswith("REJECTED ") for text in lines[:-1]), done.stdout
+    assert lines[-1] == f"FAILED: {len(lines) - 1} problems. The certificate is rejected as a whole and gives no verdict."
+
+
+@pytest.mark.parametrize("module, fixture", [("collision_check", "of_directions"), ("collision_total_check", "of_totals")])
+@pytest.mark.parametrize("name", FORMS_OF_A_CERTIFICATE)
+def test_the_form_of_a_certificate(name, module, fixture, files, request, tmp_path):
+    change, complaint = FORMS_OF_A_CERTIFICATE[name]
+    cert = json.loads(request.getfixturevalue(fixture).read_text())
+    change(cert)
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    rejected_as_a_whole(f"chemcert.{module}", tmp_path / "forged.json", files, complaint)
+
+
+def test_channels_are_compared_as_a_list(files, of_totals, tmp_path):
+    cert = json.loads(of_totals.read_text())
+    join_channels(cert)
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    rejected_as_a_whole("chemcert.collision_total_check", tmp_path / "forged.json", files, "not a direction that is tested")
+
+
+def test_a_string_for_the_pressures(files, of_directions, tmp_path):
+    cert = json.loads(of_directions.read_text())
+    cert["pressures"] = "1"
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    rejected_as_a_whole("chemcert.collision_check", tmp_path / "forged.json", files, "the pressures is not a list")
+
+
+@pytest.mark.parametrize("module, fixture", [("collision_check", "of_directions"), ("collision_total_check", "of_totals")])
+def test_a_repeated_key_is_rejected(module, fixture, files, request, tmp_path):
+    text = request.getfixturevalue(fixture).read_text()
+    (tmp_path / "forged.json").write_text('{"factors":["1000"],' + text[1:])
+    rejected_as_a_whole(f"chemcert.{module}", tmp_path / "forged.json", files, "'factors' is given twice")
+
+
+@pytest.mark.parametrize("module, fixture", [("collision_check", "of_directions"), ("collision_total_check", "of_totals")])
+def test_a_report_names_the_options_of_the_certificate(module, fixture, files, request):
+    done = run(f"chemcert.{module}", request.getfixturevalue(fixture), *files)
+    assert "as the certificate gives them: duplicates = None, repair_columns = False, skip_unreadable = False" in done.stdout
+
+
 def item(cert):
     return next(i for i in cert["witnesses"] if i["channels"] == ["8f"])
 

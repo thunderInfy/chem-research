@@ -426,11 +426,10 @@ def main():
     accepted, bounded, problems, totals = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
         say(f"REJECTED {text}")
-    if totals:
-        factors = [Fraction(x) for x in single.read_certificate(args.certificate)["factors"]]
-        say(*single.basis_lines(totals.problem, factors, assumptions), *input_lines(totals),
+    if not problems:
+        say(*single.basis_lines(single.read_certificate(args.certificate), totals.problem, assumptions), *input_lines(totals),
             *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *meaning_lines())
-    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+    say(single.outcome(problems))
     return 1 if problems else 0
 
 

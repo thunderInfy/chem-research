@@ -25,7 +25,7 @@ from chemcert.source import Source, imports, run, say
 with imports(__name__):
     from flint import arb, ctx, fmpq
 
-    from chemcert.check import Rejected, exact, interval, read_certificates, require
+    from chemcert.check import Rejected, exact, interval, listed, read_certificates, require
     from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
     from chemcert.reader import OptionError, read_thermo
 
@@ -311,9 +311,9 @@ def verify(cert, problem):
     witness = cert["witness"]
 
     def potentials(nodes):
-        return [(temperature(node["T"]), [exact(x, "g") for x in node["g"]]) for node in nodes]
+        return [(temperature(node["T"]), [exact(x, "g") for x in listed(node["g"], "g")]) for node in nodes]
 
-    first, last = map(temperature, cert["range"])
+    first, last = map(temperature, listed(cert["range"], "the range", 2))
     require(first < last, "the range is empty")
     if kind in (AT, OWN):
         t = temperature(cert["T"])
@@ -323,7 +323,7 @@ def verify(cert, problem):
         else:
             check_cycle(problem, mode, witness["cycle"], lower, t, t)
             if upper is not None:
-                check_potentials(problem, mode, [(t, [exact(x, "g") for x in witness["g"]])], upper)
+                check_potentials(problem, mode, [(t, [exact(x, "g") for x in listed(witness["g"], "g")])], upper)
     else:
         if kind == EVERY:  # a lower bound at one T, and potentials for all of them
             t = temperature(witness["T"])

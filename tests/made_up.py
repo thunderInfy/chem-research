@@ -106,10 +106,11 @@ def get_at(tree, path):
 NOT_CERTIFICATES = [("{}", "not a list of objects"), ("null", "not a list of objects"), ("3", "not a list of objects"),
                     ('"text"', "not a list of objects"), ("[1]", "not a list of objects"),
                     ("[null]", "not a list of objects"), ("[[]]", "not a list of objects"),
-                    ("", "not JSON"), ("[{}", "not JSON")]
+                    ("", "not JSON"), ("[{}", "not JSON"), ('[{"claim": 1, "claim": 2}]', "the key 'claim' is given twice")]
 # The same for a checker whose certificate is one object. The last one is not UTF-8.
 NOT_A_CERTIFICATE = [(b"", "not JSON"), (b'{"claim": ', "not JSON"), (b"[]", "not an object"), (b"null", "not an object"),
-                     (b"3", "not an object"), (b'{"claim": "\xff"}', "not JSON")]
+                     (b"3", "not an object"), (b'{"claim": "\xff"}', "not JSON"),
+                     (b'{"claim": 1, "claim": 1}', "the key 'claim' is given twice")]
 BAD_READINGS = [
     (None, "not an object"), ([], "not an object"), ("first", "not an object"),
     ({"skip_unreadable": True}, "unknown option skip_unreadable"),

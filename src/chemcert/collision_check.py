@@ -46,7 +46,7 @@ with imports(__name__):
 
     from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                         log_ball, temperature)
-    from chemcert.check import Rejected, exact, interval, read_json, require
+    from chemcert.check import Rejected, exact, interval, listed, read_json, require
     from chemcert.falloff import NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
@@ -569,7 +569,7 @@ def verdict(low, high, factor):
 def check_pieces(texts, problem, holds, claim):
     """Raise Rejected unless the nodes cut the range into pieces and holds(a, b) is true on each, and at every node with the
     data that count at that one T. Every bound on the range goes through here."""
-    nodes = [temperature(x) for x in texts]
+    nodes = [temperature(x) for x in listed(texts, "the nodes")]
     require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
     for a, b in zip(nodes, nodes[1:]):
         require(a < b, "the nodes are not increasing")
@@ -694,9 +694,9 @@ def check_all(certificate_path, *paths):
         items, witnesses = by_channels(cert["items"]), by_channels(cert["witnesses"])
         require(cert["witness_claim"] == WITNESS_CLAIM, "unknown claim about falloff lines at a pressure")
         gas, pressures = cert["gas"], cert["pressures"]
-        require(type(gas) is str and type(pressures) is list, "the gas or the pressures are not given")
+        require(type(gas) is str, "the gas is not a string")
         require(gas.split() == [gas], "the gas is not one word")
-        for p in pressures:
+        for p in listed(pressures, "the pressures"):
             sized(p, "a pressure")
     except (Rejected, *MALFORMED) as err:
         return [], [], [f"certificate: {type(err).__name__}: {err}"], None
@@ -725,15 +725,16 @@ def check_header(cert, paths, claim, assumed):
     files = [Source.read(path) for path in paths]
     for field, value in hashes(*files).items():
         require(cert[field] == value, f"different {field}")
-    first, last = map(temperature, cert["range"])
+    first, last = map(temperature, listed(cert["range"], "the range", 2))
     require(first < last, "the range is empty")
     require(last <= HOTTEST, f"the range ends above {HOTTEST} K")
-    factors = [exact(x, "a factor") for x in cert["factors"]]
+    factors = [exact(x, "a factor") for x in listed(cert["factors"], "the factors")]
     require(factors and min(factors) > 0, "the factors must be positive")
     for x in cert["factors"]:
         sized(x, "a factor")
     for x in (first, last, *factors):
         str(x)  # a ValueError here if it has too many digits to be printed
+    check_reading(cert["reading"])
     problem = load(*files, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")
     require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled),
@@ -741,19 +742,30 @@ def check_header(cert, paths, claim, assumed):
     return problem, factors
 
 
+def check_reading(reading):
+    """Rejected unless these are the three options of `load`, each with a value that the search can give it."""
+    require(type(reading) is dict and set(reading) == {"duplicates", "repair_columns", "skip_unreadable"},
+            "the options for reading the files are not the three we know")
+    require(reading["duplicates"] in (None, "first", "last"), "duplicates is not null, first or last")
+    for name in ("repair_columns", "skip_unreadable"):
+        require(type(reading[name]) is bool, f"{name} is not true or false")
+
+
 def by_channels(items):
-    found = {"+".join(item["channels"]): item for item in items}
+    """{channels: item}. The key is the list itself: joined, ["1f+2f"] could not be told from ["1f", "2f"]."""
+    found = {tuple(listed(item["channels"], "the channels")): item for item in listed(items, "a list of items")}
     require(len(found) == len(items), "a direction is given twice")
     return found
 
 
 def check_items(items, directions, problem, factors, verify):
-    """(accepted, problems) for items that must be those of these directions, both keyed by name."""
+    """(accepted, problems) for items from by_channels, which must be those of these directions."""
     accepted, problems = [], []
-    for name in items.keys() - directions.keys():
-        problems.append(f"{name}: not a direction that is tested")
-    for name, direction in directions.items():
-        label = f"{name}: {direction.label}"
+    known = {tuple(c.name for c in direction.channels): direction for direction in directions.values()}
+    for name in items.keys() - known.keys():
+        problems.append(f"{', '.join(map(str, name))}: not a direction that is tested")
+    for name, direction in known.items():
+        label = f"{direction.name}: {direction.label}"
         if name not in items:
             problems.append(f"{label}: no certificate")
             continue
@@ -811,9 +823,11 @@ def witness_lines(witnesses, gas, pressures):
     return lines
 
 
-def basis_lines(problem, factors, assumed):
-    """What the verdicts rest on: the range, the factors, k_lim and the other assumptions."""
-    lines = [f"Range {problem.first} to {problem.last} K, F = {', '.join(map(str, factors))}"]
+def basis_lines(cert, problem, assumed):
+    """What the verdicts rest on: the range, the factors, how the files are read, k_lim and the other assumptions."""
+    lines = [f"Range {problem.first} to {problem.last} K, F = {', '.join(str(Fraction(x)) for x in cert['factors'])}",
+             "Options for reading the files, as the certificate gives them: "
+             + ", ".join(f"{name} = {value}" for name, value in cert["reading"].items())]
     lines += [f"Assumed: {text}" for text in assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled)]
     outside = problem.outside_fit()
     if outside:
@@ -836,6 +850,12 @@ def input_lines(problem):
     return lines
 
 
+def outcome(problems):
+    """The last line of a report. A certificate with a problem gives no verdict, so no count or verdict may stand above it."""
+    return (f"FAILED: {len(problems)} problems. The certificate is rejected as a whole and gives no verdict."
+            if problems else "OK: every certificate checks")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Check a collision-limit certificate against its input files.")
     for name in ("certificate", "reactions", "thermo", "transport"):
@@ -844,12 +864,11 @@ def main():
     accepted, witnesses, problems, problem = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
         say(f"REJECTED {text}")
-    if problem:
+    if not problems:
         cert = read_certificate(args.certificate)
-        factors = [Fraction(x) for x in cert["factors"]]
-        say(*basis_lines(problem, factors, assumptions), *input_lines(problem), *count_lines(accepted),
+        say(*basis_lines(cert, problem, assumptions), *input_lines(problem), *count_lines(accepted),
             *witness_lines(witnesses, cert["gas"], cert["pressures"]))
-    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+    say(outcome(problems))
     return 1 if problems else 0
 
 

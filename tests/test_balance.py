@@ -651,6 +651,17 @@ def test_an_extra_temperature_does_not_hide_a_verdict(files, tmp_path):
     assert any("given twice" in text for text in problems(files, changed + [{**cert, "T": "999"}], tmp_path))
 
 
+def test_a_string_is_no_range_and_no_potentials(files, tmp_path):
+    """The characters of "12" were read as 1 K and 2 K."""
+    changed = copy.deepcopy(files[2])
+    changed[0]["range"] = "12"
+    assert any("the range is not a list" in text for text in problems(files, changed, tmp_path))
+    changed = copy.deepcopy(files[2])
+    witness = next(c["witness"] for c in changed if "g" in c["witness"])
+    witness["g"] = "1" * len(witness["g"])
+    assert any("g is not a list" in text for text in problems(files, changed, tmp_path))
+
+
 @pytest.mark.parametrize("text, complaint", NOT_CERTIFICATES)
 def test_a_file_without_a_list_of_certificates_is_rejected(files, tmp_path, text, complaint):
     path = tmp_path / "certificates.json"

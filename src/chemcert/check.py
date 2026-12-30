@@ -47,6 +47,13 @@ def exact(text, name):
     return Fraction(text)
 
 
+def listed(value, name, length=None):
+    """A value of a certificate that must be a list. The characters of a string can be read as items too: "12" as 1 and 2."""
+    require(type(value) is list, f"{name} is not a list")
+    require(length in (None, len(value)), f"{name} has not {length} entries")
+    return value
+
+
 # --- Definitions shared with the search ---
 
 def claims_for(species):
@@ -313,10 +320,18 @@ def sha256(path):
 
 
 def read_json(path):
-    """The content of a certificate file, a path or a Source. Rejected unless it is JSON."""
+    """The content of a certificate file, a path or a Source. Rejected unless it is JSON in which no object repeats a key:
+    Python keeps the last value, another reader may keep the first."""
+    def pairs(items):
+        found = {}
+        for key, value in items:
+            require(key not in found, f"the key {key!r} is given twice in one object")
+            found[key] = value
+        return found
+
     data = Source.read(path).data
     try:
-        return json.loads(data.decode("utf-8"))
+        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs)
     except (ValueError, RecursionError) as err:  # also a number with too many digits, and a value nested too deeply
         raise Rejected(f"not JSON ({err})") from None
 
