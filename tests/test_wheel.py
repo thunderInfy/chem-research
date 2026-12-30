@@ -1,5 +1,7 @@
 """The built wheel contains the certificates and records that programs of the package read, byte for byte."""
+import json
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
@@ -30,3 +32,19 @@ def test_wheel_contains_the_data(wheel, folder, count):
 
 def test_wheel_contains_the_two_electron_checkers(wheel):
     assert {f"chemcert/twoel/{x}.py" for x in ("__init__", "he_check", "h2plus_check", "h2_check")} <= set(wheel.namelist())
+
+
+def test_a_claim_is_checked_with_the_unpacked_wheel_alone(wheel, tmp_path):
+    """Outside the repository, with the code and the certificates of the wheel. -P and the path keep the source folder out."""
+    wheel.extractall(tmp_path / "installed")
+    (tmp_path / "claim.json").write_text(json.dumps({
+        "system": "Li+", "quantity": "total energy", "energy": "-7.2799", "tolerance": "0.0001", "unit": "Ha",
+        "model": "exact nonrelativistic energy, fixed point nuclei"}))
+
+    def python(*arguments):
+        return subprocess.run([sys.executable, "-P", *arguments], cwd=tmp_path, env={"PYTHONPATH": str(tmp_path / "installed")}, capture_output=True,
+                              text=True, timeout=120)
+    where = python("-c", "import chemcert.molecule_claim as m; print(m.__file__, m.he_check.__file__, m.FOLDER, sep='\\n')")
+    assert where.returncode == 0 and all(Path(x).is_relative_to(tmp_path / "installed") for x in where.stdout.splitlines()), where
+    run = python("-m", "chemcert.molecule_claim", "claim.json")
+    assert (run.returncode, run.stderr) == (0, "") and "VERIFIED" in run.stdout.splitlines()

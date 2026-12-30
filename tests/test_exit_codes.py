@@ -16,7 +16,8 @@ from made_up import mechanism_text, thermo_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDERS = ("src/chemcert", "src/chemcert/twoel", *(f"experiments/{x}" for x in ("vign1", "band1", "rhf1", "rhf1k", "rhfnband", "rhfblock", "rhfhcp", "rhfpsp", "rhfscreen", "rhflih")))
-DATA = "src/chemcert/crystals/helium-fcc.json", "src/chemcert/crystals/helium-hcp.json", "experiments/rhfpsp/rho.json", "experiments/rhfhcp/rho.json"
+DATA = "src/chemcert/crystals/helium-fcc.json", "src/chemcert/crystals/helium-hcp.json", "experiments/rhfpsp/rho.json", "experiments/rhfhcp/rho.json", \
+    "src/chemcert/twoel/certificates/he-2.json"
 WORDS = re.compile(r"VERIFIED|REFUTED|UNKNOWN|REJECTED|PROVEN|MALFORMED|ACCEPTED|\bproven\b|\bOK\b|FAILED")
 BUG = 'raise RuntimeError("planted")'
 REFUSAL = 'raise NotProven("planted")'
@@ -51,6 +52,7 @@ CASES = {
     "collision_check": (CHEMCERT, ("collision.json", *FILES), "verify", "bad-", 1, "REJECTED"),
     "collision_total_check": (CHEMCERT, ("total.json", *FILES), "verify", "bad-", 1, "REJECTED"),
     "energy_claim": (CHEMCERT, ("claim.json",), "judge", ("empty.json",), 2, "malformed claim"),
+    "molecule_claim": (CHEMCERT, ("molecule.json",), "judge", ("empty.json",), 2, "malformed claim"),
     "he_check": (TWOEL, ("he-2.json",), "interval", ("empty.json",), 2, "REFUSED: "),
     "h2plus_check": (TWOEL, ("h2plus-R1.4.json",), "intervals", ("empty.json",), 2, "REFUSED: "),
     "h2_check": (TWOEL, ("h2-R1.4.json",), "interval", ("empty.json",), 2, "REFUSED: "),
@@ -61,6 +63,8 @@ CASES = {
     "rhfnband": ("experiments/rhfnband/check.py", HCP, "do", REFUSAL, 1, "UNKNOWN: 2 of 2 failed"),
     "rhfblock": ("experiments/rhfblock/kpoint.py", ("check", "40", "0,0,0", "1,0,0"), "run", REFUSAL, 1, "NOT PROVEN: planted"),
     "rhfhcp": ("experiments/rhfhcp/kpoint.py", ("kinetic", "0.3", "0.7"), "run_kinetic", REFUSAL, 1, "NOT PROVEN: planted")}
+MOLECULE = {"system": "He", "quantity": "total energy", "energy": "-2.90372", "tolerance": "0.0001", "unit": "Ha",
+            "model": "exact nonrelativistic energy, fixed point nuclei"}
 TWO_ELECTRONS = "he_check", "h2plus_check", "h2_check"
 PROGRAMS = pytest.mark.parametrize("name", CASES)
 
@@ -90,6 +94,7 @@ def tree(tmp_path_factory):
         (here / wrong).write_text(json.dumps(certificate))
     claim, = (x for x in re.findall(r"```json\n(.*?)```", (ROOT / "README.md").read_text(), re.S) if '"tolerance"' in x)
     (here / "claim.json").write_text(claim)
+    (here / "molecule.json").write_text(json.dumps(MOLECULE))
     (here / "empty.json").write_text("{}")
     (here / "deep.json").write_text("[" * 100000)
     for file, (search, *arguments) in SEARCHES.items():
@@ -294,7 +299,8 @@ def test_a_worker_of_the_band_checker_dies(tree, plant):
     is_internal(start(tree, "experiments/rhfnband/check.py", *HCP), "the process ended")
 
 
-@pytest.mark.parametrize("name, code", [("vign1", 2), ("vign1 frame", 2), ("rhf1", 1), ("rhf1k", 1), ("rhfnband", 1), ("check", 2), ("energy_claim", 2)])
+@pytest.mark.parametrize("name, code", [("vign1", 2), ("vign1 frame", 2), ("rhf1", 1), ("rhf1k", 1), ("rhfnband", 1), ("check", 2), ("energy_claim", 2),
+                                        ("molecule_claim", 2)])
 def test_a_missing_file_is_not_an_internal_error(tree, name, code):
     file, arguments, *_ = case(name)
     run = start(tree, file, "absent.json", *arguments[1:])
@@ -303,7 +309,7 @@ def test_a_missing_file_is_not_an_internal_error(tree, name, code):
 
 
 @pytest.mark.parametrize("name, code", [("check", 1), ("balance_check", 1), ("collision_check", 1), ("energy_claim", 2), ("vign1", 1), ("rhf1", 1), ("rhf1k", 1),
-                                        ("rhfnband", 1)])
+                                        ("rhfnband", 1), ("molecule_claim", 2)])
 def test_a_file_nested_too_deeply_is_not_an_internal_error(tree, name, code):
     file, arguments, *_ = case(name)
     run = start(tree, file, "deep.json", *arguments[1:])
@@ -318,12 +324,13 @@ def test_wrong_usage(tree, name, arguments):
     assert name == "rhfblock" or run.stderr.count("\n") == 1
 
 
-def test_a_broken_record_of_ours(tree):
-    record = tree / DATA[1]
+@pytest.mark.parametrize("name, file", [("energy_claim", DATA[1]), ("molecule_claim", DATA[4])])
+def test_a_broken_record_of_ours(tree, name, file):
+    record = tree / file
     text = record.read_text()
     record.write_text("{}")
     try:
-        is_internal(start(tree, CHEMCERT.format("energy_claim"), "claim.json"), "helium-hcp.json")
+        is_internal(start(tree, CHEMCERT.format(name), *CASES[name][1]), record.name)
     finally:
         record.write_text(text)
 

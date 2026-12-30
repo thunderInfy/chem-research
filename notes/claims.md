@@ -26,6 +26,7 @@ They differ between programs. An internal error is an exception that the program
 |---|---|---|---|---|
 | `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED | a file cannot be opened or read; wrong usage | internal error |
 | `chemcert.energy_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a record of ours that is missing or rejected |
+| `chemcert.molecule_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a certificate of ours that is missing, refused or about another system, or that proves no interval |
 | `rhf1/check.py`, `rhf1k/check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; missing file; no arguments | | internal error |
 | `band1`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
 | `rhfpsp/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
@@ -37,13 +38,13 @@ They differ between programs. An internal error is an exception that the program
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first two rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim` and the three in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the three in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
 - If `chemcert.source` itself cannot be imported, the programs that use it (those of `chemcert` and `vign1`) end with 1 and a traceback, without a verdict.
 - If a worker process of `rhfnband/check.py` dies at its start with code 1, the answer is UNKNOWN and 1: the program takes it for a worker that could not read the input files.
-- In the programs of `chemcert` and `vign1`, an `OSError` after the imports that names a file gives 2 with that name, also if the file is not an input. A missing record of ours in `energy_claim` still gives 3.
+- In the programs of `chemcert` and `vign1`, an `OSError` after the imports that names a file gives 2 with that name, also if the file is not an input. A missing record of ours in `energy_claim` and a missing certificate of ours in `molecule_claim` still give 3.
 
 ## Overview
 
@@ -74,6 +75,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
 | [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
+| [An energy of He, Li+ or H2 stated by someone else](#an-energy-of-he-li-or-h2-stated-by-someone-else) | verdict | `chemcert.molecule_claim` |
 
 Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `chemcert.twoel.h2_check` gives one and does not use it.
 
@@ -468,6 +470,21 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Read by:** us, and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers.
 - **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).
+
+### An energy of He, Li+ or H2 stated by someone else
+
+- **Names in the code:** `He`, `Li+`, `H2`
+- **Meaning:** The exact energy without relativity and with fixed point nuclei lies within the stated tolerance of the stated number. It is the total energy of He, Li+ or H2 at R = 7/5 bohr, or the energy of two hydrogen atoms minus that of H2 at this R.
+- **Answer:** VERIFIED (our interval lies inside the claimed range), REFUTED (the two are disjoint) or UNKNOWN. A claim about another system, distance or model gets no verdict.
+- **What it does not say:** An error smaller than our interval can pass; for H2 the interval is 0.24 mHa wide. REFUTED does not mean that a program has a bug. The energy at 7/5 bohr is not the dissociation energy D_e or D_0, and none of these is a measured energy ([limits](molecule-claims.md#limits)).
+- **Program:** `src/chemcert/molecule_claim.py`; [how to run it](molecule-claims.md#example)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/claim.py`, `src/chemcert/molecule_claim.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`, `src/chemcert/twoel/he_check.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`
+- **Outside packages:** `python-flint`
+- **What else:** nothing stored is believed. The interval is recomputed from the certificate in every run. For an atom the two checkers for H2+ and H2 are loaded but decide nothing.
+- **Proof:** that of [the two-electron atom](#ground-state-of-a-two-electron-atom) or of [H2](#ground-state-of-h2-at-one-distance). The step to the binding energy is in [molecule-claims.md](molecule-claims.md#the-claim-file).
+- **Read by:** as in those two blocks. The step to the binding energy: only us.
+- **Assumptions:** printed with every verdict: those of the two blocks; for a claim in eV that 1 Ha = 27.211386245981 eV; for a binding energy that one hydrogen atom has exactly −1/2 Ha in this model, a textbook result that we do not prove.
+- **Not printed:** the textbook theorems that the two proofs use.
 
 ## Programs that look like a checker and are not one
 
