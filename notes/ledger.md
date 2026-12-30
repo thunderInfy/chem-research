@@ -263,7 +263,7 @@ What was built: a witness at one pressure for single directions, and an upper bo
 | third body | all 13 | no such limit at a finite pressure |
 | no reverse in the file | 13 007 of the 16 777 in CRECK | there is nothing to test |
 | transport entries differ | CRECK 2783, iso-octane 196, n-heptane 100, JetSurF 86, AramcoMech 48 | K1.8; since 30 December 2026 these can be refuted |
-| no transport data | iso-octane 124 | no σ and ε |
+| no transport data | iso-octane 124 | no σ and ε; for 2 of them the line of IC5H7O is cut short, and the checker now gives that as the reason (K2.43) |
 | printed A = 0 | iso-octane 179, n-heptane 77 | the files switch a reverse rate off this way |
 | no thermo data | JetSurF 3 | the card of HCCOH cannot be read; we do not guess |
 | thermo range | none here; on 300 to 2500 K for example AramcoMech 145, JetSurF 19 | we do not extrapolate thermo data |
@@ -307,6 +307,7 @@ What was built: a witness at one pressure for single directions, and an upper bo
 | K2.17 | Thermo: a count of jumps could use entries nobody had verified; a photon took the data of any record named HV; `species: all` in YAML was read as `a` and `l`. Balance: certificates with different F or range were printed with those of the last one; a pressure without a unit was taken as Pa | First reading of these checkers | None: no verdict, interval or count changed | 7e6abc9, 1ae2e4b, d7468b0; same section |
 | K2.18 | The M of the PLOG lines 5544, 5549 and 5559 of AramcoMech was taken as a third body and their reverse left out. The same three were missing in our version of a published method | Comparison with a published list | Three more directions tested, all VERIFIED at F = 1 on 500 to 2000 K. In the comparison 4521 became 4524; the result, 62, did not move | d4c3cc4; [`collision-limit.md`](collision-limit.md#plog-rates-at-every-pressure), [`survey.md`](survey.md#which-of-these-were-known) |
 | K2.19 | The float estimate of what Finf changes lost an exponential and took an undefined Finf as 1 | Fifth attack | None: the estimate for the 13 files is the same in every digit | 060ff19; [`attack-moving-frame.md`](attack-moving-frame.md#the-fifth-attack-both-collision-checkers-against-an-independent-implementation) |
+| K2.43 | **A verdict from a file that is not clear.** If a species had one transport line that can be read and one of the same name that cannot, the collision checkers used the first and could say VERIFIED or REFUTED. The comment in the code promised that nothing is claimed there. Now such a species has no data, whatever the case of the name, with the reason "a transport line of this name cannot be read" | Noted when this ledger was written | No verdict changed. In the 13 transport files 235 lines are skipped: San Diego 206, FFCM-1 14, JetSurF 14, iso-octane 1, the nine others 0. One begins with the name of a species of its mechanism: line 1713 of iso-octane, IC5H7O, cut short at the end of the file. It is the only line of that species, which had no data before either. Iso-octane was run again in both ranges: the only change is the reason for 2 of the 124 directions without transport data, 5296 and 5298 reverse. The other 12 were not run again: for each of their species the old and the new code look up the same entries | c38c80d; [`claims.md`](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026) |
 
 **Errors in statements**
 
@@ -346,10 +347,8 @@ What was built: a witness at one pressure for single directions, and an upper bo
 | K2.41 | **Priority, collision limit.** The question over a whole temperature range is not ours: Chen et al. (2017) take the maximum over a range, for 20 models. All 33 single directions of AramcoMech 3.0 that we refute on 500 to 2000 K are in a published list. We add a proof and a certificate | da60c4a, e28d998; [`prior-art.md`](prior-art.md), [`survey.md`](survey.md#which-of-these-were-known) |
 | K2.42 | **Priority, detailed balance.** The cycle conditions and the idea of a smallest correction are known in biochemistry, and partly in catalysis. We do not claim them | [`prior-art.md`](prior-art.md#thermodynamic-consistency-outside-combustion) |
 
-**Known and not repaired.** As far as we know only the first can touch a VERIFIED, and there it depends on which line a program reads.
+**Known and not repaired.** As far as we know none of these can make a VERIFIED false.
 
-- *Transport lines.* If a species has one line that can be read and one of the same name that cannot, the checker uses the first and lists the other as skipped. So it can say VERIFIED although the file is not clear. The comment in [`transport.py`](../src/chemcert/transport.py) promises that such a species has no data;
-  the code does this only where the entries that can be read differ. We have not written down a count for the 13 files.
 - *Cache of balls.* `log_ball` in [`balance_check.py`](../src/chemcert/balance_check.py) keeps the first ball it computes for a number, also if a higher precision is asked for later. The ball stays valid and is only wider.
 - *Float search for ignition.* Five kinds of extreme rate constants or factors (1e-310 to 1e180) give a wrong or undefined float. The checker does not use these floats; the search then fails and says UNKNOWN ([`validated-ignition.md`](validated-ignition.md#known-limits-of-the-float-search)).
 - *Exit codes.* An error of ours that looks like a malformed certificate ends with 1, and so do a few crashes; a process killed from outside can end with any code. None of these is an acceptance ([`claims.md`](claims.md#exit-codes)).

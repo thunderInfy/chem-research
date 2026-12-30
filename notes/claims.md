@@ -118,6 +118,10 @@ A third reading found the following, repaired since:
 
 The full list is in [falloff-pressure.md](falloff-pressure.md#what-was-not-tested).
 
+Found after that, and repaired since:
+
+- If a species had a transport line that can be read and another of the same name that cannot, the checkers used the first, and could say VERIFIED or REFUTED. Now such a species has no transport data, whatever the case of the name: the other line could be one more entry with other values. A note in the file whose first word is the name of a species has the same effect, so a direction can be left out without need. In the 13 surveyed mechanisms no verdict changed ([ledger.md](ledger.md), K2.43).
+
 **Our published results.** We know of no wrong published verdict. With the repaired checkers we reran, on 30 December 2026, the collision runs of all 13 surveyed mechanisms in both temperature ranges, and the comparisons with other definitions of the limit and with the last printed digit. No verdict and no class changed.
 
 One published statement did change, with the first repair. Our notes said that every REFUTED sum in these runs holds for the total of A + B too. The certificates said so (`refuted_extends`), but the checker had tested only the signs of the printed numbers. After the repair it asked for a proof that every left-out rate is defined and not negative on the whole range. For five REFUTED sums on 300-2500 K there is no such proof, because a left-out reverse rate needs thermo data that end at 2000 K: C4H71-3+HO2, C4H7O2-1+OH, C4H5-N+OH and C4H5-I+HO2 in AramcoMech 3.0, and C5H5+OH in JetSurF 2.0. So, as statements about the total, these five had been published without a certificate; they were not shown to be false. For a short time our notes gave the step to the total as an argument of ours: all five are REFUTED at 300 K, where these data are defined and the left-out rates are positive.
