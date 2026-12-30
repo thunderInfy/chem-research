@@ -4,7 +4,7 @@ For two electrons and two fixed protons at the distance R = 7/5 bohr, Coulomb fo
 
     −1.174714099 ≤ E₀ ≤ −1.174473699 hartree      (width 0.2404 mHa).
 
-`src/chemcert/twoel/h2_check.py` (398 lines) proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
+`src/chemcert/twoel/h2_check.py` proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
 
 | quantity | value | quantity | value |
 |---|---|---|---|

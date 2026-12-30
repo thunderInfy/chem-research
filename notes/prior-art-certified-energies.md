@@ -40,7 +40,7 @@ We also found no energy with basis, k-grid and rounding bounded for a *given* po
 
 ### B. Well depth of H₂ over all distances
 
-Ours: 0.174473699 ≤ D_e ≤ 0.174763064 Ha, width 0.29 mHa, from a proven lower bound on the curve for every R > 0.
+Ours: 0.174473699 ≤ D_e ≤ 0.174564753 Ha, width 0.091 mHa ([`h2-well-depth.md`](h2-well-depth.md)), from a proven lower bound on the curve for every R > 0.
 
 | Work, and what we read | What it proves | Range of R; width; rounding; code | Ours adds | It has, we lack |
 |---|---|---|---|---|

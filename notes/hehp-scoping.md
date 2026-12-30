@@ -39,6 +39,8 @@ Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h
 
 **Trial functions and integrals.** e^(−pt) times a polynomial in t and y, both parities; no factor e^(by) is needed, see the table. A holds polynomial moments, rational. B needs ∫∫e^(−2pt)Q_iQ_j/D with D = x² − y², x = 1 + t.
 - *Exactly*: withdrawn 2026-12-30. We had claimed that the y integral gives polynomials and polynomials times L = log(1 + 2/t), so that E₁, log and Euler's constant suffice. But the coefficient of L from y^(2k) is x^(2k−1), and k = 0 leaves L/x. Its moment ∫e^(−2pt)L/(1 + t)dt is not among the integrals ∫t^k e^(−2pt)L dt meant there, and we have no such closed form for it. It does not cancel: for f = e^(−pt), Q² at x = y = 0 is (2p²/R²)² ≠ 0.
+  *The moment as one integral* (added 2026-12-30) [proven]. With a = 2p, x = 1 + t it is e^a G(a), G(a) = ∫₁^∞ e^(−ax) log((x+1)/(x−1))/x dx. Differentiating removes 1/x: ∫₁^∞ e^(−ax) log(x+1) dx = [e^(−a) log 2 + e^a E₁(2a)]/a and ∫₁^∞ e^(−ax) log(x−1) dx = −e^(−a)(γ + log a)/a, so −G′(a) = [e^(−a)(log 2a + γ) + e^a E₁(2a)]/a.
+  Since G(∞) = 0, the moment is e^a ∫_a^∞ [e^(−b)(log 2b + γ) + e^b E₁(2b)]/b db. For p → 0 it tends to ∫₀¹ log((1+y)/(1−y))/y dy = 2Σ1/(2k+1)² = π²/4 (y = 1/x). Both sides computed with 40 digits agree to the 25 printed [tested]: 1.179789112494986768300 at p = 1/2 and 0.604891644644754321769 at p = 2.
 - *Rationally* [proven], not affected by this and used by the checker, as in h2plus-exact, steps 4 and 5: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.60, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
 
 **Numbers at R = 73/50** [estimate, `heh_one.py`]. (M+1)(K+1) functions; E is the literature value of HeH⁺.
@@ -103,7 +105,7 @@ Checks [checked]:
 ## 4. Cost and size
 
 - *CPU time.* The float table already evaluates E and τ in ball arithmetic: 21 and 32 CPU seconds. `h2_check.py` needs 14 s for 78 functions where the untrusted `h2_neumann.py` needs 7, so about twice as much: **40 to 70 CPU s** [estimate]. Finding the vector takes about a minute, the one-electron certificate seconds. The limit was 20 hours.
-- *Lines that differ from `h2_check.py` (390 lines).* The charges in `hamiltonian` (2 lines), dropping the odd monomials (3), the reader (j + k odd allowed, more than its 200 terms, a nested one-electron certificate; about 15), `e₀` and `ρ` (about 5).
+- *Lines that differ from `h2_check.py`.* The charges in `hamiltonian` (2 lines), dropping the odd monomials (3), the reader (j + k odd allowed, more than its 200 terms, a nested one-electron certificate; about 15), `e₀` and `ρ` (about 5).
 - *Recommendation: a separate file* that imports the integral functions of `h2_check.py` and has its own `hamiltonian`, reader and report, about 150 lines [estimate], and a one-electron checker of about 250 lines beside `h2plus_check.py` (227). `heh_two.py` shows that the import works without a change. Generalising `h2_check.py` would reopen a file that has been read and tested.
 - Use 416 functions rather than 246: it costs seconds, and at 246 the margin to 1.59 mHa is small.
 
@@ -121,7 +123,7 @@ We found no rigorous lower bound for HeH⁺ and none for a reaction energy. This
 
 ## 6. Not checked
 
-- Nothing has been proven in numbers: g, g₂, e₀, ρ are floats (2026-12-30: these four are now proven, see section 1), and no complete second reading of sections 1 and 2 is recorded. (2026-12-30: an independent reader found the errors corrected there.)
+- *When this note was written* nothing had been proven in numbers: g, g₂, e₀, ρ, E and τ were floats. Since 2026-12-30 all of them are proven or enclosed by a checker, e₀ and ρ in [`heh2plus-exact.md`](heh2plus-exact.md), E, τ and the energy interval, 0.2974 mHa wide with 416 functions, in [`hehp-exact.md`](hehp-exact.md). The tables here are still the float estimates. No complete second reading of sections 1 and 2 is recorded. (2026-12-30: an independent reader found the errors corrected there.)
 - Whether the rational bound for B in section 1 is good enough. (2026-12-30: it is, applied to the residuals. The exact route named here as a way out is withdrawn, see section 1.)
 - E and τ for ω = 5 and 7 by a second method.
 - Other R. At R = 1.463283 ρ − E = 0.243; no two-electron run was made there.

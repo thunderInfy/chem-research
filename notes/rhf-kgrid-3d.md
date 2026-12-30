@@ -361,7 +361,7 @@ for alpha.
 | CPU time of the check | 0.18 h | under 0.2 h with 288 orbits |
 | size | 0.38 MB | under 0.5 MB with 288 orbits |
 
-The width and its parts are rounded up separately. The check took 9.5 minutes with 2 processes on a machine that was busy with other work.
+The width and its parts are rounded up separately, also in the table below: there the density part has two digits, so 3.31e-4 here and 3.4e-4 there are the same number. The check took 9.5 minutes with 2 processes on a machine that was busy with other work.
 
 **Width against m and Ecut.** Only the row in bold is certified and verified. The others were computed by the producer with the checker's
 own bounds, but no certificate was written.

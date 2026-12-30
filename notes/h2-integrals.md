@@ -176,5 +176,5 @@ One integral takes 0.7 to 2.2 s, about 2,900 to 4,200 evaluations of the integra
    (2j+1)P_j over j = n−1, n−3, …; hence |P_n^(m)| ≤ P_n^(m)(1) ≤ (n(n+1)/2)^m ≤ n^(2m). *∫Δψ/ρ = −4πψ(r₂):* Green's second identity outside the ball ρ < ε, where 1/ρ is harmonic, then ε → 0.
    *E₁(z) < e^(−z) log(1+1/z)* for z > 0 (Abramowitz and Stegun 5.1.20): the difference right minus left tends to 0 for z → ∞ and has the derivative e^(−z)[1/(z+1) − log(1+1/z)] < 0.
 3. That the code computes these formulas is checked by section 5, not proven. Sampling would show an error common to note and code only if it exceeds about 0.1% of τ.
-4. That u lies in the domain of H, and the weighted bound itself, are taken from the scoping note.
+4. The weighted bound itself is taken from section 2 of [two-electron-scoping.md](two-electron-scoping.md). That u lies in the domain of H is not shown here; it is proven in section 2 of [h2-exact.md](h2-exact.md). (Corrected 2026-12-30: this item had named the scoping note for both.)
 5. FLINT is trusted: `acb.integral`, E₁, log, exp, and rational polynomials. A checker with its own arithmetic would have to replace these.
