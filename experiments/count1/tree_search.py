@@ -415,6 +415,15 @@ def certify(problem, mode, factor, t, seconds=60, tree_seconds=None, say=lambda 
     return made
 
 
+def flat(cert):
+    """The same certificate as chemcert.balance_count_check reads it, if the tree is a single leaf (the packing alone). Else None."""
+    witness = cert["witness"]
+    if "entry" in witness["tree"]:
+        return None
+    cycles = [{"weight": w, "cycle": witness["cycles"][i]} for i, w in witness["tree"]["weights"]]
+    return cert | {"witness": {"cycles": cycles, "left_out": witness["left_out"], "g": witness["g"]}}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Bounds on N(T, F) with a branching tree.")
     parser.add_argument("reactions")

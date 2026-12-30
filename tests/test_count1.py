@@ -12,6 +12,7 @@ import pytest
 from made_up import problem
 from scipy.optimize import linprog
 
+from chemcert import balance_count_check
 from chemcert.balance_check import COMPATIBLE, PRINTED
 from chemcert.balance_count_check import COUNT_CLAIMS
 from chemcert.balance_count_search import Count
@@ -69,6 +70,14 @@ def test_a_gap_needs_the_tree():
     p = problem(text(*FIVE_WAYS))
     certificate = tree_search.certify(p, PRINTED, F(2), F(1000), seconds=20)
     assert certificate["lower"] == 4 and set(certificate["witness"]["tree"]) == {"entry", "out", "kept"}
+
+
+def test_without_a_tree_the_merged_checker_reads_it_too():
+    p = problem(text(*FIVE_WAYS))
+    packing = tree_search.certify(p, PRINTED, F(2), F(1000), seconds=0, tree_seconds=0)
+    assert packing["lower"] in (2, 3) and packing["upper"] >= 4
+    balance_count_check.verify(tree_search.flat(packing), p)
+    assert tree_search.flat(tree_search.certify(p, PRINTED, F(2), F(1000), seconds=20)) is None
 
 
 def test_blocks():
