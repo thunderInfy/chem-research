@@ -204,13 +204,38 @@ def test_an_excited_level_of_h2plus_is_not_taken_for_the_lowest(folder, levels):
         assert report(folder, points=with_point("11/2", kind, file)) == (1, f"UNKNOWN: {file}: its checker proves no bound")
 
 
-def test_a_file_that_changes_between_two_reads(folder, monkeypatch):
+@pytest.fixture
+def swapped(folder, monkeypatch):
+    """The program finds one certificate at the first opening of x.json and another one at the next. Returns the openings so far."""
+    def swap(*files):
+        rest, opened = iter(files), []
+
+        def open_(path, mode):
+            if Path(path).name == "x.json":
+                opened.append(next(rest))
+                path = FOLDER / opened[-1]
+            return open(path, mode)
+        monkeypatch.setitem(quick.report.__globals__, "open", open_)
+        return opened
+    return swap
+
+
+def test_a_file_that_changes_between_two_reads(folder, swapped):
     """One name at two distances, and another certificate at the second read: each would fit its own R, but the file is read once."""
-    space, files = quick.report.__globals__, iter(("h2-depth-R1.35.json", "h2-depth-R1.4.json"))
-    load = space["load"]
-    monkeypatch.setitem(space, "load", lambda where, kind, name: load(where, kind, next(files) if name == "x.json" else name))
+    opened = swapped("h2-depth-R1.35.json", "h2-depth-R1.4.json")
     points = [[R, kind, "x.json" if R in ("27/20", "7/5") else file] for R, kind, file in POINTS]
     assert report(folder, points=points) == (2, "REFUSED: x.json: the certificate is for R = 27/20, the list says 7/5")
+    assert opened == ["h2-depth-R1.35.json"]
+
+
+@pytest.mark.parametrize("changes, files", [
+    ({"helium": "x.json", "upper": "x.json"}, ("he-2.json", "h2-R1.4.json")),
+    ({"upper": "x.json", "points": with_point("7", "h2plus", "x.json")}, ("h2-R1.4.json", "h2plus-depth-R7.json"))], ids=["atom and H2", "H2 and H2+"])
+def test_one_name_for_two_kinds_is_opened_once(folder, swapped, changes, files):
+    """Each file would be right for its own kind. A report on both would credit one name with bounds that no single file proves."""
+    opened = swapped(*files)
+    code, text = report(folder, **changes)
+    assert (code, text[:17]) == (2, "REFUSED: x.json: ") and opened == [files[0]]
 
 
 # ---- errors in the program ----

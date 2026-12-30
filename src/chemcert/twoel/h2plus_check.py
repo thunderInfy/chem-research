@@ -175,7 +175,8 @@ def enclose(p, a, R, parity):
 
 
 def shifts(R, even, odd):
-    """Step 7: the largest e0 and rho that the bounds allow for H2; None where a bound is missing."""
+    """Step 7: e0 and rho for H2 from the lower ends g of `even` and o of `odd`; None where a bound is missing. Each is a true lower bound,
+    not always the largest that follows: the odd level is not below the even one, so max(o, g) could replace o in rho."""
     e0 = 2 * even[0] + 1 / R if even else None
     rho = 1 / R + min(even[0] + SEPARATOR, 2 * odd[0]) if even and odd else None
     return e0, rho

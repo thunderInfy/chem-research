@@ -4,15 +4,18 @@ nuclei at the distance R, 1/R included (bohr, hartree). It is not D_0 and not a 
     uv run python -m chemcert.twoel.h2_depth_check src/chemcert/twoel/certificates/h2-depth.json [PROCESSES]
 
 Trusted: this file, h2_check.py, h2plus_check.py and he_check.py. Not trusted: the list, the certificates and what made them. The list
-holds distances and names of certificates in its own folder, and no energy: every bound is computed here from its certificate. The
-steps P1 to P8 are proven in notes/h2-well-depth.md.
+holds distances and names of certificates, and no energy: every bound is computed here from its certificate. The steps P1 to P8 are
+proven in notes/h2-well-depth.md.
+A name is looked up in the folder of the list. Only the name is checked: if it is a symbolic link, the link is followed, also out of
+the folder. Each name is opened once, so all that the report says of a name comes from the same bytes.
 
 List: {"format": "h2-depth-1", "helium": file, "upper": file, "left": R, "points": [[R, "h2" or "h2plus", file], ...], "right": R}.
 "left" gets its bound from the helium atom (P3), "right" from the separated atoms (P7), a point from h2_check.py (P5) or from H2+
 alone (P6). "upper" is a certificate for h2_check.py with the full repulsion; the energy of its vector is the upper bound on inf E0.
 
 Exit code 0: PROVEN, with the interval. 1: UNKNOWN, no bound. 2: refused, or wrong usage. 3: internal error, also if a process
-dies; see the last line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line."""
+dies while a result is outstanding; see the last line on stderr. If one dies after all results have arrived, nothing is missing and
+the code is 0. The interval is proven only if the code is 0 and the report is complete, down to its last line."""
 import json
 import os
 import re
@@ -106,12 +109,16 @@ def read(data):
     return value["helium"], value["upper"], left, points, right
 
 
-def load(folder, kind, name):
-    """The bytes of a certificate, read once, and what its checker reads in them. A refusal names the file."""
-    with open(folder / name, "rb") as file:
-        data = file.read(max(he.MAX_BYTES, h2.MAX_BYTES) + 1)
+def load(path):
+    """The bytes of a certificate, cut off just above the largest size that a checker accepts; each `read` has its own limit."""
+    with open(path, "rb") as file:
+        return file.read(max(he.MAX_BYTES, h2.MAX_BYTES, h2plus.MAX_BYTES) + 1)
+
+
+def parse(kind, name, data):
+    """What the checker of this kind reads in the bytes. A refusal names the file."""
     try:
-        return data, READ[kind](data)
+        return READ[kind](data)
     except (Refused, he.Refused) as error:
         raise Refused(f"{name}: {error}") from None
 
@@ -122,22 +129,24 @@ def report(arguments):
     """(exit code, text). Prints nothing, so that no verdict appears before every number is formatted."""
     if len(arguments) not in (1, 2) or not all(re.fullmatch("[1-9][0-9]?", n) and int(n) <= MAX_PROCESSES for n in arguments[1:]):
         return 2, f"usage: h2_depth_check.py LIST [PROCESSES, 1 to {MAX_PROCESSES}]"
-    path, loaded = Path(arguments[0]), {}
+    path, files, parsed = Path(arguments[0]), {}, {}
     try:
         with open(path, "rb") as file:
             helium, upper, left, points, right = read(file.read(MAX_BYTES + 1))
         for kind, name, R in (("helium", helium, None), ("h2", upper, None), *((kind, name, R) for R, kind, name in points)):
-            if (kind, name) not in loaded:                                          # once, so that what is compared here is what is proven
-                loaded[kind, name] = load(path.parent, kind, name)
-            certificate = loaded[kind, name][1]
+            if name not in files:                           # once, whatever its kinds: what is compared here is what is proven
+                files[name] = load(path.parent / name)
+            if (kind, name) not in parsed:
+                parsed[kind, name] = parse(kind, name, files[name])
+            certificate = parsed[kind, name]
             need(kind != "helium" or certificate[0] == 2, f"{name}: the nuclear charge is {certificate[0]}, not 2")
             need(R is None or certificate[0] == R, f"{name}: the certificate is for R = {certificate[0]}, the list says {R}")
             need(R is not None or kind != "h2" or certificate[4] == 1, f"{name}: with s < 1 the energy is no upper bound")
     except (Refused, OSError) as error:
         return 2, one_line(f"REFUSED: {error}")
-    jobs = {(kind, name): (kind, data) for (kind, name), (data, _) in loaded.items()}
+    jobs = {(kind, name): (kind, files[name]) for kind, name in parsed}
     with ProcessPoolExecutor(int(arguments[1]) if arguments[1:] else min(len(jobs), os.cpu_count() or 1)) as pool:
-        found = dict(zip(jobs, pool.map(bounds, jobs.values()), strict=True))        # a process that dies raises here
+        found = dict(zip(jobs, pool.map(bounds, jobs.values()), strict=True))        # a process that dies before its result is here raises
     for (_, name), ends in found.items():
         if ends is None:
             return 1, f"UNKNOWN: {name}: its checker proves no bound"

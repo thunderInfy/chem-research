@@ -524,6 +524,12 @@ def test_weak_bound():
     assert weak_bound(checker)
 
 
+def test_the_note_with_p5_is_an_assumption_only_if_it_is_used():
+    used, full = (report_of(checker, value)[1].split("Assumptions:")[1] for value in (weak("1/2"), weak("1")))
+    assert "notes/h2-well-depth.md (P5)" in used and "well-depth" not in full
+    assert used.replace(", notes/h2plus-exact.md and notes/h2-well-depth.md (P5)", " and notes/h2plus-exact.md") == full
+
+
 @pytest.mark.parametrize("old, new", [("tau / exact(s)", "tau"), ("hamiltonian(U, a, h, exact(s))", "hamiltonian(U, a, h)"),
                                       (" if s == 1 else None\n", "\n")], ids=["tau", "energy with the full repulsion", "upper bound"])
 def test_seeded_error_in_the_weak_bound(old, new):
