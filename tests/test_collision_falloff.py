@@ -644,7 +644,7 @@ def test_the_temperature_of_a_witness_is_printed_as_certified(t, files, of_direc
     point(cert).update(T=t, low="1.3")
     (tmp_path / "forged.json").write_text(json.dumps(cert))
     _, witnessed, problems, _ = single.check_all(tmp_path / "forged.json", *files)
-    text = "\n".join(single.witness_lines(witnessed, cert["gas"], cert["pressures"]))
+    text = "\n".join(single.witness_lines(witnessed, cert["gas"], cert["pressures"], {}))
     assert not problems and f"REFUTED at {t} K, 1 atm of C: k(T, P) at least 1.3 " in text, (problems, text)
 
 
@@ -740,7 +740,7 @@ def test_no_two_gases_look_alike_in_a_report(capsys):
     for gas in (control, literal, "N2", "CH2(S)", '"N2"'):
         found = [{"channels": ["8f"], "direction": "A+B(+M)=>D2(+M)", "reason": None,
                   "at": {"1": {"T": "1000", "P": "1", "low": "2"}}}]
-        say(*single.witness_lines(found, gas, ["1"]))
+        say(*single.witness_lines(found, gas, ["1"], {}))
         lines[gas] = capsys.readouterr().out
         assert lines[gas].count("\n") == 4
     assert len(set(lines.values())) == len(lines)

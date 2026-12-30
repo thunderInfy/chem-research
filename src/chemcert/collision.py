@@ -144,7 +144,7 @@ def main(argv=None):
     else:
         result = certificate(problem, factors, args.bath, args.pressures)
         print_report(result["items"], problem, args.top)
-        say("", *witness_lines(result["witnesses"], args.bath, args.pressures))
+        say("", *witness_lines(result["witnesses"], args.bath, args.pressures, problem.only_colliders()))
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data. For a "
           "falloff line both verdicts are\nabout its printed high-pressure rate constant kinf(T), "

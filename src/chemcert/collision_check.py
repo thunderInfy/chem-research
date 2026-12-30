@@ -31,8 +31,8 @@ value that it takes): low > 0 at one T, high on a list of pieces that covers the
 below Tmid are used up to Tmid, and those above from Tmid on, so both limits count. At T = Tmid itself the data below Tmid count,
 also if the range starts there. low = 0 says that nothing is proved from below: the sum of the lines can then be negative.
 
-A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. It is proved at one point (T, P)
-and can only be REFUTED or UNKNOWN; see `AtPressure`."""
+A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. One point (T, P) refutes it. It
+can only be REFUTED or UNKNOWN; see `AtPressure`."""
 import argparse
 import copy
 import json
@@ -68,13 +68,14 @@ KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed hi
         "the printed constant, not about the rate that the mechanism uses at any pressure. REFUTED: the printed constant is above "
         "F k_lim; the mechanism need not reach that rate. VERIFIED: the printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
 WITNESS_CLAIM = (
-    "At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff "
+    "k(T, P) <= F k_lim(T) at every T in the range where k is defined, at each listed pressure of this pure gas. "
+    "k is the sum over the same lines as for kinf, each with its falloff "
     "formula as printed: k = kinf Pr/(1 + Pr) G, Pr = k0 [M]/kinf, G the broadening factor of TROE or SRI, 1 for LOW alone; in reverse the "
     "printed REV rate if there is one, without a falloff factor, otherwise k/Kc. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; "
     "for a line with (+X) X counts 1 and nothing else does), for a pure ideal gas, also where the "
     "real substance has another density or is not a gas. "
-    "If T** = 0, both readings (a term 1, no term) are above. "
-    "REFUTED: the point shows it. UNKNOWN: the certificate supplies no witness, which does not say that there is none. All "
+    "If T** = 0, there are two readings (a term 1, no term), and REFUTED holds for both. "
+    "REFUTED: this is false, for at the point given k(T, P) > F k_lim(T). UNKNOWN: the certificate supplies no witness, which does not say that there is none. All "
     "numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.")
 NO_GAS = "the gas is not a species of the mechanism"
 NO_COLLIDER = "the efficiency of the gas is 0 in every line"
@@ -590,6 +591,12 @@ class Problem:
                  for name, direction in self.falloffs().items()}
         return {name: colliders for name, colliders in found.items() if len(colliders) > 1}
 
+    def only_colliders(self):
+        """{channel: X} of the directions of (+X) lines whose rate has [M] = [X]. A printed REV rate has no [M]."""
+        of_line = {str(r.line): r.collider for r in self.mechanism.reactions if r.falloff and r.collider != "M"}
+        return {c.name: of_line[c.name[:-1]] for direction in self.falloffs().values() for c in direction.channels
+                if c.kind != EXPLICIT and c.name[:-1] in of_line}
+
     def outside_fit(self):
         """Names of the directions for which T/eps leaves the range of the fit of Omega somewhere."""
         found = []
@@ -858,10 +865,18 @@ def quoted(name):
     return name if plain_name else json.dumps(name)
 
 
-def witness_lines(witnesses, gas, pressures):
-    """The verdicts on falloff lines at a pressure, each REFUTED with its T, P and gas."""
+def collider_note(channels, gas, colliders):
+    """Which lines of an item count one gas only, for a report. colliders: see Problem.only_colliders."""
+    notes = [f"{name}: {quoted(colliders[name])} is the only collider" + ("" if colliders[name] == gas else ", so its rate is 0 here")
+             for name in channels if name in colliders]
+    return f" ({'; '.join(notes)})" if notes else ""
+
+
+def witness_lines(witnesses, gas, pressures, colliders):
+    """The verdicts on falloff lines at a pressure, each REFUTED with its T, P and gas, and with the collider of a (+X) line."""
     if not witnesses:
         return []
+    notes = {id(item): collider_note(item["channels"], gas, colliders) for item in witnesses}
     tried, gas = ", ".join(pressures), quoted(gas)
     lines = [f"Falloff lines at a pressure: {len(witnesses)} directions, in pure {gas} at {tried} atm. {WITNESS_CLAIM}",
              "A value at 100 atm or more is the one for an ideal gas."]
@@ -871,8 +886,8 @@ def witness_lines(witnesses, gas, pressures):
         for item in found:
             point = item["at"][f]
             lines.append(f"    REFUTED at {plain(point['T'])} K, {point['P']} atm of {gas}: k(T, P) at least "
-                         f"{point['low']} k_lim: {'+'.join(item['channels'])}: {item['direction']}")
-    lines += [f"  UNKNOWN, no witness is accepted: {'+'.join(item['channels'])}: {item['direction']}: {item['reason']}"
+                         f"{point['low']} k_lim: {'+'.join(item['channels'])}: {item['direction']}{notes[id(item)]}")
+    lines += [f"  UNKNOWN, no witness is accepted: {'+'.join(item['channels'])}: {item['direction']}: {item['reason']}{notes[id(item)]}"
               for item in witnesses if item["reason"]]
     return lines
 
@@ -930,7 +945,7 @@ def main():
     if not problems:
         cert = read_certificate(args.certificate)
         say(*basis_lines(cert, problem, assumptions), *input_lines(problem), *count_lines(accepted),
-            *witness_lines(witnesses, cert["gas"], cert["pressures"]))
+            *witness_lines(witnesses, cert["gas"], cert["pressures"], problem.only_colliders()))
     say(outcome(problems))
     return 1 if problems else 0
 

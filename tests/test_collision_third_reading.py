@@ -7,7 +7,7 @@ from test_collision import TRANSPORT
 
 from chemcert import collision_check as check
 from chemcert import collision_total_check as total
-from chemcert.collision_search import certify
+from chemcert.collision_search import certify, witness
 from chemcert.collision_total import certify_total
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import read_chemkin
@@ -107,3 +107,24 @@ def test_each_mass_must_be_positive(card, reason):
         return
     assert not p.directions and p.excluded[0][-1] == reason
     assert not pairs.sums and [list(x) for x in pairs.no_limit] == [["A + B", reason]]
+
+
+# --- What a witness says ---
+
+def test_a_witness_names_the_only_collider_of_a_line():
+    """In pure C: the first line counts C alone, the second D2 alone, so its rate is 0, and the third every gas. A printed REV rate
+    does not depend on the gas."""
+    p = problem("""A+B(+C)=>D2(+C) 1E16 0 0\nLOW /1E22 0 0/\nDUP\nA+B(+D2)=>D2(+D2) 1E16 0 0\nLOW /1E22 0 0/\nDUP
+A+B(+M)=>D2(+M) 1E16 0 0\nLOW /1E22 0 0/\nDUP\nD2(+C)=A+A(+C) 1E16 0 0\nLOW /1E22 0 0/\nREV /1E16 0 0/""")
+    items = [witness(d, p, [F(1)], "C", ["1"]) for d in p.falloffs().values()]
+    lines = [line for line in check.witness_lines(items, "C", ["1"], p.only_colliders()) if "REFUTED at" in line]
+    names = [str(r.line) for r in p.mechanism.reactions]
+    (three,) = (line for line in lines if f"{names[0]}f" in line)
+    assert three.endswith(f" ({names[0]}f: C is the only collider; {names[1]}f: D2 is the only collider, so its rate is 0 here)")
+    (reverse,) = (line for line in lines if f"{names[3]}r" in line)
+    assert "collider" not in reverse
+
+
+def test_the_claim_about_a_pressure_is_the_one_that_a_witness_refutes():
+    assert check.WITNESS_CLAIM.startswith("k(T, P) <= F k_lim(T) at every T in the range")
+    assert "REFUTED: this is false, for at the point given k(T, P) > F k_lim(T)." in check.WITNESS_CLAIM
