@@ -1,4 +1,6 @@
-"""experiments/survey1/compare_grid.py: a peak that both grids miss, the data at a Tmid, and the printed pressures of a PLOG line."""
+"""experiments/survey1/compare_grid.py: a peak that both grids miss, the data at a Tmid, the printed
+pressures of a PLOG line, and the committed comparison."""
+import json
 import math
 import sys
 from fractions import Fraction as F
@@ -13,6 +15,29 @@ import compare_grid as grids  # noqa: E402
 
 THREE, FIFTY = (ranges["500-2000"] for ranges in grids.GRIDS.values())
 JUMP = "H   1", [2.5, 0, 0, 0, 0, 0, 2.5], FLAT  # g/RT of this species changes by 2.5 at 1000 K
+
+
+def test_the_committed_comparison_is_about_the_published_results():
+    found = grids.load()
+    assert list(found) == list(grids.MECHANISMS)
+    for key, result in found.items():
+        published = json.loads((grids.RESULTS / f"{key}.json").read_text(encoding="utf-8"))["collision"]
+        for name in grids.RANGES:
+            stored = {"base set": published[name], "transport entries differ": published[name]["transport entries differ"]}
+            for part in grids.PARTS:
+                for grid in grids.GRIDS:
+                    for f, n in result[name][part][grid].items():
+                        assert n["certified"] == sum(row["verdicts"][f] == "REFUTED" for row in stored[part]["exceeding"])
+                        assert n["certified"] == n["found"] + len(n["missed"]) and n["only the grid"] == []
+
+
+def test_the_note_has_the_tables_and_the_counts():
+    text = grids.NOTE.read_text(encoding="utf-8")
+    assert grids.filled(text) == text and all(f"<!-- table {name} -->\n|" in text for name in grids.tables())
+    missed = {(grid, name, f): sum(len(result[name][part][grid][f]["missed"]) for result in grids.load().values() for part in grids.PARTS)
+              for grid in grids.GRIDS for name in grids.RANGES for f in ("1", "10")}
+    assert missed == {**{(g, n, f): 0 for g, n, f in missed}, ("three temperatures", "500-2000", "1"): 1,
+                      ("three temperatures", "300-2500", "1"): 5, ("three temperatures", "300-2500", "10"): 1}
 
 
 def test_the_grids():

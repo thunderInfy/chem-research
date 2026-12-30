@@ -40,6 +40,11 @@ direction is never VERIFIED.
 
 ## Rates against the collision limit, 500-2000 K
 
+A plain floating-point grid of three temperatures (500, 1000 and 2000 K) finds all 56 directions above 10 k_lim on this range: the
+55 of the base set and the one with transport entries that differ. A grid every 50 K finds every direction above 1, 2, 10 or 100
+k_lim, here and on 300-2500 K. The certificate adds that nothing between the samples was left out, and the bounds
+([the comparison](#what-a-plain-grid-of-temperatures-finds)).
+
 Each cell gives the number of directions REFUTED at F = 1 / 2 / 10 / 100, of the number tested. The rest are VERIFIED.
 "High-pressure limit" is the printed kinf(T) of a falloff line, not the rate at any pressure ([correction](#correction-29-december-2026-falloff-lines)).
 "Not tested" counts directions too, those of falloff lines included; the reasons are in the next table. PLOG lines have a column
@@ -84,6 +89,79 @@ largest k_lim of any choice of entries, as in the survey. Every missed direction
 entries that differ), since almost all certificates name an end of the range as their temperature. Grid (b) misses very few at F = 1. No direction is above F
 only on a grid. If so, the certificate gives few findings that a grid does not give. What it adds is then the proof that nothing
 lies between the samples, and the bounds.
+
+**What came out** (30 December 2026, one run). Each cell gives the number of directions REFUTED by the certificate / missed by grid (a) / missed by
+grid (b). On 500-2000 K:
+
+<!-- table grid 500-2000 -->
+| Mechanism | F = 1 | F = 2 | F = 10 | F = 100 |
+| --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 4 / 0 / 0 | 3 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 |
+| San Diego mechanism | 2 / 0 / 0 | 2 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 |
+| FFCM-1 | 1 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| GRI-Mech 3.0 | 3 / 0 / 0 | 2 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| LLNL ethanol (Marinov) | 5 / 0 / 0 | 5 / 0 / 0 | 3 / 0 / 0 | 1 / 0 / 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 26 / 0 / 0 | 19 / 0 / 0 | 11 / 0 / 0 | 11 / 0 / 0 |
+| JetSurF 2.0 | 20 / 0 / 0 | 14 / 0 / 0 | 8 / 0 / 0 | 5 / 0 / 0 |
+| LLNL n-heptane 3.1 | 27 / 0 / 0 | 20 / 0 / 0 | 6 / 0 / 0 | 2 / 0 / 0 |
+| AramcoMech 3.0 | 33 / 0 / 0 | 24 / 0 / 0 | 11 / 0 / 0 | 6 / 0 / 0 |
+| LLNL iso-octane 3 | 39 / 0 / 0 | 32 / 0 / 0 | 9 / 0 / 0 | 2 / 0 / 0 |
+| CRECK C1-C16 high temperature | 13 / 0 / 0 | 7 / 0 / 0 | 5 / 0 / 0 | 2 / 0 / 0 |
+| **all 13** | 175 / 0 / 0 | 129 / 0 / 0 | 55 / 0 / 0 | 30 / 0 / 0 |
+| **all 13, transport entries differ** | 7 / 1 / 0 | 3 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 |
+| **both together** | 182 / 1 / 0 | 132 / 0 / 0 | 56 / 0 / 0 | 30 / 0 / 0 |
+<!-- end -->
+
+On 300-2500 K:
+
+<!-- table grid 300-2500 -->
+| Mechanism | F = 1 | F = 2 | F = 10 | F = 100 |
+| --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 0 / 0 | 2 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 7 / 0 / 0 | 4 / 0 / 0 | 2 / 0 / 0 | 2 / 0 / 0 |
+| San Diego mechanism | 9 / 0 / 0 | 8 / 0 / 0 | 4 / 0 / 0 | 3 / 0 / 0 |
+| FFCM-1 | 4 / 0 / 0 | 1 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| GRI-Mech 3.0 | 4 / 0 / 0 | 2 / 0 / 0 | 2 / 0 / 0 | 0 / 0 / 0 |
+| LLNL ethanol (Marinov) | 8 / 0 / 0 | 6 / 1 / 0 | 5 / 1 / 0 | 4 / 0 / 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 40 / 0 / 0 | 30 / 0 / 0 | 21 / 0 / 0 | 15 / 0 / 0 |
+| JetSurF 2.0 | 25 / 1 / 0 | 18 / 0 / 0 | 14 / 0 / 0 | 11 / 0 / 0 |
+| LLNL n-heptane 3.1 | 34 / 0 / 0 | 28 / 0 / 0 | 22 / 0 / 0 | 16 / 0 / 0 |
+| AramcoMech 3.0 | 59 / 1 / 0 | 45 / 2 / 0 | 24 / 0 / 0 | 16 / 0 / 0 |
+| LLNL iso-octane 3 | 46 / 0 / 0 | 40 / 0 / 0 | 35 / 0 / 0 | 24 / 0 / 0 |
+| CRECK C1-C16 high temperature | 31 / 2 / 0 | 23 / 2 / 0 | 11 / 0 / 0 | 6 / 0 / 0 |
+| **all 13** | 271 / 4 / 0 | 207 / 5 / 0 | 140 / 1 / 0 | 97 / 0 / 0 |
+| **all 13, transport entries differ** | 19 / 1 / 0 | 15 / 0 / 0 | 7 / 0 / 0 | 3 / 0 / 0 |
+| **both together** | 290 / 5 / 0 | 222 / 5 / 0 | 147 / 1 / 0 | 100 / 0 / 0 |
+<!-- end -->
+
+- **Grid (b), every 50 K, misses nothing**, at any F and on both ranges. We expected a few misses at F = 1.
+- **Grid (a), three temperatures, finds all 56 directions above 10 k_lim on 500-2000 K**, as expected. On that range it misses one
+  direction at F = 1. On 300-2500 K it misses eight directions at one F or more, one of them above 10 k_lim: 308f of LLNL ethanol.
+- No direction is above F only on a grid, so there is nothing to explain there.
+
+Every direction that a grid misses, with the certified lower bound at its temperature (rounded to 1 K) and the largest ratio on the grid:
+
+<!-- table grid missed -->
+| Mechanism | Range, K | Direction | Lines | Certified, at least | Three temperatures | Every 50 K |
+| --- | --- | --- | --- | --- | --- | --- |
+| LLNL ethanol (Marinov) | 300-2500 | `c2h3+ch3=>c3h6` | 308f | 10.66 at 528 K | F = 2, 10: 1.1407 at 1000 K | finds it |
+| JetSurF 2.0 | 300-2500 | `C5H8-13+H=>PXC5H9` | 2092r | 1.633 at 408 K | F = 1: 0.78266 at 300 K | finds it |
+| AramcoMech 3.0 | 300-2500 | `CH3+NC3H7(+M)=>C4H10(+M)` | 3563r | 4.363 at 496 K | F = 1, 2: 0.86323 at 300 K | finds it |
+| AramcoMech 3.0 | 300-2500 | `2 C3H5-A=>C6H101-5` | 6534r | 2.074 at 482 K | F = 2: 1.7457 at 300 K | finds it |
+| CRECK C1-C16 high temperature | 500-2000 | `C2H5+OH=>C2H5OH` [transport entries differ] | 1076r | 1.109 at 819 K | F = 1: 0.93152 at 1000 K | finds it |
+| CRECK C1-C16 high temperature | 300-2500 | `CH3+NC3H7(+M)=>NC4H10(+M)` | 2197r | 1.69 at 547 K | F = 1: 0.41034 at 1000 K | finds it |
+| CRECK C1-C16 high temperature | 300-2500 | `C6H4OH+O2=>OOC6H4OH` | 19443f | 3.552 at 447 K | F = 1, 2: 0.10642 at 300 K | finds it |
+| CRECK C1-C16 high temperature | 300-2500 | `2 C3H5-A=>DIALLYL` | 17392r | 2.025 at 485 K | F = 2: 1.6703 at 300 K | finds it |
+| CRECK C1-C16 high temperature | 300-2500 | `C2H5+OH=>C2H5OH` [transport entries differ] | 1076r | 1.109 at 819 K | F = 1: 0.93152 at 1000 K | finds it |
+<!-- end -->
+
+So for these 13 files the certificate gives no finding that a grid every 50 K does not give. What it adds is the proof that nothing
+lies between the samples, a bound at an exact temperature, and VERIFIED for the other directions, which no grid can give. That a grid
+every 50 K was enough is known only after the comparison. It is no general rule: `tests/test_compare_grid.py` has a rate constant
+that reaches 1.005 k_lim at 525 K and is below k_lim at every multiple of 50 K. The comparison is about directions, not about the sums over all channels of a pair.
 
 ## Not tested, by reason
 
@@ -935,6 +1013,8 @@ The last 0 says little: no line of these files ends in `&`, so the form with a c
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/author_table.py --write        # notes/author-table.md and its data files
     uv run --locked python experiments/survey1/compare_recompute.py --rerun      # its rows against the recomputation by another model
+    uv run --locked python experiments/survey1/compare_grid.py         # two plain grids in floats, about 3 minutes; results/compare_grid.json
+    uv run --locked python experiments/survey1/compare_grid.py --write # its tables in this note
     uv run --locked python experiments/survey1/not_tested.py --write   # directions and lines not compared, by reason; results/not_tested.json
     uv run --locked python experiments/survey1/raw_lines.py --write    # HV and column 80 in the raw text; results/raw_lines.json
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file

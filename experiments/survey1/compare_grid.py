@@ -143,7 +143,7 @@ def missed_table(found):
                     cells = [f"F = {', '.join(f for f, _ in misses[g])}: {misses[g][0][1]['largest on the grid']:.5g} at "
                              f"{misses[g][0][1]['at T']} K" if g in misses else "finds it" for g in GRIDS]
                     rows.append([MECHANISMS[key][0], name, f"`{e['direction']}`" + (" [transport entries differ]" if part != "base set" else ""),
-                                 channels.replace("+", " + "), f"{below(Fraction(low['low']), '.4g')} at {round(float(low['T']))} K", *cells])
+                                 channels.replace("+", " + "), f"{below(Fraction(low['low']), '.4g')} at {round(Fraction(low['T']))} K", *cells])
     return markdown(["Mechanism", "Range, K", "Direction", "Lines", "Certified, at least", "Three temperatures", "Every 50 K"], rows)
 
 
