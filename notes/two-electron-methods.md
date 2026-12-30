@@ -76,7 +76,7 @@ We wrote down what we expected before the run ([list](../experiments/twoel_metho
 
 ## Limits
 
-- Three systems, one distance, one tolerance. This is no ranking of functionals and says nothing about other molecules.
+- Three systems, one distance, one tolerance. This is no ranking of functionals and says nothing about other molecules. The same comparison for He + H⁺ → HeH⁺ is in [`hehp-methods.md`](hehp-methods.md).
 - The [float] limits are estimates without an error bound: exponential in X for HF and functionals, X⁻³ for the correlation part of MP2 and FCI. For He the FCI estimate falls about 0.08 mHa below our proven lower bound, so it is off by at least that much.
 - Li has no aug-cc-pV5Z set in PySCF 2.15.1. Those nine rows failed. We did not take the set from elsewhere.
 - FCI for H₂ in aug-cc-pV5Z is CCSD, which is the same for two electrons. In the 22 cases where we ran both they differ by at most 3·10⁻¹⁰ Ha.
