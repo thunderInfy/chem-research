@@ -2,6 +2,8 @@
 
 Work in progress; nothing here is peer reviewed. `tests/test_claims.py` compares this page with the code: the names of the claims, the list of checkers, the files each checker runs, the outside packages and the links. It cannot check whether the sentences are true.
 
+What failed, the mistakes we corrected and the open mathematical questions are in the [research ledger](ledger.md).
+
 ## What the answers mean
 
 Most results here are made by two programs. A search finds a certificate, a file of numbers. A checker reads the certificate and decides whether it proves the claim.

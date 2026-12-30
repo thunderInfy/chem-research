@@ -9,6 +9,7 @@ Work in progress; nothing here is peer reviewed.
 - `VERIFIED`: the claim holds under the listed assumptions. `REFUTED`: it is false under the same assumptions. `UNKNOWN`: neither was proved.
 - REFUTED is about the claim as worded. It does not say that a mechanism or a method is wrong. Some programs give an interval and no verdict.
 - **[notes/claims.md](notes/claims.md) lists every kind of claim:** what it says, which program decides it, what you have to trust, and who has read the proof.
+- [notes/ledger.md](notes/ledger.md) lists what failed, the mistakes we corrected, and what we cannot prove.
 - Search and checker read a chemistry file with the same reader, so a misread file goes unnoticed by both. This happened: the reader dropped a reaction that
   starts with a species named SPEC or SPECIES. Repaired on 29 December 2026; the survey and the ignition certificates were checked again, and no verdict changed.
 
