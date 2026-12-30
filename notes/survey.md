@@ -66,6 +66,25 @@ of their own: VERIFIED there means at every pressure, REFUTED means at one print
 The last column counts the REFUTED verdicts, at the same four factors, that would not hold for every set of numbers that
 rounds to the printed digits. They hold for the numbers as printed.
 
+### What a plain grid of temperatures finds
+
+What does the certificate find that a few temperatures and floating-point numbers do not? `experiments/survey1/compare_grid.py`
+compares the two. The rules and the expectations below were written down and committed before the first run.
+
+**Rules.** All 13 mechanisms, both ranges, F = 1, 2, 10 and 100. Files, parser, first card of a repeated species, tested
+directions, groups of DUPLICATE lines of one form, k_lim halved for A + A, the printed kinf(T) of a falloff line and the printed
+pressures of a PLOG line are those of the survey. Only the search over T differs: k/k_lim is computed in floats at the
+temperatures of a grid, and the largest value is compared with F. At a Tmid the data below it count. The grids are
+(a) 500, 1000 and 2000 K, on the wide range 300, 1000 and 2500 K; (b) every 50 K, both ends included. Any other grid would be
+marked as added later. "Missed" means REFUTED by the certificate but not above F at any temperature of the grid. "Only the grid"
+means above F on the grid but not REFUTED. The directions with transport entries that differ are counted apart, with the
+largest k_lim of any choice of entries, as in the survey. Every missed direction is listed.
+
+**Expected, not run.** Grid (a) finds all 56 directions above 10 k_lim on 500-2000 K (55 of the base set and one with transport
+entries that differ), since almost all certificates name an end of the range as their temperature. Grid (b) misses very few at F = 1. No direction is above F
+only on a grid. If so, the certificate gives few findings that a grid does not give. What it adds is then the proof that nothing
+lies between the samples, and the bounds.
+
 ## Not tested, by reason
 
 <!-- table not tested 500-2000 -->
