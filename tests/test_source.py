@@ -207,7 +207,7 @@ ENTRY = """species:
     ("composition:", "komposition:", "field composition: missing"),
     ("{H: 1}", "[H]", "field composition: expected a mapping"),
     ("{H: 1}", "{H: [1]}", "field composition: expected a value"),
-    ("{H: 1}", "{H: x}", "field composition: expected a whole number of H, found 'x'")])
+    ("{H: 1}", "{H: x}", "field composition: expected a whole number of H, not one with more than 100 digits, found 'x'")])
 def test_an_unusable_yaml_file_is_one_line(tmp_path, monkeypatch, capsys, old, new, reason):
     file = tmp_path / "thermo.yaml"
     monkeypatch.setitem(PROGRAMS, "__main__.py", (("thermo.yaml",), ()))
