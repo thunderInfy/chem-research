@@ -39,7 +39,8 @@ u is a trial function in S and in the domain of H, |u| = 1, E = ⟨u, Hu⟩, r =
 harm as long as it lies above ρ, which ρ ≤ λ₂ includes. The number ρ must be *known*.
 
 **Lehmann-Maehly** [proven, textbook]. Same hypotheses for a whole space of trial functions with matrices S, H, H² of 1, H, H². If ρ lies above exactly one Ritz value and
-ρ ≤ λ₂, then λ₁ ≥ ρ + κ, κ the negative eigenvalue of (H² − 2ρH + ρ²S)x = κ(H − ρS)x. This is Temple's bound for the best u in the space. Goerisch's form replaces H² by
+ρ ≤ λ₂, then λ₁ ≥ ρ + κ, κ the negative eigenvalue of (H² − 2ρH + ρ²S)x = κ(H − ρS)x. (Added 2026-12-30: this needs linearly independent trial functions and H − ρ injective on their span. An eigenvector of H at ρ in the span
+makes both sides zero for every κ; such directions have to be removed first.) This is Temple's bound for the best u in the space. Goerisch's form replaces H² by
 quantities that are easier to compute; it needs the same ρ.
 
 **Pollak-Martinazzo** [literature]. Uses the Ritz values and their variances. It borders the diagonal matrix of Ritz values with one more row, built so that the unknown λ₁ is an
@@ -117,7 +118,8 @@ denominator of one electron. The integrals that occur are polynomial × exp(−2
 
 - *Plain Temple:* q = −2 occurs. The angular average leads to elliptic-type integrals. We found no closed form, so for this route point (ii) is open.
 - *Weighted bound:* q ≥ −1. For even q the angular average is a polynomial, and the rest is closed (logarithms and E₁). For odd q, write r12^q = r12^(2k)/r12 and expand 1/r12 in Neumann's series. The
-  series *stops*, because one electron enters without a denominator: its η-integral is that of a polynomial against P_l^m, zero for large l. The integral over ξ2 is then elementary up to E₁, and one integral over ξ1 is left, of polynomials × logarithms ×
+  series *stops*, because one electron enters without a denominator: its η-integral is the moment ∫(1 − η²)^m P_l^(m)(η) η^d dη, with the ordinary m-th derivative P_l^(m), zero for l > m + d (corrected 2026-12-30; we had written
+  "a polynomial against P_l^m", which does not vanish for large l in general if m > 0). The integral over ξ2 is then elementary up to E₁, and one integral over ξ1 is left, of polynomials × logarithms ×
   exponentials × E₁. FLINT's `acb.integral` encloses such integrals.
 
 We tried the last step (`h2_integral.py`, m = 0): for four integrals of low degree the radii are below 1e-26 on numbers of order 0.1,
