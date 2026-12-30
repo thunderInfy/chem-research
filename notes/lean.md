@@ -57,16 +57,17 @@ The task was the bounded or finite-dimensional case; this is more general, as V 
     lake build --wfail
     lake env lean CheckAxioms.lean
 
-Lean 4.30.0-rc1 and Mathlib v4.30.0-rc1 are pinned, the commit in `lake-manifest.json`. Measured on our shared machine, load 13 to 16:
+Lean 4.30.0-rc1 and Mathlib v4.30.0-rc1 are pinned, the commit in `lake-manifest.json`. Measured on 30 December 2026 in a fresh clone of the branch, these commands as printed, two cores of a shared machine with load about 12:
 
 | | |
 |---|---|
-| once: Mathlib's source; its compiled files, only what we import | 4 min 47 s; 2 min 16 s |
-| **our own files, from nothing** | **80 s** in three calls in turn, 65 CPU s |
-| memory | 3.9 GB in the largest process, mapped files of Mathlib included |
-| disk | 3.7 GB in `lean/.lake`, 0.2 GB in `cache/`, not in git; the toolchain was installed already |
-| lines | 562: P1 54, P2 148, P8 170, P5 170, axioms 20 |
-| work | about half an hour of one AI agent; the files were written after 13 minutes |
+| once: Mathlib's source and its compiled files, only what we import (3336 files) | 4 min 0 s |
+| **our own files, from nothing** | **3 min 6 s**, 135 CPU s |
+| the axioms of all 143 theorems in our files, `CheckAxioms.lean` | 18 s |
+| memory | 3.95 GB in the largest process, mapped files of Mathlib included |
+| disk | 3.8 GB in `lean/.lake`, 0.2 GB in `cache/`, not in git; the toolchain was installed already |
+| lines | 1278: P1 54, P2 148, P7 701, P8 170, P5 170, axioms 35 |
+| work | about half an hour of one AI agent for the first four files; P7 less than half an hour more, with the test and the workflow made in the same time |
 
 **What the rest would cost [our estimates].** Hours are of an AI agent. They assume that analysis goes several times slower per line than the algebra here, and can be wrong by a factor of 3.
 
