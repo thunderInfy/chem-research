@@ -1,0 +1,130 @@
+What is computed: fcc-helium, an upper bound; grid (14, 14, 14), 104 of 104 orbits, trial cutoff |K|^2 <= 832 u, W cut at |G|^2 <= 1248 u, u = 0.7209353105 Ry (rounded)
+  - fcc helium, a = 7.4 bohr; per primitive cell 1 atom, 2 electrons, 1 doubly occupied band;
+  - E: the energy per primitive cell, in Ry; potential: GTH-PADE-q2 for He, local part, Z = 2, r_loc = 0.2 bohr, C1 = -9.11202340 Ha, C2 = 1.69836797 Ha;
+  - left out of E: the ion-ion (Ewald) energy, and the finite rest of the local potential at G = 0. E cannot be compared with a total energy.
+  - versions, part of the key: python 3.12.15, numpy 2.5.5, scipy 1.18.1, python-flint 0.9.0
+What is assumed, not proven:
+  - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
+  - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
+  - theorem 3 of notes/explicit-trial-state.md, numpy's integer arithmetic, python-flint, Python;
+  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+This is a model. It is not the energy of the real crystal.
+key 2d221be717fcdf3b4a36a5493090f8f491b3065f8b0f60982022a5d688745e76
+orbit 0 n (0, 0, 0) size 1: 25125 waves, 3.7 CPU s
+orbit 1 n (0, 0, 1) size 8: 25179 waves, 3.5 CPU s
+orbit 2 n (0, 0, 2) size 8: 25173 waves, 3.5 CPU s
+orbit 3 n (0, 0, 3) size 8: 25182 waves, 3.5 CPU s
+orbit 4 n (0, 0, 4) size 8: 25143 waves, 3.5 CPU s
+orbit 5 n (0, 0, 5) size 8: 25105 waves, 3.5 CPU s
+orbit 6 n (0, 0, 6) size 8: 25135 waves, 3.5 CPU s
+orbit 7 n (0, 0, 7) size 4: 25108 waves, 3.5 CPU s
+orbit 8 n (0, 1, 1) size 6: 25173 waves, 3.3 CPU s
+orbit 9 n (0, 1, 2) size 24: 25177 waves, 3.2 CPU s
+orbit 10 n (0, 1, 3) size 24: 25147 waves, 3.4 CPU s
+orbit 11 n (0, 1, 4) size 24: 25151 waves, 3.4 CPU s
+orbit 12 n (0, 1, 5) size 24: 25132 waves, 3.5 CPU s
+orbit 13 n (0, 1, 6) size 24: 25135 waves, 3.4 CPU s
+orbit 14 n (0, 1, 7) size 24: 25142 waves, 3.5 CPU s
+orbit 15 n (0, 1, 8) size 24: 25141 waves, 3.4 CPU s
+orbit 16 n (0, 1, 9) size 24: 25126 waves, 3.5 CPU s
+orbit 17 n (0, 1, 10) size 24: 25139 waves, 3.4 CPU s
+orbit 18 n (0, 1, 11) size 24: 25141 waves, 3.4 CPU s
+orbit 19 n (0, 1, 12) size 24: 25148 waves, 3.4 CPU s
+orbit 20 n (0, 1, 13) size 12: 25169 waves, 3.3 CPU s
+orbit 21 n (0, 2, 2) size 6: 25133 waves, 3.3 CPU s
+orbit 22 n (0, 2, 3) size 24: 25164 waves, 3.3 CPU s
+orbit 23 n (0, 2, 4) size 24: 25129 waves, 3.3 CPU s
+orbit 24 n (0, 2, 5) size 24: 25117 waves, 3.4 CPU s
+orbit 25 n (0, 2, 6) size 24: 25118 waves, 3.2 CPU s
+orbit 26 n (0, 2, 7) size 24: 25140 waves, 3.5 CPU s
+orbit 27 n (0, 2, 8) size 24: 25146 waves, 3.4 CPU s
+orbit 28 n (0, 2, 9) size 24: 25142 waves, 3.6 CPU s
+orbit 29 n (0, 2, 10) size 24: 25118 waves, 3.5 CPU s
+orbit 30 n (0, 2, 11) size 24: 25164 waves, 3.4 CPU s
+orbit 31 n (0, 2, 12) size 12: 25149 waves, 3.4 CPU s
+orbit 32 n (0, 3, 3) size 6: 25165 waves, 3.4 CPU s
+orbit 33 n (0, 3, 4) size 24: 25170 waves, 3.4 CPU s
+orbit 34 n (0, 3, 5) size 24: 25143 waves, 3.4 CPU s
+orbit 35 n (0, 3, 6) size 24: 25115 waves, 3.3 CPU s
+orbit 36 n (0, 3, 7) size 24: 25142 waves, 3.5 CPU s
+orbit 37 n (0, 3, 8) size 24: 25153 waves, 5.0 CPU s
+orbit 38 n (0, 3, 9) size 24: 25151 waves, 5.7 CPU s
+orbit 39 n (0, 3, 10) size 24: 25123 waves, 5.7 CPU s
+orbit 40 n (0, 3, 11) size 12: 25160 waves, 5.8 CPU s
+orbit 41 n (0, 4, 4) size 6: 25169 waves, 4.0 CPU s
+orbit 42 n (0, 4, 5) size 24: 25139 waves, 3.5 CPU s
+orbit 43 n (0, 4, 6) size 24: 25119 waves, 3.6 CPU s
+orbit 44 n (0, 4, 7) size 24: 25113 waves, 3.5 CPU s
+orbit 45 n (0, 4, 8) size 24: 25139 waves, 3.4 CPU s
+orbit 46 n (0, 4, 9) size 24: 25136 waves, 3.6 CPU s
+orbit 47 n (0, 4, 10) size 12: 25092 waves, 3.5 CPU s
+orbit 48 n (0, 5, 5) size 6: 25113 waves, 3.5 CPU s
+orbit 49 n (0, 5, 6) size 24: 25102 waves, 3.5 CPU s
+orbit 50 n (0, 5, 7) size 24: 25090 waves, 3.5 CPU s
+orbit 51 n (0, 5, 8) size 24: 25090 waves, 3.5 CPU s
+orbit 52 n (0, 5, 9) size 12: 25122 waves, 3.5 CPU s
+orbit 53 n (0, 6, 6) size 6: 25088 waves, 3.4 CPU s
+orbit 54 n (0, 6, 7) size 24: 25114 waves, 3.4 CPU s
+orbit 55 n (0, 6, 8) size 12: 25126 waves, 3.4 CPU s
+orbit 56 n (0, 7, 7) size 3: 25092 waves, 3.4 CPU s
+orbit 57 n (1, 2, 3) size 24: 25158 waves, 3.5 CPU s
+orbit 58 n (1, 2, 4) size 48: 25156 waves, 3.9 CPU s
+orbit 59 n (1, 2, 5) size 48: 25144 waves, 5.0 CPU s
+orbit 60 n (1, 2, 6) size 48: 25128 waves, 3.4 CPU s
+orbit 61 n (1, 2, 7) size 48: 25135 waves, 3.5 CPU s
+orbit 62 n (1, 2, 8) size 24: 25140 waves, 3.5 CPU s
+orbit 63 n (1, 3, 4) size 24: 25162 waves, 3.5 CPU s
+orbit 64 n (1, 3, 5) size 48: 25137 waves, 3.5 CPU s
+orbit 65 n (1, 3, 6) size 48: 25132 waves, 3.5 CPU s
+orbit 66 n (1, 3, 7) size 48: 25130 waves, 3.4 CPU s
+orbit 67 n (1, 3, 8) size 48: 25142 waves, 3.3 CPU s
+orbit 68 n (1, 3, 9) size 48: 25140 waves, 3.4 CPU s
+orbit 69 n (1, 3, 10) size 48: 25123 waves, 3.6 CPU s
+orbit 70 n (1, 3, 11) size 48: 25124 waves, 3.6 CPU s
+orbit 71 n (1, 3, 12) size 24: 25143 waves, 3.6 CPU s
+orbit 72 n (1, 4, 5) size 24: 25149 waves, 3.5 CPU s
+orbit 73 n (1, 4, 6) size 48: 25128 waves, 3.5 CPU s
+orbit 74 n (1, 4, 7) size 48: 25119 waves, 3.5 CPU s
+orbit 75 n (1, 4, 8) size 48: 25133 waves, 3.5 CPU s
+orbit 76 n (1, 4, 9) size 48: 25151 waves, 3.7 CPU s
+orbit 77 n (1, 4, 10) size 48: 25120 waves, 3.5 CPU s
+orbit 78 n (1, 4, 11) size 24: 25130 waves, 3.5 CPU s
+orbit 79 n (1, 5, 6) size 24: 25117 waves, 3.5 CPU s
+orbit 80 n (1, 5, 7) size 48: 25113 waves, 3.5 CPU s
+orbit 81 n (1, 5, 8) size 48: 25115 waves, 3.4 CPU s
+orbit 82 n (1, 5, 9) size 48: 25130 waves, 3.5 CPU s
+orbit 83 n (1, 5, 10) size 24: 25119 waves, 4.4 CPU s
+orbit 84 n (1, 6, 7) size 24: 25096 waves, 3.5 CPU s
+orbit 85 n (1, 6, 8) size 48: 25100 waves, 3.4 CPU s
+orbit 86 n (1, 6, 9) size 24: 25114 waves, 3.4 CPU s
+orbit 87 n (1, 7, 8) size 12: 25106 waves, 3.4 CPU s
+orbit 88 n (2, 4, 6) size 24: 25128 waves, 3.5 CPU s
+orbit 89 n (2, 4, 7) size 48: 25124 waves, 3.4 CPU s
+orbit 90 n (2, 4, 8) size 48: 25148 waves, 3.4 CPU s
+orbit 91 n (2, 4, 9) size 24: 25150 waves, 3.5 CPU s
+orbit 92 n (2, 5, 7) size 24: 25126 waves, 3.4 CPU s
+orbit 93 n (2, 5, 8) size 48: 25125 waves, 3.4 CPU s
+orbit 94 n (2, 5, 9) size 48: 25140 waves, 3.5 CPU s
+orbit 95 n (2, 5, 10) size 48: 25131 waves, 3.4 CPU s
+orbit 96 n (2, 5, 11) size 24: 25124 waves, 3.4 CPU s
+orbit 97 n (2, 6, 8) size 24: 25115 waves, 3.4 CPU s
+orbit 98 n (2, 6, 9) size 48: 25105 waves, 3.4 CPU s
+orbit 99 n (2, 6, 10) size 24: 25112 waves, 3.4 CPU s
+orbit 100 n (2, 7, 9) size 12: 25118 waves, 3.4 CPU s
+orbit 101 n (3, 6, 9) size 24: 25098 waves, 3.3 CPU s
+orbit 102 n (3, 6, 10) size 24: 25130 waves, 3.5 CPU s
+orbit 103 n (3, 7, 10) size 12: 25096 waves, 3.4 CPU s
+Parts of the bound in Ry, for information only: rounded to nearest, NOT bounds.
+  levels             -3.0343740666e-01
+  second order       +4.6596820672e-11
+  fourth order       +9.7794316189e-06
+  rounding of W      +9.2818449840e-10
+  - D(rho*, rho*)/2  -1.1023842298e+00
+  density            +1.8652161211e-06
+  tail of V          +1.8219211283e-10
+  |rho_2 - rho*|     +2.2424853793e-03 (scaled)
+  2 c_w theta        +3.2252865564e-05 (scaled)
+orbits from an existing log, not computed again: 0; computed in this run: 104
+CPU time of all orbits 371 s, peak memory 236 MB
+PROVEN, given the assumptions above: E <= -1.40580999 Ry per cell
+  exactly: -424879998805944591829687/302231454903657293676544
