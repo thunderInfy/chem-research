@@ -263,7 +263,49 @@ def ends(m):
     return m.near(F(1, 2), F("-2.9")) == F("-0.9") and all(0 <= exact - got < F(2, 10**12) for exact, got in values)
 
 
-CHECKS = by_hand, ends
+PLANTED = {                                                                         # points (R, L), what is left for the minimisers; top = -1; the radii have few decimals
+    "across the distance 2": ([(1, "-3/4"), (2, -1), (4, "-15/16")], ("3/2", 3)),    # excluded: (1/2, 3/2) and (3, 5)
+    "a bound below top": ([(1, "-3/4"), (2, -2), (4, "-15/16")], ("3/2", 3)),
+    "two pieces": ([(1, "-3/4"), (2, "-99/100"), (4, "-15/16")], ("3/2", 3)),        # and (9/5, 11/5), between the two pieces
+    "one piece": ([(1, "-3/4"), (2, "-21/25"), (4, "-15/16")], ("14/5", 3)),         # and (6/5, 14/5)
+    "a single R is left, and a piece": ([(1, "-3/4"), (2, "-15/16"), (4, "-91/100")], ("3/2", "14/5")),     # and (3/2, 5/2), open
+    "beyond the next distance": ([(1, 0), ("3/2", -2), (4, "-15/16")], (2, 3)),      # (0, 2) from the first one
+    "a positive bound counts as 0": ([(1, 5), (2, -1), (4, "-15/16")], (2, 3)),
+    "1/R^2 - 2/R, lowest at 1": ([(R, 1 / F(R)**2 - 2 / F(R)) for R in ("3/5", "9/10", "6/5", 3)], (1, 1)),
+    "left end equal to top": ([(1, -1), (2, "-3/4"), (4, "-3/4")], None),
+    "right end equal to top": ([(1, "-3/4"), (2, "-3/4"), (4, -1)], None),
+    "right end below top": ([(1, "-3/4"), (2, "-3/4"), (4, -2)], None),
+    "everything is excluded": ([(1, 0), (4, "-7/16")], ArithmeticError),             # (0, 2) and (1, 7)
+}
+
+
+def planted(m):
+    """bond, where one can do it by hand; and with a radius that is not rational: (R - 1)^2 < 1/2 is excluded, and no more."""
+    for points, want in PLANTED.values():
+        try:
+            got = m.bond([(F(R), F(L)) for R, L in points], F(-1))
+        except ArithmeticError:
+            got = ArithmeticError
+        if got != (tuple(map(F, want)) if type(want) is tuple else want):
+            return False
+    a, b = m.bond([(F(1), F(-1, 2)), (F(4), F(-15, 16))], F(-1))
+    return b == 3 and F(1, 2) - F(1, 10**5) < (a - 1)**2 <= F(1, 2)
+
+
+def bond_line(m):
+    """The interval in the report, from the bounds with 9 decimals: outside the exact one by less than a unit of the 4th decimal."""
+    points = [(F(R), F(PROVEN[file][0])) for R, _, file in POINTS]
+    top = F(PROVEN["h2-R1.4.json"][1])
+    a, b = quick.bond([(F(LIST["left"]), F(-7, 10)), *points, (F(LIST["right"]), F("-1.172"))], top)
+    try:
+        lines = [line for line in m.report([str(FOLDER / "h2-depth.json")])[1].splitlines() if "every R where it is taken" in line]
+    except ArithmeticError:
+        return False
+    low, high = map(F, re.fullmatch(r".* lies in (\d\.\d{4}) <= R <= (\d\.\d{4}) bohr \(proof: notes/h2-bond-length.md\)", *lines).groups())
+    return low <= a < low + F(1, 10**4) and high - F(1, 10**4) < b <= high
+
+
+CHECKS = by_hand, ends, planted, bond_line
 
 
 @pytest.mark.parametrize("check", CHECKS)
@@ -272,13 +314,21 @@ def test_checker(check):
 
 
 @pytest.mark.parametrize("changes, noticed_by", [
-    ([("return *min(*chords,", "return *max(*chords,")], {by_hand}),
+    ([("return *min(*chords,", "return *max(*chords,")], {by_hand, bond_line}),      # the lower bound is then above top
     ([("R2**2 * L2 - R1**2 * L1", "R2 * L2 - R1 * L1"), ("A = R1**2 * L1", "A = R1 * L1")], {by_hand}),
     ([("if A > 0 and 1 / R2 < -B / (2 * A) < 1 / R1:", "if A > 0:")], {by_hand}),
     ([("if A > 0 and 1 / R2 < -B / (2 * A) < 1 / R1:", "if False:")], {by_hand}),
     ([(", 12)[0])", ", 12)[1])")], {ends}),
     ([("return helium + 1 / R", "return helium + 2 / R")], {ends}),
-], ids=["max over the pieces", "R E0 is not concave", "minimum outside the piece", "ends of the piece alone", "P7 rounded up", "P3"])
+    ([("{down(ends[0], 4)} <= R <= {up(ends[1], 4)}", "{up(ends[0], 4)} <= R <= {down(ends[1], 4)}")], {bond_line}),
+    ([("isqrt(floor(square * 10**12))", "isqrt(floor(square * 10**12)) + 1")], {planted, bond_line}),
+    ([("min(L, 0) / top", "L / top")], {planted}),
+    ([("(1 - min(L, 0) / top)", "(1 - min(L, 0) / top) * 2")], {planted, bond_line}),
+    ([("a = max(over)", "a = max(over); break")], {planted, bond_line}),
+    ([("points[-1][1]) > top", "points[-1][1]) >= top")], {planted}),
+    ([("if left < a < right", "if left <= a < right")], {planted}),
+], ids=["max over the pieces", "R E0 is not concave", "minimum outside the piece", "ends of the piece alone", "P7 rounded up", "P3",
+        "bond length rounded inwards", "radius rounded up", "positive bound", "radius too large", "one step only", "end equal to top", "closed discs"])
 def test_seeded_error(changes, noticed_by):
     source = SOURCE
     for old, new in changes:
@@ -286,6 +336,31 @@ def test_seeded_error(changes, noticed_by):
         source = source.replace(old, new)
     module = load(source)
     assert {check for check in CHECKS if not check(module)} == noticed_by
+
+
+def test_no_interval_for_the_bond_length(folder, monkeypatch):
+    """An upper bound of -1.17 is above the bound for R >= 33, so the minimum could lie there. The well depth does not mind."""
+    monkeypatch.setitem(KNOWN, (FOLDER / "h2-R1.4.json").read_bytes(), (F(-2), F("-1.17")))
+    code, text = report(folder)
+    assert code == 0 and interval(text) == (F("0.17"), F(INTERVAL[1]))
+    assert "no interval for the R where E0(R) is lowest" in text and "every R where it is taken" not in text
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_the_bounds_allow_no_shorter_interval(side):
+    """notes/h2-bond-length.md, section 3: a curve with R^2 E concave that fits all the bounds and is lowest from 7/5 to an end of the interval."""
+    top, middle, helium = F(PROVEN["h2-R1.4.json"][1]), F(7, 5), F(PROVEN["he-2.json"][0])
+    left, right = F(LIST["left"]), F(LIST["right"])
+    curve = [(left, checker.near(left, helium)), *((F(R), F(PROVEN[file][0])) for R, _, file in POINTS), (right, checker.far(right))]
+    a, b = checker.bond(curve, top)
+    a, b = (a + F(1, 10**6), middle) if side == "left" else (middle, b - F(1, 10**6))                 # the radius is cut after 6 decimals
+
+    def energy(R):
+        t = min(max(R, a), b)                                                       # top R^2 on [a, b], its tangents at a and b outside
+        return top * (R**2 - (R - t)**2) / R**2
+    assert all(L <= energy(R) for R, L in curve) and energy(middle) == energy(a) == energy(b) == top
+    # on the half lines R^2 (E - bound) is quadratic: without a real zero for small R, and E > -1 for large R
+    assert (2 * top * a - 1)**2 < 4 * -top * a**2 * -helium and energy(right) > 2 * top * b / right > -1
 
 
 def test_a_bound_above_the_upper_bound_is_an_error(folder, monkeypatch):

@@ -1,5 +1,6 @@
 """Proves lower <= D_e <= upper for the well depth of H2: D_e = -1 - inf E0(R) over all R > 0, E0(R) the ground-state energy with fixed
-nuclei at the distance R, 1/R included (bohr, hartree). It is not D_0 and not a measured number.
+nuclei at the distance R, 1/R included (bohr, hartree). It is not D_0 and not a measured number. From the same bounds it proves an
+interval that contains every R at which E0 is lowest (notes/h2-bond-length.md), if the bounds outside the list are good enough for it.
 
     uv run python -m chemcert.twoel.h2_depth_check src/chemcert/twoel/certificates/h2-depth.json [PROCESSES]
 
@@ -22,6 +23,7 @@ import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
+from math import floor, isqrt
 from pathlib import Path
 
 from chemcert.source import imports, one_line, run
@@ -81,6 +83,28 @@ def lowest(points):
     their values hold on the half lines outside the list; the chords cover the rest."""
     chords = [chord(p, q) for p, q in zip(points, points[1:])]
     return *min(*chords, *((L, R) for R, L in points)), chords
+
+
+def bond(points, top):
+    """(a, b): E0 has a lowest value, and every R where it is taken lies in [a, b]; None if the bounds on the half lines do not show it.
+    notes/h2-bond-length.md: with L <= E0(R1), L <= 0, and inf E0 <= top < 0, no such R has (R - R1)^2 < R1^2 (1 - L/top)."""
+    if not min(points[0][1], points[-1][1]) > top:                                  # `far` is negative, so top < 0 from here on
+        return None
+    discs = []
+    for R, L in points:
+        square = R**2 * (1 - min(L, 0) / top)
+        radius = Fraction(isqrt(floor(square * 10**12)), 10**6) if square > 0 else Fraction(0)    # a proposal, checked in the next line
+        if square > 0 and not radius**2 <= square:
+            raise ArithmeticError("the excluded distance is too large")
+        discs.append((R - radius, R + radius))
+    a, b = points[0][0], points[-1][0]
+    while over := [right for left, right in discs if left < a < right]:              # a and b never pass an R that is not excluded
+        a = max(over)
+    while under := [left for left, right in discs if left < b < right]:
+        b = min(under)
+    if not a <= b:
+        raise ArithmeticError("every distance is excluded")
+    return a, b
 
 
 # ---- the list ----
@@ -155,6 +179,7 @@ def report(arguments):
     bottom, place, chords = lowest(curve)
     if not bottom <= top:
         raise ArithmeticError("the lower bound is above the upper bound")
+    ends = bond(curve, top)
     source = ["helium atom, for all smaller R too", *(name for *_, name in points), "separated atoms, for all larger R too"]
     rows = [f"  {str(R):>7}  {down(L, 9):>13}  {down(m, 9) if m is not None else '':>13}  {name}"
             for (R, L), m, name in zip(curve, [*(m for m, _ in chords), None], source, strict=True)]
@@ -163,6 +188,8 @@ def report(arguments):
         f"  {down(-1 - top, 9)} <= D_e <= {up(-1 - bottom, 9)}",
         f"width {up(1000 * (top - bottom), 6)} mHa; {down(bottom, 9)} <= inf E0 <= {up(top, 9)}, the upper bound from {upper}",
         f"the lower bound on the curve is lowest near R = {down(place, 4)}",
+        "no interval for the R where E0(R) is lowest: a bound for all smaller or all larger R is not above the upper bound" if ends is None
+        else f"E0(R) has a lowest value, and every R where it is taken lies in {down(ends[0], 4)} <= R <= {up(ends[1], 4)} bohr (proof: notes/h2-bond-length.md)",
         f"E(He) >= {down(atom, 9)} from {helium}; the distances R, E0(R) >=, E0 >= between this R and the next one, and the source:", *rows,
         """Assumptions: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; D_e is not D_0 and not a
 measured number; the proofs in notes/h2-well-depth.md, notes/h2-exact.md, notes/h2plus-exact.md and notes/two-electron-helium.md;
