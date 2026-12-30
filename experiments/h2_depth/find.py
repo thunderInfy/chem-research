@@ -21,6 +21,7 @@ from h2plus_find import text
 DENOMINATOR = 10**15
 FULL, WEAK = "6", "7:2"                                                 # sizes of scan.py: 138 and 186 functions
 PAIRS = {"9/10": (FULL, "1"), "6/5": (FULL, "1"), "13/10": (FULL, "1"), "27/20": (FULL, "1"), "7/5": (FULL, "1"), "29/20": (FULL, "1"),
+         "11/8": (FULL, "1"), "57/40": (FULL, "1"), "3/2": (FULL, "1"),  # added later, to narrow the chords near the minimum
          "8/5": (FULL, "1"), "2": (FULL, "1"), "3": (WEAK, "9/10"), "4": (WEAK, "11/20"), "5": (WEAK, "7/25"), "6": (WEAK, "7/50")}
 IONS = {"7": (11, 5), "10": (11, 5), "16": (5, 14), "24": (5, 14)}      # powers of x and of y^2
 

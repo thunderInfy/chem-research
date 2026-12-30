@@ -24,10 +24,11 @@ SOURCE = PROGRAM.read_text()
 FOLDER = PROGRAM.parent / "certificates"
 LIST = json.loads((FOLDER / "h2-depth.json").read_text())
 DEPTH = F("0.17447593")
-INTERVAL = "0.174473699", "0.174763064"
+INTERVAL = "0.174473699", "0.174564753"
 PROVEN = {"he-2.json": ("-2.903759580", "-2.903686184"), "h2-R1.4.json": ("-1.174714099", "-1.174473699"), **{f"{name}.json": (bound, None) for name, bound in {
     "h2-depth-R0.9": "-1.083717588", "h2-depth-R1.2": "-1.164978765", "h2-depth-R1.3": "-1.172388271", "h2-depth-R1.35": "-1.174004669",
-    "h2-depth-R1.4": "-1.174517191", "h2-depth-R1.45": "-1.174099870", "h2-depth-R1.6": "-1.168636230", "h2-depth-R2": "-1.138243476",
+    "h2-depth-R1.375": "-1.174387352", "h2-depth-R1.4": "-1.174517191",
+    "h2-depth-R1.425": "-1.174414983", "h2-depth-R1.45": "-1.174099870", "h2-depth-R1.5": "-1.172900100", "h2-depth-R1.6": "-1.168636230", "h2-depth-R2": "-1.138243476",
     "h2-depth-R3": "-1.093881923", "h2-depth-R4": "-1.145324053", "h2-depth-R5": "-1.163376296", "h2-depth-R6": "-1.163544306",
     "h2plus-depth-R7": "-1.154045233", "h2plus-depth-R10": "-1.101177819", "h2plus-depth-R16": "-1.062572751",
     "h2plus-depth-R24": "-1.041680337"}.items()}}
@@ -87,11 +88,11 @@ def with_point(R, kind, file):
 
 @pytest.mark.xdist_group("well depth")
 def test_well_depth():
-    """The whole proof, from the committed files: about 4 minutes of CPU time in 3 processes."""
+    """The whole proof, from the committed files: 4 to 6 minutes of CPU time in 3 processes."""
     run = subprocess.run([sys.executable, "-m", "chemcert.twoel.h2_depth_check", str(FOLDER / "h2-depth.json"), "3"], capture_output=True, text=True)
     assert (run.returncode, run.stderr) == (0, "")
     lower, upper = interval(run.stdout)
-    assert (lower, upper) == tuple(map(F, INTERVAL)) and lower <= DEPTH <= upper and upper - lower <= F("0.0016")
+    assert (lower, upper) == tuple(map(F, INTERVAL)) and lower <= DEPTH <= upper and upper - lower <= F("0.0001")
     rows = [line.split() for line in run.stdout.splitlines() if ".json" in line and line.startswith("   ")]
     assert [(row[0], row[1], row[3]) for row in rows] == [(R, PROVEN[file][0], file) for R, _, file in LIST["points"]]
     # PROVEN also holds for the atom and the upper bound: the same report from its 9 decimals, where the program has 12

@@ -29,7 +29,7 @@ The trusted checkers and their certificates are in [`src/chemcert/twoel`](../../
 | `he_check` with `he-2.json` or `he-3.json` | an interval for the ground state of He or Li+ | [`two-electron-helium.md`](../../notes/two-electron-helium.md) |
 | `h2plus_check` with `h2plus-R1.4.json` or `h2plus-R2.0.json` | the lowest even and odd level of H2+, and from them e₀ and ρ for H2 | [`h2plus-exact.md`](../../notes/h2plus-exact.md) |
 | `h2_check` with `h2-R1.4.json` | an interval for the ground state of H2 at R = 7/5, in about 15 CPU s; uses `h2plus_check` | [`h2-exact.md`](../../notes/h2-exact.md) |
-| `h2_depth_check` with `h2-depth.json` | an interval for the well depth D_e of H2 with fixed nuclei, from certificates at 16 distances and the helium atom; about 4 CPU min in several processes; uses `h2_check`, `h2plus_check` and `he_check` | [`h2-well-depth.md`](../../notes/h2-well-depth.md) |
+| `h2_depth_check` with `h2-depth.json` | an interval for the well depth D_e of H2 with fixed nuclei, from certificates at 19 distances and the helium atom; 4 to 6 CPU min in several processes; uses `h2_check`, `h2plus_check` and `he_check` | [`h2-well-depth.md`](../../notes/h2-well-depth.md) |
 | `heh2plus_check` with `heh2plus-R1.46.json` | the two lowest levels of HeH2+ at R = 73/50, and from them e₀ and ρ for HeH+; uses parts of `h2plus_check` | [`heh2plus-exact.md`](../../notes/heh2plus-exact.md) |
 | `hehp_check` with `hehp-R1.46.json`, and `he-2.json` for the reaction | an interval for the ground state of HeH+ at R = 73/50, and for He + H+ -> HeH+ at that R (not the proton affinity), in about 32 CPU s; uses the other four | [`hehp-exact.md`](../../notes/hehp-exact.md) |
 
