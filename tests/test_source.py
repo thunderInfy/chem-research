@@ -57,7 +57,7 @@ def test_a_claim_is_opened_once(tmp_path):
     example, = (block for block in re.findall(r"```json\n(.*?)```", (CODE.parents[1] / "README.md").read_text(), re.S) if '"tolerance"' in block)
     (tmp_path / "claim.json").write_text(example)
     once("energy_claim.py", tmp_path / "claim.json")
-    example, = re.findall(r"```json\n(.*?)```", (CODE.parents[1] / "notes" / "molecule-claims.md").read_text(), re.S)
+    example, *_ = re.findall(r"```json\n(.*?)```", (CODE.parents[1] / "notes" / "molecule-claims.md").read_text(), re.S)
     (tmp_path / "claim.json").write_text(example)
     once("molecule_claim.py", tmp_path / "claim.json")
 

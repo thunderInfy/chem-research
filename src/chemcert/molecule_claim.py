@@ -1,12 +1,16 @@
-"""Check a claimed energy of He, Li+ or H2 (at R = 7/5 bohr) against an interval proven in the same run: VERIFIED, REFUTED or UNKNOWN.
+"""Check a claimed energy of He, Li+, H2 (at R = 7/5 bohr) or HeH+ (at R = 73/50 bohr), or of He + H+ -> HeH+, against an interval proven in
+the same run: VERIFIED, REFUTED or UNKNOWN.
 
     uv run python -m chemcert.molecule_claim claim.json
 
 prints the report and exits with code 0. If there is no verdict, the reason goes to stderr, and the code is 2 if the claim cannot be used and
 3 if our side is broken. The claim is a JSON file; notes/molecule-claims.md describes its fields. The interval is computed here, by the checker
-in chemcert/twoel from the certificate beside it. That takes a second or two for an atom and 7 to 15 s for H2. All decisions use fractions.
+in chemcert/twoel from the certificate beside it. That takes a second or two for an atom, 7 to 15 s for H2 and 33 to 39 s of
+processor time for HeH+, which was about a minute on a shared machine. The reaction needs two certificates, for HeH+ and for He. All decisions
+use fractions.
 Trusted: this file, claim.py, outward.py (for the printed decimals), source.py, python-flint, and the checker of the system with its proof:
-twoel/he_check.py, or twoel/h2_check.py with twoel/h2plus_check.py. The certificates are not trusted.
+twoel/he_check.py; or twoel/h2_check.py with twoel/h2plus_check.py; or twoel/hehp_check.py with these two and twoel/heh2plus_check.py, and for
+the reaction also twoel/he_check.py. The certificates are not trusted.
 """
 import argparse
 import sys
@@ -21,14 +25,19 @@ with imports(__name__):
     from chemcert.claim import (
         HARTREE_EV, REFUTED, UNITS, VERIFIED, Broken, DifferentModel, Unusable, bounds, choice, decide, fields, number, parse, require, shown)
     from chemcert.outward import above
-    from chemcert.twoel import h2_check, he_check
+    from chemcert.twoel import h2_check, he_check, hehp_check
 
 FOLDER = Path(__file__).parent / "twoel" / "certificates"
 MODEL = "exact nonrelativistic energy, fixed point nuclei"
-TOTAL, BINDING = "total energy", "binding energy at this R"
+TOTAL, BINDING, REACTION = "total energy", "binding energy at this R", "reaction energy He + H+ -> HeH+ at this R"
 HYDROGEN = Fraction(-1, 2)  # hartree, the exact energy of one hydrogen atom in this model
 NO_MINIMUM = "R = 7/5 bohr, the only distance we have, is not exactly the minimum of the energy curve"
 DISSOCIATION = dict.fromkeys(("D_e", "De"), NO_MINIMUM) | dict.fromkeys(("D_0", "D0"), f"{NO_MINIMUM}, and D_0 also needs the zero-point energy")
+NOT_SHOWN = "it belongs to the minimum of the energy curve, and we have not shown that R = 73/50 bohr, the only distance we have, is that minimum"
+AFFINITY = f"it needs the zero-point energy, the temperature and moving nuclei; its usual sign is also the opposite of that of our {REACTION!r}"
+REFUSED_HEHP = (dict.fromkeys(("proton affinity", "PA"), AFFINITY) | dict.fromkeys(("D_e", "De"), NOT_SHOWN)
+                | dict.fromkeys(("D_0", "D0"), f"{NOT_SHOWN}; D_0 also needs the zero-point energy")
+                | {BINDING: f"for HeH+ use {REACTION!r}, which is negative if the molecule is lower, where a binding energy is positive"})
 
 
 def itself(total):
@@ -47,6 +56,7 @@ class Quantity:
     of: Callable = itself
     needs: tuple = ()
     notes: tuple = ()            # lines of the report; {} is the interval in hartree
+    sign: str = ""               # what a claim with the opposite sign has mixed up, for the hint; empty: no such hint
 
 
 @dataclass(frozen=True)
@@ -71,6 +81,14 @@ MOLECULE = ("two electrons, two protons as fixed points, Coulomb forces, no rela
             "the proofs in notes/h2-exact.md and notes/h2plus-exact.md",
             "src/chemcert/twoel/h2_check.py and h2plus_check.py, molecule_claim.py, claim.py, outward.py and source.py, Python and python-flint "
             "(FLINT) are correct")
+HEHP = ("two electrons, two nuclei of charges 2 and 1 as fixed points, Coulomb forces, no relativity, no radiation",
+        "the proofs in notes/hehp-exact.md, notes/h2-exact.md and notes/heh2plus-exact.md",
+        "src/chemcert/twoel/hehp_check.py, h2_check.py, heh2plus_check.py and h2plus_check.py, molecule_claim.py, claim.py, outward.py and source.py, "
+        "Python and python-flint (FLINT) are correct")
+HEHP_AND_HE = ("two electrons, nuclei as fixed points (charges 2 and 1 in HeH+, 2 in He), Coulomb forces, no relativity, no radiation",
+               "the proofs in notes/hehp-exact.md, notes/h2-exact.md, notes/heh2plus-exact.md and notes/two-electron-helium.md",
+               "src/chemcert/twoel/hehp_check.py, h2_check.py, heh2plus_check.py, h2plus_check.py and he_check.py, molecule_claim.py, claim.py, "
+               "outward.py and source.py, Python and python-flint (FLINT) are correct")
 MODELS = {
     "He": System(he_check, "he-2.json", (("Z", Fraction(2)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 2"),
     "Li+": System(he_check, "he-3.json", (("Z", Fraction(3)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 3"),
@@ -80,7 +98,16 @@ MODELS = {
          BINDING: Quantity(MOLECULE, binding, notes=(
              "binding energy D = 2 E(H) - E, with E(H) = -1/2 Ha exactly in this model; positive if the molecule is bound at this R",
              "so D is in {} Ha: its lower end comes from the upper end of E"))},
-        DISSOCIATION, "two electrons, two protons at the distance R = 7/5 bohr", ("1/R of the protons", Fraction(5, 7)))}
+        DISSOCIATION, "two electrons, two protons at the distance R = 7/5 bohr", ("1/R of the protons", Fraction(5, 7))),
+    "HeH+": System(
+        hehp_check, "hehp-R1.46.json", (("ZA", Fraction(2)), ("ZB", Fraction(1)), ("R", Fraction(73, 50))),
+        {TOTAL: Quantity(HEHP),
+         REACTION: Quantity(HEHP_AND_HE, hehp_check.reaction, needs=("He",), notes=(
+             "reaction energy E(HeH+) - E(He); the bare proton has energy 0 in this model; negative if the molecule is lower",
+             "so it is in {} Ha: lower end of HeH+ minus upper end of He, upper end of HeH+ minus lower end of He",
+             "this is for one distance and nuclei at rest, without zero-point energy; it is not the measured proton affinity"),
+             sign="E(HeH+) - E(He) is negative if the molecule is lower")},
+        REFUSED_HEHP, "two electrons, two nuclei of charges 2 and 1 at the distance R = 73/50 bohr", ("2/R of the nuclei", Fraction(100, 73)))}
 
 
 @dataclass(frozen=True)
@@ -194,6 +221,8 @@ def hints(claim, known):
         electrons = [replace(x, interval=tuple(end - value for end in x.interval)) for x in known]
         if judge(claim, electrons) == VERIFIED:
             yield f"the energy without the repulsion {name}, which is {value} hartree less"
+    if claim.rule.sign and judge(replace(claim, energy=str(-Fraction(claim.energy))), known) == VERIFIED:
+        yield f"with the opposite sign: {claim.rule.sign}"
 
 
 # The report
@@ -219,11 +248,13 @@ def explain(claim, ours, known, verdict):
 
 def report(claim, known):
     system, ours, verdict = MODELS[claim.system], proven(claim, known, claim.unit), judge(claim, known)
-    lines = [f"claim: the {claim.quantity} of {claim.system} is {claim.energy} +- {claim.tolerance} {claim.unit}",
+    of = "" if claim.quantity == REACTION else f" of {claim.system}"  # the name of the reaction says it already
+    lines = [f"claim: the {claim.quantity}{of} is {claim.energy} +- {claim.tolerance} {claim.unit}",
              f"model: {MODEL}; {system.about}"]
     if system.repulsion:
         lines.append(f"  the total energy includes the repulsion {system.repulsion[0]}")
-    lines.append(f"proven in this run: {bounds(known[0].interval, '.9f')} Ha for the total energy")
+    lines.append(f"proven in this run: {bounds(known[0].interval, '.9f')} Ha for the total energy" + (f" of {claim.system}" if claim.rule.needs else ""))
+    lines += [f"  and {bounds(x.interval, '.9f')} Ha for the total energy of {name}" for name, x in zip(claim.rule.needs, known[1:])]
     lines += [f"  {note.format(bounds(proven(claim, known), '.9f'))}" for note in claim.rule.notes]
     if claim.unit == "eV":
         lines.append(f"  1 Ha = {HARTREE_EV} eV (CODATA 2022, NIST), taken as exact by convention")

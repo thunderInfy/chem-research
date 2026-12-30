@@ -1,7 +1,7 @@
 """What the commands for claimed energies share: reading the fields of a claim, the units, and the decision between two intervals.
 
 A claim is untrusted text: `parse`, `fields`, `number` and `choice` accept only what they know, and `shown` puts any value on one line. `decide`
-compares two closed intervals of fractions. Used by energy_claim.py (crystals) and molecule_claim.py (He, Li+, H2).
+compares two closed intervals of fractions. Used by energy_claim.py (crystals) and molecule_claim.py (He, Li+, H2, HeH+).
 """
 import json
 import re

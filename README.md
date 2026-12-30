@@ -54,7 +54,7 @@ uv run python -m chemcert.energy_claim claim.json
 
 This one is VERIFIED. A mistake smaller than our intervals, 0.51 (fcc) and 0.59 mRy (hcp) per cell, can pass. Other models get no verdict: [notes/energy-claims.md](notes/energy-claims.md).
 
-For the exact nonrelativistic energy of He, Li+ or H2 at R = 7/5 bohr with fixed nuclei, `uv run python -m chemcert.molecule_claim claim.json` does the same with another claim file. It proves the interval again in each run: [notes/molecule-claims.md](notes/molecule-claims.md).
+For the exact nonrelativistic energy of He, Li+, H2 at R = 7/5 bohr or HeH+ at R = 73/50 bohr with fixed nuclei, or of He + H+ -> HeH+ at that distance, `uv run python -m chemcert.molecule_claim claim.json` does the same with another claim file. It proves the interval again in each run: [notes/molecule-claims.md](notes/molecule-claims.md).
 
 ## Results
 

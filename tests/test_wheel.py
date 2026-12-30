@@ -31,7 +31,7 @@ def test_wheel_contains_the_data(wheel, folder, count):
 
 
 def test_wheel_contains_the_two_electron_checkers(wheel):
-    assert {f"chemcert/twoel/{x}.py" for x in ("__init__", "he_check", "h2plus_check", "h2_check")} <= set(wheel.namelist())
+    assert {f"chemcert/twoel/{x}.py" for x in ("__init__", "he_check", "h2plus_check", "h2_check", "heh2plus_check", "hehp_check")} <= set(wheel.namelist())
 
 
 def test_a_claim_is_checked_with_the_unpacked_wheel_alone(wheel, tmp_path):
@@ -48,3 +48,17 @@ def test_a_claim_is_checked_with_the_unpacked_wheel_alone(wheel, tmp_path):
     assert where.returncode == 0 and all(Path(x).is_relative_to(tmp_path / "installed") for x in where.stdout.splitlines()), where
     run = python("-m", "chemcert.molecule_claim", "claim.json")
     assert (run.returncode, run.stderr) == (0, "") and "VERIFIED" in run.stdout.splitlines()
+    # The reaction, with the certificates of the wheel. A stated interval replaces the half minute that the checker of HeH+ takes.
+    (tmp_path / "claim.json").write_text(json.dumps({
+        "system": "HeH+", "R_bohr": "1.46", "quantity": "reaction energy He + H+ -> HeH+ at this R", "energy": "-0.075", "tolerance": "0.001", "unit": "Ha",
+        "model": "exact nonrelativistic energy, fixed point nuclei"}))
+    run = python("-c", """if True:
+        import sys
+        from fractions import Fraction
+        import chemcert.molecule_claim as m
+        m.hehp_check.interval = lambda certificate: (Fraction("-2.979001498"), Fraction("-2.978704196"))
+        sys.argv[1:] = ["claim.json"]
+        print(m.hehp_check.__file__)
+        sys.exit(m.main())""")
+    file, *lines = run.stdout.splitlines()
+    assert (run.returncode, run.stderr) == (0, "") and "VERIFIED" in lines and Path(file).is_relative_to(tmp_path / "installed")
