@@ -91,8 +91,8 @@ def test_the_statement_on_the_limit_of_the_formula_names_its_conditions():
 
 def test_what_is_not_proved_is_not_called_impossible():
     lines = " ".join(collision_total_check.assumptions({"integral": "(2,2)*", "half_for_identical": True}, "CAL/MOLE"))
-    assert "it is sufficient that every left-out rate constant is >= 0. It is not necessary" in lines
-    assert "false says that we do not prove this, not that the total is below" in lines
+    assert "it is sufficient that every left-out rate constant is >= 0 there. It is not necessary" in lines
+    assert "False says that we do not prove this, not that the total is below" in lines
     assert "no such bound is certified here" in collision_total_check.BOUND_CLAIM
 
 
