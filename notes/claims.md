@@ -69,6 +69,17 @@ So 0 from the first two rows does not mean VERIFIED: read the output. Where the 
 
 Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `twoel/h2_check.py` gives one and does not use it.
 
+## Known fault, repair in progress (30 December 2026)
+
+`chemcert.collision_check` and `chemcert.collision_total_check` can accept a certificate with a false verdict in two cases. This concerns the claims [One rate constant against the collision limit](#one-rate-constant-against-the-collision-limit) and [The sum of all rates of A + B against the collision limit](#the-sum-of-all-rates-of-a--b-against-the-collision-limit).
+
+1. **The range starts exactly at the Tmid of a species**, and a reverse rate is computed from the thermo data of that species. At T = Tmid the low-temperature data count, but both checkers bound the rate on the first piece with the high-temperature data only. If the two sets disagree at Tmid, the rate at that one temperature can be above the limit and the answer still VERIFIED. The normal search can produce such a certificate too. A range that ends at a Tmid, or has it inside, is not affected.
+2. **A species has the coefficient 0 in an equation**, for example `H+H=>H+H+0H2`. This line returns its reactants and is no reaction, but the sum over A + B counts it and is still called complete. With a negative rate constant it can make the sum falsely VERIFIED, with a positive one falsely REFUTED. The checker for one rate constant takes `A+B=>C` and `A+B=>C+0D` for two different reactions and does not add their rates. The normal search does the same.
+
+Until the repair: do not start a range at a Tmid, start it below. Remove zero coefficients from the equations. Do not rely on a VERIFIED where either case occurs, nor on a REFUTED where the second does.
+
+Our own results (`experiments/survey1/results`): we know of no wrong published verdict. A text scan of the surveyed mechanism files found no coefficient 0 in an equation. It found one Tmid at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. We evaluated the four reverse rates concerned and their sums over A + B at 500 K with the low-temperature data, in ball arithmetic. The largest is 2.9e-6 of the limit, so no verdict changes there. The full recheck with repaired checkers has not been done yet.
+
 ## The claims
 
 ### cp/R of the printed coefficients
@@ -147,6 +158,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 
 ### One rate constant against the collision limit
 
+- **Known fault:** two cases can give a false verdict; [repair in progress](#known-fault-repair-in-progress-30-december-2026).
 - **Names in the code:** `k <= F k_lim at every T in the range; for a falloff line k is its printed high-pressure rate constant kinf(T), in reverse the printed REV rate if there is one, otherwise kinf/Kc`
 - **Meaning:** For one direction of a reaction with two reactant molecules, k(T) is at most F times the Lennard-Jones collision rate at every T of the range. **For a falloff line k is the printed kinf(T), not the rate at any pressure**; an earlier version of our text got this wrong ([correction of 29 December 2026](survey.md#correction-29-december-2026-falloff-lines)).
 - **Answer:** VERIFIED, REFUTED or UNKNOWN. For PLOG rates it holds at every pressure, given the usual interpolation in ln P.
@@ -161,6 +173,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 
 ### The sum of all rates of A + B against the collision limit
 
+- **Known fault:** two cases can give a false verdict; [repair in progress](#known-fault-repair-in-progress-30-december-2026).
 - **Names in the code:** `the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in reverse the printed REV rate if there is one, otherwise kinf/Kc, and each PLOG line at its highest printed pressure`
 - **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
 - **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only.
