@@ -9,7 +9,7 @@ authors.
 
 | place | first guess in the survey | verdict |
 |---|---|---|
-| DLR 2012, line 611, `CH4(+M)=CH3+H(+M)` | a number or an exponent may be missing | **contradicted.** The A printed is the evaluated k_inf of Baulch et al. (1994, unchanged in 2005) times Avogadro's number; the other numbers of its three lines agree with both editions. That the authors took them from one of the two is inferred |
+| DLR 2012, line 611, `CH4(+M)=CH3+H(+M)` | a number or an exponent may be missing | **not supported by what we found.** The A printed is, to its four digits, the evaluated k_inf of Baulch et al. (1994, unchanged in 2005) times Avogadro's number; the other numbers of its three lines agree with both editions. That the authors took them from one of the two is inferred |
 | CRECK 2003, line 24180, `OH+C18H10` | A may have a wrong exponent | **not settled.** Every version we found prints the same A; we found no source for it |
 | CRECK 2003, line 7410, `CHOCH2CHO=HCO+CH2CHO` | none, only that line 7412 has the same numbers | **not settled.** Same numbers in every version we found; no source found |
 | CRECK 2003, thermo card of CH3OCHO | none | **not settled.** Other files of the same group print another card, with cp/R = 7.5 at 300 K; we found no source for the card in this file |
@@ -39,7 +39,8 @@ for k0. We checked 2005 on the page image. We read 1994 only in the text layer, 
     k_inf  = 2.4e16 exp(-52800/T)                 1000-3000 K   +-0.3 (2005), +-0.5 (1994)
     Fc(Ar) = exp(-T/1350) + exp(-7834/T)          1000-5000 K   +-0.1 in Fc (1994)
 
-Both editions have a second k0(Ar), 7.5e-7 exp(-45700/T) for 1000-1700 K. The numbers in the file are those for 1700-5000 K.
+Both editions have a second k0(Ar), 7.5e-7 exp(-45700/T) for 1000-1700 K. The numbers in the file are those for 1700-5000 K, and they are for argon.
+So the three fits are recommended together only on 1700-3000 K.
 In the text layer, Table 2 of 1994 has 7830 in Fc; its data sheet has 7834, like the file.
 
 **The conversion**, with N_A = 6.02214e23 1/mol and R = 8.31446 J/(mol K):
@@ -60,7 +61,7 @@ k_inf multiplied by N_A as well.
 
 **Why we think this is more than two similar numbers.**
 - Seven numbers of the three lines agree with one set of recommended values, six of them as they should be and the seventh
-  with exactly the factor used for its neighbour. Another k_inf in the literature does not fit: 2.46e16, which the data sheet
+  with, to the four digits printed, the factor used for its neighbour. Another k_inf in the literature does not fit: 2.46e16, which the data sheet
   of 2005 (p. 962) lists for Cobos and Troe (1992) and for "CEC, 1992; 1994", would give 1.481e40.
 - Two other decompositions in the same file agree with Table 4.3 of 2005, and their k_inf have no factor N_A:
 
@@ -79,7 +80,7 @@ k_inf multiplied by N_A as well.
 - CH2OH(+M): we found no decomposition of CH2OH in the 1994 text, so 1994 does not explain the 67.2.
 
 Inferred: lines 541 and 586 go back to the 2005 edition or to something with the same numbers, so line 611 may too. The likely
-cause does not depend on it: both editions recommend 2.4e16 1/s, and the factor is N_A.
+cause does not depend on it: both editions recommend 2.4e16 1/s, and the factor agrees with N_A to the four digits printed.
 
 What is *not* established: neither the file nor a paper that we read says that line 611 was taken from either edition. The
 manuscript of the 2012 paper refers for the base mechanism to a dissertation that we did not read (below).
@@ -98,7 +99,7 @@ earlier work (p. 908); from the order of the entries we take it to be the value 
 | T/K | as printed | Baulch et al. | ratio |
 |---|---|---|---|
 | 500 | 1.99e-6 | 3.30e-30 | 6.03e23 |
-| 1000 | 1.70e17 | 2.82e-7 | 6.02e23 |
+| 1000 | 1.70e17 | 2.81e-7 | 6.02e23 |
 | 1500 | 7.46e24 | 12.4 | 6.02e23 |
 | 2000 | 4.95e28 | 8.22e4 | 6.02e23 |
 
@@ -108,7 +109,7 @@ print the reaction in the other direction, with energies in K:
   AramcoMech 1.3.
 - DLR Concise v2 (2024), line 9208: the same three numbers.
 
-So a later version has another number, but because the group changed the source, not visibly as a correction. The recombination
+So the later versions have another number and name another source for it. Why it was changed they do not say. The recombination
 limits in our other files are of the same size (k at 1000 K in cm3 mol-1 s-1):
 
 | file | printed (cal/mol; DLR in K) | k(1000 K) |
@@ -126,7 +127,7 @@ reverse (at 500 K; at least 0.593), and VERIFIED for F = 1. As printed it is 3.5
 
 **What it does to k (our estimate, floating point, not certified).** The effective rate from the three lines, with
 [M] = p/(RT) and efficiency 1, is at most the low-pressure rate times the broadening factor. As printed it follows the
-low-pressure line at every pressure. With 2.4e16 it falls off. Ratio of the two:
+low-pressure line at every pressure of the table, because k0 [M] is far below the printed k_inf there. With 2.4e16 it falls off. Ratio of the two:
 
 | p | 1000 K | 1500 K | 2000 K |
 |---|---|---|---|
@@ -176,8 +177,8 @@ numbers. No comment.
 numbers in each, and no commit changes them.
 
 **Source.** We found none in what we read. Identical round numbers for two channels look like an estimate by class. That is
-our conjecture. With dH(500 K) = 91.1 kcal/mol from the cards for 7410, and 85.4 for 7412, one E for both cannot be close to
-both reaction enthalpies. The size of the ratio (397) therefore depends on E and on the two cards of the products together,
+our conjecture. From the cards, dH(500 K) = 91.1 kcal/mol for 7410 and 85.4 for 7412, while E is 78 for both: 13 and 7 kcal/mol below.
+The size of the ratio (397) depends on A, on E and on the cards of all three species together, their entropies included,
 and we cannot say which of them the authors would change. We made no what-if, because we have no other number.
 
 ## 4. CRECK 2003, thermo card of CH3OCHO
@@ -187,7 +188,7 @@ and we cannot say which of them the authors would change. We made no what-if, be
     a1 = 2.12034974e-07   a2 = -1.31715123e-09   a3 = 2.87530013e-12   a4 = 2.88411189e-08   a5 = -1.66481344e-11
 
 The first three contribute nothing visible to cp, which is then a4 T^3 + a5 T^4. A nonlinear molecule has at least cp/R = 4
-from translation, rotation and the pV term. The last row is another card of the same group, see below.
+from translation, rotation and the pV term, if its rotation is classical, which is a good approximation for this molecule at 300 K and above. The last row is another card of the same group, see below.
 
 | T/K | 300 | 400 | 500 | 600 | 700 | 1000 | 1500 | 2000 | 3000 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -196,7 +197,7 @@ from translation, rotation and the pV term. The last row is another card of the 
 | CRECK, plastics files | 7.54 | 9.03 | 10.6 | 12.0 | 13.1 | 15.7 | 18.1 | 19.4 | 20.5 |
 
 The high-temperature branch differs as well: it has a maximum near 2000 K, and 24.2 is above the harmonic limit
-of 4 + 18 = 22 for eight atoms. The two CRECK branches agree with each other at 700 K (5.895). At 298 K the CRECK card gives
+of 4 + 18 = 22 for eight atoms. The two CRECK branches agree with each other at 700 K (5.895). At 298 K, just below the range of the card (300 K), so extrapolated, the CRECK card gives
 dHf = -332.2 kJ/mol and S = 340.3 J/(mol K), the AramcoMech card -358.5 and 289.1.
 
 **Versions.** The repository (640d5b4) has CH3OCHO cards of three kinds.
@@ -226,14 +227,15 @@ This would explain the size of the three numbers, but not why they were zero.
 **Source.** The card names none and we found none. The AramcoMech card has the comment `REF: DAMES, CNF, 2016`.
 
 **What-if.** With the plastics card in place of line 239 and the three after it, `chemcert collision` on 500-2000 K gives the
-same counts and the same 40 largest ratios as with the published file. The findings on collision rates do not come from this card.
+same counts and the same 40 largest ratios as with the published file. So with this replacement and on this range our findings on collision rates
+do not depend on this card.
 
 ## 5. For which temperatures were four PLOG lines fitted?
 
 The survey inferred that some PLOG rates exceed the limit because fits for low pressure are used below the temperatures they
 were made for. To test that, we looked for the papers behind four of these lines. The files have no comment at these lines. We
 searched for the reactions and read public abstracts, article previews and one open manuscript. **We established the source of
-none of the four, and we could compare no numbers.** "T of the excess" is the temperature of the largest ratio on 500-2000 K,
+none of the four, and we could compare no numbers.** "T of the excess" is the temperature of the largest ratio that the search found on 500-2000 K,
 then on 300-2500 K; "-" means no finding above F = 10 there.
 
 | line | T of the excess | source | numbers | range stated for the fit | is T inside? |
