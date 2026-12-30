@@ -93,6 +93,12 @@ Dropping the projectors where they are ≥ 0 is valid [proven] but gives b of 14
 **1.23 Checking published values to 1e-6 hartree.** *Rule:* none. *Out:* all five published values we tried give UNKNOWN at that tolerance [checked]. *Why:* the published values are far better than our intervals, 0.24 to 0.33 mHa.
 *Source:* [`molecule-claims.md`](molecule-claims.md), "Published values", "Limits".
 
+**1.24 More distances for the well depth of H2.** *Rule:* a width of at most 0.10 mHa with at most six more distances; met with three, 0.0911 mHa [proven]. *Out:* going on this way; eight more would give about 0.056 [estimate].
+*Why:* the bound at R = 1.4 alone leaves 0.0435 mHa of the width, the chord beside it 0.0476, and only the second part shrinks with more distances. *Reopen:* a better function at R = 1.4, needed for anything below about 0.04 mHa. *Source:* [`h2-well-depth.md`](h2-well-depth.md) §3.
+
+**1.25 A bound for H2 at intermediate R from H2+ and one projection.** *Rule:* none. *Out:* valid [proven], not built in. *Why:* it is better than our bounds at R = 4, 5 and 6, by 4, 9 and 16 mHa, and worse by 30 mHa at 3.
+The interval would not change, since the lowest chord is elsewhere. It cannot converge to E₀(R) and never exceeds the separator. *Reopen:* if fewer two-electron certificates are wanted. *Source:* [`h2-well-depth.md`](h2-well-depth.md) §7.
+
 ## 2. Mistakes we made and corrected
 
 False or too strong statements that stood in a note, a program or a draft. "Effect" says whether a result moved.
@@ -126,7 +132,7 @@ False or too strong statements that stood in a note, a program or a draft. "Effe
 | 2.18 | HeH+ scoping: a "closed form" that does not exist (1.20), a lemma on the third level without the condition of positive charges (charges 1 and −1 are a counterexample), and a bound applied to the wrong vector. **We had written that the note contained no false statement.** | Blind reading, and own work on the program | Route changed; two estimates had been rounded the wrong way | cae8097, 1c8042e, 042802e; [`heh2plus-exact.md`](heh2plus-exact.md), "The loss in step 5, and the scoping note" |
 | 2.19 | Two-electron scoping: hypotheses of the weighted bound incomplete; 5/7 rounded up in the separator, the unsafe way; only one of two needed H2+ levels named; a condition of Lehmann-Maehly missing; a false reason why the Neumann series stops. | Second readings | Repaired before the programs | 7db4ff6, 909214c, be98263; [`two-electron-scoping.md`](two-electron-scoping.md) |
 | 2.20 | H2: the proof of the series for 1/r12 had a gap where the two electrons have equal ξ. Several sentences were too broad. | Second and blind reading | Gap closed; number unchanged | 55140dc, 0e8ac37, 7a04fd5; [`h2-exact.md`](h2-exact.md) §3 |
-| 2.21 | H2 well depth: conditions in the proofs were not stated, and sentences on the program said too much. | Second readings | Number unchanged | 6935c3f, 68e747c; [`h2-well-depth.md`](h2-well-depth.md) |
+| 2.21 | H2 well depth: conditions in the proofs were not stated, and sentences on the program said too much. | Second readings | Number unchanged by the corrections. Three more distances narrowed the interval later (196a06b); neither reading had their certificates | 6935c3f, 68e747c; [`h2-well-depth.md`](h2-well-depth.md) |
 | 2.22 | HeH+: wrong or too strong sentences on what the program proves. | Clean-room reading | Number unchanged | c66e663; [`hehp-exact.md`](hehp-exact.md) |
 | 2.23 | Tail of the lattice sum for energy claims: we gave 4.6e-4 and 5.3e-3 where 3.9e-4 and 8.4e-4 are right; the first numbers contained rounding of the centre. | Own check | Table only | [`energy-claims.md`](energy-claims.md) §2.4 |
 
@@ -147,7 +153,7 @@ False or too strong statements that stood in a note, a program or a draft. "Effe
 | 2.29 | Cost of hcp helium: 14 CPU h in the screening, 21.9 with measured times. | [`hcp-helium-kpoint.md`](hcp-helium-kpoint.md) |
 | 2.30 | HeH+ methods, list written before the run: r2SCAN had the wrong sign, and the errors of BLYP, SVWN5, B3LYP and the ghost basis were off. He and Li⁺: BLYP expected near 1.6 mHa for the reaction, got at most 0.24 (b59b991, bfb7414). | [`hehp-methods.md`](hehp-methods.md), "What differed from our expectations"; [`two-electron-methods.md`](two-electron-methods.md), "What surprised us" |
 | 2.31 | H2+: we expected the odd level above −1/2 at small R. At R = 1/10 it is below −0.5006 [checked]. | [`h2plus-exact.md`](h2plus-exact.md) |
-| 2.32 | Priority. We found no false claim of priority in the history. Two things were weaker than they should have been: the helium note stood for a time without a literature search (c214287), and Wang and Yang (2026) had certified the basis limit and rounding for silicon in this model before us, so only the k-grid error is left as ours (7ffe802). | [`prior-art-certified-energies.md`](prior-art-certified-energies.md), "Answer", §4 |
+| 2.32 | Priority. We found no false claim of priority in the history. Two things were weaker than they should have been. The helium note stood for a time without a literature search (c214287). The helium atom had in fact been bounded more tightly before us: Shelley, Yang and Tartakovsky (2026) give an interval of 3.0e-7 Ha, about 120 times narrower than ours, by the same inequality with the same separator [literature; we checked the last step of their lemma 5.3 by hand, not their integrals, and did not run their code]. We claim nothing new for helium. And Wang and Yang (2026) had certified the basis limit and rounding for silicon in this model before us, so only the k-grid error is left as ours (7ffe802). | [`prior-art-certified-energies.md`](prior-art-certified-energies.md), "Answer", table C, §4, §5 |
 
 **Known and not repaired.** In the frozen helium checker, `--recompute` creates its new log before it locks it, duplicate names in JSON are accepted, and of two different rows for one task the first wins; each log we made has one row per task ([`rhf-local-psp.md`](rhf-local-psp.md) §8).
 A log altered together with its checksum passes as PROVEN: the log is trusted ([`nband-zone.md`](nband-zone.md) §11.6).
@@ -159,14 +165,16 @@ A log altered together with its checksum passes as PROVEN: the log is trusted ([
 ### Crystals
 
 **3.1 Joint slope with projectors.** Let D = k₀ + G, T_u = |D|² + u, and E(ζ) the change of the nonlocal potential from k₀ to k₀ + ζ. Is ‖T_u^(−1/2)(2ζ·D + E(ζ))T_u^(−1/2)‖ ≤ |ζ|/√u for all small complex ζ?
-*Known:* sampled for argon, largest ratio 0.998 [tested]. *Why:* argon costs 156 CPU h with it and 408 without in the old bound, 30 and 40 in the new one [estimate]. *Belief:* conjecture for this potential; at each k₀ it should come down to a small matrix.
+*For which u and k₀:* the strip needs it at the grid points k₀ and at u = Y_g = (g + mu + b)/a, for argon about 5.4 Ry [estimate]. The same for all k₀ is a stronger statement.
+*Known:* sampled for argon, largest ratio 0.998 [tested]. For arbitrary k₀ a necessary condition is that the diagonal v(q,q) of the projectors does not grow with q at q = √u: on the wave D parallel to ζ with |D| = √u the kinetic part alone reaches |ζ|/√u, and a diagonal element bounds the norm from below.
+Argon meets it: v falls at every q sampled, 0.02 to 12 bohr⁻¹, and that one wave gives 0.9906 to 0.992 of |ζ|/√u for u from 0.1 to 8 Ry, and more for larger u (0.9983 at 30) [tested]. So this does not refute the conjecture, and it leaves less than 1% of room. It says nothing on the coupling between different waves. *Why:* argon costs 156 CPU h with it and 408 without in the old bound, 30 and 40 in the new one [estimate]. *Belief:* conjecture for this potential; at each k₀ it should come down to a small matrix.
 *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §1; [`direct-strip.md`](direct-strip.md) §5.
 
 **3.2 Second order of the projectors.** Find a proven r with |⟨f, R(ζ)g⟩| ≤ r|ζ|² |(T+u)^½f| |(T+u)^½g| for all complex directions, R the rest after the linear term, and a bound for the waves beyond 22 bohr⁻¹.
 *Known:* samples in 12 directions. *Why:* without it no strip for argon is proven. *Belief:* conjecture that a finite r can be proven; we don't know how far above the samples it would land. *Source:* [`direct-strip.md`](direct-strip.md) §5, "Least certain".
 
-**3.3 The kinetic bound at all k with projectors.** For given a < 1, find b with aT ≤ H(k) + b at every k. *Known:* proof from k = 0 fails (1.7); carrying it from a coarse mesh works and costs 201 CPU h in place of 156 [estimate].
-*Why:* argon and every element with projectors. *Belief:* don't know whether a cheap b exists. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §2.
+**3.3 The kinetic bound at all k with projectors.** For given a < 1, find b with aT ≤ H(k) + b at every k, **close to the smallest one that holds, by a proof that is cheap for all k together**. Some b always exists where h ≥ 0, as for argon: drop V_nl and take b from the local part alone. That gives 14 to 18 Ry in place of 0.7 to 2.5 [estimate] and is useless. *Known:* proof from k = 0 fails (1.7); carrying it from a coarse mesh works and costs 201 CPU h in place of 156 [estimate].
+*Why:* argon and every element with projectors. *Belief:* don't know whether there is a cheap proof of a good b. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §2.
 
 **3.4 How wide is the strip?** Prove a strip near the largest |Im k| at which S = sgn(H − mu) still works. *Known:* argon at Γ 0.063 proven in form against 0.142; *rhf-3d* 0.047 against 0.088 with the older bound; LiH 0.0030 against 0.0197 [estimate].
 *Why:* a strip twice as wide needs about half the grid points per direction. *Belief:* some gain is there; more centres than grid points would remove part of the loss, untested. *Source:* [`direct-strip.md`](direct-strip.md) §5; [`rhf-kgrid-3d.md`](rhf-kgrid-3d.md) §6; [`lih-scoping.md`](lih-scoping.md).
@@ -188,18 +196,21 @@ A log altered together with its checksum passes as PROVEN: the log is trusted ([
 
 **3.9 A fixed point of LDA near the computed one.** Prove by a Newton-Kantorovich argument that the equations have an exact solution close to the numerical one. *Known:* nothing by us. *Why:* the only guarantee we see for LDA; it would be weaker than a ground-state energy. *Belief:* conjecture. *Source:* [`dft-scoping.md`](dft-scoping.md) §5.
 
-**3.10 The moment in 1.20.** Is there a closed form of ∫₀^∞ e^(−2pt) log(1 + 2/t)/(1 + t) dt in E₁, logarithms and Euler's constant? *Known:* none to us. *Why:* an exact matrix in place of a bound for HeH2+; not needed now. *Belief:* don't know. *Source:* [`hehp-scoping.md`](hehp-scoping.md) §1.
+**3.10 The moment in 1.20.** Is there a closed form of ∫₀^∞ e^(−2pt) log(1 + 2/t)/(1 + t) dt in E₁, logarithms and Euler's constant? *Known:* no such form to us. With a = 2p it equals e^a ∫_a^∞ [e^(−b)(log 2b + γ) + e^b E₁(2b)]/b db [proven in the source], and it tends to π²/4 for p → 0. The integral is one-dimensional, so ball arithmetic could enclose the moment if it is ever needed.
+*Why:* an exact matrix in place of a bound for HeH2+; not needed now. *Belief:* conjecture: there is no such form, it is of dilogarithm type. We have no proof. *Source:* [`hehp-scoping.md`](hehp-scoping.md) §1.
 
 **3.11 Large R for unequal charges.** Find the R at which the second level of HeH2+ passes −9/8, and a separator that works beyond it. *Known:* it does pass [proven]. *Why:* a proven curve for HeH+ needs every R. *Belief:* don't know the distance. *Source:* [`heh2plus-exact.md`](heh2plus-exact.md), "Limits".
 
-**3.12 The shape of the H2 curve.** Prove where the minimum of E₀(R) lies, and that there is only one. *Known:* R²E₀(R) is concave [proven], which gives D_e and neither of these; for HeH+ we did not show that the minimum is at R = 73/50. *Why:* the well depth would become a statement about an equilibrium distance. *Belief:* conjecture.
+**3.12 The shape of the H2 curve.** Prove where the minimum of E₀(R) lies, and that there is only one. *Known:* R²E₀(R) is concave [proven]; with bounds at finitely many R that gives an interval for D_e, now 0.0911 mHa wide, and concavity alone gives neither of these; for HeH+ we did not show that the minimum is at R = 73/50. *Why:* the well depth would become a statement about an equilibrium distance. *Belief:* conjecture.
 *Source:* [`h2-well-depth.md`](h2-well-depth.md) §1; [`molecule-claims.md`](molecule-claims.md), "Limits".
 
 **3.13 A third centre.** Reduce the integrals of the weighted bound with r12 to known ones for three nuclei. *Known:* no such reduction to us. *Why:* every molecule beyond two nuclei. *Belief:* don't know. *Source:* [`h2-exact.md`](h2-exact.md) §10.
 
 ### Questions of literature that we could not settle
 
-- Proven bounds on the H2 curve older than ours may exist: a search extract of a paper by P. Jennings (1967) gives a rigorous −1.224 at R = 1.4. Not read. Whether the concavity of R²E₀(R) was stated for molecules before (Narnhofer and Thirring 1975) we don't know, and we claim no priority ([`h2-well-depth.md`](h2-well-depth.md) §5).
+- *Settled:* lower bounds on the H2 curve older than ours exist. P. Jennings (1967), now read in full, gives them at eight distances, 0.6 to 4 bohr. At R = 1.4 it is −1.214, 39 mHa below the upper bound given there. Nothing is said about the distances between, and rounding and quadrature are not bounded
+  ([`prior-art-certified-energies.md`](prior-art-certified-energies.md), table B; [`h2-well-depth.md`](h2-well-depth.md) §5).
+- *Open:* whether the concavity of R²E₀(R) was stated for molecules before us. For atoms, in the nuclear charge, it was proved by Rebane (1973) and by Narnhofer and Thirring (1975), as Lieb and Simon (1977) say; we have read neither. We found it stated for no molecule, and we claim no priority (same places).
 - What else was not read is listed in [`prior-art-certified-energies.md`](prior-art-certified-energies.md) §5.
 
 ## Reaction mechanisms and ignition
