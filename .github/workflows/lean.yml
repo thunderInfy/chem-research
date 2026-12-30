@@ -1,0 +1,42 @@
+name: lean
+# The Lean proofs (notes/lean.md). Not part of tools/check.py. That the table in Lean is the one of the note is tested there.
+on:
+  push:
+    paths: ["lean/**", "notes/h2-well-depth.md"]
+  pull_request:
+    paths: ["lean/**", "notes/h2-well-depth.md"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4.4.0
+      # elan reads lean-toolchain and installs that version of Lean when lake is first called.
+      # The sha256 is the digest that GitHub shows for this file of the release (read on 30 December 2026).
+      - name: Install elan 4.5.0 and the pinned Lean
+        env:
+          URL: https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+        run: |
+          mkdir -p "$RUNNER_TEMP/elan"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/elan/elan.tar.gz" "$URL"
+          echo "$SHA256  $RUNNER_TEMP/elan/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/elan/elan.tar.gz" -C "$RUNNER_TEMP/elan"
+          "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lake" --version
+      # Mathlib alone. Our own files are built from nothing every time.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830         # v4.3.0
+        with:
+          path: lean/.lake/packages
+          key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      # What is there already is not downloaded again. If a file imports a new part of Mathlib, only that is fetched.
+      - run: lake exe cache get $(grep -rhoP '^import \KMathlib\S*' H2Depth | sort -u)
+      - run: lake build --wfail
+      - run: lake env lean CheckAxioms.lean
