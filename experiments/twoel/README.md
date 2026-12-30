@@ -1,6 +1,6 @@
-# Float estimates for He and H2
+# Energy bounds for He, H2+ and H2: estimates and checkers
 
-Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scoping.md). They estimate; they prove nothing.
+Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scoping.md). The scripts in the first table estimate; they prove nothing. The checkers in the second table prove (corrected 2026-12-30).
 `h2_neumann.py` belongs to [`notes/h2-integrals.md`](../../notes/h2-integrals.md): its numbers are enclosures provided the code is right, but it is not a checker. Hartree units, fixed nuclei.
 
 | script | what it prints | time |
@@ -9,13 +9,22 @@ Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scopin
 | `h2plus.py` | the levels of H2+ at R = 1.4 bohr from which the a priori bound for H2 is made | 10 s |
 | `h2.py [omega ...]` | H2 at R = 1.4 bohr, James-Coolidge functions, 9 to 78 of them: upper bound, variance and two lower bounds, by quasi-Monte Carlo sampling, with standard errors | 35 s |
 | `h2_integral.py` | the hardest kind of H2 integral by FLINT's rigorous quadrature, compared with sampling, and the CPU time that a full set would take | 1 to 2 min |
-| `h2_neumann.py experiments/twoel/vectors/h2-omega3.json` | H2 at R = 1.4 bohr, one fixed rational trial vector: norm, energy and the r12-weighted residual as enclosures, from five one-dimensional integrals | 4 to 7 CPU s per vector |
+| `h2_neumann.py experiments/twoel/vectors/h2-omega3.json` | H2 at R = 1.4 bohr, one fixed rational trial vector: J = norm/(4π²h⁶) (corrected 2026-12-30: not the norm), energy and the r12-weighted residual as enclosures, from five one-dimensional integrals | 4 to 7 CPU s per vector |
 | `h2_singles.py` | 52 single H2 integrals of every kind (cos(mφ)/r12 for m = 0 to 3, r12 to the powers 0 to 4), by `h2_neumann.py` and by sampling | not measured |
 | `h2_vectors.py make\|sample\|more [omega ...]` | `make` fits the trial vectors as `h2.py` does and rounds them to 12 decimals; `sample` and `more` compute the same three quantities by sampling, with 16 sets of 2^16 and 16 other sets of 2^18 points | not measured |
 
 `vectors/h2-omega{2,3,4,5}.json` are the trial vectors made by `h2_vectors.py`, with 9, 20, 42 and 78 functions: the exponent a and the terms (m, n, j, k, p) with exact decimal coefficients.
 
-Run with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`.
+| trusted checker | what it proves | note |
+|---|---|---|
+| `he_check.py certificates/<he file>` | an interval for the ground state of He | [`two-electron-helium.md`](../../notes/two-electron-helium.md) |
+| `h2plus_check.py certificates/h2plus-R1.4.json` | the lowest even and odd level of H2+, and from them e₀ and ρ for H2 | [`h2plus-exact.md`](../../notes/h2plus-exact.md) |
+| `h2_check.py certificates/h2-R1.4.json` | an interval for the ground state of H2 at R = 7/5, in about 15 CPU s; uses `h2plus_check.py` | [`h2-exact.md`](../../notes/h2-exact.md) |
+
+Exit codes of the checkers: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error.
+`certificates/h2-R1.4.json` holds the vector of `vectors/h2-omega5.json` and the H2+ certificate; `h2_find.py` puts them together.
+
+Run with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`; those of the checkers in `tests/test_he_check.py`, `test_h2plus_check.py` and `test_h2_check.py`.
 
 Reference values, used for comparison only (in `he.py` also to pick the eigenvalue and assert that the bounds enclose it, in `h2.py` as the start of an iteration):
 

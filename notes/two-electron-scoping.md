@@ -10,7 +10,7 @@ estimated width is 1.2 mHa, with 78 functions 0.24 mHa; the limit was 1.59 mHa (
 *Corrected 2026-12-29.* The decision "go" was taken with an estimate of 0.5 CPU hours for 42 functions, at most a few; the measured cost is far lower, so the decision stands. After an independent reading we also
 repaired the hypotheses and proof of the weighted bound (section 2), the lemma and the rounding of ρ (section 3), and smaller statements. No bound and no width changed.
 
-No interval is proven here. All widths are float estimates. Labels: **[proven]** a complete argument is given here or is a textbook theorem; **[checked]** compared with an
+No interval is proven here. All widths are float estimates. (Added 2026-12-30: for H2 at R = 7/5 one is proven in [h2-exact.md](h2-exact.md), 0.2404 mHa wide with 78 functions.) Labels: **[proven]** a complete argument is given here or is a textbook theorem; **[checked]** compared with an
 independent calculation; **[estimate]** a float number from `experiments/twoel/` or a judgement; **[literature]** taken from the source named, not checked by us.
 Energies in hartree (Ha), lengths in bohr. Nuclei are fixed points, no relativity.
 
@@ -86,7 +86,7 @@ Any trial energy below −2.5 will do, and three functions already give −2.89.
 is orthogonal to φ_A − φ_B as well (that one is odd), so to both. On such functions h ≥ −1/4 − 1/4. This is one condition, so by min-max λ₂(h_even) ≥ −1/2. Odd functions: the same
 with the signs exchanged. ∎ (In other units this is Lemma 6 of Liu, arXiv:2608.25760.)
 
-With separator −1/2, Temple's inequality gives lower bounds for 1σg and 1σu themselves. At R = 1.4 (`h2plus.py`) [estimate]:
+With separator −1/2, Temple's inequality gives lower bounds for 1σg and 1σu themselves. At R = 1.4 (`h2plus.py`) [estimate; corrected 2026-12-30: now proven, with sharper numbers, in [h2plus-exact.md](h2plus-exact.md)]:
 
 | level | Ritz value | Temple bound, rounded down | needed for ρ > E, with E = −1.1744757 |
 |---|---|---|---|
@@ -124,8 +124,8 @@ We tried the last step (`h2_integral.py`, m = 0): for four integrals of low degr
 and independent sampling agrees to about 0.1%; for one of total degree 48 it agrees to 3%, where the sampling itself is poor [checked]. That script has no
 bound for the two cut-off ends, ξ1 → 1 and ξ1 → ∞, and no m > 0.
 
-*Corrected 2026-12-29:* both are done in [h2-integrals.md](h2-integrals.md). All m are coded, both ends have proven bounds, and everything but the last integration is exact algebra, so N, ⟨u, Hu⟩ and the three parts
-of τ are one 1D integral each. Neumann's series itself is still taken from the literature there.
+*Corrected 2026-12-29:* both are done in [h2-integrals.md](h2-integrals.md). All m are coded, both ends have proven bounds, and everything but the last integration is exact algebra, so J = N/(4π²h⁶) (corrected 2026-12-30: J is tabulated there, not the norm N), ⟨u, Hu⟩ and the three parts
+of τ are one 1D integral each. Neumann's series is proved there, in section 2 (corrected 2026-12-30; we had written that it is taken from the literature).
 
 ## 5. Float estimates
 
@@ -182,8 +182,8 @@ We found no enclosure for He or H2 that also controls rounding and integrals, by
 Points 1 and 2 were settled by [h2-integrals.md](h2-integrals.md) (corrected 2026-12-29); the old text is kept in short.
 
 1. *Settled.* Was: the H2 widths rest on sampling, and the integral cost for 78 functions is not measured. Now: for fixed rational vectors E and τ are enclosed by the integral route, and 78 functions take 7.3 CPU
-   seconds. The widths are 1.177 mHa for 42 functions (margin 26%) and 0.2404 mHa for 78 (a factor of 6). They remain estimates because of point 3.
+   seconds. The widths are 1.177 mHa for 42 functions (margin 26%) and 0.2404 mHa for 78 (a factor of 6). Corrected 2026-12-30: they no longer depend on an open point 3; for 78 functions the width is proven in [h2-exact.md](h2-exact.md), for 42 it is still a float evaluation.
 2. *Settled.* Was: the integrals with m > 0 are the main risk, and τ should be computed once by the integral route and compared with the sampled 1.57e-4. Now: all m are coded; τ = 1.5706e-4 for 42 functions, and
    sampling of the same vectors agrees within 1.9 standard errors.
-3. *Open.* The H2⁺ bounds are float quadrature here; the closed forms were read in Liu's paper, not derived again.
+3. *Settled* (corrected 2026-12-30). Was: the H2⁺ bounds are float quadrature here. Now: both levels, e₀ and ρ are proven in rational arithmetic in [h2plus-exact.md](h2plus-exact.md).
 4. He first: it is small and tests the whole chain (exact trial vector, separator, interval checker).

@@ -72,7 +72,8 @@ leading coefficient of P_n. So ∫Y_nY_k = 0 for k ≠ n, and ∫Y_n² = 2A/(2n+
 
     ∫ c ℓF dx = −2 Y_n(y₂) F(x₂),      ℓF = ((x²−1)F′)′ − n(n+1)F − m²F/(x²−1):
 
-ℓc = 0 on both sides of x₂, c is continuous, and (x²−1)c′ jumps by −2Y_n(y₂) there.
+ℓc = 0 on both sides of x₂, and (x²−1)c′ jumps by −2Y_n(y₂) there. (Added 2026-12-30: c is locally integrable by the majorant below, and it solves ℓc = −2Y_n(y₂)δ(x − x₂) as a distribution. ℓ is regular on (1, ∞), so c
+is C² on each side and equals almost everywhere a function that is continuous at x₂. The value at x = x₂ itself is never used.)
 
 *3. Solution.* ℓ annihilates f = (x²−1)^(m/2) P_n^(m) and g = (x²−1)^(m/2) Q_n^(m). (Q_n solves Legendre's equation: ∂ₓ(1−x²)∂ₓ = ∂_v(1−v²)∂_v on 1/(x−v), then by parts.) As x → 1, c is bounded and g is not (log(x−1) or (x−1)^(−m/2)); as x → ∞, c → 0 and f does not.
 So c = α f(x_<) g(x_>), and the jump gives αW = −2Y_n(y₂) with the constant W = (x²−1)(fg′ − f′g). Read W off at infinity: with k the leading coefficient of P_n, orthogonality gives k∫P_n vⁿ = 2/(2n+1), so Q_n = x^(−n−1)/(k(2n+1)) + ..., a power series in 1/x. Then
@@ -162,8 +163,13 @@ One integral takes 0.7 to 2.2 s, about 2,900 to 4,200 evaluations of the integra
 
 ## 7. What is not settled
 
-1. ρ and e₀, needed to turn E and τ into a lower bound, are treated elsewhere, separately from this note.
-2. The proofs use textbook facts: ∫Δψ/ρ = −4πψ, Rodrigues' formula, Laplace's integral, orthogonality of the P_n, Markov's inequality, Abramowitz and Stegun 5.1.20. A checker must cite or prove them.
+1. ρ and e₀, needed to turn E and τ into a lower bound, are proven in [h2plus-exact.md](h2plus-exact.md); the checker for E, τ and the bound is described in [h2-exact.md](h2-exact.md).
+2. The textbook facts, with proofs (added 2026-12-30). Take Rodrigues' formula P_n = [(x²−1)ⁿ]^(n)/(2ⁿn!) as the definition; k = (2n)!/(2ⁿn!²) is its leading coefficient and P_n(±1) = (±1)ⁿ.
+   *Legendre's equation:* z = (x²−1)ⁿ satisfies (x²−1)z′ = 2nxz; differentiate n + 1 times. *Orthogonality:* n integrations by parts give ∫P_n q = 0 for deg q < n and
+   ∫P_n vⁿ = 2⁻ⁿ∫(1−v²)ⁿ dv = 2^(n+1) n!²/(2n+1)!, so k∫P_n vⁿ = 2/(2n+1). *Laplace's integral:* Cauchy's formula for the n-th derivative on the circle z = x + s e^(iθ), s² = x² − 1, where z² − 1 = 2s e^(iθ)(x + s cos θ), gives
+   P_n(x) = (1/2π)∫(x + s cos θ)ⁿ dθ. So P_n ≤ a(x)ⁿ for x > 1 and |P_n| ≤ 1 on [−1, 1]. *Derivatives on [−1, 1]* (in place of Markov's inequality): for j < n, ∫P_n′P_j = P_nP_j|₋₁¹ = 1 − (−1)^(n+j), so P_n′ is the sum of
+   (2j+1)P_j over j = n−1, n−3, …; hence |P_n^(m)| ≤ P_n^(m)(1) ≤ (n(n+1)/2)^m ≤ n^(2m). *∫Δψ/ρ = −4πψ(r₂):* Green's second identity outside the ball ρ < ε, where 1/ρ is harmonic, then ε → 0.
+   *E₁(z) < e^(−z) log(1+1/z)* for z > 0 (Abramowitz and Stegun 5.1.20): the difference right minus left tends to 0 for z → ∞ and has the derivative e^(−z)[1/(z+1) − log(1+1/z)] < 0.
 3. That the code computes these formulas is checked by section 5, not proven. Sampling would show an error common to note and code only if it exceeds about 0.1% of τ.
 4. That u lies in the domain of H, and the weighted bound itself, are taken from the scoping note.
 5. FLINT is trusted: `acb.integral`, E₁, log, exp, and rational polynomials. A checker with its own arithmetic would have to replace these.
