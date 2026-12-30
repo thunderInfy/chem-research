@@ -1,5 +1,6 @@
 """The C++ vector field that experiments/vign1/capd_export.py writes for CAPD: its text, evaluated here in ball arithmetic, against
 reactor.py. CAPD is not needed."""
+import random
 import re
 from fractions import Fraction as F
 from pathlib import Path
@@ -14,13 +15,14 @@ from chemcert.reader import thermo_of
 
 ROOT = Path(__file__).resolve().parents[1]
 with PlainImports(ROOT / "experiments" / "vign1"):
-    from capd_export import SIZES, TIME_UNIT, doubles, export
+    from capd_export import SIZES, TIME_UNIT, doubles, export, inputs
     from check import ball, reactor_of
+    from scaling import GRI30, case_reactor, trajectory
     from search import H2_FILES, hydrogen
 
-
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
-FREE = "h", "o", "oh", "ho2", "h2o2"
+needs_gri = pytest.mark.skipif(not all(p.exists() for p in GRI30), reason="mechanism not downloaded")
+OPTIONS = [{}, {"sizes": SIZES}, {"drop_underflow": True}, {"shared": True}, {"shared": True, "sizes": SIZES}]
 
 
 def number(top, bottom):
@@ -50,12 +52,15 @@ def exported(files, **options):
 
 
 def agree(files, states, **options):
+    compare(reactor_of(hydrogen(files), *files), exported(files, **options), states, options.get("sizes"))
+
+
+def compare(reactor, theirs, states, sizes=None):
     """Both at 300 bits: the values overlap, and are known to 60 digits, so overlap means equality to that."""
     before, ctx.prec = ctx.prec, 300
     try:
-        ours = reactor_of(hydrogen(files), *files).at(ball)
-        theirs = exported(files, **options)
-        sizes = [1.0, *(options.get("sizes") or dict.fromkeys(FREE, 1.0)).values()]
+        ours = reactor.at(ball)
+        sizes = [1.0, *((sizes or {}).get(n, 1.0) for n in reactor.free)]
         for state in states:
             x = [arb(v) for v in state]
             for a, b, size in zip(ours.f(x), theirs([v / s for v, s in zip(x, sizes)]), sizes, strict=True):
@@ -103,6 +108,9 @@ h2o2(+M)=oh+oh(+M) 2.0E12 0.90 48749.0
 LOW/ 2.49E24 -2.30 48749.0/
 TROE/ 0.43 300.0 900.5/
 ho2+ho2=h2o2+o2 1.3E11 0.0 -1630.0
+oh+ho2=>h2o+o2 2.9E13 0.0 -500.0
+h+h+h2o=h2+h2o 6.0E19 -1.25 0.0
+h+h+n2=h2+n2 5.0E18 -1.1 0.0
 END
 """
 MADE_UP = dict(o2=("O   2", 0, 0), h2o=("H   2O   1", -3e4, 1.0),
@@ -124,15 +132,33 @@ def test_doubles_are_exact():
         assert sum(F(v) for v in doubles(n)) == n
 
 
-@pytest.mark.parametrize("options", [{}, {"sizes": SIZES}, {"drop_underflow": True}], ids=str)
+@pytest.mark.parametrize("options", OPTIONS, ids=str)
 def test_made_up_mechanism(made_up, options):
     agree(made_up, OFF, **options)
 
 
 @needs_h2
-@pytest.mark.parametrize("options", [{}, {"sizes": SIZES}, {"drop_underflow": True}], ids=str)
+@pytest.mark.parametrize("options", OPTIONS, ids=str)
 def test_hydrogen(options):
     agree(sources(H2_FILES), OFF + PATH, **options)
+
+
+@needs_gri
+@pytest.mark.parametrize("case", ["gri30-c2", "gri30"])
+def test_methane(case):
+    """At 12 states of a float solution, and at 10 off it: other temperatures, amounts off by factors up to 10, some negative."""
+    reactor = case_reactor(case)
+    path = trajectory(reactor)
+    chance = random.Random(1)
+    states = [list(map(float, path.y[:, round(k * (path.y.shape[1] - 1) / 11)])) for k in range(12)]
+    states += [[chance.uniform(1480, 2900), *(v * chance.choice([-1, 1, 1, 1]) * 10 ** chance.uniform(-1, 1) for v in state[1:])]
+               for state in states[2:]]
+    mechanism, thermo, options = inputs(case)
+    sizes = {n: 2.0**-k for k, n in enumerate(reactor.free, 10)}
+    for more in ({}, {"shared": True}, {"shared": True, "sizes": sizes}):
+        header = export(mechanism, thermo, **options, **more)
+        assert header == export(mechanism, thermo, **options, **more, drop_underflow=True).replace("left out", "kept", 1)  # no such terms
+        compare(reactor, compiled(header), states, more.get("sizes"))
 
 
 def test_the_vanishing_terms(made_up):
@@ -143,8 +169,9 @@ def test_the_vanishing_terms(made_up):
     assert terms(False) == [3, 2] and terms(True) == [1, 2]
 
 
-def test_a_changed_coefficient_is_noticed(made_up):
-    header = export(read_mechanism(made_up[0].columns), thermo_of(made_up[1]))
+@pytest.mark.parametrize("shared", [False, True])
+def test_a_changed_coefficient_is_noticed(made_up, shared):
+    header = export(read_mechanism(made_up[0].columns), thermo_of(made_up[1]), shared=shared)
     wrong = header.replace("0.75 - ", "0.75 + ", 1)
     assert wrong != header
     good, bad = (compiled(h)([arb(v) for v in OFF[1]]) for h in (header, wrong))

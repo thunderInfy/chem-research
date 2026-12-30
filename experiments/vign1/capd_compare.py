@@ -1,70 +1,110 @@
-"""CAPD's values of the exported vector field against reactor.py, at 12 states on the way to the target and 8 off it. Untrusted.
+"""CAPD's values of the exported vector field against reactor.py, on the way to the target and off it, and what a log says. Untrusted.
 
-    uv run python experiments/vign1/capd_compare.py states STATES [--scaled]           writes the states, as doubles
-    uv run python experiments/vign1/capd_compare.py values STATES OUTPUT [--scaled]    compares the output of `capd_run eval`
-    uv run python experiments/vign1/capd_compare.py log LOG [--scaled]                 what a log of `capd_run cross` says
+    uv run python experiments/vign1/capd_compare.py states STATES [--case C] [--scaled]          writes 20 to 24 states, as doubles
+    uv run python experiments/vign1/capd_compare.py values STATES OUTPUT [--case C] [--scaled]   compares the output of `capd_run eval`
+    uv run python experiments/vign1/capd_compare.py starts PREFIX [--case C] [--scaled]          PREFIX-05 ... : starts for the pilot
+    uv run python experiments/vign1/capd_compare.py log LOG [--case C] [--scaled] [--all]        a log of `capd_run cross`
 
-The states on the way are the ends of pieces of our own Taylor solution, rounded to doubles. Exit code 1 if an interval of CAPD does
-not overlap the ball of reactor.py."""
+The states on the way: ends of pieces of our own Taylor solution for hydrogen, a float solution for methane. The number in the name of
+a start is its place in percent on the clock t/2t* + (T - T0)/800 K. Exit code 1 if an interval of CAPD does not overlap the ball of
+reactor.py. --all prints the width of every variable."""
 import argparse
+import random
 import sys
 
+import numpy as np
 from flint import arb, ctx
 
-from capd_export import SIZES, TIME_UNIT
+from capd_export import TIME_UNIT, sizes_of
 from check import Model, Source, ball, dyadic, reactor_of
+from scaling import case_reactor, equal_steps, trajectory
 from search import H2_FILES, hydrogen, solution
 
 OFF = [[1000.5, 0, 0, 0, 0, 0], [1100, 1e-7, 1e-7, 1e-7, 1e-9, 1e-9], [1234, 1e-9, 3e-8, 2e-7, 5e-10, 1e-10],
        [1300, 5e-7, 1e-10, 1e-10, 1e-12, 1e-8], [1400, -1e-9, 1e-9, -2e-9, 1e-10, -1e-11], [1500, 0, 0, 0, 0, 1e-7],
        [1650, 1e-6, 2e-7, 3e-7, 1e-9, 1e-10], [1700, 4e-7, 1e-7, 1e-7, 1e-8, 1e-9]]
+STARTS = (5, 25, 45, 60, 75, 90)
+UNIT = float(TIME_UNIT) * 1e6  # us
 
 
-def summary(path, sizes):
+def write(path, states, sizes):
+    with open(path, "w") as file:
+        for state in states:
+            file.write(" ".join(float(v / s).hex() for v, s in zip(state, sizes, strict=True)) + "\n")
+
+
+def states_of(case, reactor):
+    if case == "h2":
+        chain = solution(Model(reactor), arb(1500), 1e-8, 10, 70)
+        path = [[float(dyadic(row[0], e)) for row, e in zip(p["p"], p["e"])] for p in chain]
+        return [path[round(k * (len(path) - 1) / 11)] for k in range(12)] + OFF
+    path, chance = trajectory(reactor), random.Random(1)
+    on = [list(map(float, path.y[:, round(k * (path.y.shape[1] - 1) / 11)])) for k in range(12)]
+    return on + [[chance.uniform(1480, 2900), *(v * chance.choice([-1, 1, 1, 1]) * 10 ** chance.uniform(-1, 1) for v in state[1:])]
+                 for state in on[2:]]  # as in the test: more of these can make a sum of colliders negative
+
+
+def summary(path, names, sizes, everything):
     ctx.prec = 300
-    unit, steps = float(TIME_UNIT) * 1e6, []
+    steps, widths = [], []
     with open(path) as file:
         for line in file:
             words = line.split()
             if line.startswith("step "):
-                steps.append([float(w) for w in words[3:10:2]] + [float(w) * s for w, s in zip(words[11:], sizes)])
+                steps.append(dict(n=int(words[1]), t=float(words[3]), h=float(words[5]), cpu=float(words[7]), T=float(words[9]),
+                                  width=float(words[11]), relative=float(words[13]), which=words[14]))
+            elif line.startswith("widths"):
+                widths.append([steps[-1], [float(w) * s for w, s in zip(words[1:], sizes, strict=True)]])
+            elif line.startswith("state"):
+                widths[-1].append([float(w) * s for w, s in zip(words[1:], sizes, strict=True)])
             elif line.startswith("CROSSING"):
                 low, high = (arb(w.strip("[],")) * arb(TIME_UNIT.numerator) / TIME_UNIT.denominator for w in words[3:5])
                 print(f"crossing in [{low.str(30, radius=False)}, {high.str(30, radius=False)}] s, width {float(high - low):.2g} s")
-            elif not line.startswith("tolerances") and not line.startswith("PASSED"):
-                print(line.strip())
-    if steps:
-        time, step, cpu, temperature, *widths = steps[-1]
-        lengths = sorted(s[1] * unit for s in steps)
-        print(f"{len(steps)} steps in {cpu:.4g} CPU s; reached {time * unit:.8g} us, T {temperature:.6g} K, last step {step * unit:.3g} us")
-        print(f"steps from {lengths[0]:.3g} to {lengths[-1]:.3g} us, median {lengths[len(lengths) // 2]:.3g} us")
-        print("widths of T, H, O, OH, HO2, H2O2:", " ".join(f"{w:.2g}" for w in widths))
-        for mark in range(10, 90, 10):
-            row = next((s for s in steps if s[0] * unit >= mark), None)
-            if row:
-                print(f"  past {mark} us: step {steps.index(row) + 1}, length {row[1] * unit:.3g} us, width of T {row[4]:.2g} K, of H {row[5]:.2g}")
+            elif not line.startswith(("PASSED", "BEFORE")) and line.strip():
+                print(line.strip()[:400])
+    if not steps:
+        return
+    last = steps[-1]
+    print(f"{last['n']} steps in {last['cpu']:.4g} CPU s, {last['cpu'] / max(last['n'], 1):.3g} per step; reached {last['t'] * UNIT:.8g} us, "
+          f"T {last['T']:.6g} K")
+    rows = [min(steps, key=lambda s: abs(s["n"] - last["n"] * k / 12)) for k in range(1, 13)]
+    print("  step      t (us)     h (ns)       T (K)   width of T   largest relative width")
+    for s in rows:
+        print(f"{s['n']:6d} {s['t'] * UNIT:11.5g} {s['h'] * UNIT * 1000:10.4g} {s['T']:11.6g} {s['width']:12.3g}   {s['relative']:.3g} {s['which']}")
+    if everything and widths:
+        chosen = [widths[round(k * (len(widths) - 1) / 5)] for k in range(6)] if len(widths) > 6 else widths
+        print("width of each variable (K, mol/kg), and last its middle\n" + " " * 10 + " ".join(f"{s['t'] * UNIT:9.4g}us" for s, *_ in chosen))
+        for i, name in enumerate(names):
+            print(f"{name:10s}" + " ".join(f"{w[i]:11.2g}" for _, w, _ in chosen) + f" {chosen[-1][2][i]:11.3g}")
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["states", "values", "log"])
+    parser.add_argument("mode", choices=["states", "values", "starts", "log"])
     parser.add_argument("states")
     parser.add_argument("output", nargs="?")
+    parser.add_argument("--case", choices=["h2", "gri30-c2", "gri30"], default="h2")
     parser.add_argument("--scaled", action="store_true")
+    parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
+    if args.case == "h2":
+        files = [Source.read(path) for path in H2_FILES]
+        reactor = reactor_of(hydrogen(files), *files)
+    else:
+        reactor = case_reactor(args.case)
+    table = sizes_of(args.case) if args.scaled else dict.fromkeys(reactor.free, 1.0)
+    sizes = [1.0, *(table[n] for n in reactor.free)]
     if args.mode == "log":
-        return summary(args.states, [1.0, *(SIZES.values() if args.scaled else [1.0] * 5)])
-    files = [Source.read(path) for path in H2_FILES]
-    reactor = reactor_of(hydrogen(files), *files)
-    sizes = [1.0, *(SIZES[n] if args.scaled else 1.0 for n in reactor.free)]
+        return summary(args.states, ["T", *reactor.free], sizes, args.all)
     if args.mode == "states":
-        chain = solution(Model(reactor), arb(1500), 1e-8, 10, 70)
-        path = [[float(dyadic(row[0], e)) for row, e in zip(p["p"], p["e"])] for p in chain]
-        chosen = [path[round(k * (len(path) - 1) / 11)] for k in range(12)]
-        with open(args.states, "w") as file:
-            for state in chosen + OFF:
-                file.write(" ".join(float(v / s).hex() for v, s in zip(state, sizes)) + "\n")
-        return
+        return write(args.states, states_of(args.case, reactor), sizes)
+    if args.mode == "starts":
+        path = trajectory(reactor, 1e-11, 1e-12)
+        times, _ = equal_steps(path, 100)
+        for k in STARTS:
+            print(f"{k} percent: {times[k] / float(TIME_UNIT):.6g} units, T {path.sol(times[k])[0]:.2f} K")
+            write(f"{args.states}-{k:02d}", [np.array(path.sol(times[k]))], sizes)
+        return print(f"target at {path.t[-1] / float(TIME_UNIT):.8g} units")
     ctx.prec = 300
     field, bad, widest = reactor.at(ball), 0, 0.0
     with open(args.states) as states, open(args.output) as output:
