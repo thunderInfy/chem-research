@@ -370,8 +370,9 @@ What limits it: for methane a relative width of 1e-7 in J costs a factor of 1.2 
 **K3.4 Cost against the number of species.** *Known:* one Jacobian over a box takes 1.3, 25 and 44 ms for 6, 29 and 48 variables; a methane check takes 73 and 66 CPU min. *Why:* mechanisms for larger fuels have hundreds of species. Two sizes with a certificate give no law. Growth near the explosion limits can be much larger; we have not looked.
 *Belief:* don't know. *Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5, §7.
 
-**K3.5 Can an existing validated integrator do the hydrogen case?** At 1100 K and 1 atm, does CAPD or VNODE-LP reach the crossing, and does its interval overlap ours? *Known:* not tested. We found no run of such a program on a combustion mechanism. *Why:* an overlap would be an independent check of our result. *Belief:* don't know; the step size is the question.
-*Source:* [`prior-art-ignition.md`](prior-art-ignition.md#a-test-for-a-later-task-capd-on-our-hydrogen-problem).
+**K3.5 How far do existing validated integrators get?** *Known:* CAPD reaches the hydrogen crossing at 1100 K and 1 atm in double precision, and its four intervals contain ours. Its runs leave out falloff terms below exp(−10^4), so they are for a slightly different equation. The runs with 100 bits, which keep every term, are not done.
+*Why:* a run with every term would check our result with an integrator of others; the equations and the mechanism files stay ours. Larger mechanisms and other tools, such as VNODE-LP, are not tested. For methane in double precision we estimate 10 to 400 CPU h for a crossing, if the enclosure stays narrow [estimate]. *Belief:* don't know whether it does.
+*Source:* [`prior-art-ignition.md`](prior-art-ignition.md#capd-on-the-hydrogen-case).
 
 **K3.6 The total rate of a pair whose transport entries differ.** *Known:* single directions can be refuted for all entries at once; the sum over all reactions of A + B gets no verdict. *Why:* a sum can be above the limit where each listed channel is below. We also did not look for directions above the limit for some entries only.
 *Belief:* the argument for one direction should carry over to a refutation; not written down. *Source:* [`collision-limit.md`](collision-limit.md#transport-entries-that-differ-only-refuted).
