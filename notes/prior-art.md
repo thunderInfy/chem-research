@@ -309,7 +309,7 @@ fewest constraints to delete from a system without a solution is the *minimum II
 | Violating cycles as vertices of a polyhedron given by the Farkas lemma | Gleeson and Ryan, as cited by Amaldi et al. (2003) and Pfetsch (2008) |
 | Cycles are made when they are needed, by a linear program whose costs are the current LP solution | Parker & Ryan (1996); it is method "Single" in Pfetsch (2008) |
 | A lower bound from the linear program of the covering problem | Pfetsch (2008) uses this relaxation inside branch-and-cut. Our fractional packing of cycles is its dual, so by LP duality it gives nothing stronger |
-| An exact answer | Parker & Ryan and Pfetsch have exact algorithms. We stop at two bounds, so theirs go further |
+| An exact answer | Parker & Ryan and Pfetsch have exact algorithms. We stop at two bounds, which meet only in some cases, so theirs go further. Our later splitting into cases (a tree) is branch-and-bound, which they had too |
 
 **What differs, and it is little.** An entry has two inequalities but counts once; Pfetsch treats an equation as a pair of
 opposite inequalities and says weights are easy to add, and in any solution at most one of our two can fail, so this is no

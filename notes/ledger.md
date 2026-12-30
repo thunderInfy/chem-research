@@ -355,8 +355,8 @@ What was built: a witness at one pressure for single directions, and an upper bo
 
 ### Open questions
 
-**K3.1 How many entries of n-heptane are off?** Let N be the smallest number of rate entries of LLNL n-heptane 3.1 to leave out so that some thermo data bring every other tested one within a factor of 10 at 1000 K. *Known:* 67 ≤ N ≤ 81 as printed, 65 ≤ N ≤ 86 within the digits [checked].
-*Why:* it says how much of the mechanism contradicts any thermodynamics at all. The lower bound is a weighted packing of cycles, the upper one a single set that suffices; whether better cycles or a better set close the gap is not known. *Belief:* don't know.
+**K3.1 How many entries of n-heptane are off?** Let N be the smallest number of rate entries of LLNL n-heptane 3.1 to leave out so that some thermo data bring every other tested one within a factor F at 1000 K. *Known:* closed for F = 10: N = 80 as printed, 79 within the digits. Open for F = 2: 196 ≤ N ≤ 227 as printed, 196 ≤ N ≤ 222 within the digits [checked, by a prototype checker with a tree; the upper bound 222 by the merged one].
+*Why:* it says how much of the mechanism contradicts any thermodynamics at all. The lower bound is a weighted packing of cycles, split into cases by a tree; the upper one is a single set that suffices. At F = 10 better cycles, the tree and a better set closed the gap (it was 67 to 81); at F = 2 we do not know which end is closer to N. *Belief:* don't know.
 *Source:* [`detailed-balance.md`](detailed-balance.md#how-many-entries-are-off).
 
 **K3.2 Ignition for a neighbourhood.** Prove an interval for the delay that holds for all initial states in a box, or all rate constants in given ranges. *Known:* only single points: hydrogen at two temperatures, one methane mixture at two pressures. *Why:* measured conditions and rate constants have errors (K1.5).

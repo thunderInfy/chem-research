@@ -1,6 +1,7 @@
-"""uv run python experiments/count_all/collect.py
+"""uv run python experiments/count_all/collect.py [--keep]
 
-Check every certificate that run.py wrote and write results.json from the accepted ones. One rejected or missing certificate stops it."""
+Check every certificate that run.py wrote and write results.json from the accepted ones. One rejected or missing certificate stops it.
+--keep: a run that is not in OUT/runs.json keeps the bounds and times that results.json has. They are copied, not checked again."""
 import json
 import re
 import sys
@@ -62,13 +63,29 @@ def earlier():
     return found
 
 
+def kept(name, old):
+    """The bounds and facts of one run as the old results.json has them."""
+    key, temperatures, _ = RUNS[name]
+    row = old["heptane_without"] if name == WITHOUT else old["mechanisms"][key]
+    cases = [f"{T} {F}" for T in temperatures for F in FACTORS]
+    return ({mode: {case: row["bounds"][mode][case] for case in cases} for mode in MODES},
+            {fact: row[fact] for fact in ("lines", "lines_tested", "entries", "not_tested") if fact in row})
+
+
 def main():
-    times = json.loads((OUT / "runs.json").read_text(encoding="utf-8"))
+    record = OUT / "runs.json"
+    old = json.loads((HERE / "results.json").read_text(encoding="utf-8")) if "--keep" in sys.argv[1:] else None
+    here = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
+    if old:
+        print("copied from results.json, not checked again:", ", ".join(name for name in RUNS if name not in here))
+    times = {name: here[name] if name in here else old["runs"][name] for name in RUNS if old or name in here}
     if set(times) != set(RUNS):
         raise SystemExit("run.py has not finished")
     mechanisms = {key: {"source": "this experiment", "bounds": {mode: {} for mode in MODES}} for key in KEYS}
     for name, (key, temperatures, _) in RUNS.items():
-        if times[name]["end"] == "ended":
+        if name not in here:
+            bounds, facts = kept(name, old)
+        elif times[name]["end"] == "ended":
             bounds, facts, size = checked(name)
             times[name] |= size
         else:

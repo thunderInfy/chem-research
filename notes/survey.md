@@ -465,8 +465,8 @@ the verdict is the smallest factor for which that is possible.
 
 REFUTED says that no choice of thermo data makes all these pairs agree within a factor 2, not which reaction is the cause.
 The iso-octane and n-heptane files share their C0-C7 part. [detailed-balance.md](detailed-balance.md) looks at n-heptane
-line by line, and counts: At 1000 K, whatever thermo data one takes, at least 176 of the 2014 tested entries of LLNL n-heptane have kf/kr off by more
-than a factor 2, and at least 174 if the printed digits may vary. At a factor 10 it is at least 67 (65), at a factor 1000 it is 11 (11).
+line by line, and counts: At 1000 K, whatever thermo data one takes, at least 196 of the 2014 tested entries of LLNL n-heptane have kf/kr off by more
+than a factor 2, also if the printed digits may vary. At a factor 10 it is 80 (79 if they may vary), at a factor 1000 it is 11 (11).
 That is one mechanism at one temperature; it counts ratios and names no culprits
 ([how](detailed-balance.md#how-many-entries-are-off)). JetSurF 2.0 has one pair of `=>` lines (3447 and 3448). It is left out: the file needs `--skip-unreadable`,
 which the balance program does not have.

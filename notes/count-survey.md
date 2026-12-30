@@ -1,11 +1,11 @@
-# How many entries have kf/kr off by more than a factor 2 at 1000 K: at least 176 and 255 in two LLNL files, 14 in CRECK, 2 in DLR
+# How many entries have kf/kr off by more than a factor 2 at 1000 K: at least 196 and 255 in two LLNL files, 14 in CRECK, 2 in DLR
 
 2026-12-30. The rules and what we expected were committed before the first count:
 [experiments/count_all/README.md](../experiments/count_all/README.md).
 
 **Result.** N(T, F) is the smallest number of entries to leave out of a mechanism so that some thermo data bring kf/kr of every
-other tested entry within a factor F at temperature T. At 1000 K, whatever thermo data one takes, at least 176 of the 2014 tested
-entries have kf/kr off by more than a factor 2, and at least 174 if the printed digits may vary. That is LLNL n-heptane, counted
+other tested entry within a factor F at temperature T. At 1000 K, whatever thermo data one takes, at least 196 of the 2014 tested
+entries have kf/kr off by more than a factor 2, also if the printed digits may vary. That is LLNL n-heptane, counted
 [before](detailed-balance.md#how-many-entries-are-off). Counts of this size appear in one more file, LLNL iso-octane, with at least
 255 of 3063 (252 within the digits). It is no independent case: 1183 of its tested entries are also in n-heptane, with the same
 equation and the same printed parameters. In CRECK the number is 14 of 528, in DLR 2 of 25, and in LLNL hydrogen 0 of 17, so not
@@ -21,7 +21,7 @@ Certified bounds [lower, upper] on N at 1000 K, as printed:
 | LLNL hydrogen (earlier note) | 17 | 2 | [0, 0] | [0, 0] | [0, 0] | 0.0 % |
 | DLR C1-C4 | 25 | 455 | [2, 2] | [2, 2] | [0, 0] | 8.0 % |
 | CRECK C1-C16 | 528 | 13397 | [14, 14] | [0, 0] | [0, 0] | 2.7 % |
-| LLNL n-heptane 3.1 (earlier note) | 2014 | 808 | [176, 227] | [67, 81] | [11, 11] | 8.7 to 11.3 % |
+| LLNL n-heptane 3.1 (earlier note) | 2014 | 808 | [196, 227] | [80, 80] | [11, 11] | 9.7 to 11.3 % |
 | LLNL iso-octane 3 | 3063 (1183 of them also in n-heptane) | 728 | [255, 336] | [99, 156] | [12, 13] | 8.3 to 11.0 % |
 <!-- end -->
 
@@ -45,10 +45,10 @@ others are new. We draw no line for what is a "large" N.
 | CRECK C1-C16 | 1000 | [14, 14] | [0, 0] | [0, 0] | [12, 13] | [0, 0] | [0, 0] |
 | CRECK C1-C16 | 1500 | [6, 7] | [0, 0] | [0, 0] | [5, 6] | [0, 0] | [0, 0] |
 | CRECK C1-C16 | 2000 | [5, 5] | [0, 0] | [0, 0] | [5, 5] | [0, 0] | [0, 0] |
-| LLNL n-heptane 3.1 (earlier note) | 500 | [217, 319] | [115, 149] | [25, 28] | [212, 309] | [114, 146] | [25, 28] |
-| LLNL n-heptane 3.1 (earlier note) | 1000 | [176, 227] | [67, 81] | [11, 11] | [174, 222] | [65, 86] | [11, 11] |
-| LLNL n-heptane 3.1 (earlier note) | 1500 | [154, 194] | [36, 50] | [7, 8] | [147, 194] | [35, 54] | [8, 8] |
-| LLNL n-heptane 3.1 (earlier note) | 2000 | [138, 185] | [32, 41] | [6, 7] | [134, 175] | [30, 41] | [6, 7] |
+| LLNL n-heptane 3.1 (earlier note) | 500 | [217, 319] | [131, 142] | [28, 28] | [212, 309] | [131, 138] | [28, 28] |
+| LLNL n-heptane 3.1 (earlier note) | 1000 | [196, 227] | [80, 80] | [11, 11] | [196, 222] | [79, 79] | [11, 11] |
+| LLNL n-heptane 3.1 (earlier note) | 1500 | [154, 194] | [46, 46] | [8, 8] | [147, 194] | [45, 45] | [8, 8] |
+| LLNL n-heptane 3.1 (earlier note) | 2000 | [138, 185] | [38, 38] | [7, 7] | [134, 175] | [37, 37] | [7, 7] |
 | LLNL iso-octane 3 | 500 | [299, 451] | [165, 211] | [26, 31] | [298, 451] | [162, 209] | [27, 31] |
 | LLNL iso-octane 3 | 1000 | [255, 336] | [99, 156] | [12, 13] | [252, 335] | [98, 153] | [12, 13] |
 | LLNL iso-octane 3 | 1500 | [229, 300] | [52, 83] | [8, 8] | [224, 297] | [50, 72] | [7, 8] |
@@ -81,9 +81,9 @@ CRECK every tested entry is made of separate one-way lines, at least one for eac
 ## n-heptane without 25 suspect lines
 
 Nineteen lines of n-heptane have a direction that looks switched off, and 8 are found by a fixed rule for placeholders. Two are in
-both lists, so there are 25 lines, and each is an entry of its own. Leaving out 25 entries lowers N by at most 25, so at
-least 151 of the other 1989 entries are off by more than a factor 2 (149 within the digits). A direct search does better: at
-least 168, in both modes. So these lines are not what makes the count at F = 2 high. At F = 1000 they matter more: N is 6 without
+both lists, so there are 25 lines, and each is an entry of its own. Leaving out 25 entries lowers N by at most 25. As N is
+at least 196, at least 171 of the other 1989 entries are off by more than a factor 2, in both modes. This was added later: with
+the bound known before the run the subtraction gave 151, and the direct search gave 168. So these lines are not what makes the count at F = 2 high. At F = 1000 they matter more: N is 6 without
 them and 11 with them.
 
 At 1000 K:
@@ -91,10 +91,10 @@ At 1000 K:
 <!-- table without -->
 | F | mode | direct bounds | lower bound by subtraction |
 | --- | --- | --- | --- |
-| 2 | as printed | [168, 211] | 151 |
-| 2 | within digits | [168, 207] | 149 |
-| 10 | as printed | [62, 78] | 42 |
-| 10 | within digits | [59, 80] | 40 |
+| 2 | as printed | [168, 211] | 171 |
+| 2 | within digits | [168, 207] | 171 |
+| 10 | as printed | [62, 78] | 55 |
+| 10 | within digits | [59, 80] | 54 |
 | 1000 | as printed | [6, 6] | 0 |
 | 1000 | within digits | [6, 6] | 0 |
 <!-- end -->
@@ -104,7 +104,9 @@ Both lower bounds hold, so the larger one counts. The 19 lines were picked by lo
 ## Method
 
 The programs are those of the earlier note, unchanged, and the proof is there under
-["Why the bounds hold"](detailed-balance.md#how-many-entries-are-off). In short: around a cycle of reactions the equilibrium
+["Why the bounds hold"](detailed-balance.md#how-many-entries-are-off). One exception: the improved n-heptane bounds, among them the
+exact values at F = 10 and the 196 at 1000 K, were found later and rest on
+[a prototype checker with a tree](detailed-balance.md#how-many-entries-are-off). In short: around a cycle of reactions the equilibrium
 constants cancel for any thermo data. If the rates around a cycle do not cancel within F, at least one of its entries is off by more than F. Cycles with
 weights that add up to at most 1 on every entry give the lower bound. The upper bound is a list of entries to leave out,
 with free energies that bring all others within F. The search is not trusted. A separate checker tests closure and
@@ -133,7 +135,7 @@ At 1000 K, as printed, if nothing else is said:
 | DLR: 3 to 8 at F = 2; 1 to 4 at F = 10; 0 or 1 at F = 1000 | 2; 2; 0 | first wrong |
 | CRECK: [20, 40]; [0, 5]; 0 | 14; 0; 0 | first wrong |
 | iso-octane: [240, 330]; [90, 120]; [12, 18] | [255, 336]; [99, 156]; [12, 13] | first two upper bounds higher than expected |
-| N / tested at F = 2: highest in DLR (12 to 32 %), 8 to 11 % in iso-octane, 4 to 8 % in CRECK | 8 %, 8.3 to 11.0 %, 2.7 %; n-heptane, with at least 8.7 %, is above DLR | wrong for DLR and CRECK |
+| N / tested at F = 2: highest in DLR (12 to 32 %), 8 to 11 % in iso-octane, 4 to 8 % in CRECK | 8 %, 8.3 to 11.0 %, 2.7 %; n-heptane, with at least 9.7 %, is above DLR | wrong for DLR and CRECK |
 | N falls as T rises in most rows | the bounds never rise with T and mostly fall, but neighbouring intervals often overlap | agrees, not proved for every step |
 | N within the digits at most 5 % below N as printed | CRECK at 1000 K and F = 2: 12 or 13 against 14, so 7 to 14 % | wrong there; open where the intervals are wide |
 | Overlap of iso-octane with n-heptane: 1500 entries | 1183 | wrong |

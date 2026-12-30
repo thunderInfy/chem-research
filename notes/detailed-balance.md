@@ -120,10 +120,10 @@ At every sampled T the reverse rates are within a factor of 1.16 of the ones tha
 
 ## LLNL n-heptane, version 3.1
 
-**Result, count.** At 1000 K, whatever the thermo data, at least 176 of the 2014 tested entries have a kf/kr that is off
-by more than a factor of 2, at least 67 by more than 10, and at least 11 by more than 1000. If rate parameters may be any
-values that round to the printed ones, these numbers are 174, 65 and 11. Nothing is left out by a rule. The table is in
-[How many entries are off](#how-many-entries-are-off).
+**Result, count.** At 1000 K, whatever the thermo data, at least 196 of the 2014 tested entries have a kf/kr that is off
+by more than a factor of 2, at least 80 by more than 10, and at least 11 by more than 1000. If rate parameters may be any
+values that round to the printed ones, these numbers are 196, 79 and 11. Nothing is left out by a rule. The table, and
+which of these numbers rest on a prototype checker, are in [How many entries are off](#how-many-entries-are-off).
 
 **Result, size.** With F = 2, "kf/kr within F of some thermodynamic data" is REFUTED at every T from 500 to 2000 K, also when
 the rate parameters may be any values that round to the printed ones. At any T in this range, whatever the thermo data,

@@ -74,6 +74,11 @@ are. Both hold: 19 + 8 lines with 1229 and 1339 in both lists are 25 lines, and 
 duplicates (we looked at the entry names; `overlap.py` counts it again). So N >= 176 (174 within the digits) gives N' >= 151 (149). The
 search is heuristic, so its direct bound may be lower or higher, and the better of the two holds.
 
+*Added later, 2026-12-30.* The numbers 176, 174, 151 and 149 above are those known before the run. N >= 196 has been shown since, as
+printed and within the digits ([detailed-balance.md](../../notes/detailed-balance.md#how-many-entries-are-off)), so the subtraction now
+gives N' >= 171 in both. That is more than the 168 of the direct search. The share "9 to 11 %" of n-heptane in the table of guesses is
+also from before; it is now 196 to 227 of 2014.
+
 ## Commands
 
 ```sh
