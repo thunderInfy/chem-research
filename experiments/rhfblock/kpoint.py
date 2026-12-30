@@ -19,23 +19,45 @@ Trust base: as in rhfpsp/kpoint.py (Python integers and Fractions, python-flint,
 LAPACK, the trial vectors, the Cholesky factor, s, sigma, Lambda', the weights w. A statement that cannot be proven raises NotProven.
 
 Units: after the enclosures everything is divided by u = (2 pi/a)^2. K = G + j/m, G integer triples, in both lattices.
+
+Exit codes: 0 everything asked for is proven (controls: all as required), 1 not, 2 usage, 3 internal error, nothing proven.
 """
 import argparse
 import importlib.util
+import os
 import resource
 import sys
 import time
+import traceback
 from fractions import Fraction as Fr
 from math import isqrt
 from pathlib import Path
 
-HERE = Path(__file__).parent
-spec = importlib.util.spec_from_file_location("rhfpsp_kpoint", HERE.parent / "rhfpsp" / "kpoint.py")
-q = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(q)                                                    # also sets OPENBLAS_NUM_THREADS
 
-import numpy as np
-from flint import arb, fmpz_mat, fmpz_poly
+def internal_error(error):
+    """An error of the program, not an answer: the traceback, then one line, on stderr. Returns the exit code of all our checkers for it.
+    The same text as in our other programs that load nothing from src/chemcert/source.py; tests/test_exit_codes.py compares them."""
+    traceback.print_exception(error)
+    print(f"INTERNAL ERROR, nothing proven: {error!r}".replace("\n", "\\n"), file=sys.stderr)
+    try:
+        sys.stdout.flush()
+    except OSError:                                                           # stdout is what failed: at the end Python would make 120 of the code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+    return 3
+
+
+HERE = Path(__file__).parent
+try:
+    spec = importlib.util.spec_from_file_location("rhfpsp_kpoint", HERE.parent / "rhfpsp" / "kpoint.py")
+    q = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(q)                                                # also sets OPENBLAS_NUM_THREADS
+
+    import numpy as np
+    from flint import arb, fmpz_mat, fmpz_poly
+except Exception as error:
+    if __name__ != "__main__":
+        raise
+    sys.exit(internal_error(error))
 
 need, within, above, ball, NotProven = q.need, q.within, q.above, q.ball, q.NotProven
 WBITS, VBITS, BBITS, DBITS = q.WBITS, q.VBITS, q.BBITS, q.DBITS
@@ -521,21 +543,38 @@ def controls(pot, solver):
     return good
 
 
+def whole(text, least=None):
+    """The integer that an argument says, or a ValueError."""
+    x = int(text)
+    if least is not None and x < least:
+        raise ValueError(f"{x} is less than {least}")
+    return x
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--F", default=DEFAULT["F"])
     parser.add_argument("what", choices=["check", "controls"])
     parser.add_argument("rest", nargs="*")
     args = parser.parse_args()
+    m, points = None, []
+    try:
+        Fr(args.F)
+        if args.what == "check":
+            m, *points = args.rest
+            m, points = whole(m, least=1), [tuple(map(whole, s.split(","))) for s in points]
+            if not points or any(len(j) != 3 for j in points):
+                raise ValueError("no k-point, or one that is not three integers")
+    except (ValueError, ZeroDivisionError) as e:
+        parser.error(f"expected `check M J1,J2,J3 ...` or `controls`, all integers, and a number for --F: {e}")
     pot = q.header()
     solver = q.Solver(pot)
     print("ASSUMED: (3)' for a, b = " + "; ".join(", ".join(x) for x in DEFAULT["pairs"]) + " (proven at k = 0 of the fcc cell by rhfpsp/kpoint.py kinetic; "
           f"the simple cubic cell inherits it). Asked for: nu = {DEFAULT['nu']}, U = {DEFAULT['U']} Ry; F = {args.F}", flush=True)
     if args.what == "controls":
         return 0 if controls(pot, solver) else 1
-    m, failed = int(args.rest[0]), 0
-    for s in args.rest[1:]:
-        j = tuple(map(int, s.split(",")))
+    failed = 0
+    for j in points:
         try:
             failed += not run(pot, j, m, solver, {"F": args.F})
         except NotProven as e:
@@ -545,4 +584,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except Exception as error:
+        code = internal_error(error)
+    sys.exit(code)

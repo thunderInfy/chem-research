@@ -17,20 +17,42 @@ period of the lattice. The k-grid is not part of the model, it belongs to the ce
 the formulas below, is in notes/rhf-kgrid-1d.md. It needs a gap, and the certificate has to prove it for every k.
 
 Rationals are read exactly and all arithmetic is in Arb balls. The matrices and their inertia come from ../band1/check.py,
-parsing from ../rhf1/check.py. No float, no eigensolver, nothing from the search code. Exit status 0 only if both bounds of
-every certificate are VERIFIED.
+parsing from ../rhf1/check.py. No float, no eigensolver, nothing from the search code.
+
+Exit codes: 0 only if both bounds of every certificate are VERIFIED; 1 if not, also for a file that is missing or malformed;
+3 for an internal error, with nothing proven.
 """
 import importlib.util
 import json
+import os
 import sys
+import traceback
 from fractions import Fraction
 from pathlib import Path
 
-from flint import arb, arb_mat, ctx, fmpq, fmpq_mat
 
-_spec = importlib.util.spec_from_file_location("rhf1_check", Path(__file__).parents[1] / "rhf1" / "check.py")
-rhf1 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(rhf1)
+def internal_error(error):
+    """An error of the program, not an answer: the traceback, then one line, on stderr. Returns the exit code of all our checkers for it.
+    The same text as in our other programs that load nothing from src/chemcert/source.py; tests/test_exit_codes.py compares them."""
+    traceback.print_exception(error)
+    print(f"INTERNAL ERROR, nothing proven: {error!r}".replace("\n", "\\n"), file=sys.stderr)
+    try:
+        sys.stdout.flush()
+    except OSError:                                                           # stdout is what failed: at the end Python would make 120 of the code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+    return 3
+
+
+try:
+    from flint import arb, arb_mat, ctx, fmpq, fmpq_mat
+
+    _spec = importlib.util.spec_from_file_location("rhf1_check", Path(__file__).parents[1] / "rhf1" / "check.py")
+    rhf1 = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(rhf1)
+except Exception as error:
+    if __name__ != "__main__":
+        raise
+    sys.exit(internal_error(error))
 band1 = rhf1.band1
 exact, integer, q, fields = band1.exact, band1.integer, band1.q, rhf1.fields
 Undecided = band1.Undecided
@@ -169,14 +191,30 @@ def main(paths):
     for path in paths:
         print(f"== {path}")
         try:
-            with open(path) as f:
-                ok &= check(json.load(f)) == ("VERIFIED", "VERIFIED")
-        except (ValueError, KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError) as e:
+            text = Path(path).read_text()
+        except OSError as e:
+            print(f"{path}: {e.strerror}", file=sys.stderr)
+            ok = False
+            continue
+        except ValueError as e:  # not UTF-8
             print(f"MALFORMED {type(e).__name__}: {e}")
             ok = False
+            continue
+        lines = []  # printed when the check has ended: no verdict before an internal error
+        try:
+            ok &= check(rhf1.parse(text), lines.append) == ("VERIFIED", "VERIFIED")
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError) as e:
+            lines.append(f"MALFORMED {type(e).__name__}: {e}")
+            ok = False
+        print(*lines, sep="\n")
     print("ALL VERIFIED" if ok else "NOT VERIFIED")
     return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        code = main(sys.argv[1:])
+        sys.stdout.flush()
+    except Exception as error:
+        code = internal_error(error)
+    sys.exit(code)

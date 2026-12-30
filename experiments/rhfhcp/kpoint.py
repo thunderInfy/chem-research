@@ -16,15 +16,33 @@ and t is all that the functions of ../rhfblock/kpoint.py ask of a lattice. Notes
 allowed), notes/rhf-block-kpoint.md for (6N) and (8N), notes/rhf-kgrid-3d.md for the primed numbers.
 
 Trust base: as in ../rhfblock/kpoint.py. Not trusted: scipy, BLAS, LAPACK, the trial vectors, the weights p and w, the density.
+
+Exit codes: 0 every argument is proven (or its control has run), 1 not, 2 usage, 3 internal error, nothing proven.
 """
 import importlib.util
 import json
+import os
+import re
 import resource
 import sys
 import time
+import traceback
 from fractions import Fraction as Fr
 from math import isqrt
 from pathlib import Path
+
+
+def internal_error(error):
+    """An error of the program, not an answer: the traceback, then one line, on stderr. Returns the exit code of all our checkers for it.
+    The same text as in our other programs that load nothing from src/chemcert/source.py; tests/test_exit_codes.py compares them."""
+    traceback.print_exception(error)
+    print(f"INTERNAL ERROR, nothing proven: {error!r}".replace("\n", "\\n"), file=sys.stderr)
+    try:
+        sys.stdout.flush()
+    except OSError:                                                           # stdout is what failed: at the end Python would make 120 of the code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+    return 3
+
 
 HERE = Path(__file__).resolve().parent
 
@@ -36,13 +54,17 @@ def load(name, path):
     return module
 
 
-import os
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-block = load("rhfhcp_block", HERE.parent / "rhfblock" / "kpoint.py")          # our own copy of the module: `products` is replaced in it below
-q = block.q
+try:
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    block = load("rhfhcp_block", HERE.parent / "rhfblock" / "kpoint.py")      # our own copy of the module: `products` is replaced in it below
+    q = block.q
 
-import numpy as np
-from flint import arb, ctx
+    import numpy as np
+    from flint import arb, ctx
+except Exception as error:
+    if __name__ != "__main__":
+        raise
+    sys.exit(internal_error(error))
 
 need, within, above, ball, NotProven = q.need, q.within, q.above, q.ball, q.NotProven
 WBITS, VBITS = q.WBITS, q.VBITS
@@ -433,8 +455,26 @@ def control(pot, which):
     return {**out, "size": size}
 
 
+USAGE = "usage: kpoint.py kinetic A ... | check J1,J2,J3 ... | control N ..., with A in 0.3, 0.7; k = (J1/41, J2/41, J3/24), integers; N from 1 to 7"
+ASSUMES = """Assumed, not proven: the model. Reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, the G = 0 term of the
+potential set to zero, and the density of rho.json, which defines the operator. Of the real crystal nothing is said."""
+
+
+def known(what, x):
+    """Is x an argument of this command?"""
+    if what == "check":
+        return re.fullmatch(r"-?[0-9]{1,9}(,-?[0-9]{1,9}){2}", x) is not None
+    return x in {"kinetic": KINETIC, "control": tuple("1234567")}.get(what, ())
+
+
 def main():
-    what, *rest = sys.argv[1:]
+    what, *rest = sys.argv[1:] or [""]
+    if not rest or not all(known(what, x) for x in rest):
+        print(USAGE, file=sys.stderr)
+        return 2
+    print(ASSUMES)
+    if what != "kinetic":
+        print("Also taken as given: (3)' for a, b = " + "; ".join(", ".join(x) for x in DEFAULT["pairs"]) + ". The command `kinetic` proves it.", flush=True)
     start = time.process_time()
     pot = Potential(read_rho())
     print(f"operator: {len(pot.G)} coefficients, {len(pot.orbits)} orbits; delta {q.show(pot.unit * ball(pot.delta), up=True)} Ry, tau {q.show(pot.tau, up=True)} Ry (direct "
@@ -453,8 +493,13 @@ def main():
         except NotProven as e:
             failed += 1
             print(f"{what} {x}: NOT PROVEN: {e}", flush=True)
-    return failed
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+        sys.stdout.flush()
+    except Exception as error:
+        code = internal_error(error)
+    sys.exit(code)

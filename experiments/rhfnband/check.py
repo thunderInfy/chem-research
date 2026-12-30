@@ -4,20 +4,41 @@
 
 Everything in the certificate is in scaled units (energies in u, wave vectors in sqrt(u)), in exact numbers. The conditions and where
 each is enforced: conditions.md. A failed condition gives UNKNOWN with its tag. `--only` runs a part and never prints an energy.
+
+Exit codes: 0 proven, 1 not, also for a file that is missing or malformed, 2 usage, 3 internal error, here or in a worker process: nothing proven.
 """
 import os
 import sys
+import traceback
+
+
+def internal_error(error):
+    """An error of the program, not an answer: the traceback, then one line, on stderr. Returns the exit code of all our checkers for it.
+    The same text as in our other programs that load nothing from src/chemcert/source.py; tests/test_exit_codes.py compares them."""
+    traceback.print_exception(error)
+    print(f"INTERNAL ERROR, nothing proven: {error!r}".replace("\n", "\\n"), file=sys.stderr)
+    try:
+        sys.stdout.flush()
+    except OSError:                                                           # stdout is what failed: at the end Python would make 120 of the code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+    return 3
+
 
 if "LOADER" not in globals():                                                 # started as a program: compile load.py from the bytes that are hashed
-    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
-    import types
-    from pathlib import Path
-    _path = Path(__file__).resolve().with_name("load.py")
-    _bytes = _path.read_bytes()
-    _module = types.ModuleType("load")
-    _module.__file__ = str(_path)
-    exec(compile(_bytes, str(_path), "exec", dont_inherit=True), _module.__dict__)
-    sys.exit(_module.Loader(read={"rhfnband/load.py": _bytes}).get("check").main())
+    try:
+        os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+        import types
+        from pathlib import Path
+        _path = Path(__file__).resolve().with_name("load.py")
+        _bytes = _path.read_bytes()
+        _module = types.ModuleType("load")
+        _module.__file__ = str(_path)
+        exec(compile(_bytes, str(_path), "exec", dont_inherit=True), _module.__dict__)
+        _code = _module.Loader(read={"rhfnband/load.py": _bytes}).get("check").main()
+        sys.stdout.flush()
+    except Exception as error:
+        _code = internal_error(error)
+    sys.exit(_code)
 
 import argparse
 import fcntl
@@ -61,7 +82,7 @@ def _refuse(text):
 def read_json(data):
     try:
         return json.loads(data, object_pairs_hook=_pairs, parse_float=_refuse, parse_constant=_refuse)
-    except ValueError as e:
+    except (ValueError, RecursionError) as e:
         raise NotProven(f"(cert) not JSON: {e}") from None
 
 
@@ -191,7 +212,10 @@ def helium_hcp(rho):
     need(type(raw["rho"]) is dict, "cert", "rho: not an object")
     for name, x in raw["rho"].items():
         need(re.fullmatch(r"-?\d+ -?\d+ -?\d+", name) is not None, "cert", "rho: a name is not three integers")
-        G = tuple(map(int, name.split()))
+        try:
+            G = tuple(map(int, name.split()))
+        except ValueError:                                                    # Python reads no integer of more than 4300 digits
+            raise NotProven("(cert) rho: a name is not three integers") from None
         need(G not in table, "cert", "rho: a coefficient twice")
         table[G] = Fr(whole(x, "rho", -2**(bits + 8), 2**(bits + 8)), 2**bits)
     pot = kp.Potential(table, g2=kp.G2, far=kp.G2_FAR)
@@ -401,7 +425,9 @@ class Job:
 
     def __init__(self, certificate, rho):
         data, table = Path(certificate).read_bytes(), Path(rho).read_bytes()
-        name = read_json(data).get("model")
+        raw = read_json(data)
+        need(type(raw) is dict, "cert", "not a JSON object")
+        name = raw.get("model")
         need(type(name) is str and name in MODELS, "cert", f"no model {name!r}")
         self.key = LOADER.key(certificate=hashlib.sha256(data).hexdigest(), rho=hashlib.sha256(table).hexdigest())
         crystal, build = MODELS[name]
@@ -415,6 +441,10 @@ class Job:
         return floor_of(self.model, self.cert, which, clock) if kind == "pair" else one_k(self.model, self.cert, which, self.cutoff, clock)
 
 
+class Crashed(Exception):
+    """An internal error in a worker process."""
+
+
 def worker(job):
     """Tasks on stdin, answers on stdout, one JSON object per line; the first answer is the key."""
     answers, sys.stdout = sys.stdout, sys.stderr
@@ -424,15 +454,18 @@ def worker(job):
         try:
             out = {"out": job.do(task, clock)}
         except Exception as e:                                                # any error, of ours or of the imported code, proves nothing
-            out = {"failed": f"{type(e).__name__}: {e}"}
+            refusal = type(e).__name__ == "NotProven"                         # by name: each loaded copy of rhfpsp/kpoint.py has its own class
+            out = {"failed" if refusal else "crashed": f"{type(e).__name__}: {e}"}
+            if not refusal:
+                traceback.print_exception(e)
         memory = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
         print(json.dumps({**out, "task": task, "cpu": f"{time.process_time() - start:.3f}", "memory": memory, "clock": {k: f"{v:.2f}" for k, v in clock.items()}}), file=answers, flush=True)
 
 
 def work(args, key, log, tasks, say):
     """Up to `jobs` processes. A failed task does not stop the rest. Returns the failures. An exception in a thread, such as a refusal of
-    the log, ends every process and is raised again here."""
-    todo, failed, lock, running, broken = queue.Queue(), [], threading.Lock(), [], []
+    the log, ends every process and is raised again here. A process that crashed does not stop the rest either, but then this raises Crashed."""
+    todo, failed, crashed, lock, running, broken = queue.Queue(), [], [], threading.Lock(), [], []
     for x in tasks:
         if log.get(x) is None:
             todo.put(x)
@@ -456,7 +489,7 @@ def work(args, key, log, tasks, say):
 
     def serve(p):
         first = p.stdout.readline()
-        same = bool(first) and json.loads(first) == {"key": key}
+        same = first == json.dumps({"key": key}) + "\n"
         while same and not broken:
             try:
                 task = todo.get_nowait()
@@ -465,21 +498,30 @@ def work(args, key, log, tasks, say):
             p.stdin.write(json.dumps(task) + "\n")
             p.stdin.flush()
             raw = p.stdout.readline()
-            x = json.loads(raw) if raw else {"task": task, "failed": "the process ended"}
+            x = json.loads(raw) if raw else {"task": task, "crashed": "the process ended"}
+            if x["task"] != task:
+                x = {"task": task, "crashed": "an answer to another task"}
             with lock:
                 if broken:                                                    # nothing counts any more
                     break
-                if x["task"] != task or "out" not in x:
-                    failed.append((task, x.get("failed", "an answer to another task")))
-                    say(f"{task}: UNKNOWN, {failed[-1][1]}")
+                if "crashed" in x:
+                    crashed.append(f"{task}: {x['crashed']}")
+                    say(f"{task}: internal error, {x['crashed']}")
+                elif "failed" in x:
+                    failed.append((task, x["failed"]))
+                    say(f"{task}: UNKNOWN, {x['failed']}")
                 else:
                     log.add(task, x["out"], float(x["cpu"]), x["memory"])
                     say(f"{task}: proven, {x['cpu']} CPU s, {x['memory']} MB, {x['clock']}")
             if not raw:
                 break
         if not same:
+            changed = first.startswith('{"key": ') or p.wait() == 1           # 1: it could not read the certificate or rho, which this process could
             with lock:
-                failed.append(("worker", "it read other files than this process"))
+                if changed:
+                    failed.append(("worker", "it read other files than this process"))
+                else:
+                    crashed.append("a worker process did not start")
         p.stdin.close()
     threads = [threading.Thread(target=one) for _ in range(args.jobs)]
     for x in threads:
@@ -488,6 +530,8 @@ def work(args, key, log, tasks, say):
         x.join()
     if broken:
         raise broken[0]
+    if crashed:
+        raise Crashed("; ".join(crashed))
     return failed
 
 
@@ -518,7 +562,10 @@ def main(argv=None):
             parser.error("--log is required")
         tasks = job.cert.tasks()
         if args.only:
-            chosen = [[a, int(b) if a == "k" else b] for a, b in (x.split(":", 1) for x in args.only)]
+            try:
+                chosen = [[a, int(b) if a == "k" else b] for a, b in (x.split(":", 1) for x in args.only)]
+            except ValueError:
+                chosen = [None]
             need(all(x in tasks for x in chosen), "cert", "--only: no such task")
             tasks = chosen
         say(f"What is computed:\n{job.model.about}")
@@ -540,6 +587,11 @@ def main(argv=None):
         out = result(job.model, job.cert, job.cutoff, done, rows)
     except NotProven as e:
         say(f"UNKNOWN: {e}")
+        return 1
+    except OSError as e:
+        if e.filename is None or Path(e.filename) not in map(Path, filter(None, (args.certificate, args.rho, args.log))):
+            raise
+        print(f"{e.filename}: {e.strerror}", file=sys.stderr)
         return 1
     say("Parts of the sum, for information only. These are approximate values, rounded to nearest: they are NOT bounds.")
     for name, x in out.items():
