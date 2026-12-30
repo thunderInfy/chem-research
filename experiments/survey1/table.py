@@ -45,6 +45,7 @@ RARE = {
     "the mass of a reactant is not positive": "mass not positive",
     "transport data of a reactant: eps or sigma is not positive": "eps or sigma not positive",
     "transport data of a reactant: several names fit": "several transport names fit",
+    "transport data of a reactant: a transport line of this name cannot be read": "a transport line cannot be read",
     "elements or charge do not balance exactly": "not balanced",
 }
 HEADINGS = REASONS | RARE

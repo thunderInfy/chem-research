@@ -133,7 +133,7 @@ for value in returned(collision_check.Problem._reason):
     for part in parts[local[0]] if local else [None]:
         reasons.add(eval(ast.unparse(value), vars(collision_check), {local[0]: part} if local else {}))
 reasons.discard(None)
-assert len(parts["unusable"]) == 3 and len(parts["missing"]) == 4 and len(parts["fault"]) == 6 and {collision_check.PLOG_EFFICIENCIES, collision_check.THIRD_BODY} < reasons
+assert len(parts["unusable"]) == 3 and len(parts["missing"]) == 5 and len(parts["fault"]) == 6 and {collision_check.PLOG_EFFICIENCIES, collision_check.THIRD_BODY} < reasons
 assert reasons == set(table.HEADINGS), reasons ^ set(table.HEADINGS)
 assert len(set(table.HEADINGS.values())) == len(table.HEADINGS) == len(table.REASONS) + len(table.RARE)
 """

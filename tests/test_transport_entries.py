@@ -152,11 +152,48 @@ def test_within_the_digits_the_widest_interval_of_all_entries_counts():
 @pytest.mark.parametrize("bad", ["A 0 0.0 3.0 0 0 0", "A 0 100.0 -5.0 0 0 0", "A 7 100.0 3.0 0 0 0", "A 0 100.0 3.0 0 0", "a 0 x 3.0 0 0 0"])
 def test_a_bad_entry_among_entries_that_differ_leaves_no_data(bad):
     """Not positive, or not readable, in any place."""
+    why = transport_module.DIFFER if bad.startswith("A 0") and len(bad.split()) == 7 else transport_module.UNREADABLE
     good = "A 0 100.0 3.0 0 0 0", "A 0 400.0 4.0 0 0 0"
     for order in permutations((*good, bad)):
         p = problem(LINE.format("1E20"), table(*order))
-        assert not p.directions and not p.one_sided and p.excluded[0][-1] == check.TRANSPORT + "several transport entries that differ"
-        assert p.transport.all_of("A") == ([], "several transport entries that differ")
+        assert not p.directions and not p.one_sided and p.excluded[0][-1] == check.TRANSPORT + why
+        assert p.transport.all_of("A") == ([], why)
+
+
+BROKEN = {"cut short": "A 0 400.0 4.0", "not a number": "A 0 4OO.0 4.0 0 0 0", "another shape": "A 7 400.0 4.0 0 0 0", "another case": "a 0 400.0 4.0"}
+
+
+@pytest.mark.parametrize("broken_first", [False, True])
+@pytest.mark.parametrize("name", BROKEN)
+def test_a_line_that_cannot_be_read_leaves_the_species_without_data(name, broken_first, tmp_path):
+    """Through the programs: the file does not say that the good line counts, so there is no verdict on A + B, not even REFUTED. B + C,
+    in the same file, keeps its verdict."""
+    entries = ["A 0 100.0 3.0 0 0 0", BROKEN[name]]
+    lines = f"{LINE.format('1E10')}\nA+B=>D2 1E20 0E0 0E0\nB+C=>D2 1E10 0E0 0E0"
+    paths = [tmp_path / file for file in ("mech.inp", "therm.dat", "tran.dat")]
+    for path, text in zip(paths, texts(lines, table(*(entries[::-1] if broken_first else entries)))):
+        path.write_text(text)
+    for flags, module in ([], "collision_check"), (["--total"], "collision_total_check"):
+        out = tmp_path / f"{module}.json"
+        assert main([*map(str, paths), "--range", "1000", "1001", "--factor", "1", *flags, "--out", str(out)]) == 0
+        cert = json.loads(out.read_text())
+        found = {"+".join(i["channels"]): i["verdicts"]["1"] for i in cert["items"]}
+        done = subprocess.run([sys.executable, "-m", f"chemcert.{module}", out, *paths], capture_output=True, text=True)
+        assert done.returncode == 0, done.stdout
+        assert found == {"10f": "VERIFIED"} and not cert.get("one_sided"), done.stdout
+        assert check.TRANSPORT + "a transport line of this name cannot be read" in done.stdout
+
+
+@pytest.mark.parametrize("bad", ["A 0 400.0 4.0", "a 0 400.0 4.0"])
+@pytest.mark.parametrize("good", [["A 0 100.0 3.0 0 0 0"], ["a 0 100.0 3.0 0 0 0"], ["A 0 100.0 3.0 0 0 0", "A 0 400.0 4.0 0 0 0"], []])
+def test_no_look_up_gives_data_beside_a_line_that_cannot_be_read(good, bad):
+    """One good entry, one in another case, two that differ, or none."""
+    for order in permutations((*good, bad)):
+        data = read_transport(table(*order))
+        assert data.entries_of("A") == data.all_of("A") == ([], transport_module.UNREADABLE)
+        assert data.find("A") == (None, transport_module.UNREADABLE)
+        assert "A" not in data.ignoring_case(["A", "B"])  # the report would say that A has its data from another name
+        assert data.find("B")[0].eps.value == 100
 
 
 def test_other_reasons_are_not_lifted():

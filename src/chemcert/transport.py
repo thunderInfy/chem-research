@@ -19,6 +19,7 @@ ATOMIC_WEIGHTS = {symbol: Fraction(value) for symbol, value in {
 
 
 DIFFER = "several transport entries that differ"
+UNREADABLE = "a transport line of this name cannot be read"
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,8 @@ class Transport:
     """Names are matched exactly, or else ignoring case if only one name fits. A species for which several names fit, or with
     several entries of different value, has no data that count: see entries_of. What holds for every entry can still be said: see
     all_of. Entries of one name with equal values can differ in the digits printed. Nothing says which of them counts, so what is
-    claimed within the digits must hold for each. skipped: the first words of the lines that could not be read."""
+    claimed within the digits must hold for each. skipped: the first words of the lines that could not be read. A species with
+    such a line, in any case, has no data that count, not even for all_of: the line could be one more entry."""
 
     def __init__(self, entries, remarks=(), skipped=()):
         self.entries, self.remarks = entries, tuple(remarks)  # name -> list of LennardJones
@@ -47,6 +49,8 @@ class Transport:
 
     def entries_of(self, name):
         """([LennardJones, ...], None), all with the same values, or ([], reason)."""
+        if name.upper() in self._skipped:
+            return [], UNREADABLE
         names = self._names(name)
         if not names:
             return [], "no transport data"
@@ -61,12 +65,12 @@ class Transport:
 
     def all_of(self, name):
         """([LennardJones, ...], None), every entry of the species, whose values may differ, or ([], reason). If they differ, each must
-        be positive, and no skipped line may begin with this name in any case: it could be one more entry."""
+        be positive."""
         found, reason = self.entries_of(name)
         if reason != DIFFER:
             return found, reason
         found = self.entries[self._names(name)[0]]
-        if name.upper() in self._skipped or any(e.eps.value <= 0 or e.sigma.value <= 0 for e in found):
+        if any(e.eps.value <= 0 or e.sigma.value <= 0 for e in found):
             return [], DIFFER
         return found, None
 
@@ -77,7 +81,7 @@ class Transport:
 
     def ignoring_case(self, species):
         """{name: name of its entries} of the species that are matched only if case is ignored."""
-        fits = {name: self._names(name) for name in species if name not in self.entries}
+        fits = {name: self._names(name) for name in species if name not in self.entries and name.upper() not in self._skipped}
         return {name: names[0] for name, names in fits.items() if len(names) == 1}
 
 
@@ -89,7 +93,7 @@ def transport_of(source):
 
 def read_transport(text):
     """Reads up to END. A line that is not an entry is skipped and listed: some files hold notes between the entries. A
-    species whose entry was skipped has no transport data, so nothing is claimed about it."""
+    species with a skipped line has no data that count, whatever its other lines say, so nothing is claimed about it."""
     entries, skipped, lines = {}, {}, list(_lines(text))  # skipped: {line: first word}
     starts = [i for i, (_, content) in enumerate(lines)
               if content.upper().split() in (["TRANSPORT"], ["TRANSPORT", "ALL"])]

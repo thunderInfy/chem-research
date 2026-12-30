@@ -322,7 +322,8 @@ F 2 80. 2.5 0 0 0
     assert (entry.line, entry.eps.value, entry.sigma.value, reason) == (3, 100, 3, None)
     assert data.find("B")[0].eps.value == 90  # case is ignored if one name fits
     assert [data.find(name)[1] for name in "CDEF"] == [
-        "no transport data", "no transport data", "several transport entries that differ", "no transport data"]
+        "a transport line of this name cannot be read", "a transport line of this name cannot be read",
+        "several transport entries that differ", "no transport data"]
     assert "3 lines are not transport entries" in data.remarks[0]
     assert "2 species with several transport entries: A, E" in data.remarks[1] and data.remarks[1].endswith(": E")
 
