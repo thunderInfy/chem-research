@@ -212,3 +212,83 @@ def test_3_pascal_is_still_read(tmp_path):
         assert read_yaml(tmp_path, "101325", **units)[1].returncode == 0
     assert read_yaml(tmp_path, "1 atm", file=PLACES["file"].format("bar"))[1].returncode == 0
 
+
+# --- 4: text from a certificate stays on one line ---
+
+def test_4_a_certificate_cannot_print_lines_of_its_own(tmp_path):
+    files = Files(tmp_path, "X=Y 2.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", gas("X"), gas("Y"))
+    fake = "  T = 500 K, F = 1, as printed: 0 <= N <= 0"
+    output = files.check({**files.count(PRINTED, 0, 0, {}), "claim": f"x\n{fake}\n"}, module="balance_count_check").stdout
+    assert fake not in output.splitlines()
+
+
+# --- 5: smaller faults ---
+
+ONE = "X=Y 2.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /"
+
+
+def test_5_g_is_a_list(tmp_path):
+    files = Files(tmp_path, "X=Y 1.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", gas("X"), gas("Y"))
+    witness = {"cycles": [], "left_out": [], "g": "00"}
+    assert not rejected(files.check(files.count(PRINTED, 0, 0, {**witness, "g": ["0", "0"]}), module="balance_count_check").stdout, "N")
+    for changed in (witness, {**witness, "g": ["0", "0"], "cycles": {}}, {**witness, "g": ["0", "0"], "left_out": ""}):
+        assert rejected(files.check(files.count(PRINTED, 0, 0, changed), module="balance_count_check").stdout, COUNTS[PRINTED])
+
+
+def test_5_an_enclosure_is_a_list_of_two(tmp_path):
+    files = Files(tmp_path, "X=Y 1.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", zero("X"), zero("Y"))
+    for row, wrong in ((["0", "0"], False), ("00", True), ({"0": 1, "0.0": 2}, True), (["0", "0", "0"], True)):
+        cert = files.bound(OWN, PRINTED, "VERIFIED", "0", "0", {"ln(kf/kr) - ln Kc": {"3: X=Y": row}})
+        assert bool(rejected(files.check(cert).stdout, NAMES[OWN, PRINTED])) == wrong, row
+
+
+def excluded_reasons(files):
+    return [reason for *_, reason in balance_check.load(files.mech, files.thermo).excluded]
+
+
+def test_5_a_solid_on_both_sides_is_not_a_gas(tmp_path):
+    files = Files(tmp_path, ONE.replace("X=Y", "X+Z=Y+Z"), gas("X"), gas("Y"), gas("Z", phase="S"))
+    assert excluded_reasons(files) == ["a species is not a gas in the thermo data"]
+    files = Files(tmp_path, ONE.replace("X=Y", "X+Z=Y+Z"), gas("X"), gas("Y"), gas("Z"))
+    assert excluded_reasons(files) == []
+
+
+@pytest.mark.parametrize("efficiencies, tested", [("X/0/ Y/0/ Z/0/", False), ("X/0/ Y/0/", True), ("X/0/ Y/0/ Z/0.1/", True)])
+def test_5_a_third_body_that_no_species_can_be(tmp_path, efficiencies, tested):
+    text = f"X+M=Y+M 4 0 0\nREV /1 0 0/\n{efficiencies}"
+    reasons = excluded_reasons(Files(tmp_path, text, gas("X"), gas("Y"), gas("Z")))
+    assert reasons == ([] if tested else ["every species has collision efficiency zero, so the rate is zero"])
+
+
+def test_5_the_range_is_tested_before_a_row_is_skipped(tmp_path):
+    """The rate of Z=W is negative, so its row is null; the thermo data begin at 600 K, above T."""
+    text = "X=Y 1.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /\nZ=W -1.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /\nDUP"
+    for start, wrong in (("200.", False), ("600.", True)):
+        late = (start, "1000.", "3000.")
+        files = Files(tmp_path, text, zero("X"), zero("Y"), zero("Z", late), zero("W", late))
+        cert = files.bound(OWN, PRINTED, "UNKNOWN", "0", None, {"ln(kf/kr) - ln Kc": {"3: X=Y": ["0", "0"], "5: Z=W": None}})
+        found = rejected(files.check(cert).stdout, NAMES[OWN, PRINTED])
+        assert bool(found) == wrong and all("outside the thermo range" in line for line in found), found
+
+
+def test_5_the_certificate_left_a_line_out(tmp_path):
+    files = Files(tmp_path, ONE + "\nX+M=Y+M 1 0 0\nREV / 1 0 0 /", gas("X"), gas("Y"))
+    output = files.check(files.bound(AT, PRINTED, "UNKNOWN", "0", None, {"cycle": {}}, reading={"leave_out": [3]})).stdout
+    assert "1 lines left out by the certificate: 3: X=Y" in output and "by the user" not in output
+
+
+def test_5_an_assumption_names_its_mode(tmp_path):
+    files = Files(tmp_path, ONE, gas("X"), gas("Y"))
+    output = files.check(*(files.bound(AT, mode, "UNKNOWN", "0", None, {"cycle": {}}) for mode in (PRINTED, COMPATIBLE))).stdout
+    assert "\nAssumed: Ideal gas and mass action" in output
+    assert "\nAssumed (as printed): Rate parameters are exact as printed." in output
+    assert "\nAssumed (compatible): Rate parameters were rounded to nearest" in output
+    files = Files(tmp_path, "X=Y 1.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", gas("X"), gas("Y"))
+    output = files.check(files.count(PRINTED, 0, 0, {"cycles": [], "left_out": [], "g": ["0", "0"]}), module="balance_count_check").stdout
+    assert "\nAssumed: Rate parameters are exact as printed." in output and "rounded to nearest" not in output
+
+
+def test_5_fractional_coefficients_are_flagged(tmp_path):
+    files = Files(tmp_path, ONE.replace("X=Y", ".5X=.5Y"), gas("X"), gas("Y"))
+    output = files.check(files.bound(AT, PRINTED, "UNKNOWN", "0", None, {"cycle": {}})).stdout
+    assert "1 tested entries have non-integer coefficients (lumped or global steps): 3: .5X=.5Y" in output

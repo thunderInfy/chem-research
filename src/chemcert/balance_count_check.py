@@ -17,12 +17,12 @@ import argparse
 from fractions import Fraction
 from math import ceil
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
                                         open_files, read_cycle, temperature)
-    from chemcert.check import Rejected, exact, require
+    from chemcert.check import Rejected, exact, listed, require
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
@@ -61,7 +61,7 @@ def verify(cert, problem):
     require(factor >= 1, "the factor must be at least 1")
 
     total, used = Fraction(0), {}
-    for item in witness["cycles"]:
+    for item in listed(witness["cycles"], "the cycles"):
         require(isinstance(item["weight"], str), "weights must be strings")
         weight, cycle = exact(item["weight"], "a weight"), read_cycle(problem, item["cycle"])
         require(weight >= 0, "a weight is negative")
@@ -73,7 +73,7 @@ def verify(cert, problem):
     require(all(weight <= 1 for weight in used.values()), "the weights on one entry add up to more than 1")
     require(type(cert["lower"]) is int and cert["lower"] == ceil(total), "the lower bound is not the sum of the weights")
 
-    names, g = witness["left_out"], [exact(x, "g") for x in witness["g"]]
+    names, g = listed(witness["left_out"], "left_out"), [exact(x, "g") for x in listed(witness["g"], "g")]
     require(all(name in problem.index for name in names), "the list names an entry that is not tested")
     require(len(set(names)) == len(names), "the list names an entry twice")
     require(type(cert["upper"]) is int and cert["upper"] == len(names), "the upper bound is not the length of the list")
@@ -119,18 +119,19 @@ def main():
     args = parser.parse_args()
     accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
     for text in problems:
-        print("REJECTED", text)
+        say(f"REJECTED {text}")
     if problem is None:
-        print(f"FAILED: {len(problems)} problems")
+        say(f"FAILED: {len(problems)} problems")
         return 1
-    print(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
+    say(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
     for cert in accepted:
-        print(f"  T = {cert['T']} K, F = {cert['factor']}, "
-              f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}")
-    items = [count_assumptions(claim, problem.mechanism.energy_unit) for claim in COUNT_CLAIMS]
-    for line in input_lines(problem, dict.fromkeys(text for texts in items for text in texts)):
-        print(line)
-    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+        say(f"  T = {cert['T']} K, F = {cert['factor']}, "
+            f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}")
+    claims = {cert["claim"] for cert in accepted}
+    assumed = [(mode, count_assumptions(claim, problem.mechanism.energy_unit)) for claim, mode in COUNT_CLAIMS.items() if claim in claims]
+    for line in input_lines(problem, assumed):
+        say(line)
+    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 
 

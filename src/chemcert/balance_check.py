@@ -36,7 +36,7 @@ ENERGY_IN_KELVIN = {"cal/mol": CALORIE / GAS_CONSTANT, "kcal/mol": 1000 * CALORI
                     "J/mol": 1 / GAS_CONSTANT, "kJ/mol": 1000 / GAS_CONSTANT, "K": Fraction(1)}
 STANDARD_PRESSURE = Fraction(101325)  # Pa
 STRICT = {"duplicates": None, "repair_columns": False, "leave_out": []}  # how to read the files; see load()
-LEFT_OUT = "left out by the user"
+LEFT_OUT = "left out by the certificate"
 TIGHTNESS = Fraction(1, 10**9)  # how far the ends of a printed enclosure may lie outside the true ones
 AT, EVERY, SOME, OWN = ("kf/kr within F of some thermodynamic data at T",
                         "kf/kr within F of some thermodynamic data at every T in the range",
@@ -164,7 +164,7 @@ def _log_k(channels, end, mode, kelvin):
 
 class Problem:
     """The testable reactions, with the two ends of every L_r in both modes. leave_out lists line numbers of reactions
-    that the user does not want tested; an entry that combines several lines is left out as a whole."""
+    that the certificates do not want tested; an entry that combines several lines is left out as a whole."""
 
     def __init__(self, mechanism, thermo, leave_out=()):
         self.mechanism, self.thermo, self._g = mechanism, thermo, {}
@@ -271,16 +271,16 @@ def check_potentials(problem, mode, nodes, upper):
 def check_own(problem, mode, table, lower, upper, t):
     """max_r of the distance from ln Kc_r (own thermo) to L_r lies in [lower, upper]. A reaction whose L_r is undefined
     has no enclosure, and then there is no upper bound."""
-    require(set(table) == set(problem.index), "the table does not list every tested reaction once")
+    require(type(table) is dict and set(table) == set(problem.index), "the table does not list every tested reaction once")
     require((upper is None) == (None in table.values()), "an upper bound is missing, or given without all enclosures")
     reached = lower == 0
     for entry, forms in zip(problem.entries, problem.ends[mode]):
         values = [form.at(t) for form in forms]
+        ln_kc = problem.own_ln_kc(entry, t)  # before anything is skipped: it refuses a T outside the thermo data
         if table[entry.name] is None:
             require(None in values, f"the enclosure for {entry.name} is missing")
             continue
-        low, high = (exact(x, "an end of an enclosure") for x in table[entry.name])
-        ln_kc = problem.own_ln_kc(entry, t)
+        low, high = (exact(x, "an end of an enclosure") for x in listed(table[entry.name], "an enclosure", 2))
         require(None not in values, f"a sum of rate constants may not be positive in {entry.name}")
         below, above = values[0] - ln_kc, values[1] - ln_kc
         for room in (below - ball(low), ball(high) - above):
@@ -316,7 +316,8 @@ def verify(cert, problem):
     witness = cert["witness"]
 
     def potentials(nodes):
-        return [(temperature(node["T"]), [exact(x, "g") for x in listed(node["g"], "g")]) for node in nodes]
+        return [(temperature(node["T"]), [exact(x, "g") for x in listed(node["g"], "g")])
+                for node in listed(nodes, "the nodes")]
 
     first, last = map(temperature, listed(cert["range"], "the range", 2))
     require(first < last, "the range is empty")
@@ -340,7 +341,7 @@ def verify(cert, problem):
                 check_potentials(problem, mode, nodes, upper)
         else:  # a cycle for every part of the range, and potentials at one T
             position = first
-            for piece in witness["pieces"]:
+            for piece in listed(witness["pieces"], "the pieces"):
                 end = temperature(piece["to"])
                 require(end > position, "the pieces are not increasing")
                 check_cycle(problem, mode, piece["cycle"], lower, position, end)
@@ -401,7 +402,8 @@ def _settings(cert):
 
 
 def check_file(certificates_path, reactions_path, thermo_path):
-    """Return (list of (certificate label, verdict), list of problems, Problem or None)."""
+    """Return (list of (certificate label, verdict), list of problems, Problem or None). The labels do not name the factor and
+    the range, so certificates with different ones give no verdict at all."""
     reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
     certificates, options, problem, complaint = open_files(certificates_path, reactions, thermo)
     if complaint:
@@ -434,15 +436,28 @@ def check_file(certificates_path, reactions_path, thermo_path):
     return accepted, problems, problem
 
 
+def assumed_lines(assumed):
+    """assumed: [(mode, texts)]. A text that does not hold for every mode is printed with the one it belongs to."""
+    modes, found = {mode for mode, _ in assumed}, {}
+    for mode, texts in assumed:
+        for text in texts:
+            found.setdefault(text, {})[mode] = None
+    return [f"Assumed: {text}" if set(where) == modes else f"Assumed ({', '.join(where)}): {text}"
+            for text, where in found.items()]
+
+
 def input_lines(problem, assumed):
-    """What the verdicts rest on, and what the claims about "all reactions" leave out."""
-    result = [f"Assumed: {text}" for text in assumed] + blank_phase_lines(problem.mechanism, problem.thermo)
+    """What the verdicts rest on, and what the claims about "all reactions" leave out. assumed: see assumed_lines()."""
+    result = assumed_lines(assumed) + blank_phase_lines(problem.mechanism, problem.thermo)
     result += [f"Reader: {remark}" for remark in problem.mechanism.remarks + problem.thermo.remarks]
     left_out = [f"{line}: {equation}" for line, equation, reason in problem.excluded if reason == LEFT_OUT]
     if left_out:
         result.append(f"{len(left_out)} lines {LEFT_OUT}: {'; '.join(left_out)}")
     reasons = Counter(reason for *_, reason in problem.excluded if reason != LEFT_OUT)
     result += [f"{count} lines excluded: {reason}" for reason, count in reasons.items()]
+    fractional = [entry.name for entry in problem.entries if entry.fractional]
+    if fractional:
+        result.append(f"{len(fractional)} tested entries have non-integer coefficients (lumped or global steps): {'; '.join(fractional)}")
     lines = len(problem.mechanism.reactions)
     result.append(f"{lines - len(problem.excluded)} of {lines} reaction lines tested, as {len(problem.entries)} entries; "
                   f"{len(problem.excluded)} excluded")
@@ -475,8 +490,9 @@ def main():
         say(f"{result:<9} {claim}, at {len(found)} T: {', '.join(found)} K")
     for result in ("VERIFIED", "REFUTED", "UNKNOWN"):
         say(f"{sum(v == result for _, v in accepted):5d} {result}")
-    items = [assumptions(claim, problem.mechanism.energy_unit) for claim in CLAIMS]
-    for line in input_lines(problem, dict.fromkeys(text for texts in items for text in texts)):
+    claims = {label.split(", T = ")[0] for label, _ in accepted}
+    assumed = [(mode, assumptions(claim, problem.mechanism.energy_unit)) for claim, (_, mode) in CLAIMS.items() if claim in claims]
+    for line in input_lines(problem, assumed):
         say(line)
     say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0

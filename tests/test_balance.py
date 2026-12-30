@@ -425,7 +425,7 @@ def test_placeholders_are_left_out_by_line(files, tmp_path):
     certificates = json.loads(out.read_text())
     assert certificates[0]["reading"]["leave_out"] == [8, 10, 14]
     checked = run("chemcert.balance_check", out, mechanism, files[0] / "thermo.dat")
-    assert checked.returncode == 0 and "4 lines left out by the user" in checked.stdout, checked.stdout
+    assert checked.returncode == 0 and "4 lines left out by the certificate" in checked.stdout, checked.stdout
 
 
 def test_factor_and_range_have_no_default(files):
@@ -444,7 +444,7 @@ def test_checker_command_line(files, tmp_path):
     assert f"{counts[0]:5d} VERIFIED\n{counts[1]:5d} REFUTED\n    0 UNKNOWN" in good.stdout
     first = certificates[0]
     assert "F = {}, range {} to {} K\n".format(first["factor"], *first["range"]) in good.stdout
-    for text in ("Assumed: Ideal gas and mass action", "Assumed: Rate parameters are exact as printed", f"{AT}, as printed, at "):
+    for text in ("Assumed: Ideal gas and mass action", "Assumed (as printed): Rate parameters are exact as printed", f"{AT}, as printed, at "):
         assert text in good.stdout
     path = tmp_path / "changed.json"
     path.write_text(json.dumps([{**c, "input_sha256": "0" * 64} for c in certificates]))
@@ -598,10 +598,10 @@ def test_options_are_recorded_and_used_by_the_checker(files, tmp_path):
     result = run(*command, "--duplicates", "first", "--repair-columns", "--leave-out", 12)
     assert result.returncode == 0, result.stderr
     assert "REPAIRED cards: P+" in result.stdout and "they differ for 1: B" in result.stdout
-    assert "1  left out by the user\n           12: A=C" in result.stdout
+    assert "1  left out by the certificate\n           12: A=C" in result.stdout
     checked = run("chemcert.balance_check", out, mechanism, path)
     assert checked.returncode == 0, checked.stdout
-    assert "REPAIRED cards: P+" in checked.stdout and "1 lines left out by the user: 12: A=C" in checked.stdout
+    assert "REPAIRED cards: P+" in checked.stdout and "1 lines left out by the certificate: 12: A=C" in checked.stdout
 
     certificates = json.loads(out.read_text())
     assert certificates[0]["reading"] == {"duplicates": "first", "repair_columns": True, "leave_out": [12]}

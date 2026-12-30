@@ -43,6 +43,7 @@ COLLIDERS = "the two directions are separate lines with different third-body eff
 ORDERS = "FORD/RORD orders differ from mass action"
 UNBALANCED = "elements or charge do not balance exactly"
 NOT_GAS = "a species is not a gas in the thermo data"
+NO_COLLIDER = "every species has collision efficiency zero, so the rate is zero"
 PLOG_UNREADABLE = "PLOG data that cannot be read as a pressure and three rate parameters"
 PLOG_ORDER = "PLOG pressures not in ascending order, which the CHEMKIN manual asks for"
 PLOG_ONE = "PLOG with a single pressure, where the CHEMKIN manual asks for two"
@@ -389,7 +390,7 @@ def condensed(names, thermo):
 
 def blank_phase_lines(mechanism, thermo):
     """What `condensed` assumes about a blank phase, as a line to print if a species of the reactions has one."""
-    names = {name for r in mechanism.reactions for name in r.nu if name in thermo.species}
+    names = {name for r in mechanism.reactions for name in {**r.left, **r.right} if name in thermo.species}
     count = sum(thermo.species[name].phase == "" for name in names)
     return [f"Assumed: a species with a blank phase is taken as a gas ({count} species of the reactions)"] if count else []
 
@@ -397,6 +398,21 @@ def blank_phase_lines(mechanism, thermo):
 def _mass_action(reaction):
     sides = {"FORD": reaction.left, "RORD": reaction.right}
     return all(order == sides[key].get(name, 0) for (key, name), order in reaction.orders.items())
+
+
+def _participants(reaction, mechanism, thermo):
+    """The species on either side, also those that cancel in the net reaction."""
+    names = [name for name in {**reaction.left, **reaction.right} if name != "M" or name in mechanism.species]
+    for name in names:
+        if name not in thermo.species:
+            raise ReadError(reaction.line, name, "equation", f"no thermo data for a species of {reaction.equation}")
+    return names
+
+
+def _without_collider(reaction, mechanism):
+    """Whether the sum over the third bodies is empty: it runs over the declared species, and each has the efficiency 0."""
+    return ("M" in reaction.left and "M" not in mechanism.species
+            and all(reaction.efficiencies.get(name, 1) == 0 for name in mechanism.species))
 
 
 def classify(mechanism, thermo):
@@ -407,7 +423,8 @@ def classify(mechanism, thermo):
                   else RATE_FORM if r.keywords
                   else ORDERS if not _mass_action(r)
                   else UNBALANCED if imbalance(r, thermo)
-                  else NOT_GAS if condensed(r.nu, thermo) else None)
+                  else NOT_GAS if condensed(_participants(r, mechanism, thermo), thermo)
+                  else NO_COLLIDER if _without_collider(r, mechanism) else None)
         if reason:
             excluded.append((r.line, r.equation, reason))
             continue
@@ -434,7 +451,7 @@ def classify(mechanism, thermo):
             entries.append(Entry(f"{lines}: {first.equation}", first.nu, tuple(directions[True]), tuple(directions[False]),
                                  len(members), fractional))
         else:
-            one_way.setdefault(key[:2], []).append((members, forward or reverse, bool(forward)))
+            one_way.setdefault(key[:2], []).append((members, forward or reverse, forward))
     for (low, _), found in one_way.items():
         # Two groups that differ only in efficiencies and run in opposite directions
         ways = {(members[0][1] == low) == is_forward for members, any_rate, is_forward in found if any_rate}
