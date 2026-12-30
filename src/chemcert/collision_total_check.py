@@ -21,8 +21,10 @@ with an upper bound U(T) of its rate that needs no [M]; the plain and PLOG rates
 Proposition 3 of notes/falloff-pressure.md, and the tests are the seven points at its end.
 
 Left out without a trace: directions without a rate, which are the reverse of an irreversible line and those whose rate is
-proved to be 0 (see no_rate). A falloff line with a printed kinf of 0 is not one: its formula is 0/0. Listed apart: directions that return
-their reactants, which are no reactions; pairs without k_lim; and pairs of which every direction is left out.
+proved to be 0 (see no_rate). A falloff line with a printed kinf of 0 is not one: its formula is 0/0. Nor is a reverse rate from
+thermo data without a Kc (collision_check.Problem.kc_fault): nothing is proved of it, so it is left out as "anything else".
+Listed apart: directions that return their reactants, which are no reactions; pairs without k_lim; and pairs of which every
+direction is left out.
 
 A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M]/kinf and Fc stays finite as Pr -> 0:
   Lindemann   Fc = 1
@@ -128,10 +130,13 @@ def unreadable(mechanism):
     return found
 
 
-def no_rate(r, kind, rate):
-    """True only if the rate constant of this direction is proved to be 0 at every T, at every pressure and in every mixture."""
+def no_rate(r, kind, rate, problem):
+    """True only if the rate of this direction is proved to be 0 at every T, at every pressure and in every mixture. With orders of
+    its own (FORD, RORD) it is not: a negative order has no value where the concentration is 0."""
     keywords = set(r.keywords)
-    if rate.a.value != 0 or keywords & OTHER_RATE_FORMS:
+    if rate.a.value != 0 or keywords & OTHER_RATE_FORMS or not _mass_action(r):
+        return False
+    if kind == THERMAL and problem.kc_fault(r):
         return False
     if kind == EXPLICIT:  # REV stands alone, also on a falloff line
         return keywords & PRESSURE_KEYWORDS <= {"LOW", "TROE", "SRI"}
@@ -141,16 +146,16 @@ def no_rate(r, kind, rate):
 def not_negative(r, kind, rate, problem):
     """True only if the rate constant of this direction is proved to be defined and >= 0 at every T in the range, every
     pressure and in every mixture. What we do not read or have no formula for is not proved.
-    The reader refuses negative efficiencies."""
+    With orders of its own (FORD, RORD) a direction has no rate constant of A + B. The reader refuses negative efficiencies."""
     keywords, forms = set(r.keywords), set(r.keywords) & PRESSURE_KEYWORDS
-    if keywords & OTHER_RATE_FORMS:
+    if keywords & OTHER_RATE_FORMS or not _mass_action(r):
         return False
     try:
         for key, text in zip(r.keywords, r.data):
             values(key, text)
     except Unreadable:
         return False
-    if kind == THERMAL and not has_kc(r, problem):
+    if kind == THERMAL and problem.kc_fault(r):
         return False
     if "PLOG" in forms:
         table, _ = plog_table(r)
@@ -167,12 +172,6 @@ def not_negative(r, kind, rate, problem):
             return False
         return falloff.can_be_positive and falloff.positive(problem.first, problem.last)
     return not forms and rate.a.value >= 0
-
-
-def has_kc(r, problem):
-    """Whether Kc of this line is defined on the whole range. It is then positive."""
-    species = [problem.thermo.species.get(name) for name in r.nu]
-    return all(s and s.tlow.value <= problem.first and s.thigh.value >= problem.last for s in species)
 
 
 # --- Pairs ---
@@ -220,7 +219,7 @@ class Totals:
         for r in problem.mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
-                if reason == NO_REVERSE or no_rate(r, kind, rate):
+                if reason == NO_REVERSE or no_rate(r, kind, rate, problem):
                     continue
                 pairs = _pairs_of(left, right)
                 if not r.nu:  # the net change decides, not how the sides are written
@@ -278,8 +277,9 @@ class Totals:
         keywords = set(r.keywords)
         if not _mass_action(r) or keywords & OTHER_RATE_FORMS:
             return reason
+        fault = self.problem.kc_fault(r) if kind == THERMAL else None  # then there is no rate constant that could vanish
         if collider and not r.falloff and not keywords & PRESSURE_KEYWORDS:
-            return COLLIDER
+            return fault or COLLIDER
         if reason == NO_LOW:
             return reason
         if reason == ZERO:
@@ -289,6 +289,8 @@ class Totals:
                 shown = vanishes(r, self.problem.first, self.problem.last)
             except Unreadable as err:
                 return f"{UNREADABLE}{err}"
+            if fault:
+                return fault
             return FALLOFF if shown and kind != EXPLICIT else FALLOFF_UNKNOWN
         return reason or HIGH_PRESSURE
 

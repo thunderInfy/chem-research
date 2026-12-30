@@ -220,6 +220,59 @@ def test_a_species_that_is_not_a_gas():
     assert pair.kind == check.INCOMPLETE and pair.left_out == (("9r", "D2=A+B", mechanism.NOT_GAS),)
 
 
+def altered(p, how):
+    """The totals of this problem with D2 marked solid, or without its thermo data, or as it is."""
+    if how == "solid":
+        thermo = with_phase(p.thermo, "D2", "S")
+    elif how == "no thermo":
+        thermo = replace(p.thermo, species={name: s for name, s in p.thermo.species.items() if name != "D2"})
+    else:
+        thermo = p.thermo
+    return check.Totals(collision_check.Problem(p.mechanism, thermo, p.transport, p.first, p.last))
+
+
+ORDER = "\nRORD/A -1/"  # of D2=A+B, so of its reverse
+NO_KC = [("", "no thermo", collision_check.NO_THERMO), ("", "solid", mechanism.NOT_GAS),
+         (ORDER, None, mechanism.ORDERS), ("unbalanced", None, mechanism.UNBALANCED), ("", 200, collision_check.THERMO_RANGE)]
+
+
+@pytest.mark.parametrize("left, right", [("D2", "A+B"), ("D2+M", "A+B+M"), ("D2(+M)", "A+B(+M)")])
+@pytest.mark.parametrize("a", ["1E10", "0E0"])
+@pytest.mark.parametrize("extra, how, reason", NO_KC)
+def test_a_reverse_rate_without_a_kc_is_neither_0_nor_positive_nor_vanishing(left, right, a, extra, how, reason):
+    """Its class would say that the total is in the sum, or is in the limit [M] -> 0, and REFUTED would extend to the total."""
+    if extra == "unbalanced":
+        left, extra = left.replace("D2", "C"), ""
+    low = "\nLOW/1E16 0E0 0E0/" if "(" in left else ""
+    text = f"{MAIN}{left}={right} {a} 0E0 0E0{low}{extra}"
+    sums = altered(problem(text, 200 if how == 200 else 900, 1100), how)
+    main = sums.sums["8f"]
+    assert (main.kind, main.extends) == (check.INCOMPLETE, False)
+    assert main.left_out == (("9r", f"{left}={right}", reason),)
+
+
+def test_a_reverse_rate_of_0_with_a_kc_is_still_no_rate():
+    sums = totals(MAIN + "D2=A+B 0E0 0E0 0E0")
+    assert (sums.sums["8f"].kind, sums.sums["8f"].extends) == (check.COMPLETE, True)
+
+
+@pytest.mark.parametrize("line", ["A+B=>D2 1E10 0E0 0E0\nFORD/A -1/", "A+B=>D2 0E0 0E0 0E0\nFORD/A -1/",
+                                  "A+B+M=>D2+M 1E10 0E0 0E0\nFORD/A -1/", "D2=A+B 1E10 0E0 0E0\nREV/1E10 0E0 0E0/\nRORD/A -1/",
+                                  "D2=A+B 1E10 0E0 0E0\nREV/0E0 0E0 0E0/\nRORD/A -1/"])
+def test_a_rate_with_orders_of_its_own_is_neither_0_nor_positive(line):
+    """With a negative order it has no value without A, and it is no rate constant of A + B."""
+    main = totals(MAIN + line).sums["8f"]
+    assert (main.kind, main.extends, [reason for *_, reason in main.left_out]) == (check.INCOMPLETE, False, [mechanism.ORDERS])
+
+
+def test_no_bound_of_a_total_with_an_undefined_reverse_rate():
+    """The case of the second reading: VERIFIED for a total to which 0/Kc belongs, without the thermo data of Kc."""
+    p = problem(FALLOFF.format(1) + "\nD2=A+B 0E0 0E0 0E0", 900, 1100)
+    whole, missing = altered(p, None), altered(p, "no thermo")
+    assert len(whole.bounded) == 1 and not whole.not_bounded
+    assert not missing.bounded and missing.not_bounded == [("A + B", [("10r", collision_check.NO_THERMO)])]
+
+
 def test_a_collider_that_could_be_two_species_is_left_out_of_both_pairs():
     sums = totals(f"A+C+D2=>A+C+B+B 1E16 0E0 0E0\nA+D2=>B+B+B {flat(0.1)}\nC+D2=>B+B+B {flat(0.1)}\nA+C=>D2 {flat(0.1)}")
     assert {p.label: p.kind for p in sums.sums.values()} == {

@@ -514,12 +514,12 @@ class Problem:
             unusable = plog_table(r)[1]
             if unusable:
                 return unusable
-        elif rate.a.value == 0:
-            return ZERO
-        needed = {**left, **(r.nu if kind == THERMAL else {})}
-        if any(name not in self.thermo.species for name in needed):
+        fault = self.kc_fault(r) if kind == THERMAL else None
+        if not is_plog(r) and rate.a.value == 0:
+            return fault or ZERO
+        if fault == NO_THERMO or any(name not in self.thermo.species for name in left):
             return NO_THERMO
-        if condensed(needed, self.thermo):
+        if fault == NOT_GAS or condensed(left, self.thermo):
             return NOT_GAS
         for name in left:
             if self.thermo.species[name].composition.get("E"):
@@ -529,12 +529,23 @@ class Problem:
             missing = self.transport.find(name)[1]
             if missing:
                 return TRANSPORT + missing
-        if kind == THERMAL:
-            if imbalance(r, self.thermo):
-                return UNBALANCED
-            species = [self.thermo.species[name] for name in r.nu]
-            if any(s.tlow.value > self.first or s.thigh.value < self.last for s in species):
-                return THERMO_RANGE
+        return fault
+
+    def kc_fault(self, r):
+        """Why kf/Kc is no reverse rate constant of this line on the whole range, or None. Where it is None, Kc is defined and
+        positive, so kf/Kc has the sign of kf, is 0 where kf is and vanishes with it. Nothing may be said of a reverse rate from
+        thermo data, not even that it is 0, unless this is None."""
+        if not _mass_action(r):
+            return ORDERS
+        if any(name not in self.thermo.species for name in r.nu):
+            return NO_THERMO
+        if condensed((name for name in {**r.left, **r.right} if name in self.thermo.species), self.thermo):
+            return NOT_GAS
+        if imbalance(r, self.thermo):
+            return UNBALANCED
+        species = [self.thermo.species[name] for name in r.nu]
+        if any(s.tlow.value > self.first or s.thigh.value < self.last for s in species):
+            return THERMO_RANGE
         return None
 
     def mass(self, name):
