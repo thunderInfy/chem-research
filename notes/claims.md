@@ -81,10 +81,11 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 
 Until the repairs of 30 December 2026, `chemcert.collision_check` and `chemcert.collision_total_check` could accept a certificate whose verdict or stated scope is false. The normal search could produce some of these certificates too. This concerns the four collision claims below. If you used an earlier version, run the current checker on your certificates; it needs new ones where the printed claim or assumptions changed.
 
-The first repair closed, among others, these two:
+The first repair closed, among others, these three:
 
 - A range that starts exactly at the Tmid of a species. The data that count at that one temperature were not tested, so the answer could be VERIFIED with a rate above the limit there.
 - A species with the coefficient 0, as in `H+H=>H+H+0H2`. A line that changes nothing counted in the sum over A + B, which could make the sum falsely VERIFIED or REFUTED.
+- A REFUTED sum was said to extend to the total although a left-out rate is not defined on the whole range, or could be negative. Only the signs of the printed numbers were tested.
 
 After it, the repaired checkers still did the following. All of it is repaired now:
 
@@ -96,7 +97,11 @@ After it, the repaired checkers still did the following. All of it is repaired n
 
 The full list is in [falloff-pressure.md](falloff-pressure.md#what-was-not-tested).
 
-**Our published results.** We know of no wrong published verdict. With the repaired checkers we reran, on 30 December 2026, the collision runs of all 13 surveyed mechanisms in both temperature ranges, and the comparisons with other definitions of the limit and with the last printed digit. No published value changed. We also compared every sum over A + B before and after the last repairs: its class, its lines, what is left out and why, and `refuted_extends`. None changed. The surveyed files have no coefficient 0 in an equation. One Tmid lies at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. The largest of the four reverse rates concerned and their sums is 2.9e-6 of the limit there.
+**Our published results.** We know of no wrong published verdict. With the repaired checkers we reran, on 30 December 2026, the collision runs of all 13 surveyed mechanisms in both temperature ranges, and the comparisons with other definitions of the limit and with the last printed digit. No verdict and no class changed.
+
+One published statement did change, with the first repair. Our notes said that every REFUTED sum in these runs holds for the total of A + B too. The certificates said so (`refuted_extends`), but the checker had tested only the signs of the printed numbers. It now asks for a proof that every left-out rate is defined and not negative on the whole range. For five REFUTED sums on 300-2500 K there is no such proof, because a left-out reverse rate needs thermo data that end at 2000 K: C4H71-3+HO2, C4H7O2-1+OH, C4H5-N+OH and C4H5-I+HO2 in AramcoMech 3.0, and C5H5+OH in JetSurF 2.0. What is certified for these five is that the sum over the listed channels exceeds the limit. That the total exceeds it too is an argument of ours and not part of the certificates: all five are REFUTED at 300 K, where these data are defined and the left-out rates are positive. So, as statements about the total, the five were published without a certificate; they were not shown to be false. The notes now say this ([survey.md](survey.md), [collision-limit.md](collision-limit.md)).
+
+The last repairs changed no value. We compared every sum over A + B before and after them: its class, its lines, what is left out and why, and `refuted_extends`. The surveyed files have no coefficient 0 in an equation. One Tmid lies at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. The largest of the four reverse rates concerned and their sums is 2.9e-6 of the limit there.
 
 **Who has read the checkers.** No person outside the team. A language model (gpt-6.3-astra, high effort) read them twice, on 30 December 2026, each time in a clean room: a session that sees only the files we give it. The first reading led to the first repair. The second had the repaired checkers, the report of the first reading and the changes made after it, and found the faults of the second list. The repairs after it were reviewed only by us.
 
