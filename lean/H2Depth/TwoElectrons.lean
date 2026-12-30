@@ -27,6 +27,31 @@ noncomputable def coulomb (e : E3) (D : ℝ) (p : E3 × E3) : ℝ :=
   -(1 / ‖p.1 - (-(D / 2)) • e‖) - 1 / ‖p.1 - (D / 2) • e‖ - 1 / ‖p.2 - (-(D / 2)) • e‖ - 1 / ‖p.2 - (D / 2) • e‖
     + 1 / ‖p.1 - p.2‖ + 1 / D
 
+/-- The integral of the potential, term by term, for any `ψ` for which every term is finite. -/
+theorem integral_coulomb_of {ψ : E3 × E3 → ℝ} (e : E3) (D : ℝ)
+    (i1 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖)
+    (i2 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - (D / 2) • e‖)
+    (i3 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.2 - (-(D / 2)) • e‖)
+    (i4 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.2 - (D / 2) • e‖)
+    (i5 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - p.2‖) (i0 : Integrable fun p => ψ p ^ 2) :
+    Integrable (fun p => coulomb e D p * ψ p ^ 2) ∧ ∫ p, coulomb e D p * ψ p ^ 2 =
+      -(∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖) - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - (D / 2) • e‖)
+      - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.2 - (-(D / 2)) • e‖) - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.2 - (D / 2) • e‖)
+      + (∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - p.2‖) + 1 / D * ∫ p, ψ p ^ 2 := by
+  have i6 := i0.const_mul (1 / D)
+  have e1 : (fun p => coulomb e D p * ψ p ^ 2) = fun p : E3 × E3 =>
+      -(ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖) - ψ p ^ 2 / ‖p.1 - (D / 2) • e‖ - ψ p ^ 2 / ‖p.2 - (-(D / 2)) • e‖
+        - ψ p ^ 2 / ‖p.2 - (D / 2) • e‖ + ψ p ^ 2 / ‖p.1 - p.2‖ + 1 / D * ψ p ^ 2 := by
+    funext p; simp only [coulomb]; ring
+  rw [e1]
+  refine ⟨((((i1.neg.sub i2).sub i3).sub i4).add i5).add i6, ?_⟩
+  refine (integral_add ((((i1.neg.sub i2).sub i3).sub i4).add i5) i6).trans ?_
+  rw [integral_const_mul]
+  refine congrArg (· + _) ((integral_add (((i1.neg.sub i2).sub i3).sub i4) i5).trans (congrArg (· + _) ?_))
+  refine (integral_sub ((i1.neg.sub i2).sub i3) i4).trans (congrArg (· - _) ?_)
+  refine (integral_sub (i1.neg.sub i2) i3).trans (congrArg (· - _) ?_)
+  exact (integral_sub i1.neg i2).trans (congrArg (· - _) (integral_neg _))
+
 section Two
 variable {ψ : E3 × E3 → ℝ} (hψ : ContDiff ℝ 1 ψ) (hc : HasCompactSupport ψ)
 include hψ hc
@@ -102,27 +127,10 @@ theorem integral_coulomb (e : E3) (D : ℝ) :
     Integrable (fun p => coulomb e D p * ψ p ^ 2) ∧ ∫ p, coulomb e D p * ψ p ^ 2 =
       -(∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖) - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - (D / 2) • e‖)
       - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.2 - (-(D / 2)) • e‖) - (∫ p : E3 × E3, ψ p ^ 2 / ‖p.2 - (D / 2) • e‖)
-      + (∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - p.2‖) + 1 / D * ∫ p, ψ p ^ 2 := by
-  have i1 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖ :=
-    integrable_coulomb₁ hψ hc (c := fun _ => (-(D / 2)) • e) measurable_const
-  have i2 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - (D / 2) • e‖ :=
-    integrable_coulomb₁ hψ hc (c := fun _ => (D / 2) • e) measurable_const
-  have i3 := integrable_coulomb₂ hψ hc ((-(D / 2)) • e)
-  have i4 := integrable_coulomb₂ hψ hc ((D / 2) • e)
-  have i5 : Integrable fun p : E3 × E3 => ψ p ^ 2 / ‖p.1 - p.2‖ := integrable_coulomb₁ hψ hc (c := fun y => y) measurable_id
-  have i6 := (integrable_sq₂ hψ hc).const_mul (1 / D)
-  have e1 : (fun p => coulomb e D p * ψ p ^ 2) = fun p : E3 × E3 =>
-      -(ψ p ^ 2 / ‖p.1 - (-(D / 2)) • e‖) - ψ p ^ 2 / ‖p.1 - (D / 2) • e‖ - ψ p ^ 2 / ‖p.2 - (-(D / 2)) • e‖
-        - ψ p ^ 2 / ‖p.2 - (D / 2) • e‖ + ψ p ^ 2 / ‖p.1 - p.2‖ + 1 / D * ψ p ^ 2 := by
-    funext p; simp only [coulomb]; ring
-  rw [e1]
-  refine ⟨((((i1.neg.sub i2).sub i3).sub i4).add i5).add i6, ?_⟩
-  refine (integral_add ((((i1.neg.sub i2).sub i3).sub i4).add i5) i6).trans ?_
-  rw [integral_const_mul]
-  refine congrArg (· + _) ((integral_add (((i1.neg.sub i2).sub i3).sub i4) i5).trans (congrArg (· + _) ?_))
-  refine (integral_sub ((i1.neg.sub i2).sub i3) i4).trans (congrArg (· - _) ?_)
-  refine (integral_sub (i1.neg.sub i2) i3).trans (congrArg (· - _) ?_)
-  exact (integral_sub i1.neg i2).trans (congrArg (· - _) (integral_neg _))
+      + (∫ p : E3 × E3, ψ p ^ 2 / ‖p.1 - p.2‖) + 1 / D * ∫ p, ψ p ^ 2 :=
+  integral_coulomb_of e D (integrable_coulomb₁ hψ hc (c := fun _ => (-(D / 2)) • e) measurable_const)
+    (integrable_coulomb₁ hψ hc (c := fun _ => (D / 2) • e) measurable_const) (integrable_coulomb₂ hψ hc _)
+    (integrable_coulomb₂ hψ hc _) (integrable_coulomb₁ hψ hc (c := fun y => y) measurable_id) (integrable_sq₂ hψ hc)
 
 /-- **P7 for two electrons**, with every Coulomb term multiplied by `lam`. -/
 theorem two_electrons {e : E3} (he : ‖e‖ = 1) {D w lam : ℝ} (hl : 0 ≤ lam) (h0 : 0 < w) (hw : w < D / 2) :
