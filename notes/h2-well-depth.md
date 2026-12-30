@@ -19,13 +19,13 @@ The best energies in the literature, without a proven error, give D_e = 0.174475
 
 The first three rows are about the first list, with 16 distances. It gave 0.174473699 ≤ D_e ≤ 0.174763064. The present list has these 16, unchanged, and the three new ones.
 
-**Who has read this.** Besides us, a language model of another family (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. Both readings were made with the first list. The three certificates added later, and the interval above, were in neither.
+**Who has read this.** Besides us, a language model of another family (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. Both readings were made with the first list. The three certificates added later, and the interval above, were in neither. Those three and the one at 1.4 were computed again later that day, by the same model in another clean room and without our values: section 6.
 *The proofs in section 1.* The first reader had only an earlier version of this note with the same proofs, the three notes it relies on and `chords.py`. It found no error in P0 to P8, but conditions that were not stated; they are now. It did not see the checker or the certificates, and it did not check all the integrals of the other notes or prove the H2+ values at the new distances.
 *The program.* The second reader had the four checkers, the certificates, this note and three of the notes it relies on. It ran the whole check, got the interval of the first list and found no false bound. With its own code it recomputed two of the twelve P5 bounds of that list (section 6), the H2+ levels at four distances, all its 17 chords and both ends.
 It found one flaw: a file named for two kinds of bound was opened twice, so if it was exchanged in between, the report credited one name with bounds that no single file proves. That is repaired, and so are several sentences here and in the programs that said too much.
 It did not check the integrals for the other H2 vectors, the helium bound, python-flint, the full expansion of 1/r12 ([`h2-integrals.md`](h2-integrals.md) was not given to it) or our tests with errors put into the programs.
 The corrections after both readings were reviewed only by us. No person outside the team has read the proofs or the program.
-*An independent derivation.* The same model, in another clean room, got only the statements, without our proofs, programs or numbers. It wrote its own proofs and computed 0.174473950949 ≤ D_e ≤ 0.174699245288 with its own programs. That fits our interval and does not replace it. What it shows and what not: section 7.
+*An independent derivation.* The same model, in another clean room, got only the statements, without our proofs, programs or numbers. It wrote its own proofs and computed 0.174473950949 ≤ D_e ≤ 0.174699245288 with its own programs. That fits our interval and does not replace it. What it shows and what not: section 7. A Claude model (claude-opus-5-6, medium effort), also in a clean room, then read those programs and tried to refute that interval. It found no error. It did not see our programs.
 
 ## 1. Proofs
 
@@ -169,10 +169,27 @@ For s = 1/2 and four functions, E_s is compared with E₁ − (1 − s)⟨1/r12�
 
 - The proofs: who has read them, and what was not read, is said at the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
 - The fifteen P5 bounds and the lower end of D_e come from `h2_check.py`. An error there can depend on the input, so a right bound at one distance does not vouch for the others. P3 and P6 do not use this program, and P7 uses only its rounding of a ball.
-- We compared its integrals with other routes for small vectors, mostly at R = 7/5. The second reader compared E_s and τ for two of the vectors used here, with all terms and its own quadrature: R = 1.45 (s = 1) and R = 3 (s = 0.9). They agree to 2·10⁻¹³ in E_s and 2.4·10⁻¹² in τ, and give the same printed bounds. These are numerical estimates, not proofs. The other ten P5 vectors of the first list and the three new ones were not compared. The vector behind the lower end of D_e was recomputed by an earlier reader ([`claims.md`](claims.md#ground-state-of-h2-at-one-distance)).
+- We compared its integrals with other routes for small vectors, mostly at R = 7/5. The second reader compared E_s and τ for two of the vectors used here, with all terms and its own quadrature: R = 1.45 (s = 1) and R = 3 (s = 0.9). They agree to 2·10⁻¹³ in E_s and 2.4·10⁻¹² in τ, and give the same printed bounds. These are numerical estimates, not proofs. The vector at 1.4 and the three new ones are compared below. The other nine P5 vectors of the first list (0.9, 1.2, 1.3, 1.35, 1.6, 2, 4, 5 and 6) were not compared. The vector behind the lower end of D_e was recomputed by an earlier reader ([`claims.md`](claims.md#ground-state-of-h2-at-one-distance)).
 - The comparison with reference energies notices a bound that is too high only once it passes them. They are 0.04 to 0.11 mHa above the bounds with s = 1 (there is none in our table at 1.35, 1.375, 1.425, 1.45 and 1.5), but 37 mHa and more above those with s < 1.
 - What is trusted: the four checkers, `chemcert.source`, Python, python-flint, and the proofs named above ([`claims.md`](claims.md#well-depth-of-h2)).
 - The CPU times and the memory are from one machine. The list is not optimal.
+
+**Four vectors, a second time without our values.** On 30 December 2026 gpt-6.3-astra (high effort), in a clean room, got the certificates at 1.375, 1.4, 1.425 and 1.5 and the definitions of u, H, E, τ, g, o and L. It did not get our values, our programs or our notes. Three of the four are those added after the first list, and the lowest chord lies between 1.4 and 1.425. Its values, rounded; ⟨u,u⟩ is before normalisation:
+
+| R | ⟨u,u⟩ | E | 10⁶ τ | g | o | its L | our bound |
+|---|---|---|---|---|---|---|---|
+| 1.375 | 9.977079954307780324 | −1.174345943195412577 | 5.64487057199238779 | −1.293459632395407811 | −0.609223914028449132 | −1.174387351720965161 | −1.174387352 |
+| 1.4 | 10.149036488748157955 | −1.174475425614180794 | 5.56488045283067454 | −1.284269242342499661 | −0.612079976427185141 | −1.174517190540799353 | −1.174517191 |
+| 1.425 | 10.320866693438125911 | −1.174372663963906087 | 5.50816808231843733 | −1.275230199096803228 | −0.614904847291692344 | −1.174414982730326465 | −1.174414983 |
+| 1.5 | 10.833915482414212959 | −1.172854794357604502 | 5.47650296481687347 | −1.248989872121644287 | −0.623168202127746348 | −1.172900099682264189 | −1.172900100 |
+
+Its enclosures of ⟨u,u⟩, E and τ lie inside ours, which are 10⁻²⁰ wide; those of g and o lie inside ours, at most 1.2·10⁻⁸ and 4·10⁻⁷ wide. Its L, rounded down, is our bound. Its chords from 1.375 to 1.4 and from 1.4 to 1.425 give our −1.174559171 and −1.174564753.
+Its programs, our rerun and the comparison are in [`experiments/h2_vectors_blind/`](../experiments/h2_vectors_blind/README.md); `uv run python experiments/h2_vectors_blind/compare.py` compares again. What this does not cover:
+- The formula for L and the chord inequality were given to it, not derived there.
+- It computed τ by one route only. ⟨u,u⟩ and E it computed by two, at R = 1.4 only.
+- Its enclosures rest on its own analytic estimates, which we did not check line by line, and on the same library as ours, FLINT.
+- While developing, it found and repaired a sign error of its own in τ, before it reported. It never saw our value.
+- The other distances, and all vectors with s < 1, are not covered.
 
 ## 7. An independent derivation
 
@@ -224,7 +241,19 @@ All of this holds, also for the sharper H2+ values at 1.4 in [`h2plus-exact.md`]
 - *The idea is not independent.* It was given the statements, with the formula of P5 and the choice of ρ. If we both overlooked the same thing in a statement, this would not show it.
 - Both use python-flint, in the same version. An error there could be in both.
 - At R = 3 to 6 it has no values with s < 1, so our four bounds there are not compared. The same holds for the vectors at 0.9, 1.2, 1.425, 1.5 and 2, and for helium: it uses −4 where we use −2.9037….
-- Ordered bounds are no proof that either is right. Nobody has read its programs line by line, and we did not check every step of its text.
+- Ordered bounds are no proof that either is right, and we did not check every step of its text.
+
+**Its programs were read.** On the same day a Claude model (claude-opus-5-6, medium effort), in a clean room, tried to refute its interval, and found no error in the programs, the proofs or the direction of any rounding.
+It also computed the integrals by another route: elliptic integrals and Gauss points, no Neumann series and no recursion of moments. Only the coefficients of the trial functions were taken over. In our rerun, against the values of the programs:
+
+| R | Gauss points, order | difference in E | difference in τ, relative |
+|---|---|---|---|
+| 1.4 | 52 | 2·10⁻¹⁴ | 5·10⁻¹¹ |
+| 1.375 | 52 | 1·10⁻¹⁴ | 5·10⁻¹¹ |
+| 2.4 | 44 | 2·10⁻¹² | 5·10⁻⁸ |
+
+This is a test in floating point without an error bound, not a second proof. It covers the independent programs and **not ours**. Not checked: FLINT, and E and τ at the other 13 distances where P5 is used.
+It also criticises the text: statements that are missing there, and sentences that say more than was done. The verdict, its programs, our rerun and the list are in [the README](../experiments/h2_independent/README.md#a-reading-of-the-programs).
 
 **Its proof of the step on H2+ is the same as ours.** It writes the operator as the average of the two hydrogen operators with charge 2, and says that in a fixed parity one orthogonality condition removes the 1s functions at both nuclei. That is step 1 of [`h2plus-exact.md`](h2plus-exact.md): there h = k_A + k_B, and each k is half of such an operator.
 The only difference is in detail. It derives the hydrogen inequality by factorisation, which we take as known, and it writes out the essential spectrum and the count of pairs at greater length. So this is a second reading of the step by someone who found it alone, and not a second proof. Liu had it before both.
@@ -254,4 +283,4 @@ It would save certificates with 186 functions each and the two-electron integral
 *What it loses.* It uses the repulsion only through one projection, so it does not converge to E₀(R) with a better φ, and it can never exceed ρ. Between 1.4 and 2.6 it is far too low (−1.318 at 1.4, −1.169 at 2.6). And r∗ is one more quantity that a checker would have to enclose.
 We have not built it in: the present certificates suffice, and the lowest chord is elsewhere.
 
-Files: `experiments/h2_depth/` (`find.py` the search; `chords.py`, `plan.py`, `ion.py`, `scan.py`, `scan_all.py`, `cost.py` the plan, in floats but for the first; `.txt` their output), `tests/test_h2_depth.py`. The plan itself is in the git history of this file. `experiments/h2_independent/`, `tests/test_h2_independent.py`: section 7.
+Files: `experiments/h2_depth/` (`find.py` the search; `chords.py`, `plan.py`, `ion.py`, `scan.py`, `scan_all.py`, `cost.py` the plan, in floats but for the first; `.txt` their output), `tests/test_h2_depth.py`. The plan itself is in the git history of this file. `experiments/h2_vectors_blind/`, `tests/test_h2_vectors_blind.py`: the four vectors of section 6. `experiments/h2_independent/`, `tests/test_h2_independent.py`: section 7.
