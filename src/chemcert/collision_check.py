@@ -46,7 +46,7 @@ with imports(__name__):
     from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                         log_ball, temperature)
     from chemcert.check import Rejected, exact, interval, read_json, require
-    from chemcert.falloff import (NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency)
+    from chemcert.falloff import NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
     from chemcert.reader import read_thermo

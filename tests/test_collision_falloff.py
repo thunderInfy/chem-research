@@ -156,6 +156,15 @@ def test_ceiling_is_exactly_one_where_the_centre_is_at_most_one():
     assert line("TROE/.6 100 1000 0/")[1].ceiling(F(1000), F(1001))[0] > 1  # T** = 0 counts as a term 1
 
 
+@pytest.mark.parametrize("a, b", [(1000, 1001), (1000, 1010), (1000, 1100), (300, 2500)])
+def test_ceiling_holds_at_the_ends_of_its_piece(a, b):
+    """Fcent = 1 + exp(500/T) - tiny falls with T: the value in the middle is too small for the lower end."""
+    ours = line("TROE/1 1E30 1E30 -500/")[1]
+    top = ours.ceiling(F(a), F(b))[0]
+    assert top >= 1 + exp(500 / a) - 1e-9
+    assert top > 1 + exp(500 / ((a + b) / 2))
+
+
 def test_ceiling_of_a_rate_that_is_never_positive_is_zero():
     negative = line(kinf="-1E13 0E0 0E0", low="-1E17 0E0 0E0")
     assert negative[1].ceiling(F(300), F(600)) == (arb(0), 0)
@@ -325,6 +334,25 @@ def test_bound_with_a_negative_plog_rate_is_open():
     assert found["A + B"]["high"] is None and found["A + B"]["verdicts"] == {"1": "UNKNOWN"}
 
 
+@pytest.mark.parametrize("second, forge, complaint", [
+    (0.6, lambda i: i["nodes"].pop("1E1"), "the pressures are not the printed ones"),
+    (0.6, lambda i: None, "P = 1E1 atm: the upper bound is not proved"),
+    (-0.1, lambda i: None, "it is not shown that every rate is positive"),
+    (-0.1, lambda i: i["positive"].update({"8f 1E1": ["1000", "1001"]}), "8f 1E1: a positive sum is not proved")])
+def test_forged_bounds_with_plog_are_rejected(second, forge, complaint):
+    """The item of a file whose PLOG rate at 10 atm is as low as at 1 atm, for one where it is higher or negative."""
+    def sums(rate):
+        plog = f"A+B=>C+C {flat(0.1)}\nPLOG/1E0 {flat(0.1)}/\nPLOG/1E1 {flat(rate)}/"
+        return problem(f"{plog}\n{lindemann(0.5)}", 1000, 1001)
+    item, p = bounded(sums(0.1), 1)[0]["A + B"], sums(second)
+    assert item["verdicts"] == {"1": "VERIFIED"} and item["positive"] == {}
+    forge(item)
+    (pair,) = total.Totals(p).bounded.values()
+    with pytest.raises(single.Rejected) as caught:
+        total.verify_bounded(item, pair, p, [F(1)])
+    assert complaint in str(caught.value)
+
+
 def test_duplicates_count_twice_and_negative_ones_as_zero():
     twice = f"{lindemann(0.3, 'DUPLICATE')}\n{lindemann(0.3, 'DUPLICATE')}"
     assert 0.6 <= float(F(bounded(problem(twice, 1000, 1001), 1)[0]["A + B"]["high"])) < 0.62
@@ -342,6 +370,7 @@ NOT_BOUNDED = {
     "opposite signs": OPPOSITE,
     "kinf is 0": f"{lindemann(0.5)}\nA+B(+M)=>C+C(+M) 0E0 0E0 0E0\nLOW/1E16 0E0 0E0/",
     "commas": lindemann(0.5, "TROE/.6, 100, 1000/"),
+    "a reverse rate without a valid Kc": f"{lindemann(0.5)}\nC(+M)<=>A+B(+M) 1E10 0E0 0E0\nLOW/1E16 0E0 0E0/",  # not balanced
     "HIGH": f"{lindemann(0.5)}\nA+B(+M)=>C+C(+M) 1E10 0E0 0E0\nHIGH/1E5 0E0 0E0/"}
 
 
