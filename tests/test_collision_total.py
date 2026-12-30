@@ -129,6 +129,14 @@ MAIN = f"A+B=>C+C {flat(0.7)}\n"
     ("", check.COMPLETE, []),
     ("A+D2=>B+D2 1E0 0E0 0E0", check.COMPLETE, []),  # another pair
     ("A+B=>C+C 0E0 0E0 0E0", check.COMPLETE, []),  # no rate
+    ("A+B+M=>C+C+M 0E0 0E0 0E0\nC/2/", check.COMPLETE, []),
+    ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/0E0 0E0 0E0/", check.COMPLETE, []),  # REV stands alone
+    # Not proved to be 0: without LOW there is no formula, and with it the formula is 0/0
+    ("A+B(+M)=>C+C(+M) 0E0 0E0 0E0", check.INCOMPLETE, [collision_check.NO_LOW]),
+    ("A+B(+M)=>C+C(+M) 0E0 0E0 0E0\nLOW/1E16 0E0 0E0/", check.INCOMPLETE, [check.ZERO_KINF]),
+    ("A+B(+M)=>C+C(+M) 0E0 0E0 0E0\nLOW/0E0 0E0 0E0/", check.INCOMPLETE, [check.ZERO_KINF]),
+    ("A+B(+M)=>C+C(+M) 0E0 0E0 0E0\nHIGH/1E16 0E0 0E0/", check.INCOMPLETE, [collision_check.OTHER_PRESSURE]),
+    ("A+B=>C+C 0E0 0E0 0E0\nLT/1E0 1E0/", check.INCOMPLETE, None),
     (FALLOFF.format(1e14), check.LOW_DENSITY, [check.FALLOFF]),
     ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/", check.LOW_DENSITY, [check.FALLOFF]),
     ("A+B+M=>D2+M 1E16 0E0 0E0", check.LOW_DENSITY, [check.COLLIDER]),
@@ -149,6 +157,16 @@ def test_the_three_kinds(line, kind, reasons):
     assert (pair.kind, [c.name for c in pair.channels]) == (kind, ["8f"])
     assert len(pair.left_out) == (kind != check.COMPLETE) and all(x[0][:-1] == "9" for x in pair.left_out)
     assert reasons is None or [reason for *_, reason in pair.left_out] == reasons
+
+
+@pytest.mark.parametrize("low", ["", "LOW/1E16 0E0 0E0/"])
+def test_a_falloff_line_with_a_kinf_of_0_blocks_every_claim_about_the_total(low):
+    line = f"A+B(+M)=>C+C(+M) 0E0 0E0 0E0\n{low}"
+    sums = totals(f"{MAIN}{FALLOFF.format(1e10)}\n{line}")
+    assert {pair.kind for pair in sums.sums.values()} == {check.INCOMPLETE, check.AT_HIGH_PRESSURE}
+    assert not sums.bounded and len(sums.not_bounded) == 1
+    assert not any(pair.extends for pair in sums.sums.values())
+    assert totals(line).only_left_out == [("A + B", "8f")]  # alone it is listed
 
 
 def test_plog_with_m_on_both_sides_is_part_of_the_sum():

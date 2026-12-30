@@ -20,7 +20,8 @@ chemcert.falloff, bounds the total itself at every pressure and in every mixture
 with an upper bound U(T) of its rate that needs no [M]; the plain and PLOG rates count as in the first sum. The proof is
 Proposition 3 of notes/falloff-pressure.md, and the tests are the seven points at its end.
 
-Left out without a trace: directions without a rate (irreversible, or A = 0). Listed apart: directions that return
+Left out without a trace: directions without a rate, which are the reverse of an irreversible line and those whose rate is
+proved to be 0 (see no_rate). A falloff line with a printed kinf of 0 is not one: its formula is 0/0. Listed apart: directions that return
 their reactants, which are no reactions; pairs without k_lim; and pairs of which every direction is left out.
 
 A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M]/kinf and Fc stays finite as Pr -> 0:
@@ -127,6 +128,16 @@ def unreadable(mechanism):
     return found
 
 
+def no_rate(r, kind, rate):
+    """True only if the rate constant of this direction is proved to be 0 at every T, at every pressure and in every mixture."""
+    keywords = set(r.keywords)
+    if rate.a.value != 0 or keywords & OTHER_RATE_FORMS:
+        return False
+    if kind == EXPLICIT:  # REV stands alone, also on a falloff line
+        return keywords & PRESSURE_KEYWORDS <= {"LOW", "TROE", "SRI"}
+    return not r.falloff and not keywords & PRESSURE_KEYWORDS
+
+
 def not_negative(r, kind, rate, problem):
     """True only if the rate constant of this direction is proved to be defined and >= 0 at every T in the range, every
     pressure and in every mixture. What we do not read or have no formula for is not proved.
@@ -205,14 +216,11 @@ class Totals:
     def __init__(self, problem):
         self.problem = problem
         reasons = {(line, way): reason for line, way, _, reason in problem.excluded}
-        self.not_reactions, self.no_pair, found, zero = [], [], {}, {}
+        self.not_reactions, self.no_pair, found = [], [], {}
         for r in problem.mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
-                if reason in (NO_REVERSE, ZERO) or rate.a.value == 0 and not r.keywords:
-                    if reason == ZERO and r.falloff and kind != EXPLICIT and r.nu:
-                        for pair, _ in _pairs_of(left, right):
-                            zero.setdefault(pair, []).append((name, ZERO_KINF))
+                if reason == NO_REVERSE or no_rate(r, kind, rate):
                     continue
                 pairs = _pairs_of(left, right)
                 if not r.nu:  # the net change decides, not how the sides are written
@@ -231,15 +239,13 @@ class Totals:
                     entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), not_negative(r, kind, rate, problem)))
         self.sums, self.no_limit, self.only_left_out = {}, [], []
         self.bounded, self.not_bounded = {}, []  # not_bounded: (pair, ((direction, why it has no bound), ...))
-        for pair in zero:
-            found.setdefault(pair, {"main": [], "high": [], "out": []})
         for pair, entry in found.items():
             label, missing, out = " + ".join(pair), self._no_limit(pair), entry["out"]
             if missing:
                 if entry["main"] or out:
                     self.no_limit.append((label, missing))
                 continue
-            self._add_bounded(label, pair, entry, zero.get(pair, []), reasons)
+            self._add_bounded(label, pair, entry, reasons)
             if entry["main"]:
                 self._add(label, pair, COMPLETE if not out else LOW_DENSITY
                           if all(reason in (FALLOFF, COLLIDER) for _, _, reason, _ in out) else INCOMPLETE,
@@ -251,11 +257,11 @@ class Totals:
                 self._add(label, pair, AT_HIGH_PRESSURE, entry["main"] + entry["high"],
                           [x for x in out if x[0] not in added])
 
-    def _add_bounded(self, label, pair, entry, zero, reasons):
+    def _add_bounded(self, label, pair, entry, reasons):
         """The sum for BOUND_CLAIM, or why there is none. A pair without falloff lines has its verdict in the main sum."""
         tested = {c.name for c in entry["high"]}
-        why = zero + [(name, NOT_TESTED + reasons[int(name[:-1]), name[-1]] if reason == FALLOFF else reason)
-                      for name, _, reason, _ in entry["out"] if reason != FALLOFF or name not in tested]
+        why = [(name, NOT_TESTED + reasons[int(name[:-1]), name[-1]] if reason == FALLOFF else reason)
+               for name, _, reason, _ in entry["out"] if reason != FALLOFF or name not in tested]
         if why:
             self.not_bounded.append((label, why))
         elif entry["high"]:
@@ -276,6 +282,8 @@ class Totals:
             return COLLIDER
         if reason == NO_LOW:
             return reason
+        if reason == ZERO:
+            return ZERO_KINF
         if not collider and r.falloff and not keywords - {"LOW", "TROE", "SRI"}:
             try:
                 shown = vanishes(r, self.problem.first, self.problem.last)
