@@ -84,6 +84,10 @@ step on others, but that is a picture, not an argument. With d = 1/√u and u = 
 **[open]**: a proven upper bound of the joint norm at every grid point and in all complex directions. E has rank at most 10 and is a linear term plus O(|ζ|²), so we expect a small matrix per k₀, but have not worked it out.
 The headline uses d = 1/√u and depends on this.
 
+**Where it is needed, and one necessary condition (added 2026-12-30).** (B) needs the joint slope at the grid points k₀ and at u = Y_g. For argon in the central case (mu 0.637, g 0.127, best a = 0.4, b = 1.395) Y_g = 5.40 Ry; 5.38 in the low and 5.51 in the high case [estimate].
+For *arbitrary* k₀, D may be parallel to ζ with |D| = q. To first order in ζ the diagonal element for this wave is |ζ|(2q + v′(q))/(q² + u), v(q) = v(q,q) the diagonal of V_nl, and it bounds the norm from below. At q = √u it is (|ζ|/√u)(1 + v′(√u)/(2√u)). So the slope 1/√u can hold for all k₀ only if v′(√u) ≤ 0.
+For argon v falls at every q sampled, 0.02 to 12 bohr⁻¹, and the factor in the last bracket is 0.9906 to 0.992 for u from 0.1 to 8 Ry, 0.9908 at 5.4, and 0.9983 at 30 [tested, `experiments/rhfnonlocal/diagv.py`]. The conjecture is not refuted, with less than 1% of room. The coupling between different waves is not tested by this.
+
 **A trap: do not cut the projectors in the strip.** Cutting them at |k+G| ≤ K_c makes H(k) jump in k, because waves enter and leave, and analyticity is lost. (The cut of W is in G and has no such problem.) The strip
 must use the full projectors. The cut is allowed only inside the proof at one k, with its norm charged there.
 

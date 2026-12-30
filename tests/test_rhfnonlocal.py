@@ -165,3 +165,32 @@ def test_helium_is_reproduced():
     assert 36 <= s.smallest_m(p, 5e-7) <= 42
     joint = s.Joint(p.A, 1, 0.625 - 2 * 0.3535, 0.625, s.lih.base.A_B, p.cs, [(t, t**-0.5) for t in np.geomspace(1, 40, 60)])
     assert joint.strip() == pytest.approx(p.strip(), rel=2e-3)                      # with t = Y the joint form is the old one
+
+
+# --- experiments/rhfnonlocal/diagv.py: the joint step on one plane wave ---------------------------------------------------------------
+spec = importlib.util.spec_from_file_location("rhfnonlocal_diagv", ROOT / "experiments" / "rhfnonlocal" / "diagv.py")
+one = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(one)
+
+
+def test_diagonal_agrees_with_the_projectors_of_the_estimator():
+    way = np.array([2.0, -1.0, 2.0]) / 3                                            # any unit vector: the sum over m has no direction
+    lengths = np.array([0.02, 0.5, 1.0, 2.3, 4.0, 7.0])
+    beta, h = s.projectors(s.AR_NL, lengths[:, None] * way, one.OMEGA)
+    V = beta @ h @ beta.T
+    assert V == pytest.approx(np.array([[one.v(q, p) for p in lengths] for q in lengths]), rel=1e-7, abs=1e-12)
+
+
+def test_diagonal_of_argon_falls_so_one_wave_does_not_refute_the_joint_slope():
+    assert max(one.dv(q) for q in np.linspace(0.02, 12, 600)) < 0
+    assert all(0.9906 < one.slope(u) < 0.992 for u in np.linspace(0.1, 8, 80))
+    assert one.slope(8) < one.slope(12) < one.slope(20) < one.slope(30) < 1
+
+
+def test_slope_is_the_diagonal_element_of_the_step():
+    u, step = 5.4, 1e-4                                                             # u near Y_g for argon
+    q = np.array([[0, 0, u**0.5], [0, 0, u**0.5 + step]])
+    beta, h = s.projectors(s.AR_NL, q, one.OMEGA)
+    V = np.diag(beta @ h @ beta.T)
+    element = (q[1, 2]**2 - u + V[1] - V[0]) / (2 * u)
+    assert element * u**0.5 / step == pytest.approx(one.slope(u), abs=1e-4)
