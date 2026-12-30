@@ -66,7 +66,7 @@ The proof is in section 2 of [`two-electron-scoping.md`](two-electron-scoping.md
 
 ## 6. Tests, and which error each one finds [checked]
 
-`tests/test_hehp_check.py`, 68 tests. The full certificate was compared with sampling in Cartesian coordinates (`hehp_sample.py`: scrambled Sobol points, code separate from the checker except for the formula of U). ± is one standard error; all our runs are listed.
+`tests/test_hehp_check.py`, 72 tests. The full certificate was compared with sampling in Cartesian coordinates (`hehp_sample.py`: scrambled Sobol points, code separate from the checker except for the formula of U). ± is one standard error; all our runs are listed.
 
 | points × sets | E − (value above), µHa | τ, 1e-5 |
 |---|---|---|
@@ -84,6 +84,8 @@ The last three were made to see whether the 2.6 is a bias of the method. They sh
 | H | Hu against Cartesian derivatives at 200 points | 1e-8 |
 | S | J, E, τ of a small vector by sampling | 1.2%, 0.35%, 1.5% |
 | 0 | 1/r12 off, product of two one-electron functions with a term in y: E = 2e + 2/R, e rational | 1e-8 |
+| O | terms odd in y₁ and in y₂ with r12^q, q = −1, 1, 3, 5, and products with 1 + y: exact rational values, see below | 1e-8; 3e-8 for q = 5 |
+| T | the same terms through `energy_and_tau`: J, E and the difference of two τ, for chosen U and P | 1e-8, 1e-8, 1e-6 |
 | = | charges 1, 1: P equals that of `h2_check.py`, E and τ agree | exact; balls |
 | X | nuclei exchanged and y → −y: same printed interval | exact |
 | B | small vector: bound recomputed from the printed numbers; e₀, ρ from a separate call; τ > 0; literature inside | printed digits |
@@ -94,16 +96,24 @@ The last three were made to see whether the 2.6 is a bias of the method. They sh
 |---|---|---|---|
 | sign of the (Z_A − Z_B)y term | H, S, 0, X, B, R | ρ too high by 1e-4 | **B alone** |
 | 1/R for Z_AZ_B/R | H, S, 0, B | one-electron part for another R | **A alone** |
-| odd terms dropped in U and Hu | S, 0 | one-electron part for other charges | **A alone** |
-| odd terms kept to the end | S, 0, X, B, R (error raised) | atom of another charge | **A alone** |
+| odd terms dropped in U and Hu | S, 0, T | one-electron part for other charges | **A alone** |
+| odd terms kept to the end | S, 0, T, X, B, R (error raised) | atom of another charge | **A alone** |
 | e₀ and ρ exchanged; e₀ used for ρ | X, B, R (UNKNOWN) | ends of the He interval exchanged | **R alone** |
-| τ without its last term | S, =, B | τ in units of h | S, = |
+| τ without its last term | S, =, B | τ in units of h | S, =, T |
+| odd × odd terms 1% too large, odd powers of r12 | O, T, = | the same terms dropped | O, T, S, =, B |
+
+*The exact values of O and T.* Let ψ, ζ be e^(−Bx) times polynomials in x, y of one electron. DΔψ is again of this form. Integrating by parts leaves no surface term: ψ and ∇ψ are bounded at the nuclei, so the flux through a small sphere around one vanishes with its area, and ψ decays at infinity. With Δ(1/r12) = −4πδ, Δr12 = 2/r12, Δr12³ = 12 r12 and Δr12⁵ = 30 r12³,
+
+    ∬ Δψ(1) ζ(2)/r12 = −4π∫ψζ,    ∬ Δψ(1) Δζ(2) r12 = −8π∫ψζ,    ∬ Δψ(1) Δζ(2) r12³ = 24 ∬ ψ(1) ζ(2)/r12.
+
+The last right side is exact if ψ = Δη. For η = e^(−Bx)D² × (a polynomial), ψ is of the form above; then it is −96π∫ηζ. With ζ = Δθ of the same kind, r12⁵ gives −2880π∫ηθ. The one-electron integrals are rational.
+In T, U and P are chosen freely and are not a function and its Hu. J and E: U = r12 × Δη(2), P/D₁ = Δψ(1). τ: U = 1 and two P that differ in one sign, so that the squares cancel in the difference; what is left has 1/r12 with 1/D₁ and with P·P′. A single τ has no exact value of this kind: ∫Δψ = 0, but P² is not negative.
 
 Also: E and τ of a 9-function H2 vector agree with the H2 tests to 1e-12; UNKNOWN for E ≥ ρ, for useless one-electron vectors and for an atom without interval; 32 malformed certificates refused.
 
 ## 7. What a wrong checker could still pass, and limits
 
-- **Odd terms together with odd powers of r12** are tested only by sampling, to about 1%; test 0 has no odd power of r12, and tests = and X compare the code with itself or its parent. For the certificate the test allows 80 µHa in E and 3% in τ. An error of 3% in τ would move the lower end by 9 µHa.
+- **Odd terms together with odd powers of r12** have exact tests, O and T, for r12^−1 to r12⁵ and chosen polynomials. Tests = and X compare the code with itself or its parent. Otherwise tested by sampling only: such terms with r12⁷ and higher (P² r12 of the certificate goes up to r12¹⁵); with 1/D₁ and any odd power above r12^−1; and the value of a single τ with such terms for charges 2, 1. Sampling is good to about 1% for the small vector, which has powers up to r12³. For the certificate the test allows 80 µHa in E and 3% in τ. An error of 3% in τ would move the lower end by 9 µHa.
 - An error in `h2_check.py` or `heh2plus_check.py` that their own tests miss is inherited. Test B takes e₀ and ρ from the latter, so it finds a wrong use of them, not wrong values.
 - A wrong sentence in the proof need not show in any test. The proof was written by the authors of the code, and nobody else has read sections 1 to 5.
 - Trusted: this proof, the notes it names, `hehp_check.py`, the four checkers it imports, `chemcert.source`, Python, python-flint and FLINT as in section 8 of the H2 note. Not trusted: the certificates, `hehp_find.py`, `hehp_sample.py`. A second run of the search gave slightly other coefficients and the same printed interval.

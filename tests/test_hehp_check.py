@@ -12,6 +12,7 @@ import sys
 import tempfile
 from fractions import Fraction
 from functools import lru_cache
+from math import factorial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -191,6 +192,65 @@ def no_repulsion(m):
     return E.overlaps(arb(m.exact(2 * e + 2 / R_))) and float(E.rad()) < 1e-8
 
 
+# Exact references for odd powers of rho. psi = exp(-B x) c, c a polynomial in x, y of one electron; D Laplace psi = exp(-B x) laplace(c). By
+# parts with Laplace rho^p = p (p + 1) rho^(p - 2) and Laplace 1/rho = -4 pi delta. No surface term: psi and its gradient are bounded at
+# the nuclei, so the flux through a small sphere around one vanishes with its area, and psi decays at infinity.
+B_ = 2 * A
+X_, Y_, X2_, Y2_ = checker.RING.gens()
+D_ = X_**2 - Y_**2
+
+
+def laplace(c):
+    flow = (X_**2 - 1) * (c.derivative("x1") - B_ * c)
+    return flow.derivative("x1") - B_ * flow + ((1 - Y_**2) * c.derivative("y1")).derivative("y1")
+
+
+def over_D(c):
+    """laplace(D^2 c)/D, a polynomial: the function Laplace(D^2 exp(-B x) c) is again of the kind of psi."""
+    return laplace(D_**2 * c) / D_
+
+
+def second(c):
+    return c.compose(X2_, Y2_, X_, Y_)
+
+
+def plane(p, B=2 * B_):
+    """Integral of p exp(-B (x - 1)) over x > 1, |y| < 1, a rational number."""
+    terms = p.compose(X_ + 1, Y_, X2_, Y2_).to_dict().items()
+    return sum((v * factorial(int(i)) / B**(int(i) + 1) * 2 / (int(j) + 1) for (i, j, _, _), v in terms if j % 2 == 0), fmpq(0))
+
+
+def hits(ball, want, rel):
+    return ball.contains(want) and float(ball.rad()) < rel * abs(float(ball))
+
+
+def exact_odd(m):
+    """rho^-1, rho, rho^3, rho^5 with polynomials odd in y1 and in y2, and with 1 + y, where the products odd in (y1, y2) drop out."""
+    for c, g in ((Y_, X_ * Y_), (1 + Y_, 1 + 3 * Y_)):
+        f, k = over_D(c), over_D(g)
+        for q, F, want in ((-1, laplace(c) * second(D_ * g), -2 * plane(D_ * c * g)), (1, laplace(c) * second(laplace(g)), -4 * plane(D_ * c * g)),
+                           (3, laplace(f) * second(laplace(g)), -48 * plane(D_**3 * c * g)),
+                           (5, laplace(f) * second(laplace(k)), -1440 * plane(D_**5 * c * g))):
+            with ctx.workprec(104):
+                if not hits(enclose(reduce([(m.even({q: F}), False)], B_), B_), want, 1e-8 if q < 5 else 3e-8):
+                    return False
+    return True
+
+
+def exact_path(m):
+    """energy_and_tau with chosen U, P. J and E: U = rho w(2), P = laplace(c)(1). tau: U = 1, P = (y1 +- k(1) w(2)/100)/rho, so E = 0; the
+    difference of the two tau has the products y1 k(1) w(2), with 1/D1 and in P swap(P). tau alone has squares: no exact value."""
+    w, c, one = over_D(Y_), 1 + Y_ + X_ * Y_, m.RING.constant(1)
+    k, r2, W = laplace(one), X_**2 + Y_**2 - 1, w * w * D_
+    norm = plane(r2 * D_, B_) * plane(W, B_) + plane(D_, B_) * plane(r2 * W, B_)                  # rho^2 averaged over phi, even part
+    with ctx.workprec(104):
+        J, E, _ = m.energy_and_tau({1: second(w)}, {0: laplace(c)}, A, H_)
+        if not (hits(J * (2 * arb(B_)).exp(), norm, 1e-8) and hits(E, -8 * plane(D_**3 * Y_ * c) / norm, 1e-8)):
+            return False
+        plus, minus = (m.energy_and_tau({0: one}, {-1: Y_ + sign * k * second(w) / 100}, A, H_)[2] for sign in (1, -1))
+        return hits(plus - minus, -16 * H_ * (plane(D_ * Y_**2 * k) + plane(Y_ * w)) / 100 / plane(D_, B_)**2, 1e-6)
+
+
 def equal_charges(m):
     """Charges 1, 1: H u is the polynomial of h2_check.py, and E and tau are its numbers."""
     h, terms = fmpq(7, 10), {(0, 0, 0, 0, 0): 100, (0, 0, 0, 0, 1): 35, (0, 0, 1, 1, 0): -30}
@@ -245,8 +305,8 @@ def parts_must_agree(m):
     return all(report_of(m, value)[0] == 2 for value in others) and report_of(m, small(), CERTIFICATES / "he-3.json")[0] == 2
 
 
-CHECKS = (hamiltonian_at_points, sampling, no_repulsion, equal_charges, exchanged_nuclei, bound_of_a_small_vector, reaction_energy,
-          parts_must_agree)
+CHECKS = (hamiltonian_at_points, sampling, no_repulsion, exact_odd, exact_path, equal_charges, exchanged_nuclei, bound_of_a_small_vector,
+          reaction_energy, parts_must_agree)
 NUMBERS = {hamiltonian_at_points, sampling, no_repulsion}
 
 
@@ -256,12 +316,16 @@ def test_checker(check):
 
 
 EVEN = "enclose(reduce([(even(F), over_D1) for F, over_D1 in parts], 2 * a), 2 * a) for name, parts in integrands(U, P).items()"
+KEEP = "RING.from_dict({key: c for key, c in p.to_dict().items() if (key[1] + key[3]) % 2 == 0})"
 SEEDED = {                                    # old text, wrong text, the checks that notice it
     "sign of the (ZA - ZB) y term": ("(ZA + ZB) * X1 - (ZA - ZB) * Y1", "(ZA + ZB) * X1 + (ZA - ZB) * Y1",
                                      NUMBERS | {exchanged_nuclei, bound_of_a_small_vector, reaction_energy}),        # E is above rho
     "1/R for ZA ZB/R": ("ZA * ZB * D1 * g / (4 * h)", "D1 * g / (4 * h)", NUMBERS | {bound_of_a_small_vector}),
-    "odd terms dropped in U and H u": (EVEN, EVEN.replace("integrands(U, P)", "integrands(even(U), even(P))"), {sampling, no_repulsion}),
-    "odd terms kept": (EVEN, EVEN.replace("even(F)", "F"), set(CHECKS) - {hamiltonian_at_points, equal_charges, parts_must_agree}),
+    "odd terms dropped in U and H u": (EVEN, EVEN.replace("integrands(U, P)", "integrands(even(U), even(P))"), {sampling, no_repulsion, exact_path}),
+    "odd terms kept": (EVEN, EVEN.replace("even(F)", "F"), set(CHECKS) - {hamiltonian_at_points, exact_odd, equal_charges, parts_must_agree}),
+    "odd times odd 1% too large": (KEEP, KEEP.replace("key: c for", "key: c * (1 + fmpq(q * key[1] * key[3] % 2, 100)) for"), {exact_odd, exact_path, equal_charges}),
+    "odd times odd dropped": (KEEP, KEEP.replace("== 0", "== 0 and q * key[1] * key[3] % 2 == 0"),
+                              {exact_odd, exact_path, equal_charges, sampling, bound_of_a_small_vector}),
     "e0 and rho exchanged": ("e0, rho = levels[3:]", "rho, e0 = levels[3:]", {exchanged_nuclei, bound_of_a_small_vector, reaction_energy}),
     "e0 for rho": ("e0, rho = levels[3:]", "e0, rho = levels[3], levels[3]", {exchanged_nuclei, bound_of_a_small_vector, reaction_energy}),
     "rho too high": ("e0, rho = levels[3:]", "e0, rho = levels[3], levels[4] + Fraction(1, 10**4)", {bound_of_a_small_vector}),
@@ -271,7 +335,7 @@ SEEDED = {                                    # old text, wrong text, the checks
     "ends of the He interval exchanged": ("molecule[0] - separate[1], molecule[1] - separate[0]", "molecule[0] - separate[0], molecule[1] - separate[1]",
                                           {reaction_energy}),
     "tau without its last term": (" + E**2 * I[\"r uu\"]", "", {sampling, equal_charges, bound_of_a_small_vector}),
-    "tau in units of h": ("tau = arb(h) * (", "tau = (", {sampling, equal_charges}),
+    "tau in units of h": ("tau = arb(h) * (", "tau = (", {sampling, equal_charges, exact_path}),
 }
 
 
