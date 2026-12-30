@@ -13,7 +13,7 @@ variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
   3. w_i' > J_ii w_i + sum over j != i of |J_ij| w_j + |d_i|, with J enclosed over the box and d over the subinterval.
 
 Then |x_i - p_i| <= w_i as far as the pieces go (notes/validated-ignition.md, section 2). With it, T < T0 + rise is checked on
-[0, a) and T > T0 + rise at b.
+[0, a] if a > 0, and T > T0 + rise at b.
 
 Each file is read once, and its hash, what is checked and what is printed come from the same bytes (chemcert.source). So nothing is
 assumed about the files staying as they are during the run.

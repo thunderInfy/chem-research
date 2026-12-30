@@ -10,7 +10,7 @@ input, which are repaired too. Every verdict in this note was first made with a 
 
     [7.8290331879886e-05, 7.8290331879888e-05] s
 
-which is a width of 5.3e-15 of the delay. A separate checker re-checks the certificate in 12 s. For stoichiometric methane/air at 1500 K and 1 atm in the same reactor, GRI-Mech 3.0 as printed
+The interval in the certificate is a pair of exact fractions; its width is 5.3e-15 of the delay. The decimals above are these fractions rounded outward, and their width is 2.56e-14 of the delay. A separate checker re-checks the certificate in 12 s. For stoichiometric methane/air at 1500 K and 1 atm in the same reactor, GRI-Mech 3.0 as printed
 first reaches T0 + 400 K at a time in
 
     [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
@@ -22,8 +22,8 @@ The same methane problem at 10 atm, fixed in advance and run once with the same 
 
     [1.72156346870215747409058e-04, 1.72156346870215747409111e-04] s
 
-With the bound used for hydrogen, methane is out of reach at a reasonable cost: at 1 atm it would grow by a factor of about 1.8e33 where a real error grows by 354. Paying for that takes a solution
-with about 40 correct digits and an estimated 26 CPU days with our code. The bound in moving coordinates grows by
+With the bound used for hydrogen, methane was too expensive for our explicit Taylor code: at 1 atm the bound would grow by a factor of about 1.8e33 where a real error grows by 354 (both measured in floats). Paying for that takes a solution
+with about 40 correct digits, an estimated 26 CPU days with that code. We did not try the hydrogen bound with a collocation solution at a tolerance of about 1e-40, so we do not say that it is out of reach. The bound in moving coordinates grows by
 about 1.5e4 there.
 
 These are statements about a model: a mechanism, its thermo data and an ideal reactor. They say nothing about how long real
@@ -36,26 +36,35 @@ Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](.
 
 ## 1. The claim and what it assumes
 
-> For the mechanism and thermo files with the SHA-256 in the certificate, read as printed, the reactor model below and the
-> given initial state, the solution exists up to time b, T < T0 + 400 K on all of [0, a], and T > T0 + 400 K at b.
+> For the mechanism and thermo files with the SHA-256 in the certificate, read as printed, the reactor model of
+> [ignition-model.md](ignition-model.md) and the given initial state, the solution exists up to time b, T < T0 + 400 K on all of [0, a], and T > T0 + 400 K at b.
+
+Part 1 of [ignition-model.md](ignition-model.md) has the vector field f with every formula. It also says what "as printed" means: each decimal in a file is the exact rational number it denotes (section 1.1 there). The list below is a summary.
 
 So the first time at which T = T0 + 400 K lies in [a, b]. "First" is part of what is checked. That T rises there is not needed.
 
 The rise, 400 K here, is part of the certificate, and the checker requires it to be above 0. T starts at T0, so for a rise of 0
 there is nothing to wait for. A target below T0 may be reached later or never; we do not treat that case. With a = 0 nothing is checked before a, so a certificate could then "prove" a false first time.
-A version without this check was on main for a short time; we found the gap by reading the code. The four
-hydrogen intervals of section 4 have a rise of 400 K and a > 0, so they are not affected.
+A version without this check was on main for a short time; we found the gap by reading the code. The five
+hydrogen intervals of section 4 (four from `check.py`, one in the moving frame) and the two for methane have a rise of 400 K and a > 0, so they are not affected.
 
 - **Reactor.** Homogeneous, adiabatic, constant volume, ideal gas, mass-action kinetics, no transport.
-- **Files.** `h2_v1b_mech.txt` and `h2_v1a_therm.txt` from LLNL; addresses and hashes are in
-  [data/mechanisms.toml](../data/mechanisms.toml). Every decimal is read as an exact rational. Third bodies and falloff are used
+- **Files.** Hydrogen: `h2_v1b_mech.txt` and `h2_v1a_therm.txt` from LLNL. Methane: `grimech30.dat` and `thermo30.dat` of GRI-Mech 3.0. Addresses are in
+  [data/mechanisms.toml](../data/mechanisms.toml). SHA-256:
+
+      d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b  h2_v1b_mech.txt
+      f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58  h2_v1a_therm.txt
+      a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763  grimech30.dat
+      8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc  thermo30.dat
+
+  Every decimal is read as an exact rational. Third bodies and falloff are used
   as the file states them. SRI falloff is not supported and is refused. The files are not in this repository.
 - **Constants**, which the files do not state: R = 8.31446261815324 J/(mol K), 1 cal = 4.184 J, standard pressure 101325 Pa.
 - **Initial state.** H2 : O2 : N2 = 2 : 1 : 3.76, all other species exactly zero, T0 = 1100 K, p = 101325 Pa.
 - **NASA polynomials.** For each species one range is used, the one that holds at T0, and the checker shows that T stays where
   the file prescribes it: between 1000 and 1710 K here (Tmid of OH is 1710 K). A run through a Tmid is refused. There the
-  right-hand side can jump, so one would have to say what a solution is; with T' > 0 shown at the crossing the two halves
-  could be joined. We did not need this for hydrogen.
+  right-hand side can jump, so one would have to say what a solution is. To join two halves at a Tmid, T' > 0 at the crossing is not enough. The enthalpy h of the two ranges must also agree at Tmid,
+  or one must say what jumps there: if T and the concentrations are continuous, the energy jumps by the difference; if the energy is kept, as in our elimination, T or the base concentrations jump. We did not need this for hydrogen or methane.
 - **Trusted:** `check.py` (for the certificates in the moving frame also `check_frame.py`), `reactor.py`, the readers `chemcert.source`, `chemcert.mechanism` and `chemcert.reader`,
   the constants and small helpers they take from `chemcert.balance_check`, `chemcert.check` and `chemcert.outward`,
   Python itself, the ball arithmetic of python-flint, and NumPy's doubles: bounds are rounded up with `nextafter`, which has to be right and needs gradual underflow (no flush to zero).
@@ -70,12 +79,21 @@ third-body concentration and falloff centre (their logarithms are taken), and a 
 
 ## 2. The argument
 
-The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w_i(t).
-Write e = x − p for the error, d = p' − f(p) for the defect, and J for the Jacobian of f. The checker shows, on every subinterval:
+**Words.** Used in this sense in the whole note.
 
-1. at t = 0 and wherever p or w jumps, w_i after ≥ w_i before + |jump of p_i|, with w = 0 "before" t = 0;
+- *Piece*: a time interval on which p is one polynomial.
+- *Subinterval*: one of the intervals into which a piece is cut. In `check.py` w is linear on it, and J and d are enclosed over it. In `check_frame.py` the matrix P is one polynomial on it.
+- *Part*: only in `check_frame.py`, one of the equal intervals into which a subinterval is cut, often a single one. M, g and the tube are enclosed over it. (The code and section 2.1 of [ignition-model.md](ignition-model.md) call the subintervals of `check.py` parts.)
+- *Step*: one of the intervals, 8 or more, into which `check_frame.py` cuts a part. There w is linear on a step. The steps of the numerical methods in sections 3 and 5 are something else.
+- *Growth*: the factor by which an error, or a bound for it, grows from shortly after the start to T0 + 400 K, by the linear theory and in floats. Section 3 says how the components are measured.
+- *Floor*: a small positive size per variable, used in place of |x_i| where |x_i| is smaller, because the radicals start at 0. The half width of the tube of `check_frame.py` is ρ_i = r max(|x_i|, floor_i), with the largest |x_i| on the part and r the tube width in the certificate.
+
+The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w_i(t).
+Write e = x − p for the error, d = p' − f(p) for the defect, and J for the Jacobian of f. A prime is the derivative with respect to the time t in seconds. The checker shows, on every subinterval:
+
+1. where two subintervals meet, w_i after ≥ w_i before + |jump of p_i|; inside a piece p has no jump, so there w must only not fall. At t = 0 the values "before" are w = 0 and p = x(0);
 2. on the box |x − p| ≤ w, the temperature is in the NASA range and f and J are defined and bounded;
-3. w_i' > J_ii w_i + Σ_{j≠i} |J_ij| w_j + |d_i|, with J enclosed over the box and d over the subinterval.
+3. w_i' > J_ii w_i + Σ_{j≠i} |J_ij| w_j + |d_i|, with J enclosed over the box and d over the subinterval. Here J_ii stands for the upper end of its enclosure, with its sign, and |J_ij| and |d_i| for upper bounds of the absolute values.
 
 **Then |e_i| ≤ w_i for every i, up to the end of the last piece, and the solution exists that long.**
 
@@ -94,14 +112,14 @@ Condition 2 is about the assumed tube, and the proof closes it: the box is assum
 be the first to leave.
 
 **How 3 is checked.** On a subinterval w is linear and J and d are replaced by constant bounds, so the right side of 3 is linear in t and
-its largest value is at an end. Both ends are checked. The defect is bounded by Taylor's theorem in ball arithmetic with 160 bits,
+its largest value is at an end. Both ends are checked. (Section 2.1 of [ignition-model.md](ignition-model.md) lists what the program computes, in order; section 2.2 does it for the moving frame.) The defect is bounded by Taylor's theorem in ball arithmetic with 160 bits,
 J with 64 bits.
 
 **The event.** T ≤ p_T + w_T < T0 + 400 K is checked on [0, a], and T ≥ p_T − w_T > T0 + 400 K at b. The rest is the
 intermediate value theorem. For a = 0 the first part is only T0 < T0 + rise, which is the check that the rise is above 0.
 
-**The start.** With all radicals at zero, relative errors make no sense, but the bounds here are absolute and f is analytic at zero
-concentration. The first step is like any other.
+**The start.** With all radicals at zero, relative errors make no sense, but the bounds here are absolute. f is analytic at zero
+concentration of the radicals wherever T, the third-body concentration of falloff and the falloff centre are positive and the denominators are not zero (see Positivity in section 1). The checker shows this on the first box as on every other, so the first subinterval needs no special treatment.
 
 ### The same argument in a moving frame
 
@@ -112,10 +130,10 @@ variable and part of a subinterval. The checker shows:
 1. the parts cover [0, b] without a gap or an overlap, in integers;
 2. on the tube the temperature is in the NASA range and f and J are defined and bounded;
 3. P is invertible on the part, since |I − V P| < 1 in the row-sum norm for some V; M_ii is above the diagonal and M_ij above the absolute value of the other entries of
-   P⁻¹(S⁻¹ J(y) S P − P') for every y in the tube and every time of the part; g ≥ |P⁻¹| S⁻¹ |d| there;
-4. w is positive and linear on each of the steps that divide a part, w' > M w + g at both ends of each step, and w does not fall from one step to the next. There are 8 equal steps, and where the
+   P⁻¹(S⁻¹ J(y) S P − P') for every y in the tube and every time of the part, with P' = dP/dt (not dP/ds); g ≥ |P⁻¹| S⁻¹ |d| there;
+4. w is positive and linear on each of the steps that divide a part, w' > M w + g at both ends of each step, and w does not fall at any boundary: between steps, parts, subintervals and pieces. There are 8 equal steps, and where the
    checker finds no w a step is halved, up to 12 times; it checks in integers that they cover the part;
-5. where a piece starts, and at t = 0, w grows by at least |P⁻¹| S⁻¹ |jump of p|. (P does not jump: neighbouring subintervals share the value of P at the joint, so |P_new⁻¹ P_old| = I.
+5. where a piece starts, and at t = 0 (with w = 0 and p = x(0) "before"), w grows by at least |P⁻¹| S⁻¹ |jump of p|. (P does not jump: neighbouring subintervals share the value of P at the joint, so |P_new⁻¹ P_old| = I.
    In both certificates of section 4 the joints are exact and p(0) = x(0) = (T0, 0, …, 0) exactly, so p has no jump at all.)
 6. S_i Σ_j max|P_ij| max w_j < ρ_i for every i on every part.
 
@@ -145,16 +163,16 @@ measured this in floating point before building anything (`growth.py`, `scaling.
 
 Growth up to T0 + 400 K, with each component measured against its own value at that time:
 
-| Mixture | Variables | True | b) | c) |
+| Mixture | Variables | Error itself | b) | c) |
 |---|---|---|---|---|
 | Hydrogen/air, 1100 K, 1 atm | 6 | 121 | **317** | 4400 |
 | Hydrogen/air, 1200 K, 1 atm | 6 | 56 | **154** | 6800 |
 | Methane/air, 1500 K, 1 atm, GRI-Mech 3.0 without N and C3 reactions | 29 | 354 | 1.7e33 | **810** |
 | Methane/air, 1500 K, 1 atm, GRI-Mech 3.0 | 48 | 354 | 1.8e33 | **817** |
 
-a) is hopeless even for hydrogen: 3.7e64 against a true 4.4e8 at 1100 K, with fixed scaling. For b) and c) the fixed scaling gives the same picture.
-The methane rows use 600 steps. For the 29-variable case 1200 steps changed 354, 1.7e33 and 810 to 309, 1.2e33 and 620. The order of magnitude is
-settled, the digits are not.
+"Error itself" is the growth of the linearised error along a trajectory in floats. It is measured, not proved. a) is hopeless even for hydrogen: we measured 3.7e64 against 4.4e8 for the error itself at 1100 K, with fixed scaling. For b) and c) the fixed scaling gives the same picture.
+The methane rows use 600 steps. For the 29-variable case 1200 steps changed 354, 1.7e33 and 810 to 309, 1.2e33 and 620. So the order of
+magnitude was stable in this measurement and the digits were not. Two step numbers prove neither.
 
 For hydrogen b) loses a factor of 2.6, so it was used. For methane it loses a factor of 5e30. The likely reason is that |J_ij|
 ignores the cancellation between couplings of opposite sign, over a delay that is 14 times longer (1.1 ms); we did not isolate it.
@@ -199,7 +217,7 @@ is 8.8e-3, in a box of 1e-2. Four searches at looser or neighbouring settings fa
 |---|---|---|---|---|
 | 1e-9, 1e-15 (default) | 7.829029784e-05 | 4.3e-7 | no / no / yes | 2.7e-7 |
 | 1e-12, 1e-20 | 7.829033187000e-05 | 1.3e-10 | no / no / yes | 7.1e-11 |
-| 1e-14, 1e-24 | 7.82903318798e-05 | 8.6e-13 | no / yes / yes | 4.9e-13 |
+| 1e-14, 1e-24 | 7.829033187981966e-05 | 8.6e-13 | no / yes / yes | 4.9e-13 |
 
 So the narrow interval does not contain the tight Cantera run, because it is narrower than Cantera's error. Cantera converges
 towards the interval as the tolerance shrinks. At its default tolerances it is off by 4 parts in ten million, far
@@ -252,7 +270,8 @@ together they have a mode with only −0.023, mostly in three coordinates of the
 until the rounds ran out. In the two subintervals before, it is 0.08 and 0.03. A w does exist there: a multiple of the leading eigenvector of M, growing slowly in time, satisfies the inequality at both ends of the
 whole step in ball arithmetic. (We tried this for the first step only, outside the checker, and did not compare that w with the tube.) The largest eigenvalue of h M is only 0.003.
 
-*The change.* Where no w is found, the step is halved, up to 12 times, and after both halves the longer length is tried again, from the next position on. Halved once at subinterval 409, the slowest mode is −1.25, the spectral radius 0.01, and 6 rounds are enough.
+*The change.* Where no w is found, the step is halved, up to 12 times, and after both halves the longer length is tried again, from the next position on. Halved once at subinterval 409, the slowest mode of the variables that are still fast is −1.25, the spectral radius 0.01, and 6 rounds are enough.
+This is not half of −0.023: a variable is fast if −h M_ii > 1, so with half the h fewer of the 20 variables count, and the slow mode is no longer among them. (We infer this from the rule; the old set would give about −0.0115. We did not compute it again.)
 The inequalities, their margins and the certificate are as before. Each step is checked with its own length, and the steps have to add up to the part in integers. Six of the 1285 parts needed it
 (in subintervals 409, 411, 414, 415, 423 and 456), with 16 steps instead of 8. For hydrogen no step is halved, and the interval and the margins are the same as before.
 
@@ -297,6 +316,35 @@ The margins are the ones in the tables above. The printed width is that of the p
     a1ef89f7a95b64a2ac6eb5256a5c3e4b322b55a551b8c105694a058c8c8901d9  src/chemcert/balance_check.py
     005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
 
+The files have changed since; the next part has the current list.
+
+### The files today, and what was checked with them
+
+These are the trusted files on 2026-12-30 (SHA-256):
+
+    942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba  experiments/vign1/check.py
+    516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1  experiments/vign1/check_frame.py
+    51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac  experiments/vign1/reactor.py
+    f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e  src/chemcert/source.py
+    77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8  src/chemcert/reader.py
+    646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960  src/chemcert/mechanism.py
+    c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e  src/chemcert/check.py
+    388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724  src/chemcert/balance_check.py
+    005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
+
+With these files we ran both kinds of hydrogen check again on 2026-12-30:
+
+| Certificate | Checker | Result |
+|---|---|---|
+| Hydrogen, 1100 K, committed (cdea52a5…3467f) | `check_frame.py` | VERIFIED, the interval above digit for digit, printed width 1.61e-26 s, the same margins, 79 CPU s |
+| Hydrogen, 1100 K, default settings, made again by `search.py` | `check.py` | VERIFIED, the interval of the table digit for digit, 59 pieces, 734 subintervals |
+
+**The methane certificates were not checked with these files.** Both, at 1 and at 10 atm, were last accepted on 2026-12-29. Commit c9c9f3b ("[Notes] The reader hole is repaired: …") records it. It does not say at which commit the check ran;
+the last change of a trusted file before it is 8e31877. After c9c9f3b, 24 commits changed trusted files. We read the differences for the two checkers: they are docstrings, imports, the handling of errors and the printing; no inequality changed. `reactor.py` and `outward.py` did not change.
+The readers and `source.py` did. So for methane the verdict belongs to the files of that day, and a check with the current files (over an hour each) is open.
+
+*No byte identity is recorded.* `certify.py` and `search.py` make a certificate again, but we have no record that the bytes come out the same, for any certificate. If they do not, the SHA-256 differs, and the new file needs its own check.
+
 ### A second methane case, at 10 atm: the plan
 
 Written on 2026-12-29 and committed before the first run. At this point nothing has been computed at 10 atm, not even a delay in floats.
@@ -305,9 +353,9 @@ Written on 2026-12-29 and committed before the first run. At this point nothing 
 (adiabatic, constant volume), T first reaches T0 + 400 K at a time in an interval [a, b] that the search finds and `check_frame.py` confirms. Only the pressure differs from the case above.
 
 *The settings* are the defaults of `certify.py`, those of the case at 1 atm: degree 20, tolerance 1e-26, limit 0.1, 32 nodes, at most 8 parts, excess 0.005, order 20, 36 bits for P, tube 1e-10, the interval
-10 times the estimated bound on each side. One value is set by a rule and not by a number, also at 1 atm: the floor of the tubes is the solution at the end of the first of 600 steps, so it moves with the case.
+10 times the estimated bound on each side. One value is set by a rule and not by a number, also at 1 atm: the floor of the tubes is the solution at the end of the first of 600 steps, so it moves with the case. (Added later: the 600 steps are equal in t/t_end + (T − T0)/400 K, which runs from 0 to 2, and not in t. T hardly moves at first, so the first step ends near 2 t_end/600, at 3.7 µs for 1 atm.)
 
-*The rule.* This is the run that counts. The search runs once (`certify.py gri30-10atm`), then `check_frame.py`, as it is in the list of SHA-256 above, reads the certificate and the two GRI files and nothing else.
+*The rule.* This is the run that counts. The search runs once (`certify.py gri30-10atm`), then `check_frame.py`, as it is in the list of SHA-256 under "Reruns with the repaired checker", reads the certificate and the two GRI files and nothing else.
 If the search or the check fails, we report where and why, with numbers. Settings may be changed after that, but then it is a second attempt and is reported next to the first. The checker is not changed.
 We stop if search and check together pass 6 CPU hours.
 
@@ -436,7 +484,7 @@ with the ends rounded outward (relative width 2.0e-18). SciPy's quadrature, aske
 Half the spacing of doubles there is 1.06e-22 s, so no double is closer to the interval.
 
 **Tests.** The checker rejects the certificates we tried with a changed coefficient (a small enough change is harmless and passes), a shrunken bound, a dropped piece, a rise of 0 or
-below, a negative pressure or amount, and others (`tampered` in the test file). f agrees with Cantera to 1e-11 and J with differences to 1e-7. All of it takes 12 s.
+below, a negative pressure or amount, and others (`tampered` in the test file). For hydrogen f agrees with Cantera to 1e-11 and J with differences to 1e-7. (For GRI-Mech 3.0 f differs by up to 2.6e-10 of f, by cancellation: see the table on f and J above.) All of it takes 12 s.
 
 ## 5. Larger mechanisms
 
@@ -469,7 +517,7 @@ The tolerance 1e-40 is about ten times tighter than the estimate of section 3. T
 
 | Coordinates Q, number of subintervals | Hydrogen, 1100 K | GRI without N and C3 | GRI-Mech 3.0 |
 |---|---|---|---|
-| True; b) | 121; 317 | 354; 1.7e33 | 354; 1.8e33 |
+| Error itself; b) | 121; 317 | 354; 1.7e33 | 354; 1.8e33 |
 | Constant on each of 1260 equal subintervals | 6e12 | 2e27 | 5e45 |
 | Eigenvectors of J, 1260 equal | 180 | 1e12 | 2e16 |
 | Following the solution exactly, 1260 equal | 6200 | 3500 | 3400 |
@@ -492,7 +540,7 @@ A relative width of 1e-7 in J costs a factor of 1.2, 1e-6 a factor of 4, and 1e-
 tolerance 1e-16 is about enough, with little to spare.
 
 **Enclosed instead of sampled** (`enclose.py`). Here the matrix that bounds z' is enclosed in ball arithmetic for every time of a subinterval and
-every x with |x_i − x_i(t)| ≤ r |x_i|, |x_i| its largest value there or, if larger, at 3.7 µs. GRI-Mech 3.0; subintervals split in up to 8 parts where that helps:
+every x with |x_i − x_i(t)| ≤ r |x_i|, |x_i| its largest value there or, if larger, at 3.7 µs. (That is the end of the first of the 600 steps of section 3, which are equal in t/t_end + (T − T0)/400 K. For hydrogen the time is 1e-8 s.) GRI-Mech 3.0; subintervals split in up to 8 parts where that helps:
 
 | Coordinates Q | Subintervals | Sampled | r = 0 | r = 1e-10 | r = 1e-8 | r = 1e-7 | CPU: frame + enclosure |
 |---|---|---|---|---|---|---|---|
@@ -513,7 +561,7 @@ pressure and mixture, and we chose the splitting, the 32 nodes and the second sh
 **A better x(t)** (`collocation.py`). One polynomial of degree 20 after another, from t = 0 with all radicals exactly zero. Each satisfies the equations at the 20 Radau
 points of its piece. Newton's method in floats finds it, but the residual is evaluated with 160 bits and the correction repeated until it is small enough.
 All coefficients are integers times a power of two that is fixed per variable, so each piece starts exactly where the last one ended: every jump is 0.
-The step is chosen so that the length times the defect, looked at in three points, stays below 1e-26 of |x_i|, or of its value at 3.7 µs if that is larger.
+The step is chosen so that the length times the defect, looked at in three points, stays below 1e-26 of |x_i|, or of its value at 3.7 µs if that is larger (at 1e-8 s for hydrogen).
 
 | Case | Degree, tolerance | Pieces | Solver, CPU | Delay in s, **not proven** |
 |---|---|---|---|---|
@@ -526,7 +574,7 @@ The step is chosen so that the length times the defect, looked at in three point
 | GRI-Mech 3.0 | 20, 1e-26 | 132 | 847 s | 1.10020155838986887224865870003e-3 |
 | | 20, 1e-22 | 86 | 419 s | 1.10020155838986887224865867389e-3 |
 
-The hydrogen delays lie in the proven interval of section 4. That is the independent check of the solver, to 14 digits. The settings agree to a relative
+The hydrogen delays lie in both proven intervals of section 4. The one of `check.py`, whose certificate comes from the Taylor code, tests the solver to 14 digits. The one in the moving frame has a relative width of 2e-22 and tests it to about 21 digits; its certificate was made from this solver, but the checker does not trust that. The settings agree to a relative
 3e-28 for hydrogen, 4e-25 for the reduced methane case and 3e-26 for GRI-Mech 3.0. They share one code and one first guess, so
 this shows convergence, not correctness. Cantera 3.2.0 at its tightest tolerance (1e-14) differs by 1.4e-13 for the reduced case and 1.6e-13 for GRI-Mech 3.0,
 and at 1e-12 by 1.4e-11 and 1.1e-11.
@@ -553,10 +601,10 @@ larger, still below the limit for GRI-Mech 3.0. That is an estimate, we did not 
 
 Enclosed here: M for the tube around x(t) rounded to floats, and the defect. In floats, so not proven: the largest |P| and |P⁻¹| (at 9 points per subinterval),
 the solution z, and its maximum inside a subinterval. As a check of `closing.py` we compared, for hydrogen at every third subinterval, the bound for the 1e-22 solution with its distance
-to the 1e-26 solution: the distance is at most 1e-4 of the bound. So the bound is not too small there, and far from sharp. The bound on the error of the delay that comes out (1.5e-26 s for GRI-Mech 3.0) is therefore an estimate. The checker of section 4 does these steps in ball arithmetic.
+to the 1e-26 solution: the distance is at most 1e-4 of the bound. So we saw no sign that the bound is too small, and it is far from sharp there. This is weak evidence: both solutions come from one code and may share an error that their distance does not show. The bound on the error of the delay that comes out (1.5e-26 s for GRI-Mech 3.0) is therefore an estimate. The checker of section 4 does these steps in ball arithmetic.
 
-The frame has a new difficulty. From about 8.3e-4 s on, a pair of eigenvalues of J near −6.7e6 /s is complex (looked at in the reduced case). Then no Q makes Qᵀ J Q triangular for long, and Q keeps
-turning, with a fast flip every 1e-5 s or so. There 29 subintervals (32 in the reduced case) stay above the exp(0.1) limit, up to exp(0.92). Splitting them for the enclosure was enough.
+The frame has a new difficulty. From about 8.3e-4 s on, a pair of eigenvalues of J near −6.7e6 /s is complex (looked at in the reduced case). This does not stop Qᵀ J Q − K from being triangular: for every Q there is a skew K that does it. The trouble is the rotation. No fixed Q makes
+Qᵀ J Q itself triangular, so K does not die out and Q keeps turning, with a fast flip every 1e-5 s or so. There 29 subintervals (32 in the reduced case) stay above the exp(0.1) limit, up to exp(0.92). Splitting them for the enclosure was enough.
 
 Changed after seeing results: the step control. It first looked at the defect only at the start of a piece. A test with a known solution showed that in the fast variables the defect between
 the nodes can be up to about 1e6 times larger. It now also looks at two points between nodes, and all solutions in the table were computed after that. The rule was not changed.
@@ -565,7 +613,7 @@ What was missing after this was a checker for c), with x(t) and P in the certifi
 sections 2 and 4 have the argument and the results.
 
 Another limit is the NASA breakpoints. GRI-Mech 3.0 has a species with Tmid = 1478 K and most at 1000 K, so 1500 K was chosen to avoid
-crossings. A start below 1478 K needs the crossing argument of section 1.
+crossings. A run that crosses 1478 K, or any other Tmid, needs the crossing argument of section 1, with the enthalpies at Tmid.
 
 ## 6. Earlier work
 
@@ -577,10 +625,10 @@ full papers of Scott and Barton (2010) and Singer and Barton (2006) and the thes
 
 - **Application:** Morozov, Reviznikov and Gidaspov (2025, doi:10.22363/2658-4670-2025-33-2-184-198) give a range of 22 to 29 µs for a hydrogen ignition delay with uncertain rate constants,
   with 6 species, 8 reactions and the energy equation. It is computed by interpolation between ordinary numerical solutions; we saw no proved error bound.
-- **Argument of section 2:** an approximate solution with componentwise differential inequalities for the error goes back to Hunger (1971) and Marcowitz (1973), as described by
-  Eijgenraam (1981). Scott and Barton (2010) have componentwise bounds for kinetics with invariants.
+- **Argument of section 2:** Eijgenraam (1981) describes two earlier methods that start from an approximate solution. Hunger (1971) solves a linear interval system for the error. Marcowitz (1973) solves paired differential inequalities, two per equation;
+  this is the closer one to ours. We read neither, only Eijgenraam. Logarithmic norms, as in a) of section 3, go back to Dahlquist (1959; not read). Scott and Barton (2010) have componentwise bounds for kinetics with invariants.
 - **Moving frame:** Lohner's method renews orthogonal coordinates at each step. Neumaier (1993) allows a transformation that varies in time, and Fazal and Neumaier (2013) compute one, for up to 3
-  variables. We did not find a continuous triangular frame with componentwise bounds.
+  variables. A frame with Q' = QK that keeps the matrix triangular is the continuous QR method, used without error bounds of this kind as far as we saw (Dieci and Van Vleck 1999; abstract only). We did not find a continuous triangular frame with componentwise bounds.
 - **Separate checker:** Qian and Platzer (arXiv:2611.25303) check traces from untrusted tools, for polynomial right-hand sides with up to 7 variables.
 - **Crossing time:** CAPD (arXiv:2010.07097) proves the times at which a solution crosses a section.
 
@@ -590,8 +638,8 @@ We found no published run of a validated integrator on a combustion mechanism, s
 
 | Question | Answer | Basis |
 |---|---|---|
-| Hydrogen-size mechanisms, one NASA range | **Go** | Proved intervals at 1100 and 1200 K, checked in 12 s |
-| Methane with bound b) | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated |
+| Hydrogen/air at 1 atm, one mechanism, one NASA range | **Go** at the two temperatures tried | Proved intervals at 1100 and 1200 K, checked in 12 s. No other mechanism of this size was tried |
+| Methane with bound b) and our explicit Taylor code | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated. Bound b) with a collocation solution at a tolerance of about 1e-40 was not tried |
 | Methane with bound c) | **Go**: proved for one mixture and temperature at two pressures, 1 and 10 atm | Certificates accepted by `check_frame.py` in 73 and 66 CPU minutes: at 1 atm after a repair of how it proposes w, at 10 atm on the first run with nothing changed |
 
 - **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
