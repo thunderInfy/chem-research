@@ -27,11 +27,9 @@ h = −Δ/2 − 2/r_A − 1/r_B on the whole space, levels g < g₂ ≤ g₃ ≤
 **What the two-electron bound needs.** H = h₁ + h₂ + 2/R + 1/r12 ≥ H₀ = h₁ + h₂ + 2/R. Let S be the functions unchanged by exchange of the electrons. *H₀ ≥ 2g + 2/R, and the second level of H₀ in S is g + g₂ + 2/R.* The levels of H₀ in S are the sums of two levels of h, each pair counted once; the lowest is 2g, the next g + g₂ (2g₂ is not lower). Min-max carries the second statement to H. So e₀ ≤ 2g + 2/R and ρ ≤ g + g₂ + 2/R are allowed. [proven]
 The ground state of H is in S: it is unique and positive, so exchange leaves it unchanged. This needs an isolated lowest eigenvalue, which follows from E < ρ as in h2-exact, section 7. Inversion is not used. [proven]
 
-The price is that the pair (g, g₂) is now in the class; for H2 its counterpart was odd and dropped out.
-
 **Lemma (third level).** *For −Δ/2 − Z_A/r_A − Z_B/r_B and every R > 0, all levels but the two lowest are ≥ −(Z_A + Z_B)²/8; here −9/8.* [proven]
 Proof. Put c = Z_A/(Z_A + Z_B) and split h = k_A + k_B, k_A = −cΔ/2 − Z_A/r_A, k_B = −(1−c)Δ/2 − Z_B/r_B. Both are hydrogen problems; k_A has the levels −Z_A²/(2cn²) = −Z_A(Z_A + Z_B)/(2n²), k_B the levels −Z_B(Z_A + Z_B)/(2n²). If f is orthogonal to both ground states, two conditions, then ⟨f, hf⟩ ≥ −[Z_A(Z_A+Z_B) + Z_B(Z_A+Z_B)]/8 · |f|². Min-max. ∎
-For charges 2, 1 the split is 2:1, with second levels −3/4 and −3/8. So the idea of the task holds.
+For charges 2, 1 the split is 2:1, with second levels −3/4 and −3/8.
 
 **Bound for g and g₂ (Lehmann-Maehly).** *Let f₁, f₂ be in the domain of h, σ = −9/8, A = (⟨f_i, (h−σ)f_j⟩) negative definite, B = (⟨(h−σ)f_i, (h−σ)f_j⟩), and μ₁ ≤ μ₂ < 0 the eigenvalues of A against B. Then g₂ ≥ σ + 1/μ₁ and g ≥ σ + 1/μ₂.* [proven]
 Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h−σ)f span a plane W, on which the form of (h−σ)⁻¹ has the eigenvalues μ. (If σ is an eigenvalue, W is orthogonal to its eigenvectors; work on their complement.) (h−σ)⁻¹ has exactly two negative eigenvalues, 1/(g₂−σ) ≤ 1/(g−σ). By min-max they are at most μ₁ and μ₂. ∎
@@ -61,22 +59,19 @@ So g₂ = −1.38864 is below −9/8 and the bound applies. The third Ritz value
 | 2, domain of H | no | same proof |
 | 2, formula for Hu | yes | Z_A/r_A + Z_B/r_B = [(Z_A+Z_B)x − (Z_A−Z_B)y]/(hD), and Z_AZ_B/R for 1/R; the kinetic and mixed terms are pure geometry |
 | 2, trial functions | j + k even was required for the class | all j, k ≥ 0 |
-| 3, angle, series | no | same |
 | 4, exchange of sum and integral | no; the 1/D₁ bound holds for both nuclei | same |
 | 4, the series stops at n = m + d | no: it needs a polynomial in y₂, not an even one | **it still stops** |
 | 5, y₁ integral over 1/D₁ | yes: an odd power raises an error | odd monomials are dropped before, see below |
-| 5, 6, x₂ integral, last integral, end bounds | no | same |
 | 7, class, e₀, ρ | yes | section 1 |
-| 7, weighted inequality | no | same |
+| 3 (angle, series), 5 and 6 (x₂, last integral, end bounds), 7 (weighted inequality) | no | same |
 
-**The odd powers.** D₁, D₂, w, r12 and the volume do not change under (y₁, y₂) → (−y₁, −y₂): that is a reflection of space together with an exchange of the nuclei, and these quantities do not contain the charges. So a monomial y₁^b y₂^d with b + d odd, times any power of r12, integrates to exactly 0. It is dropped from the integrand before the series is used. In what is left, the y₂ integral vanishes unless n + m + d is even; then n + m + b is even too, and `first` meets even powers alone. [proven] Hence the code for the integrals can be used as it is; the terms of Hu that are odd act through products with other odd terms.
-Each monomial is absolutely integrable by step 1 of section 4 there, so the integrand may be split. [proven]
+**The odd powers.** D₁, D₂, w, r12 and the volume do not change under (y₁, y₂) → (−y₁, −y₂): that is a reflection of space together with an exchange of the nuclei, and these quantities do not contain the charges. So a monomial y₁^b y₂^d with b + d odd, times any power of r12, integrates to exactly 0. It is dropped from the integrand before the series is used. In what is left, the y₂ integral vanishes unless n + m + d is even; then n + m + b is even too, and `first` meets even powers alone. [proven] Each monomial is absolutely integrable by step 1 of section 4 there, so the integrand may be split. Hence the code for the integrals can be used as it is.
 
 **A factor e^(−b(y₁+y₂))** is not needed for "go", but it helps: section 3. With it the series no longer stops. For m = 0, n integrations by parts give, with β = 2b,
 
     |∫P_n(y) y^d e^(−βy) dy| ≤ 2/(2n+1)!! · max |∂ⁿ(y^d e^(−βy))|,
 
-which falls like β^n/(2n+1)!! up to powers of n, and 0 < P_n(x_<)Q_n(x_>) ≤ Q₀(x_>), |P_n(y₁)| ≤ 1. [proven] So the tail is tiny after some ten terms beyond d. For m > 0 the same should hold with factors polynomial in n; not worked out. The y₁ integral over 1/D₁ would bring in E₁ at arguments β(x ± 1), hence other integrals over x₂. That is the real cost, and a reason not to do it.
+which falls like β^n/(2n+1)!! up to powers of n, and 0 < P_n(x_<)Q_n(x_>) ≤ Q₀(x_>), |P_n(y₁)| ≤ 1. [proven] So the tail is tiny after some ten terms beyond d. For m > 0 the same should hold with factors polynomial in n; not worked out. The y₁ integral over 1/D₁ would bring in E₁ at arguments β(x ± 1), hence other integrals over x₂. That is the real cost.
 
 ## 3. Floats
 
@@ -91,9 +86,7 @@ which falls like β^n/(2n+1)!! up to powers of n, and 0 < P_n(x_<)Q_n(x_>) ≤ Q
 | 6 | 246 | 1.6 | −2.978694532 | 1.2e-5 | 2.35e-4 | **1.27** (1.50) | 27; 21 |
 | 7 | 416 | 1.6 | −2.978704197 | 2.4e-6 | 5.48e-5 | **0.30** (0.35) | 61; 32 |
 
-No energy lies below the literature value.
-
-With b = 0.8, by sampling alone (`heh_two.py sample`; relative standard error of τ below 0.5 %): 32 functions 67 mHa, 70 functions 5.4 mHa, 136 functions 1.03 mHa. So the factor saves about one step in ω. With 70 functions b = 0.4 gives 9.2 mHa and b = 1.1 gives 14.9.
+No energy lies below the literature value. With b = 0.8, by sampling alone (`heh_two.py sample`; relative standard error of τ below 0.5 %): 32 functions 67 mHa, 70 functions 5.4 mHa, 136 functions 1.03 mHa. So the factor saves about one step in ω. With 70 functions b = 0.4 gives 9.2 mHa and b = 1.1 gives 14.9.
 
 Checks [checked]:
 - Charges 1, 1 at R = 7/5 with the stored H2 vectors of 9 and 20 functions: E and τ agree with [`h2-integrals.md`](h2-integrals.md) in all printed digits (12 decimals of E, 12 figures of τ). This tests the common code, not the terms with Z_A ≠ Z_B.
@@ -107,7 +100,7 @@ Checks [checked]:
 
 - *CPU time.* The float table already evaluates E and τ in ball arithmetic: 21 and 32 CPU seconds. `h2_check.py` needs 14 s for 78 functions where the untrusted `h2_neumann.py` needs 7, so about twice as much: **40 to 70 CPU s** [estimate]. Finding the vector takes about a minute, the one-electron certificate seconds. The limit was 20 hours.
 - *Lines that differ from `h2_check.py` (390 lines).* The charges in `hamiltonian` (2 lines), dropping the odd monomials (3), the reader (j + k odd allowed, more than its 200 terms, a nested one-electron certificate; about 15), `e₀` and `ρ` (about 5).
-- *Recommendation: a separate file* that imports the integral functions of `h2_check.py` and has its own `hamiltonian`, reader and report, about 150 lines [estimate], and a one-electron checker of about 250 lines beside `h2plus_check.py` (227). `heh_two.py` shows that the import works without a change. Generalising `h2_check.py` would save perhaps 100 lines and reopen a file that has been read and tested.
+- *Recommendation: a separate file* that imports the integral functions of `h2_check.py` and has its own `hamiltonian`, reader and report, about 150 lines [estimate], and a one-electron checker of about 250 lines beside `h2plus_check.py` (227). `heh_two.py` shows that the import works without a change. Generalising `h2_check.py` would reopen a file that has been read and tested.
 - Use 416 functions rather than 246: it costs seconds, and at 246 the margin to 1.59 mHa is small.
 
 ## 5. Prior art
@@ -117,15 +110,14 @@ Read in full: Pachucki, arXiv:1203.3927v1, which gives HeH⁺ energies without a
 Seen as abstracts or search results alone:
 - Johnson and Poshusta, Int. J. Quantum Chem. 11, 885 (1977): Temple lower bounds with Gaussian orbitals for one electron, among them HeH²⁺ (best −1.06224 a.u.; the abstract does not give R). **The closest we found for HeH²⁺.**
 - Winter, Duncan and Lane, J. Phys. B 10, 285 (1977): the 20 lowest states of HeH²⁺ on a grid of R; no bounds mentioned.
-- Pollak and Martinazzo, J. Chem. Theory Comput. 17, 1535 (2021): lower bounds for Coulomb systems, examples H and He. Follow-up in ACS Phys. Chem. Au (2021): He, Li⁺, H⁻, Li.
+- Pollak and Martinazzo, J. Chem. Theory Comput. 17, 1535 (2021): lower bounds for Coulomb systems, examples H and He.
 - "Rigorous Lower Bounds for the Ground State Energy of Molecules by Employing Necessary N-Representability Conditions", J. Chem. Theory Comput. 16 (2020): error-controlled semidefinite programs, compared with full CI in a given basis set, so as we read the abstract not bounds for the exact energy.
-- Liu, arXiv:2608.25760: certified bounds for one electron (H2⁺ and others), see [`h2plus-exact.md`](h2plus-exact.md).
 
 We found no rigorous lower bound for HeH⁺ and none for a reaction energy. This is the result of a few searches, not a proof of absence.
 
 ## 6. Not checked
 
 - Nothing has been proven in numbers: g, g₂, e₀, ρ are floats, and a second reader has not seen the arguments of sections 1 and 2.
-- Whether the rational bound for B in section 1 is good enough with few functions. If not, the exact route applies.
+- Whether the rational bound for B in section 1 is good enough; if not, the exact route applies.
 - E and τ for ω = 5 and 7 by a second method.
-- Other R. At R = 1.463283 the one-electron numbers are nearly the same (ρ − E = 0.243); no two-electron run was made there.
+- Other R. At R = 1.463283 ρ − E = 0.243; no two-electron run was made there.
