@@ -824,6 +824,22 @@
    "values": {
     "500-2000, sums of several channels": "8"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "0 of 2",
+    "500-2000, every pressure, VERIFIED": "2/2/2/2 of 2",
+    "500-2000, every pressure, without a bound": "4"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "0 of 2",
+    "300-2500, every pressure, VERIFIED": "2/2/2/2 of 2",
+    "300-2500, every pressure, without a bound": "4"
+   }
   }
  ],
  "survey-galway-h2": [
@@ -863,6 +879,22 @@
      "4 / 2 / 0 / 0 of 44 | 0 / 0 / 0 / 0 of 3 | 0 / 0 / 0 / 0 of 3 | - | 1 | 5"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "0 of 3",
+    "500-2000, every pressure, VERIFIED": "3/3/3/3 of 3",
+    "500-2000, every pressure, without a bound": "5"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "0 of 3",
+    "300-2500, every pressure, VERIFIED": "3/3/3/3 of 3",
+    "300-2500, every pressure, without a bound": "5"
    }
   }
  ],
@@ -937,6 +969,22 @@
     "300-2500, sums, incomplete": "-",
     "300-2500, sums, with high-pressure limits": "0 of 12"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "0 of 12",
+    "500-2000, every pressure, VERIFIED": "11/11/11/11 of 11",
+    "500-2000, every pressure, without a bound": "12"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "0 of 12",
+    "300-2500, every pressure, VERIFIED": "11/11/11/11 of 11",
+    "300-2500, every pressure, without a bound": "12"
+   }
   }
  ],
  "survey-sandiego": [
@@ -978,6 +1026,68 @@
      "7 / 5 / 2 / 2 of 266 | 0 / 0 / 0 / 0 of 24 | 3 / 3 / 2 / 1 of 22 | - | 0 | 9"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "1/1/0/0 of 23",
+    "500-2000, every pressure, VERIFIED": "21/21/22/22 of 22",
+    "500-2000, every pressure, without a bound": "11"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "3/3/2/1 of 23",
+    "300-2500, every pressure, VERIFIED": "19/19/20/21 of 22",
+    "300-2500, every pressure, without a bound": "11"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 358r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 358r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 358r, low": "9.14"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 242r, P": "1",
+    "300-2500, at a pressure, 325r, P": "1",
+    "300-2500, at a pressure, 358r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 242r, T": "300",
+    "300-2500, at a pressure, 325r, T": "300",
+    "300-2500, at a pressure, 358r, T": "300"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 242r, low": "19.6",
+    "300-2500, at a pressure, 325r, low": "9.56",
+    "300-2500, at a pressure, 358r, low": "1.01e4"
    }
   }
  ],
@@ -1021,6 +1131,22 @@
      "5 / 1 / 0 / 0 of 260 | 0 / 0 / 0 / 0 of 29 | 1 / 0 / 0 / 0 of 27 | - | 0 | 3"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "0 of 29",
+    "500-2000, every pressure, VERIFIED": "25/26/26/26 of 26",
+    "500-2000, every pressure, without a bound": "6"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "0 of 29",
+    "300-2500, every pressure, VERIFIED": "25/26/26/26 of 26",
+    "300-2500, every pressure, without a bound": "6"
    }
   }
  ],
@@ -1148,6 +1274,22 @@
    "values": {
     "300-2500, 53f, low": "0.969"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "0 of 29",
+    "500-2000, every pressure, VERIFIED": "27/28/28/28 of 28",
+    "500-2000, every pressure, without a bound": "12"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "0 of 29",
+    "300-2500, every pressure, VERIFIED": "27/28/28/28 of 28",
+    "300-2500, every pressure, without a bound": "12"
+   }
   }
  ],
  "survey-ethanol": [
@@ -1208,6 +1350,71 @@
     "500-2000, 320r, T": "500",
     "500-2000, 321r, T": "500",
     "500-2000, 308f, T": "528"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "2/2/0/0 of 30",
+    "500-2000, every pressure, VERIFIED": "25/25/27/27 of 27",
+    "500-2000, every pressure, without a bound": "14"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "3/3/2/2 of 30",
+    "300-2500, every pressure, VERIFIED": "24/24/25/25 of 27",
+    "300-2500, every pressure, without a bound": "14"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 211r, P": "1",
+    "500-2000, at a pressure, 355r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 211r, T": "589.35",
+    "500-2000, at a pressure, 355r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 211r, low": "2.94",
+    "500-2000, at a pressure, 355r, low": "2.65"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 97r, P": "1",
+    "300-2500, at a pressure, 211r, P": "1",
+    "300-2500, at a pressure, 355r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 97r, T": "300",
+    "300-2500, at a pressure, 211r, T": "589.38",
+    "300-2500, at a pressure, 355r, T": "300"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 97r, low": "148",
+    "300-2500, at a pressure, 211r, low": "2.94",
+    "300-2500, at a pressure, 355r, low": "623"
    }
   }
  ],
@@ -1275,6 +1482,62 @@
     "500-2000, 611r, T": "500",
     "500-2000, 928r, T": "500",
     "500-2000, 433f, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "1/1/0/0 of 14",
+    "500-2000, every pressure, VERIFIED": "4/4/4/4 of 5",
+    "500-2000, every pressure, without a bound": "24"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "1/1/0/0 of 14",
+    "300-2500, every pressure, VERIFIED": "4/4/4/4 of 5",
+    "300-2500, every pressure, without a bound": "24"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 611r, P": "100"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 611r, T": "649.2"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 611r, low": "3.41"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 611r, P": "100"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 611r, T": "649.23"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 611r, low": "3.41"
    }
   }
  ],
@@ -1532,6 +1795,83 @@
     "g/RT jump of C4H5-2": "1.1",
     "g/RT jump of C4H6-2": "0.73"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "4/4/1/0 of 262",
+    "500-2000, every pressure, VERIFIED": "230/230/231/233 of 234",
+    "500-2000, every pressure, without a bound": "11"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "5/4/3/3 of 262",
+    "300-2500, every pressure, VERIFIED": "229/229/230/231 of 234",
+    "300-2500, every pressure, without a bound": "27"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 4152r, P": "1",
+    "500-2000, at a pressure, 4172r, P": "1",
+    "500-2000, at a pressure, 4507r, P": "1",
+    "500-2000, at a pressure, 4522r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 4152r, T": "2000",
+    "500-2000, at a pressure, 4172r, T": "500",
+    "500-2000, at a pressure, 4507r, T": "500",
+    "500-2000, at a pressure, 4522r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 4152r, low": "1.39",
+    "500-2000, at a pressure, 4172r, low": "5.86",
+    "500-2000, at a pressure, 4507r, low": "49.9",
+    "500-2000, at a pressure, 4522r, low": "3.37"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 4152r, P": "1",
+    "300-2500, at a pressure, 4172r, P": "1",
+    "300-2500, at a pressure, 4507r, P": "1",
+    "300-2500, at a pressure, 4522r, P": "1",
+    "300-2500, at a pressure, 4799r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 4152r, T": "2500",
+    "300-2500, at a pressure, 4172r, T": "300",
+    "300-2500, at a pressure, 4507r, T": "300",
+    "300-2500, at a pressure, 4522r, T": "300",
+    "300-2500, at a pressure, 4799r, T": "300"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 4152r, low": "3.05",
+    "300-2500, at a pressure, 4172r, low": "2.57e4",
+    "300-2500, at a pressure, 4507r, low": "4.71e5",
+    "300-2500, at a pressure, 4522r, low": "1.66e3",
+    "300-2500, at a pressure, 4799r, low": "1.03"
+   }
   }
  ],
  "survey-heptane": [
@@ -1689,6 +2029,80 @@
    "values": {
     "300-2500, sums, HCO+OH, T": "300"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "4/4/3/1 of 34",
+    "500-2000, every pressure, VERIFIED": "27/28/29/31 of 33",
+    "500-2000, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "4/4/4/4 of 34",
+    "300-2500, every pressure, VERIFIED": "27/28/28/28 of 33",
+    "300-2500, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 765f, P": "1",
+    "500-2000, at a pressure, 1585r, P": "1",
+    "500-2000, at a pressure, 1589r, P": "1",
+    "500-2000, at a pressure, 2277r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 765f, T": "500",
+    "500-2000, at a pressure, 1585r, T": "500",
+    "500-2000, at a pressure, 1589r, T": "500",
+    "500-2000, at a pressure, 2277r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 765f, low": "1.96",
+    "500-2000, at a pressure, 1585r, low": "27.5",
+    "500-2000, at a pressure, 1589r, low": "5.60e3",
+    "500-2000, at a pressure, 2277r, low": "2.84"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 765f, P": "1",
+    "300-2500, at a pressure, 1585r, P": "1",
+    "300-2500, at a pressure, 1589r, P": "1",
+    "300-2500, at a pressure, 2277r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 765f, T": "300",
+    "300-2500, at a pressure, 1585r, T": "300",
+    "300-2500, at a pressure, 1589r, T": "300",
+    "300-2500, at a pressure, 2277r, T": "300"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 765f, low": "10.7",
+    "300-2500, at a pressure, 1585r, low": "6.57e4",
+    "300-2500, at a pressure, 1589r, low": "1.32e9",
+    "300-2500, at a pressure, 2277r, low": "514"
+   }
   }
  ],
  "survey-aramco": [
@@ -1825,6 +2239,74 @@
    "values": {
     "300-2500, 4348r, high": "0.929"
    }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "3/2/1/0 of 54",
+    "500-2000, every pressure, VERIFIED": "44/46/47/47 of 48",
+    "500-2000, every pressure, without a bound": "8"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "3/3/1/1 of 54",
+    "300-2500, every pressure, VERIFIED": "42/43/45/45 of 47",
+    "300-2500, every pressure, without a bound": "116"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 1397f, P": "1",
+    "500-2000, at a pressure, 3364r, P": "1",
+    "500-2000, at a pressure, 3563r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 1397f, T": "500",
+    "500-2000, at a pressure, 3364r, T": "500",
+    "500-2000, at a pressure, 3563r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 1397f, low": "1.96",
+    "500-2000, at a pressure, 3364r, low": "1.009",
+    "500-2000, at a pressure, 3563r, low": "4.36"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 1397f, P": "1",
+    "300-2500, at a pressure, 3364r, P": "1",
+    "300-2500, at a pressure, 3563r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 1397f, T": "300",
+    "300-2500, at a pressure, 3364r, T": "300",
+    "300-2500, at a pressure, 3563r, T": "495.65"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 1397f, low": "10.7",
+    "300-2500, at a pressure, 3364r, low": "2.43",
+    "300-2500, at a pressure, 3563r, low": "4.36"
+   }
   }
  ],
  "survey-isooctane": [
@@ -1896,6 +2378,80 @@
    "round": "nearest",
    "values": {
     "g/RT jump of EC6H13O2": "0.689"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "4/4/3/1 of 32",
+    "500-2000, every pressure, VERIFIED": "25/26/27/29 of 31",
+    "500-2000, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "4/4/4/4 of 32",
+    "300-2500, every pressure, VERIFIED": "25/26/26/26 of 31",
+    "300-2500, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 807f, P": "1",
+    "500-2000, at a pressure, 1627r, P": "1",
+    "500-2000, at a pressure, 1631r, P": "1",
+    "500-2000, at a pressure, 2319r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 807f, T": "500",
+    "500-2000, at a pressure, 1627r, T": "500",
+    "500-2000, at a pressure, 1631r, T": "500",
+    "500-2000, at a pressure, 2319r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 807f, low": "1.96",
+    "500-2000, at a pressure, 1627r, low": "27.5",
+    "500-2000, at a pressure, 1631r, low": "5.60e3",
+    "500-2000, at a pressure, 2319r, low": "2.84"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 807f, P": "1",
+    "300-2500, at a pressure, 1627r, P": "1",
+    "300-2500, at a pressure, 1631r, P": "1",
+    "300-2500, at a pressure, 2319r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 807f, T": "300",
+    "300-2500, at a pressure, 1627r, T": "300",
+    "300-2500, at a pressure, 1631r, T": "300",
+    "300-2500, at a pressure, 2319r, T": "300"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 807f, low": "10.7",
+    "300-2500, at a pressure, 1627r, low": "6.57e4",
+    "300-2500, at a pressure, 1631r, low": "1.32e9",
+    "300-2500, at a pressure, 2319r, low": "514"
    }
   }
  ],
@@ -2016,6 +2572,74 @@
    "round": "nearest",
    "values": {
     "500-2000, 19885f, P": "0.1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure": "2/0/0/0 of 38",
+    "500-2000, every pressure, VERIFIED": "33/36/36/36 of 36",
+    "500-2000, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the counts under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure": "4/2/1/0 of 38",
+    "300-2500, every pressure, VERIFIED": "31/33/34/35 of 36",
+    "300-2500, every pressure, without a bound": "10"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "values": {
+    "500-2000, at a pressure, 2197r, P": "1",
+    "500-2000, at a pressure, 24620r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000, T",
+   "round": "nearest",
+   "values": {
+    "500-2000, at a pressure, 2197r, T": "545.08",
+    "500-2000, at a pressure, 24620r, T": "500"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 500-2000",
+   "round": "down",
+   "values": {
+    "500-2000, at a pressure, 2197r, low": "1.68",
+    "500-2000, at a pressure, 24620r, low": "1.38"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "values": {
+    "300-2500, at a pressure, 1022r, P": "1",
+    "300-2500, at a pressure, 2197r, P": "1",
+    "300-2500, at a pressure, 19361r, P": "1",
+    "300-2500, at a pressure, 24620r, P": "1"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500, T",
+   "round": "nearest",
+   "values": {
+    "300-2500, at a pressure, 1022r, T": "300",
+    "300-2500, at a pressure, 2197r, T": "545.1",
+    "300-2500, at a pressure, 19361r, T": "300",
+    "300-2500, at a pressure, 24620r, T": "436.864"
+   }
+  },
+  {
+   "source": "notes/falloff-pressure.md, table of the witnesses under Now certified, 300-2500",
+   "round": "down",
+   "values": {
+    "300-2500, at a pressure, 1022r, low": "57.1",
+    "300-2500, at a pressure, 2197r, low": "1.68",
+    "300-2500, at a pressure, 19361r, low": "8.89",
+    "300-2500, at a pressure, 24620r, low": "1.41"
    }
   }
  ],

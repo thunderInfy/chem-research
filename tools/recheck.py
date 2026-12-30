@@ -247,9 +247,9 @@ def survey_tables(result):
             ("total", table.total_table), ("findings PLOG", table.plog_findings_table))}}.items()}
 
 
-def refuted(items):
+def refuted(items, verdict="REFUTED"):
     """The number REFUTED at each F, as the notes write it."""
-    counts = [sum(i["verdicts"][str(f)] == "REFUTED" for i in items) for f in FACTORS]
+    counts = [sum(i["verdicts"][str(f)] == verdict for i in items) for f in FACTORS]
     return f"{'/'.join(map(str, counts)) if any(counts) else 0} of {len(items)}"
 
 
@@ -273,6 +273,18 @@ def ratios(certificate, prefix, kinds, limit_kind):
     return now
 
 
+def falloff_lines(name, single, total):
+    """The two claims about falloff lines at a finite pressure, of the certificates for one range."""
+    now = {f"{name}, at a pressure": refuted(single["witnesses"]),
+           f"{name}, every pressure, VERIFIED": refuted(total["bounded"], "VERIFIED"),
+           f"{name}, every pressure, without a bound": len(total["apart"]["not_bounded"])}
+    for item in single["witnesses"]:
+        if point := item["at"]["1"]:
+            line = f"{name}, at a pressure, {'+'.join(item['channels'])}"
+            now |= {f"{line}, P": point["P"], f"{line}, T": Fraction(point["T"]), f"{line}, low": Fraction(point["low"])}
+    return now
+
+
 def survey_case(out, key):
     survey.OUT = out
     survey.run_search(key)
@@ -282,10 +294,13 @@ def survey_case(out, key):
     now = survey_tables(json.loads(json.dumps(result)))
     now |= {f"g/RT jump of {species}": jump for species, jump in result["thermo"]["largest g/RT jumps"]}
     for name in RANGES:  # the certificates have been accepted above
+        both = []
         for ending, prefix, checker, limit in (("", f"{name}, ", collision_check, collision_check.HIGH_PRESSURE), (
                 "-total", f"{name}, sums, ", collision_total_check, collision_total_check.AT_HIGH_PRESSURE)):
             certificate = json.loads((out / f"{key}-{name}{ending}.json").read_text(encoding="utf-8"))
             now |= ratios(certificate, prefix, checker.CLASSES, limit)
+            both.append(certificate)
+        now |= falloff_lines(name, *both)
         now[f"{name}, sums of several channels"] = sum(
             len(i["channels"]) > 1 for i in certificate["items"] if i["class"] != collision_total_check.AT_HIGH_PRESSURE)
     return now
