@@ -451,6 +451,15 @@ def test_checker_command_line(files, tmp_path):
     assert run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat").returncode == 1
 
 
+def test_a_rejection_prints_the_text_of_a_certificate_on_one_line(files, tmp_path):
+    folder, _, certificates = files
+    path = tmp_path / "changed.json"
+    path.write_text(json.dumps([*certificates, {**certificates[0], "claim": "X\nOK: every certificate checks"}]))
+    done = run("chemcert.balance_check", path, folder / "mech.inp", folder / "thermo.dat")
+    assert done.returncode == 1 and "REJECTED X\\nOK: every certificate checks: " in done.stdout, done.stdout
+    assert "OK: every certificate checks" not in done.stdout.splitlines()
+
+
 def nudge(container, key, amount):
     container[key] = str(F(container[key]) + F(amount))
 

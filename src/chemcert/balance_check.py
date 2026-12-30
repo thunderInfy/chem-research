@@ -20,7 +20,7 @@ from collections import Counter
 from fractions import Fraction
 from functools import lru_cache
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from flint import arb, ctx, fmpq
@@ -445,28 +445,28 @@ def main():
     args = parser.parse_args()
     accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
     for text in problems:
-        print("REJECTED", text)
+        say(f"REJECTED {text}")
     if problem is None:
-        print(f"FAILED: {len(problems)} problems")
+        say(f"FAILED: {len(problems)} problems")
         return 1
     if problem.settings:
-        print("F = {}, range {} to {} K".format(*problem.settings))
+        say("F = {}, range {} to {} K".format(*problem.settings))
     for label, result in accepted:
         if ", T = " not in label:
-            print(f"{result:<9} {label}")
+            say(f"{result:<9} {label}")
     single = {}
     for label, result in accepted:
         if ", T = " in label:
             claim, t = label.split(", T = ")
             single.setdefault((claim, result), []).append(t.removesuffix(" K"))
     for (claim, result), found in single.items():
-        print(f"{result:<9} {claim}, at {len(found)} T: {', '.join(found)} K")
+        say(f"{result:<9} {claim}, at {len(found)} T: {', '.join(found)} K")
     for result in ("VERIFIED", "REFUTED", "UNKNOWN"):
-        print(f"{sum(v == result for _, v in accepted):5d} {result}")
+        say(f"{sum(v == result for _, v in accepted):5d} {result}")
     items = [assumptions(claim, problem.mechanism.energy_unit) for claim in CLAIMS]
     for line in input_lines(problem, dict.fromkeys(text for texts in items for text in texts)):
-        print(line)
-    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+        say(line)
+    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 
 

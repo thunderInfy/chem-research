@@ -80,10 +80,22 @@ class Source:
         return self.data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
 
 
+TURNS = "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"
+
+
 def one_line(text):
-    """The text with control characters and the line and paragraph separators of Unicode written as in a Python string: \\n, \\x1b,
-    \\u2028. A file name may hold any of them. Everything else stays as it is, also a backslash."""
-    return "".join(repr(c)[1:-1] if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text)
+    """The text with every character that could change the line it stands in written as in a Python string: control characters, the
+    line and paragraph separators of Unicode, characters that turn the direction of the text, and lone surrogates, which cannot be
+    printed: \\n, \\x1b, \\u2028, \\u202e. A file name may hold any of them. Everything else stays as it is, also a backslash."""
+    return "".join(repr(c)[1:-1] if unicodedata.category(c) in ("Cc", "Zl", "Zp", "Cs") or unicodedata.bidirectional(c) in TURNS
+                   else c for c in text)
+
+
+def say(*lines):
+    """Print each of these on one line, whatever text of a certificate or an input file is in it: no such text can add a line that
+    looks like a verdict."""
+    for line in lines:
+        print(one_line(line))
 
 
 def internal_error(err):

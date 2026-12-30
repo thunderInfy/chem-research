@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal
 from fractions import Fraction
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from flint import arb
@@ -693,6 +693,7 @@ def check_all(certificate_path, *paths):
         require(cert["witness_claim"] == WITNESS_CLAIM, "unknown claim about falloff lines at a pressure")
         gas, pressures = cert["gas"], cert["pressures"]
         require(type(gas) is str and type(pressures) is list, "the gas or the pressures are not given")
+        require(gas.split() == [gas], "the gas is not one word")
         require(all(exact(p, "a pressure") > 0 for p in pressures), "a pressure is not positive")
     except (Rejected, *MALFORMED) as err:
         return [], [], [f"certificate: {type(err).__name__}: {err}"], None
@@ -827,13 +828,13 @@ def main():
     args = parser.parse_args()
     accepted, witnesses, problems, problem = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
-        print("REJECTED", text)
+        say(f"REJECTED {text}")
     if problem:
         cert = read_certificate(args.certificate)
         factors = [Fraction(x) for x in cert["factors"]]
-        print("\n".join(basis_lines(problem, factors, assumptions) + input_lines(problem) + count_lines(accepted)
-                        + witness_lines(witnesses, cert["gas"], cert["pressures"])))
-    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+        say(*basis_lines(problem, factors, assumptions), *input_lines(problem), *count_lines(accepted),
+            *witness_lines(witnesses, cert["gas"], cert["pressures"]))
+    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 
 

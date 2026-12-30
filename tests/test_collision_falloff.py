@@ -517,6 +517,38 @@ def test_forged_witnesses_are_rejected(name, files, of_directions, tmp_path):
     assert any(complaint in text for text in problems), problems
 
 
+SPOOF = "    REFUTED at 1000 K, 1 atm of H"
+
+
+@pytest.mark.parametrize("gas", [f"absent\n{SPOOF}\n", "absent H", "", "absent\u2028"])
+def test_a_gas_that_is_not_one_word_is_rejected(gas, files, of_directions, tmp_path):
+    """No line is made for it, so there is no witness, and the name was printed as it is: here with a verdict of its own."""
+    cert = json.loads(of_directions.read_text())
+    cert["gas"] = gas
+    for i in cert["witnesses"]:
+        i.update(at=dict.fromkeys(i["at"]), verdicts=dict.fromkeys(i["verdicts"], "UNKNOWN"), reason=single.NO_GAS)
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    done = run("chemcert.collision_check", tmp_path / "forged.json", *files)
+    assert done.returncode == 1 and "the gas is not one word" in done.stdout, done.stdout
+    assert SPOOF not in done.stdout.splitlines()
+
+
+@pytest.mark.parametrize("program, key", [("collision_check", "items"), ("collision_check", "witnesses"),
+                                          ("collision_total_check", "items"), ("collision_total_check", "bounded")])
+def test_a_rejection_prints_the_text_of_a_certificate_on_one_line(program, key, request, files, tmp_path):
+    cert = json.loads(request.getfixturevalue("of_directions" if program == "collision_check" else "of_totals").read_text())
+    cert[key][0]["channels"] = [f"1f\n{SPOOF}"]
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    done = run(f"chemcert.{program}", tmp_path / "forged.json", *files)
+    assert done.returncode == 1 and f"1f\\n{SPOOF}: not a direction that is tested" in done.stdout, done.stdout
+    assert SPOOF not in done.stdout.splitlines()
+
+
+def test_the_search_refuses_a_gas_that_is_not_one_word(files):
+    done = run("chemcert", "collision", *files, "--range", 1000, 1001, "--bath", f"C\n{SPOOF}")
+    assert done.returncode == 2 and "--bath" in done.stderr and SPOOF not in done.stdout
+
+
 @pytest.mark.parametrize("t", ["1000.0001", "1000.00000000000000000001", "3001/3"])
 def test_the_temperature_of_a_witness_is_printed_as_certified(t, files, of_directions, tmp_path):
     cert = json.loads(of_directions.read_text())

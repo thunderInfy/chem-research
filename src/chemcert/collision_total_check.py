@@ -35,7 +35,7 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from chemcert import collision_check as single
@@ -417,12 +417,12 @@ def main():
     args = parser.parse_args()
     accepted, bounded, problems, totals = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
-        print("REJECTED", text)
+        say(f"REJECTED {text}")
     if totals:
         factors = [Fraction(x) for x in single.read_certificate(args.certificate)["factors"]]
-        print("\n".join([*single.basis_lines(totals.problem, factors, assumptions), *input_lines(totals),
-                         *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *meaning_lines()]))
-    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+        say(*single.basis_lines(totals.problem, factors, assumptions), *input_lines(totals),
+            *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *meaning_lines())
+    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 
 

@@ -9,6 +9,7 @@ from chemcert.balance_check import ball, log_ball
 from chemcert.collision_check import Ratio, columns, count_lines, plain
 from chemcert.collision_search import certify, enclose, peak, rounded_down, segments, signs, tolerance_at
 from chemcert.outward import above, below
+from chemcert.source import say
 
 
 def certify_total(pair, problem, factors):
@@ -78,53 +79,53 @@ def only_in_total(items, problem, factors):
 def print_only_in_total(found, totals, top):
     equations = {r.line: r.equation for r in totals.problem.mechanism.reactions}
     for high, title in ((False, "main sums"), (True, f"second sums {check.AT_HIGH_PRESSURE}")):
-        print(f"\nREFUTED as a sum although no single direction is, {title} (k/k_lim of each line to 4 digits):")
+        say("", f"REFUTED as a sum although no single direction is, {title} (k/k_lim of each line to 4 digits):")
         for f, pairs in found.items():
             pairs = sorted((p for p in pairs if (p[0]["class"] == check.AT_HIGH_PRESSURE) == high),
                            key=lambda p: -Fraction(p[0]["low"]))
-            print(f"  F = {f}: {len(pairs)}")
+            say(f"  F = {f}: {len(pairs)}")
             for item, singles in pairs[:top]:
                 largest = None if any(s["high"] is None for s in singles) else max(Fraction(s["high"]) for s in singles)
                 where = f"{plain(item['T'])} K" + (f", {item['P']} atm" if "P" in item else "")
                 unknown = sum(s["verdicts"][f] == "UNKNOWN" for s in singles)
-                print(f"    {item['direction']} [{item['class']}]: at least {below(item['low'], '.5g')} at "
+                say(f"    {item['direction']} [{item['class']}]: at least {below(item['low'], '.5g')} at "
                       f"{where}, within digits {below(item['within_digits']['low'], '.4g')}; "
                       + (f"no single direction above {above(largest, '.4g')}" if largest else
                          "a single direction has no upper bound") + (f", {unknown} UNKNOWN" if unknown else ""))
                 pair = totals.sums["+".join(item["channels"])]
                 for name, value in shares(pair, totals.problem, Fraction(item["T"]), item.get("P")):
-                    print(f"      {value:9.4g}  {name}: {equations[int(name[:-1])]}")
+                    say(f"      {value:9.4g}  {name}: {equations[int(name[:-1])]}")
                 for name, equation, reason in item["left_out"]:
-                    print(f"       left out  {name}: {equation} ({reason})")
+                    say(f"       left out  {name}: {equation} ({reason})")
             if len(pairs) > top:
-                print(f"    and {len(pairs) - top} more; --top lists more")
+                say(f"    and {len(pairs) - top} more; --top lists more")
 
 
 def print_report(items, bounded, totals, factors, top, print_missed):
-    print("\n" + "\n".join(count_lines(items + bounded, (*check.CLASSES, check.BOUNDED))))
-    print("\n" + "\n".join(check.meaning_lines()) + "\n")
+    say("", *count_lines(items + bounded, (*check.CLASSES, check.BOUNDED)))
+    say("", *check.meaning_lines(), "")
     for item in items:
         for f, v in item["verdicts"].items():
             if v == "UNKNOWN":
-                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
+                say(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
                       + (f"the largest ratio lies between {item['low']} and {item['high']}" if item["high"] else
                          "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     for item in bounded:
         for f, v in item["verdicts"].items():
             if v == "UNKNOWN":
-                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
+                say(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
                       + (f"our upper bound is {above(item['high'], '.5g')}, which refutes nothing" if item["high"] else
                          "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
     fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]
-    print(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate is not proved "
+    say(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate is not proved "
           "to be defined and >= 0" + (f": {', '.join(fixed)}" if fixed else ""))
     if main:
         print_missed(main, totals.problem, totals.sums)  # names a sum by its channels
-    print(f"\nLargest main sums over k_lim ({min(top, len(main))} of {len(main)}):")
+    say("", f"Largest main sums over k_lim ({min(top, len(main))} of {len(main)}):")
     rows = [("at least", "at most", "T/K", "P/atm", "channels", "class", "pair")]
     for i in sorted(main, key=lambda i: -Fraction(i["low"]))[:top]:
         rows.append((below(i["low"], ".5g"), above(i["high"], ".5g") if i["high"] else "-",
                      plain(i["T"]), i.get("P", "-"), str(len(i["channels"])), i["class"], i["direction"]))
-    print("\n".join("  " + line for line in columns(rows)))
+    say(*("  " + line for line in columns(rows)))
     print_only_in_total(only_in_total(items, totals.problem, factors), totals, top)

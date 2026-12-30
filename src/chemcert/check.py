@@ -15,7 +15,7 @@ from collections import Counter
 from fractions import Fraction
 from math import comb
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from flint import arb, ctx, fmpq
@@ -385,26 +385,26 @@ def main():
     args = parser.parse_args()
     accepted, problems, remarks = check_certificates(args.certificates, args.thermo, args.reactions)
     for problem in problems:
-        print("REJECTED", problem)
+        say(f"REJECTED {problem}")
     for claim in dict.fromkeys(cert["claim"] for cert in accepted):
         same = [cert for cert in accepted if cert["claim"] == claim]
         counts = Counter(cert["verdict"] for cert in same)
-        print(f"{claim}: " + ", ".join(f"{counts[v]} {v}" for v in ("VERIFIED", "REFUTED", "UNKNOWN") if counts[v]))
+        say(f"{claim}: " + ", ".join(f"{counts[v]} {v}" for v in ("VERIFIED", "REFUTED", "UNKNOWN") if counts[v]))
         if claim in (G_JUMP, LN_KC) and same[0].get("threshold") is not None:
             entries = [entry for cert in same if cert["verdict"] == "VERIFIED"
                        for entry in cert["witness"].get("jumps", [cert["witness"]])]
             above = sum(entry["exceeds_threshold"] == "YES" for entry in entries)
             open_ = sum(entry["exceeds_threshold"] == "UNKNOWN" for entry in entries)
-            print(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size"
+            say(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size"
                   + (f", {open_} undecided" if open_ else ""))
         for text in same[0]["assumptions"]:
-            print(f"  {text}")
+            say(f"  {text}")
     for remark in remarks:
-        print(f"Reader: {remark}")
+        say(f"Reader: {remark}")
     for verdict in ("VERIFIED", "REFUTED", "UNKNOWN"):
         count = sum(cert["verdict"] == verdict for cert in accepted)
-        print(f"{count:5d} {verdict}" + (" (no claim made)" if verdict == "UNKNOWN" else " certificates accepted"))
-    print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
+        say(f"{count:5d} {verdict}" + (" (no claim made)" if verdict == "UNKNOWN" else " certificates accepted"))
+    say("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 
 

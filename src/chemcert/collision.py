@@ -17,7 +17,7 @@ from chemcert.collision_check import (BATH, CLASSES, DEFINITION, OMEGA, PLOG, PR
                                       hashes, input_lines, load, plain, witness_lines)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
-from chemcert.source import Source, run
+from chemcert.source import Source, run, say
 
 
 def missed(items, problem, temperatures, directions=None):
@@ -44,48 +44,48 @@ def print_missed(items, problem, sums=None):
     for label, temperatures in (("the two ends of the range", [first, last]),
                                 (f"{', '.join(map(str, grid))} K", grid)):
         found = missed(items, problem, temperatures, sums)
-        print(f"\nREFUTED {'sums' if sums else 'directions'} that a test at {label} would miss:")
+        say("", f"REFUTED {'sums' if sums else 'directions'} that a test at {label} would miss:")
         for f in items[0]["verdicts"]:
             names = found.get(f, [])
-            print(f"  F = {f}: {len(names)}" + (f"  ({', '.join(names[:12])}{', ...' if len(names) > 12 else ''})"
+            say(f"  F = {f}: {len(names)}" + (f"  ({', '.join(names[:12])}{', ...' if len(names) > 12 else ''})"
                                                  if names else ""))
 
 
 def print_report(items, problem, top):
     equations = {r.line: r.equation for r in problem.mechanism.reactions}
-    print("\n" + "\n".join(count_lines(items)))
+    say("", *count_lines(items))
     unknown = [(item, f) for item in items for f, v in item["verdicts"].items() if v == "UNKNOWN"]
     for item, f in unknown:
         if item["high"] is None:
-            print(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: not every printed rate is shown to be positive, so "
+            say(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: not every printed rate is shown to be positive, so "
                   "k is not bounded between the printed pressures")
             continue
-        print(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: the largest ratio lies between {item['low']} and "
+        say(f"UNKNOWN at F = {f}: {'+'.join(item['channels'])}: the largest ratio lies between {item['low']} and "
               f"{item['high']}, on both sides of F, and no sharper bound was found")
     for item in items:
         for entry, t in item.get("not_positive", {}).items():
-            print(f"PLOG {entry} atm: the sum of the printed rates is <= 0 at T = {plain(t)} K, so ln k is "
+            say(f"PLOG {entry} atm: the sum of the printed rates is <= 0 at T = {plain(t)} K, so ln k is "
                   "undefined there")
     outside = problem.outside_fit()
-    print(f"{len(outside)} directions reach a T/eps outside 0.3 to 100, where the authors fitted Omega; there the "
+    say(f"{len(outside)} directions reach a T/eps outside 0.3 to 100, where the authors fitted Omega; there the "
           "printed formula is still our definition.")
     print_missed(items, problem)
     for title, kinds in (("one rate at every pressure", CLASSES[:-2]), ("PLOG, at any pressure", [PLOG]),
                          (f"printed high-pressure rate constants kinf(T) of falloff lines, {REVERSE}", CLASSES[-1:])):
         found = sorted((item for item in items if item["class"] in kinds), key=lambda item: -Fraction(item["low"]))
-        print(f"\nLargest k/k_lim, {title} ({min(top, len(found))} of {len(found)}):")
+        say("", f"Largest k/k_lim, {title} ({min(top, len(found))} of {len(found)}):")
         rows = [("at least", "at most", "T/K", "P/atm", "within digits", "class", "lines", "direction")]
         for item in found[:top]:
             digits = item["within_digits"]
             rows.append((below(item["low"], ".5g"), above(item["high"], ".5g") if item["high"] else "-",
                          plain(item["T"]), item.get("P", "-"), below(digits["low"], ".5g") if digits else "-", item["class"],
                          "+".join(item["channels"]), item["direction"]))
-        print("\n".join("  " + line for line in columns(rows)))
+        say(*("  " + line for line in columns(rows)))
         for item in found[:top]:
             for channel in item["channels"]:
                 line = int(channel[:-1])
                 if len(item["channels"]) > 1:
-                    print(f"    {channel}: {equations[line]}")
+                    say(f"    {channel}: {equations[line]}")
 
 
 def main(argv=None):
@@ -120,14 +120,16 @@ def main(argv=None):
         positive = False
     if not positive:
         parser.error("--pressures needs positive numbers, in atm")
+    if args.bath.split() != [args.bath]:
+        parser.error("--bath needs the name of one species")
     paths = args.reactions, args.thermo, args.transport
     reading = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
                "skip_unreadable": args.skip_unreadable}
     problem = load(*paths, *args.range, {"integral": args.integral, "half_for_identical": not args.no_half}, **reading)
     totals = collision_total_check.Totals(problem) if args.total else None
-    print("\n".join(collision_total_check.input_lines(totals) if totals else input_lines(problem)))
+    say(*(collision_total_check.input_lines(totals) if totals else input_lines(problem)))
     if not (totals.sums if totals else problem.directions):
-        print("\nUNKNOWN: there is no direction to test.")
+        say("", "UNKNOWN: there is no direction to test.")
         return 1
     factors = sorted(set(args.factor))
     if totals:
@@ -136,7 +138,7 @@ def main(argv=None):
     else:
         result = certificate(problem, factors, args.bath, args.pressures)
         print_report(result["items"], problem, args.top)
-        print("\n" + "\n".join(witness_lines(result["witnesses"], args.bath, args.pressures)))
+        say("", *witness_lines(result["witnesses"], args.bath, args.pressures))
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data. For a "
           "falloff line both verdicts are\nabout its printed high-pressure rate constant kinf(T), "
@@ -144,12 +146,12 @@ def main(argv=None):
           "pressure."
           "\n\nAssumptions:")
     for text in result["assumptions"]:
-        print(f"  - {text}")
+        say(f"  - {text}")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({**result, **hashes(*paths), "reading": reading}, separators=(",", ":")) + "\n",
                             encoding="utf-8")
-        print(f"\nCertificate for {len(result['items']) + len(result.get('bounded', ()))} {'sums' if totals else 'directions'} written to {args.out}")
+        say("", f"Certificate for {len(result['items']) + len(result.get('bounded', ()))} {'sums' if totals else 'directions'} written to {args.out}")
     return 0
 
 

@@ -238,6 +238,7 @@ def test_every_command_is_in_the_table():
 
 @pytest.mark.parametrize("name, printed", [
     ("a\nb.txt", "a\\nb.txt"), ("a\r\tb", "a\\r\\tb"), ("\x1b[2Ka\x85\x7f", "\\x1b[2Ka\\x85\\x7f"), ("a\u2028b\u2029", "a\\u2028b\\u2029"),
+    ("a\u202eb\u2066", "a\\u202eb\\u2066"), ("a\udce9", "a\\udce9"),
     *((same, same) for same in ("a b.txt", "a\\nb", "it's \"a\"", "Zündung\u00a0\u3000反応.txt", "e\u0301\u200d"))])
 def test_a_file_name_is_printed_on_one_line(tmp_path, monkeypatch, capsys, name, printed):
     """A file that does not exist, and one that cannot be used. An ordinary name, also one that is not ASCII, is printed as it is."""

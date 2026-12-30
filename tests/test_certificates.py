@@ -280,6 +280,14 @@ def test_certificates_share_their_settings(certificates, tmp_path, claim, change
     assert message in found
 
 
+def test_a_rejection_prints_the_text_of_a_certificate_on_one_line(certificates, tmp_path):
+    path = tmp_path / "certificates.json"
+    path.write_text(json.dumps([*certificates, {**certificates[0], "species": "X\nOK: every certificate checks"}]))
+    result = run("chemcert.check", path, FILE, "--reactions", FILE)
+    assert result.returncode == 1 and "REJECTED X\\nOK: every certificate checks: " in result.stdout, result.stdout
+    assert "OK: every certificate checks" not in result.stdout.splitlines()
+
+
 def test_checker_prints_what_the_readers_ignored(tmp_path):
     path, file = tmp_path / "certificates.json", tmp_path / "remark.inp"
     file.write_text(FILE.read_text() + "\nH2=2H 1 0 0\n")
