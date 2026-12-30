@@ -13,7 +13,7 @@ vectors agrees within 1.9 standard errors. The estimated width for 78 functions 
 | (iii) below 20 CPU hours for a width below 0.8 mHa | yes: 7.3 CPU s measured for 78 functions, no extrapolation |
 
 What is an enclosure and what is not: J, E and τ are full enclosures for the stored vectors, *provided the code is right*; it is not a checker and nobody has verified it line by line.
-The **width is an estimate**, computed in floats with ρ = −1.069984 and e₀ = −1.854254 (`two-electron-scoping.md`, section 3); these two constants are treated elsewhere, separately from this note.
+The **width is an estimate**, computed in floats with ρ = −1.069984 and e₀ = −1.854254 (`two-electron-scoping.md`, section 3). (Corrected 2026-12-30: both constants are now proven in [h2plus-exact.md](h2plus-exact.md), and for 78 functions the interval is proven in [h2-exact.md](h2-exact.md), by another program.)
 Labels: **[proven]** argument given here; **[checked]** compared with an independent calculation; **[estimate]**; **[literature]** taken over.
 Code: `experiments/twoel/h2_neumann.py` (integrals), `h2_singles.py` (single integrals), `h2_vectors.py` (vectors, sampling); tests: `tests/test_h2_integrals.py`.
 
@@ -73,7 +73,8 @@ leading coefficient of P_n. So ∫Y_nY_k = 0 for k ≠ n, and ∫Y_n² = 2A/(2n+
     ∫ c ℓF dx = −2 Y_n(y₂) F(x₂),      ℓF = ((x²−1)F′)′ − n(n+1)F − m²F/(x²−1):
 
 ℓc = 0 on both sides of x₂, and (x²−1)c′ jumps by −2Y_n(y₂) there. (Added 2026-12-30: c is locally integrable by the majorant below, and it solves ℓc = −2Y_n(y₂)δ(x − x₂) as a distribution. ℓ is regular on (1, ∞), so c
-is C² on each side and equals almost everywhere a function that is continuous at x₂. The value at x = x₂ itself is never used.)
+equals almost everywhere a function that is C² on each side and continuous at x₂. The integral c itself is continuous, so it is that function everywhere: let ω be the point of the unit sphere with height y and angle φ, dω = dy dφ.
+For x > 1, (x, ω) are smooth coordinates, so on a compact interval of x |ω − ω₂| ≤ Cρ. The integrand is then at most C′/|ω − ω₂|, which is integrable over the sphere and does not depend on x; use dominated convergence.)
 
 *3. Solution.* ℓ annihilates f = (x²−1)^(m/2) P_n^(m) and g = (x²−1)^(m/2) Q_n^(m). (Q_n solves Legendre's equation: ∂ₓ(1−x²)∂ₓ = ∂_v(1−v²)∂_v on 1/(x−v), then by parts.) As x → 1, c is bounded and g is not (log(x−1) or (x−1)^(−m/2)); as x → ∞, c → 0 and f does not.
 So c = α f(x_<) g(x_>), and the jump gives αW = −2Y_n(y₂) with the constant W = (x²−1)(fg′ − f′g). Read W off at infinity: with k the leading coefficient of P_n, orthogonality gives k∫P_n vⁿ = 2/(2n+1), so Q_n = x^(−n−1)/(k(2n+1)) + ..., a power series in 1/x. Then
@@ -84,20 +85,23 @@ f ~ k n!/(n−m)! xⁿ, g ~ (−1)^m (n+m)!/(n! k (2n+1)) x^(−n−1), hence W 
 *5. Convergence.* Put a(x) = x + √(x²−1). On [−1, 1], |P_n^(m)| ≤ n^(2m) (Markov). For x > 1, P_n ≤ a(x)ⁿ (Laplace's integral), and P_n^(m) ≤ (n/(x−1))^m a(x)ⁿ since all zeros of P_n and its derivatives are in (−1, 1). Rodrigues' formula and n integrations by parts give
 Q_n(x) = 2^(−n−1) ∫(1−v²)ⁿ/(x−v)^(n+1) dv, and (1−v²)/(2(x−v)) ≤ 1/a(x), so |Q_n^(m)| ≤ (n+m)^m (x−1)^(−m−1) a(x)^(−n). The n-th term is at most C (2n+1)(n+m)^(6m) qⁿ with q = a(x_<)/a(x_>) < 1 and C depending on m, x₁, x₂ only:
 geometric convergence, **uniform in y₁, y₂**, locally uniform in x₁ ≠ x₂. So the sum is continuous in y₁ and equals the average at every point, not just in L². ∎
-*Not uniform* up to x₁ = x₂, where q → 1. At x₁ = x₂, y₁ = y₂ (w > 0) the average itself is +∞ for every m, as 1/ρ ~ const/|φ|.
+*Not uniform* up to x₁ = x₂. That q → 1 there only shows that this estimate is lost. The reason is: at y₁ = y₂ (w > 0) the average grows like log(1/|x₁ − x₂|) as x₁ → x₂, while every partial sum stays bounded.
+At x₁ = x₂, y₁ = y₂ (w > 0) the average itself is +∞ for every m, as 1/ρ ~ const/|φ|.
 
 *m > 0:* the factor (w₁w₂)^m from the angle meets the one in the series. The product is V^m, a polynomial, so no half-integer power is left; each electron gets (x²−1)^m (1−y²)^m.
 
 **The sum stops, for every term** [proven]. The y₂ integral is ∫(1−y²)^m P_n^(m)(y) y^d dy. Integrate by parts m times; the boundary terms vanish because of (1−y²)^m. What is left is P_n against a polynomial of degree m + d: zero for
-n > m + d, and by parity for n + m + d odd. This holds for m = 0 and m > 0 alike and needs no denominator for electron 2, which is the case. For 78 functions n goes up to 14 (m = 0) and 8 (m = 6).
+n > m + d, and by parity for n + m + d odd. This holds for m = 0 and m > 0 alike and needs no denominator for electron 2, which is the case.
+For 78 functions n goes up to 14 − m in the r12-weighted integrals, m = 0 to 6: 14 for m = 0, 8 for m = 6. The reason: count ρ as one power of y₂. Then U and P have degree at most 5 in y₂ and P′ at most 7,
+so ρU²D₂, ρUPD₂, ρP²D₂ and ρPP′ have at most 13. A term with ρ^(2k−1) thus has at most 14 − 2k powers of y₂ itself, and G_{k,m} adds 2k − 2m. So d ≤ 14 − 2m. As q ≤ 11, k and m are at most 6. The code reaches n = 14 − m for each m [measured].
 
 **Exchange of sum and integral** [proven]. We do not sum term by term over the whole domain; integrability of the full integrand would not justify that.
-*Majorant.* Before the series is used, F is a finite sum of polynomials times ρ^q or (w₁w₂)^m cos mφ/ρ, q ≥ −1, with weight 1 or 1/D₁. As ρ ≤ x₁ + x₂ and w ≤ x, half of the exponential absorbs the growth: each term is at most C e^(−B(x₁+x₂)/2) (1+1/ρ)(1+1/D₁). In space dx dy dφ = d³r/D and
+*Majorant.* Before the series is used, F is a finite sum of polynomials times ρ^q or (w₁w₂)^m cos mφ/ρ, q ≥ −1, with weight 1 or 1/D₁. B = 2a > 0. As ρ ≤ x₁ + x₂ and w ≤ x, half of the exponential absorbs the growth: the absolute value of each term, its factor e^(−B(x₁+x₂)) included, is at most C e^(−B(x₁+x₂)/2) (1+1/ρ)(1+1/D₁). In space dx dy dφ = d³r/D and
 x ≥ |r|, so with b = B/2 it remains to bound ∫∫ e^(−b|r₁|−b|r₂|) (1/D₁ + 1/D₁²)(1+1/ρ)/D₂ d³r₁d³r₂. D is the product of the distances to the nuclei: 1/D and 1/D² are locally integrable, and bounded far away. For every r₁, 1/(D₂ρ) ≤ ½(1/D₂² + 1/ρ²) and
 ∫e^(−b|r₂|)/ρ² d³r₂ ≤ 4π + ∫e^(−b|r₂|) d³r₂ (ρ < 1, ρ > 1). So the r₂ integral is bounded *uniformly in r₁*, simultaneous coalescences included, and the r₁ integral is finite.
 *Order.* By Fubini for this function, integrate over φ, y₂, y₁ first; x₁ = x₂ has measure zero. At fixed x₁ ≠ x₂, both > 1, the convergence is uniform in y₁, y₂ and D₁ ≥ x₁² − 1 > 0, so y₂ may be integrated term by term. This removes the whole tail n > m + d, with a cutoff
 independent of x₁, x₂. Each of the finitely many terms left is, after y₁, at most a polynomial times (1+L(x₁))(1+L(x_>)) e^(−B(x₁+x₂)), integrable as L is logarithmic at 1; so they may be integrated one by one.
-*Diagonal.* The kernel diverges at x₁ = x₂, y₁ = y₂. This does no harm: the series is not used at x₁ = x₂, and by the majorant the part with |x₁ − x₂| < ε tends to 0 with ε.
+*Diagonal.* At x₁ = x₂, y₁ = y₂ the average is +∞ if w > 0. If w = 0 there, both electrons are at one point of the axis, ρ = 0 for every φ, and for m > 0 the average is not defined. This does no harm: the series is not used at x₁ = x₂, and by the majorant the part with |x₁ − x₂| < ε tends to 0 with ε.
 
 **y₁** [proven]. With f(y) = (1−y²)^m P_n^(m)(y) y^b, even: ∫f/(x²−y²) dy = f(x) L/x − M(x), L = log((x+1)/(x−1)), M(x) = ∫(f(x)−f(y))/(x²−y²) dy, a polynomial.
 
