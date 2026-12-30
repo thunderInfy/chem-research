@@ -558,7 +558,7 @@ The float program reads them, the checkers' reader refuses them, so the pair has
 pairs with 478 and 470 below k_lim, and this section 506 and 505 with 477 and 469. The proven ratios of the witnesses lie within
 1e-5 (relative) of the float maximum on the grid. The proven bounds of the totals are 1% to 50% above the float ones: the search leaves that slack on purpose.
 
-**What has been read.** Section 1 was read four times by a language model. The list of what a checker must test and this implementation were read twice more by one, which found
+**What has been read.** Section 1 was read four times by a language model. The list of what a checker must test and this implementation were read three times more by one, which found
 [faults](#what-was-not-tested) each time. The repairs after the last reading were reviewed only by us. What the implementation was tested with: rates from Cantera 3.2.0, values
 worked out by hand, and forged certificates, in `tests/test_collision_falloff.py`.
 
@@ -582,7 +582,10 @@ worked out by hand, and forged certificates, in `tests/test_collision_falloff.py
   as refuted within the digits; two gas names could print alike; a valid certificate with a very long node was rejected, and a huge coefficient could exhaust the memory;
   NaN was accepted in unused fields.
   Since then `refuted_extends` is decided at the temperature of the refutation; the first repair had asked for the left-out rates on the whole range, which is more than a REFUTED needs.
-  **The repairs after this reading, and this change, were reviewed only by us**, and nothing here has been read by a person outside the team.
+- The repaired checkers were read a third time in the same way, on the same day, by the same model, which could now run them. It found no false verdict for a species with one
+  transport entry and a positive mass, and Propositions 1 and 3 sufficed for the bounds. It found six points, listed in
+  [claims.md](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026) and repaired since.
+  **The repairs after this reading were reviewed only by us**, and nothing here has been read by a person outside the team.
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.

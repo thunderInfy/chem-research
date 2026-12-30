@@ -103,6 +103,15 @@ After it, the repaired checkers still did the following. All of it is repaired n
 - "REFUTED within digits" takes a zero printed with an exponent (`0e1`) as exact. The printed assumptions did not say so. They do now; the rule is the same. The summary could also count such an item when its verdict was UNKNOWN.
 - Two different gas names could look the same in the report of a falloff rate at one pressure.
 
+A third reading found the following, repaired since:
+
+- If no transport entry has the exact name of a species, and several names fit it when case is ignored, the checkers used one of them. A within-digits REFUTED could then be false for another of these entries. Now such a species has no transport data.
+- If a species has several entries with equal values but different digits (`5.68` and `5.680`), the first one in the file decided what "within digits" means. Now the widest digits count.
+- A sum without falloff lines was said to be the total "for [M] -> 0". That is right only for P -> 0 at fixed T and composition. The effective [M] of a line can also vanish at a higher pressure, if the colliders have efficiency 0, and there a PLOG rate has another value.
+- A species card with a negative number of atoms could give a negative mass, and still a collision limit.
+- The claim about a falloff rate at one pressure was printed as its opposite, `k > F k_lim`, next to the word REFUTED. For a line with (+X) the report named the chosen bath gas and not X.
+- An item that gives no bound and says only UNKNOWN was rejected, against the printed assumptions, unless a PLOG line was in it.
+
 The full list is in [falloff-pressure.md](falloff-pressure.md#what-was-not-tested).
 
 **Our published results.** We know of no wrong published verdict. With the repaired checkers we reran, on 30 December 2026, the collision runs of all 13 surveyed mechanisms in both temperature ranges, and the comparisons with other definitions of the limit and with the last printed digit. No verdict and no class changed.
@@ -113,7 +122,9 @@ This step is now part of the certificates. A REFUTED sum is about one temperatur
 
 The repairs after the first changed no value. We compared every sum over A + B before and after them: its class, its lines, what is left out and why, and `refuted_extends`. The surveyed files have no coefficient 0 in an equation. One Tmid lies at the start of a surveyed range: CH2OCH in JetSurF 2.0, at 500 K. The largest of the four reverse rates concerned and their sums is 2.9e-6 of the limit there.
 
-**Who has read the checkers.** No person outside the team. A language model (gpt-6.3-astra, high effort) read them twice, on 30 December 2026, each time in a clean room: a session that sees only the files we give it. The first reading led to the first repair. The second had the repaired checkers, the report of the first reading and the changes made after it, and found the faults of the second list. The repairs after it were reviewed only by us.
+The repairs after the third reading changed one published number. We made the certificates of 9 of the 13 mechanisms with the code before and after them, in both ranges, and compared every value: LLNL and Galway hydrogen, Galway NOx, San Diego, FFCM-1, ethanol, DLR, JetSurF 2.0 and CRECK. No verdict and no bound as printed changed. In CRECK, C7H7 has two entries with different digits. For 2 C7H7 => C6H5C2H4C6H5 at 300 K the lower bound within the digits goes from 4.766 to 4.758 times the limit; it stays REFUTED at F = 1 and 2. The result file still has the old number. The other four mechanisms have not been run again yet; none of their species has such entries.
+
+**Who has read the checkers.** No person outside the team. A language model (gpt-6.3-astra, high effort) read them three times, on 30 December 2026, each time in a clean room: a session that sees only the files we give it. The first reading led to the first repair. The second had the repaired checkers, the report of the first reading and the changes made after it, and found the faults of the second list. The third could also run the checkers. It found the faults of the third list, and no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us.
 
 ## Repaired: the thermo and detailed-balance checkers (30 December 2026)
 
@@ -252,7 +263,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
-- **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
+- **Read by:** the checker was read three times, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. In the third reading it could run the checkers, and it found no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
 
 ### A falloff rate at one pressure above the collision limit
@@ -266,7 +277,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** none is needed beyond the evaluation at one point in ball arithmetic. The formulas and their conditions: [falloff-pressure.md](falloff-pressure.md#now-certified).
-- **Read by:** the proofs were read four times, and the checker with its falloff code twice, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
+- **Read by:** the proofs were read four times, and the checker with its falloff code three times, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. In the third reading it could run the checkers, and it found no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** those of the block above, and a pure ideal gas, also at 100 atm, where the real substance has another density or is not a gas.
 - **What it does not say:** Digits as printed; what their rounding allows is not tested.
 
@@ -281,7 +292,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
-- **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
+- **Read by:** the checker was read three times, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. In the third reading it could run the checkers, and it found no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum is about the temperature of its item only. A REFUTED sum extends to the total at that temperature if the rates left out are defined and not negative there; this is sufficient, not necessary. The checker prints for each REFUTED sum what is left out and whether it extends.
 
 ### The total of A + B at every pressure and in every mixture
@@ -295,7 +306,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [falloff-pressure.md, section 1](falloff-pressure.md#1-the-bounds-on-paper), Propositions 1 and 3.
-- **Read by:** the proofs were read four times, and the checker with its falloff code twice, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
+- **Read by:** the proofs were read four times, and the checker with its falloff code three times, by a language model (gpt-6.3-astra), the checker on 30 December 2026. It found faults each time. In the third reading it could run the checkers, and it found no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
 - **Assumptions:** those of the block above, and no negative concentration.
 
 ### A total energy stated by someone else
