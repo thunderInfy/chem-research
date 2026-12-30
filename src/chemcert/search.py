@@ -218,9 +218,8 @@ def certify(thermo, reactions=None, rounding="nearest", threshold=None):
         certificates += [cp_bound(species, claim, thermo, rounding)
                          for claim in check.claims_for(species) if claim in check.CP_BOUND]
     if reactions is not None:
-        jumps = [{"line": r.line, "equation": r.equation, "Tmid": str(t), **_sized(ball(p, q, t), threshold)}
-                 for r in reactions if r.reversible and not r.explicit_reverse
-                 for t, (p, q) in check.ln_kc_jumps(r, thermo).items()]
+        jumps = [{"line": line, "equation": equation, "Tmid": str(t), **_sized(ball(p, q, t), threshold)}
+                 for (line, equation, t), (p, q) in check.ln_kc_scope(reactions, thermo).jumps.items()]
         certificate = _certificate(check.LN_KC, None, thermo, rounding, threshold=limit)
         certificate.update(verdict="VERIFIED", witness={"jumps": jumps})
         certificates.append(_emit(certificate, thermo, reactions))

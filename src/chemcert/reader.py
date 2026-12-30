@@ -82,7 +82,10 @@ class Reaction:
     reversible: bool
     explicit_reverse: bool  # has REV parameters, so the mechanism does not use Kc for it
     nu: dict  # species -> net stoichiometric coefficient (products positive), zeros dropped
+    photon: bool = False  # HV is written in the equation and is no species
 
+
+PHASES = ("G", "L", "S", "")
 
 # Blanks are accepted only between the exponent letter, its sign and its first digit ("1.0E 04"), where they cannot
 # change the value. A blank anywhere else inside a number is an error, because Fortran may read it as a zero.
@@ -383,6 +386,12 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
     remarks = _outside(outside, "outside the THERMO section")
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
+    codes = {}
+    for name, entry in species.items():
+        if entry.phase not in PHASES:
+            codes.setdefault(entry.phase, []).append(name)
+    for code, names in codes.items():
+        remarks.append(f"phase code {code}, which we do not know (known: G, L, S and blank), taken as not a gas: {_listed(names)}")
     if repaired:
         remarks.append(f"REPAIRED cards: {', '.join(repaired)}")
     if skipped:
@@ -513,4 +522,5 @@ def read_reactions(text: str) -> list:
 
 
 def reactions_of(mechanism) -> list:
-    return [Reaction(r.line, r.equation, r.arrow != "=>", r.reverse is not None, r.nu) for r in mechanism.reactions]
+    return [Reaction(r.line, r.equation, r.arrow != "=>", r.reverse is not None, r.nu, "HV" in r.keywords)
+            for r in mechanism.reactions]

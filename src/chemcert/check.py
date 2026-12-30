@@ -3,7 +3,8 @@
 Usage: python -m chemcert.check CERTIFICATES.json THERMO [--reactions FILE]
 
 Trusted base: this file, chemcert.source, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), Python integers and
-fractions, and python-flint's ball arithmetic, which is used only for ln(Tmid).
+fractions, and python-flint's ball arithmetic. The balls hold ln(Tmid), and also rational numbers wherever one is compared with a
+quantity that contains ln(Tmid) or is an end of a printed enclosure.
 
 Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps at Tmid are J = A c with rows cp/R,
 h/R, s/R. Only the a1 entries of the s row are irrational (ln Tmid), so every quantity below has the form p + q*ln(Tmid)
@@ -12,6 +13,7 @@ import argparse
 import json
 import re
 from collections import Counter
+from dataclasses import dataclass, field
 from fractions import Fraction
 from math import comb
 
@@ -20,7 +22,7 @@ from chemcert.source import Source, imports, run, say
 with imports(__name__):
     from flint import arb, ctx, fmpq
 
-    from chemcert.mechanism import mechanism_of
+    from chemcert.mechanism import blank_phase_lines, condensed, mechanism_of
     from chemcert.reader import ReadError, reactions_of, thermo_of
 
 ctx.prec = 256
@@ -68,7 +70,7 @@ def assumptions(claim, source, rounding):
                                  "printed digit (ties allowed).",
                       "truncate": "Coefficients were truncated towards zero: each lies less than one unit in its last "
                                   "printed digit further from zero."}[rounding])
-        items.append(ZEROS)
+        items += [ZEROS, "The sign of a printed zero is ignored."]
         if source == "yaml":
             items.append("UNRELIABLE PRECISION: digits come from a YAML conversion that drops trailing zeros, so the "
                          "rounding intervals may be too wide and a VERIFIED verdict may be wrong.")
@@ -76,10 +78,15 @@ def assumptions(claim, source, rounding):
         items.append("Coefficients are exact as printed.")
     if claim == CONTINUITY:
         items.append("The file intends cp, h and s to be continuous at Tmid.")
+    if claim in CP_BOUND:
+        items.append("At Tmid both polynomials are tested.")
     if claim in (CP_PRINTED, CP_COMPATIBLE):
         items.append("Ideal gas with classical translation, so cp/R >= 5/2 is a physical bound.")
     if claim == LN_KC:
-        items.append("Ideal gas; Kc follows from the thermo data. Reactions with explicit REV parameters are left out.")
+        items += ["Ideal gas; Kc follows from the thermo data. Reactions with explicit REV parameters are left out.",
+                  "Reactions with a photon, which have no thermal Kc, and reactions that change a species whose phase is neither G nor "
+                  "blank are left out.",
+                  "A jump is claimed only at a Tmid that lies inside the temperature range of every species that the reaction changes."]
     return items
 
 
@@ -111,7 +118,7 @@ def jump_rows(tmid):
 def ball(rational, log_factor=0, tmid=1):
     """Enclosure of rational + log_factor * ln(tmid)."""
     result = arb(fmpq(rational.numerator, rational.denominator))
-    if log_factor:
+    if log_factor and tmid != 1:  # ln(1) is exactly 0
         result += (arb(fmpq(log_factor.numerator, log_factor.denominator))
                    * arb(fmpq(tmid.numerator, tmid.denominator)).log())
     return result
@@ -140,6 +147,50 @@ def ln_kc_jumps(reaction, thermo):
         old_p, old_q = result.get(species.tmid.value, (0, 0))
         result[species.tmid.value] = (old_p - nu * p, old_q - nu * q)
     return result
+
+
+@dataclass
+class Scope:
+    """The jumps of ln Kc that a certificate must claim, and what it cannot claim, by reason."""
+    jumps: dict = field(default_factory=dict)  # (line, equation, Tmid) -> (p, q)
+    left_out: dict = field(default_factory=dict)  # (what is counted, reason) -> names
+
+    def lines(self):
+        """What is left out, as lines to print."""
+        return [f"{len(names)} {what if len(names) == 1 else what + 's'} left out ({reason}): {', '.join(names)}"
+                for (what, reason), names in self.left_out.items()]
+
+
+def ln_kc_scope(reactions, thermo):
+    """Reactions that are irreversible or have REV do not use Kc at all, so they are neither claimed nor left out."""
+    scope = Scope()
+
+    def leave_out(what, reason, name):
+        scope.left_out.setdefault((what, reason), []).append(name)
+
+    for reaction in reactions:
+        name = f"{reaction.line}: {reaction.equation}"
+        if not reaction.reversible or reaction.explicit_reverse:
+            continue
+        if reaction.photon:
+            leave_out("reaction", "a photon takes part, so there is no thermal Kc", name)
+            continue
+        jumps = ln_kc_jumps(reaction, thermo)
+        if condensed(reaction.nu, thermo):
+            leave_out("reaction", "a species is not a gas", name)
+            continue
+        changed = [thermo.species[species] for species in reaction.nu]
+        for t, value in jumps.items():
+            if all(species.tlow.value < t < species.thigh.value for species in changed):
+                scope.jumps[reaction.line, reaction.equation, t] = value
+            else:
+                leave_out("temperature", "not every species has thermo data on both sides", f"{name} at {t} K")
+    return scope
+
+
+def gas_line(thermo):
+    gases = sum(species.phase == "G" for species in thermo.species.values())
+    return f"{gases} of {len(thermo.species)} species tested as gases (phase G in the thermo data)"
 
 
 def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
@@ -204,7 +255,7 @@ def exceeds(enclosure, threshold):
 # --- Verification: each function raises Rejected unless the witness proves the verdict ---
 
 def check_enclosure(entry, enclosure, threshold):
-    low, high = (ball(exact(x, "an end of the enclosure")) for x in entry["enclosure"])
+    low, high = (ball(exact(x, "an end of the enclosure")) for x in listed(entry["enclosure"], "the enclosure", 2))
     require(low <= enclosure and enclosure <= high, "the stated interval does not contain the jump")
     require(enclosure - low <= ball(WIDTH) and high - enclosure <= ball(WIDTH), "the stated interval is too wide")
     require(entry["exceeds_threshold"] == exceeds(enclosure, threshold), "wrong comparison with the threshold")
@@ -238,7 +289,7 @@ def check_continuity(cert, species, rounding):
     # With the free a7 set to zero the s jump is r; the a7 that cancels it is -r (high) or r (low).
     sign = -1 if free == 6 else 1
     rational, log_factor = sign * dot(s, point), sign * (point[0] - point[7])
-    if log_factor == 0:  # a7 is rational, so it can also be compared with an exact zero
+    if log_factor == 0 or tmid == 1:  # a7 is rational, so it can also be compared with an exact zero
         fits = inside(free, rational)
     else:
         a7 = ball(rational, log_factor, tmid)
@@ -274,9 +325,9 @@ def check_cp(cert, species, claim, rounding):
 
 
 def check_ln_kc(cert, thermo, reactions, threshold):
-    expected = {(r.line, r.equation, t): value for r in reactions if r.reversible and not r.explicit_reverse
-                for t, value in ln_kc_jumps(r, thermo).items()}
-    for entry in cert["witness"]["jumps"]:
+    expected = ln_kc_scope(reactions, thermo).jumps
+    for entry in listed(cert["witness"]["jumps"], "jumps"):
+        require(type(entry["line"]) is int, "the line of a reaction is not an integer")
         key = (entry["line"], entry["equation"], exact(entry["Tmid"], "Tmid"))
         require(key in expected, f"no such reaction and Tmid: {key}")
         check_enclosure(entry, ball(*expected.pop(key), key[2]), threshold)
@@ -300,7 +351,7 @@ def verify(cert, thermo, reactions=None):
     species = thermo.species.get(cert["species"])
     require(claim == LN_KC or (species is not None and claim in claims_for(species)), "claim does not apply")
     if verdict == "UNKNOWN":
-        require(cert.get("reason"), "UNKNOWN without a reason")
+        require(type(cert.get("reason")) is str and cert["reason"].strip(), "UNKNOWN without a reason")
         return
     require(verdict in ("VERIFIED", "REFUTED"), "unknown verdict")
     if claim == CONTINUITY:
@@ -308,6 +359,7 @@ def verify(cert, thermo, reactions=None):
     elif claim in (G_JUMP, LN_KC):
         require(verdict == "VERIFIED", "an enclosure can only be VERIFIED")
         if claim == G_JUMP:
+            require(set(cert["witness"]) == {"enclosure", "exceeds_threshold"}, "the witness has other keys than its enclosure")
             check_enclosure(cert["witness"], ball(*g_jump(species), species.tmid.value), threshold)
         else:
             require(reactions is not None, "needs the reaction file")
@@ -355,15 +407,34 @@ def check_file(certificates_path, thermo_path, reactions_path=None):
     return [(f"{cert['species'] or 'reactions'}: {cert['claim']}", cert["verdict"]) for cert in accepted], problems
 
 
+def _settings(certificates, key):
+    """The different values of a setting. Limits are compared as numbers: "1" and "1.0" are one limit. verify() rejects a
+    certificate with a value that cannot be read, so that value does not count here."""
+    found = set()
+    for cert in certificates:
+        try:
+            found.add(cert[key] if key == "rounding" else None if cert.get(key) is None else exact(cert[key], key))
+        except (Rejected, ZeroDivisionError, KeyError, TypeError):
+            pass
+    return found
+
+
 def check_certificates(certificates_path, thermo_path, reactions_path=None):
     """Return (accepted certificates, list of problems, remarks of the readers)."""
+    accepted, problems, remarks, *_ = _check(certificates_path, thermo_path, reactions_path)
+    return accepted, problems, remarks
+
+
+def _check(certificates_path, thermo_path, reactions_path):
+    """The same, with lines on what was tested and with the number of jumps of ln Kc in scope."""
     try:
         certificates = read_certificates(certificates_path)
     except Rejected as err:
-        return [], [f"certificate file: {err}"], []
+        return [], [f"certificate file: {err}"], [], [], 0
     thermo_file = Source.read(thermo_path)
     thermo = thermo_of(thermo_file)
     thermo_hash, remarks = thermo_file.sha256, list(thermo.remarks)
+    lines, scope = [gas_line(thermo)], Scope()
     reactions = reactions_hash = None
     if reactions_path:
         reactions_file = Source.read(reactions_path)
@@ -371,6 +442,15 @@ def check_certificates(certificates_path, thermo_path, reactions_path=None):
         reactions = reactions_of(mechanism)
         remarks += mechanism.remarks
         reactions_hash = reactions_file.sha256
+        with reactions_file.named():  # a reaction may use a species without thermo data
+            scope = ln_kc_scope(reactions, thermo)
+        lines += scope.lines() + blank_phase_lines(mechanism, thermo)
+    # A summary speaks for all certificates of a claim, so with different settings there is none.
+    limited = [cert for cert in certificates if cert.get("claim") in (G_JUMP, LN_KC)]
+    problems = [f"the certificates mix several {name}" for name, group, key in (
+        ("rounding rules", certificates, "rounding"), ("thresholds", limited, "threshold")) if len(_settings(group, key)) > 1]
+    if problems:
+        return [], problems, remarks, lines, len(scope.jumps)
     accepted, problems = [], []
     missing = {(name, claim) for name, species in thermo.species.items() for claim in claims_for(species)}
     if reactions is not None:
@@ -391,11 +471,7 @@ def check_certificates(certificates_path, thermo_path, reactions_path=None):
             missing.discard((cert["species"], cert["claim"]))
             accepted.append(cert)
     problems += [f"{name or 'reactions'}: {claim}: no accepted certificate" for name, claim in sorted(missing, key=str)]
-    if len({str(cert.get("rounding")) for cert in certificates}) > 1:
-        problems.append("the certificates mix several rounding rules")
-    if len({str(cert.get("threshold")) for cert in certificates if cert.get("claim") in (G_JUMP, LN_KC)}) > 1:
-        problems.append("the certificates mix several thresholds")
-    return accepted, problems, remarks
+    return accepted, problems, remarks, lines, len(scope.jumps)
 
 
 def main():
@@ -404,7 +480,7 @@ def main():
     parser.add_argument("thermo")
     parser.add_argument("--reactions")
     args = parser.parse_args()
-    accepted, problems, remarks = check_certificates(args.certificates, args.thermo, args.reactions)
+    accepted, problems, remarks, lines, in_scope = _check(args.certificates, args.thermo, args.reactions)
     for problem in problems:
         say(f"REJECTED {problem}")
     for claim in dict.fromkeys(cert["claim"] for cert in accepted):
@@ -413,13 +489,16 @@ def main():
         say(f"{claim}: " + ", ".join(f"{counts[v]} {v}" for v in ("VERIFIED", "REFUTED", "UNKNOWN") if counts[v]))
         if claim in (G_JUMP, LN_KC) and same[0].get("threshold") is not None:
             entries = [entry for cert in same if cert["verdict"] == "VERIFIED"
-                       for entry in cert["witness"].get("jumps", [cert["witness"]])]
+                       for entry in (cert["witness"]["jumps"] if claim == LN_KC else [cert["witness"]])]
+            unknown = counts["UNKNOWN"] * (in_scope if claim == LN_KC else 1)
             above = sum(entry["exceeds_threshold"] == "YES" for entry in entries)
             open_ = sum(entry["exceeds_threshold"] == "UNKNOWN" for entry in entries)
             say(f"  {above} of {len(entries)} jumps exceed {same[0]['threshold']} in size"
-                  + (f", {open_} undecided" if open_ else ""))
+                + (f", {open_} undecided" if open_ else "") + (f"; {unknown} more UNKNOWN" if unknown else ""))
         for text in same[0]["assumptions"]:
             say(f"  {text}")
+    for line in lines:
+        say(line)
     for remark in remarks:
         say(f"Reader: {remark}")
     for verdict in ("VERIFIED", "REFUTED", "UNKNOWN"):

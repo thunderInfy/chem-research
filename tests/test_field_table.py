@@ -372,6 +372,7 @@ TABLE = {
     "Reaction.equation": only("check", reaction(equation="X"), used("key of a jump")),
     "Reaction.reversible": only("check", reaction(reversible=False), used()),
     "Reaction.explicit_reverse": only("check", reaction(explicit_reverse=True), used()),
+    "Reaction.photon": only("check", reaction(photon=True), used()),
     "Reaction.nu": only("check", reaction(nu={"A": F(-2), "D2": F(1)}), used()),
     "LennardJones.line": lj(lennard_jones(line=99), LABEL),
     "LennardJones.eps": lj(lennard_jones(eps=lambda old: replace(old, value=old.value * 2)), used()),

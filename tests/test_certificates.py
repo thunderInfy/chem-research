@@ -131,7 +131,7 @@ TAMPERINGS = {
     "point outside the box": ("CLEAN", check.CONTINUITY, shift_both_a6, "outside its rounding interval"),
     "verdict": ("JOINT", check.CONTINUITY, lambda c: c.update(verdict="VERIFIED"), "malformed"),
     "assumption dropped": ("JOINT", check.CONTINUITY, lambda c: c["assumptions"].pop(), "assumptions"),
-    "rounding": ("CLEAN", check.CONTINUITY, lambda c: c.update(rounding="truncate"), "assumptions"),
+    "rounding": ("CLEAN", check.CONTINUITY, lambda c: c.update(rounding="truncate"), "mix several rounding rules"),
     "wide zeros": ("OUTSIDE", check.CONTINUITY, lambda c: c.update(
         wide_zeros={"verdict": "REFUTED", "y": c["witness"]["y"]}), "wide-zero y does not separate"),
     "T": ("DIP", check.CP_POSITIVE, lambda c: c["witness"].update(T="600"), "bound holds"),
@@ -254,14 +254,22 @@ def test_wide_enclosures_are_rejected(certificates, tmp_path, species, claim, en
     assert any("too wide" in text for text in problems(changed, tmp_path))
 
 
+def test_a_rounding_rule_that_the_assumptions_do_not_name_is_rejected(certificates, tmp_path):
+    changed = copy.deepcopy(certificates)
+    for cert in changed:
+        cert["rounding"] = "truncate"
+    found = problems(changed, tmp_path)
+    assert any(text.startswith(f"CLEAN: {check.CONTINUITY}: ") and "assumptions" in text for text in found)
+
+
 def test_negative_threshold_is_rejected(certificates, tmp_path):
     changed = copy.deepcopy(certificates)
-    for species, claim in {(c["species"], c["claim"]) for c in changed} & {("CLEAN", check.G_JUMP), (None, check.LN_KC)}:
-        cert = find(changed, species, claim)
+    limited = [cert for cert in changed if cert["claim"] in (check.G_JUMP, check.LN_KC)]
+    for cert in limited:
         cert["threshold"] = "-1"
         for entry in cert["witness"].get("jumps", [cert["witness"]]):
             entry["exceeds_threshold"] = "YES"
-    assert sum("the threshold is negative" in text for text in problems(changed, tmp_path)) == 2
+    assert sum("the threshold is negative" in text for text in problems(changed, tmp_path)) == len(limited)
     assert run("chemcert", FILE, "--threshold=-1").returncode == 2
 
 

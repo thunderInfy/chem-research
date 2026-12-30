@@ -58,11 +58,15 @@ def print_report(thermo, reactions, certificates, threshold):
         if c["verdict"] == "UNKNOWN":
             print(f"UNKNOWN {c['species']}, {c['claim']}: {c['reason']}")
 
+    print(check.gas_line(thermo))
     sized = [(c["species"], c["witness"]) for c in certificates if c["claim"] == check.G_JUMP]
     if reactions is not None:
         used = sum(r.reversible and not r.explicit_reverse for r in reactions)
         jumps = table[None, check.LN_KC]["witness"]["jumps"]
-        print(f"\nln Kc: {used} of {len(reactions)} reactions are reversible without REV; {len(jumps)} jumps. "
+        print()
+        for line in check.ln_kc_scope(reactions, thermo).lines():
+            print(line)
+        print(f"ln Kc: {used} of {len(reactions)} reactions are reversible without REV; {len(jumps)} jumps. "
               "Largest (middle of the interval):")
         for entry in sorted(jumps, key=lambda e: -abs(middle(e)))[:10]:
             print(f"  {middle(entry):>10.2e} at {float(Fraction(entry['Tmid'])):.6g} K  line {entry['line']}: "
