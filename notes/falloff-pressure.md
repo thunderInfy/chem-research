@@ -465,6 +465,9 @@ one mechanism to another, so the rows are not independent findings.
 | CRECK C1-C16 high temperature | 4/2/1/0 of 38 | 31/33/34/35 of 36 | 10 |
 | together | 27/24/17/15 of 562 | 469/476/482/485 of 505 | 261 |
 
+The pairs without a bound rise from 8 to 116 for AramcoMech and from 11 to 27 for JetSurF, because the thermo data of a species in 108 and in 16 more pairs do
+not cover 300-2500 K. For the other mechanisms the number is the same on both ranges.
+
 **500-2000 K**, F = 1, gas N2
 
 | Mechanism | line | direction | P / atm | T / K | k/k_lim at least |
@@ -522,6 +525,9 @@ one mechanism to another, so the rows are not independent findings.
 | CRECK C1-C16 high temperature | 2197r | `CH3+NC3H7(+M)=>NC4H10(+M)` | 1 | 545.1 | 1.68 |
 | CRECK C1-C16 high temperature | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 1 | 300 | 8.89 |
 | CRECK C1-C16 high temperature | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1 | 436.864 | 1.41 |
+
+JetSurF 4799r on 300-2500 K is the one row of these two tables whose printed kinf is VERIFIED below the limit at F = 1 (k/k_lim at most 0.997).
+The rate at 1 atm is above kinf because its TROE numbers give Fcent > 1, about 5.5 at 300 K.
 
 The last column of the last two tables is rounded down. T is the point of the proof, not a claim about where the ratio is largest. Where a row says
 1 atm, we did not look for a larger ratio at 100 atm.
