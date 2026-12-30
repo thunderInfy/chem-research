@@ -21,6 +21,7 @@ OFF = [[1000.5, 0, 0, 0, 0, 0], [1100, 1e-7, 1e-7, 1e-7, 1e-9, 1e-9], [1234, 1e-
 
 
 def summary(path, sizes):
+    ctx.prec = 300
     unit, steps = float(TIME_UNIT) * 1e6, []
     with open(path) as file:
         for line in file:
@@ -28,8 +29,8 @@ def summary(path, sizes):
             if line.startswith("step "):
                 steps.append([float(w) for w in words[3:10:2]] + [float(w) * s for w, s in zip(words[11:], sizes)])
             elif line.startswith("CROSSING"):
-                low, high = (arb(w.strip("[],")) * arb(TIME_UNIT.numerator) / TIME_UNIT.denominator for w in words[2:4])
-                print(f"crossing in [{low.str(30)}, {high.str(30)}] s, width {float(high - low):.2g} s")
+                low, high = (arb(w.strip("[],")) * arb(TIME_UNIT.numerator) / TIME_UNIT.denominator for w in words[3:5])
+                print(f"crossing in [{low.str(30, radius=False)}, {high.str(30, radius=False)}] s, width {float(high - low):.2g} s")
             elif not line.startswith("tolerances") and not line.startswith("PASSED"):
                 print(line.strip())
     if steps:
