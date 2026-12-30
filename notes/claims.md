@@ -20,21 +20,22 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 ### Exit codes
 
-They differ between programs. "Crash" is an uncaught Python exception, which always gives 1.
+They differ between programs. "Crash" is an uncaught Python exception, which gives 1. Only `twoel/he_check.py` catches it and gives 3.
 
-| Program | 0 | 1 | 2 |
-|---|---|---|---|
-| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED; crash | a file cannot be opened or read; wrong usage |
-| `chemcert.energy_claim` | a verdict was printed, whichever | our side is broken; crash | the claim cannot be used; wrong usage |
-| `band1`, `rhf1`, `rhf1k`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | |
-| `rhfpsp/check.py`, `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage |
-| `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | |
-| `rhfblock/kpoint.py` | proven | not proven; crash | wrong usage |
-| `rhfhcp/kpoint.py` | nothing failed | one argument failed; no arguments; crash | two arguments failed: the code is the number of failures |
-| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN; crash, also for a missing file | wrong usage |
-| `twoel/he_check.py`, `twoel/h2plus_check.py` | proven | UNKNOWN; crash | certificate REFUSED; missing file; wrong usage |
+| Program | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED; crash | a file cannot be opened or read; wrong usage | |
+| `chemcert.energy_claim` | a verdict was printed, whichever | our side is broken; crash | the claim cannot be used; wrong usage | |
+| `band1`, `rhf1`, `rhf1k`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
+| `rhfpsp/check.py`, `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
+| `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
+| `rhfblock/kpoint.py` | proven | not proven; crash | wrong usage | |
+| `rhfhcp/kpoint.py` | nothing failed | one argument failed; no arguments; crash | two arguments failed: the code is the number of failures | three failed |
+| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN; crash, also for a missing file | wrong usage | |
+| `twoel/he_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `twoel/h2plus_check.py` | proven | UNKNOWN; crash | certificate REFUSED; missing file; wrong usage | |
 
-So 0 from the first two rows does not mean VERIFIED: read the output. In every row, 1 can also be a crash: read the last line.
+So 0 from the first two rows does not mean VERIFIED: read the output. Except for `he_check.py`, 1 can also be a crash: read the last line.
 
 ## Overview
 
@@ -63,7 +64,7 @@ So 0 from the first two rows does not mean VERIFIED: read the output. In every r
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `twoel/he_check.py` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `twoel/h2plus_check.py` |
 
-Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`).
+Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)).
 
 ## The claims
 
@@ -365,7 +366,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Search, not trusted:** `experiments/twoel/he_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** two-electron-helium.md, [the separator](two-electron-helium.md#4-the-separator-ρ--5z²8) and [the two bounds](two-electron-helium.md#5-the-two-bounds).
-- **Read by:** no proof assistant, and nobody outside the team has checked the proof ([section 7](two-electron-helium.md#7-what-is-trusted-and-limits)).
+- **Read by:** no proof assistant, and nobody outside the team has checked the proof ([section 7](two-electron-helium.md#7-what-is-trusted-and-limits)). The note reports an "independent reading", without saying by whom: it found no error in the bounds and got the same intervals with its own program. It did not run `he_check.py` with python-flint.
 - **Assumptions:** the lines "Assumptions:", printed by the function `main` when the answer is PROVEN: a fixed point nucleus, no relativity.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, the levels of hydrogen, the spectral theorem).
 
