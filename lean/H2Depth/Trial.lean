@@ -62,9 +62,9 @@ theorem trial_bddBelow (R : ℝ) (hR : 0 < R) : BddBelow (Set.range fun ψ => tr
 theorem trial_large_distance (R : ℝ) (hR : 0 < R) :
     -1 - 5 / R - 9 * Real.pi ^ 2 / (4 * R ^ 2) ≤ energy trialT (trialV e) R := le_ciInf fun ψ => trial_term he ψ hR
 
-/-- From `R = 33` on, the energy is above the constant `-1.174763064` of `Table.lean`. -/
+/-- From `R = 33` on, the energy is above the constant `-1.174564753` of `Table.lean`. -/
 theorem trial_from_33 {R : ℝ} (hR : 33 ≤ R) :
-    -1.171906897 ≤ energy trialT (trialV e) R ∧ (-1.174763064 : ℝ) < -1.171906897 := by
+    -1.171906897 ≤ energy trialT (trialV e) R ∧ (-1.174564753 : ℝ) < -1.171906897 := by
   refine ⟨?_, by norm_num⟩
   have h0 : Real.pi ^ 2 ≤ 3.14159265358979323847 ^ 2 := pow_le_pow_left₀ Real.pi_pos.le Real.pi_lt_d20.le 2
   have h1 : 5 / R ≤ 5 / 33 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hR
@@ -74,12 +74,12 @@ theorem trial_from_33 {R : ℝ} (hR : 33 ≤ R) :
   norm_num at h1 h2 h3 ⊢
   linarith
 
-/-- `lower_bound_of_energy` for this family: concavity, finiteness and P7 are proved. What is left as a hypothesis is the 16 points
+/-- `lower_bound_of_energy` for this family: concavity, finiteness and P7 are proved. What is left as a hypothesis is the 19 points
 between the ends, which come from the Python checkers, and P3 with the bound for helium. Nothing in Lean shows that those two hold. -/
 theorem lower_bound_of_trial
     (hpoints : ∀ x ∈ table.tail.dropLast, (x.2 : ℝ) ≤ energy trialT (trialV e) x.1)
     (hP3 : ∀ R : ℝ, 0 < R → -2.903759580 + 1 / R ≤ energy trialT (trialV e) R) :
-    ∀ R : ℝ, 0 < R → -1.174763064 ≤ energy trialT (trialV e) R :=
+    ∀ R : ℝ, 0 < R → -1.174564753 ≤ energy trialT (trialV e) R :=
   lower_bound_of_energy trialT (trialV e) (trial_bddBelow he) hpoints hP3 (trial_large_distance he)
 
 omit he in

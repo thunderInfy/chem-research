@@ -9,11 +9,16 @@ import pytest
 ROOT = Path(__file__).parents[1]
 NOTE = (ROOT / "notes" / "h2-well-depth.md").read_text()
 LEAN = (ROOT / "lean" / "H2Depth" / "Table.lean").read_text()
-ROWS = 18                                                                     # a new distance changes this number, on purpose
+ROWS = 21                                                                     # a new distance changes this number, on purpose
 
 
 def number(text):
     return F(text.replace("−", "-"))
+
+
+def distance(cell):
+    """R in the first column: a plain decimal, with or without the remark "(new)"."""
+    return F(re.fullmatch(r"(\d+(?:\.\d+)?)(?: \(new\))?", cell)[1])
 
 
 def from_note(text):
@@ -24,7 +29,7 @@ def from_note(text):
     bold, = [row[5].strip("*") for row in cells if row[5].startswith("**")]
     chords = [number(row[5].strip("*")) for row in cells if row[5]]
     assert len(chords) == len(cells) - 1 and number(bold) == min(chords)
-    return [(number(row[0]), number(row[4])) for row in cells], number(bold)
+    return [(distance(row[0]), number(row[4])) for row in cells], number(bold)
 
 
 def from_lean(text):
@@ -69,20 +74,22 @@ ROW = "| 5 | P5 | 0.28 | 186 | −1.163376296 | −1.173163686 |\n"
 @pytest.mark.parametrize("note, lean", [
     (NOTE, swap(LEAN, "(5, -1163376296/10^9)", "(5, -1163376295/10^9)")),
     (NOTE, swap(LEAN, "(27/20, ", "(28/20, ")),
-    (NOTE, swap(LEAN, "ChordsAbove (-1174763064/10^9)", "ChordsAbove (-1174763065/10^9)")),
-    (NOTE, swap(LEAN, "0 < R → -1.174763064 ≤ E R", "0 < R → -1.174763065 ≤ E R")),
-    (NOTE, swap(LEAN, "≤ 0.174763064", "≤ 0.174763065")),
+    (NOTE, swap(LEAN, "ChordsAbove (-1174564753/10^9)", "ChordsAbove (-1174564754/10^9)")),
+    (NOTE, swap(LEAN, "0 < R → -1.174564753 ≤ E R", "0 < R → -1.174564754 ≤ E R")),
+    (NOTE, swap(LEAN, "≤ 0.174564753", "≤ 0.174564754")),
     (NOTE, swap(LEAN, "(5, -1163376296/10^9),", "")),
     (NOTE, swap(LEAN, "(5, -1163376296/10^9),", "-- (5, -1163376296/10^9),\n")),
     (NOTE, swap(LEAN, "def table :", "def tables :")),
     (swap(NOTE, "| −1.163376296 |", "| −1.163376297 |"), LEAN),
-    (swap(NOTE, "**−1.174763064**", "**−1.174763063**"), LEAN),
+    (swap(NOTE, "**−1.174564753**", "**−1.174564752**"), LEAN),
+    (swap(NOTE, "| 1.375 (new) |", "| 1.376 (new) |"), LEAN),
+    (swap(NOTE, "| 1.375 (new) |", "| 1.375 (old 1.37) |"), LEAN),
     (swap(NOTE, ROW, ""), LEAN),
     (swap(NOTE, ROW, ROW + "| 5.5 | P5 | 0.2 | 186 | −1.163 | −1.172 |\n"), LEAN),
     (swap(NOTE, "| E₀(R) ≥ |", "| energy ≥ |"), LEAN),
     (swap(NOTE, ROW, ""), swap(LEAN, "(5, -1163376296/10^9),", "")),
 ], ids=["lean bound", "lean distance", "lean constant", "lean theorem", "lean depth", "lean row missing", "lean row in a comment",
-        "no lean table", "note bound", "note constant", "note row missing", "note row added", "no note table", "row missing in both"])
+        "no lean table", "note bound", "note constant", "note distance", "note remark", "note row missing", "note row added", "no note table", "row missing in both"])
 def test_a_difference_is_noticed(note, lean):
     with pytest.raises((AssertionError, IndexError, TypeError, ValueError)):
         compare(note, lean)

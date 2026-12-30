@@ -48,23 +48,24 @@ theorem le_of_chordsAbove {E : ℝ → ℝ} (hE : ConcaveOn ℝ (Set.Ioi 0) fun 
 /-- Section 2: `(R, L)` with `L ≤ E₀(R)`. The first row comes from P3, the last one from P7. -/
 def table : List (ℚ × ℚ) :=
   [(23/50, -729846537/10^9), (9/10, -1083717588/10^9), (6/5, -1164978765/10^9), (13/10, -1172388271/10^9),
-   (27/20, -1174004669/10^9), (7/5, -1174517191/10^9), (29/20, -1174099870/10^9), (8/5, -1168636230/10^9),
+   (27/20, -1174004669/10^9), (11/8, -1174387352/10^9), (7/5, -1174517191/10^9), (57/40, -1174414983/10^9),
+   (29/20, -1174099870/10^9), (3/2, -1172900100/10^9), (8/5, -1168636230/10^9),
    (2, -1138243476/10^9), (3, -1093881923/10^9), (4, -1145324053/10^9), (5, -1163376296/10^9),
    (6, -1163544306/10^9), (7, -1154045233/10^9), (10, -1101177819/10^9), (16, -1062572751/10^9),
    (24, -1041680337/10^9), (33, -1171906897/10^9)]
 
 /-- The arithmetic of the table, by reduction in the kernel. -/
-theorem table_chordsAbove : ChordsAbove (-1174763064/10^9) table := by decide +kernel
+theorem table_chordsAbove : ChordsAbove (-1174564753/10^9) table := by decide +kernel
 
 /-- One unit more in the last digit is false: the constant is the best one with 9 digits that these chords give. -/
-theorem table_sharp : ¬ ChordsAbove (-1174763063/10^9) table := by decide +kernel
+theorem table_sharp : ¬ ChordsAbove (-1174564752/10^9) table := by decide +kernel
 
 /-- P8: the point bounds of the table and the two tail bounds give the bound for every `R > 0`. -/
 theorem lower_bound_of_table {E : ℝ → ℝ} (hE : ConcaveOn ℝ (Set.Ioi 0) fun R => R ^ 2 * E R)
     (hpoints : ∀ x ∈ table, (x.2 : ℝ) ≤ E x.1)
     (hleft : ∀ R : ℝ, 0 < R → R ≤ 23/50 → -0.729846537 ≤ E R)
     (hright : ∀ R : ℝ, 33 ≤ R → -1.171906897 ≤ E R) :
-    ∀ R : ℝ, 0 < R → -1.174763064 ≤ E R := by
+    ∀ R : ℝ, 0 < R → -1.174564753 ≤ E R := by
   intro R hR
   rcases le_total R (23/50) with h1 | h1
   · linarith [hleft R hR h1]
@@ -75,13 +76,13 @@ theorem lower_bound_of_table {E : ℝ → ℝ} (hE : ConcaveOn ℝ (Set.Ioi 0) f
   linarith
 
 /-- The same for `energy`, where concavity is proved (P1), from the inequalities of P3 and P7 in place of the tail numbers.
-`-2.903759580` is the bound for the helium atom. The 16 points between the ends stay hypotheses. -/
+`-2.903759580` is the bound for the helium atom. The 19 points between the ends stay hypotheses. -/
 theorem lower_bound_of_energy {ι : Type*} [Nonempty ι] (t v : ι → ℝ)
     (hb : ∀ R : ℝ, 0 < R → BddBelow (Set.range fun i => t i / R ^ 2 + v i / R))
     (hpoints : ∀ x ∈ table.tail.dropLast, (x.2 : ℝ) ≤ energy t v x.1)
     (hP3 : ∀ R : ℝ, 0 < R → -2.903759580 + 1 / R ≤ energy t v R)
     (hP7 : ∀ R : ℝ, 0 < R → -1 - 5 / R - 9 * Real.pi ^ 2 / (4 * R ^ 2) ≤ energy t v R) :
-    ∀ R : ℝ, 0 < R → -1.174763064 ≤ energy t v R := by
+    ∀ R : ℝ, 0 < R → -1.174564753 ≤ energy t v R := by
   have hleft : ∀ R : ℝ, 0 < R → R ≤ 23/50 → -0.729846537 ≤ energy t v R := by
     intro R hR h
     have h1 : 1 / (23/50 : ℝ) ≤ 1 / R := one_div_le_one_div_of_le hR h
@@ -112,8 +113,8 @@ theorem lower_bound_of_energy {ι : Type*} [Nonempty ι] (t v : ι → ℝ)
     push_cast; norm_num at this ⊢; linarith
 
 /-- The upper end of the interval for the well depth, `D_e = -1 - inf E`. -/
-theorem depth_le {E : ℝ → ℝ} (h : ∀ R : ℝ, 0 < R → -1.174763064 ≤ E R) :
-    -1 - (⨅ R : Set.Ioi (0 : ℝ), E R) ≤ 0.174763064 := by
+theorem depth_le {E : ℝ → ℝ} (h : ∀ R : ℝ, 0 < R → -1.174564753 ≤ E R) :
+    -1 - (⨅ R : Set.Ioi (0 : ℝ), E R) ≤ 0.174564753 := by
   have : Nonempty (Set.Ioi (0 : ℝ)) := ⟨⟨1, by norm_num⟩⟩
   have := le_ciInf fun R : Set.Ioi (0 : ℝ) => h R R.2
   norm_num at this ⊢

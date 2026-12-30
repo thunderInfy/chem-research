@@ -1,6 +1,6 @@
 # The first argument in Lean: the well depth of H2
 
-`lean/` proves in Lean 4 the short steps of [`h2-well-depth.md`](h2-well-depth.md), section 1: P1 (concavity), P2 (chords), P5 (Temple's bound with a weaker repulsion), P7 (the bound at large distance, for smooth functions) and P8 (the whole half line). **The well depth itself is not proved in Lean.** The energy of H2 occurs as an integral over C¹ functions of compact support, not as an operator or its spectrum. The bounds at the 16 inner distances and at small R are hypotheses. They come from the Python checkers and from proofs on paper.
+`lean/` proves in Lean 4 the short steps of [`h2-well-depth.md`](h2-well-depth.md), section 1: P1 (concavity), P2 (chords), P5 (Temple's bound with a weaker repulsion), P7 (the bound at large distance, for smooth functions) and P8 (the whole half line). **The well depth itself is not proved in Lean.** The energy of H2 occurs as an integral over C¹ functions of compact support, not as an operator or its spectrum. The bounds at the 19 inner distances and at small R are hypotheses. They come from the Python checkers and from proofs on paper.
 
 ## What is proved
 
@@ -10,11 +10,11 @@ E stands for E₀(R); names are in the namespace `H2Depth`. No `sorry`, no `nati
 |---|---|---|---|
 | P1 | `concaveOn_iInf_affine`, `concaveOn_sq_mul_energy` | inf (t + Rv) over any nonempty family of real pairs (t, v) is concave on (0, ∞) if finite at every R > 0. So R² E(R) is concave for E(R) = inf (t/R² + v/R) | In the note the family is t = ⟨φ,Tφ⟩, v = ⟨φ,Vφ⟩ over unit φ in H¹. That E₀ has this form (unitary scaling) and is finite is not in Lean |
 | P2 | `chord_le`, `chordMin_isLeast` | If R² E(R) is concave, L₁ ≤ E(R₁), L₂ ≤ E(R₂), 0 < R₁ < R₂, then E(R) ≥ A/R² + B/R on [R₁, R₂]. The note's rule gives the least value of the right side there, in both cases | None. The estimate of the loss is left out |
-| P8 | `lower_bound_of_table` | R² E(R) concave, E ≥ the 18 numbers of the table in section 2, E ≥ −0.729846537 on (0, 0.46], E ≥ −1.171906897 on [33, ∞) ⇒ **E(R) ≥ −1.174763064 for every R > 0** | The printed 9 digits suffice; the Python checker uses longer fractions |
-| P8 | `lower_bound_of_energy` | The same for E = inf (t/R² + v/R), concavity now proved, from 16 points and the inequalities E ≥ −2.903759580 + 1/R (P3) and E ≥ −1 − 5/R − 9π²/(4R²) (P7). The two end numbers are derived, with Mathlib's bound for π | P3 and P7 are hypotheses here; for P7 see below |
-| end | `depth_le` | then −1 − inf E ≤ 0.174763064 | The lower end, 0.174473699, is not treated |
+| P8 | `lower_bound_of_table` | R² E(R) concave, E ≥ the 21 numbers of the table in section 2, E ≥ −0.729846537 on (0, 0.46], E ≥ −1.171906897 on [33, ∞) ⇒ **E(R) ≥ −1.174564753 for every R > 0** | The printed 9 digits suffice; the Python checker uses longer fractions |
+| P8 | `lower_bound_of_energy` | The same for E = inf (t/R² + v/R), concavity now proved, from 19 points and the inequalities E ≥ −2.903759580 + 1/R (P3) and E ≥ −1 − 5/R − 9π²/(4R²) (P7). The two end numbers are derived, with Mathlib's bound for π | P3 and P7 are hypotheses here; for P7 see below |
+| end | `depth_le` | then −1 − inf E ≤ 0.174564753 | The lower end, 0.174473699, is not treated |
 
-The table's arithmetic is in exact fractions, done by the kernel (`table_chordsAbove`, `decide +kernel`). `table_sharp`: −1.174763063 fails, so these chords give no better number with 9 digits. `tests/test_lean_table.py` compares the table in Lean with the note's: equal.
+The table's arithmetic is in exact fractions, done by the kernel (`table_chordsAbove`, `decide +kernel`). `table_sharp`: −1.174564752 fails, so these chords give no better number with 9 digits. `tests/test_lean_table.py` compares the table in Lean with the note's: equal. It failed when the note got three more distances (1.375, 1.425, 1.5), as it should; the table and the constant here were then brought up to date, and no proof had to change.
 
 **P7, the bound at large distance [proven in Lean for the functions named here].** φ and ψ are real C¹ functions with compact support on ℝ³ and on ℝ³ × ℝ³, e is a unit vector, the nuclei sit at ∓(D/2)e, λ ≥ 0 multiplies every Coulomb term, and 0 < w < D/2. All integrals are Lebesgue's, and those with 1/r are proved to be finite.
 
@@ -25,8 +25,8 @@ The table's arithmetic is in exact fractions, done by the kernel (`table_chordsA
 | `two_electrons` | kinetic energy + λ∫Vψ² ≥ −(λ² + 2λ/(D/2−w) + π²/(16w²) − λ/D) ∫ψ², V with the repulsion and 1/D |
 | `large_distance` | λ = 1, D = R, w = R/6: energy ≥ (−1 − 5/R − 9π²/(4R²)) ∫ψ² for every R > 0 |
 | `trial_large_distance`, `trial_bddBelow` | The same for `energy` of P1, with t and v the kinetic and Coulomb energy at distance 1 of unit functions ψ: `hP7` and `hb` of `lower_bound_of_energy` are now theorems for this family |
-| `trial_from_33` | This energy is ≥ −1.171906897 for all R ≥ 33, which is above −1.174763064 |
-| `lower_bound_of_trial` | This energy is ≥ −1.174763064 for every R > 0, **if** the 16 inner points and P3 hold for it |
+| `trial_from_33` | This energy is ≥ −1.171906897 for all R ≥ 33, which is above −1.174564753 |
+| `lower_bound_of_trial` | This energy is ≥ −1.174564753 for every R > 0, **if** the 19 inner points and P3 hold for it |
 
 The constants are the note's; nothing was weakened. Differences from the note:
 - *The functions.* The note has H¹, Lean has C¹ with compact support. That these are dense in H¹, and that the energy is continuous there (Hardy), so that both infima are E₀(R), is on paper. As the family is part of H¹, its infimum is at least E₀; without density a bound for it says nothing about E₀.
@@ -47,7 +47,7 @@ The task was the bounded or finite-dimensional case; this is more general, as V 
 
 **The hypotheses can be met.** `example_hypotheses`: t = a², v = 1 − 2a, a real, gives E = 1/R − 1 and satisfies those of `lower_bound_of_energy`. It is not H2 and only shows that they are consistent. `temple_example`: a case of P5 in the plane, with a nonzero residual. For P7: `Nonempty Trial` gives a unit function ψ from a smooth bump, its sections in x are functions φ, and `trial_example` gives e, λ, w and D. For `lower_bound_of_trial` we show no such thing: its two hypotheses are statements about H2 itself. We hold them to be true because of the checkers and P3; Lean does not know it.
 
-**Still taken on trust:** that the energy of the C¹ functions above has the infimum E₀(R) of the Hamiltonian (P0 and density in H¹); the scaling in P1; P3, P4, P6; the energies of H2+ and the count of levels behind ρ; the helium bound; all integrals, so the 16 bounds in the table. An error there would not show in Lean. No person outside the team has read the Lean statements.
+**Still taken on trust:** that the energy of the C¹ functions above has the infimum E₀(R) of the Hamiltonian (P0 and density in H¹); the scaling in P1; P3, P4, P6; the energies of H2+ and the count of levels behind ρ; the helium bound; all integrals, so the bounds at the 19 inner distances. An error there would not show in Lean. No person outside the team has read the Lean statements.
 
 ## Build and cost
 
@@ -57,7 +57,7 @@ The task was the bounded or finite-dimensional case; this is more general, as V 
     lake build --wfail
     lake env lean CheckAxioms.lean
 
-Lean 4.30.0-rc1 and Mathlib v4.30.0-rc1 are pinned, the commit in `lake-manifest.json`. Measured on 30 December 2026 in a fresh clone of the branch, these commands as printed, two cores of a shared machine with load about 12:
+Lean 4.30.0-rc1 and Mathlib v4.30.0-rc1 are pinned, the commit in `lake-manifest.json`. Measured on 30 December 2026 in a fresh clone of the branch, these commands as printed, two cores of a shared machine with load about 12, when the table still had 18 rows:
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Lean 4.30.0-rc1 and Mathlib v4.30.0-rc1 are pinned, the commit in `lake-manifest
 | the axioms of all 143 theorems in our files, `CheckAxioms.lean` | 18 s |
 | memory | 3.95 GB in the largest process, mapped files of Mathlib included |
 | disk | 3.8 GB in `lean/.lake`, 0.2 GB in `cache/`, not in git; the toolchain was installed already |
-| lines | 1278: P1 54, P2 148, P7 701, P8 170, P5 170, axioms 35 |
+| lines | 1279: P1 54, P2 148, P7 701, P8 171, P5 170, axioms 35 |
 | work | about half an hour of one AI agent for the first four files; P7 less than half an hour more, with the test and the workflow made in the same time |
 
 **What the rest would cost [our estimates].** Hours are of an AI agent. They assume that analysis goes several times slower per line than the algebra here, and can be wrong by a factor of 3.
