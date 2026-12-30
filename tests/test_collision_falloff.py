@@ -19,6 +19,7 @@ from chemcert import collision_total_check as total
 from chemcert import falloff
 from chemcert.collision_search import certify, witness
 from chemcert.collision_total import certify_bounded
+from chemcert.source import say
 
 LOW = "1E17 -1E0 250E0"  # E in kelvins
 TEMPERATURES = 300, 500, 1000, 2000, 2500
@@ -729,3 +730,19 @@ def test_forged_bounds_are_rejected(name, files, of_totals, tmp_path):
     (tmp_path / "forged.json").write_text(json.dumps(cert))
     _, _, problems, _ = total.check_all(tmp_path / "forged.json", *files)
     assert any(complaint in text for text in problems), problems
+
+
+def test_no_two_gases_look_alike_in_a_report(capsys):
+    """An escape character and the four characters that stand for it in a report. Only the first gas is a collider: the witness
+    holds for it, and k = 0 in the other."""
+    control, literal = "X\x1b", "X\\x1b"
+    lines = {}
+    for gas in (control, literal, "N2", "CH2(S)", '"N2"'):
+        found = [{"channels": ["8f"], "direction": "A+B(+M)=>D2(+M)", "reason": None,
+                  "at": {"1": {"T": "1000", "P": "1", "low": "2"}}}]
+        say(*single.witness_lines(found, gas, ["1"]))
+        lines[gas] = capsys.readouterr().out
+        assert lines[gas].count("\n") == 4
+    assert len(set(lines.values())) == len(lines)
+    assert '1 atm of "X\\u001b": k' in lines[control] and '1 atm of "X\\\\x1b": k' in lines[literal]
+    assert "in pure N2 at 1 atm" in lines["N2"] and "1 atm of CH2(S): k" in lines["CH2(S)"]

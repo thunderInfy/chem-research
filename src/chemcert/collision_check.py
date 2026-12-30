@@ -34,6 +34,7 @@ A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one
 and can only be REFUTED or UNKNOWN; see `AtPressure`."""
 import argparse
 import copy
+import json
 from collections import Counter
 from dataclasses import dataclass
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal
@@ -821,11 +822,18 @@ def count_lines(items, classes=CLASSES):
     return columns(rows)
 
 
+def quoted(name):
+    """A name for a report, so that no two names look alike: as it is if it has only visible ASCII characters without a quotation mark
+    or a backslash, otherwise as a JSON string in ASCII."""
+    plain_name = name and all("!" <= c <= "~" and c not in '"\\' for c in name)
+    return name if plain_name else json.dumps(name)
+
+
 def witness_lines(witnesses, gas, pressures):
     """The verdicts on falloff lines at a pressure, each REFUTED with its T, P and gas."""
     if not witnesses:
         return []
-    tried = ", ".join(pressures)
+    tried, gas = ", ".join(pressures), quoted(gas)
     lines = [f"Falloff lines at a pressure: {len(witnesses)} directions, in pure {gas} at {tried} atm. {WITNESS_CLAIM}",
              "A value at 100 atm or more is the one for an ideal gas."]
     for f in witnesses[0]["at"]:
