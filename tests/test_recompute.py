@@ -1,4 +1,5 @@
-"""experiments/survey1/compare_recompute.py: the author table against the numbers of another model, and that a wrong number is noticed."""
+"""experiments/survey1/compare_recompute.py: the author table against the numbers of another model, and that a wrong number is noticed.
+Also that the files of all three runs in recompute/ are those in their records."""
 import hashlib
 import json
 import sys
@@ -16,6 +17,7 @@ sys.path.remove(SURVEY)
 
 STORED = json.loads(table.STORED.read_text(encoding="utf-8"))
 MANIFEST = json.loads(second.MANIFEST.read_text(encoding="utf-8"))
+RUNS = "recompute", "recompute2", "recompute3"
 BUILT = table.build(STORED, {})
 KEY = "dlr", "498", "r"  # stored 27.2999 to 27.3 at 1000 K, printed >= 27.29, recomputed 27.3000
 
@@ -39,15 +41,47 @@ def test_the_one_value_that_rounds_to_another_cell_is_named_in_the_note():
     assert "it equals the cell in 54 of 55; not in DLR C1-C4 with chemiluminescence (Kathrotia et al.) 498r (2.73000e+01 against 27.2999 to 27.3, printed >= 27.29)." in text
 
 
-def test_the_files_are_those_of_the_run_and_the_raw_files_those_of_the_table():
-    def sha256(path):
-        return hashlib.sha256(path.read_bytes()).hexdigest()
-    inputs = {Path(f["path"]).name: f["sha256"] for f in MANIFEST["files"]}
-    assert inputs.pop(second.ROWS.name) == sha256(second.ROWS)
-    assert MANIFEST["output_sha256"] == sha256(second.RESULT)
-    assert MANIFEST["brief_sha256"] == sha256(second.FOLDER / "brief_recompute.md")
-    keys = {key for key, _, _ in second.blind()}
-    assert set(inputs.values()) == {x for key in keys for x in STORED["mechanisms"][key]["sha256"]}
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def differing(folder, run):
+    """What is not as in the record of a run: names of its files, and "raw" if its raw files are not those of the author table."""
+    record = json.loads((folder / f"{run}.csv.clean.json").read_text(encoding="utf-8"))
+    rows = folder / f"{run}_rows.csv"
+    raw = {Path(f["path"]).name: f["sha256"] for f in record["files"]}
+    recorded = {rows.name: raw.pop(rows.name), f"{run}.csv": record["output_sha256"], f"brief_{run}.md": record["brief_sha256"]}
+    key_of = {files[1]: key for key, files in second.MECHANISMS.items()}
+    keys = {key_of[row["reactions"]] for row in second.table(rows)}
+    same = set(raw.values()) == {x for key in keys for x in STORED["mechanisms"][key]["sha256"]}
+    return [name for name, value in recorded.items() if sha256(folder / name) != value] + ([] if same else ["raw"])
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_the_files_are_those_of_the_run_and_the_raw_files_those_of_the_table(run):
+    assert differing(second.FOLDER, run) == []
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_one_changed_byte_or_another_raw_file_is_noticed(run, tmp_path):
+    names = f"{run}_rows.csv", f"{run}.csv", f"brief_{run}.md"
+    record = f"{run}.csv.clean.json"
+    for name in (*names, record):
+        (tmp_path / name).write_bytes((second.FOLDER / name).read_bytes())
+    assert differing(tmp_path, run) == []
+    for name in names:
+        good = (tmp_path / name).read_bytes()
+        (tmp_path / name).write_bytes(bytes([good[0] ^ 1]) + good[1:])
+        assert differing(tmp_path, run) == [name]
+        (tmp_path / name).write_bytes(good)
+    changed_record = json.loads((tmp_path / record).read_text(encoding="utf-8"))
+    entry = next(f for f in changed_record["files"] if Path(f["path"]).name != names[0])
+    entry["sha256"] = "0" * 64
+    (tmp_path / record).write_text(json.dumps(changed_record), encoding="utf-8")
+    assert differing(tmp_path, run) == ["raw"]
+
+
+def test_the_readme_lists_every_file_with_its_sha256():
     readme = (second.FOLDER / "README.md").read_text(encoding="utf-8")
     for path in second.FOLDER.glob("*"):
         if path.is_file() and path not in (second.MANIFEST, second.FOLDER / "README.md"):

@@ -1,0 +1,2 @@
+id,reactions,thermo,transport,line,f/r,equation in the file,quantity,T1,T2,P atm
+1,CRECK_2003_TOT_HT.CKI,CRECK_2003_TOT_HT.CKT,CRECK_2003_TOT_HT.TRC,2770,r,O2+C6H6=HO2+C6H5,k,1000,500,

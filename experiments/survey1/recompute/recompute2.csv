@@ -1,0 +1,15 @@
+id,T,k,klim_min,klim_max,ratio_min,ratio_max,ratio_first,entries_A,entries_B,note
+1,300,2.7766912e+18,2.5134772e+14,2.6575836e+14,1.0448180e+04,1.1047211e+04,1.0750688e+04,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999
+1,500,6.3023314e+15,2.6852215e+14,2.8155479e+14,2.2384032e+01,2.3470434e+01,2.2840455e+01,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999
+2,300,8.6112798e+15,2.4517671e+14,3.3270984e+14,2.5882251e+01,3.5122748e+01,3.1423201e+01,3,3,81 transport combinations | atomic weights C=12.011 H=1.008
+2,500,2.2107162e+14,2.6215966e+14,3.4469824e+14,6.4134828e-01,8.4327092e-01,7.7865003e-01,3,3,81 transport combinations | atomic weights C=12.011 H=1.008
+3,300,5.1275033e+16,2.8084709e+14,3.2720797e+14,1.5670472e+02,1.8257277e+02,1.7201976e+02,3,2,36 transport combinations | atomic weights C=12.011 H=1.008
+3,500,2.1904293e+15,2.9219237e+14,3.3522252e+14,6.5342548e+00,7.4965317e+00,7.1728596e+00,3,2,36 transport combinations | atomic weights C=12.011 H=1.008
+4,300,1.9397516e+16,2.7426626e+14,3.1954080e+14,6.0704346e+01,7.0725125e+01,6.6637093e+01,3,2,36 transport combinations | atomic weights C=12.011 H=1.008
+4,500,5.2682819e+14,2.8534569e+14,3.2736755e+14,1.6092865e+00,1.8462805e+00,1.7665650e+00,3,2,36 transport combinations | atomic weights C=12.011 H=1.008
+5,300,3.4251087e+15,3.2243241e+14,3.2765978e+14,1.0453247e+01,1.0622718e+01,1.0504057e+01,3,2,36 transport combinations | atomic weights C=12.011 H=1.008 | standard concentration in mol/cm3
+5,500,3.3145440e+14,3.3177671e+14,3.3674433e+14,9.8429098e-01,9.9902855e-01,9.8786890e-01,3,2,36 transport combinations | atomic weights C=12.011 H=1.008 | standard concentration in mol/cm3
+6,300,1.1527004e+16,3.1519500e+14,3.7862794e+14,3.0444146e+01,3.6571026e+01,3.4184113e+01,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999 | standard concentration in mol/cm3
+6,500,5.4326935e+13,3.1590854e+14,3.7591350e+14,1.4451978e-01,1.7197045e-01,1.6227357e-01,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999 | standard concentration in mol/cm3
+7,300,2.0239839e+20,3.1519500e+14,3.7862794e+14,5.3455746e+05,6.4213707e+05,6.0022614e+05,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999 | standard concentration in mol/cm3
+7,500,1.7634396e+15,3.1590854e+14,3.7591350e+14,4.6910782e+00,5.5821207e+00,5.2673622e+00,3,3,81 transport combinations | atomic weights C=12.011 H=1.008 O=15.999 | standard concentration in mol/cm3
