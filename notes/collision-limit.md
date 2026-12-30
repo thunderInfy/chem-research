@@ -77,6 +77,52 @@ in the file says which one counts, so each number then has the widest of the pri
 is meant, and does not depend on their order. In the surveyed mechanisms two species that react have such entries: C5H4OH in JetSurF and C7H7
 in CRECK. The entry with the exact name counts, or else that of the one name that fits ignoring case; if several fit, there are no data.
 
+### Transport entries that differ: only REFUTED
+
+*Added on 30 December 2026, for the claim about one direction.*
+
+If a species has several transport entries with different values, nothing in the file says which one a program reads. A direction with
+such a reactant is compared with k_lim at the **largest sigma and the largest eps** among all entries of each reactant, also if the two
+numbers come from different entries. That k_lim is at least the k_lim of every entry and of every mix of them:
+
+1. Omega(x) = a x^-b + sum c exp(-d x), and all of a, b, c, d are positive, in both fits that we offer. Each term falls as x grows, so
+   Omega falls strictly for **every** x > 0, inside and outside the range of the fit. The formula that the checker evaluates has no other
+   term: no sine, no dipole, no polarizability. A test fails if a coefficient is not positive or if the checker evaluates another formula.
+2. eps = sqrt(eA eB) grows with eA and with eB, so x = T/eps falls and Omega(T/eps) grows.
+3. sigma^2 = ((sA + sB)/2)^2 grows with sA and with sB, as both are positive. The masses, T and the 1/2 for A = B have no transport number in
+   them.
+
+So replacing each of the numbers by its largest value cannot lower k_lim. This covers a program that takes the first entry, the last one,
+sigma from one and eps from another, or for A + A one entry for each molecule. A rate above F times this k_lim is above F times the limit for
+all of them: **REFUTED does not depend on which entry a program reads.** Within the digits, each number has the largest upper end of the
+intervals of all entries.
+
+The reverse does not work. A rate below this k_lim can be above that of an entry with smaller numbers. VERIFIED would need the smallest
+sigma and the smallest eps. We do not do that; the answer is then UNKNOWN with the reason "transport entries differ". The checker accepts no upper
+bound on k/k_lim for such a direction, and so no VERIFIED, whatever the certificate says. The ratio printed is a lower bound for every
+entry. The report prints all entries (line, eps, sigma) and the two numbers taken.
+
+- These directions still count under "not tested": they have no limit of their own.
+- If one of the entries is not positive or cannot be read, the species has no data, as before. A line that cannot be read counts for a species
+  if its first word is the name in any case. A name glued to the next number is not recognized; such a line is only listed as skipped.
+- For a falloff line only the printed kinf(T) is compared, not the rate at a pressure.
+- **The sum over all reactions of A + B is not covered.** A pair with such a species still gets no verdict there, with its reason.
+- The other fields of an entry (geometry index, dipole moment, polarizability, rotational relaxation number) are not used in our k_lim, so
+  it does not matter here whether they differ.
+
+**What we expect**, written down before the certified run. This is our estimate in floating point on a 50 K grid, 500-2000 K, for single directions and
+without PLOG rates. It is not a verdict.
+
+| Mechanism | directions left out | above k_lim for every entry |
+|---|---|---|
+| JetSurF 2.0 | 86 | 0 |
+| LLNL n-heptane 3.1 | 100 | 0 |
+| LLNL iso-octane | 196 | 0 |
+| AramcoMech 3.0 | 48 (7 PLOG) | 2: 5786f and 5791f, 1.23 at 500 K |
+| CRECK C1-C16 | 2783 (112 PLOG) | 4: 2770r 22.4, 3147r 6.53, 27284r 4.69, 3149r 1.61, all at 500 K |
+
+The PLOG numbers count sums of duplicate lines; as single lines they are 9 and 139.
+
 ### Falloff lines: what is tested
 
 *Added on 30 December 2026. This section is about the claim on the printed kinf(T), which is unchanged. The same certificates now
@@ -145,7 +191,8 @@ A direction here is a sum over duplicate lines. A run takes less than 20 s, and 
 | **total** | 86 | 10 | 1830 | 1179 or 1198 |
 
 The transport files of n-heptane and JetSurF give different numbers for 6 and 2 of the species used (C5H11-1, C5H11-2,
-C5H11-3, C4H6CHO1-43, C4H6CHO1-44, NC4H9COCH3; iC4H5, C4H6). We do not choose between them. Where the thermo file repeats
+C5H11-3, C4H6CHO1-43, C4H6CHO1-44, NC4H9COCH3; iC4H5, C4H6). We do not choose between them. Since 30 December 2026 such a direction
+can still be [REFUTED for all entries](#transport-entries-that-differ-only-refuted). Where the thermo file repeats
 a species we use the first entry. Four real entries of the JetSurF thermo file cannot be read in the CHEMKIN columns and
 are left out: C(S), HCCOH, lC6H9, cC6H9. The output lists all of this.
 

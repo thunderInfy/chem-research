@@ -143,10 +143,19 @@ def total_facts(sums, totals, singles):
                 (single[c]["high"] for c in i["channels"]), key=Fraction)} for i in items] for f, items in alone.items()}}
 
 
+def one_sided_facts(problem, items):
+    """The directions with a reactant whose transport entries differ, tested against the largest k_lim of any choice of entries. They
+    also count under "not tested". "above 10 k_lim" marks the rows that need a recomputation of their own."""
+    return {"directions": sum(len(d.channels) for d in problem.one_sided.values()), "tested": len(items), "verdicts": counted(items),
+            "exceeding": [{**row(i), "entries": i["entries"], "above 10 k_lim": Fraction(i["low"]) > 10}
+                          for i in sorted(items, key=lambda i: -Fraction(i["low"])) if i["verdicts"]["1"] == "REFUTED"]}
+
+
 def check_collisions(key, name, files):
     """One range: the singles, and the sums over all channels of a pair."""
-    accepted, witnesses, problems, problem = collision_check.check_all(OUT / f"{key}-{name}.json", *files)
-    if problems or len(accepted) != len(problem.directions) or len(witnesses) != len(problem.falloffs()):
+    accepted, witnesses, one_sided, problems, problem = collision_check.check_all(OUT / f"{key}-{name}.json", *files)
+    if problems or len(accepted) != len(problem.directions) or len(witnesses) != len(problem.falloffs()) \
+            or len(one_sided) != len(problem.one_sided):
         raise SystemExit(f"{key} {name}: {problems}")
     sums, bounded, problems, totals = collision_total_check.check_all(OUT / f"{key}-{name}-total.json", *files)
     if problems or len(sums) != len(totals.sums) or len(bounded) != len(totals.bounded):
@@ -161,6 +170,7 @@ def check_collisions(key, name, files):
             "thermo range": range_lines,
             "exceeding": [row(i) for i in sorted(accepted, key=lambda i: -Fraction(i["low"]))
                           if i["verdicts"]["1"] != "VERIFIED"],
+            "transport entries differ": one_sided_facts(problem, one_sided),
             "falloff at a pressure": {
                 "gas": bath(key), "tested": len(witnesses), "verdicts": counted(witnesses),
                 "no witness possible": {"+".join(i["channels"]): i["reason"] for i in witnesses if i["reason"]},

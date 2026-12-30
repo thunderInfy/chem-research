@@ -14,7 +14,8 @@ from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
 from chemcert.check import Rejected
 from chemcert.collision_check import (BATH, CLASSES, DEFINITION, HOTTEST, OMEGA, PLOG, PRESSURES, REVERSE, SIZES, Ratio, columns,
-                                      count_lines, hashes, input_lines, load, plain, sized, witness_lines)
+                                      count_lines, hashes, input_lines, load, one_sided_lines, plain, sized,
+                                      witness_lines)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
 from chemcert.source import Source, run, say
@@ -134,7 +135,7 @@ def main(argv=None):
     problem = load(*paths, *args.range, {"integral": args.integral, "half_for_identical": not args.no_half}, **reading)
     totals = collision_total_check.Totals(problem) if args.total else None
     say(*(collision_total_check.input_lines(totals) if totals else input_lines(problem)))
-    if not (totals.sums if totals else problem.directions):
+    if not (totals.sums if totals else problem.directions or problem.one_sided):
         say("", "UNKNOWN: there is no direction to test.")
         return 1
     factors = sorted(set(args.factor))
@@ -143,7 +144,9 @@ def main(argv=None):
         collision_total.print_report(result["items"], result["bounded"], totals, factors, args.top, print_missed)
     else:
         result = certificate(problem, factors, args.bath, args.pressures)
-        print_report(result["items"], problem, args.top)
+        if result["items"]:
+            print_report(result["items"], problem, args.top)
+        say("", *one_sided_lines(result["one_sided"], problem))
         say("", *witness_lines(result["witnesses"], args.bath, args.pressures, problem.only_colliders()))
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data. For a "
@@ -157,7 +160,8 @@ def main(argv=None):
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({**result, **hashes(*paths), "reading": reading}, separators=(",", ":")) + "\n",
                             encoding="utf-8")
-        say("", f"Certificate for {len(result['items']) + len(result.get('bounded', ()))} {'sums' if totals else 'directions'} written to {args.out}")
+        count = sum(len(result.get(name, ())) for name in ("items", "bounded", "one_sided"))
+        say("", f"Certificate for {count} {'sums' if totals else 'directions'} written to {args.out}")
     return 0
 
 

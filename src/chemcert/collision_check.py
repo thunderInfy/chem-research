@@ -32,7 +32,21 @@ below Tmid are used up to Tmid, and those above from Tmid on, so both limits cou
 also if the range starts there. low = 0 says that nothing is proved from below: the sum of the lines can then be negative.
 
 A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. One point (T, P) refutes it. It
-can only be REFUTED or UNKNOWN; see `AtPressure`."""
+can only be REFUTED or UNKNOWN; see `AtPressure`.
+
+A reactant can have several transport entries with different values, and nothing says which one a program reads. Such a direction
+is compared with k_lim at the largest sigma and the largest eps among all entries of each reactant, also if they come from different
+entries. No choice of entries has a larger k_lim. Proof, for positive sigma and eps and T > 0:
+  1. Omega(x) = a x^-b + sum c exp(-d x) falls strictly for every x > 0, in the range of the fit and outside, because a, b, every c
+     and every d in OMEGA are positive, so each term falls. There is no other term here: no sine, no dipole, no polarizability.
+  2. x = T/eps with eps = sqrt(eA eB) falls as eA or eB grows, so Omega(T/eps) grows with each of them.
+  3. sigma^2 = ((sA + sB)/2)^2 grows with sA and with sB. The rest of k_lim, N_A sqrt(8 pi kB T/mu) and the 1/2 for A = B, has no
+     transport number in it.
+So replacing each of the four numbers by its largest value cannot lower k_lim. A program that takes one entry, or sigma from one and
+eps from another, or for A = B one entry for each molecule, makes one of these choices. So k > F k_lim here gives k > F k_lim for every
+choice, and REFUTED holds for all. k <= F k_lim here says nothing about an entry with a smaller k_lim: VERIFIED would need the smallest
+of both. Such an item therefore has no upper bound and is REFUTED or UNKNOWN; see `Problem.one_sided`, `Ratio.at_most` and
+`verify_one_sided`."""
 import argparse
 import copy
 import json
@@ -53,7 +67,7 @@ with imports(__name__):
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
     from chemcert.reader import read_thermo
-    from chemcert.transport import ATOMIC_WEIGHTS, transport_of
+    from chemcert.transport import ATOMIC_WEIGHTS, DIFFER, transport_of
 
 AVOGADRO = Fraction("6.02214076e23")
 REVERSE = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"  # for a falloff line; the claims use it too
@@ -108,6 +122,13 @@ THERMO_RANGE = "the thermo data do not cover the range"
 NO_WEIGHT = "a reactant contains an element without an atomic weight in our table"
 NO_MASS = "the mass of a reactant is not positive"
 TRANSPORT = "transport data of a reactant: "
+ENTRIES_DIFFER = "transport entries differ"  # why an item of Problem.one_sided is UNKNOWN
+ONE_SIDED = (
+    "k_lim is taken with the largest sigma and the largest eps among all transport entries of each reactant, also if they come from "
+    "different entries. It grows with both, so it is at least the k_lim of every entry and of every mix of them. REFUTED therefore holds "
+    "for every entry and every mix, and does not depend on which one a program reads. The ratio printed is a lower bound for every one "
+    "of them. No upper bound is given and nothing is VERIFIED, because that would need the smallest of both; otherwise the answer is "
+    f"UNKNOWN: {ENTRIES_DIFFER}.")
 
 
 PLOG_LABEL = ("M on both sides of a PLOG line (tested here: {}) is a label, not a factor: k is the table's rate, not multiplied "
@@ -125,8 +146,10 @@ def assumptions(definition, energy_unit, labelled=()):
             half,
             "sigma is the arithmetic mean and eps the geometric mean of the two species, also for polar molecules.",
             "Transport data: a species takes the entries with its exact name, otherwise those of the one name that fits ignoring case. "
-            "If several names fit, or the entries differ in value, it has none. Of entries with equal values and different "
-            "printed digits, the widest interval of each number counts within the digits.",
+            "If several names fit, it has none. If its entries differ in value, no sum over all reactions of a pair is tested, and a single "
+            "direction only against an upper bound of k_lim, with the largest sigma and the largest eps of the entries. That gives REFUTED or "
+            "UNKNOWN, never VERIFIED. If one of entries that differ is not positive or cannot be read, the species has none. Of several "
+            "entries, the widest interval of each number counts within the digits.",
             "k_lim is a model of Lennard-Jones collisions, not a law of nature: a true capture rate can be larger.",
             "k is the sum of the channels listed.",
             KINF,
@@ -326,11 +349,13 @@ class Ratio:
     def __init__(self, direction, problem):
         self.direction, self.problem = direction, problem
         a, b = direction.reactants
-        self.pair = [problem.transport.find(name)[0] for name in (a, b)]
+        self.entries = [problem.transport.all_of(name)[0] for name in (a, b)]
+        self.one_sided = any(problem.transport.entries_of(name)[1] for name in (a, b))  # the values of the entries differ
         masses = [problem.mass(name) for name in (a, b)]
         self.mass = masses[0] * masses[1] / (masses[0] + masses[1])
         self.factor = Fraction(1, 2) if a == b and problem.definition["half_for_identical"] else Fraction(1)
-        self.limit = self._limit([x.sigma.value for x in self.pair], [x.eps.value for x in self.pair])
+        self.limit = self._limit(*([max(getattr(x, number).value for x in found) for found in self.entries]
+                                   for number in ("sigma", "eps")))  # the largest of any choice, see the head of this file
         thermal = {name for channel in direction.channels for name in channel.nu or ()}
         self.tmid = {name: problem.thermo.species[name].tmid.value for name in sorted(thermal)}
         self._terms = {}
@@ -375,6 +400,7 @@ class Ratio:
 
     def at_most(self, bound, a, b):
         """True only if k/k_lim <= bound certainly holds on all of [a, b], for the data on that side of every Tmid."""
+        require(not self.one_sided, f"{ENTRIES_DIFFER}, so no upper bound of k/k_lim can be shown")
         terms, middle, t = self.terms(a, b), (a + b) / 2, ball(a).union(ball(b))
         point, log_middle, step = ball(middle), ball(middle).log(), t - ball(middle)
         limit, limit_slope = self.limit.log(point, log_middle), self.limit.slope(t)
@@ -393,10 +419,9 @@ class Ratio:
 
     def within_digits(self, t):
         """Ball whose values are below ln(k/k_lim) at t for all numbers that round to the printed digits, or None.
-        k_lim grows with sigma and, because Omega falls with T/eps, with eps. Of several transport entries with equal values
-        each number has the widest interval: whichever entry counts, its numbers are in there."""
-        entries = [self.problem.transport.entries_of(name)[0] for name in self.direction.reactants]
-        limit = self._limit(*([max(interval(getattr(x, number), "nearest", False)[1] for x in found) for found in entries]
+        k_lim grows with sigma and, because Omega falls with T/eps, with eps. Of several transport entries, with
+        equal values or not, each number has the widest interval: whichever entry counts, its numbers are in there."""
+        limit = self._limit(*([max(interval(getattr(x, number), "nearest", False)[1] for x in found) for found in self.entries]
                               for number in ("sigma", "eps")))
         point, log_t = ball(t), log_ball(t)
         terms = []
@@ -482,17 +507,30 @@ class Problem:
                 and isinstance(self.definition["half_for_identical"], bool), "unknown definition of k_lim")
         self.kelvin = ENERGY_IN_KELVIN[mechanism.energy_unit]
         self.excluded = []  # (line, "f" or "r", equation, reason)
-        groups = {}
+        groups, one_sided = {}, {}
         for r in mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
-                reason = self._reason(r, kind, rate, left)
+                reason, chosen = self._reason(r, kind, rate, left), groups
                 if reason:
                     self.excluded.append((r.line, way, r.equation, reason))
-                    continue
+                    if reason != TRANSPORT + DIFFER or self._reason(r, kind, rate, left, transport.all_of):
+                        continue
+                    chosen = one_sided
                 form = PLOG if is_plog(r) else r.falloff
                 key = tuple(sorted(left.items())), tuple(sorted(right.items())), form
-                groups.setdefault(key, []).append(channel(r, way, kind, rate))
-        self.directions = {}
+                chosen.setdefault(key, []).append(channel(r, way, kind, rate))
+        self.directions = self._directions(groups)
+        # With a reactant whose transport entries differ. They stay in `excluded`: only an upper bound of their k_lim is known.
+        self.one_sided = self._directions(one_sided)
+
+        with_m = {str(r.line) for r in mechanism.reactions if is_plog(r) and "M" in r.left}
+        self.labelled = tuple(c.name for d in (*self.directions.values(), *self.one_sided.values()) for c in d.channels
+                              if c.name[:-1] in with_m)
+
+    @staticmethod
+    def _directions(groups):
+        """{name: Direction}. groups: {(left side, right side, form of the rate): channels}."""
+        found = {}
         for (left, right, form), channels in groups.items():
             kinds, falloff = {c.kind for c in channels}, form is True
             kind = PLOG if form == PLOG else HIGH_PRESSURE if falloff else kinds.pop() if len(kinds) == 1 else MIXED
@@ -501,13 +539,12 @@ class Problem:
             label = "=>".join("+".join((f"{v} " if v != 1 else "") + n for n, v in side) + tail
                               for side in (left, right))
             direction = Direction(label, reactants, kind, tuple(channels))
-            self.directions[direction.name] = direction
+            found[direction.name] = direction
+        return found
 
-        with_m = {str(r.line) for r in mechanism.reactions if is_plog(r) and "M" in r.left}
-        self.labelled = tuple(c.name for d in self.directions.values() for c in d.channels if c.name[:-1] in with_m)
-
-    def _reason(self, r, kind, rate, left):
-        """Why this direction is not tested, or None. left: its reactants."""
+    def _reason(self, r, kind, rate, left, look_up=None):
+        """Why this direction is not tested, or None. left: its reactants. look_up: of transport data, if not Transport.find."""
+        look_up = look_up or self.transport.find
         if kind == THERMAL and r.arrow == "=>":
             return NO_REVERSE
         keywords = set(r.keywords)
@@ -550,7 +587,7 @@ class Problem:
                 return NO_WEIGHT
             if mass <= 0:  # a card with negative counts; the reduced mass alone would not show it
                 return NO_MASS
-            missing = self.transport.find(name)[1]
+            missing = look_up(name)[1]
             if missing:
                 return TRANSPORT + missing
         return fault
@@ -597,12 +634,13 @@ class Problem:
         return {c.name: of_line[c.name[:-1]] for direction in self.falloffs().values() for c in direction.channels
                 if c.kind != EXPLICIT and c.name[:-1] in of_line}
 
-    def outside_fit(self):
-        """Names of the directions for which T/eps leaves the range of the fit of Omega somewhere."""
+    def outside_fit(self, directions=None):
+        """Names of the directions for which T/eps leaves the range of the fit of Omega somewhere, for one of the entries at least.
+        directions: by name, if not those with a k_lim of their own."""
         found = []
-        for name, direction in self.directions.items():
-            a, b = (self.transport.find(reactant)[0].eps.value for reactant in direction.reactants)
-            if self.first**2 < FIT_RANGE[0]**2 * a * b or self.last**2 > FIT_RANGE[1]**2 * a * b:
+        for name, direction in (self.directions if directions is None else directions).items():
+            a, b = ([x.eps.value for x in self.transport.all_of(reactant)[0]] for reactant in direction.reactants)
+            if self.first**2 < FIT_RANGE[0]**2 * max(a) * max(b) or self.last**2 > FIT_RANGE[1]**2 * min(a) * min(b):
                 found.append(name)
         return found
 
@@ -666,6 +704,22 @@ def verify(item, direction, problem, factors):
             require(direction.defined_at(pressure, t, problem.kelvin, COMPATIBLE), f"within the digits, {undefined}")
             value = ratio.within_digits(t)
             require(value is not None and value >= log_ball(low), "within the digits k/k_lim can be below the bound")
+
+
+def entries_text(direction, problem):
+    """Every transport entry of each reactant as printed, for an item of Problem.one_sided."""
+    return {name: [{"line": x.line, "eps": x.eps.text, "sigma": x.sigma.text} for x in problem.transport.all_of(name)[0]]
+            for name in direction.reactants}
+
+
+def verify_one_sided(item, direction, problem, factors):
+    """The same as verify, for a direction with a reactant whose transport entries differ. Its low is for the largest k_lim of any choice
+    of entries. An upper bound for that one would not hold for the others, so none is accepted, and with it no VERIFIED."""
+    require(item["high"] is None and item["nodes"] is None, f"{ENTRIES_DIFFER}, so there can be no upper bound")
+    require("VERIFIED" not in item["verdicts"].values(), f"{ENTRIES_DIFFER}, so nothing can be VERIFIED")
+    require(item["entries"] == entries_text(direction, problem), "the transport entries are not those of the file")
+    verify(item, direction, problem, factors)
+    require(item["reason"] == (ENTRIES_DIFFER if "UNKNOWN" in item["verdicts"].values() else None), "wrong reason for UNKNOWN")
 
 
 def verify_slices(item, direction, problem, high, ratio=Ratio):
@@ -742,16 +796,16 @@ SIZES = Fraction(1, 10**100), 10**100  # of a factor and of a pressure in atm, f
 
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
-    accepted, _, problems, problem = check_all(certificate_path, *paths)
+    accepted, _, _, problems, problem = check_all(certificate_path, *paths)
     return accepted, problems, problem
 
 
 def check_all(certificate_path, *paths):
-    """Return (accepted items, accepted witness items, list of problems, Problem or None)."""
+    """Return (accepted items, accepted witness items, accepted items of Problem.one_sided, list of problems, Problem or None)."""
     try:
         cert = read_certificate(certificate_path)
         problem, factors = check_header(cert, paths, CLAIM, assumptions)
-        items, witnesses = by_channels(cert["items"]), by_channels(cert["witnesses"])
+        items, witnesses, one_sided = (by_channels(cert[name]) for name in ("items", "witnesses", "one_sided"))
         require(cert["witness_claim"] == WITNESS_CLAIM, "unknown claim about falloff lines at a pressure")
         gas, pressures = cert["gas"], cert["pressures"]
         require(type(gas) is str, "the gas is not a string")
@@ -761,11 +815,13 @@ def check_all(certificate_path, *paths):
     except InputError:  # the certificate is for this file, and the file cannot be used: exit code 2, see chemcert.source.run
         raise
     except (Rejected, *MALFORMED) as err:
-        return [], [], [f"certificate: {type(err).__name__}: {err}"], None
+        return [], [], [], [f"certificate: {type(err).__name__}: {err}"], None
     accepted, problems = check_items(items, problem.directions, problem, factors, verify)
+    refutable, others = check_items(one_sided, problem.one_sided, problem, factors, verify_one_sided)
     witnessed, more = check_items(witnesses, problem.falloffs(), problem, factors,
                                   lambda *args: verify_witness(*args, gas, pressures))
-    return accepted, witnessed, problems + [f"at a pressure: {text}" for text in more], problem
+    problems += [f"{ENTRIES_DIFFER}: {text}" for text in others] + [f"at a pressure: {text}" for text in more]
+    return accepted, witnessed, refutable, problems, problem
 
 
 def read_certificate(path):
@@ -901,6 +957,44 @@ def witness_lines(witnesses, gas, pressures, colliders):
     return lines
 
 
+def entries_line(name, transport):
+    """All transport entries of a species and the numbers taken from them, for a report."""
+    found = transport.all_of(name)[0]
+    eps, sigma = (max((getattr(x, number) for x in found), key=lambda x: x.value).text for number in ("eps", "sigma"))
+    lines = {}
+    for x in found:
+        lines.setdefault(f"eps = {x.eps.text}, sigma = {x.sigma.text}", []).append(str(x.line))
+    return (f"{quoted(name)}: " + "; ".join(f"line{'s' if len(at) > 1 else ''} {', '.join(at)}: {text}" for text, at in lines.items())
+            + f". Taken: eps = {eps} K, sigma = {sigma} Angstrom")
+
+
+def one_sided_lines(items, problem):
+    """The verdicts on directions with a reactant whose transport entries differ."""
+    if not items:
+        return []
+    directions, transport = problem.one_sided, problem.transport
+    lines = [f"Directions with a reactant whose transport entries differ: {sum(len(d.channels) for d in directions.values())}, as "
+             f"{len(directions)} sums. They also count as not tested, for they have no k_lim of their own. {ONE_SIDED} A falloff line "
+             "counts here with its printed kinf(T) only, not at a pressure."]
+    outside = problem.outside_fit(directions)
+    if outside:
+        lines.append(f"  {len(outside)} of these sums use the fit of Omega outside {float(FIT_RANGE[0]):g} <= T/eps <= "
+                     f"{float(FIT_RANGE[1]):g} somewhere in the range, for at least one of the entries")
+    for f in items[0]["verdicts"]:
+        refuted = sum(item["verdicts"][f] == "REFUTED" for item in items)
+        lines.append(f"  F = {f}: {refuted} REFUTED, {len(items) - refuted} UNKNOWN ({ENTRIES_DIFFER})")
+    for item in sorted(items, key=lambda item: -Fraction(item["low"])):
+        factors = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
+        if factors:
+            digits, pressure = item["within_digits"], f", {item['P']} atm" if "P" in item else ""
+            lines.append(f"  REFUTED at F = {', '.join(factors)} for every entry and every mix: {'+'.join(item['channels'])}: "
+                         f"{item['direction']} [{item['class']}] at {plain(item['T'])} K{pressure}: k/k_lim at least {item['low']}, within the "
+                         f"digits at least {digits['low']}, a lower bound for every one of them")
+            lines += [f"    {entries_line(name, transport)}" for name in item["entries"]]
+    names = dict.fromkeys(name for d in directions.values() for name in d.reactants if transport.entries_of(name)[1])
+    return lines + ["  The species whose entries differ:"] + [f"    {entries_line(name, transport)}" for name in names]
+
+
 def basis_lines(cert, problem, assumed):
     """What the verdicts rest on: the range, the factors, how the files are read, k_lim and the other assumptions."""
     lines = [f"Range {problem.first} to {problem.last} K, F = {', '.join(str(Fraction(x)) for x in cert['factors'])}",
@@ -932,6 +1026,10 @@ def input_lines(problem):
                  f"{len(problem.directions)} sums; {len(problem.excluded)} not tested:")
     lines += [f"  {count:5d}  {reason}"
               for reason, count in Counter(reason for *_, reason in problem.excluded).most_common()]
+    if problem.one_sided:
+        lines.append(f"Of these, {sum(len(d.channels) for d in problem.one_sided.values())} directions, as {len(problem.one_sided)} sums, have "
+                     f"a reactant with {DIFFER}. The check of single directions can refute them for all entries; a sum over all reactions "
+                     "of the pair is not tested")
     lines += [f"{name}: {problem.directions[name].label} adds the lines with the colliders {', '.join(colliders)}"
               for name, colliders in problem.several_colliders().items()]
     return lines
@@ -948,13 +1046,13 @@ def main():
     for name in ("certificate", "reactions", "thermo", "transport"):
         parser.add_argument(name, type=Source.read)
     args = parser.parse_args()
-    accepted, witnesses, problems, problem = check_all(args.certificate, args.reactions, args.thermo, args.transport)
+    accepted, witnesses, one_sided, problems, problem = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
         say(f"REJECTED {text}")
     if not problems:
         cert = read_certificate(args.certificate)
         say(*basis_lines(cert, problem, assumptions), *input_lines(problem), *count_lines(accepted),
-            *witness_lines(witnesses, cert["gas"], cert["pressures"], problem.only_colliders()))
+            *one_sided_lines(one_sided, problem), *witness_lines(witnesses, cert["gas"], cert["pressures"], problem.only_colliders()))
     say(outcome(problems))
     return 1 if problems else 0
 

@@ -264,6 +264,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
 - **Read by:** the checker was read three times, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. In the third reading it could run the checkers, and it found no false verdict for a species with one transport entry and a positive mass. The repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
+- **Transport entries that differ:** a direction with such a reactant is REFUTED or UNKNOWN, never VERIFIED. k_lim is then taken with the largest sigma and the largest eps of all entries, which is an upper bound for every entry and every mix, because Omega falls with T/eps for every T/eps > 0 ([the argument](collision-limit.md#transport-entries-that-differ-only-refuted)). The checker prints all entries and accepts no upper bound of k/k_lim there. This rule is newer than the readings above; only we have reviewed it.
 - **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
 
 ### A falloff rate at one pressure above the collision limit
@@ -285,7 +286,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 - **Names in the code:** `the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, in reverse the printed REV rate if there is one, otherwise kinf/Kc, and each PLOG line at its highest printed pressure`
 - **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
-- **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only. A pair with a species whose transport entries differ gets no verdict.
 - **Program:** `src/chemcert/collision_total_check.py`; [how to run it](collision-limit.md#commands)
 - **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`

@@ -6,8 +6,8 @@ from fractions import Fraction
 
 import numpy as np
 
-from chemcert.collision_check import (BATH, CLAIM, COMPATIBLE, PRESSURES, PRINTED, WITNESS_CLAIM, AtPressure, Direction, Ratio,
-                                      assumptions, sum_of_rates, verdict)
+from chemcert.collision_check import (BATH, CLAIM, COMPATIBLE, ENTRIES_DIFFER, PRESSURES, PRINTED, WITNESS_CLAIM, AtPressure,
+                                      Direction, Ratio, assumptions, entries_text, sum_of_rates, verdict)
 from chemcert.falloff import Undefined
 from chemcert.outward import below
 
@@ -178,11 +178,11 @@ def enclose(ratios, parts, start, tolerance, factors, name):
     return high, nodes
 
 
-def certify(direction, problem, factors):
-    """The item for one direction."""
+def certify(direction, problem, factors, one_sided=False):
+    """The item for one direction. one_sided: without an upper bound, see certify_one_sided."""
     at, doubtful = direction.slices(), direction.doubtful()
-    positive, not_positive = signs(doubtful, problem)
-    bounded = set(positive) == set(doubtful)
+    positive, not_positive = ({}, {}) if one_sided else signs(doubtful, problem)
+    bounded = not one_sided and set(positive) == set(doubtful)
     ratios = {text: Ratio(d, problem) for text, (d, _) in at.items()}
     parts = segments(next(iter(ratios.values())), problem.first, problem.last)
 
@@ -219,7 +219,14 @@ def certify(direction, problem, factors):
             "within_digits": digits}
     if direction.plog():
         return {**item, "P": pressure, "nodes": nodes, "positive": positive, "not_positive": not_positive}
-    return {**item, "nodes": nodes[None]}
+    return {**item, "nodes": nodes and nodes[None]}
+
+
+def certify_one_sided(direction, problem, factors):
+    """The item for a direction of Problem.one_sided: a lower bound for all transport entries of its reactants."""
+    item = certify(direction, problem, factors, one_sided=True)
+    return {**item, "entries": entries_text(direction, problem),
+            "reason": ENTRIES_DIFFER if "UNKNOWN" in item["verdicts"].values() else None}
 
 
 def witness(direction, problem, factors, gas, pressures):
@@ -245,5 +252,6 @@ def certificate(problem, factors, gas=BATH, pressures=PRESSURES):
             "definition": problem.definition,
             "assumptions": assumptions(problem.definition, problem.mechanism.energy_unit, problem.labelled),
             "items": [certify(direction, problem, factors) for direction in problem.directions.values()],
+            "one_sided": [certify_one_sided(direction, problem, factors) for direction in problem.one_sided.values()],
             "witness_claim": WITNESS_CLAIM, "gas": gas, "pressures": list(pressures),
             "witnesses": [witness(d, problem, factors, gas, pressures) for d in problem.falloffs().values()]}

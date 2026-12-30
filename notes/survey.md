@@ -91,7 +91,8 @@ rounds to the printed digits. They hold for the numbers as printed.
 - **A = 0.** The LLNL files switch a printed reverse rate off this way.
 - **No thermo data.** HCCOH in JetSurF 2.0, see below. **Other rate form.** The line with a photon (`HV`) in Galway 2013.
 - **Transport entries that differ.** A species with several different entries is not tested, since the format does not say
-  which one holds. For thermo data the format does (the first entry), and we follow it.
+  which one holds. For thermo data the format does (the first entry), and we follow it. Since 30 December 2026 the checker can refute such
+  a direction [for all entries at once](collision-limit.md#transport-entries-that-differ-only-refuted). The tables here were made before that.
 
 ## Sums over all channels of a pair, 500-2000 K
 

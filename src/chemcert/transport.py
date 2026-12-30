@@ -18,6 +18,9 @@ ATOMIC_WEIGHTS = {symbol: Fraction(value) for symbol, value in {
     "I": "126.90"}.items()}
 
 
+DIFFER = "several transport entries that differ"
+
+
 @dataclass(frozen=True)
 class LennardJones:
     line: int
@@ -27,11 +30,13 @@ class LennardJones:
 
 class Transport:
     """Names are matched exactly, or else ignoring case if only one name fits. A species for which several names fit, or with
-    several entries of different value, has no data that count. Entries of one name with equal values can differ in the digits
-    printed. Nothing says which of them counts, so what is claimed within the digits must hold for each: see entries_of."""
+    several entries of different value, has no data that count: see entries_of. What holds for every entry can still be said: see
+    all_of. Entries of one name with equal values can differ in the digits printed. Nothing says which of them counts, so what is
+    claimed within the digits must hold for each. skipped: the first words of the lines that could not be read."""
 
-    def __init__(self, entries, remarks=()):
+    def __init__(self, entries, remarks=(), skipped=()):
         self.entries, self.remarks = entries, tuple(remarks)  # name -> list of LennardJones
+        self._skipped = {name.upper() for name in skipped}
         self._folded = {}
         for name in entries:
             self._folded.setdefault(name.upper(), []).append(name)
@@ -49,9 +54,20 @@ class Transport:
             return [], "several names fit"
         found = self.entries[names[0]]
         if len({(e.eps.value, e.sigma.value) for e in found}) > 1:
-            return [], "several transport entries that differ"
+            return [], DIFFER
         if found[0].eps.value <= 0 or found[0].sigma.value <= 0:
             return [], "eps or sigma is not positive"
+        return found, None
+
+    def all_of(self, name):
+        """([LennardJones, ...], None), every entry of the species, whose values may differ, or ([], reason). If they differ, each must
+        be positive, and no skipped line may begin with this name in any case: it could be one more entry."""
+        found, reason = self.entries_of(name)
+        if reason != DIFFER:
+            return found, reason
+        found = self.entries[self._names(name)[0]]
+        if name.upper() in self._skipped or any(e.eps.value <= 0 or e.sigma.value <= 0 for e in found):
+            return [], DIFFER
         return found, None
 
     def find(self, name):
@@ -74,7 +90,7 @@ def transport_of(source):
 def read_transport(text):
     """Reads up to END. A line that is not an entry is skipped and listed: some files hold notes between the entries. A
     species whose entry was skipped has no transport data, so nothing is claimed about it."""
-    entries, skipped, lines = {}, [], list(_lines(text))
+    entries, skipped, lines = {}, {}, list(_lines(text))  # skipped: {line: first word}
     starts = [i for i, (_, content) in enumerate(lines)
               if content.upper().split() in (["TRANSPORT"], ["TRANSPORT", "ALL"])]
     if len(starts) > 1:
@@ -94,7 +110,7 @@ def read_transport(text):
         if valid:
             entries.setdefault(name, []).append(LennardJones(line, eps, sigma))
         else:
-            skipped.append(line)
+            skipped[line] = name
     remarks = [f"{len(skipped)} lines are not transport entries and were skipped: "
                f"{_listed([str(k) for k in skipped])}"] if skipped else []
     repeated = [n for n, found in entries.items() if len(found) > 1]
@@ -104,4 +120,4 @@ def read_transport(text):
                        f"with different eps or sigma: {_listed(differ) or 'none'}")
     if not starts:  # with a TRANSPORT line, the rest of the file is other sections
         remarks += _outside(after_end, "after the END of the transport entries")
-    return Transport(entries, remarks)
+    return Transport(entries, remarks, skipped.values())
