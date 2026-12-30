@@ -132,4 +132,5 @@ def test_a_killed_case_is_not_the_same(tmp_path, monkeypatch, function, number, 
     assert process.returncode == 1, process.stderr
     assert ["killed", "same"] not in lines and not state.exists()
     assert ["killed", "FAILED"] in lines and "Traceback" not in process.stderr
-    assert [line for line in lines if line[0] in ("good", "later")] == [["good", "same"], ["later", "same"]]
+    # one line each, in the order in which the cases finish, which is not fixed with 2 jobs
+    assert sorted(line for line in lines if line[0] in ("good", "later")) == [["good", "same"], ["later", "same"]]
