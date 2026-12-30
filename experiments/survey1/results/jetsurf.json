@@ -2608,7 +2608,9 @@
       "the thermo data do not cover the range": 4
      }
     },
-    "REFUTED, not for the total": [],
+    "REFUTED, not for the total": [
+     "C5H5 + OH"
+    ],
     "[M] -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [

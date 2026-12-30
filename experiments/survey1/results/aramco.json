@@ -4667,7 +4667,12 @@
       "falloff, vanishes as [M] -> 0": 1
      }
     },
-    "REFUTED, not for the total": [],
+    "REFUTED, not for the total": [
+     "C4H71-3 + HO2",
+     "C4H7O2-1 + OH",
+     "C4H5-N + OH",
+     "C4H5-I + HO2"
+    ],
     "[M] -> 0, REFUTED only above the lowest P": [],
     "REFUTED only as a sum": {
      "1": [

@@ -235,8 +235,12 @@ line 1963). We accept only blanks between numbers and do not guess, so the pair 
 names the line and the number. Read as the four numbers 0.902, 696, 358 and 3856, the line would vanish, on both ranges.
 All other LOW and TROE data in the four files can be read, and there is no SRI, HIGH or PLOG.
 
-"No left-out rate is negative" means that no printed A is, and that all auxiliary numbers can be read; the certificate
-states it. This held for every pair here except H + o-C6H4, which is VERIFIED at every F, so no REFUTED depends on it.
+"No left-out rate is negative" means that every left-out rate is proved to be defined and not negative on the whole range;
+the certificate states it. In these four files it fails for one REFUTED sum: JetSurF C5H5+OH on 300-2500 K (F = 1). There 2012r,
+C5H5+OH=>C5H6+O, is left out, and the thermo data of C5H5 end at 2000 K. So this REFUTED is certified for the listed channels
+only. The excess is at 300 K, where all these data are defined and 2012r is positive, so the total exceeds k_lim there too; this last
+step is an argument of ours and not part of the certificate. Until 30 December 2026 the certificate tested only the signs of
+the printed numbers, and this note said that no REFUTED depends on it.
 
 **Why "incomplete" matters.** For JetSurF H + C5H5O(2,4) on 300-2500 K the only listed channel is 2052f. It is at most
 0.108 k_lim, so the pair is VERIFIED at F = 1. But 2035r, C5H5O(2,4)+H=>C5H5+OH, is left out, because the thermo data of
