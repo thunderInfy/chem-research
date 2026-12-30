@@ -8,7 +8,7 @@ from test_collision import TRANSPORT
 from chemcert import collision_check as check
 from chemcert import collision_total_check as total
 from chemcert.collision_search import certify, witness
-from chemcert.collision_total import certify_total
+from chemcert.collision_total import certify_bounded, certify_total
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import read_chemkin
 from chemcert.transport import read_transport
@@ -128,3 +128,23 @@ A+B(+M)=>D2(+M) 1E16 0 0\nLOW /1E22 0 0/\nDUP\nD2(+C)=A+A(+C) 1E16 0 0\nLOW /1E2
 def test_the_claim_about_a_pressure_is_the_one_that_a_witness_refutes():
     assert check.WITNESS_CLAIM.startswith("k(T, P) <= F k_lim(T) at every T in the range")
     assert "REFUTED: this is false, for at the point given k(T, P) > F k_lim(T)." in check.WITNESS_CLAIM
+
+
+# --- UNKNOWN without a bound ---
+
+@pytest.mark.parametrize("line", ["A+B=>D2 1 0 0", "A+B(+M)=>D2(+M) 1 0 0\nLOW /1 0 0/"])
+def test_unknown_needs_no_bound(line):
+    """A certificate may give no bound, for each kind of line, and then says UNKNOWN. It may give no pieces for a bound that is
+    not there, and no VERIFIED."""
+    p = problem(line)
+    if "LOW" in line:
+        (thing,), make, verify = total.Totals(p).bounded.values(), certify_bounded, total.verify_bounded
+    else:
+        (thing,), make, verify = p.directions.values(), certify, check.verify
+    item = make(thing, p, [F(1)])
+    assert item["verdicts"] == {"1": "VERIFIED"}
+    nodes, item = item["nodes"], {**item, "high": None, "nodes": None, "verdicts": {"1": "UNKNOWN"}}
+    verify(item, thing, p, [F(1)])
+    for changes, complaint in (({"nodes": nodes}, "pieces without an upper bound"), ({"verdicts": {"1": "VERIFIED"}}, "do not follow")):
+        with pytest.raises(check.Rejected, match=complaint):
+            verify({**item, **changes}, thing, p, [F(1)])

@@ -381,9 +381,7 @@ def verify_bounded(item, pair, problem, factors):
     if pair.plog():
         single.verify_slices(item, pair, problem, high, Ceiling)
     else:
-        require(high is not None, "there is no upper bound")
-        bounded = Ceiling(pair, problem)
-        single.check_pieces(item["nodes"], problem, lambda a, b: bounded.at_most(high, a, b), "the upper bound")
+        single.check_bound(item["nodes"], problem, Ceiling(pair, problem), high)
     require(item["verdicts"] == {str(f): "VERIFIED" if high is not None and high <= f else "UNKNOWN" for f in factors},
             "the verdicts do not follow from the bound")
 

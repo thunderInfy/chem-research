@@ -707,7 +707,7 @@ FORGED_BOUND = {
     "channel left out": (lambda c: of_aa(c)["channels"].pop(), "not a direction that is tested"),
     "channel added": (lambda c: of_aa(c)["channels"].append("8f"), "not a direction that is tested"),
     "bound too low": (lambda c: of_aa(c).update(high="0.39"), "the upper bound is not proved"),
-    "no bound": (lambda c: of_aa(c).update(high=None), "there is no upper bound"),
+    "no bound": (lambda c: of_aa(c).update(high=None), "pieces without an upper bound"),
     "negative bound": (lambda c: of_aa(c).update(high="-1"), "the upper bound is not positive"),
     "a piece missing": (lambda c: of_aa(c)["nodes"].pop(), "the pieces miss the range"),
     "verdict": (lambda c: of_aa(c).update(verdicts={"1": "REFUTED"}), "the verdicts do not follow"),

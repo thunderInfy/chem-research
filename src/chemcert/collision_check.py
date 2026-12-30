@@ -628,6 +628,14 @@ def check_pieces(texts, problem, holds, claim):
     require(holds(problem.first, problem.first), f"{claim} is not proved at {texts[0]} K, the start of the range")
 
 
+def check_bound(texts, problem, ratio, high):
+    """Raise Rejected unless the nodes prove that the ratio is <= high on the range. Without a bound there are no nodes."""
+    if high is None:
+        require(texts is None, "pieces without an upper bound")
+    else:
+        check_pieces(texts, problem, lambda a, b: ratio.at_most(high, a, b), "the upper bound")
+
+
 def verify(item, direction, problem, factors):
     """Raise Rejected unless the item proves its bounds and its verdicts follow from them."""
     require(item["direction"] == direction.label and item["class"] == direction.kind, "wrong direction or class")
@@ -640,8 +648,7 @@ def verify(item, direction, problem, factors):
     else:
         require(not {"P", "positive", "not_positive"} & set(item), "it speaks of pressures, but has no PLOG line")
         ratio = Ratio(direction, problem)
-        require(high is not None, "there is no upper bound")
-        check_pieces(item["nodes"], problem, lambda a, b: ratio.at_most(high, a, b), "the upper bound")
+        check_bound(item["nodes"], problem, ratio, high)
     pressure = direction.pressures()[item["P"]] if direction.plog() else None
     undefined = "at P and T a PLOG line has no positive sum, so no rate"
     if low > 0:
