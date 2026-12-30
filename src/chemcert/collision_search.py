@@ -53,7 +53,8 @@ class Floats:
 
 
 def segments(ratio, first, last):
-    cuts = [first, *sorted({t for t in ratio.tmid.values() if first < t < last}), last]
+    """The range cut at every Tmid. If it starts at one, the first part is that single T, where the data below it count."""
+    cuts = [first, *sorted({t for t in ratio.tmid.values() if first <= t < last}), last]
     return list(zip(cuts, cuts[1:]))
 
 
@@ -115,8 +116,13 @@ def cover(holds, a, b, depth=16):
 
 def prove(ratio, parts, bound):
     """Nodes from one end of the range to the other on which the checker proves the bound, or None."""
-    nodes = [parts[0][0]]
+    first = parts[0][0]
+    if not ratio.at_most(Fraction(bound), first, first):
+        return None
+    nodes = [first]
     for a, b in parts:
+        if a == b:
+            continue
         more = cover(lambda x, y: ratio.at_most(Fraction(bound), x, y), a, b)
         if more is None:
             return None

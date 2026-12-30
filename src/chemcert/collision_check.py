@@ -28,7 +28,7 @@ the rates are positive where an A <= 0 leaves that open.
 
 An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
 is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
-count.
+count. At T = Tmid itself the data below Tmid count, also if the range starts there.
 
 A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. It is proved at one point (T, P)
 and can only be REFUTED or UNKNOWN; see `AtPressure`."""
@@ -123,6 +123,7 @@ def assumptions(definition, energy_unit, labelled=()):
             "entries of one line at one pressure are summed first; DUPLICATE lines are summed at each P. CHEMKIN also "
             "uses a printed rate unchanged within 1% of its pressure; that is left out here, and matters only for "
             "sums over lines with different pressures. The claim is then for every pressure.",
+            "Thermo data: below Tmid and at T = Tmid the coefficients for low T, above Tmid those for high T.",
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
             "a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact.",
@@ -565,12 +566,16 @@ def verdict(low, high, factor):
 
 
 def check_pieces(texts, problem, holds, claim):
-    """Raise Rejected unless the nodes cut the range into pieces and holds(a, b) is true on each."""
+    """Raise Rejected unless the nodes cut the range into pieces and holds(a, b) is true on each, and at every node with the
+    data that count at that one T. Every bound on the range goes through here."""
     nodes = [temperature(x) for x in texts]
     require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
     for a, b in zip(nodes, nodes[1:]):
         require(a < b, "the nodes are not increasing")
-        require(holds(a, b), f"{claim} is not proved on [{float(a):g}, {float(b):g}] K")
+        require(holds(a, b), f"{claim} is not proved on [{a}, {b}] K")
+    # At T = Tmid the data below Tmid count (Ratio.terms). A piece that ends at Tmid uses them, so it covers its last node. No
+    # piece ends at the first node: if that is a Tmid, the pieces have only used the data above it.
+    require(holds(problem.first, problem.first), f"{claim} is not proved at {problem.first} K, the start of the range")
 
 
 def verify(item, direction, problem, factors):
