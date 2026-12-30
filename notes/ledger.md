@@ -215,4 +215,184 @@ Argon meets it: v falls at every q sampled, 0.02 to 12 bohr⁻¹, and that one w
 
 ## Reaction mechanisms and ignition
 
-To be added.
+Entries here have the letter K. "Survey" means our tests of 13 public mechanisms, [`survey.md`](survey.md). k_lim is the collision limit, F a factor on it. A reader or attacker below is a language model unless the source says otherwise. Nobody outside the team has read any proof or program of this part (K3.10).
+
+### Failed or closed
+
+**K1.1 Methane ignition with bounds in fixed coordinates.** *Rule:* none; closed on cost. *Out:* 26 CPU days for the approximate solution and 14 h for bounds and check [estimate]. The tolerance needed is about 1e-39; the cost is estimated at 1e-40, which changes it by about 5 %.
+*Why:* the error bound grows by 1.8e33 where the true growth is 354 [float]. A likely reason is that |J_ij| forgets the sign of couplings that cancel; we did not isolate it. *Replaced by* a frame that moves with the solution (growth 817 in floats), with a certificate at 1 atm and one at 10 atm [checked].
+*Reopen:* better code might save a factor of 10 on the 26 days (a guess), not on the 14 h. *Source:* [`validated-ignition.md`](validated-ignition.md) [§3](validated-ignition.md#3-growth-decides-it), [§5](validated-ignition.md#5-larger-mechanisms), [§7](validated-ignition.md#7-verdict).
+
+**K1.2 A norm in place of components.** *Rule:* none. *Out:* the logarithmic norm with the best fixed weights gives a growth of 3.7e64 for hydrogen at 1100 K, where the true one is 4.4e8 [float]. *Why:* one number has to serve all species. *Replaced by* one bound for each component.
+*Source:* [`validated-ignition.md`](validated-ignition.md#3-growth-decides-it) §3.
+
+**K1.3 Explicit Taylor steps for methane.** *Rule:* none; closed on cost. *Out:* 47 000 pieces, 39 h for the solution and 7 h for the bounds, at a tolerance of 1e-16; the number of pieces is uncertain by a factor of 2 [estimate].
+*Why:* the fastest reaction sets the step, about 2e-8 s, not the solution. *Replaced by* implicit collocation: 132 pieces and 847 s of CPU at a tolerance of 1e-26. *Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5.
+
+**K1.4 Moving frames that did not work.** *Rule:* a growth below 1e6 was called worth building, a judgement made before measuring. *Out* for GRI-Mech 3.0 [float]:
+
+| Frame | Growth |
+|---|---|
+| constant on 1260 equal subintervals | 5e45 |
+| eigenvectors | 2e16 |
+| polynomials of degree 4 on equal subintervals | 1e133 |
+| the same, with subintervals shortened where the frame turns fast (744 of them) | 7.4e4 |
+| following the solution exactly | 3400 |
+
+The rule that shortens subintervals was added after the equal ones had failed. *Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5.
+
+**K1.5 One measured ignition delay as a test of GRI-Mech 3.0.** *Rule:* four conditions, fixed before the first simulation. *Out:* two of them fail. Measured 477.0 µs (± 20 %), model 375.2 µs [float]. The model misses the window by 1.35 % of the measured delay, and
+effects that we do not know add up to 4.9 %; with the 25 % that the paper also states, the model is inside. *Why:* the temperature behind the shock is known to 2 %, and that alone moves the delay by +21.6 or −16.2 %. The cost, 15 CPU h [estimate], was no obstacle.
+*Reopen:* a quantity less sensitive to temperature, or a joint claim over many shots with one common temperature error. *Source:* [`measured-delay-scoping.md`](measured-delay-scoping.md) §2, §3.
+
+**K1.6 A jet-stirred reactor as such a test.** *Rule:* four conditions for each measured species and a fifth on cost, fixed before the first simulation. *Out:* no-go for all seven species. *Why:* the chosen point, 1175 K, lies 4 K above the temperature at which the model ignites [float]. The stated ± 5 K covers an almost unreacted and a burnt state,
+so no measured mole fraction there tells right from wrong kinetics. *Reopen:* CH4 or CO at φ = 0.5 and 1025 K. We saw that point after the results, so it would be a demonstration and no blind test. It first needs a price for excluding every other steady state in 35 unknowns; we have no method for that.
+*Source:* [`jsr-scoping.md`](jsr-scoping.md) §2, §3.
+
+**K1.7 "Below F k_lim at every pressure" for single falloff directions.** *Rule:* none; a judgement on use. *Out:* not built. *Why:* where Fcent ≤ 1 the statement is the one about the printed kinf(T), which we have; and 98.7 % of the directions VERIFIED for kinf pass at F = 1 [estimate].
+What was built: a witness at one pressure for single directions, and an upper bound at every pressure for the total of a pair. *Reopen:* only as a by-product. *Source:* [`falloff-pressure.md`](falloff-pressure.md#5-recommendation) §5.
+
+**K1.8 VERIFIED for a species whose transport entries differ.** *Rule:* none. *Out:* the checker only refutes there, or says UNKNOWN. *Why:* a refutation with the largest σ and ε holds for every entry. VERIFIED would need the smallest ones, and we do not do that.
+*Source:* [`collision-limit.md`](collision-limit.md#transport-entries-that-differ-only-refuted).
+
+**K1.9 Directions the survey does not compare with k_lim.** The gaps below stay. Numbers are directions on 500 to 2000 K, all 13 mechanisms unless named.
+
+| Reason | Where | Why it stays |
+|---|---|---|
+| one reactant; three or more | all 13; 10 of 13 | the limit is for two molecules that collide |
+| third body | all 13 | no such limit at a finite pressure |
+| no reverse in the file | 13 007 of the 16 777 in CRECK | there is nothing to test |
+| transport entries differ | CRECK 2783, iso-octane 196, n-heptane 100, JetSurF 86, AramcoMech 48 | K1.8; since 30 December 2026 these can be refuted |
+| no transport data | iso-octane 124 | no σ and ε |
+| printed A = 0 | iso-octane 179, n-heptane 77 | the files switch a reverse rate off this way |
+| no thermo data | JetSurF 3 | the card of HCCOH cannot be read; we do not guess |
+| thermo range | none here; on 300 to 2500 K for example AramcoMech 145, JetSurF 19 | we do not extrapolate thermo data |
+| other rate form | Galway 2013, 2 | a line with a photon |
+
+*Source:* [`survey.md`](survey.md#not-tested-by-reason), "Not tested, by reason" and "The wider range". One falloff line of JetSurF, 1961, has commas in its TROE numbers. We do not guess them, so the sum over H + o-C6H4 stays incomplete (e27287c, 5402ecd; [`collision-limit.md`](collision-limit.md)).
+
+**K1.10 USC Mech II in the survey.** *Rule:* none. *Out:* not included. *Why:* the server refused the download (HTTP 400). *Reopen:* a copy with a known origin. *Source:* [`survey.md`](survey.md).
+
+### Mistakes we made and corrected
+
+"Effect" says whether a published number or verdict moved. "None" means none that we know of.
+
+**Wrong results and wrong programs: ignition and the reader**
+
+| | What was wrong | How found | Effect | Correction, source |
+|---|---|---|---|---|
+| K2.1 | The checker read a mechanism file twice, once for the hash and once for the numbers. A file that changes in between got VERIFIED for a mechanism that was not used | Attack on the checker | None on our certificates. The same pattern was in the balance and collision checkers and the survey | a9089c1, 5830745; [`attack-moving-frame.md`](attack-moving-frame.md#findings), finding 1 |
+| K2.2 | A coefficient before M was dropped: `0.5m` and `0m` were read as `+m` | Same attack | None; no such line in our files | 3242836; same note, finding 2 |
+| K2.3 | **A false VERIFIED through the reader.** A reaction line that starts with SPEC or SPECIES was skipped. A forged methane mechanism got an interval at 1.10020e-3 s, where Cantera gives 3.98468e-6 s [float], 276 times less | Forged certificates | None: all certificates and the survey were checked again, no published number changed | d292e77, c9c9f3b; [`attack-moving-frame.md`](attack-moving-frame.md#forged-methane-certificates) |
+| K2.4 | Other lines were misread without a word: a species name that starts with a digit (`1CH2`) taken as a coefficient, LOW given twice, species named REV, LOW or DUP, text after END, long names | Later attacks on the reader | None; no species in our files has such a name | e0efb31; [`attack-moving-frame.md`](attack-moving-frame.md#the-reader-after-the-repair), "The reader after the repair", "The second attack on the reader" |
+| K2.5 | **Two wrong reactors from correctly read files.** In `A(+N2(+M))` the named collider was taken as all species; a liquid or solid was taken as an ideal gas | Third attack | None known on our numbers | faaee48, 66d8ec6; [`attack-moving-frame.md`](attack-moving-frame.md#the-third-attack-from-the-reader-to-the-reactor) |
+| K2.6 | The balance and collision checkers also took a liquid or solid for a gas | After K2.5 | None: no species of the 13 mechanisms is concerned | 2171581; same section |
+| K2.7 | A step of the search could "prove" a false first crossing time when the bound on the temperature rise was not positive | Reading the code | None: the four hydrogen intervals were not affected | 3dddd8e; [`validated-ignition.md`](validated-ignition.md#4-certificates) |
+| K2.8 | The step control looked at the defect only at the start of a piece. Between the nodes it was up to about 1e6 times larger | A test with a known solution | All solutions were computed again | [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5 |
+| K2.9 | Our checker rejected our own first methane certificate: its iteration for the bound w did not converge on one subinterval (spectral radius 1.46). No inequality had failed | The first run | None on the claim: a rejection is no verdict on the interval. The repair halves the step; 6 of 1285 parts need it | 4b6caf3, 591ccb1, 93cc376; [`validated-ignition.md`](validated-ignition.md#one-methane-mixture-with-gri-mech-30) |
+| K2.10 | The hydrogen intervals and the box numbers in the note were older than a rewrite of the float function that proposes bounds | Making them again | Two intervals became narrower, relative width 6.6e-11 to 4.8e-11 and 1.3e-6 to 1.2e-6; the old ones contain them, so both are right. The default rows did not move. Box numbers fell, 1.45e-8 to 1.13e-8 at r = 1e-2 | 17eb4d4, 4e66de6, test 72f6386; [`validated-ignition.md`](validated-ignition.md#4-certificates) |
+| K2.11 | A killed worker process let the checker wait for ever; a huge number in a certificate filled the memory | First attack | None | a429c47, 2eed57f; [`attack-moving-frame.md`](attack-moving-frame.md#findings), finding 3 |
+
+**Wrong results and wrong programs: collision limit, thermo, detailed balance**
+
+"First", "second" and "third reading" are those of the collision checkers on 30 December 2026.
+
+| | What was wrong | How found | Effect | Correction, source |
+|---|---|---|---|---|
+| K2.12 | The collision checkers could accept a false certificate. Among the causes: a range that starts exactly at a Tmid, a product with the coefficient 0, an undefined left-out reverse rate (A = 0 and no Kc), a PLOG line without a positive sum | First and second reading | No verdict and no class changed when all 13 mechanisms were run again in both ranges | 6899179, d08db31, 6820d19, fbc3a0f; [`claims.md`](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026) |
+| K2.13 | **Five sums published as statements about the total without a certificate** (300 to 2500 K; four in AramcoMech 3.0, one in JetSurF 2.0). A left-out reverse rate needs thermo data that end at 2000 K | After the first reading | The statement was withdrawn, then certified at 300 K only. The five were REFUTED before and after; the total was never shown to be below the limit | b576c6e, a3735ae, a9b623f, 277e7d9; same section |
+| K2.14 | Entries of one species with equal values and different digits (`5.68`, `5.680`): the first decided what "within digits" means. A name that fits several entries when case is ignored took one of them | Third reading | **One published bound moved, down:** CRECK, 2 C7H7 => C6H5C2H4C6H5 at 300 K, from 4.766 to 4.758 k_lim within digits. Still REFUTED at F = 1 and 2 | 48c9ab8, rerun a3df5c1; same section, [`survey.md`](survey.md) |
+| K2.15 | A rate printed as `0.` was dropped from claims within the digits, where it stands for an interval. Balance: false REFUTED and counts too high. Collision: a sum called complete and REFUTED that can be below the limit | Reading of the balance checker; then looked for in the collision checkers | None: no tested rate in the 13 files is such a zero | 0148b6d, fadd853, 8802581; [`claims.md`](claims.md#repaired-a-rate-printed-as-zero-in-the-collision-claims-30-december-2026) |
+| K2.16 | **A VERIFIED outside its scope.** `(+HV)` was read as a collider named HV though SPECIES does not list it. Its jump of ln Kc was VERIFIED while the output said that photon reactions are left out | Second reading of the thermo checker | None. Such a line is an error now | 0aab5a8; [`claims.md`](claims.md#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026) |
+| K2.17 | Thermo: a count of jumps could use entries nobody had verified; a photon took the data of any record named HV; `species: all` in YAML was read as `a` and `l`. Balance: certificates with different F or range were printed with those of the last one; a pressure without a unit was taken as Pa | First reading of these checkers | None: no verdict, interval or count changed | 7e6abc9, 1ae2e4b, d7468b0; same section |
+| K2.18 | The M of the PLOG lines 5544, 5549 and 5559 of AramcoMech was taken as a third body and their reverse left out. The same three were missing in our version of a published method | Comparison with a published list | Three more directions tested, all VERIFIED at F = 1 on 500 to 2000 K. In the comparison 4521 became 4524; the result, 62, did not move | d4c3cc4; [`collision-limit.md`](collision-limit.md#plog-rates-at-every-pressure), [`survey.md`](survey.md#which-of-these-were-known) |
+| K2.19 | The float estimate of what Finf changes lost an exponential and took an undefined Finf as 1 | Fifth attack | None: the estimate for the 13 files is the same in every digit | 060ff19; [`attack-moving-frame.md`](attack-moving-frame.md#the-fifth-attack-both-collision-checkers-against-an-independent-implementation) |
+
+**Errors in statements**
+
+| | What was wrong | How found | Effect | Correction, source |
+|---|---|---|---|---|
+| K2.20 | **Falloff lines.** Certificates and notes said "k for P → infinity". Tested was the printed kinf(T); the formula goes to kinf Finf | Fourth attack, by an independent implementation | No verdict changed; the claim did. The certificates of all 13 mechanisms were made again. With Finf one direction, JetSurF 4799 reverse, and its sum would go from 0.9968 to 1.0300 k_lim at 300 K [estimate] | 8e31877, ceb100e, 23f4a7b, c6cd1bd; [`survey.md`](survey.md#correction-29-december-2026-falloff-lines) |
+| K2.21 | The corrected claim said "in reverse kinf/Kc" and left out the printed REV rate, which the calculation used | Fifth attack | None: no falloff line in the 13 files has a REV line. Certificates made once more | 5c8ecb4, 01de752; same place |
+| K2.22 | **Eight DLR lines misquoted.** Our notes said that DLR prints `TROE/0.5 0 0 0/` on eight tested lines. The file prints 0.5 on four of them (433, 451, 574, 728) and 0.60, 0.36, 0.45, 0.35 on 492, 570, 586, 686. *How it got in:* the sentence entered `survey.md` with ceb100e on 29 December 2026, about half an hour after c6cd1bd, which has a made-up test case with 0.5 and a program that lists where Fcent is undefined and does not print the first number. Later notes repeated it (cead386, 4c88d42). The history does not show whether anybody had looked at all eight lines | A reader who saw only the notes and had not seen the work, 30 December 2026 | On verdicts: being checked. Fcent is undefined as printed on all eight, since T*** and T* are 0 | Being corrected in [`survey.md`](survey.md#correction-29-december-2026-falloff-lines) and [`falloff-pressure.md`](falloff-pressure.md). One value stood right in [`survey-sources.md`](survey-sources.md): 0.45 on 586 |
+| K2.23 | A sum without falloff lines was called the total "for [M] → 0". Right is P → 0 at fixed T and composition | Third reading | The name of the class changed, no value | [`claims.md`](claims.md#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026) |
+| K2.24 | The tolerance for methane was given as "relative defects of about 1e-40". It is the tolerance of the step control, and about 1e-39 | Reading the derivation again | Cost hardly changes: a factor of 10 in the tolerance changes the step by about 5 %. The no-go stays | acf6c22; [`validated-ignition.md`](validated-ignition.md#3-growth-decides-it) |
+| K2.25 | DLR line 611, CH4(+M) = CH3+H(+M): we guessed that "a number or an exponent may be missing". The printed A, 1.445E+40, is a kinf of 2.4e16 times Avogadro's number | Comparison with the sources | The certified ratio did not change; the explanation did. That the authors took it from there is inferred | b240ed5; [`survey-sources.md`](survey-sources.md) §1 |
+| K2.26 | GRI-Mech thermo: an early float prototype assumed 9 digits for every coefficient and found 11 species of 38 that fail; with the digits really printed it is 8. Its largest jump was misquoted as CH3O; it is HCCO, 2.90e-6 | Comparison with the certified run | The certified results were never those of the prototype | [`gri30-thermo.md`](gri30-thermo.md#comparison-with-an-earlier-float-prototype) |
+| K2.27 | The first draft of the bound for falloff lines did not say that d ≥ 0 and the bracket ≥ 0 are needed, and confused the bracket with the SRI number b | Working out the proof | None; nothing was built on it | 4eba794; [`falloff-pressure.md`](falloff-pressure.md#the-draft-we-started-from) |
+| K2.28 | Bounds in the survey tables were rounded to nearest, not outward; a printed interval width was smaller than the difference of its printed ends (1.60e-26, 1.61e-26) | Own check; first attack | Last printed digits only; the stored results are the same | 9ab85ae, d147886 |
+
+**Tests that could not fail, or were weaker than they looked**
+
+| | What was wrong | Source |
+|---|---|---|
+| K2.29 | An early version of the attack on the ignition checker did not split subintervals and rejected even the unchanged problem. Its rejections showed nothing; discarded | [`attack-moving-frame.md`](attack-moving-frame.md#findings) |
+| K2.30 | The 28 forged methane certificates were rejected by our driver, not by a verdict of the checker. On the command line they had none after 100 CPU s | [`attack-moving-frame.md`](attack-moving-frame.md#forged-methane-certificates) |
+| K2.31 | Our first comparisons with Cantera had errors of their own: one dropped reactions in which N2 is only a collider, one was off by 49 % in the temperature column | [`validated-ignition.md`](validated-ignition.md), [`attack-moving-frame.md`](attack-moving-frame.md#f-and-j-against-cantera) |
+| K2.32 | An entry in the test of the reader's fields could not see the error with zero efficiencies | [`attack-moving-frame.md`](attack-moving-frame.md#the-fourth-attack-independent-implementations) |
+| K2.33 | That the hydrogen intervals agree at different settings shows convergence and not correctness: they share one code and one first guess | [`validated-ignition.md`](validated-ignition.md#4-certificates) |
+| K2.34 | Agreement of our reader with Cantera's converter in 361 517 comparisons is a test and no proof. Six changes made by hand show that it can fail; the two may share blind spots | [`survey.md`](survey.md#is-the-reader-right-comparison-with-cantera) |
+| K2.35 | **The author table computed by a second program:** 56 of 56 rows agree. But it was given our rows, so it cannot show a missed direction; and it was given our choices of input, formulas and constants, so an error there would be in both. The programs of the later runs are not in the repository | [`author-table.md`](author-table.md#recomputed-by-a-second-program), [`recompute`](../experiments/survey1/recompute/README.md) |
+
+**Wrong expectations, and priority**
+
+| | What was wrong | Source |
+|---|---|---|
+| K2.36 | CRECK, transport entries that differ: 4 single directions expected above k_lim on 500 to 2000 K, 5 found. The fifth, C2H5 + OH => C2H5OH, is a PLOG rate, 1.10 k_lim at 100 atm; the estimate evaluated no PLOG rates | 19a582f; [`collision-limit.md`](collision-limit.md#transport-entries-that-differ-only-refuted) |
+| K2.37 | We expected a third of the directions REFUTED for kinf to be above k_lim already at 1 atm; it is 69 % and 71 % in the two ranges. We expected three quarters of the sums to become complete; it is 98 % | [`falloff-pressure.md`](falloff-pressure.md#expectation-against-result) |
+| K2.38 | We said that a grid of 300 K misses the pair O + tC4H9. It does find it, 1.2 k_lim at 600 K. In four mechanisms the gain of the whole range is the guarantee, hardly a longer list | 6718f0c; [`collision-limit.md`](collision-limit.md#what-sampling-would-miss) |
+| K2.39 | Both scopings chose their point badly: the shortest delay was the shot closest to the edge of its window; the largest conversion pulls towards ignition. We did not change the rules afterwards | [`measured-delay-scoping.md`](measured-delay-scoping.md) §3, [`jsr-scoping.md`](jsr-scoping.md) §3 |
+| K2.40 | **Priority, ignition.** The note said "We found no precedent in what we read". After a search it says: the parts of the method are known, the result as a whole we did not find. Interval delays for hydrogen, without a proved bound, are in Morozov, Reviznikov and Gidaspov (2025) | 0d60c24; [`prior-art-ignition.md`](prior-art-ignition.md) |
+| K2.41 | **Priority, collision limit.** The question over a whole temperature range is not ours: Chen et al. (2017) take the maximum over a range, for 20 models. All 33 single directions of AramcoMech 3.0 that we refute on 500 to 2000 K are in a published list. We add a proof and a certificate | da60c4a, e28d998; [`prior-art.md`](prior-art.md), [`survey.md`](survey.md#which-of-these-were-known) |
+| K2.42 | **Priority, detailed balance.** The cycle conditions and the idea of a smallest correction are known in biochemistry, and partly in catalysis. We do not claim them | [`prior-art.md`](prior-art.md#thermodynamic-consistency-outside-combustion) |
+
+**Known and not repaired.** As far as we know only the first can touch a VERIFIED, and there it depends on which line a program reads.
+
+- *Transport lines.* If a species has one line that can be read and one of the same name that cannot, the checker uses the first and lists the other as skipped. So it can say VERIFIED although the file is not clear. The comment in [`transport.py`](../src/chemcert/transport.py) promises that such a species has no data;
+  the code does this only where the entries that can be read differ. We have not written down a count for the 13 files.
+- *Cache of balls.* `log_ball` in [`balance_check.py`](../src/chemcert/balance_check.py) keeps the first ball it computes for a number, also if a higher precision is asked for later. The ball stays valid and is only wider.
+- *Float search for ignition.* Five kinds of extreme rate constants or factors (1e-310 to 1e180) give a wrong or undefined float. The checker does not use these floats; the search then fails and says UNKNOWN ([`validated-ignition.md`](validated-ignition.md#known-limits-of-the-float-search)).
+- *Exit codes.* An error of ours that looks like a malformed certificate ends with 1, and so do a few crashes; a process killed from outside can end with any code. None of these is an acceptance ([`claims.md`](claims.md#exit-codes)).
+
+### Open questions
+
+**K3.1 How many entries of n-heptane are off?** Let N be the smallest number of rate entries of LLNL n-heptane 3.1 to leave out so that some thermo data bring every other tested one within a factor of 10 at 1000 K. *Known:* 67 ≤ N ≤ 81 as printed, 65 ≤ N ≤ 86 within the digits [checked].
+*Why:* it says how much of the mechanism contradicts any thermodynamics at all. The lower bound is a weighted packing of cycles, the upper one a single set that suffices; whether better cycles or a better set close the gap is not known. *Belief:* don't know.
+*Source:* [`detailed-balance.md`](detailed-balance.md#how-many-entries-are-off).
+
+**K3.2 Ignition for a neighbourhood.** Prove an interval for the delay that holds for all initial states in a box, or all rate constants in given ranges. *Known:* only single points: hydrogen at two temperatures, one methane mixture at two pressures. *Why:* measured conditions and rate constants have errors (K1.5).
+What limits it: for methane a relative width of 1e-7 in J costs a factor of 1.2 in the bound, 1e-6 a factor of 4, 1e-5 a factor of 450 [estimate]. *Belief:* much harder than a point; reasoning, not tested.
+*Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5, [`prior-art-ignition.md`](prior-art-ignition.md).
+
+**K3.3 Start temperatures below 1478 K with GRI-Mech 3.0.** *Known:* a run through a Tmid is refused. One species has Tmid 1478 K and most have 1000 K, and there the right-hand side can jump. *Why:* many measured delays start lower. If T' > 0 is proved at the crossing, the two halves can be joined, on paper; it is not built.
+*Belief:* we see no obstacle but have not tried. *Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §1, §5; [`ignition-model.md`](ignition-model.md).
+
+**K3.4 Cost against the number of species.** *Known:* one Jacobian over a box takes 1.3, 25 and 44 ms for 6, 29 and 48 variables; a methane check takes 73 and 66 CPU min. *Why:* mechanisms for larger fuels have hundreds of species. Two sizes with a certificate give no law. Growth near the explosion limits can be much larger; we have not looked.
+*Belief:* don't know. *Source:* [`validated-ignition.md`](validated-ignition.md#5-larger-mechanisms) §5, §7.
+
+**K3.5 Can an existing validated integrator do the hydrogen case?** At 1100 K and 1 atm, does CAPD or VNODE-LP reach the crossing, and does its interval overlap ours? *Known:* not tested. We found no run of such a program on a combustion mechanism. *Why:* an overlap would be an independent check of our result. *Belief:* don't know; the step size is the question.
+*Source:* [`prior-art-ignition.md`](prior-art-ignition.md#a-test-for-a-later-task-capd-on-our-hydrogen-problem).
+
+**K3.6 The total rate of a pair whose transport entries differ.** *Known:* single directions can be refuted for all entries at once; the sum over all reactions of A + B gets no verdict. *Why:* a sum can be above the limit where each listed channel is below. We also did not look for directions above the limit for some entries only.
+*Belief:* the argument for one direction should carry over to a refutation; not written down. *Source:* [`collision-limit.md`](collision-limit.md#transport-entries-that-differ-only-refuted).
+
+**K3.7 UNKNOWN totals that a better bound would decide.** *Known:* for the total of A + B at every pressure, 29 pairs are UNKNOWN at F = 1 on 500 to 2000 K and 36 on 300 to 2500 K. The bound can lose a factor of up to 1.40, 2 or 3.795, depending on the form of the line. *Why:* some of these totals may be below the limit.
+Bounding the maximum over the reduced pressure piece by piece would close that loss. Pairs with A + B + M are different: that rate grows without limit, so a bound needs a largest pressure. *Belief:* don't know how many would be decided.
+*Source:* [`falloff-pressure.md`](falloff-pressure.md#now-certified), "How sharp?", "Now certified".
+
+**K3.8 Large entries without a known cause.** Of the n-heptane entries that are far off at 1000 K, 69 have none of the three traits that we tried as an explanation. *Known:* the count. *Why:* it would tell an author where to look. *Belief:* don't know. *Source:* [`detailed-balance.md`](detailed-balance.md#residuals-of-n-heptane-against-its-own-thermo-file).
+
+**K3.9 Does any of it change a simulation?** *Known:* for the reverse rates of n-heptane, replacing one side or the other moves the delay by at most 14.3 % at 58 conditions, and the size of the inconsistency does not predict the effect [float]. For rates above the collision limit we have not tested it. *Why:* it decides how much a violation matters.
+*Belief:* don't know. *Source:* [`ignition-delay.md`](ignition-delay.md); [`collision-limit.md`](collision-limit.md#limits).
+
+**K3.10 What nobody outside the team has read.** All of it: the two arguments for ignition ([§2](validated-ignition.md#2-the-argument)), the propositions on falloff lines ([§1](falloff-pressure.md#1-the-bounds-on-paper)), the lower bound of K3.1, and every checker and reader. Language models have read or attacked most of them. Read by us only:
+the repairs after the third reading of the collision checkers and after the fifth attack. Not attacked at all: the methane certificate at 10 atm. There is no second checker for the methane certificates.
+What the ignition proofs assume and do not check is a list of its own ([`ignition-model.md`](ignition-model.md#part-3-assumed-and-not-checked), part 3). *Source:* [`claims.md`](claims.md), [`attack-moving-frame.md`](attack-moving-frame.md#not-attacked).
+
+**Not claimed.** A verdict here is about the printed numbers of a file. It does not say which of a forward rate, a reverse rate and a thermo card is at fault, nor that a mechanism predicts badly.
+
+**Questions of literature that we could not settle**
+
+- The origin of six printed values in CRECK and AramcoMech, and the temperatures for which four PLOG lines were fitted ([`survey-sources.md`](survey-sources.md), sections 2 to 5).
+- That M on both sides of a PLOG line is a label rests on a reported Chemkin run and on Cantera, not on a sentence of the manuals ([`collision-limit.md`](collision-limit.md#limits)).
+- Not read: Marcowitz (1973) and Hunger (1971), whose method we know from Eijgenraam's description, and the full papers of Scott and Barton (2010) and Singer and Barton (2006) ([`prior-art-ignition.md`](prior-art-ignition.md#not-read)).
