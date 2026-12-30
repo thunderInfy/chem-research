@@ -74,6 +74,11 @@ verdicts below survive this except one: JetSurF, 300-2500 K, F = 1, reverse from
 
 ### Falloff lines: what is tested
 
+*Added on 30 December 2026. This section is about the claim on the printed kinf(T), which is unchanged. The same certificates now
+prove two statements about the rate itself: a T, a pressure and a gas at which k(T, P) is above F k_lim, and, for the sum over
+all reactions of A + B, a bound that holds at every pressure and in every mixture. Both, with the results:
+[falloff-pressure.md](falloff-pressure.md#now-certified).*
+
 *Corrected on 29 December 2026: this note said that a violation "concerns only the limit P -> infinity". The number tested was
 always the printed kinf(T). No verdict changes ([the correction](survey.md#correction-29-december-2026-falloff-lines)).*
 
@@ -396,9 +401,8 @@ pressure, and the checker rebuilds the channels and the pressures from the input
   F" is about all pressures, not only the one at which the sum is largest.
 
 What stays left out is A + B (+M), and A + B + M without PLOG. At finite P they depend on the density and on the mixture, and we have no
-convexity argument for them. The printed kinf could serve as an upper bound where the broadening factor is at most 1.
-That is enough for VERIFIED but not for REFUTED, and we have not done it. The bound in general, a float estimate of what it would
-give, and the cost: [falloff-pressure.md](falloff-pressure.md).
+convexity argument for them. For A + B (+M) an upper bound of k over all pressures takes its place in a sum of its own, "total at every
+pressure". It can be VERIFIED, never REFUTED: [falloff-pressure.md](falloff-pressure.md#now-certified). A + B + M has no such bound.
 
 Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
 nothing but left-out channels, which get no sum.
@@ -468,12 +472,14 @@ source of the method.
 - That M on both sides of a PLOG line is no factor rests on a reported run of Chemkin and on Cantera, not on a sentence of the
   manuals. Three tested directions depend on it, all VERIFIED on 500-2000 K.
 - The sum over all reactions of A + B covers two-molecule rates only, plain and PLOG. Where A + B (+M), or
-  A + B + M without PLOG, is left out, we did not test the total at any finite pressure. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
+  A + B + M without PLOG, is left out, the four classes above say nothing about the total at a finite pressure. The class
+  "total at every pressure" does for A + B (+M), as an upper bound only. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
   body.
 - Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
   coefficients, charged reactants (their capture rates can be far larger). None of these four mechanisms had a direction left out for one of these reasons.
-- For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value kinf Finf of
-  the formula at infinite pressure ([what that means](#falloff-lines-what-is-tested)).
+- For falloff reactions the verdicts in this note are about the printed kinf(T): not the rate at a finite pressure, and not the value
+  kinf Finf of the formula at infinite pressure ([what that means](#falloff-lines-what-is-tested)). At a finite pressure we
+  can only refute, with one point in one pure gas; that a single falloff line stays below F k_lim at every pressure is not claimed.
 - We did not test whether any of this changes a computed ignition delay or flame speed.
 
 ## Commands
@@ -496,6 +502,9 @@ For all reactions of A + B together, add `--total` and use the other checker:
         --range 500 2000 --factor 1 2 10 100 --total --out out/gri-total.json
     uv run --locked python -m chemcert.collision_total_check out/gri-total.json \
         cache/grimech30.dat cache/thermo30.dat cache/transport.dat
+
+For falloff lines, `--bath N2 --pressures 1 100` (the defaults; atm) sets the gas and the pressures at which a rate above
+F k_lim is looked for.
 
 `--no-half` and `--integral "(1,1)*"` give the other definitions. The certificates are 9 kB to 1.1 MB, so they are not in
 the repository. The sources of the input files, with hashes, are in `data/inputs.toml`.

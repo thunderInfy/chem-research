@@ -1,6 +1,7 @@
 # Falloff lines at finite pressure: what could be said, and is it worth it?
 
-*A scoping note, 29 December 2026. No checker was changed for it. Proven = on paper, below, and read twice, each time by a
+*Sections 1 to 5 are a scoping note of 29 December 2026, written before any checker was changed. On 30 December both statements below were
+built into the collision check; the results are in [Now certified](#now-certified). Proven = on paper, below, and read twice, each time by a
 language model ([details](#what-was-not-tested)). Float = a number from a program on a grid, not certified.*
 
 For a falloff line (LOW, alone or with TROE or SRI) the collision check tests only the printed kinf(T)
@@ -407,9 +408,137 @@ This is a judgement, not a result.
 Both change the claim text, so doing them together makes the certificates once, not twice. The change should wait for the repair of input errors now under
 way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treats such input.
 
+## Now certified
+
+*Added on 30 December 2026, after sections 1 to 5. The numbers in this section are certified: a search proposes them and a separate checker
+proves them in ball arithmetic. The tables in section 3 are the earlier floats and stay as they were.*
+
+Two claims are new in the certificates of the collision check. They change none of the earlier claims or verdicts.
+
+- **A rate at one pressure (W).** "At this T, this pressure and in this gas, k(T, P) > F k_lim(T)." The gas is one pure species, N2 unless
+  `--bath` names another, with [M] = its efficiency times P/(RT). The search tries the pressures of `--pressures` (1 and 100 atm) in rising order and
+  keeps the first that works. The verdict is REFUTED, or UNKNOWN for "no witness at the pressures tried". UNKNOWN does not say that the rate is
+  below the limit. **100 atm is the value of the ideal-gas law.** All directions of falloff lines are tried, not only those whose kinf is above the limit.
+- **The total at every pressure (U).** "The total of all channels of A + B is <= F k_lim at every T in the range, at every pressure and in
+  every mixture." This is Proposition 3, with the seven points of [the list](#what-a-checker-must-test-before-it-uses-a-bound). The verdict is VERIFIED or UNKNOWN: a sum of
+  bounds above F k_lim refutes nothing. It is a class of its own, "total at every pressure", next to the four older ones. A pair with a
+  channel that has no value and no bound gets no such sum and is listed with the reason. A pair without falloff lines is not in this class either: its main sum already says it.
+
+"Above k_lim" is not "wrong": k_lim is a model, and the sigma and epsilon in it are the mechanism's own. Several rows are one line copied from
+one mechanism to another, so the rows are not independent findings.
+
+**500-2000 K**, counts at F = 1/2/10/100
+
+| Mechanism | above F k_lim at 1 or 100 atm | total VERIFIED at every pressure | pairs without a bound |
+|---|---|---|---|
+| LLNL hydrogen (Ó Conaire et al.) | 0 of 2 | 2/2/2/2 of 2 | 4 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 0 of 3 | 3/3/3/3 of 3 | 5 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 0 of 12 | 11/11/11/11 of 11 | 12 |
+| San Diego mechanism | 1/1/0/0 of 23 | 21/21/22/22 of 22 | 11 |
+| FFCM-1 | 0 of 29 | 25/26/26/26 of 26 | 6 |
+| GRI-Mech 3.0 | 0 of 29 | 27/28/28/28 of 28 | 12 |
+| LLNL ethanol (Marinov) | 2/2/0/0 of 30 | 25/25/27/27 of 27 | 14 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 1/1/0/0 of 14 | 4/4/4/4 of 5 | 24 |
+| JetSurF 2.0 | 4/4/1/0 of 262 | 230/230/231/233 of 234 | 11 |
+| LLNL n-heptane 3.1 | 4/4/3/1 of 34 | 27/28/29/31 of 33 | 10 |
+| AramcoMech 3.0 | 3/2/1/0 of 54 | 44/46/47/47 of 48 | 8 |
+| LLNL iso-octane 3 | 4/4/3/1 of 32 | 25/26/27/29 of 31 | 10 |
+| CRECK C1-C16 high temperature | 2/0/0/0 of 38 | 33/36/36/36 of 36 | 10 |
+| together | 21/18/8/2 of 562 | 477/486/493/499 of 506 | 137 |
+
+**300-2500 K**, counts at F = 1/2/10/100
+
+| Mechanism | above F k_lim at 1 or 100 atm | total VERIFIED at every pressure | pairs without a bound |
+|---|---|---|---|
+| LLNL hydrogen (Ó Conaire et al.) | 0 of 2 | 2/2/2/2 of 2 | 4 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 0 of 3 | 3/3/3/3 of 3 | 5 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 0 of 12 | 11/11/11/11 of 11 | 12 |
+| San Diego mechanism | 3/3/2/1 of 23 | 19/19/20/21 of 22 | 11 |
+| FFCM-1 | 0 of 29 | 25/26/26/26 of 26 | 6 |
+| GRI-Mech 3.0 | 0 of 29 | 27/28/28/28 of 28 | 12 |
+| LLNL ethanol (Marinov) | 3/3/2/2 of 30 | 24/24/25/25 of 27 | 14 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 1/1/0/0 of 14 | 4/4/4/4 of 5 | 24 |
+| JetSurF 2.0 | 5/4/3/3 of 262 | 229/229/230/231 of 234 | 27 |
+| LLNL n-heptane 3.1 | 4/4/4/4 of 34 | 27/28/28/28 of 33 | 10 |
+| AramcoMech 3.0 | 3/3/1/1 of 54 | 42/43/45/45 of 47 | 116 |
+| LLNL iso-octane 3 | 4/4/4/4 of 32 | 25/26/26/26 of 31 | 10 |
+| CRECK C1-C16 high temperature | 4/2/1/0 of 38 | 31/33/34/35 of 36 | 10 |
+| together | 27/24/17/15 of 562 | 469/476/482/485 of 505 | 261 |
+
+**500-2000 K**, F = 1, gas N2
+
+| Mechanism | line | direction | P / atm | T / K | k/k_lim at least |
+|---|---|---|---|---|---|
+| San Diego mechanism | 358r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 500 | 9.14 |
+| LLNL ethanol (Marinov) | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 1 | 589.35 | 2.94 |
+| LLNL ethanol (Marinov) | 355r | `ch2+co(+M)=>ch2co(+M)` | 1 | 500 | 2.65 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 611r | `CH3+H(+M)=>CH4(+M)` | 100 | 649.2 | 3.41 |
+| JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 1 | 2000 | 1.39 |
+| JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 1 | 500 | 5.86 |
+| JetSurF 2.0 | 4507r | `C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)` | 1 | 500 | 49.9 |
+| JetSurF 2.0 | 4522r | `C5H8-14+nC3H7(+M)=>S4XC8H15(+M)` | 1 | 500 | 3.37 |
+| LLNL n-heptane 3.1 | 765f | `C2H+H(+M)=>C2H2(+M)` | 1 | 500 | 1.96 |
+| LLNL n-heptane 3.1 | 1585r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 500 | 27.5 |
+| LLNL n-heptane 3.1 | 1589r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 500 | 5.60e3 |
+| LLNL n-heptane 3.1 | 2277r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 1 | 500 | 2.84 |
+| AramcoMech 3.0 | 1397f | `C2H+H(+M)=>C2H2(+M)` | 1 | 500 | 1.96 |
+| AramcoMech 3.0 | 3364r | `C2H5+CH2OH(+M)=>NC3H7OH(+M)` | 1 | 500 | 1.009 |
+| AramcoMech 3.0 | 3563r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 500 | 4.36 |
+| LLNL iso-octane 3 | 807f | `C2H+H(+M)=>C2H2(+M)` | 1 | 500 | 1.96 |
+| LLNL iso-octane 3 | 1627r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 500 | 27.5 |
+| LLNL iso-octane 3 | 1631r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 500 | 5.60e3 |
+| LLNL iso-octane 3 | 2319r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 1 | 500 | 2.84 |
+| CRECK C1-C16 high temperature | 2197r | `CH3+NC3H7(+M)=>NC4H10(+M)` | 1 | 545.08 | 1.68 |
+| CRECK C1-C16 high temperature | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1 | 500 | 1.38 |
+
+**300-2500 K**, F = 1, gas N2
+
+| Mechanism | line | direction | P / atm | T / K | k/k_lim at least |
+|---|---|---|---|---|---|
+| San Diego mechanism | 242r | `CH2OH+CH3(+M)=>C2H5OH(+M)` | 1 | 300 | 19.6 |
+| San Diego mechanism | 325r | `C2H5+CH3(+M)=>C3H8(+M)` | 1 | 300 | 9.56 |
+| San Diego mechanism | 358r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 300 | 1.01e4 |
+| LLNL ethanol (Marinov) | 97r | `ch2(s)+h2o(+M)=>ch3oh(+M)` | 1 | 300 | 148 |
+| LLNL ethanol (Marinov) | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 1 | 589.38 | 2.94 |
+| LLNL ethanol (Marinov) | 355r | `ch2+co(+M)=>ch2co(+M)` | 1 | 300 | 623 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 611r | `CH3+H(+M)=>CH4(+M)` | 100 | 649.23 | 3.41 |
+| JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 1 | 2500 | 3.05 |
+| JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 1 | 300 | 2.57e4 |
+| JetSurF 2.0 | 4507r | `C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)` | 1 | 300 | 4.71e5 |
+| JetSurF 2.0 | 4522r | `C5H8-14+nC3H7(+M)=>S4XC8H15(+M)` | 1 | 300 | 1.66e3 |
+| JetSurF 2.0 | 4799r | `C2H5+CH3-2-C4H5-13(+M)=>CH3-3-TAXC6H10(+M)` | 1 | 300 | 1.03 |
+| LLNL n-heptane 3.1 | 765f | `C2H+H(+M)=>C2H2(+M)` | 1 | 300 | 10.7 |
+| LLNL n-heptane 3.1 | 1585r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 300 | 6.57e4 |
+| LLNL n-heptane 3.1 | 1589r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 300 | 1.32e9 |
+| LLNL n-heptane 3.1 | 2277r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 1 | 300 | 514 |
+| AramcoMech 3.0 | 1397f | `C2H+H(+M)=>C2H2(+M)` | 1 | 300 | 10.7 |
+| AramcoMech 3.0 | 3364r | `C2H5+CH2OH(+M)=>NC3H7OH(+M)` | 1 | 300 | 2.43 |
+| AramcoMech 3.0 | 3563r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 495.65 | 4.36 |
+| LLNL iso-octane 3 | 807f | `C2H+H(+M)=>C2H2(+M)` | 1 | 300 | 10.7 |
+| LLNL iso-octane 3 | 1627r | `2 C2H5(+M)=>C4H10(+M)` | 1 | 300 | 6.57e4 |
+| LLNL iso-octane 3 | 1631r | `CH3+NC3H7(+M)=>C4H10(+M)` | 1 | 300 | 1.32e9 |
+| LLNL iso-octane 3 | 2319r | `CH3+IC3H7(+M)=>IC4H10(+M)` | 1 | 300 | 514 |
+| CRECK C1-C16 high temperature | 1022r | `CH2+CO(+M)=>CH2CO(+M)` | 1 | 300 | 57.1 |
+| CRECK C1-C16 high temperature | 2197r | `CH3+NC3H7(+M)=>NC4H10(+M)` | 1 | 545.1 | 1.68 |
+| CRECK C1-C16 high temperature | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 1 | 300 | 8.89 |
+| CRECK C1-C16 high temperature | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1 | 436.864 | 1.41 |
+
+The last column of the last two tables is rounded down. T is the point of the proof, not a claim about where the ratio is largest. Where a row says
+1 atm, we did not look for a larger ratio at 100 atm.
+
+**Against the floats of section 3.** We compared every direction and every pair, at all four factors, with the float program (`compare_falloff.py`, results in
+`experiments/survey1/results/compare_falloff.json`). The verdicts differ for one pair only: H + o-C6H4 in JetSurF. Its line 1961r has commas between the TROE numbers.
+The float program reads them, the checkers' reader refuses them, so the pair has no bound here. This is why section 3 has 507 and 506
+pairs with 478 and 470 below k_lim, and this section 506 and 505 with 477 and 469. The proven ratios of the witnesses lie within
+1e-5 (relative) of the float maximum on the grid. The proven bounds of the totals are 1% to 50% above the float ones: the search leaves that slack on purpose.
+
+**What has been read.** Section 1 was read twice by a language model. The last change to the list of what a checker must test, and this
+implementation, have not been read by anyone else yet. What the implementation was tested with: rates from Cantera 3.2.0, values
+worked out by hand, and forged certificates, in `tests/test_collision_falloff.py`.
+
 ## What was not tested
 
-- No statement (U) or (W) was certified. Section 1 was read twice, each time by a language model that was given only that
+- The floats of section 3 are not certified; the results of [Now certified](#now-certified) are. Section 1 was read twice, each time by a language model that was given only that
   section (gpt-6.3-astra, effort high, 29 December 2026). After the first reading missing conditions were added and some side statements
   corrected. The second reading was of the repaired text and confirmed the three propositions. After it we made the list of what a checker must
   test more exact, and four side statements (two rows of the table, REV, and REFUTED for kinf). This last change has not been read again.
@@ -426,6 +555,20 @@ way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treat
     uv run --locked python experiments/survey1/falloff.py                  # section 3; writes results/falloff.json
     uv run --locked python experiments/survey1/compare_cantera_falloff.py  # writes results/cantera_falloff.json
     uv run --locked pytest -q tests/test_falloff.py
+
+The certified claims, for one mechanism; `--total` and `collision_total_check` give the total at every pressure:
+
+    mkdir -p out
+    uv run --locked python -m chemcert collision cache/grimech30.dat cache/thermo30.dat cache/transport.dat \
+        --range 500 2000 --factor 1 2 10 100 --bath N2 --pressures 1 100 --out out/gri.json
+    uv run --locked python -m chemcert.collision_check out/gri.json cache/grimech30.dat cache/thermo30.dat cache/transport.dat
+
+For all 13 mechanisms:
+
+    uv run --locked python experiments/survey1/survey.py search KEY        # certificates, into out/survey1/
+    uv run --locked python experiments/survey1/survey.py check KEY         # the separate checkers; writes results/KEY.json
+    uv run --locked python experiments/survey1/compare_falloff.py          # against section 3; writes results/compare_falloff.json
+    uv run --locked pytest -q tests/test_collision_falloff.py
 
 ## Sources
 

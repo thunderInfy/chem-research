@@ -16,7 +16,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 "Our files" in each block are all files of ours that the checker runs. An error in any of them could make a false claim pass. The programs for helium crystals can also load files that we do not trust, such as a float eigensolver, into the same process. They are listed separately: their results are checked, but we assume that they do not alter the checker itself. That they need no trust is our reading of the code, not something the test proves. Python and its standard library are trusted everywhere.
 
-**The same reader in search and checker.** For every claim about a chemistry file (the first seven blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
+**The same reader in search and checker.** For every claim about a chemistry file (the first nine blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
 
 ### Exit codes
 
@@ -49,7 +49,9 @@ So 0 from the first two rows does not mean VERIFIED: read the output. Where the 
 | [Forward and reverse rates against thermodynamics](#forward-and-reverse-rates-against-thermodynamics) | verdict | `chemcert.balance_check` |
 | [How many rate entries are off](#how-many-rate-entries-are-off) | interval | `chemcert.balance_count_check` |
 | [One rate constant against the collision limit](#one-rate-constant-against-the-collision-limit) | verdict | `chemcert.collision_check` |
+| [A falloff rate at one pressure above the collision limit](#a-falloff-rate-at-one-pressure-above-the-collision-limit) | REFUTED or UNKNOWN | `chemcert.collision_check` |
 | [The sum of all rates of A + B against the collision limit](#the-sum-of-all-rates-of-a--b-against-the-collision-limit) | verdict | `chemcert.collision_total_check` |
+| [The total of A + B at every pressure and in every mixture](#the-total-of-a--b-at-every-pressure-and-in-every-mixture) | VERIFIED or UNKNOWN | `chemcert.collision_total_check` |
 | [A total energy stated by someone else](#a-total-energy-stated-by-someone-else) | verdict | `chemcert.energy_claim` |
 | [Band energies in a fixed potential](#band-energies-in-a-fixed-potential) | verdict on given bounds | `band1` |
 | [Energy of a 1D model on a k-grid](#energy-of-a-1d-model-on-a-k-grid) | verdict on given bounds | `rhf1` |
@@ -163,13 +165,28 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Meaning:** For one direction of a reaction with two reactant molecules, k(T) is at most F times the Lennard-Jones collision rate at every T of the range. **For a falloff line k is the printed kinf(T), not the rate at any pressure**; an earlier version of our text got this wrong ([correction of 29 December 2026](survey.md#correction-29-december-2026-falloff-lines)).
 - **Answer:** VERIFIED, REFUTED or UNKNOWN. For PLOG rates it holds at every pressure, given the usual interpolation in ln P.
 - **Program:** `src/chemcert/collision_check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [collision-limit.md](collision-limit.md#method); for falloff, [what is tested](collision-limit.md#falloff-lines-what-is-tested).
 - **Read by:** not recorded.
 - **Assumptions:** printed by the function `assumptions` of the checker. The main one: k_lim is a model with a fitted collision integral, taken as exact. It is not a law of nature, and a rate above it is not proved impossible.
+
+### A falloff rate at one pressure above the collision limit
+
+- **Names in the code:** `At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff formula as printed: k = kinf Pr/(1 + Pr) F, Pr = k0 [M]/kinf, F from TROE or SRI, 1 for LOW alone; in reverse k/Kc, or the printed REV rate if there is one. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; for a line with (+X) X counts 1 and nothing else does), for an ideal gas also at high pressure, where a real gas has another density. If T** = 0, both readings (a term 1, no term) are above. REFUTED: the point shows it. UNKNOWN: no witness at the pressures tried, which does not say that k stays below. All numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.`
+- **Meaning:** The certificate names one T, one pressure and one pure bath gas (N2 unless you choose another) at which the falloff formula gives a rate above F times the collision rate. This is about the rate itself, not about kinf.
+- **Answer:** REFUTED, always printed with T, P and gas, or UNKNOWN: no witness at the pressures tried (1 and 100 atm unless you choose others). It is never VERIFIED.
+- **Program:** `src/chemcert/collision_check.py`; [how to run it](falloff-pressure.md#commands)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/collision_search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** none is needed beyond the evaluation at one point in ball arithmetic. The formulas and their conditions: [falloff-pressure.md](falloff-pressure.md#now-certified).
+- **Read by:** the proofs were read twice by a language model (gpt-6.3-astra). The last change of the list of what a checker must test, and this checker, have not been read by anyone else yet.
+- **Assumptions:** those of the block above, and an ideal gas, also at 100 atm, where a real gas has another density.
+- **What it does not say:** Digits as printed; what their rounding allows is not tested.
 
 ### The sum of all rates of A + B against the collision limit
 
@@ -178,13 +195,27 @@ Our own results (`experiments/survey1/results`): we know of no wrong published v
 - **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
 - **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only.
 - **Program:** `src/chemcert/collision_total_check.py`; [how to run it](collision-limit.md#commands)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
 - **Read by:** not recorded.
 - **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total only if the rates left out are not negative.
+
+### The total of A + B at every pressure and in every mixture
+
+- **Names in the code:** `the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for SRI, all divided by Kc in reverse`
+- **Meaning:** All reactions of the same two reactants together, falloff lines included, stay below F times their collision rate, whatever the pressure and the mixture. Each falloff line counts with an upper bound of its rate. Pairs with a channel that has no such bound are listed with the reason and get no verdict.
+- **Answer:** VERIFIED or UNKNOWN, never REFUTED: a sum of upper bounds above the limit shows nothing. The class is called "total at every pressure".
+- **Program:** `src/chemcert/collision_total_check.py`; [how to run it](falloff-pressure.md#commands)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** [falloff-pressure.md, section 1](falloff-pressure.md#1-the-bounds-on-paper), Propositions 1 and 3.
+- **Read by:** the proofs were read twice by a language model (gpt-6.3-astra). The last change of the list of what a checker must test, and this checker, have not been read by anyone else yet.
+- **Assumptions:** those of the block above, and no negative concentration.
 
 ### A total energy stated by someone else
 

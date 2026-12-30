@@ -835,12 +835,13 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 
 - k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules, ions and excited species.
 - For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value of the rate
-  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)). A float estimate of the rate at finite
-  pressure is in [falloff-pressure.md](falloff-pressure.md).
+  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)). That holds for all tables of this note. Which
+  of these lines are above k_lim at 1 or 100 atm of N2 is now certified as well: [falloff-pressure.md](falloff-pressure.md#now-certified).
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
 - The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested only in the
-  limit [M] -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure.
+  limit [M] -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure. A bound of
+  the total at every pressure is in [falloff-pressure.md](falloff-pressure.md#now-certified), not in the tables here.
 - VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
 - We did not tell the authors. We looked at other versions of the files for four places only, and
@@ -865,6 +866,7 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
     uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json
     uv run --locked python experiments/survey1/falloff.py              # float estimate: k(T, P) of falloff lines; results/falloff.json
     uv run --locked python experiments/survey1/compare_cantera_falloff.py        # its formulas against Cantera
+    uv run --locked python experiments/survey1/compare_falloff.py      # the certified claims at a pressure against these floats
     uv run --locked python experiments/survey1/compare_results.py 62f465d        # verdicts now against those of a commit
 
 KEY is one of the names in `experiments/survey1/mechanisms.py`. `results/survey.csv` has the verdict counts and
