@@ -109,6 +109,40 @@ The repairs after the first changed no value. We compared every sum over A + B b
 
 **Who has read the checkers.** No person outside the team. A language model (gpt-6.3-astra, high effort) read them twice, on 30 December 2026, each time in a clean room: a session that sees only the files we give it. The first reading led to the first repair. The second had the repaired checkers, the report of the first reading and the changes made after it, and found the faults of the second list. The repairs after it were reviewed only by us.
 
+## Repaired: the thermo and detailed-balance checkers (30 December 2026)
+
+Until the repairs of 30 December 2026, `chemcert.check`, `chemcert.balance_check` and `chemcert.balance_count_check` could print something false for a certificate or an
+input made for that purpose, and in some cases for a file that the normal search had handled. If you used an earlier version, run the search and the
+checker again: the text of the assumptions changed, so the current checkers refuse old certificates. Each fault below was first reproduced with a test.
+
+Thermo:
+
+- The count of jumps above the limit could come from entries of the certificate that nobody had verified.
+- A reaction with a photon (`HV`) took the thermo data of any record named HV, which gave a false jump of ln Kc.
+- A jump of ln Kc was VERIFIED where another species of the reaction has no thermo data, or is not a gas.
+- In a YAML file, `species: all` was read as the names `a` and `l`. The species then did not count as gases, and the claims about 5/2 were missing without a word.
+- Certificates with different limits or rounding rules got one common summary. UNKNOWN jumps were missing from the count without a word.
+- Some certificates of a wrong form were accepted (`"00"` as the two ends of an interval, `3.0000000000000001` as a line number).
+
+Detailed balance:
+
+- A duplicate line with A printed as `0.` was dropped, also from the claims within the printed digits, where such a zero stands for an interval. This gave false
+  REFUTED answers and counts that were too high.
+- Certificates with different F or ranges were all printed with the F and the range of the last one.
+- A bare number as `reference-pressure` in a YAML file was taken as Pa, whatever the `units` of the file.
+- The count checker printed texts of the certificate as they were, so that a certificate could add lines to the output.
+- A species that is not a gas and stands on both sides was not noticed, and a third-body line without any collider was tested.
+
+**Our published results.** No published verdict, interval or count was wrong. With the repaired programs we made and checked again, on 30 December 2026, all
+published certificates of these claims: thermo of GRI-Mech 3.0 and h2o2, detailed balance and counts of the surveyed mechanisms. Nothing changed but
+the texts. No file concerned has a zero A in a tested entry.
+
+What the checkers still do not decide is listed for [thermo](gri30-thermo.md#what-the-checker-does-not-decide) and for
+[detailed balance](detailed-balance.md#what-stays-undecided). In these cases the answer is UNKNOWN or a refusal.
+
+**Known and not repaired.** `chemcert.collision_total_check` has the fault of the zero A too (first point under detailed balance), for "within digits" only: a line of A + B with A printed as `0.` is
+taken as no rate at all. A sum that is REFUTED "within digits" can then be wrong about the total. The answer with the numbers as printed is right. No surveyed mechanism has such a line.
+
 ## The claims
 
 ### cp/R of the printed coefficients
@@ -122,8 +156,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** not recorded.
-- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: Tmid and the range limits are exact as printed; 5/2 is the limit for an ideal gas.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found no way to a false verdict on this claim, but gas species that the reader missed without a word and certificates of a wrong form that were accepted. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: Tmid and the range limits are exact as printed; at Tmid both polynomials are tested; 5/2 is the limit for an ideal gas.
 
 ### Compatible with continuity, or with cp/R at least 5/2
 
@@ -137,8 +171,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** not recorded.
-- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: coefficients were rounded to nearest, and a zero printed with an exponent is exactly zero. "Flips with wide zeros" means that the search found no refutation once such zeros count as rounded; **the checker does not verify that none exists** ([details](gri30-thermo.md#how-the-verdicts-depend-on-the-assumptions)). YAML files drop trailing zeros, so use the CHEMKIN file here.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found no way to a false verdict on this claim, given that the sign of a printed zero is ignored, which was not said. It found valid certificates that are refused. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: coefficients were rounded to nearest, a zero printed with an exponent is exactly zero, and the sign of a printed zero is ignored. "Flips with wide zeros" means that the search found no refutation once such zeros count as rounded; **the checker does not verify that none exists** ([details](gri30-thermo.md#how-the-verdicts-depend-on-the-assumptions)). YAML files drop trailing zeros, so use the CHEMKIN file here.
 
 ### Jumps of g/RT and ln Kc at Tmid
 
@@ -151,8 +185,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** not recorded.
-- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: ideal gas for ln Kc, and reactions with their own `REV` rate are left out.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found a false count of jumps above the limit, and false or unsupported intervals for ln Kc (a photon, species without a common range). The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: ideal gas for ln Kc, and reactions with their own `REV` rate are left out. A jump of ln Kc is claimed only where every net participant is a gas with thermo data on both sides of that temperature, and not for a reaction with a photon. The checker counts and names what is left out for these reasons.
 
 ### Forward and reverse rates against thermodynamics
 
@@ -166,8 +200,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#what-is-certified-and-what-is-only-sampled).
-- **Read by:** not recorded.
-- **Assumptions:** printed by the function `assumptions` of the checker. The main ones: ideal gas and mass action, and every tested line is an elementary step.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found false REFUTED answers within the printed digits, and verdicts printed with the F and range of another certificate. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Assumptions:** printed by the function `assumptions` of the checker. The main ones: ideal gas and mass action, and every tested line is an elementary step. A line with fractional coefficients is tested formally and named. Within the printed digits, the rate parameters are chosen anew at each T, and a zero A printed without an exponent stands for an interval.
 - **Not printed:** a `REV` line shares the third-body efficiencies of its reaction, so that M cancels in kf/kr ([note](detailed-balance.md#assumptions-that-matter)).
 
 ### How many rate entries are off
@@ -181,7 +215,7 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#how-many-entries-are-off).
-- **Read by:** not recorded.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found counts that were too high within the printed digits, and text of the certificate that could add lines to the output. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed by the function `count_assumptions`: those of the block above at one T.
 - **Not printed:** the one of the block above.
 
@@ -226,7 +260,7 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
 - **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
-- **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total if the rates left out are not negative; this is sufficient, not necessary.
+- **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total if the rates left out are not negative at that temperature; this is sufficient, not necessary.
 
 ### The total of A + B at every pressure and in every mixture
 
