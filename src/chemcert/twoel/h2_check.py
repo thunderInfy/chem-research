@@ -12,6 +12,8 @@ The trial function is u = exp(-a (x1 + x2)) U. U, and everything else before the
 Certificate: {"format": "h2-1", "R": "7/5", "exponent": a, "denominator": d, "terms": [[m, n, j, k, p, c], ...], "h2plus": {...}}.
 A term is c/d (x1^m x2^n y1^j y2^k + x2^m x1^n y2^j y1^k) r12^p, r12 in bohr, c and d integers, j + k even, (m, j) >= (n, k).
 "h2plus" is a complete certificate for h2plus_check.py at the same R. It proves e0 and rho.
+Format "h2-2" has one more field, "s": a rational, 0 < s <= 1. The repulsion is then s/r12 (P5 in notes/h2-well-depth.md). For s < 1
+only lower <= E0 is proven: the energy of the vector lacks a part of the repulsion and is no upper bound.
 
 Exit code 0: PROVEN, with the interval. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error,
 see the last line on stderr. The interval is proven only if the code is 0 and the report is complete, down to its last line."""
@@ -28,7 +30,7 @@ with imports(__name__):
     from chemcert.twoel import h2plus_check as h2plus
     from chemcert.twoel.h2plus_check import Refused, down, keys, need, no_float, rational, unique, up
 
-FORMAT = "h2-1"
+FORMAT, WEAK_FORMAT = "h2-1", "h2-2"    # the second one with s
 MAX_BYTES, MAX_TERMS, MAX_DEGREE, MAX_COEFFICIENT = 10**6, 200, 12, 10**80
 PREC = 256                              # bits of the balls
 TOLERANCE = 100                         # the quadrature aims at an error of 2^-TOLERANCE; the ball says what it reached
@@ -79,7 +81,7 @@ def trial(terms, h):
 
 
 def hamiltonian(U, a, h, repulsion=1):
-    """P with H u = exp(-a (x1 + x2)) (P/D1 + P'/D2), P' = swap(P). Only tests change `repulsion`, the factor of 1/r12."""
+    """P with H u = exp(-a (x1 + x2)) (P/D1 + P'/D2), P' = swap(P). `repulsion` is s, the factor of 1/r12."""
     P = {}
     r2 = X2**2 + Y2**2
     for p, g in U.items():
@@ -295,14 +297,17 @@ def weighted_bound(E, tau, e0, rho):
 # ---- the certificate ----
 
 def read(data):
-    """bytes -> R, a, {(m, n, j, k, p): coefficient}, what h2plus_check.read returns."""
+    """bytes -> R, a, {(m, n, j, k, p): coefficient}, what h2plus_check.read returns, s."""
     need(len(data) <= MAX_BYTES, f"more than {MAX_BYTES} bytes")
     try:
         cert = json.loads(data.decode("ascii"), object_pairs_hook=unique, parse_float=no_float, parse_constant=no_float)
     except (ValueError, RecursionError) as error:
         raise Refused(f"not valid JSON: {error}") from None
-    keys(cert, ("format", "R", "exponent", "denominator", "terms", "h2plus"), "the certificate")
-    need(cert["format"] == FORMAT, f"format must be {FORMAT}")
+    weak = type(cert) is dict and cert.get("format") == WEAK_FORMAT
+    keys(cert, ("format", "R", "exponent", "denominator", "terms", "h2plus") + ("s",) * weak, "the certificate")
+    need(weak or cert["format"] == FORMAT, f"format must be {FORMAT} or {WEAK_FORMAT}")
+    s = rational(cert["s"], "s") if weak else Fraction(1)
+    need(0 < s <= 1, "s must be in (0, 1]")
     R, a, d, terms = rational(cert["R"], "R"), rational(cert["exponent"], "exponent"), cert["denominator"], cert["terms"]
     need(a >= Fraction(1, 3), "the exponent must be at least 1/3")    # so that B = 2a >= 2/3
     need(type(d) is int and 0 < d <= MAX_COEFFICIENT, "denominator must be a positive integer")
@@ -320,7 +325,7 @@ def read(data):
     need(type(cert["h2plus"]) is dict, "h2plus must be an object")
     ion = h2plus.read(json.dumps(cert["h2plus"]).encode())
     need(ion[0] == R, "the H2+ certificate is for another R")
-    return R, a, vector, ion
+    return R, a, vector, ion, s
 
 
 # ---- output ----
@@ -337,10 +342,11 @@ def between(x, digits):
 
 
 def interval(certificate, lines=None):
-    """The proven (lower, upper) as printed: Fractions with 9 decimals, rounded outwards. None if nothing is proven.
+    """The proven (lower, upper) as printed: Fractions with 9 decimals, rounded outwards; upper is None if s < 1.
+    None if nothing is proven.
     The list `lines` gets what else the report prints: the reason for None, or the numbers behind the interval."""
     lines = [] if lines is None else lines
-    R, a, vector, (_, *levels) = certificate
+    R, a, vector, (_, *levels), s = certificate
     e0, rho = h2plus.shifts(R, *(h2plus.enclose(p, b, R, parity) for parity, (b, p) in enumerate(levels)))
     if e0 is None or rho is None:
         lines.append("the H2+ vectors do not give e0 and rho")
@@ -348,16 +354,16 @@ def interval(certificate, lines=None):
     a, h = exact(a), exact(R / 2)
     with ctx.workprec(PREC):
         U = trial(vector, h)
-        J, E, tau = energy_and_tau(U, hamiltonian(U, a, h), a, h)
-        lower = weighted_bound(E, tau, exact(e0), exact(rho))
+        J, E, tau = energy_and_tau(U, hamiltonian(U, a, h, exact(s)), a, h)
+        lower = weighted_bound(E, tau / exact(s), exact(e0), exact(rho))
         if lower is None:
             lines.append("the energy of the vector is not certainly between e0 and rho")
             return None
         N = 4 * arb.pi()**2 * arb(h)**6 * J
         rows = [f"  {between(value, 20)[0]} <= {name} <= {between(value, 20)[1]}"
-                for name, value in (("<u,u>/(4 pi^2 h^6)", J), ("<u,u>", N), ("E", E), ("tau", tau))]
+                for name, value in (("<u,u>/(4 pi^2 h^6)", J), ("<u,u>", N), ("E" if s == 1 else "E_s", E), ("tau", tau))]
         lines += [f"from {len(vector)} functions, e0 = {down(e0, 10)} and rho = {down(rho, 10)} (both rounded down), and", *rows]
-        return Fraction(between(lower, 9)[0]), Fraction(between(E, 9)[1])
+        return Fraction(between(lower, 9)[0]), Fraction(between(E, 9)[1]) if s == 1 else None
 
 
 def report(arguments):
@@ -373,9 +379,11 @@ def report(arguments):
     ends = interval(certificate, lines)
     if ends is None:
         return 1, f"UNKNOWN: {lines[0]}"
+    upper, weak = (f" <= {up(ends[1], 9)}", []) if ends[1] is not None else (
+        "", [f"  no upper bound, because the repulsion is s/r12 with s = {certificate[4]} (P5 in notes/h2-well-depth.md)"])
     return 0, "\n".join([
         f"PROVEN for H2 at R = {certificate[0]} bohr, in hartree, 1/R included, rounded outwards:",
-        f"  {down(ends[0], 9)} <= E0 <= {up(ends[1], 9)}", *lines,
+        f"  {down(ends[0], 9)} <= E0{upper}", *weak, *lines,
         """Assumptions: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs in
 notes/h2-exact.md and notes/h2plus-exact.md; this program, h2plus_check.py, Python and python-flint (FLINT) are correct."""])
 

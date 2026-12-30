@@ -21,7 +21,7 @@ import pytest
 from flint import acb, arb, ctx, fmpq, fmpq_poly
 
 from chemcert import source
-from chemcert.twoel import h2plus_check as h2plus
+from chemcert.twoel import h2_check, h2plus_check as h2plus
 
 DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
 EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
@@ -491,6 +491,66 @@ def test_malformed_certificate_is_refused(name):
 def test_missing_file_and_wrong_usage(capsys):
     assert checker.main(["/nonexistent/none.json"]) == 2
     assert checker.main([]) == 2 and checker.main(["a", "--repulsion=0"]) == 2
+
+
+# ---- a weaker repulsion s/r12, format h2-2 ----
+
+def weak(s, **changes):
+    return small(format="h2-2", s=s, **changes)
+
+
+def test_full_repulsion_in_the_format_with_s():
+    """The certificate of 78 functions with s = 1, at the precision of the program."""
+    value = json.loads(CERTIFICATE.read_text())
+    assert h2_check.interval(h2_check.read(json.dumps({**value, "format": "h2-2", "s": "1"}).encode())) == (
+        Fraction("-1.174714099"), Fraction("-1.174473699"))
+
+
+def weak_bound(m):
+    """The printed bound is P5 applied to the printed numbers, E_s is far below E, and no upper bound is printed or returned."""
+    code, text = report_of(m, weak("1/2"))
+    lines = text.splitlines()
+    if code or not lines[2].startswith("  no upper bound"):
+        return False
+    (e0, rho), E, tau = ([Fraction(x) for x in re.findall(r"-?\d+\.\d+", line)] for line in (lines[3], *lines[6:8]))
+    a, nu = E[0] - e0, rho - e0
+    want = e0 + a**2 * (nu - a) / (a * (nu - a) + 2 * nu * tau[1])
+    lower, upper = m.interval(m.read(json.dumps(weak("1/2")).encode()))
+    return upper is None and lines[1] == f"  {lower:.9f} <= E0" and "<= E_s <=" in lines[6] and \
+        abs(lower - want) < Fraction(3, 10**9) and E[1] < Fraction(parse(small_report(checker)[1])[2][2][0]) - Fraction(1, 10)
+
+
+def test_weak_bound():
+    assert weak_bound(checker)
+
+
+@pytest.mark.parametrize("old, new", [("tau / exact(s)", "tau"), ("hamiltonian(U, a, h, exact(s))", "hamiltonian(U, a, h)"),
+                                      (" if s == 1 else None\n", "\n")], ids=["tau", "energy with the full repulsion", "upper bound"])
+def test_seeded_error_in_the_weak_bound(old, new):
+    assert SOURCE.count(old) == 1
+    assert not weak_bound(load(SOURCE.replace(old, new)))
+
+
+def test_energy_and_tau_with_half_the_repulsion():
+    """Against sampling in Cartesian coordinates, and E_s = E_1 - (1 - s) <1/r12> with <1/r12> from its own integral."""
+    s, a, h = fmpq(1, 2), fmpq(1), H_
+    U = checker.trial({k: fmpq(c, 100) for k, c in SMALL.items()}, h)
+    (_, full, _), (_, E, tau) = (checker.energy_and_tau(U, checker.hamiltonian(U, a, h, x), a, h) for x in (1, s))
+    UU = checker.scaled(checker.times(U, U), checker.D1 * checker.D2)
+    norm, inverse = (checker.enclose(checker.reduce([(checker.scaled(UU, 1, q), False)], 2 * a), 2 * a) for q in (0, -1))
+    assert E.overlaps(full - (1 - s) * inverse / norm / arb(h)) and float(E.rad()) < 1e-7 and float(full - E) > 0.1
+    r1, r2, w = h2.sample(17, 11)
+    f, hf, r12 = h2.evaluate(r1, r2, 1.0, list(SMALL), [c / 100 for c in SMALL.values()])
+    f, hf = f[0], hf[0] - f[0] / (2 * r12)
+    energy = (w * f * hf).sum() / (w * f * f).sum()
+    assert close(E, energy, SAMPLING[1]) and close(tau, (w * r12 * (hf - energy * f)**2).sum() / (w * f * f).sum(), SAMPLING[2])
+
+
+@pytest.mark.parametrize("value", [weak("0"), weak("3/2"), weak("-1/2"), weak(0.5), weak("0.5"), weak(1), weak(None), small(format="h2-2"), small(s="1/2")],
+                         ids=["0", "above 1", "negative", "float", "decimal", "integer", "null", "missing", "in h2-1"])
+def test_s_outside_its_range_is_refused(value):
+    code, text = report_of(checker, value)
+    assert code == 2 and text.startswith("REFUSED: ")
 
 
 # ---- internal errors: exit code 3, the error in the last line on stderr, no verdict ----
