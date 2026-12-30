@@ -141,3 +141,52 @@ def test_1_nothing_follows_if_no_rate_is_certainly_positive(tmp_path):
     verdicts = {cert["claim"]: cert["verdict"] for cert in json.loads(files.path.read_text())}
     assert verdicts[NAMES[AT, COMPATIBLE]] == "UNKNOWN", verdicts
 
+
+# --- 3: the unit of a bare reference pressure ---
+
+YAML = """{file}species:
+{first}- name: Y
+{species}  composition: {{H: 1}}
+  thermo:
+{thermo}    model: NASA7
+    reference-pressure: {pressure}
+    temperature-ranges: [200.0, 1000.0, 3000.0]
+    data:
+    - [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [3.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+"""
+PLACES = {"file": "units: {{pressure: {0}}}\n", "first": "- units: {{pressure: {0}}}\n",
+          "species": "  units: {{pressure: {0}}}\n", "thermo": "    units: {{pressure: {0}}}\n"}
+
+
+def read_yaml(tmp_path, pressure, **units):
+    path = tmp_path / "thermo.yaml"
+    path.write_text(YAML.format(pressure=pressure, **{place: units.get(place, "") for place in PLACES}))
+    return path, subprocess.run([sys.executable, "-m", "chemcert", str(path), "--out", str(tmp_path / "out.json")],
+                                capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("place", PLACES)
+def test_3_a_bare_pressure_in_another_unit_is_refused(tmp_path, place):
+    path, result = read_yaml(tmp_path, "101325", **{place: PLACES[place].format("atm")})
+    line = next(i for i, text in enumerate(path.read_text().splitlines(), 1) if "reference-pressure" in text)
+    assert result.returncode == 2 and f"line {line}" in result.stderr, (result.returncode, result.stderr)
+    assert "reference-pressure" in result.stderr
+
+
+@pytest.mark.parametrize("place", PLACES)
+def test_3_cantera_applies_the_unit_there(tmp_path, place):
+    """What the refusal rests on: Cantera itself reads the bare number in the unit of each of these places."""
+    ct = pytest.importorskip("cantera")
+    path, _ = read_yaml(tmp_path, "101325", **{place: PLACES[place].format("atm")})
+    path.write_text("phases:\n- {name: gas, thermo: ideal-gas, elements: [H], species: [Y]}\n" + path.read_text())
+    if place == "file":
+        path.write_text(path.read_text().replace(PLACES["file"].format("atm"), "") + PLACES["file"].format("atm"))
+    assert ct.Solution(str(path)).species("Y").thermo.reference_pressure == pytest.approx(101325 * 101325)
+
+
+def test_3_pascal_is_still_read(tmp_path):
+    for units in ({}, {"file": PLACES["file"].format("Pa")}, {"file": "units: {length: cm, quantity: mol}\n"}):
+        assert read_yaml(tmp_path, "101325", **units)[1].returncode == 0
+    assert read_yaml(tmp_path, "1 atm", file=PLACES["file"].format("bar"))[1].returncode == 0
+
