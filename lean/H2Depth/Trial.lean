@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 `energy t v R` in `Concave.lean` takes any family of pairs `(t, v)`. Here the family is that of H2: `t` the kinetic energy and `v`
 all the Coulomb terms at distance 1, over the unit functions in `C¹` with compact support on `ℝ³ × ℝ³`. For it, two hypotheses
-of `lower_bound_of_energy` are theorems: `hb` (finite energies) and `hP7`. The points of the table and P3 stay hypotheses.
+of `lower_bound_of_energy` are theorems: `hb` (finite energies) and `hP7`. `hP3` follows in `Helium.lean` from a bound for helium.
 -/
 
 open MeasureTheory
@@ -73,14 +73,6 @@ theorem trial_from_33 {R : ℝ} (hR : 33 ≤ R) :
   have h3 := trial_large_distance he R (by linarith)
   norm_num at h1 h2 h3 ⊢
   linarith
-
-/-- `lower_bound_of_energy` for this family: concavity, finiteness and P7 are proved. What is left as a hypothesis is the 19 points
-between the ends, which come from the Python checkers, and P3 with the bound for helium. Nothing in Lean shows that those two hold. -/
-theorem lower_bound_of_trial
-    (hpoints : ∀ x ∈ table.tail.dropLast, (x.2 : ℝ) ≤ energy trialT (trialV e) x.1)
-    (hP3 : ∀ R : ℝ, 0 < R → -2.903759580 + 1 / R ≤ energy trialT (trialV e) R) :
-    ∀ R : ℝ, 0 < R → -1.174564753 ≤ energy trialT (trialV e) R :=
-  lower_bound_of_energy trialT (trialV e) (trial_bddBelow he) hpoints hP3 (trial_large_distance he)
 
 omit he in
 /-- The other hypotheses, on `e`, `lam`, `w` and `D`, can be met. -/

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 # P1 of `notes/h2-well-depth.md`: an infimum of affine functions is concave
 
 `i` stands for a unit vector `φ`, `t i` for `⟨φ, Tφ⟩` and `v i` for `⟨φ, Vφ⟩`, the potential energy at distance 1.
-That the energy at distance `R` is `energy t v R` is the unitary scaling of the note. It is not proved here.
+That the energy at distance `R` is `energy t v R` is the unitary scaling of the note. For the functions in `Trial` it is proved in `Scaling.lean`.
 -/
 
 namespace H2Depth
