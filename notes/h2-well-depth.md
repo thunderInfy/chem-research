@@ -9,6 +9,7 @@ E₀(R) is the ground-state energy of H2 with nuclei fixed at the distance R, 1/
 This command proves it, or prints UNKNOWN. It took 349 s of CPU time, and 5 min 21 s in two processes on a busy machine. **D_e is not D₀**, which contains the zero-point motion, and not a measured number: the nuclei are fixed, and relativity and radiation are left out.
 The lower end is an upper bound on E₀(7/5), from [`h2-exact.md`](h2-exact.md). The upper end needs a lower bound for E₀(R) at every R > 0. Section 1 gets it from lower bounds at finitely many R, and the checker computes those from certificates.
 The best energies in the literature, without a proven error, give D_e = 0.17447593 (K. Pachucki, arXiv:1007.0322). That is inside, 2 µHa above the lower end; so nearly all of the width comes from the lower bound on the curve.
+From the same bounds, every R at which E₀(R) is lowest lies between 1.3867 and 1.4150 bohr: [`h2-bond-length.md`](h2-bond-length.md).
 
 | rule fixed before the work | found |
 |---|---|

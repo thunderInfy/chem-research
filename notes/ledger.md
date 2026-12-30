@@ -201,8 +201,8 @@ Argon meets it: v falls at every q sampled, 0.02 to 12 bohr⁻¹, and that one w
 
 **3.11 Large R for unequal charges.** Find the R at which the second level of HeH2+ passes −9/8, and a separator that works beyond it. *Known:* it does pass [proven]. *Why:* a proven curve for HeH+ needs every R. *Belief:* don't know the distance. *Source:* [`heh2plus-exact.md`](heh2plus-exact.md), "Limits".
 
-**3.12 The shape of the H2 curve.** Prove where the minimum of E₀(R) lies, and that there is only one. *Known:* R²E₀(R) is concave [proven]; with bounds at finitely many R that gives an interval for D_e, now 0.0911 mHa wide, and concavity alone gives neither of these; for HeH+ we did not show that the minimum is at R = 73/50. *Why:* the well depth would become a statement about an equilibrium distance. *Belief:* conjecture.
-*Source:* [`h2-well-depth.md`](h2-well-depth.md) §1; [`molecule-claims.md`](molecule-claims.md), "Limits".
+**3.12 The shape of the H2 curve.** Half closed: every R at which E₀(R) is lowest lies in [1.3867, 1.4150] bohr [proven] ([`h2-bond-length.md`](h2-bond-length.md)). Open: prove that there is only one. *Known:* R²E₀(R) is concave [proven]; with bounds at finitely many R that gives the interval for D_e, now 0.0911 mHa wide, and the one for R. Our bounds and concavity also allow a curve that is lowest on a whole interval [proven], so uniqueness needs something else, such as a bound on a derivative; for HeH+ we did not show that the minimum is at R = 73/50. *Why:* the well depth would become a statement about an equilibrium distance. *Belief:* conjecture.
+*Source:* [`h2-bond-length.md`](h2-bond-length.md) §2; [`h2-well-depth.md`](h2-well-depth.md) §1; [`molecule-claims.md`](molecule-claims.md), "Limits".
 
 **3.13 A third centre.** Reduce the integrals of the weighted bound with r12 to known ones for three nuclei. *Known:* no such reduction to us. *Why:* every molecule beyond two nuclei. *Belief:* don't know. *Source:* [`h2-exact.md`](h2-exact.md) §10.
 
