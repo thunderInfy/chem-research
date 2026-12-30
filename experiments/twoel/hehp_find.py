@@ -4,8 +4,9 @@ Not trusted. The one-electron certificate is copied into the new one and fixes t
     uv run python experiments/twoel/hehp_find.py 7 src/chemcert/twoel/certificates/heh2plus-R1.46.json \\
         src/chemcert/twoel/certificates/hehp-R1.46.json
 
-The first number is the largest total power omega; 7 gives 416 functions. The points are fixed, so the same machine and libraries repeat
-the same vector.
+The first number is the largest total power omega; 7 gives 416 functions. The points are fixed, but the vector is not repeated
+digit by digit: a second run on the same machine changed the coefficients by up to 6e-4 (relative), E by 1e-16 and tau by 4e-15, and gave
+the same printed interval.
 """
 import json
 import sys

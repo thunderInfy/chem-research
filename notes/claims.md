@@ -38,8 +38,9 @@ They differ between programs. An internal error is an exception that the program
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.hehp_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the four in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the five in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -77,6 +78,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
 | [Two lowest levels of HeH2+](#two-lowest-levels-of-heh2) | interval | `chemcert.twoel.heh2plus_check` |
 | [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
+| [Ground state of HeH+ at one distance, and He + H+ -> HeH+](#ground-state-of-heh-at-one-distance-and-he--h---heh) | interval | `chemcert.twoel.hehp_check` |
 | [An energy of He, Li+ or H2 stated by someone else](#an-energy-of-he-li-or-h2-stated-by-someone-else) | verdict | `chemcert.molecule_claim` |
 
 Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `chemcert.twoel.h2_check` gives one and does not use it.
@@ -520,6 +522,21 @@ taken as no rate at all. A sum that is REFUTED "within digits" can then be wrong
 - **Read by:** us, and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers.
 - **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).
+
+### Ground state of HeH+ at one distance, and He + H+ -> HeH+
+
+- **Names in the code:** `hehp-1`
+- **Meaning:** For two electrons and two fixed nuclei of the charges and at the rational distance R of the certificate, without relativity, the lowest energy lies in the interval given. The repulsion of the nuclei is included. With a certificate for the two-electron atom of the first charge, the energy of the molecule minus that of the atom lies in a second interval.
+- **Answer:** an interval, or two, with PROVEN or UNKNOWN. If one of two cannot be proven, neither is given. A certificate that is not of the right form is REFUSED. We have one certificate, for charges 2 and 1 at R = 73/50 bohr.
+- **What it does not say:** The second interval is not the measured proton affinity of helium: it holds at one distance, without zero-point energy and without motion of the nuclei. The program does not say at which distance the energy is lowest. UNKNOWN speaks about the vectors and the method, not about the molecule.
+- **Program:** `src/chemcert/twoel/hehp_check.py`; [how to run it](hehp-exact.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/hehp_check.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/twoel/heh2plus_check.py`, `src/chemcert/twoel/he_check.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/twoel/hehp_find.py`, `experiments/twoel/heh2plus_find.py`, `experiments/twoel/he_find.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [hehp-exact.md](hehp-exact.md), which states what differs from [h2-exact.md](h2-exact.md). It uses the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2), the one-electron bounds in [heh2plus-exact.md](heh2plus-exact.md) and, for the atom, [two-electron-helium.md](two-electron-helium.md).
+- **Read by:** only us. The notes it builds on were read as their own blocks say; nobody has read the changes for unequal nuclei.
+- **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two electrons, nuclei as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
+- **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem).
 
 ### An energy of He, Li+ or H2 stated by someone else
 
