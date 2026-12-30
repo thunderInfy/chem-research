@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 TWOEL = HERE.parents[1] / "src" / "chemcert" / "twoel"
 TOLERANCE = Fraction(16, 10000)
 HYDROGEN = Fraction(-1, 2)
-ROUNDING = Fraction(1, 10**9)  # the printed energies have 9 decimals
+MARGIN = Fraction(1, 10**6)  # hartree, for the integrals and the convergence of PySCF: our choice, not a proven error bound
 CHECKERS = {"He": ("he_check.py", "he-2.json"), "Li+": ("he_check.py", "he-3.json"), "H2": ("h2_check.py", "h2-R1.4.json")}
 ENDS = re.compile(r"^  (?:ground state energy  )?(-\d+\.\d+) <= E0? <= (-\d+\.\d+)$", re.M)
 SYSTEMS = ("H", "He", "Li+", "H2")
@@ -70,8 +70,8 @@ def exact_binding(exact):
 
 
 def below_the_bound(energies, exact):
-    """FCI energies below the proven lower bound by more than the rounding. There must be none."""
-    return [key for key, text in energies.items() if key[1] == "FCI" and text is not None and Fraction(text) < exact[key[0]][0] - ROUNDING]
+    """FCI energies below the proven lower bound by more than MARGIN. There must be none."""
+    return [key for key, text in energies.items() if key[1] == "FCI" and text is not None and Fraction(text) < exact[key[0]][0] - MARGIN]
 
 
 # ---- the estimate of the basis limit, floats ----

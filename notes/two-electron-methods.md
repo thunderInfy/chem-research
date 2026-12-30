@@ -62,7 +62,7 @@ For BLYP and B3LYP this holds in all six sets with X ≥ T. For SVWN5 it holds i
 
 ## A test of our intervals
 
-FCI is variational, so no FCI energy may lie below our lower bound. None of the 23 does. This test is weak: the FCI energies end 0.46 mHa (H₂), 0.56 mHa (He) and 17.8 mHa (Li⁺) above the lower bounds, so it would only notice a lower bound that is too high by more than that. It says nothing about the upper bounds. BLYP, B3LYP and r2SCAN go below the exact energy in places. That is no contradiction, as these functionals give no upper bound.
+FCI is variational, so no FCI energy may lie below our lower bound. None of the 23 does. The program and the test allow 1 µHa for the errors of the integrals and of the convergence in PySCF, a margin that we chose. This test is weak: the FCI energies end 0.46 mHa (H₂), 0.56 mHa (He) and 17.8 mHa (Li⁺) above the lower bounds, so it would only notice a lower bound that is too high by more than that. It says nothing about the upper bounds. BLYP, B3LYP and r2SCAN go below the exact energy in places. That is no contradiction, as these functionals give no upper bound.
 
 ## What surprised us
 

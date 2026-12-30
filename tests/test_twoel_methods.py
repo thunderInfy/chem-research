@@ -94,13 +94,14 @@ def test_binding_energies():
 
 
 def test_fci_is_not_below_the_lower_bound():
-    """Variational: up to the rounding of the ninth decimal. A theorem about the method, so also a test of our intervals."""
+    """Variational, so also a test of our intervals. The theorem is about exact integrals and a converged calculation, and PySCF has
+    neither. We allow 1 microhartree for both errors and the rounding to nine decimals: a chosen margin, not a proven error bound."""
     seen = [(system, basis) for system in ENDS for basis in BASES if ENERGIES[system, "FCI", basis] is not None]
     assert len(seen) == 23
-    assert all(nano(ENERGIES[system, "FCI", basis]) >= ENDS[system][0] - 1 for system, basis in seen)
+    assert all(nano(ENERGIES[system, "FCI", basis]) >= ENDS[system][0] - 1000 for system, basis in seen)
     assert compare.below_the_bound(ENERGIES, EXACT) == []
-    low = {**ENERGIES, ("He", "FCI", "cc-pV5Z"): "-2.903759582"}
-    assert compare.below_the_bound(low, EXACT) == [("He", "FCI", "cc-pV5Z")]
+    for energy, found in (("-2.903760580", []), ("-2.903760581", [("He", "FCI", "cc-pV5Z")])):       # the bound is -2.903759580
+        assert compare.below_the_bound({**ENERGIES, ("He", "FCI", "cc-pV5Z"): energy}, EXACT) == found
 
 
 def test_fci_is_ccsd_and_below_hf():
