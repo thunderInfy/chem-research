@@ -6,7 +6,7 @@ every checksum right.
 
 Only Python's standard library and no code of the checker. The floats are ROUNDED to nearest, so they are no bounds. The exact fractions and
 the density of each cell are in the log. The energies and norms are those of (8) in notes/explicit-trial-state.md, of one spin and one k_0:
-level + second + fourth is above the mean of Tr H P over the cell of k_0, rest is c_w theta."""
+level + second + fourth is above the mean of Tr H P over the cell of k_0, rest is 2 c_w theta."""
 import csv
 import hashlib
 import json

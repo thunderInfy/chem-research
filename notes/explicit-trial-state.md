@@ -300,3 +300,24 @@ Within 4 CPU h 28³ is the narrowest. 24³ is nearly as good for two thirds of t
 **What must be trusted in addition,** for A: the moments (rationals), the forms M, S and K, the test of K_− ≥ 0 and K + K_− ≥ 0, θ, and the sum (8). In floats this is `state.py`, 151 lines for any N; we expect 200 to 300 in ball arithmetic. To keep it small: N = 1 to begin with, no code for the lower bound in the same file, and the tests of section 5 run on the ball version with the same wrong formulas to catch.
 
 **Order of work.** A comes before B: 507 → 53 µRy with the least code and a third of a CPU hour. Then the upper bound for hcp. B only if a width of a few µRy has a use: the error of the model itself (pseudopotential, no exchange) is not bounded by any interval here and does not become smaller.
+
+## 10. Step A, done: the certified upper bounds [certified]
+
+The model is the one of the [helium note](rhf-local-psp.md) and the [band note](nband-zone.md): no exchange, no correlation, a local pseudopotential, clamped nuclei, and two constants left out. These numbers are not the energy of solid helium.
+
+### 10.1 fcc helium, 14³, trial vectors to 600 Ry
+
+    −1.40586310  ≤  E_inf  ≤  −1.40580999  Ry per cell,   width 5.311e-5 Ry.
+
+The lower end is that of the helium note, from another run; this run gives the upper end alone. Before: −1.40535577, width 5.074e-4.
+
+| part of the width, µRy | value | label | expected in section 6 |
+|---|---|---|---|
+| kept lower end: 2Tr A + 2nd order − ½D(ρ\*, ρ\*) = −1.40582164 minus the lower end | **41.5, 78 %** | [estimate], a rounded float of the output | 41.5 |
+| 4th order | 9.779 | [certified] in the sum, printed rounded | 9.78 |
+| density, ½(2242.5 + 32.3)²·u·1e-6, the two scaled norms times 1e6, u = 0.72094 Ry | 1.865 | the same | 1.86 |
+| rounding of W, 2nδ | 0.0009 | the same | not there |
+| tail of V | 0.0002 | the same | 1e-5 |
+| **sum** | **53.1** | | 53 |
+
+A finer grid could remove at most the last 11.6. The rest needs a better lower end.
