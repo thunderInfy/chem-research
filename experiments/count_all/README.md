@@ -79,4 +79,7 @@ search is heuristic, so its direct bound may be lower or higher, and the better 
 ```sh
 python3 -I tools/fetch.py
 uv run python experiments/count_all/run.py       # all searches, one after the other; continues after a stop
+uv run python experiments/count_all/overlap.py   # iso-octane against n-heptane, and the 25 lines
+uv run python experiments/count_all/collect.py   # checks every certificate, writes results.json
+python3 experiments/count_all/table.py --write   # fills the tables of notes/count-survey.md
 ```

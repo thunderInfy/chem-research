@@ -1,0 +1,722 @@
+{
+ "mechanisms": {
+  "dlr": {
+   "source": "this experiment",
+   "bounds": {
+    "as printed": {
+     "1000 2": [
+      2,
+      2
+     ],
+     "1000 10": [
+      2,
+      2
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      2,
+      2
+     ],
+     "1500 10": [
+      2,
+      2
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "500 2": [
+      4,
+      4
+     ],
+     "500 10": [
+      2,
+      2
+     ],
+     "500 1000": [
+      2,
+      2
+     ],
+     "2000 2": [
+      2,
+      2
+     ],
+     "2000 10": [
+      2,
+      2
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    },
+    "within digits": {
+     "1000 2": [
+      2,
+      2
+     ],
+     "1000 10": [
+      2,
+      2
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      2,
+      2
+     ],
+     "1500 10": [
+      2,
+      2
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "500 2": [
+      4,
+      4
+     ],
+     "500 10": [
+      2,
+      2
+     ],
+     "500 1000": [
+      2,
+      2
+     ],
+     "2000 2": [
+      2,
+      2
+     ],
+     "2000 10": [
+      2,
+      2
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    }
+   },
+   "lines": 505,
+   "lines_tested": 50,
+   "entries": 25,
+   "not_tested": {
+    "reversible without REV: its reverse rate comes from the thermo data": 429,
+    "pressure-dependent rate (falloff, PLOG, Chebyshev)": 15,
+    "one direction only: no reverse rate in the file": 11
+   }
+  },
+  "creck": {
+   "source": "this experiment",
+   "bounds": {
+    "as printed": {
+     "1000 2": [
+      14,
+      14
+     ],
+     "1000 10": [
+      0,
+      0
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      6,
+      7
+     ],
+     "1500 10": [
+      0,
+      0
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "500 2": [
+      62,
+      71
+     ],
+     "500 10": [
+      2,
+      3
+     ],
+     "500 1000": [
+      0,
+      0
+     ],
+     "2000 2": [
+      5,
+      5
+     ],
+     "2000 10": [
+      0,
+      0
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    },
+    "within digits": {
+     "1000 2": [
+      12,
+      13
+     ],
+     "1000 10": [
+      0,
+      0
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      5,
+      6
+     ],
+     "1500 10": [
+      0,
+      0
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "500 2": [
+      61,
+      72
+     ],
+     "500 10": [
+      2,
+      2
+     ],
+     "500 1000": [
+      0,
+      0
+     ],
+     "2000 2": [
+      5,
+      5
+     ],
+     "2000 10": [
+      0,
+      0
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    }
+   },
+   "lines": 14462,
+   "lines_tested": 1065,
+   "entries": 528,
+   "not_tested": {
+    "one direction only: no reverse rate in the file": 11791,
+    "reversible without REV: its reverse rate comes from the thermo data": 1135,
+    "pressure-dependent rate (falloff, PLOG, Chebyshev)": 357,
+    "elements or charge do not balance exactly": 113,
+    "same rate law as a line whose reverse rate comes from the thermo data": 1
+   }
+  },
+  "isooctane": {
+   "source": "this experiment",
+   "bounds": {
+    "as printed": {
+     "1000 2": [
+      255,
+      336
+     ],
+     "1000 10": [
+      99,
+      156
+     ],
+     "1000 1000": [
+      12,
+      13
+     ],
+     "1500 2": [
+      229,
+      300
+     ],
+     "1500 10": [
+      52,
+      83
+     ],
+     "1500 1000": [
+      8,
+      8
+     ],
+     "500 2": [
+      299,
+      451
+     ],
+     "500 10": [
+      165,
+      211
+     ],
+     "500 1000": [
+      26,
+      31
+     ],
+     "2000 2": [
+      202,
+      262
+     ],
+     "2000 10": [
+      38,
+      63
+     ],
+     "2000 1000": [
+      5,
+      7
+     ]
+    },
+    "within digits": {
+     "1000 2": [
+      252,
+      335
+     ],
+     "1000 10": [
+      98,
+      153
+     ],
+     "1000 1000": [
+      12,
+      13
+     ],
+     "1500 2": [
+      224,
+      297
+     ],
+     "1500 10": [
+      50,
+      72
+     ],
+     "1500 1000": [
+      7,
+      8
+     ],
+     "500 2": [
+      298,
+      451
+     ],
+     "500 10": [
+      162,
+      209
+     ],
+     "500 1000": [
+      27,
+      31
+     ],
+     "2000 2": [
+      201,
+      258
+     ],
+     "2000 10": [
+      36,
+      58
+     ],
+     "2000 1000": [
+      5,
+      7
+     ]
+    }
+   },
+   "lines": 3796,
+   "lines_tested": 3068,
+   "entries": 3063,
+   "not_tested": {
+    "one direction only: REV with A = 0": 658,
+    "reversible without REV: its reverse rate comes from the thermo data": 38,
+    "pressure-dependent rate (falloff, PLOG, Chebyshev)": 32
+   }
+  },
+  "heptane": {
+   "source": "notes/detailed-balance.md",
+   "bounds": {
+    "as printed": {
+     "500 2": [
+      217,
+      319
+     ],
+     "500 10": [
+      115,
+      149
+     ],
+     "500 1000": [
+      25,
+      28
+     ],
+     "1000 2": [
+      176,
+      227
+     ],
+     "1000 10": [
+      67,
+      81
+     ],
+     "1000 1000": [
+      11,
+      11
+     ],
+     "1500 2": [
+      154,
+      194
+     ],
+     "1500 10": [
+      36,
+      50
+     ],
+     "1500 1000": [
+      7,
+      8
+     ],
+     "2000 2": [
+      138,
+      185
+     ],
+     "2000 10": [
+      32,
+      41
+     ],
+     "2000 1000": [
+      6,
+      7
+     ]
+    },
+    "within digits": {
+     "500 2": [
+      212,
+      309
+     ],
+     "500 10": [
+      114,
+      146
+     ],
+     "500 1000": [
+      25,
+      28
+     ],
+     "1000 2": [
+      174,
+      222
+     ],
+     "1000 10": [
+      65,
+      86
+     ],
+     "1000 1000": [
+      11,
+      11
+     ],
+     "1500 2": [
+      147,
+      194
+     ],
+     "1500 10": [
+      35,
+      54
+     ],
+     "1500 1000": [
+      8,
+      8
+     ],
+     "2000 2": [
+      134,
+      175
+     ],
+     "2000 10": [
+      30,
+      41
+     ],
+     "2000 1000": [
+      6,
+      7
+     ]
+    }
+   },
+   "lines": 2827,
+   "lines_tested": 2019,
+   "entries": 2014,
+   "not_tested": {
+    "pressure-dependent rate (falloff, PLOG, Chebyshev)": 35,
+    "one direction only: REV with A = 0": 412,
+    "reversible without REV: its reverse rate comes from the thermo data": 185,
+    "one direction only: no reverse rate in the file": 176
+   }
+  },
+  "llnl-h2": {
+   "source": "notes/detailed-balance.md",
+   "bounds": {
+    "as printed": {
+     "500 2": [
+      0,
+      0
+     ],
+     "500 10": [
+      0,
+      0
+     ],
+     "500 1000": [
+      0,
+      0
+     ],
+     "1000 2": [
+      0,
+      0
+     ],
+     "1000 10": [
+      0,
+      0
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      0,
+      0
+     ],
+     "1500 10": [
+      0,
+      0
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "2000 2": [
+      0,
+      0
+     ],
+     "2000 10": [
+      0,
+      0
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    },
+    "within digits": {
+     "500 2": [
+      0,
+      0
+     ],
+     "500 10": [
+      0,
+      0
+     ],
+     "500 1000": [
+      0,
+      0
+     ],
+     "1000 2": [
+      0,
+      0
+     ],
+     "1000 10": [
+      0,
+      0
+     ],
+     "1000 1000": [
+      0,
+      0
+     ],
+     "1500 2": [
+      0,
+      0
+     ],
+     "1500 10": [
+      0,
+      0
+     ],
+     "1500 1000": [
+      0,
+      0
+     ],
+     "2000 2": [
+      0,
+      0
+     ],
+     "2000 10": [
+      0,
+      0
+     ],
+     "2000 1000": [
+      0,
+      0
+     ]
+    }
+   },
+   "lines": 21,
+   "lines_tested": 19,
+   "entries": 17,
+   "not_tested": {
+    "pressure-dependent rate (falloff, PLOG, Chebyshev)": 2
+   }
+  }
+ },
+ "heptane_without": {
+  "bounds": {
+   "as printed": {
+    "1000 2": [
+     168,
+     211
+    ],
+    "1000 10": [
+     62,
+     78
+    ],
+    "1000 1000": [
+     6,
+     6
+    ]
+   },
+   "within digits": {
+    "1000 2": [
+     168,
+     207
+    ],
+    "1000 10": [
+     59,
+     80
+    ],
+    "1000 1000": [
+     6,
+     6
+    ]
+   }
+  },
+  "lines": 2827,
+  "lines_tested": 1994,
+  "entries": 1989,
+  "not_tested": {
+   "one direction only: REV with A = 0": 412,
+   "reversible without REV: its reverse rate comes from the thermo data": 185,
+   "one direction only: no reverse rate in the file": 176,
+   "pressure-dependent rate (falloff, PLOG, Chebyshev)": 35,
+   "left out by the certificate": 25
+  },
+  "lower_by_subtraction": {
+   "as printed": {
+    "1000 2": 151,
+    "1000 10": 42,
+    "1000 1000": 0
+   },
+   "within digits": {
+    "1000 2": 149,
+    "1000 10": 40,
+    "1000 1000": 0
+   }
+  },
+  "left_out": [
+   1151,
+   1163,
+   1229,
+   1303,
+   1325,
+   1329,
+   1339,
+   1363,
+   1693,
+   1695,
+   1697,
+   2867,
+   3550,
+   3552,
+   3554,
+   3556,
+   3558,
+   4192,
+   4198,
+   4413,
+   4415,
+   4417,
+   4419,
+   4421,
+   4423
+  ]
+ },
+ "overlap": {
+  "isooctane_entries": 3063,
+  "heptane_entries": 2014,
+  "same_equation": 1270,
+  "same_equation_and_parameters": 1183
+ },
+ "runs": {
+  "dlr-1000-1500": {
+   "end": "ended",
+   "wall_s": 6,
+   "cpu_s": 4,
+   "memory_MB": 96,
+   "certificates": 12,
+   "certificates_MB": 0.02,
+   "check_s": 0
+  },
+  "creck-1000-1500": {
+   "end": "ended",
+   "wall_s": 55,
+   "cpu_s": 31,
+   "memory_MB": 190,
+   "certificates": 12,
+   "certificates_MB": 0.07,
+   "check_s": 14
+  },
+  "isooctane-1000-1500": {
+   "end": "ended",
+   "wall_s": 1417,
+   "cpu_s": 784,
+   "memory_MB": 1351,
+   "certificates": 12,
+   "certificates_MB": 1.01,
+   "check_s": 11
+  },
+  "heptane-without-1000": {
+   "end": "ended",
+   "wall_s": 250,
+   "cpu_s": 158,
+   "memory_MB": 691,
+   "certificates": 6,
+   "certificates_MB": 0.38,
+   "check_s": 4
+  },
+  "dlr-500-2000": {
+   "end": "ended",
+   "wall_s": 5,
+   "cpu_s": 3,
+   "memory_MB": 92,
+   "certificates": 12,
+   "certificates_MB": 0.03,
+   "check_s": 1
+  },
+  "creck-500-2000": {
+   "end": "ended",
+   "wall_s": 74,
+   "cpu_s": 32,
+   "memory_MB": 192,
+   "certificates": 12,
+   "certificates_MB": 0.11,
+   "check_s": 13
+  },
+  "isooctane-500-2000": {
+   "end": "ended",
+   "wall_s": 1577,
+   "cpu_s": 842,
+   "memory_MB": 1351,
+   "certificates": 12,
+   "certificates_MB": 1.17,
+   "check_s": 7
+  }
+ }
+}
