@@ -11,9 +11,17 @@ Screening a mechanism over a temperature range was the goal of Chen et al. (2017
 so finding rates above the limit is not a result in itself. What we add is the guarantee for the whole range and a
 certificate that a separate program checks. We found no precedent for those two in what we read ([prior-art.md](prior-art.md)). For PLOG rates the answer holds [at every pressure](#plog-rates-at-every-pressure).
 
-**What a verdict means.** k_lim is a model, not a law of nature. Long-range attraction can make a true capture rate
-somewhat larger. REFUTED says "exceeds F times the Lennard-Jones collision rate", not that the rate is impossible or the
-mechanism wrong. If a reverse rate kf/Kc is large, the cause can be kf or the thermo data; the check does not say which.
+## What the limit is
+
+k_lim is a model of the collision rate: two spheres with a Lennard-Jones potential and the sigma and epsilon of the mechanism's own transport
+file. We use it as a yardstick. It is not an upper limit that holds for every reaction: attraction between dipoles or ions, or quantum effects
+for light atoms such as H, can make a true rate larger. REFUTED says "exceeds F times this model rate at one T". It does not say that the
+rate is impossible, or which number causes it. If a reverse rate kf/Kc is large, the cause can be kf or the thermo data. VERIFIED says "not above F times this model
+rate", which includes equality. It does not say that the rate is right.
+
+**Sums over channels.** A sum over several reactions of A + B can be compared with k_lim in this sense only if the reactions compete for the same collisions, so
+that one collision counts for one of them at most. We don't check that. It can fail if a line is a lumped fit that already contains another line, or if
+an association rate at high pressure stands beside products that form through the same intermediate.
 
 ## The limit
 
@@ -58,19 +66,29 @@ H + n-dodecane at 2500 K, as the upper limit for models without transport data. 
 
 ## Method
 
-ln k and ln Kc are a constant + q ln T + r/T + a polynomial in T. The search picks T for the largest ratio in floating
-point, then a list of temperatures that splits the range, also at every Tmid. The checker reads the input files itself.
-It proves the upper bound on each piece with the mean value theorem in 256-bit ball arithmetic, and the lower bound at
-the one T. At Tmid, where Kc can jump, the thermo data of both sides must satisfy the bound. The two bounds on the
-largest ratio are about 1 % apart. No verdict in the runs below was UNKNOWN.
+For one Arrhenius line with A > 0, ln k is a constant + n ln T - E/(RT). For a reverse rate from thermo, ln Kc adds a constant + q ln T + r/T + a
+polynomial in T, with other coefficients on each side of Tmid. The logarithm of a sum has no such form. The search picks T for the largest ratio in floating
+point, then a list of temperatures that splits the range, also at every Tmid. The checker reads the input files itself, and works in 256-bit ball arithmetic:
 
-DUPLICATE lines are summed, also with a negative A. Any lines with the same reactants and products are treated as one
-sum. For falloff reactions the printed high-pressure rate constant kinf(T) is tested, as a class of its own; the next section
+- *Lower bound.* It evaluates the ratio at the one T of the certificate.
+- *Upper bound, one line with A > 0.* On each piece of the range it bounds ln(k/k_lim) with the mean value theorem: the value at the
+  middle, plus half the length times a bound on the slope over the whole piece.
+- *Upper bound, several lines or a negative A.* It bounds ln(|k_i|/k_lim) of each line i in the same way, takes the exponential, and adds the results
+  with their signs. If that is not enough, it uses the mean value theorem for the signed sum itself.
+- *Tmid.* The range is cut there, and Kc can jump. The thermo data of both sides must satisfy the bound.
+- *PLOG.* The same is done at each printed pressure. Why this is enough for all pressures is [explained below](#plog-rates-at-every-pressure).
+
+The two bounds on the largest ratio are about 1 % apart. No verdict in the runs below was UNKNOWN.
+
+DUPLICATE lines are summed, also with a negative A. Lines of the same form with the same reactants and products are treated as one
+sum: ordinary lines with ordinary lines, PLOG with PLOG. For falloff reactions the printed high-pressure rate constant kinf(T) is tested, as a class of its own; the next section
 says what that means.
 
-All numbers are exact as printed. For each REFUTED direction the certificate also has a lower bound that holds for all
-rate, thermo and transport numbers that round to the printed digits (atomic weights and Tmid stay exact). All REFUTED
-verdicts below survive this except one: JetSurF, 300-2500 K, F = 1, reverse from thermo.
+All numbers are exact as printed. For each REFUTED direction the certificate also has a lower bound, at its one T, that holds for all
+rate, thermo and transport numbers that round to the printed digits: half a unit of the last printed digit on each side, where trailing zeros count as
+digits. Atomic weights, Tmid and the pressures of PLOG lines stay exact, and so does a zero printed with an exponent. All REFUTED
+verdicts below are shown to hold within the digits in this sense, except one: JetSurF, 300-2500 K, F = 1, reverse from thermo. There our lower bound is
+not above the limit. That does not show that some set of numbers with these digits stays within it, since we take each number at its worst separately.
 
 A transport file can have several entries for one species with equal values and different digits, as `5.68` and `5.680`. Nothing
 in the file says which one counts, so each number then has the widest of the printed intervals. This bound holds whichever entry
@@ -97,7 +115,7 @@ sigma from one and eps from another, or for A + A one entry for each molecule. A
 all of them: **REFUTED does not depend on which entry a program reads.** Within the digits, each number has the largest upper end of the
 intervals of all entries.
 
-The reverse does not work. A rate below this k_lim can be above that of an entry with smaller numbers. VERIFIED would need the smallest
+The reverse does not work. A rate not above this k_lim can be above that of an entry with smaller numbers. VERIFIED would need the smallest
 sigma and the smallest eps. We do not do that; the answer is then UNKNOWN with the reason "transport entries differ". The checker accepts no upper
 bound on k/k_lim for such a direction, and so no VERIFIED, whatever the certificate says. The ratio printed is a lower bound for every
 entry. The report prints all entries (line, eps, sigma) and the two numbers taken.
@@ -229,7 +247,7 @@ are left out: C(S), HCCOH, lC6H9, cC6H9. The output lists all of this.
 ### Ten largest ratios, 500-2000 K
 
 Lower bounds of the largest k/k_lim, without the high-pressure limits, at the temperature in K. The LLNL hydrogen
-mechanism stays below 0.3 (0.481 on 300-2500 K).
+mechanism has no ratio above 0.3 (0.481 on 300-2500 K).
 
 | GRI-Mech 3.0 | LLNL n-heptane 3.1 | JetSurF 2.0 |
 |---|---|---|
@@ -254,8 +272,8 @@ JetSurF 2187r and GRI 159f+161f with separate code from numbers typed in from th
 - **JetSurF, all six reverse rates that consume SXC5H11 (2-pentyl).** Line 2187 is `NC5H12+O2 = SXC5H11+HO2 8.00E+13 0.00
   47590.0`, an ordinary forward rate. The large part is the thermo card of SXC5H11 (`Thermdat.txt`, lines 635-638). Its a6
   is 1.884e4 K, against 3407 K for 3-pentyl (S2XC5H11) and 4716 K for 1-pentyl (PXC5H11). The cards put the enthalpy of
-  2-pentyl at 298 K at 41.5 kcal/mol and that of 3-pentyl at 11.2. We infer that this card is wrong; the check itself
-  does not show that.
+  2-pentyl at 298 K at 41.5 kcal/mol and that of 3-pentyl at 11.2. Our inference is that something is wrong with this card. The check itself
+  does not show that, and we have no source for the right numbers.
 - **GRI, OH+H2O2=>HO2+H2O.** Line 161 of the pair, `1.700E+18 .000 29410.00`, dominates at 2000 K.
 - **GRI, C2H+OH=>C2H2+O.** Line 47, `4.600E+19 -1.410 28950.00` for O+C2H2, divided by Kc.
 - **n-heptane, 247r.** `REV/ 3.856E+08 1.532 -6.372E+03`: the negative activation energy makes the rate large at low T.
@@ -263,7 +281,7 @@ JetSurF 2187r and GRI 159f+161f with separate code from numbers typed in from th
 - **High-pressure limits.** The largest is n-heptane 1589r, CH3+NC3H7(+M)=>C4H10(+M): 5600 at 500 K, 1.3e9 at 300 K. The
   file has `4.280E+14 0.000 6.990E+04` for the decomposition, with its REV line commented out, so we divide by Kc. Next is
   765f, C2H+H(+M)=>C2H2(+M), 176 at 500 K. That line has A = 1.000E+17 and temperature exponent 0.000. GRI (line 119) and
-  JetSurF (line 723) have the same A, LOW and TROE numbers with exponent -1.000, and stay below 1. It looks as if the
+  JetSurF (line 723) have the same A, LOW and TROE numbers with exponent -1.000, and are not above k_lim. It looks as if the
   exponent was lost; that is our inference.
 
 ## What sampling would miss
@@ -292,7 +310,8 @@ violations.
 
 ## All reactions of A + B together
 
-k_lim bounds what A + B can do in total, so with `--total` we compare the sum of k over all reactions that consume A + B,
+One collision of A with B can lead to one product channel at most, so for channels that compete for the same collisions their sum is the rate to hold against
+[the yardstick k_lim](#what-the-limit-is). With `--total` we compare the sum of k over all reactions that consume A + B,
 whatever the products, with F k_lim. The verdicts and the certificate are of the same kind; `chemcert.collision_total_check`
 checks them. It reads the input files and works out the pairs, their channels, what is left out and the kind of each
 pair itself.
@@ -307,7 +326,7 @@ in the four files below. PLOG channels are in the sum, which is then tested
 | Kind | Left out | VERIFIED | REFUTED |
 |---|---|---|---|
 | complete | nothing | the total is within F k_lim at every pressure | the total exceeds it at the T of the certificate, at P if the certificate names a P, otherwise at every pressure |
-| complete for P -> 0 | only A + B (+M) and A + B + M, whose rates vanish as P -> 0 at fixed T and composition | the same, but only in that limit | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if P is the lowest printed pressure of these channels |
+| complete for P -> 0 | only A + B (+M) and A + B + M, whose rates vanish as P -> 0 at fixed T and composition | the same, but only in that limit | without a P: the same in that limit, and at every pressure if no left-out rate is negative. With a P: for the listed channels at P; for the total at P if no left-out rate is negative; in the limit only if the checker can see that P is the lowest printed pressure of these channels. It does not notice when the rates at a higher P happen to be equal to those at the lowest |
 | incomplete | anything else | for the channels listed only | for these channels; for the total if no left-out rate is negative (at P, if there is one) |
 
 P -> 0 always means at fixed T and composition. Then the effective [M] of each line is proportional to P (or 0), so it goes to 0,
@@ -357,7 +376,7 @@ and 38), and directions with three or more molecules that belong to no pair (8, 
 above 1.40 k_lim. None exceeds twice k_lim only in total. So the sum adds little to the list of violations in these
 files.
 
-| Pair | sum/k_lim, at least | every single direction is below | channels, k/k_lim at that T |
+| Pair | sum/k_lim, at least | every single direction is at most | channels, k/k_lim at that T |
 |---|---|---|---|
 | JetSurF O+tC4H9 | 1.383 at 300 K; 1.261 at 500 K | 0.699; 0.638 | 1769f and 1770f, 0.69 each |
 | JetSurF O+NC12H26 | 1.374 at 2500 K | 0.242 | 3424f-3428f, 0.24 each; 3423f, 0.18 |
@@ -368,7 +387,7 @@ files.
 | n-heptane HCO+OH | 1.051 at 300 K | 0.537 | 235f, 0.53; 283r, 0.52; 269r, 7e-16 |
 
 O+tC4H9 is the only one on 500-2000 K. In every case the excess is spread over several channels of similar size; none is
-one channel just below k_lim with small additions. All seven survive within the printed digits. That bound is
+one channel just below k_lim with small additions. All seven are shown to hold within the printed digits. That bound is
 conservative, since it takes all rate, thermo and transport numbers at their worst together. We recomputed O+tC4H9,
 O+NC12H26 and HCO+OH with separate code from typed-in numbers and got the same ratios.
 
@@ -382,8 +401,8 @@ O+NC12H26 and HCO+OH with separate code from typed-in numbers and got the same r
 
 **With high-pressure limits.** The output has a second sum that adds the printed kinf(T) of A + B (+M). It is a sum of printed
 constants and [not the total rate at any pressure](#falloff-lines-what-is-tested). For a
-chemically activated system the two-product channels vanish as P -> infinity, so this sum can count the same collisions
-twice. A REFUTED there is true of the printed constants, but its cause is ambiguous. We base nothing on it. On
+chemically activated system, a two-product channel that goes through the same intermediate as the association vanishes as P -> infinity, because the
+intermediate is stabilized first. Then this sum can count the same collisions twice. A direct channel need not vanish. A REFUTED there is true of the printed constants, but its cause is ambiguous. We base nothing on it. On
 500-2000 K it is REFUTED for 1/0/0/0 of 28 pairs in GRI, 0 of 2 in hydrogen, 6/5/4/2 of 33 in n-heptane and 4/4/1/0 of
 237 in JetSurF. Each of these also has a single direction REFUTED at that F, on 300-2500 K too.
 
@@ -434,8 +453,8 @@ reaction line itself are not used. Pressures are in atm.
 in details:
 - *Near a printed pressure.* CHEMKIN [1] uses the printed rate directly when P is within 1 % of it. Cantera has no such
   step. For lines with the same pressures nothing changes. For duplicates with different pressures the sum can then exceed
-  its largest value at the merged pressures slightly: by our estimate at most by the factor by which one of the rates
-  changes over 1 % in P. Our proof is for the rule without this step. One tested sum over duplicates has different pressures
+  its largest value at the merged pressures. By how much depends on the rates: the step can take one of them at a P that is up to 1 % away,
+  so a rate that is steep in P can change a lot, and there is no general bound. (Until 30 December 2026 we wrote "slightly" here.) Our proof is for the rule without this step. One tested sum over duplicates has different pressures
   (AramcoMech 3.0, 4300 and 4307). Of the sums over a pair, 18 in AramcoMech on 500-2000 K and 17 on
   300-2500 K do, and 12 in CRECK on both ranges.
 - *Repeated pressures.* The theory manual [1] adds them. The input manual [2] says there should be only one entry per
@@ -565,14 +584,15 @@ source of the method.
 - That M on both sides of a PLOG line is no factor rests on a reported run of Chemkin and on Cantera, not on a sentence of the
   manuals. Three tested directions depend on it, all VERIFIED on 500-2000 K.
 - The sum over all reactions of A + B covers two-molecule rates only, plain and PLOG. Where A + B (+M), or
-  A + B + M without PLOG, is left out, the four classes above say nothing about the total at a finite pressure. The class
+  A + B + M without PLOG, is left out, a VERIFIED says nothing about the total at a finite pressure. A REFUTED holds for the total too
+  if no left-out rate is negative, as in [the table above](#all-reactions-of-a--b-together). The class
   "total at every pressure" does for A + B (+M), as an upper bound only. A + M and A (+M) are not counted as reactions of A + B, although B can be the third
   body.
-- Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, non-integer
-  coefficients, charged reactants (their capture rates can be far larger), a reactant whose thermo card gives a mass that is not positive. None of these four mechanisms had a direction left out for one of these reasons.
+- Not supported, and listed in the output: Chebyshev, other rate forms, FORD/RORD orders, a non-integer
+  coefficient or a charge on the reactant side of the direction tested (the capture rates of ions can be far larger; for a reverse rate the reactants are the products of the line), a reactant whose thermo card gives a mass that is not positive. None of these four mechanisms had a direction left out for one of these reasons.
 - For falloff reactions the verdicts in this note are about the printed kinf(T): not the rate at a finite pressure, and not the value
   kinf Finf of the formula at infinite pressure ([what that means](#falloff-lines-what-is-tested)). At a finite pressure we
-  can only refute, with one point in one pure gas; that a single falloff line stays below F k_lim at every pressure is not claimed.
+  can only refute, with one point in one pure gas; that a single falloff line is not above F k_lim at every pressure is not claimed.
 - We did not test whether any of this changes a computed ignition delay or flame speed.
 
 ## Commands
