@@ -1,0 +1,23 @@
+{"format": "h2-depth-1",
+ "helium": "he-2.json",
+ "upper": "h2-R1.4.json",
+ "left": "23/50",
+ "points": [
+  ["9/10", "h2", "h2-depth-R0.9.json"],
+  ["6/5", "h2", "h2-depth-R1.2.json"],
+  ["13/10", "h2", "h2-depth-R1.3.json"],
+  ["27/20", "h2", "h2-depth-R1.35.json"],
+  ["7/5", "h2", "h2-depth-R1.4.json"],
+  ["29/20", "h2", "h2-depth-R1.45.json"],
+  ["8/5", "h2", "h2-depth-R1.6.json"],
+  ["2", "h2", "h2-depth-R2.json"],
+  ["3", "h2", "h2-depth-R3.json"],
+  ["4", "h2", "h2-depth-R4.json"],
+  ["5", "h2", "h2-depth-R5.json"],
+  ["6", "h2", "h2-depth-R6.json"],
+  ["7", "h2plus", "h2plus-depth-R7.json"],
+  ["10", "h2plus", "h2plus-depth-R10.json"],
+  ["16", "h2plus", "h2plus-depth-R16.json"],
+  ["24", "h2plus", "h2plus-depth-R24.json"]
+ ],
+ "right": "33"}
