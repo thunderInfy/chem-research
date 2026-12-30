@@ -79,12 +79,48 @@ printed and within the digits ([detailed-balance.md](../../notes/detailed-balanc
 gives N' >= 171 in both. That is more than the 168 of the direct search. The share "9 to 11 %" of n-heptane in the table of guesses is
 also from before; it is now 196 to 227 of 2014.
 
+## Added later: iso-octane without what it shares with n-heptane
+
+Written on 2026-12-30, after the counts above were known and before this one was run.
+
+**What is run.** The tested entries of iso-octane whose equation is not that of a tested entry of n-heptane, by the comparison "same
+equation" above, whatever the parameters. `overlap.py` finds 1270 of the 3063 entries with the same equation; 1793 are left. T = 1000 K,
+F = 2, 10 and 1000, as printed and within the digits, with the program, defaults and reading options of the iso-octane runs above. The
+shared entries are left out by `--leave-out`, which drops whole entries and changes no other; a test compares the result with the full
+file. One process, at most 25 minutes. Every row is reported, whatever comes out.
+
+**How we will read it.** No equation of the 1793 is tested in n-heptane, also not reversed or with other multiples (we compared them),
+so the entries tested in n-heptane and these 1793 have no reaction in common. For any thermo data for the first file and any for the
+second, the same or not, at least N(n-heptane) entries of the first set and at least N(rest) of the second are off, so together at least
+the sum of the two lower bounds, for the same T and F.
+
+Upper bounds do not add up to an upper bound for the full iso-octane file. That file has its own 1270 entries in place of those of
+n-heptane, some with other parameters; and cycles that use entries of both parts are in neither count, so one set of thermo data
+need not serve both parts. What does hold is N(rest) <= N(full iso-octane), because leaving out entries only removes cycles.
+
+If N of the rest is small, the note will say plainly that iso-octane is mostly n-heptane again. We draw no line for "small".
+
+**What we expect.** Computed before writing this: the stoichiometry of the 1793 entries has rank 629, so N <= 1793 - 629 = 1164. For
+n-heptane the same difference is 1540 and for the full iso-octane file 2260. Known: N(rest) is at most 336, 156 and 13 as printed.
+
+The guess: N is about the same share of that difference as in n-heptane, where it is 13 to 15 % at F = 2 and 5 % at F = 10. That gives 148
+to 172 and about 60. At F = 1000 it would give 8, but then the shared entries should have about as many, and the full file has at most 13;
+so we expect less. Within the digits: the same, or lower by at most 3.
+
+| 1000 K, as printed | F = 2 | F = 10 | F = 1000 |
+|---|---|---|---|
+| bounds we expect [lower, upper] | [130, 180] | [45, 75] | [2, 6] |
+| so, with n-heptane, at least | 196 + 130 = 326 | 80 + 45 = 125 | 11 + 2 = 13 |
+
+In words: iso-octane is not only n-heptane again. Time: 5 to 10 minutes.
+
 ## Commands
 
 ```sh
 python3 -I tools/fetch.py
 uv run python experiments/count_all/run.py       # all searches, one after the other; continues after a stop
 uv run python experiments/count_all/overlap.py   # iso-octane against n-heptane, and the 25 lines
+uv run python experiments/count_all/rest.py      # added later: iso-octane without what it shares with n-heptane
 uv run python experiments/count_all/collect.py   # checks every certificate, writes results.json
 python3 experiments/count_all/table.py --write   # fills the tables of notes/count-survey.md
 ```
