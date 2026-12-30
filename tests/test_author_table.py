@@ -189,12 +189,70 @@ def test_ten_itself_is_not_above_ten():
     assert table.placed(row, 10) is None and table.placed({**row, "low": "10.00001"}, 10)["part"] == 1
 
 
-def test_rows_are_sorted_by_size_in_each_part_and_rounded_down():
+def made_up(line, value, hot, cards=()):
+    """A stored row above 10 k_lim that is not a falloff line."""
+    return {"class": "other", "low": value, "T": "500", "at 1000 K": hot, "reactants": [[f"A{line}", 1]], "products": [["B", 1]],
+            "channels": [{"name": f"{line}r", "rate": {"from": "Kc"}}], "cards": [{"species": s, "line": n} for s, n in cards]}
+
+
+def test_rows_are_sorted_by_the_bound_at_1000_k_then_by_the_witness():
+    rows = [made_up(1, "9000", None), made_up(2, "20", ["1", "2"]), made_up(3, "30", ["1.5", "2"]), made_up(4, "11", ["50", "51"]),
+            made_up(5, "5000", ["9", "11"]), made_up(6, "800", ["0.1", "3"]), made_up(7, "12", ["40", "90"])]
+    placed = sorted(({**r, **table.placed(r, 10)} for r in rows), key=table.size)
+    assert [table.lines_of(r) for r in placed] == ["4", "7", "6", "3", "2", "1", "5"]  # 1 and 5 have no bound; 3 and 2 have the same one
+
+
+def test_the_committed_rows_are_in_that_order_in_each_part():
     built = table.build(STORED, {})
     for above in (10, 1):
         for part in table.PARTS:
-            sizes = [F(r["value"]) for r in built if (r["above"], r["part"]) == (above, part)]
-            assert sizes == sorted(sizes, reverse=True)
+            rows = [r for r in built if (r["above"], r["part"]) == (above, part)]
+            found = [(F(b[1]) if (b := table.bound_at_hot(r)) else F(-1), F(r["value"])) for r in rows]
+            assert found == sorted(found, reverse=True)
+    numbers = [r["group"] for r in built]
+    assert list(dict.fromkeys(numbers)) == list(range(1, max(numbers) + 1))
+
+
+@pytest.mark.parametrize("pair, cell", [(["19.99999", "20.1"], ">= 19.99"), (["1.00001", "2.00001"], "<= 2.001"), (["9", "10"], "<= 10"),
+                                        (["9", "11"], ""), (None, "")])
+def test_the_cell_at_1000_k_is_a_lower_bound_rounded_down_or_an_upper_bound_rounded_up(pair, cell):
+    assert table.hot_cell({"hot": pair}) == cell
+
+
+def test_the_committed_cells_at_1000_k_are_on_the_safe_side():
+    built = table.build(STORED, {})
+    for row, line in zip(built, csv.DictReader(io.StringIO(table.csv_text(built))), strict=True):
+        shown, cell = line["above 10 at 1000 K"], line["k/k_lim at 1000 K"]
+        if shown == "not shown":
+            assert cell == ""
+            continue
+        sign, printed = cell.split()
+        low, high = map(F, row["hot"])
+        assert sign == {"yes": ">=", "no": "<="}[shown]
+        assert low * F(999, 1000) < F(printed) <= low if shown == "yes" else high <= F(printed) < high * F(1001, 1000)
+
+
+def test_a_card_is_counted_once_for_each_row_of_its_mechanism():
+    first = [made_up(1, "20", None, [("OH", 5), ("X", 9)]), made_up(2, "30", None, [("OH", 5), ("X", 9)]), made_up(3, "40", None, [("OH", 5)]),
+             made_up(4, "50", None, [("Y", 7)])]
+    second = [made_up(1, "20", None, [("OH", 5), ("Y", 7)])]
+    rows = [{**r, "key": key, "mechanism": key.upper()} for key, some in (("b", second), ("a", first)) for r in some]
+    found = [(name, species, line, [table.lines_of(r) for r in users]) for name, species, line, users in table.shared_cards(rows, ["a", "b"])]
+    assert found == [("A", "OH", 5, ["1", "2", "3"]), ("A", "X", 9, ["1", "2"])]
+
+
+def test_the_counts_in_the_note_are_those_of_the_rows():
+    rows = [r for r in table.build(STORED, {}) if r["above"] == 10]
+    text = table.NOTE.read_text(encoding="utf-8")
+    ends = [sum(F(r["T"]) == end for r in rows) for end in STORED["range_K"]]
+    assert f"{sum(ends)} of the {len(rows)} witnesses are at an end of the range\n({ends[0]} at 500 K, {ends[1]} at 2000 K)" in text
+    for name, species, line, users in table.shared_cards(rows, list(STORED["mechanisms"])):
+        assert sum(r["mechanism"] == name and {"species": species, "line": line}.items() <= c.items() for r in rows for c in r["cards"]) == len(users)
+        assert f"| {name} | {species} | {line} | {len(users)} |" in text
+
+
+def test_the_ratio_at_the_witness_is_rounded_down():
+    built = table.build(STORED, {})
     lines = list(csv.DictReader(io.StringIO(table.csv_text(built))))
     for row, line in zip(built, lines, strict=True):
         printed, exact = F(line["k/k_lim at least"]), F(row["value"])

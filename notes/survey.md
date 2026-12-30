@@ -426,9 +426,9 @@ published as above the limit ([below](#which-of-these-were-known)).
 reverse of line 47 2.47 at 500 K.
 
 **LLNL ethanol.** Line 320, c2h2+o=c2h+oh, `3.16E+15 -0.6 15000.0`, has dH = 30.5 kcal/mol; the reverse is 7.28e4 times the
-limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 44.7 times the limit. Inferred: again
-an activation energy below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`, is 10.6 times the limit at 528 K. Such an
-exponent is typical of a fit at one pressure over a limited range of T. We did not look for the range of the fit.
+limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 44.7 times the limit. Inferred, for
+both line 320 and line 321: again the activation energy is below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`,
+is 10.6 times the limit at 528 K. Such an exponent is typical of a fit at one pressure over a limited range of T. We did not look for the range of the fit.
 
 **DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
 - Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.57e23 times the limit.

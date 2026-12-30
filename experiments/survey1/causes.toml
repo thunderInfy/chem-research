@@ -7,6 +7,7 @@
 666 = "inferred: the activation energy is about 6 kcal/mol below the endothermicity"
 
 [ethanol]
+320 = "inferred: the activation energy is below dH"
 321 = "inferred: the activation energy is below dH"
 
 [dlr]
