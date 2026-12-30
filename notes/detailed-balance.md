@@ -280,21 +280,25 @@ Certified bounds [lower, upper] on N, all entries included:
 | T/K | F | n-heptane as printed | n-heptane within digits | hydrogen, both |
 |---|---|---|---|---|
 | 500 | 2 | [217, 319] | [212, 309] | [0, 0] |
-| 500 | 10 | [115, 149] | [114, 146] | [0, 0] |
-| 500 | 1000 | [25, 28] | [25, 28] | [0, 0] |
-| 1000 | 2 | [176, 227] | [174, 222] | [0, 0] |
-| 1000 | 10 | [67, 81] | [65, 86] | [0, 0] |
+| 500 | 10 | [131, 142] | [131, 138] | [0, 0] |
+| 500 | 1000 | [28, 28] | [28, 28] | [0, 0] |
+| 1000 | 2 | [196, 227] | [196, 222] | [0, 0] |
+| 1000 | 10 | [80, 80] | [79, 79] | [0, 0] |
 | 1000 | 1000 | [11, 11] | [11, 11] | [0, 0] |
 | 1500 | 2 | [154, 194] | [147, 194] | [0, 0] |
-| 1500 | 10 | [36, 50] | [35, 54] | [0, 0] |
-| 1500 | 1000 | [7, 8] | [8, 8] | [0, 0] |
+| 1500 | 10 | [46, 46] | [45, 45] | [0, 0] |
+| 1500 | 1000 | [8, 8] | [8, 8] | [0, 0] |
 | 2000 | 2 | [138, 185] | [134, 175] | [0, 0] |
-| 2000 | 10 | [32, 41] | [30, 41] | [0, 0] |
-| 2000 | 1000 | [6, 7] | [6, 7] | [0, 0] |
+| 2000 | 10 | [38, 38] | [37, 37] | [0, 0] |
+| 2000 | 1000 | [7, 7] | [7, 7] | [0, 0] |
 
-Each row is the output of a separate search. N within the digits cannot exceed N as printed, so the rows can be combined
-by hand: at 1000 K and F = 10 N within the digits is at most 81, at 1500 K and F = 10 at most 50, and at 1500 K and
-F = 1000 N as printed is 8. The 0 for hydrogen agrees with its size, which is below ln 2 at every T.
+Where the two ends are equal, N is known. The rows for 1000 K and F = 2, and all rows of n-heptane with F = 10 or 1000
+except 1000 K and F = 1000 and the within-digits row at 1500 K and F = 1000, have certificates with a tree, read by the
+prototype checker described below; the others are read by the merged checker. Each row is the output of a separate
+search. N within the digits cannot exceed N as printed, so the rows can be combined: at 1000 K and F = 2 the lower bound
+196 is from the search within the digits (the one as printed gave 191), and the upper bound 222 within the digits is
+from the older certificate (the new one gives 223). The 0 for hydrogen agrees with its size, which is below ln 2 at
+every T.
 
 A secondary number: without the 8 placeholder lines (the fixed rule above, 2006 entries), N at 1000 K and F = 1000 is 7,
 with bounds [7, 7] both as printed and within the digits, against 11 with all entries. The main result stays the count
@@ -310,7 +314,8 @@ What the numbers mean:
   must not be added or otherwise combined.
 - The list behind an upper bound is one set that is sufficient. It does not say which reactions are wrong: other sets of
   the same size may exist, and a cycle never says which of its reactions is off.
-- Where the interval is wide, neither end is known to be close to N. At F = 2 the gap is 21 to 32 % of the upper bound.
+- Where the interval is wide, neither end is known to be close to N. At 500 K and F = 10 the gap is 5 to 8 % of the
+  upper bound, at F = 2 12 to 32 %.
 
 **Why the bounds hold.** Let L_r = ln(kf_r/kr_r), and let S be a set of entries with thermo data that bring every entry
 outside S within F. Take a cycle c, so sum_r c_r nu_r = 0 and the ln Kc cancel. If c has no entry in S, then
@@ -322,10 +327,78 @@ choice of L in the box that rounds to the printed parameters; a cycle counts as 
 them. For the upper bound each remaining entry must be within F for some L in its own interval, which is enough because
 the entries round independently.
 
-**How they were found.** The checker verifies closure and weights exactly, and the inequalities in ball arithmetic, so
-the search may use heuristics. At 1000 K and F = 2, disjoint cycles gave 54 to 57. Short cycles with weights gave 176. Leaving out
-what a plain L1 fit cannot bring within F took 368 entries. Reweighting the fit brought that to 233, and putting entries
-back one at a time to 227. All of these are as printed, and only the 176 and the 227 have certificates.
+**How the gap was closed.** With LP bounds and lists from single put-backs, 1000 K and F = 10 stood at [67, 81]. The gap
+had three parts:
+
+- *The linear program was not solved.* The bound is the largest total weight, but over the cycles that the search had.
+  More cycles brought it from 67 to 77.22 (a float), so to 78. The prices do not find every useful cycle: the search
+  minimises sum(price |c|), not the price of the entries used. After it found nothing below price 1 at 74.99, cycles
+  from the next step raised the value further. So we do not know that 77.22 is the value over all cycles.
+- *The linear program is not N.* The other 2 come from a tree. Pick an entry r. Either r is left out or it is kept, and
+  both cases are treated further in the same way. At the end of a branch, let Out and Kept be the entries decided so
+  far. Take weights on violating cycles that have no entry in Out, with a total of at most 1 on every entry that is not
+  in Kept. An entry in Kept has no limit, because it is not in S. The proof above, for S without Out, gives
+  |S| >= |Out| + ceil(sum y). S follows one branch, so N is at least the smallest of these bounds. For 80 the tree has 30 leaves and
+  698 cycles.
+- *The list was one too long.* There is one with 80 entries.
+
+The problem does not split. Two entries that share no minimal cycle, directly or through others, can be treated apart.
+Of the 2014 entries, 145 are in no cycle at all and the other 1869 form a single block (computed modulo a prime).
+
+What found the better lists: keep the violating cycles found so far, look for a set one smaller than the best list that
+meets all of them, and test it on the full problem. If it fails, that gives new cycles. The set is found by swapping
+entries, about 3 s per round.
+
+The tree is checked by `experiments/count1/tree_check.py`, a prototype. It tests the cycles and the list with the
+functions of `chemcert.balance_count_check` and adds only the tree, in exact fractions. A single leaf can also be
+exported (`--flat`) for `chemcert.balance_count_check` itself, which accepts [78, 80] for 1000 K and F = 10 as printed.
+For small made-up networks both ends agree with N from all subsets, also where the linear program gives 2.5 and N is 4.
+
+| T/K | F | reading | before | now | linear program (float) | leaves |
+|---|---|---|---|---|---|---|
+| 1000 | 10 | as printed | [67, 81] | [80, 80] | 77.22 | 30 |
+| 1000 | 10 | within digits | [65, 86] | [79, 79] | 76.04 | 52 |
+| 500 | 1000 | as printed | [25, 28] | [28, 28] | 27.59 | 1 |
+| 500 | 1000 | within digits | [25, 28] | [28, 28] | 28.00 | 1 |
+| 1500 | 10 | as printed | [36, 50] | [46, 46] | 44.36 | 6 |
+| 1500 | 10 | within digits | [35, 54] | [45, 45] | 43.22 | 5 |
+| 2000 | 10 | as printed | [32, 41] | [38, 38] | 36.50 | 5 |
+| 2000 | 10 | within digits | [30, 41] | [37, 37] | 35.54 | 4 |
+| 2000 | 1000 | as printed | [6, 7] | [7, 7] | 6.40 | 1 |
+| 2000 | 1000 | within digits | [6, 7] | [7, 7] | 6.40 | 1 |
+| 1500 | 1000 | as printed | [7, 8] | [8, 8] | 8.00 | 1 |
+| 500 | 10 | as printed | [115, 149] | [131, 142] | 127.55 | 12 |
+| 500 | 10 | within digits | [114, 146] | [131, 138] | 128.28 | 21 |
+| 1000 | 2 | as printed | [176, 227] | [191, 227] | 185.32 | 6 |
+| 1000 | 2 | within digits | [174, 222] | [196, 223] | 191.44 | 6 |
+
+All bounds in this table except the linear program are certified. The linear program is over the cycles known at the end
+of the search; over all cycles its value can only be higher. At 1000 K and F = 2 it is certainly not solved:
+the value as printed, 185.32, should be at least the 191.44 within the digits, as every cycle that violates within the
+digits also violates as printed.
+
+What stays open: 500 K at F = 10, and F = 2 at every temperature. At 500 K the time ran out (about 9 minutes for the
+search and as long for the tree): each further unit of the lower bound took a tree several times slower than the one
+before (30 s, 73 s, 313 s for 129, 130, 131), and the tree for 132 was not finished. For F = 2 the lower bound rose the
+same way, but no list shorter than the old one was found at 1000 K as printed. 500, 1500 and 2000 K at F = 2 were not
+searched again. We do not know which end is closer to N.
+
+What did not help:
+
+- Splitting into blocks: there is only one with cycles.
+- An integer program over the known cycles in every round: the sets are good, but a round grew to 60 to 260 s with more
+  cycles. In the end it gave 80 as well, in floats and in about 4 minutes, but no certificate.
+- Stopping that program early at a small gap: no faster, one round in 195 s.
+- Refitting parts of the list with an integer program: 83 to 81, then no further. The swaps got to 80.
+- More rounds of prices alone: they stalled at 74.99.
+
+Not tried: exact prices (an integer program for the cheapest cycle) and rounded cuts.
+
+**How the first bounds were found.** The checker verifies closure and weights exactly, and the inequalities in ball
+arithmetic, so the search may use heuristics. At 1000 K and F = 2, disjoint cycles gave 54 to 57. Short cycles with
+weights gave 176. Leaving out what a plain L1 fit cannot bring within F took 368 entries. Reweighting the fit brought
+that to 233, and putting entries back one at a time to 227. All of these are as printed, and only the 176 and the 227
+have certificates.
 
 ```sh
 uv run python -m chemcert.balance_count cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
@@ -342,6 +415,20 @@ uv run python -m chemcert.balance_count_check out/c7-count-a.json cache/nc7_ver3
 The first two searches took 13 and 10 minutes, side by side on a shared machine, and the third half a minute. They are
 not part of the merge check. Checking takes 5 s for each of the first two files and 2 s for the third. For
 hydrogen the search takes 3 s.
+
+The commands above give the older bounds. For the new ones, one row at a time:
+
+```sh
+uv run python experiments/count1/tree_search.py cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt \
+    --temperature 1000 --factor 10 --seconds 900 --pool out/count-1000-10.pkl --out out/count-1000-10.json   # --within-digits
+uv run python experiments/count1/tree_check.py out/count-1000-10.json cache/nc7_ver3.1_mech.txt cache/n_heptane_v3.1_therm.dat.txt
+```
+
+The search has a time limit and depends on the speed of the machine, so another run may give other cycles, another tree,
+or wider bounds. The searches took 2 to 10 minutes per row from 1000 K (within digits) to 2000 K, and about 19 minutes
+for each open row; 80 as printed took several runs, with 201 s for the last tree. The search for each row could start
+from the cycles of an earlier one. The check of 80 takes 5 s. The certificates contain reaction lines and are not in the
+repository.
 
 ## Residuals of n-heptane against its own thermo file
 
