@@ -56,7 +56,7 @@ negative efficiency. With all efficiencies 0, k = 0 and the bound is true but us
 | Case | What happens |
 |---|---|
 | A of kinf and of k0 have opposite signs | Pr < 0 for [M] > 0. TROE, SRI: the logarithm is not defined. LOW alone: k has a pole at Pr = -1 and is as large as one likes near it, if some efficiency is > 0. No bound |
-| both A negative | LOW, TROE: the bound is 0. SRI: max(0, kinf d) T^e max(1, B), so k can be positive if d < 0. For LOW and TROE, and for SRI with d >= 0, such a line makes sense only as part of a DUPLICATE sum |
+| both A negative | LOW, TROE: the bound is 0. SRI: max(0, kinf d) T^e max(1, B), so k can be positive if d < 0. For LOW and TROE, and for SRI with d >= 0, k <= 0, so such a line has a physical meaning only as part of a DUPLICATE sum, or where its rate is zero (d = 0, for example) |
 | A = 0 in kinf | Pr is a division by zero. Not tested today either |
 | Fcent <= 0 (possible for a outside [0, 1]) | not defined as printed. In Cantera's reading Fcent = 1e-300, so the bound is kinf for kinf > 0 and 0 for kinf < 0 |
 | T*** = 0 or T* = 0 | not defined as printed. In Cantera's reading that term is 0. With both 0 and no third term the bound is kinf for kinf > 0, and 0 for kinf < 0, in every reading in which the two terms add up to at most 1 and to more than 0, or are replaced by a small positive number as in Cantera |
@@ -79,14 +79,14 @@ negative efficiency. With all efficiencies 0, k = 0 and the bound is true but us
 - SRI with 0 < B <= 1 and d > 0: F -> d T^e for Pr -> infinity, so the bound is the supremum. (B = 0 gives k = 0, far below the bound.)
 - SRI with B > 1 and d > 0: F is largest at Pr = 1, where Pr/(1 + Pr) = 1/2. The bound is too large by a factor of at most 2.
 
-So for Fcent <= 1, (U) at F is the statement we already prove for kinf, up to 2e-6. **And if kinf > (1 + 2e-6) F k_lim, then some [M] exists with
+So for one line with Fcent <= 1, k0 > 0 and an [M] that can take every value, (U) at F is the statement we already prove for kinf, up to 2e-6. **And if kinf > (1 + 2e-6) F k_lim, then some [M] exists with
 k > F k_lim** (LOW and TROE; for Fcent > 1 because F >= 1), since (1 + 2e-6)(1 - 1.8e-6) > 1. The excess is relative to F k_lim. It needs k0 > 0,
 a mixture with an efficiency that is not 0, and one line that exceeds the margin alone, while the other terms of its sum, if any, add up to >= 0 at
 that [M]. **A sum of several kinf above F k_lim does not imply it**, whatever the excess, because the lines can have their maxima at different [M]. Example: F k_lim = 1,
 two TROE lines with kinf = 0.501 and T*** = T* = T, so Fcent = exp(-1), and Pr1 = 1e100 Pr2 in the same gas. The sum of the kinf is 1.002. If Pr2 < 0.1, k < 0.55;
 otherwise F1 <= exp(-1/65) and k < 0.501 (1 + exp(-1/65)) < 0.995. It is not true for SRI either,
 where d T^e can be small. Under these conditions, the excess of 2e-6 included, REFUTED for kinf is about the formula too; what is open is
-only whether that [M] is one that occurs. At the TROE maximum for Fcent < 1 Pr is above 5e5, which can be an absurd pressure. With a smaller
+only whether that [M] is one that occurs. This holds for one line that exceeds the margin alone, not for a sum of lines, and for an [M] that is only shown to exist. At the TROE maximum for Fcent < 1 Pr is above 5e5, which can be an absurd pressure. With a smaller
 excess and Fcent < 1, k can stay below F k_lim at every [M].
 
 **(U) can be true and stay undecided:** for Fcent > 1 or B > 1, inside the factors above (1.40, or 3.795 at N = 0; 2). The supremum of a function of one variable
@@ -107,8 +107,9 @@ reaction with the REV rate alone, without the falloff factor. In that reading k_
 program that multiplied a positive REV rate by Pr/(1 + Pr) F would need the factor max(1, Fcent) for TROE and, if d >= 0, d T^e max(1, B) for SRI.
 For any signs of REV and d the SRI bound is max(0, REV d) T^e max(1, B); for LOW and TROE the first factor is max(0, REV). Such a program also needs
 the forward Pr and F to be defined. We take Cantera's reading, direction by direction. *Forward:* the line is a falloff line like any other, and (U) and (W) use its formula.
-*REV:* the printed rate is tested alone, for this channel only. It has no bound U_j in our program, so a pair that has it among its channels gets no
-(U), and (W) counts it as it stands, also where the efficiency of the gas is 0. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
+*REV:* the printed rate is tested alone, for this channel only. If it is not zero, the reverse channel has no bound U_j in our program, so the pair of its
+reactants gets no (U); the forward channel of the same line keeps its bound, and its pair can have a (U). (W) counts the REV rate as it stands, also where the
+efficiency of the gas is 0. A REV rate with A = 0 is no rate and is left out of both. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
 
 ### All reactions of A + B
 
@@ -129,13 +130,15 @@ bounds above F k_lim refutes nothing. What still keeps a pair from being complet
   a largest pressure in the claim. With negative A or efficiencies 0 the slope can be 0 or negative; Proposition 3 does not cover that.
 - (+M) without LOW, HIGH, Chebyshev, and a falloff line for which a condition above fails.
 - Directions with no testable rate: a reverse rate from thermo whose line does not balance or whose thermo data are missing or end inside the range;
-  FORD or RORD orders that differ from mass action. A forward rate needs neither balance nor thermo data: `H+H=>H` is tested as printed.
+  FORD or RORD orders that differ from mass action. A forward rate needs neither balance nor thermo polynomials: `H+H=>H` is tested as printed. The thermo entries of the two
+  reactants are needed for any test, because their composition gives the masses in k_lim.
 
 ### The draft we started from
 
 It said F <= max(1, Fcent), so k <= kinf max(1, Fcent), and F <= d T^e max(1, b). Both are right under the conditions above. What it did not say:
 the b is the bracket B and not the SRI number b; d >= 0 and B >= 0 are needed; for T** = 0 the bound can depend on the reading; and for
-Fcent <= 1 the bound is reached to 2e-6, so for most lines (U) can say nothing that kinf does not.
+Fcent <= 1 the bound is reached to 2e-6, so for one line of this kind, with k0 > 0, (U) can say nothing that kinf does not. For several
+lines the sum of the bounds need not be reached: they need not come near their bounds at the same [M].
 
 ### What a checker must test before it uses a bound
 
@@ -157,7 +160,8 @@ is tested by itself. Which species a line changes is decided by its net coeffici
    in both, and the larger of the two bounds is taken. (`TROE /2 10000 500 0/` at 1000 K is positive with the term and negative without it.) Cantera's 1e-300 is not used.
    N = 0 needs no special case, and must never be decided by "nearly 0".
 5. SRI: c is not 0 and B >= 0. The program asks for B > 0, so a line whose B touches 0 in the range gets no bound, although it holds. That is cautious too.
-6. PLOG: each printed pressure is > 0, and the summed rate of each PLOG line is positive at each of its own pressures.
+6. PLOG: each printed pressure is > 0, and the summed rate of each PLOG line is positive at each of its own pressures. This is for upper bounds, between
+   the pressures too. A lower bound at one P and T needs a positive sum there of the entries that each PLOG line takes at P: ln k has no value otherwise.
 7. The 2e-6 of Proposition 2 is no tolerance for VERIFIED, and a bound above F k_lim refutes nothing.
 
 ## 2. What we expect, written before the program ran
@@ -437,7 +441,7 @@ Two claims are new in the certificates of the collision check. They change none 
 - **The total at every pressure (U).** "The total of all channels of A + B is <= F k_lim at every T in the range, at every pressure and in
   every mixture." This is Proposition 3, with the seven points of [the list](#what-a-checker-must-test-before-it-uses-a-bound). The verdict is VERIFIED or UNKNOWN: a sum of
   bounds above F k_lim refutes nothing, and a certificate may also give no bound at all, which is UNKNOWN too. It is a class of its own, "total at every pressure", next to the four older ones. A pair with a
-  channel that has no value and no bound gets no such sum and is listed with the reason. A pair without falloff lines is not in this class either: its main sum already says it.
+  channel for which no such bound is certified here gets no such sum and is listed with the reason (a printed REV rate is one, although it has a value at every pressure). A pair without falloff lines is not in this class either: its main sum already says it.
 
 "Above k_lim" is not "wrong": k_lim is a model, and the sigma and epsilon in it are the mechanism's own. Several rows are one line copied from
 one mechanism to another, so the rows are not independent findings.

@@ -77,6 +77,25 @@ def test_the_verdict_is_about_kinf_and_the_output_says_so(a, auxiliary, verdict,
     assert not OLD_WORDS.search(json.dumps(cert))
 
 
+def test_the_statement_on_the_limit_of_the_formula_names_its_conditions():
+    """SRI/-1 1000 1000/ has B = 0 at 1000 K: the formula is then 0 at every finite pressure, and its limit is not kinf Finf."""
+    a, b, c = -1, 1000, 1000
+    assert a * exp(-b / 1000) + exp(-1000 / c) == 0
+    for total in (False, True):
+        module = collision_total_check if total else collision_check
+        lines = module.assumptions({"integral": "(2,2)*", "half_for_identical": True}, "CAL/MOLE")
+        (line,) = [line for line in lines if "which is kinf Finf" in line]
+        for condition in ("k0/kinf > 0", "a gas of the mixture has an efficiency > 0", "exp(-T/c) > 0"):
+            assert condition in line, line
+
+
+def test_what_is_not_proved_is_not_called_impossible():
+    lines = " ".join(collision_total_check.assumptions({"integral": "(2,2)*", "half_for_identical": True}, "CAL/MOLE"))
+    assert "it is sufficient that every left-out rate constant is >= 0. It is not necessary" in lines
+    assert "false says that we do not prove this, not that the total is below" in lines
+    assert "no such bound is certified here" in collision_total_check.BOUND_CLAIM
+
+
 # --- REV on a falloff line: the reverse direction is tested with the printed constant ---
 
 EXCEPTION = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"

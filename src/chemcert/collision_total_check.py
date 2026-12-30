@@ -12,7 +12,7 @@ lines, in reverse the printed REV rate if there is one, otherwise kinf/Kc.
 
 The first sum is bounded at every pressure, by the argument of chemcert.collision_check applied to all pressures printed
 in any of its PLOG lines. At the lowest of these it has its value for P -> 0. The second sum belongs to no pressure: the
-printed kinf need not equal the limit of the falloff formula, which is kinf Finf (see collision_check.KINF), and each
+printed kinf need not equal the limit of the falloff formula, kinf Finf where there is one (see collision_check.KINF), and each
 PLOG line has the rate of its highest printed pressure. No other pressure counts.
 
 A third sum, for pairs in which every direction is a plain rate, PLOG or a falloff line that meets the conditions of
@@ -56,8 +56,8 @@ CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every 
 BOUND_CLAIM = ("the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure "
                "and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper "
                "bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for "
-               "SRI, each divided by Kc if the rate is a reverse one from thermo data. The printed REV rate of a "
-               "falloff line has no such bound; its forward rate has")
+               "SRI, each divided by Kc if the rate is a reverse one from thermo data. For the printed REV rate of a "
+               "falloff line no such bound is certified here, for its forward rate it is")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
 BOUNDED = "total at every pressure"  # the class of BOUND_CLAIM; it has a list of its own in the certificate
@@ -76,8 +76,8 @@ MEANING = {
                 "for the total if refuted_extends is true, at P if the item has a P, otherwise at every pressure.",
     AT_HIGH_PRESSURE: "The sum with the printed high-pressure rate constant kinf(T) of A + B (+M) added, "
                       f"{single.REVERSE}, and PLOG lines at their highest printed pressure (P is the highest of all). "
-                      "It mixes the two: kinf need not equal the limit of the rate formula at high pressure, which is kinf Finf, and the PLOG "
-                      "rate is that of a finite pressure. Both verdicts are about this sum of printed constants, not about "
+                      "It mixes the two: kinf need not equal the limit of the rate formula at high pressure, which is kinf "
+                      "Finf under the conditions named in the assumptions, and the PLOG rate is that of a finite pressure. Both verdicts are about this sum of printed constants, not about "
                       "the total rate at any pressure. REFUTED: the sum is above F k_lim; the mechanism need not reach that "
                       "rate, whatever the excess, and in a chemically activated system, where the two-product channels vanish at high pressure, "
                       "the same collisions can be counted twice. So its cause is ambiguous. VERIFIED: the sum is not above "
@@ -97,10 +97,11 @@ NOT_TESTED = "falloff, but its kinf is not tested: "  # followed by the reason
 
 def assumptions(definition, energy_unit, labelled=()):
     return [*single.assumptions(definition, energy_unit, labelled),
-            "A REFUTED sum extends to a total with more channels only if every left-out rate constant is >= 0. "
-            "refuted_extends is true only if every left-out rate constant is proved to be defined and >= 0 on the whole "
-            "range, at every pressure and in every mixture. It is false for data that we cannot read, a rate form or "
-            "pressure dependence without a formula here, and a reverse rate without thermo data for the range.",
+            "For a REFUTED sum to extend to a total with more channels it is sufficient that every left-out rate constant is >= 0. It is "
+            "not necessary: the excess can be larger than what a negative one takes away. refuted_extends is true only if every "
+            "left-out rate constant is proved to be defined and >= 0 on the whole range, at every pressure and in every mixture; "
+            "false says that we do not prove this, not that the total is below. It is false for data that we cannot read, a rate "
+            "form or pressure dependence without a formula here, and a reverse rate without thermo data for the range.",
             "A + M and A (+M) are not counted as reactions of A + B, although B can be the third body M.",
             "within_digits takes all rate, thermo and transport numbers of the sum at their worst together, so it is "
             "conservative."]
@@ -404,8 +405,8 @@ def input_lines(totals):
         reason for pair in main for *_, reason in pair.left_out).most_common()]
     lines.append(f"{len(totals.sums) - len(main)} second sums {AT_HIGH_PRESSURE}")
     lines.append(f"{len(totals.bounded)} third sums, {BOUNDED}")
-    lines.append(f"{len(totals.not_bounded)} pairs with a channel that has no value and no bound at every pressure, so without a "
-                 "third sum:")
+    lines.append(f"{len(totals.not_bounded)} pairs with a channel for which no bound at every pressure is certified here, so "
+                 "without a third sum:")
     lines += [f"  {count:5d}  {reason}" for reason, count in Counter(
         reason for _, why in totals.not_bounded for reason in dict.fromkeys(x for _, x in why)).most_common()]
     lines.append(f"{len(totals.only_left_out)} pairs without a main sum, because every direction is left out")

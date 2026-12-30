@@ -15,7 +15,7 @@ k = sum_j A_j exp(p_j + q_j ln T + r_j/T + polynomial_j(T)) as long as no specie
 
 For a falloff line k is the printed high-pressure rate constant kinf(T), in reverse the printed REV rate if there is one,
 otherwise kinf/Kc, and nothing else of the line is used; see KINF for what the verdicts then say. The rate formula
-kinf Pr/(1 + Pr) F tends to kinf Finf with the pressure, which need not equal kinf:
+kinf Pr/(1 + Pr) F tends to kinf Finf with the pressure, under the conditions named in KINF. That need not equal kinf:
 log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2) for TROE, and x/(N - 0.14 x) -> -1/0.14 as x = log10 Pr + c -> infinity.
 
 A PLOG line prints k at some pressures P_1 < ... < P_m. Between two of them ln k is linear in ln P, below P_1 and above P_m
@@ -26,9 +26,10 @@ of the two. Kc does not depend on P. M on both sides of a PLOG line is taken as 
 PLOG_LABEL. An item for PLOG lines therefore bounds k at each of these pressures, and shows that
 the rates are positive where an A <= 0 leaves that open.
 
-An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
-is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
-count. At T = Tmid itself the data below Tmid count, also if the range starts there.
+An item proves low <= S <= high, where S is the supremum of k/k_lim on the range (at a Tmid it can jump, so S need not be a
+value that it takes): low > 0 at one T, high on a list of pieces that covers the range and is cut at every Tmid. There the data
+below Tmid are used up to Tmid, and those above from Tmid on, so both limits count. At T = Tmid itself the data below Tmid count,
+also if the range starts there. low = 0 says that nothing is proved from below: the sum of the lines can then be negative.
 
 A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. It is proved at one point (T, P)
 and can only be REFUTED or UNKNOWN; see `AtPressure`."""
@@ -60,11 +61,12 @@ CLAIM = ("k <= F k_lim at every T in the range; for a falloff line k is its prin
          f"{REVERSE}")
 KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed high-pressure rate constant kinf(T), the first "
         f"three numbers of the line; {REVERSE}. This need not equal the limit of the rate formula at high pressure, which is kinf Finf "
-        "if k0 is not 0 and an efficiency is > 0: Finf = 1 for LOW alone, Fcent^(1/(1 + 1/0.14^2)) for TROE, d T^e for SRI (1 without d "
-        "and e). With k0 = 0 or all efficiencies zero the rate is 0 at every pressure. A printed REV rate is a rate of its own, without "
-        "the falloff factor. Both verdicts are about the printed constant, not about the rate that the mechanism uses at any "
-        "pressure. REFUTED: the printed constant is above F k_lim; the mechanism need not reach that rate. VERIFIED: the "
-        "printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
+        "at a T where the falloff factor is defined, k0/kinf > 0, a gas of the mixture has an efficiency > 0 and, for SRI, "
+        "B = a exp(-b/T) + exp(-T/c) > 0: Finf = 1 for LOW alone, Fcent^(1/(1 + 1/0.14^2)) for TROE, d T^e for SRI (1 without d "
+        "and e). With k0 = 0, with B = 0, or in a mixture whose gases all have efficiency 0, the rate is 0 at every finite "
+        "pressure. A printed REV rate is a rate of its own, without the falloff factor. Both verdicts are about "
+        "the printed constant, not about the rate that the mechanism uses at any pressure. REFUTED: the printed constant is above "
+        "F k_lim; the mechanism need not reach that rate. VERIFIED: the printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
 WITNESS_CLAIM = (
     "At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff "
     "formula as printed: k = kinf Pr/(1 + Pr) G, Pr = k0 [M]/kinf, G the broadening factor of TROE or SRI, 1 for LOW alone; in reverse the "
@@ -132,8 +134,8 @@ def assumptions(definition, energy_unit, labelled=()):
             "Thermo data: below Tmid and at T = Tmid the coefficients for low T, above Tmid those for high T.",
             f"Reverse rates from thermo data are kf/Kc: ideal gas, mass action, standard pressure {STANDARD_PRESSURE} Pa.",
             "T > 0. Falloff formulas: k = 0 at [M] = 0, and the TROE factor is 1 at the pole of its exponent; both are limits. A forward "
-            "rate is tested as printed, also of a line that does not balance; balance and thermo data are required only where a "
-            "reverse rate needs Kc.",
+            "rate is tested as printed, also of a line that does not balance; balance and thermo polynomials are required only where a "
+            "reverse rate needs Kc. The thermo entries of A and B are always needed: their composition gives the masses in k_lim.",
             "An UNKNOWN without an upper bound (high: null) says that the certificate gives none, not that there is none.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
             f"a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact. {ZEROS}",
@@ -769,6 +771,7 @@ def check_header(cert, paths, claim, assumed):
     for x in (first, last, *factors):
         str(x)  # a ValueError here if it has too many digits to be printed
     check_reading(cert["reading"])
+    require(type(cert["definition"]) is dict, "the definition is not an object")  # dict() would take a list of pairs too
     problem = load(*files, first, last, cert["definition"], **cert["reading"])
     require(cert["claim"] == claim, "unknown claim")
     require(cert["assumptions"] == assumed(problem.definition, problem.mechanism.energy_unit, problem.labelled),

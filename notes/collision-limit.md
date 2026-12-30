@@ -87,7 +87,8 @@ numbers of the line; in reverse the printed REV rate if there is one, otherwise 
 with the collision limit, and what the authors of a mechanism wrote down as a rate constant.
 
 It need not equal the limit of the rate formula at high pressure. The CHEMKIN formula is k = kinf Pr/(1 + Pr) F, with Pr = k0 [M]/kinf.
-For Pr -> infinity, which needs k0 and an efficiency that are not 0, it gives kinf Finf:
+For Pr -> infinity it gives kinf Finf. This needs a T at which the factor F is defined, k0/kinf > 0, a gas of the mixture with an
+efficiency > 0 and, for SRI, B = a exp(-b/T) + exp(-T/c) > 0:
 
 | Line | Finf |
 |---|---|
@@ -96,8 +97,8 @@ For Pr -> infinity, which needs k0 and an efficiency that are not 0, it gives ki
 | SRI | d T^e, which is 1 if d and e are not printed |
 
 For TROE: log10 F = log10 Fcent/(1 + (x/(N - 0.14 x))^2) with x = log10 Pr + C, where C and N depend on T only. For x -> infinity the
-fraction goes to -1/0.14. For SRI: F = d T^e (a exp(-b/T) + exp(-T/c))^X with X = 1/(1 + (log10 Pr)^2) -> 0. If all efficiencies are
-zero, [M] = 0 and k = 0 at every pressure.
+fraction goes to -1/0.14. For SRI: F = d T^e (a exp(-b/T) + exp(-T/c))^X with X = 1/(1 + (log10 Pr)^2) -> 0. If all gases of the
+mixture have efficiency 0, [M] = 0 and k = 0 at every pressure; for SRI with B = 0, k = 0 at every finite pressure.
 
 So both verdicts are about the printed constant, not about the rate that the mechanism uses at any pressure:
 
@@ -402,7 +403,7 @@ pressure, and the checker rebuilds the channels and the pressures from the input
 
 What stays left out is A + B (+M), and A + B + M without PLOG. At finite P they depend on the density and on the mixture, and we have no
 convexity argument for them. For A + B (+M) an upper bound of k over all pressures takes its place in a sum of its own, "total at every
-pressure". It can be VERIFIED, never REFUTED: [falloff-pressure.md](falloff-pressure.md#now-certified). A + B + M has no such bound.
+pressure". It can be VERIFIED, never REFUTED: [falloff-pressure.md](falloff-pressure.md#now-certified). For A + B + M no such bound is certified here.
 
 Pairs REFUTED at F = 1 / 2 / 10 / 100, before (PLOG left out) and now. None is UNKNOWN. The last column counts pairs with
 nothing but left-out channels, which get no sum.

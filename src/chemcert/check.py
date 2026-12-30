@@ -322,8 +322,9 @@ def sha256(path):
 
 
 def read_json(path):
-    """The content of a certificate file, a path or a Source. Rejected unless it is JSON in which no object repeats a key:
-    Python keeps the last value, another reader may keep the first."""
+    """The content of a certificate file, a path or a Source. Rejected unless it is JSON in which no object repeats a key
+    (Python keeps the last value, another reader may keep the first), without NaN and Infinity (Python reads them, but they are
+    not JSON)."""
     def pairs(items):
         found = {}
         for key, value in items:
@@ -331,9 +332,12 @@ def read_json(path):
             found[key] = value
         return found
 
+    def constant(name):
+        raise Rejected(f"not JSON ({name} is no JSON number)")
+
     data = Source.read(path).data
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs)
+        return json.loads(data.decode("utf-8"), object_pairs_hook=pairs, parse_constant=constant)
     except (ValueError, RecursionError) as err:  # also a number with too many digits, and a value nested too deeply
         raise Rejected(f"not JSON ({err})") from None
 

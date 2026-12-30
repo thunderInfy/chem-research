@@ -390,6 +390,9 @@ TAMPERING = {
     "claim": (lambda c: c.update(claim="k <= k_lim"), "unknown claim"),
     "assumptions": (lambda c: c["assumptions"].pop(), "assumptions"),
     "definition": (lambda c: c["definition"].update(half_for_identical=False), "assumptions"),
+    "an unused NaN": (lambda c: c.update(unused=float("nan")), "not JSON"),
+    "definition as a list of pairs": (lambda c: c.update(definition=[*map(list, c["definition"].items())]),
+                                      "the definition is not an object"),
     "integral": (lambda c: c["definition"].update(integral="(3,3)*"), "unknown definition"),
     **{f"{name} hash": (lambda c, k=f"{name}_sha256": c.update({k: "0" * 64}), f"different {name}_sha256")
        for name in ("reactions", "input", "transport")}}
