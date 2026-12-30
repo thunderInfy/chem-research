@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from chemcert import collision_total_check as check
 from chemcert.balance_check import ball, log_ball
-from chemcert.collision_check import Ratio, columns, count_lines
+from chemcert.collision_check import Ratio, columns, count_lines, plain
 from chemcert.collision_search import certify, enclose, peak, rounded_down, segments, signs, tolerance_at
 from chemcert.outward import above, below
 
@@ -85,7 +85,7 @@ def print_only_in_total(found, totals, top):
             print(f"  F = {f}: {len(pairs)}")
             for item, singles in pairs[:top]:
                 largest = None if any(s["high"] is None for s in singles) else max(Fraction(s["high"]) for s in singles)
-                where = f"{float(Fraction(item['T'])):g} K" + (f", {item['P']} atm" if "P" in item else "")
+                where = f"{plain(item['T'])} K" + (f", {item['P']} atm" if "P" in item else "")
                 unknown = sum(s["verdicts"][f] == "UNKNOWN" for s in singles)
                 print(f"    {item['direction']} [{item['class']}]: at least {below(item['low'], '.5g')} at "
                       f"{where}, within digits {below(item['within_digits']['low'], '.4g')}; "
@@ -125,6 +125,6 @@ def print_report(items, bounded, totals, factors, top, print_missed):
     rows = [("at least", "at most", "T/K", "P/atm", "channels", "class", "pair")]
     for i in sorted(main, key=lambda i: -Fraction(i["low"]))[:top]:
         rows.append((below(i["low"], ".5g"), above(i["high"], ".5g") if i["high"] else "-",
-                     f"{float(Fraction(i['T'])):g}", i.get("P", "-"), str(len(i["channels"])), i["class"], i["direction"]))
+                     plain(i["T"]), i.get("P", "-"), str(len(i["channels"])), i["class"], i["direction"]))
     print("\n".join("  " + line for line in columns(rows)))
     print_only_in_total(only_in_total(items, totals.problem, factors), totals, top)

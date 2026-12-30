@@ -14,7 +14,7 @@ from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
 from chemcert.check import Rejected, exact
 from chemcert.collision_check import (BATH, CLASSES, DEFINITION, OMEGA, PLOG, PRESSURES, REVERSE, Ratio, columns, count_lines,
-                                      hashes, input_lines, load, witness_lines)
+                                      hashes, input_lines, load, plain, witness_lines)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
 from chemcert.source import Source, run
@@ -64,7 +64,7 @@ def print_report(items, problem, top):
               f"{item['high']}, on both sides of F, and no sharper bound was found")
     for item in items:
         for entry, t in item.get("not_positive", {}).items():
-            print(f"PLOG {entry} atm: the sum of the printed rates is <= 0 at T = {float(Fraction(t)):g} K, so ln k is "
+            print(f"PLOG {entry} atm: the sum of the printed rates is <= 0 at T = {plain(t)} K, so ln k is "
                   "undefined there")
     outside = problem.outside_fit()
     print(f"{len(outside)} directions reach a T/eps outside 0.3 to 100, where the authors fitted Omega; there the "
@@ -78,8 +78,8 @@ def print_report(items, problem, top):
         for item in found[:top]:
             digits = item["within_digits"]
             rows.append((below(item["low"], ".5g"), above(item["high"], ".5g") if item["high"] else "-",
-                         f"{float(Fraction(item['T'])):g}", item.get("P", "-"), below(digits["low"], ".5g") if digits else "-", item["class"], "+".join(item["channels"]),
-                         item["direction"]))
+                         plain(item["T"]), item.get("P", "-"), below(digits["low"], ".5g") if digits else "-", item["class"],
+                         "+".join(item["channels"]), item["direction"]))
         print("\n".join("  " + line for line in columns(rows)))
         for item in found[:top]:
             for channel in item["channels"]:

@@ -36,6 +36,7 @@ import argparse
 import copy
 from collections import Counter
 from dataclasses import dataclass
+from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal
 from fractions import Fraction
 
 from chemcert.source import Source, imports, run
@@ -673,6 +674,7 @@ def hashes(reactions, thermo, transport):
     return {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256, "transport_sha256": transport.sha256}
 
 
+EXACTLY = Context(prec=MAX_PREC, Emax=MAX_EMAX, Emin=MIN_EMIN)
 MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError
 
 
@@ -750,6 +752,12 @@ def check_items(items, directions, problem, factors, verify):
     return accepted, problems
 
 
+def plain(number):
+    """A T of a certificate for a report, never rounded: the decimal number if it has at most 12 places, otherwise as given."""
+    places = next((n for n in range(13) if 10**n % Fraction(number).denominator == 0), None)
+    return str(number) if places is None else f"{Decimal(int(Fraction(number) * 10**places)).scaleb(-places, EXACTLY):f}"
+
+
 def columns(rows):
     widths = [max(map(len, column)) for column in zip(*rows)]
     return ["  ".join(text.rjust(width) for text, width in zip(row, widths)) for row in rows]
@@ -780,7 +788,7 @@ def witness_lines(witnesses, gas, pressures):
         lines.append(f"  F = {f}: {len(found)} REFUTED, {len(witnesses) - len(found)} UNKNOWN (no witness at the pressures tried)")
         for item in found:
             point = item["at"][f]
-            lines.append(f"    REFUTED at {float(Fraction(point['T'])):g} K, {point['P']} atm of {gas}: k(T, P) at least "
+            lines.append(f"    REFUTED at {plain(point['T'])} K, {point['P']} atm of {gas}: k(T, P) at least "
                          f"{point['low']} k_lim: {'+'.join(item['channels'])}: {item['direction']}")
     lines += [f"  UNKNOWN, no witness possible: {'+'.join(item['channels'])}: {item['direction']}: {item['reason']}"
               for item in witnesses if item["reason"]]

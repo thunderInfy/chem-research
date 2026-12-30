@@ -517,6 +517,22 @@ def test_forged_witnesses_are_rejected(name, files, of_directions, tmp_path):
     assert any(complaint in text for text in problems), problems
 
 
+@pytest.mark.parametrize("t", ["1000.0001", "1000.00000000000000000001", "3001/3"])
+def test_the_temperature_of_a_witness_is_printed_as_certified(t, files, of_directions, tmp_path):
+    cert = json.loads(of_directions.read_text())
+    point(cert).update(T=t, low="1.3")
+    (tmp_path / "forged.json").write_text(json.dumps(cert))
+    _, witnessed, problems, _ = single.check_all(tmp_path / "forged.json", *files)
+    text = "\n".join(single.witness_lines(witnessed, cert["gas"], cert["pressures"]))
+    assert not problems and f"REFUTED at {t} K, 1 atm of C: k(T, P) at least 1.3 " in text, (problems, text)
+
+
+def test_no_temperature_is_rounded_in_a_report():
+    texts = "1000", "1e3", "1000.50", "8000001/8000", "3001/3", "1234567.891", "1000.00000000000000000001"
+    assert [single.plain(text) for text in texts] == ["1000", "1000", "1000.5", "1000.000125", "3001/3", "1234567.891", texts[-1]]
+    assert single.plain(F(2001, 2)) == "1000.5"
+
+
 def test_a_witness_for_another_efficiency_is_rejected(of_directions, tmp_path):
     """The certificate is for the efficiency 0.5, the file says 0.1: 4 * 0.1/1.1 is below k_lim."""
     files = write(tmp_path, LINES.replace("C/0.5/", "C/0.1/"))
