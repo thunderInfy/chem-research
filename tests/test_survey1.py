@@ -121,7 +121,8 @@ def second(function):  # the reasons of a function that returns (what was asked 
     values = [eval(ast.unparse(pair.elts[1]), vars(module)) for pair in pairs]
     return {value for value in values if value is not None}
 
-parts = {"unusable": second(mechanism.plog_table), "missing": second(transport.Transport.find)}
+parts = {"unusable": second(mechanism.plog_table), "missing": second(transport.Transport.find),
+         "fault": {eval(ast.unparse(value), vars(collision_check)) for value in returned(collision_check.Problem.kc_fault)}}
 reasons = set()
 for value in returned(collision_check.Problem._reason):
     if isinstance(value, ast.Subscript):  # one of a tuple
@@ -132,7 +133,7 @@ for value in returned(collision_check.Problem._reason):
     for part in parts[local[0]] if local else [None]:
         reasons.add(eval(ast.unparse(value), vars(collision_check), {local[0]: part} if local else {}))
 reasons.discard(None)
-assert len(parts["unusable"]) == len(parts["missing"]) == 3 and {collision_check.PLOG_EFFICIENCIES, collision_check.THIRD_BODY} < reasons
+assert len(parts["unusable"]) == len(parts["missing"]) == 3 and len(parts["fault"]) == 6 and {collision_check.PLOG_EFFICIENCIES, collision_check.THIRD_BODY} < reasons
 assert reasons == set(table.HEADINGS), reasons ^ set(table.HEADINGS)
 assert len(set(table.HEADINGS.values())) == len(table.HEADINGS) == len(table.REASONS) + len(table.RARE)
 """
