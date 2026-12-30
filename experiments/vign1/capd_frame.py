@@ -32,6 +32,7 @@ def main():
     parser.add_argument("--h", type=float, default=0.005)
     parser.add_argument("--order", type=int, default=8)
     parser.add_argument("--points", type=int, default=100, help="where J is computed")
+    parser.add_argument("--lines", type=int, default=10)
     args = parser.parse_args()
     reactor = case_reactor(args.case)
     path, at, unit = trajectory(reactor), reactor.at(float), float(TIME_UNIT)
@@ -59,8 +60,10 @@ def main():
                 b = q
                 true = p @ true @ p.T + np.eye(n)
             steps += count
-            if (k + 1) % (args.points // 10) == 0:
-                print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T, in errors of one step {(abs(b) @ r)[0]:.3e}"
+            if (k + 1) % (args.points // args.lines) == 0:
+                widths = abs(b) @ r
+                print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T, in errors of one step {widths[0]:.3e},"
+                      f" of {reactor.free[widths[1:].argmax()]} {widths[1:].max():.3e}"
                       f"  random errors would give {math.sqrt(true[0, 0]):.3e}", flush=True)
 
 
