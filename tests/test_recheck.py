@@ -123,6 +123,32 @@ def test_every_case_has_published_values():
     assert all(any(group["values"] for group in groups) for groups in PUBLISHED.values())
 
 
+@pytest.mark.parametrize("name", recheck.RANGES)
+@pytest.mark.parametrize("case", [case for case in PUBLISHED if case.startswith("survey-")])
+def test_a_changed_refuted_extends_is_reported(case, name):
+    """For every sum that is published as not certified for the total, and for one that is."""
+    key = f"{name}, sums, REFUTED, not for the total"
+    [published] = [group["values"][key] for group in PUBLISHED[case] if key in group["values"]]
+    listed = [] if published == "none" else published.split(", ")
+    assert all(pair in NOTES["survey.md"] for pair in listed)
+    total = recheck.collision_total_check
+
+    def item(pair, extends, verdict="REFUTED", kind=total.INCOMPLETE):
+        return {"direction": pair.replace("+", " + "), "class": kind, "verdicts": {"1": verdict, "2": "VERIFIED"},
+                "refuted_extends": extends}
+
+    def found(items):
+        return recheck.differences([{"values": {key: published}}], {key: recheck.not_for_the_total(items)})
+
+    items = [*(item(pair, False) for pair in listed), item("A+B", True), item("A+C", False, "VERIFIED"),
+             item("A+D", False, kind=total.AT_HIGH_PRESSURE)]
+    assert found(items) == []
+    for i in range(len(listed) + 1):
+        changed = [*items[:i], items[i] | {"refuted_extends": not items[i]["refuted_extends"]}, *items[i + 1:]]
+        [message] = found(changed)
+        assert message.startswith(f"{key}: published {published}, now ")
+
+
 def test_without_arguments_the_cases_are_listed(capsys):
     assert recheck.main([]) == 0
     assert [line.split()[0] for line in capsys.readouterr().out.splitlines()] == list(recheck.cases())

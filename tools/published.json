@@ -778,6 +778,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
    "values": {
     "500-2000, forward": "0 of 13",
@@ -882,6 +889,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
    "values": {
     "500-2000, at a pressure": "0 of 3",
@@ -943,6 +957,13 @@
      "7 / 4 / 2 / 2 of 239 | 0 / 0 / 0 / 0 of 17 | 0 / 0 / 0 / 0 of 12 | - | 0 | 6"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
    }
   },
   {
@@ -1026,6 +1047,13 @@
      "7 / 5 / 2 / 2 of 266 | 0 / 0 / 0 / 0 of 24 | 3 / 3 / 2 / 1 of 22 | - | 0 | 9"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
    }
   },
   {
@@ -1134,6 +1162,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/falloff-pressure.md, table of the counts under Now certified, 500-2000",
    "values": {
     "500-2000, at a pressure": "0 of 29",
@@ -1188,6 +1223,13 @@
      "3 / 2 / 2 / 0 of 297 | 0 / 0 / 0 / 0 of 36 | 1 / 0 / 0 / 0 of 28 | - | 0 | 4"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
    }
   },
   {
@@ -1335,6 +1377,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/survey.md, Mechanism by mechanism",
    "round": "down",
    "values": {
@@ -1467,6 +1516,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/survey.md, Mechanism by mechanism",
    "round": "down",
    "values": {
@@ -1591,6 +1647,13 @@
      "26 / 14 / 10 / 8 of 1591 | 0 / 0 / 0 / 0 of 149 | 4 / 4 / 4 / 3 of 237 | 1 / 0 / 0 / 0 of 6 | 38 | 106"
     ],
     "findings PLOG 300-2500": []
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "C5H5+OH"
    }
   },
   {
@@ -1921,6 +1984,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/collision-limit.md, table of the counts under Results, 500-2000",
    "values": {
     "500-2000, forward": "1/1/0/0 of 1864",
@@ -2168,6 +2238,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "C4H5-I+HO2, C4H5-N+OH, C4H71-3+HO2, C4H7O2-1+OH"
+   }
+  },
+  {
    "source": "notes/collision-limit.md, table of the PLOG results",
    "values": {
     "500-2000, PLOG": "7/5/0/0 of 504",
@@ -2356,6 +2433,13 @@
    }
   },
   {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
+   }
+  },
+  {
    "source": "notes/survey.md, Mechanism by mechanism",
    "round": "down",
    "values": {
@@ -2514,6 +2598,13 @@
     "findings PLOG 300-2500": [
      "`CH3C6H4+O2=>O2C6H4CH3` | 19885f | 4.6e+07 | 300 | 0.01"
     ]
+   }
+  },
+  {
+   "source": "notes/survey.md, text below the table total PLOG",
+   "values": {
+    "500-2000, sums, REFUTED, not for the total": "none",
+    "300-2500, sums, REFUTED, not for the total": "none"
    }
   },
   {

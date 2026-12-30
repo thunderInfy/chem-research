@@ -273,6 +273,12 @@ def ratios(certificate, prefix, kinds, limit_kind):
     return now
 
 
+def not_for_the_total(items):
+    """The REFUTED sums that are certified for the listed channels only, by name. A sum with high-pressure limits is no total."""
+    return ", ".join(sorted(i["direction"].replace(" ", "") for i in items if "REFUTED" in i["verdicts"].values()
+                            and not i["refuted_extends"] and i["class"] != collision_total_check.AT_HIGH_PRESSURE)) or "none"
+
+
 def falloff_lines(name, single, total):
     """The two claims about falloff lines at a finite pressure, of the certificates for one range."""
     now = {f"{name}, at a pressure": refuted(single["witnesses"]),
@@ -301,6 +307,7 @@ def survey_case(out, key):
             now |= ratios(certificate, prefix, checker.CLASSES, limit)
             both.append(certificate)
         now |= falloff_lines(name, *both)
+        now[f"{name}, sums, REFUTED, not for the total"] = not_for_the_total(certificate["items"])
         now[f"{name}, sums of several channels"] = sum(
             len(i["channels"]) > 1 for i in certificate["items"] if i["class"] != collision_total_check.AT_HIGH_PRESSURE)
     return now
