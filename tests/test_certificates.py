@@ -124,8 +124,8 @@ def shift_both_a6(c):
 # name: (species, claim, change, part of the expected complaint)
 TAMPERINGS = {
     "hash": ("JOINT", check.CONTINUITY, lambda c: c.update(input_sha256="0" * 64), "different sha256"),
-    "y": ("JOINT", check.CONTINUITY, lambda c: c["witness"].update(y=["1", "0", "0"]), "does not separate"),
-    "zero y": ("JOINT", check.CONTINUITY, lambda c: c["witness"].update(y=["0", "0", "0"]), "does not separate"),
+    "y": ("JOINT", check.CONTINUITY, lambda c: c["witness"].update(y=["1", "0", "0"]), "that y separates"),
+    "zero y": ("JOINT", check.CONTINUITY, lambda c: c["witness"].update(y=["0", "0", "0"]), "that y separates"),
     "point nudged": ("CLEAN", check.CONTINUITY, lambda c: nudge(c["witness"]["coefficients"], 0, "1e-30"),
                      "not continuous"),
     "point outside the box": ("CLEAN", check.CONTINUITY, shift_both_a6, "outside its rounding interval"),
@@ -133,7 +133,7 @@ TAMPERINGS = {
     "assumption dropped": ("JOINT", check.CONTINUITY, lambda c: c["assumptions"].pop(), "assumptions"),
     "rounding": ("CLEAN", check.CONTINUITY, lambda c: c.update(rounding="truncate"), "mix several rounding rules"),
     "wide zeros": ("OUTSIDE", check.CONTINUITY, lambda c: c.update(
-        wide_zeros={"verdict": "REFUTED", "y": c["witness"]["y"]}), "wide-zero y does not separate"),
+        wide_zeros={"verdict": "REFUTED", "y": c["witness"]["y"]}), "the wide-zero y separates"),
     "T": ("DIP", check.CP_POSITIVE, lambda c: c["witness"].update(T="600"), "bound holds"),
     "T outside the range": ("DIP", check.CP_PRINTED, lambda c: c["witness"].update(T="10"), "outside the range"),
     "depth": ("DIP", check.CP_POSITIVE, lambda c: c["witness"].update(below_bound_by="1"), "wrong depth"),
@@ -141,12 +141,12 @@ TAMPERINGS = {
     "false cp claim": ("DIP", check.CP_POSITIVE, lambda c: c.update(
         verdict="VERIFIED", witness={"low": ["300", "1000"], "high": ["1000", "3000"]}), "do not prove it"),
     "5/2 for a solid": ("CLEAN", check.CP_PRINTED, lambda c: c.update(species="COND"), "not a claim"),
-    "enclosure": ("JOINT", check.G_JUMP, lambda c: c["witness"].update(enclosure=["0", "1e-9"]), "does not contain"),
+    "enclosure": ("JOINT", check.G_JUMP, lambda c: c["witness"].update(enclosure=["0", "1e-9"]), "could not certify that the stated interval contains the jump"),
     "threshold": ("JOINT", check.G_JUMP, lambda c: c.update(threshold="1e-9"), "threshold"),
     "reaction dropped": (None, check.LN_KC, lambda c: c["witness"]["jumps"].pop(), "missing"),
     "reaction hash": (None, check.LN_KC, lambda c: c.update(reactions_sha256="0" * 64), "different sha256"),
     "reaction jump": (None, check.LN_KC, lambda c: c["witness"]["jumps"][0].update(enclosure=["0", "1e-9"]),
-                      "does not contain"),
+                      "could not certify that the stated interval contains the jump"),
 }
 
 
@@ -212,7 +212,7 @@ def test_changed_coefficient_is_rejected(certificates, tmp_path):
     # With the hashes updated as well, the witness itself must fail.
     updated = [{**c, "input_sha256": check.sha256(changed)} for c in certificates]
     updated[-1]["reactions_sha256"] = check.sha256(changed)
-    assert any(p.startswith("JOINT") and "does not separate" in p for p in problems(updated, tmp_path, changed))
+    assert any(p.startswith("JOINT") and "that y separates" in p for p in problems(updated, tmp_path, changed))
 
 
 def test_checker_command_line(certificates, tmp_path):
@@ -251,7 +251,7 @@ def test_wide_enclosures_are_rejected(certificates, tmp_path, species, claim, en
     witness = find(changed, species, claim)["witness"]
     entry = witness["jumps"][0] if claim == check.LN_KC else witness
     entry["enclosure"][end] = str(F(entry["enclosure"][end]) + F(value))
-    assert any("too wide" in text for text in problems(changed, tmp_path))
+    assert any("narrow enough" in text for text in problems(changed, tmp_path))
 
 
 def test_a_rounding_rule_that_the_assumptions_do_not_name_is_rejected(certificates, tmp_path):

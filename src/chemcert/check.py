@@ -265,19 +265,19 @@ def exceeds(enclosure, threshold):
 
 def check_enclosure(entry, enclosure, threshold):
     low, high = (ball(exact(x, "an end of the enclosure")) for x in listed(entry["enclosure"], "the enclosure", 2))
-    require(low <= enclosure and enclosure <= high, "the stated interval does not contain the jump")
-    require(enclosure - low <= ball(WIDTH) and high - enclosure <= ball(WIDTH), "the stated interval is too wide")
+    require(low <= enclosure and enclosure <= high, "could not certify that the stated interval contains the jump")
+    require(enclosure - low <= ball(WIDTH) and high - enclosure <= ball(WIDTH), "could not certify that the stated interval is narrow enough")
     require(entry["exceeds_threshold"] == exceeds(enclosure, threshold), "wrong comparison with the threshold")
 
 
 def check_continuity(cert, species, rounding):
     witness = cert["witness"]
     if cert["verdict"] == "REFUTED":
-        require(separates(species, rationals(witness["y"], 3), rounding, False), "y does not separate")
+        require(separates(species, rationals(witness["y"], 3), rounding, False), "could not certify that y separates")
         wide = cert["wide_zeros"]
         require(wide["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
         if wide["verdict"] == "REFUTED":
-            require(separates(species, rationals(wide["y"], 3), rounding, True), "wide-zero y does not separate")
+            require(separates(species, rationals(wide["y"], 3), rounding, True), "could not certify that the wide-zero y separates")
         return
     tmid = species.tmid.value
     free = {"a7 high": 6, "a7 low": 13}[witness["free"]]

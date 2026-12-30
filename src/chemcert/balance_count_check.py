@@ -66,7 +66,7 @@ def verify(cert, problem):
         weight, cycle = exact(item["weight"], "a weight"), read_cycle(problem, item["cycle"])
         require(weight >= 0, "a weight is negative")
         require(all(cycle.values()), "a coefficient is zero")
-        require(violates(problem, mode, cycle, factor, t), "a cycle does not violate the factor")
+        require(violates(problem, mode, cycle, factor, t), "could not certify that a cycle violates the factor")
         total += weight
         for i in cycle:
             used[i] = used.get(i, 0) + weight
@@ -79,7 +79,7 @@ def verify(cert, problem):
     require(type(cert["upper"]) is int and cert["upper"] == len(names), "the upper bound is not the length of the list")
     require(len(g) == len(problem.species), "bad potentials")
     missed = outside(problem, mode, g, factor, t) - {problem.index[name] for name in names}
-    require(not missed, f"{len(missed)} entries outside the list are not within the factor")
+    require(not missed, f"could not certify that {len(missed)} entries outside the list are within the factor")
 
 
 def check_file(certificates_path, reactions_path, thermo_path):

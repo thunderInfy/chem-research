@@ -244,7 +244,7 @@ def check_cycle(problem, mode, items, lower, a, b):
     require(any(cycle.values()), "an empty cycle proves nothing")
     # sum c_r L_r >= lower * sum |c_r|, as an upper bound on its negative
     negative = Form().add(problem.cycle_form(cycle, mode), Fraction(-1))
-    require(negative.at_most(-lower * sum(map(abs, cycle.values())), a, b), "the cycle does not prove the lower bound")
+    require(negative.at_most(-lower * sum(map(abs, cycle.values())), a, b), "could not certify that the cycle proves the lower bound")
 
 
 def check_potentials(problem, mode, nodes, upper):
@@ -265,7 +265,7 @@ def check_potentials(problem, mode, nodes, upper):
                          r=-sum((nu * potential[k][1] for k, nu in entry.nu.items()), Fraction(0)))
             require(ln_kc.add(high, Fraction(-1)).at_most(upper, a, b)
                     and low.add(ln_kc, Fraction(-1)).at_most(upper, a, b),
-                    f"the potentials miss {entry.name} by more than the upper bound")
+                    f"could not certify that the potentials keep {entry.name} within the upper bound")
 
 
 def check_own(problem, mode, table, lower, upper, t):
@@ -284,12 +284,12 @@ def check_own(problem, mode, table, lower, upper, t):
         require(None not in values, f"a sum of rate constants may not be positive in {entry.name}")
         below, above = values[0] - ln_kc, values[1] - ln_kc
         for room in (below - ball(low), ball(high) - above):
-            require(0 <= room and room <= ball(TIGHTNESS), f"wrong enclosure for {entry.name}")
+            require(0 <= room and room <= ball(TIGHTNESS), f"could not certify the enclosure for {entry.name}")
         # The distance is the larger of below and -above, or 0 if ln Kc lies between the ends of L_r.
         if upper is not None:
-            require(below <= ball(upper) and -above <= ball(upper), f"{entry.name} exceeds the upper bound")
+            require(below <= ball(upper) and -above <= ball(upper), f"could not certify that {entry.name} is within the upper bound")
         reached = reached or bool(below >= ball(lower)) or bool(-above >= ball(lower))
-    require(reached, "no reaction reaches the lower bound")
+    require(reached, "could not certify that a reaction reaches the lower bound")
 
 
 def verdict(lower, upper, factor):

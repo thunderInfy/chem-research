@@ -347,3 +347,24 @@ def test_l_an_option_that_is_not_given_has_its_default(balance, left_out, module
     certificates = copy.deepcopy(left_out.certificates[module])
     del certificates[-1]["reading"]["leave_out"]
     assert "the certificates read the files in different ways" in left_out.check(module, certificates).stdout
+
+# --- J, F: equality that the ball arithmetic cannot decide ---
+
+def test_f_a_factor_met_exactly_is_not_called_missed(balance):
+    """kf/kr of A=B is 9 and the others have 1. With g = 0 and F = 9 every entry is within the factor, one of them exactly."""
+    (certificate,) = (c for c in balance.certificates["balance_count"] if c["claim"].endswith("as printed"))
+    certificate = copy.deepcopy(certificate)
+    witness = certificate["witness"]
+    certificate.update(factor="9", lower=0, upper=0)
+    witness.update(cycles=[], left_out=[], g=["0"] * len(witness["g"]))
+    result = balance.check("balance_count", [certificate])
+    assert result.returncode == 1 and "could not certify that 1 entries outside the list are within the factor" in result.stdout, result
+    assert "not within" not in result.stdout
+
+
+def test_j_a_jump_at_the_end_of_its_interval_is_not_called_outside():
+    jump = arb(2).log()  # a ball with a width
+    end = Fraction(int(jump.mid().fmpq().p), int(jump.mid().fmpq().q))
+    entry = {"enclosure": [str(end), str(end + Fraction(1, 10**20))], "exceeds_threshold": None}
+    with pytest.raises(check.Rejected, match="could not certify that the stated interval contains the jump"):
+        check.check_enclosure(entry, jump, None)

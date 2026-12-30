@@ -208,13 +208,13 @@ def test_upper_bounds_hold_for_both_signs(rates):
     own, zero = Search(p).own(PRINTED, t)[0], [F(0)] * len(p.species)
     check.check_potentials(p, PRINTED, [(t, zero)], F("0.70"))
     check.check_own(p, PRINTED, own, F(0), F("0.70"), t)
-    with pytest.raises(check.Rejected, match="by more than the upper bound"):
+    with pytest.raises(check.Rejected, match="within the upper bound"):
         check.check_potentials(p, PRINTED, [(t, zero)], F("0.69"))
-    with pytest.raises(check.Rejected, match="by more than the upper bound"):
+    with pytest.raises(check.Rejected, match="within the upper bound"):
         check.check_potentials(p, PRINTED, [(t, zero), (2 * t, zero)], F("0.69"))
     with pytest.raises(check.Rejected, match="bad potentials"):  # no potentials prove nothing
         check.check_potentials(p, PRINTED, [], F("0.70"))
-    with pytest.raises(check.Rejected, match="exceeds the upper bound"):
+    with pytest.raises(check.Rejected, match="is within the upper bound"):
         check.check_own(p, PRINTED, own, F(0), F("0.69"), t)
 
 
@@ -481,30 +481,30 @@ TAMPERINGS = {
     "reaction invented": (AT, lambda c: c["witness"]["cycle"].update({"99: A=B": "1"}), "no such tested reaction"),
     "empty cycle": (AT, lambda c: c["witness"].update(cycle={}), "an empty cycle proves nothing"),
     "zero cycle": (AT, replace_cycle(0), "an empty cycle proves nothing"),
-    "T": (AT, lambda c: c.update(T="301"), "does not prove the lower bound"),
+    "T": (AT, lambda c: c.update(T="301"), "the cycle proves the lower bound"),
     "T not a string": (AT, lambda c: c.update(T=float(F(c["T"]))), "temperatures must be strings"),
     "c not a string": (AT, lambda c: c["witness"]["cycle"].update({"8: A=B": 1.0}), "coefficients must be strings"),
     "T outside": (AT, lambda c: c.update(T="299"), "outside the range"),
-    "T of the maximum": (EVERY, lambda c: c["witness"].update(T="310"), "does not prove the lower bound"),
+    "T of the maximum": (EVERY, lambda c: c["witness"].update(T="310"), "the cycle proves the lower bound"),
     "T of the maximum outside": (EVERY, lambda c: c["witness"].update(T="200"), "outside the range"),
-    "lower": (AT, lambda c: (nudge(c, "lower", "1e-11"), nudge(c, "upper", "1e-11")), "does not prove the lower bound"),
+    "lower": (AT, lambda c: (nudge(c, "lower", "1e-11"), nudge(c, "upper", "1e-11")), "the cycle proves the lower bound"),
     "upper": (AT, lambda c: nudge(c, "upper", "-1e-11"), "bound"),
     "bounds swapped": (AT, lambda c: c.update(lower=c["upper"], upper=c["lower"]), "not in order"),
-    "g": (AT, lambda c: nudge(c["witness"]["g"], 1, "1e-6"), "by more than the upper bound"),
+    "g": (AT, lambda c: nudge(c["witness"]["g"], 1, "1e-6"), "within the upper bound"),
     "g dropped": (AT, lambda c: c["witness"]["g"].pop(), "bad potentials"),
     "g between the nodes": (EVERY, lambda c: nudge(c["witness"]["nodes"][1]["g"], 1, "1"),
-                            "by more than the upper bound"),
+                            "within the upper bound"),
     "g of one node dropped": (EVERY, lambda c: c["witness"]["nodes"][1]["g"].pop(), "bad potentials"),
     "node repeated": (EVERY, lambda c: c["witness"]["nodes"].insert(1, c["witness"]["nodes"][1]), "not increasing"),
     "nodes": (EVERY, lambda c: c["witness"]["nodes"].pop(), "potentials do not cover the range"),
     "nodes reversed": (EVERY, lambda c: c["witness"]["nodes"].insert(1, c["witness"]["nodes"][2]), "not increasing"),
     "pieces": (SOME, lambda c: c["witness"]["pieces"].pop(), "pieces do not cover the range"),
     "piece cycle": (SOME, lambda c: c["witness"]["pieces"][1].update(cycle={}), "an empty cycle proves nothing"),
-    "minimum too high": (SOME, lambda c: c.update(lower="0.3001", upper="0.4"), "does not prove the lower bound"),
+    "minimum too high": (SOME, lambda c: c.update(lower="0.3001", upper="0.4"), "the cycle proves the lower bound"),
     "node of the minimum": (SOME, lambda c: c["witness"]["node"].update(T="1001"), "outside the range"),
     "pieces not increasing": (SOME, lambda c: c["witness"]["pieces"].insert(1, c["witness"]["pieces"][0]),
                               "pieces are not increasing"),
-    "g of the minimum": (SOME, lambda c: nudge(c["witness"]["node"]["g"], 1, 1), "by more than the upper bound"),
+    "g of the minimum": (SOME, lambda c: nudge(c["witness"]["node"]["g"], 1, 1), "within the upper bound"),
     "lower below zero": (AT, lambda c: c.update(lower="-1"), "not in order"),
     "factor below one": (AT, lambda c: c.update(factor="1/2"), "factor must be at least 1"),
     "range of one point": (AT, lambda c: c.update(range=["300", "300"]), "the range is empty"),
@@ -517,13 +517,13 @@ TAMPERINGS = {
     "range": (EVERY, lambda c: c.update(range=["300", "2000"]), "several factors or ranges"),
     "reaction hash": (AT, lambda c: c.update(reactions_sha256="0" * 64), "different reactions_sha256"),
     "thermo hash": (AT, lambda c: c.update(input_sha256="0" * 64), "different input_sha256"),
-    "own enclosure": (OWN, lambda c: nudge(table(c)["8: A=B"], 0, "0.001"), "wrong enclosure"),
-    "own enclosure widened": (OWN, lambda c: nudge(table(c)["8: A=B"], 1, "0.001"), "wrong enclosure"),
+    "own enclosure": (OWN, lambda c: nudge(table(c)["8: A=B"], 0, "0.001"), "could not certify the enclosure"),
+    "own enclosure widened": (OWN, lambda c: nudge(table(c)["8: A=B"], 1, "0.001"), "could not certify the enclosure"),
     "own reaction dropped": (OWN, lambda c: table(c).pop("10: B=C"), "does not list every"),
     "own enclosure dropped": (OWN, lambda c: (table(c).update({"10: B=C": None}), c.update(upper=None)), "is missing"),
-    "own upper": (OWN, lambda c: c.update(lower="0", upper="1"), "exceeds the upper bound"),
+    "own upper": (OWN, lambda c: c.update(lower="0", upper="1"), "is within the upper bound"),
     "own upper dropped": (OWN, lambda c: c.update(upper=None), "an upper bound is missing"),
-    "own lower": (OWN, lambda c: (nudge(c, "lower", 100), nudge(c, "upper", 100)), "no reaction reaches"),
+    "own lower": (OWN, lambda c: (nudge(c, "lower", 100), nudge(c, "upper", 100)), "could not certify that a reaction reaches"),
 }
 
 
@@ -560,7 +560,7 @@ def test_scaling_a_cycle_changes_nothing(files, tmp_path):
         replace_cycle(abs(factor))(changed[0])
         assert problems(files, changed, tmp_path) == []
     replace_cycle(-1)(changed[0])  # this proves size >= -lower, which is not the claim
-    assert "does not prove the lower bound" in problems(files, changed, tmp_path)[0]
+    assert "the cycle proves the lower bound" in problems(files, changed, tmp_path)[0]
 
 
 def test_no_certificate_and_no_tested_reaction(files, tmp_path):
@@ -582,7 +582,7 @@ def test_changed_rate_is_rejected(files, tmp_path):
     assert len(problems(files, files[2], tmp_path, changed)) >= len(files[2])
     # With the hash updated as well, the witness itself must fail.
     updated = [{**c, "reactions_sha256": Source.read(changed).sha256} for c in files[2]]
-    assert any("does not prove the lower bound" in p for p in problems(files, updated, tmp_path, changed))
+    assert any("the cycle proves the lower bound" in p for p in problems(files, updated, tmp_path, changed))
 
 
 def test_options_are_recorded_and_used_by_the_checker(files, tmp_path):
@@ -621,8 +621,8 @@ def test_options_are_recorded_and_used_by_the_checker(files, tmp_path):
     (tmp_path / "strict.dat").write_text(strict)
     with pytest.raises(ReadError):
         check.check_file(out, mechanism, tmp_path / "strict.dat")
-    assert any("wrong enclosure" in text for text in complaints({"duplicates": "last"}))
-    assert any("by more than the upper bound" in text or "does not list every" in text
+    assert any("could not certify the enclosure" in text for text in complaints({"duplicates": "last"}))
+    assert any("within the upper bound" in text or "does not list every" in text
                for text in complaints({"leave_out": []}))  # with line 12 the size is not 0
     assert "read the files in different ways" in complaints({"leave_out": []}, slice(1, 2))[0]
 
