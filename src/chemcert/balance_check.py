@@ -49,7 +49,8 @@ CLAIMS = {**{f"{kind}, as printed": (kind, PRINTED) for kind in (AT, EVERY, SOME
 
 def assumptions(claim, energy_unit):
     kind, mode = CLAIMS[claim]
-    items = ["Ideal gas and mass action; every tested reaction is an elementary step (the file cannot show otherwise).",
+    items = ["Ideal gas and mass action; every tested reaction with integer coefficients is an elementary step (the file cannot show "
+             "otherwise). For an entry with non-integer coefficients the test is formal mass action.",
              f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = {float(CALORIE)} J, energies in {energy_unit}."]
     if mode == PRINTED:
         items.append("Rate parameters are exact as printed.")
@@ -61,7 +62,8 @@ def assumptions(claim, energy_unit):
         if kind == EVERY:
             items.append("VERIFIED lets the values within the printed digits differ from one T to the next.")
     if kind == OWN:
-        items.append(f"Thermo coefficients are exact as printed; standard pressure {STANDARD_PRESSURE} Pa.")
+        items.append(f"Thermo coefficients are exact as printed; at Tmid the low polynomial is used; standard pressure {STANDARD_PRESSURE} Pa; "
+                     "rate constants are for concentrations in mol/cm3.")
     elif kind == AT:
         items.append("The g_k are free numbers at one T, not a fit of thermo data over T.")
     else:
@@ -463,7 +465,7 @@ def input_lines(problem, assumed):
     result += [f"{count} lines excluded: {reason}" for reason, count in reasons.items()]
     fractional = [entry.name for entry in problem.entries if entry.fractional]
     if fractional:
-        result.append(f"{len(fractional)} tested entries have non-integer coefficients (lumped or global steps): {'; '.join(fractional)}")
+        result.append(f"{len(fractional)} tested entries have non-integer coefficients (lumped or global steps), tested as formal mass action: {'; '.join(fractional)}")
     lines = len(problem.mechanism.reactions)
     result.append(f"{lines - len(problem.excluded)} of {lines} reaction lines tested, as {len(problem.entries)} entries; "
                   f"{len(problem.excluded)} excluded")

@@ -391,11 +391,12 @@ def condensed(names, thermo):
     return [name for name in names if thermo.species[name].phase not in ("G", "")]
 
 
-def blank_phase_lines(mechanism, thermo):
-    """What `condensed` assumes about a blank phase, as a line to print if a species of the reactions has one."""
+def blank_phase_lines(mechanism, thermo, purpose=""):
+    """What `condensed` assumes about a blank phase, as a line to print if a species of the reactions has one. purpose: what it is
+    assumed for, where the same output also has a test that does not assume it."""
     names = {name for r in mechanism.reactions for name in {**r.left, **r.right} if name in thermo.species}
     count = sum(thermo.species[name].phase == "" for name in names)
-    return [f"Assumed: a species with a blank phase is taken as a gas ({count} species of the reactions)"] if count else []
+    return [f"Assumed{purpose}: a species with a blank phase is taken as a gas ({count} species of the reactions)"] if count else []
 
 
 def _mass_action(reaction):

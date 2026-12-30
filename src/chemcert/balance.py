@@ -61,7 +61,7 @@ def print_input(problem):
     for name in undeclared(mechanism, entries):
         print(f"  not all marked DUPLICATE: {name}")
     fractional = [e.name for e in entries if e.fractional]
-    print(f"{len(fractional)} tested entries have non-integer coefficients (lumped or global steps)"
+    print(f"{len(fractional)} tested entries have non-integer coefficients (lumped or global steps), tested as formal mass action"
           + "".join(f"\n  {name}" for name in fractional))
     print("Other lumped steps cannot be recognised from the file; for them the test may not apply.")
     print(f"Energies are in {mechanism.energy_unit}; R = {float(check.GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J.")

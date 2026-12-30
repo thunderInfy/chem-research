@@ -368,3 +368,26 @@ def test_j_a_jump_at_the_end_of_its_interval_is_not_called_outside():
     entry = {"enclosure": [str(end), str(end + Fraction(1, 10**20))], "exceeds_threshold": None}
     with pytest.raises(check.Rejected, match="could not certify that the stated interval contains the jump"):
         check.check_enclosure(entry, jump, None)
+
+
+# --- Q, G, T: what the output says it tested ---
+
+def test_q_an_entry_with_other_coefficients_is_no_elementary_step(tmp_path):
+    made = Balance(tmp_path, reactions="A=B 9E0 0 0\nREV/1E0 0 0/\nA+A=B+.5D2 1E0 0 0\nREV/1E0 0 0/")
+    for module in ("balance", "balance_count"):
+        output = made.check(module, made.certificates[module]).stdout
+        assert "every tested reaction is an elementary step" not in output
+        assert "every tested reaction with integer coefficients is an elementary step" in output
+        assert "1 tested entries have non-integer coefficients (lumped or global steps), tested as formal mass action: 10: " in output
+
+
+def test_g_each_count_of_gases_says_what_it_is_for(tmp_path):
+    cards = [card(name, phase=" ") for name in "AB"]
+    output = Case(tmp_path, cards, "A=B 1 0 0").check().stdout
+    assert "cp/R >= 5/2: 0 of 2 species tested as gases (phase G in the thermo data, not a blank one)" in output
+    assert "Assumed for Kc: a species with a blank phase is taken as a gas (2 species of the reactions)" in output
+
+
+def test_t_the_convention_at_tmid_and_the_unit_are_printed(balance):
+    output = balance.check("balance", balance.certificates["balance"]).stdout
+    assert "at Tmid the low polynomial is used" in output and "concentrations in mol/cm3" in output

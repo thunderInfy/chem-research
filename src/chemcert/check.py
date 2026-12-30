@@ -192,7 +192,7 @@ def ln_kc_scope(reactions, thermo):
 
 def gas_line(thermo):
     gases = sum(species.phase == "G" for species in thermo.species.values())
-    return f"{gases} of {len(thermo.species)} species tested as gases (phase G in the thermo data)"
+    return f"cp/R >= 5/2: {gases} of {len(thermo.species)} species tested as gases (phase G in the thermo data, not a blank one)"
 
 
 def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
@@ -458,7 +458,7 @@ def _check(certificates_path, thermo_path, reactions_path):
         reactions_hash = reactions_file.sha256
         with reactions_file.named():  # a reaction may use a species without thermo data
             scope = ln_kc_scope(reactions, thermo)
-        lines += scope.lines() + blank_phase_lines(mechanism, thermo)
+        lines += scope.lines() + blank_phase_lines(mechanism, thermo, " for Kc")
     # A summary speaks for all certificates of a claim, so with different settings there is none.
     limited = [cert for cert in certificates if cert.get("claim") in (G_JUMP, LN_KC)]
     problems = [f"the certificates mix several {name}" for name, group, key in (

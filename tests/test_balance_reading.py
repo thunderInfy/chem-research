@@ -291,4 +291,4 @@ def test_5_an_assumption_names_its_mode(tmp_path):
 def test_5_fractional_coefficients_are_flagged(tmp_path):
     files = Files(tmp_path, ONE.replace("X=Y", ".5X=.5Y"), gas("X"), gas("Y"))
     output = files.check(files.bound(AT, PRINTED, "UNKNOWN", "0", None, {"cycle": {}})).stdout
-    assert "1 tested entries have non-integer coefficients (lumped or global steps): 3: .5X=.5Y" in output
+    assert "1 tested entries have non-integer coefficients (lumped or global steps), tested as formal mass action: 3: .5X=.5Y" in output
