@@ -1,0 +1,31 @@
+# Causes stated in notes/survey.md, section "Mechanism by mechanism", for the column "inferred cause" of author_table.py.
+# Written by hand. Each is marked as inferred there and here: our reading, not a proved statement. A line without an
+# entry has no cause stated there. Keys: mechanism (as in mechanisms.py), then the line of the reaction file.
+
+[galway-nox]
+450 = "inferred: the activation energy is about 6 kcal/mol below the endothermicity"
+666 = "inferred: the activation energy is about 6 kcal/mol below the endothermicity"
+
+[ethanol]
+321 = "inferred: the activation energy is below dH"
+
+[dlr]
+611 = "inferred: a conversion from molecules to moles was applied to a first-order constant, which should not get it"
+924 = "inferred: the C3H2 card matters (heat of formation 651 kJ/mol); the name may stand for another isomer"
+1235 = "inferred: the C3H2 card matters (heat of formation 651 kJ/mol); the name may stand for another isomer"
+
+[jetsurf]
+2184 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+2187 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+2190 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+2193 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+2196 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+2199 = "inferred: the SXC5H11 card gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for S2XC5H11"
+
+[aramco]
+6620 = "inferred: this points to the cards of the two C8 species"
+
+[creck]
+405 = "inferred: the activation energy is below dH"
+19863 = "inferred: the activation energy is below dH"
+24180 = "inferred: something may differ from what was intended in this line; no source for the A found, cause open"

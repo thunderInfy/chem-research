@@ -329,6 +329,7 @@ which the balance program does not have.
 
 `f` is the line as written, `r` its reverse. PLOG lines are in the section above, not here. The marks in brackets say what
 was known. They are given for AramcoMech and FFCM-1 only, and explained [below](#which-of-these-were-known).
+[author-table.md](author-table.md) lists every single direction above 10 k_lim on this range, with its lines in both files.
 
 <!-- table findings -->
 | Mechanism | direction | line | class | k/k_lim at least | at T (K) |
@@ -866,6 +867,7 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
     uv run --locked python experiments/priorart2/their_list.py KEY FILE    # their printed list; FILE is theirs, not in the repository
     uv run --locked python experiments/priorart2/their_method.py --table1        # Table 1; needs the certificates of aramco
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
+    uv run --locked python experiments/survey1/author_table.py --write        # notes/author-table.md and its data files
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
     uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json
