@@ -5,6 +5,7 @@ from fractions import Fraction as F
 import pytest
 
 from chemcert import collision_check as single, collision_total_check as total
+from chemcert.check import MAX_LENGTH
 from chemcert.collision_search import certify
 from chemcert.collision_total import certify_bounded, certify_total
 from test_collision import FLAT, problem
@@ -62,18 +63,26 @@ def test_the_assumptions_state_the_rule():
     assert any("at T = Tmid the coefficients for low T" in text for text in single.assumptions(single.DEFINITION, "KELVINS"))
 
 
-LONG = "999." + "0" * 4299 + "1"  # as a fraction it has more digits than Python prints
+LONG = "999." + "0" * (MAX_LENGTH - 5) + "1"  # the longest number that a certificate may have
 
 
 @pytest.mark.parametrize("name", CASES)
 def test_a_node_with_many_digits(name):
-    """It is a rational like any other. With the wrong thermo data the item is rejected for the right reason."""
+    """It is a rational like any other. With the wrong thermo data the item is rejected for the right reason. One digit more is refused."""
     claim_of, lines = CASES[name]
     good, bad = (problem(lines, 999, 1001, **thermo) for thermo in (SMOOTH, JUMP))
     claim, search, verify = claim_of(good)
     item = search(claim, good, [F(10**6)])
-    nodes = ["999", LONG, "1000", "1001"]
-    item["nodes"] = dict.fromkeys(item["nodes"], nodes) if type(item["nodes"]) is dict else nodes
+    slices = item["nodes"] if type(item["nodes"]) is dict else None
+
+    def put(long):
+        nodes = ["999", long, "1000", "1001"]
+        item["nodes"] = nodes if slices is None else dict.fromkeys(slices, nodes)
+
+    put(LONG.replace(".", ".0"))
+    with pytest.raises(single.Rejected, match=f"has more than {MAX_LENGTH} characters"):
+        verify(item, claim, good, [F(10**6)])
+    put(LONG)
     verify(item, claim, good, [F(10**6)])
     with pytest.raises(single.Rejected, match=r"is not proved on \[999, 999\.0"):
         verify(item, claim_of(bad)[0], bad, [F(10**6)])
