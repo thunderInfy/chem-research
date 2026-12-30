@@ -307,6 +307,7 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
 
     species, column_79, repaired, repeated, skipped, left_over = {}, [], [], {}, [], []
     entries = 0  # first cards read or skipped
+    continued = []  # lines with a 1 in column 80 that an entry which was read took as the continuation of its elements
 
     def read_entry(position):
         """Read the entry that starts there and return the position after it."""
@@ -360,6 +361,7 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
             repeated[name] = repeated.get(name, False) or _values(entry) != _values(species[name])
         if name not in species or duplicates == "last":
             species[name] = entry
+        continued.extend(number for number, content in continuation if content[79:80] == "1")
         return position
 
     while position < len(lines) and _keyword(lines[position][1]) not in SECTION_ENDS:
@@ -391,8 +393,9 @@ def read_chemkin(text: str, duplicates=None, repair_columns=False, skip_unreadab
         uses.add(number, "outside")
     uses.check(text)
     printed = sum(raw.partition("!")[0][79:80] == "1" for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
-    if printed != entries + sum(content[79:80] == "1" for _, content in outside):
-        raise AccountError(0, f"{printed} lines have a 1 in column 80, but {entries} entries were read or skipped")
+    if printed != entries + len(continued) + sum(content[79:80] == "1" for _, content in outside):
+        raise AccountError(0, f"{printed} lines have a 1 in column 80, but {entries} entries were read or skipped"
+                              + (f", and {len(continued)} of the lines continue an entry" if continued else ""))
     remarks = _outside(outside, "outside the THERMO section")
     if column_79:
         remarks.append(f"ignored a digit in column 79, which the format does not define: {_listed(column_79)}")
