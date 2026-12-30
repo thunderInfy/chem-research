@@ -1,6 +1,6 @@
 """Writes a reactor of notes/validated-ignition.md, section 1, as a C++ vector field for CAPD::DynSys. Untrusted.
 
-    uv run python experiments/vign1/capd_export.py /tmp/model.h [--case {h2,gri30-c2,gri30}] [--scaled] [--shared] [--drop-underflow]
+    uv run python experiments/vign1/capd_export.py /tmp/model.h [--case {h2,gri30-c2,gri30}] [--scaled [--finer N]] [--shared] [--from-start] [--drop-underflow]
 
 CAPD (https://github.com/CAPDGroup/CAPD) takes a function on `capd::autodiff::Node`. Its nodes hold constants as double, so only
 exactly representable constants stand in the formulas. Every other number is a parameter of the map, and its value is a quotient of
@@ -13,7 +13,9 @@ The author of this file had read reactor.py before.
 There are two ways to write the same function. The plain one follows the note. The one of --shared needs fewer products and
 exponentials, which are what CAPD's time goes into (see `shared_body`).
 
-Variables: T in K, then the free species in mol/cm3 divided by `sizes`. Time in units of 2^-20 s, an exact number: CAPD's step control
+Variables: T in K, then the free species in mol/cm3 divided by `sizes`. With --from-start the first is T - T0 instead. All other
+variables start at 0, so this makes the first one small too for most of the way, and with it the rounding error of a sum
+x + (change in one step), which in double precision is about 1e-12 K a step for T near 1500 K. Time in units of 2^-20 s, an exact number: CAPD's step control
 has a smallest step of 2^-20 time units by default, and in seconds that is about one of our steps."""
 import argparse
 import dataclasses
@@ -48,7 +50,7 @@ def quotient(q):
 
 
 def representable(q):
-    return q.denominator & (q.denominator - 1) == 0 and abs(q.numerator) < 2**53 and q.denominator < 2**60
+    return q.denominator & (q.denominator - 1) == 0 and abs(q.numerator) < 2**53 and q.denominator < 2**200
 
 
 class Text:
@@ -391,7 +393,7 @@ def shared_body(case, text, drop_underflow):
 
 
 def export(mechanism, thermo, t0=1100, pressure=ATMOSPHERE, moles=None, base=BASE, rise=400, sizes=None, drop_underflow=False,
-           shared=False):
+           shared=False, from_start=False):
     """The text of a header. The last base species is found from the energy. One range of each NASA polynomial must cover the path.
 
     drop_underflow leaves out the terms exp(-T/T***) and exp(-T**/T) of TROE where they are below exp(-10^4) at every T in question.
@@ -399,7 +401,9 @@ def export(mechanism, thermo, t0=1100, pressure=ATMOSPHERE, moles=None, base=BAS
     such a term in doubles is [0, 5e-324], and CAPD's recursion for its k-th Taylor coefficient multiplies that by (T'/T***)^k."""
     case = Case(mechanism, thermo, t0, pressure, moles or {"h2": 2, "o2": 1, "n2": "3.76"}, base, rise, sizes)
     text, free, sizes = Text(), case.free, case.sizes
-    text.let("T", "x[0]")
+    origin = float(case.t0) if from_start else 0.0
+    assert origin == (case.t0 if from_start else 0)
+    text.let("T", f"{origin!r} + x[0]" if from_start else "x[0]")
     text.let("iT", "1./T")
     text.let("lT", "log(T)")
     for i, n in enumerate(free):
@@ -414,13 +418,13 @@ def export(mechanism, thermo, t0=1100, pressure=ATMOSPHERE, moles=None, base=BAS
     body = "\n".join("  " + line for line in text.lines)
     values = ",\n".join("    " + v for v in text.parameters)
     names = ", ".join(f'"{n}"' for n in ["T", *free])
-    return f"""// Made by experiments/vign1/capd_export.py. Variables: T, {", ".join(free)}. Sizes: {", ".join(str(sizes[n]) for n in free)} mol/cm3.
+    return f"""// Made by experiments/vign1/capd_export.py. Variables: {'T - T0' if from_start else 'T'}, {", ".join(free)}. Sizes: {", ".join(str(sizes[n]) for n in free)} mol/cm3.
 // Time in units of 2^-20 s. TROE terms below exp(-10000): {"left out" if drop_underflow else "kept"}. Common terms: {"shared" if shared else "plain"}.
 #include <initializer_list>
 #include <vector>
 namespace model {{
 const int dimension = {len(free) + 1}, count = {len(text.parameters)};
-const double start_temperature = {float(case.t0)!r}, target = {float(case.t0 + rise)!r};
+const double start_temperature = {float(case.t0) - origin!r}, target = {float(case.t0 + rise) - origin!r}, origin = {origin!r};  // T = origin + x[0]
 const char* const names[] = {{{names}}};
 const double sizes[] = {{1.0, {", ".join(repr(float(sizes[n])) for n in free)}}};
 template <class I> I number(std::initializer_list<double> top, std::initializer_list<double> bottom) {{
@@ -465,14 +469,18 @@ def inputs(case):
     return mechanism, thermo, dict(t0=1500, moles={"CH4": 1, "O2": 2, "N2": "7.52"}, base=base)
 
 
-def sizes_of(case):
-    """For methane from a float solution: the largest amount of each species up to the target, rounded to a power of 2."""
+def sizes_of(case, finer=0):
+    """For methane from a float solution: the largest amount of each species up to the target, rounded to a power of 2, over 2^finer.
+
+    With finer = 10 an amount at its largest is about 1000 in its unit, near the 1500 to 1900 of T in K. That matters for the
+    orthogonal frame of the enclosure, which weighs all variables alike.
+    """
     if case == "h2":
-        return SIZES
+        return {n: v / 2.0**finer for n, v in SIZES.items()}
     from scaling import case_reactor, trajectory
     reactor = case_reactor(case)
     largest = abs(trajectory(reactor).y).max(1)
-    return {n: 2.0 ** max(round(math.log2(v)), -59) for n, v in zip(reactor.free, largest[1:])}
+    return {n: 2.0 ** (max(round(math.log2(v)), -59) - finer) for n, v in zip(reactor.free, largest[1:])}
 
 
 def main():
@@ -480,12 +488,14 @@ def main():
     parser.add_argument("out")
     parser.add_argument("--case", choices=["h2", "gri30-c2", "gri30"], default="h2")
     parser.add_argument("--scaled", action="store_true")
+    parser.add_argument("--finer", type=int, default=0, help="with --scaled: units smaller by this power of 2")
     parser.add_argument("--shared", action="store_true")
+    parser.add_argument("--from-start", action="store_true", help="the first variable is T - T0")
     parser.add_argument("--drop-underflow", action="store_true")
     args = parser.parse_args()
     mechanism, thermo, options = inputs(args.case)
-    text = export(mechanism, thermo, sizes=sizes_of(args.case) if args.scaled else None, drop_underflow=args.drop_underflow,
-                  shared=args.shared, **options)
+    text = export(mechanism, thermo, sizes=sizes_of(args.case, args.finer) if args.scaled else None, drop_underflow=args.drop_underflow,
+                  shared=args.shared, from_start=args.from_start, **options)
     with open(args.out, "w") as file:
         file.write(text)
 

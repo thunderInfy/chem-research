@@ -15,14 +15,15 @@ from chemcert.reader import thermo_of
 
 ROOT = Path(__file__).resolve().parents[1]
 with PlainImports(ROOT / "experiments" / "vign1"):
-    from capd_export import SIZES, TIME_UNIT, doubles, export, inputs
+    from capd_export import SIZES, TIME_UNIT, doubles, export, inputs, sizes_of
     from check import ball, reactor_of
     from scaling import GRI30, case_reactor, trajectory
     from search import H2_FILES, hydrogen
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 needs_gri = pytest.mark.skipif(not all(p.exists() for p in GRI30), reason="mechanism not downloaded")
-OPTIONS = [{}, {"sizes": SIZES}, {"drop_underflow": True}, {"shared": True}, {"shared": True, "sizes": SIZES}]
+OPTIONS = [{}, {"sizes": SIZES}, {"drop_underflow": True}, {"shared": True}, {"shared": True, "sizes": SIZES}, {"shared": True, "sizes": sizes_of("h2", 10)},
+           {"shared": True, "from_start": True}]
 
 
 def number(top, bottom):
@@ -52,10 +53,10 @@ def exported(files, **options):
 
 
 def agree(files, states, **options):
-    compare(reactor_of(hydrogen(files), *files), exported(files, **options), states, options.get("sizes"))
+    compare(reactor_of(hydrogen(files), *files), exported(files, **options), states, options.get("sizes"), 1100 * options.get("from_start", False))
 
 
-def compare(reactor, theirs, states, sizes=None):
+def compare(reactor, theirs, states, sizes=None, origin=0):
     """Both at 300 bits: the values overlap, and are known to 60 digits, so overlap means equality to that."""
     before, ctx.prec = ctx.prec, 300
     try:
@@ -63,7 +64,8 @@ def compare(reactor, theirs, states, sizes=None):
         sizes = [1.0, *((sizes or {}).get(n, 1.0) for n in reactor.free)]
         for state in states:
             x = [arb(v) for v in state]
-            for a, b, size in zip(ours.f(x), theirs([v / s for v, s in zip(x, sizes)]), sizes, strict=True):
+            moved = [x[0] - origin, *x[1:]]
+            for a, b, size in zip(ours.f(x), theirs([v / s for v, s in zip(moved, sizes)]), sizes, strict=True):
                 b = b * size / ball(TIME_UNIT)
                 assert a.overlaps(b)
                 assert all(v.rad() < arb("1e-60") * abs(v) + arb("1e-75") for v in (a, b))  # some are 0 at the start
@@ -154,11 +156,12 @@ def test_methane(case):
     states += [[chance.uniform(1480, 2900), *(v * chance.choice([-1, 1, 1, 1]) * 10 ** chance.uniform(-1, 1) for v in state[1:])]
                for state in states[2:]]
     mechanism, thermo, options = inputs(case)
-    sizes = {n: 2.0**-k for k, n in enumerate(reactor.free, 10)}
-    for more in ({}, {"shared": True}, {"shared": True, "sizes": sizes}):
+    sizes = {n: 2.0**-k for k, n in enumerate(reactor.free, 30)}  # past 2^-60, which --finer reaches
+    for more in ({}, {"shared": True}, {"shared": True, "sizes": sizes},
+                 {"shared": True, "sizes": sizes, "from_start": True}):
         header = export(mechanism, thermo, **options, **more)
         assert header == export(mechanism, thermo, **options, **more, drop_underflow=True).replace("left out", "kept", 1)  # no such terms
-        compare(reactor, compiled(header), states, more.get("sizes"))
+        compare(reactor, compiled(header), states, more.get("sizes"), 1500 * more.get("from_start", False))
 
 
 def test_the_vanishing_terms(made_up):

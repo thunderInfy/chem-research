@@ -5,8 +5,9 @@
 //   run cross BITS ORDER [NAME=VALUE]   first crossing of T = target: a logged run step by step, then CAPD's Poincare map
 //
 // BITS is read only by the build with -DMULTI. Settings of `cross`, with what holds without them:
-//   target=T0+400  budget=3600 (CPU s of the whole process)  widest=10 (K, the run stops when the enclosure of T is wider)
+//   target=T0+400 (in the first variable of the header: 400 if that is T - T0)  budget=3600 (CPU s of the whole process)  widest=10 (K, the run stops when the enclosure of T is wider)
 //   abs= rel= smallest=  CAPD's tolerances and smallest step (2^-20 s), its own defaults      terms=1  of its step control
+//   (CAPD goes on with the smallest step when its control asks for a smaller one; the logged run stops there)
 //   set=rect2|pped2|intv2|triple|horect2|hotriple  the set type, C0Rect2Set by default; set=fixed2|norm2|hofixed2|honorm2  the same
 //   doubleton (or its higher-order form) with the columns of the frame in another order, see below       factor=20  of its reorganization
 //   log=1  every so many steps a line            widths=0  every so many steps the widths of all variables
@@ -105,12 +106,12 @@ void line(const Vector& v, long steps, double time, double length, double second
   int relative = 0, absolute = 1;
   double r = 0, a = 0;
   for (int i = 0; i < model::dimension; ++i) {
-    const double middle = std::fabs(toDouble(v[i].leftBound()) + toDouble(v[i].rightBound())) / 2, w = width(v[i]);
+    const double middle = std::fabs(toDouble(v[i].leftBound()) + toDouble(v[i].rightBound())) / 2 + (i ? 0 : model::origin), w = width(v[i]);
     if (w > r * middle) r = w / middle, relative = i;
     if (i && w > a) a = w, absolute = i;
   }
   std::cout << std::setprecision(10) << "step " << steps << " t " << time << " h " << std::setprecision(4) << length << " cpu " << seconds
-            << std::setprecision(10) << " T " << toDouble(v[0].leftBound()) << std::setprecision(3) << " width " << width(v[0]) << " relative "
+            << std::setprecision(10) << " T " << toDouble((model::origin + v[0]).leftBound()) << std::setprecision(3) << " width " << width(v[0]) << " relative "
             << r << " " << model::names[relative] << " absolute " << a << " " << model::names[absolute] << std::setprecision(digits) << std::endl;
 }
 
@@ -118,7 +119,7 @@ template <class Set>
 int cross(Map& field, int order, const Options& options) {
   const long budget = long(options.value("budget", 3600)), log = long(options.value("log", 1)), all = long(options.value("widths", 0));
   const double target = options.value("target", model::target), widest = options.value("widest", 10), until = options.value("until", 1e300);
-  const double most = options.value("steps", 1e300);
+  const double most = options.value("steps", 1e300), smallest = options.value("smallest", 1. / 1048576.);
   const bool once = options.value("once", 0) != 0;
   rlimit limit = {rlim_t(budget), rlim_t(budget + 60)};
   setrlimit(RLIMIT_CPU, &limit);
@@ -130,7 +131,7 @@ int cross(Map& field, int order, const Options& options) {
     std::string word;
     for (int i = 0; i < model::dimension; ++i) file >> word, start[i] = Number(std::strtod(word.c_str(), nullptr));
   }
-  Solver solver(field, order, typename Solver::StepControlType(int(options.value("terms", 1)), options.value("smallest", 1. / 1048576.)));
+  Solver solver(field, order, typename Solver::StepControlType(int(options.value("terms", 1)), smallest));
   if (options.count("abs")) solver.setAbsoluteTolerance(options.value("abs", 0));
   if (options.count("rel")) solver.setRelativeTolerance(options.value("rel", 0));
   std::cout << "tolerances " << solver.getAbsoluteTolerance() << " " << solver.getRelativeTolerance() << " order " << order << " target "
@@ -149,8 +150,9 @@ int cross(Map& field, int order, const Options& options) {
         solver.getStepControl().init(solver, set.getCurrentTime(), set);
         double before = toDouble(now[0].rightBound());
         while (!(now[0].leftBound() > target)) {
-          if (cpu() > budget - 5 || time >= until || steps >= most || width(now[0]) > widest) {
-            std::cout << (cpu() > budget - 5 ? "LIMIT cpu budget" : width(now[0]) > widest ? "STOP width of T" : "END as asked") << std::endl;
+          const bool wide = !(width(now[0]) <= widest), small = steps && length <= smallest;
+          if (cpu() > budget - 5 || time >= until || steps >= most || wide || small) {
+            std::cout << (wide ? "STOP width of T" : small ? "STOP smallest step" : cpu() > budget - 5 ? "LIMIT cpu budget" : "END as asked") << std::endl;
             line(now, steps, time, length, cpu() - began);
             widths(now);
             return 3;

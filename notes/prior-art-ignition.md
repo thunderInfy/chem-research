@@ -139,7 +139,7 @@ Length of a step in µs, just after the time named:
 
 Rescaling changed little. It saves about 20 short steps at the start, where the radicals grow from 0 (first step 1.3e-2 µs instead of 1.5e-9 µs); after that the step lengths agree, and the final widths agree to about 10 %.
 
-**Is this an independent check of our interval?** Largely. The integrator, the arithmetic and the bound on the error are other people's, and the method differs. The equations are not independent: we derived the export from section 1 of the other note, but we knew `reactor.py` when we did, and we use the same mechanism files. A wrong equation in section 1 would be in both.
+**Is this an independent check of our interval?** It checks the integration, not the equations; those come from us in both. The integrator, the arithmetic and the bound on the error are other people's, and the method differs. For the equations we derived the export from section 1 of the other note, but we knew `reactor.py` when we did, and we use the same mechanism files. A wrong equation in section 1 would be in both.
 
 ### How it was built and checked
 

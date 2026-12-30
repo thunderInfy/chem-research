@@ -1,0 +1,68 @@
+"""Floating-point model of how CAPD's doubleton set wraps: which units of the species keep the frame narrow? Not a proof of anything.
+
+    uv run python experiments/vign1/capd_frame.py gri30-c2 --start 0.75 --finer 0 5 10 [--h 0.005] [--order 8]
+
+A step multiplies the frame B by P = Taylor polynomial of exp(h J), takes the orthogonal factor of P B with the columns sorted by length times
+width as CAPD's policy does, and carries the widths by |Q^T P B| r, plus an equal error in every variable at each step. It leaves out the
+width of J, rounding and the reorganization. T is in K, a species in its largest amount over 2^finer. The step grows shorter with the
+largest eigenvalue: h is its length at the start.
+"""
+
+import argparse
+import math
+
+import numpy as np
+
+from capd_export import TIME_UNIT, sizes_of
+from scaling import case_reactor, trajectory
+
+
+def polynomial(a, order):
+    p = np.eye(len(a))
+    for k in range(order, 0, -1):
+        p = np.eye(len(a)) + a @ p / k
+    return p
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("case", choices=("gri30-c2", "gri30"))
+    parser.add_argument("--start", type=float, default=0.75, help="share of the clock of capd_compare.py, half time and half temperature")
+    parser.add_argument("--finer", type=int, nargs="+", default=[0, 5, 10])
+    parser.add_argument("--h", type=float, default=0.005)
+    parser.add_argument("--order", type=int, default=8)
+    parser.add_argument("--points", type=int, default=100, help="where J is computed")
+    args = parser.parse_args()
+    reactor = case_reactor(args.case)
+    path, at, unit = trajectory(reactor), reactor.at(float), float(TIME_UNIT)
+    dense = np.linspace(0, path.t[-1], 20000)
+    warm = path.sol(dense)[0]
+    clock = (dense / dense[-1] + (warm - warm[0]) / 400) / 2
+    times = np.interp(np.linspace(args.start, 1, args.points + 1), clock, dense)
+    middles = (times[1:] + times[:-1]) / 2
+    jacobians = [np.array(at.f(path.sol(t), True)[1]) * unit for t in middles]
+    fastest = [abs(np.linalg.eigvals(j)).max() for j in jacobians]
+    for finer in args.finer:
+        table = sizes_of(args.case, finer)
+        s = np.array([1.0, *(table[n] for n in reactor.free)])
+        n = len(s)
+        b, r, steps, true = np.eye(n), np.zeros(n), 0, np.zeros((n, n))
+        print(f"finer {finer}")
+        for k, (j, length) in enumerate(zip(jacobians, np.diff(times) / unit)):
+            count = math.ceil(length / (args.h * fastest[0] / fastest[k]))
+            p = polynomial(j * s / s[:, None] * length / count, args.order)
+            for _ in range(count):
+                pb = p @ b
+                columns = np.argsort(-np.linalg.norm(pb, axis=0) * (r + 1e-300), kind="stable")
+                q = np.linalg.qr(pb[:, columns])[0]
+                r = abs(q.T @ pb) @ r + abs(q.T).sum(1)
+                b = q
+                true = p @ true @ p.T + np.eye(n)
+            steps += count
+            if (k + 1) % (args.points // 10) == 0:
+                print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T, in errors of one step {(abs(b) @ r)[0]:.3e}"
+                      f"  random errors would give {math.sqrt(true[0, 0]):.3e}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

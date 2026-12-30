@@ -51,7 +51,7 @@ driver)
     libs+=(-L"$mp/lib" -lmpfr -lgmp "-Wl,-rpath,$wheel/gmpy2.libs" "-Wl,-rpath-link,$wheel/gmpy2.libs")
   fi
   [ "$3" != native ] || flags+=(-march=native -ffp-contract=off)
-  nice -n 10 g++ "${flags[@]}" ${6:-} "$here/capd_run.cpp" -o "$out" "${libs[@]}" -Wl,--gc-sections
+  nice -n "${NICE:-10}" g++ "${flags[@]}" ${6:-} "$here/capd_run.cpp" -o "$out" "${libs[@]}" -Wl,--gc-sections
   ;;
 *) exit 2 ;;
 esac

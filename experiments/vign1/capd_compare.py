@@ -7,7 +7,7 @@
 
 The states on the way: ends of pieces of our own Taylor solution for hydrogen, a float solution for methane. The number in the name of
 a start is its place in percent on the clock t/2t* + (T - T0)/800 K. Exit code 1 if an interval of CAPD does not overlap the ball of
-reactor.py. --all prints the width of every variable."""
+reactor.py. --all prints the width of every variable. --finer N and --from-start: as given to capd_export.py for the model in use."""
 import argparse
 import random
 import sys
@@ -27,9 +27,10 @@ STARTS = (5, 25, 45, 60, 75, 90)
 UNIT = float(TIME_UNIT) * 1e6  # us
 
 
-def write(path, states, sizes):
+def write(path, states, sizes, origin):
     with open(path, "w") as file:
         for state in states:
+            state = [state[0] - origin, *state[1:]]
             file.write(" ".join(float(v / s).hex() for v, s in zip(state, sizes, strict=True)) + "\n")
 
 
@@ -85,6 +86,8 @@ def main():
     parser.add_argument("output", nargs="?")
     parser.add_argument("--case", choices=["h2", "gri30-c2", "gri30"], default="h2")
     parser.add_argument("--scaled", action="store_true")
+    parser.add_argument("--finer", type=int, default=0, help="as for capd_export.py")
+    parser.add_argument("--from-start", action="store_true", help="as for capd_export.py")
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     if args.case == "h2":
@@ -92,24 +95,26 @@ def main():
         reactor = reactor_of(hydrogen(files), *files)
     else:
         reactor = case_reactor(args.case)
-    table = sizes_of(args.case) if args.scaled else dict.fromkeys(reactor.free, 1.0)
+    table = sizes_of(args.case, args.finer) if args.scaled else dict.fromkeys(reactor.free, 1.0)
     sizes = [1.0, *(table[n] for n in reactor.free)]
+    origin = (1100.0 if args.case == "h2" else 1500.0) if args.from_start else 0.0
     if args.mode == "log":
         return summary(args.states, ["T", *reactor.free], sizes, args.all)
     if args.mode == "states":
-        return write(args.states, states_of(args.case, reactor), sizes)
+        return write(args.states, states_of(args.case, reactor), sizes, origin)
     if args.mode == "starts":
         path = trajectory(reactor, 1e-11, 1e-12)
         times, _ = equal_steps(path, 100)
         for k in STARTS:
             print(f"{k} percent: {times[k] / float(TIME_UNIT):.6g} units, T {path.sol(times[k])[0]:.2f} K")
-            write(f"{args.states}-{k:02d}", [np.array(path.sol(times[k]))], sizes)
+            write(f"{args.states}-{k:02d}", [np.array(path.sol(times[k]))], sizes, origin)
         return print(f"target at {path.t[-1] / float(TIME_UNIT):.8g} units")
     ctx.prec = 300
     field, bad, widest = reactor.at(ball), 0, 0.0
     with open(args.states) as states, open(args.output) as output:
         for number, (state, line) in enumerate(zip(states, output, strict=True)):
             x = [arb(float.fromhex(w)) * s for w, s in zip(state.split(), sizes)]
+            x[0] += arb(origin)
             ends = line.replace("[", " ").replace("]", " ").replace(",", " ").split()
             for name, ours, low, high, size in zip(["T", *reactor.free], field.f(x), ends[::2], ends[1::2], sizes, strict=True):
                 ours = ours * ball(TIME_UNIT) / size
