@@ -40,6 +40,8 @@ They differ between programs. An internal error is an exception that the program
 | `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.hehp_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
+In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
+
 So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the five in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
@@ -280,7 +282,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Shared reader:** yes, see above.
 - **Proof:** [collision-limit.md, all reactions of A + B](collision-limit.md#all-reactions-of-a--b-together) and [PLOG at every pressure](collision-limit.md#plog-rates-at-every-pressure).
 - **Read by:** the checker was read twice, on 30 December 2026, by a language model (gpt-6.3-astra). It found faults each time. The first repair was part of the second reading; the repairs after it were reviewed only by us ([what happened](#repaired-the-collision-checkers-could-accept-false-certificates-30-december-2026)).
-- **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum extends to the total if the rates left out are not negative at that temperature; this is sufficient, not necessary.
+- **Assumptions:** printed by the function `assumptions` of the checker: those of the block above. A REFUTED sum is about the temperature of its item only. A REFUTED sum extends to the total at that temperature if the rates left out are defined and not negative there; this is sufficient, not necessary. The checker prints for each REFUTED sum what is left out and whether it extends.
 
 ### The total of A + B at every pressure and in every mixture
 

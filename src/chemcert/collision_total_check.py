@@ -44,7 +44,7 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
-from chemcert.source import Source, imports, run, say
+from chemcert.source import InputError, Source, imports, run, say
 
 with imports(__name__):
     from chemcert import collision_check as single
@@ -401,6 +401,8 @@ def check_all(certificate_path, *paths):
         require(cert["bound_claim"] == BOUND_CLAIM, "unknown claim about the total at every pressure")
         totals, items, bounds = Totals(problem), single.by_channels(cert["items"]), single.by_channels(cert["bounded"])
         require(cert["apart"] == totals.apart(), "the lists of what is in no sum are not those of the files")
+    except InputError:  # the certificate is for this file, and the file cannot be used: exit code 2, see chemcert.source.run
+        raise
     except (Rejected, *single.MALFORMED) as err:
         return [], [], [f"certificate: {type(err).__name__}: {err}"], None
     accepted, problems = single.check_items(items, totals.sums, problem, factors, verify)
@@ -435,6 +437,29 @@ def input_lines(totals):
     return lines
 
 
+def refuted_lines(items, totals):
+    """For each REFUTED sum: where, whether that holds for the total too, and every line that is left out. For checked items."""
+    lines = []
+    for item in items:
+        factors = [f for f, v in item["verdicts"].items() if v == "REFUTED"]
+        if not factors:
+            continue
+        pressure = totals.sums["+".join(item["channels"])].plog() and item["P"]
+        there = "at this P" if pressure else "at every pressure"
+        if item["class"] == AT_HIGH_PRESSURE:
+            scope = "about the sum of these printed constants, not about the total"
+        elif item["class"] == COMPLETE:
+            scope = f"nothing is left out, so it holds for the total, {there}"
+        elif item["refuted_extends"]:
+            scope = f"at this T it extends to the total, {there}"
+        else:
+            scope = f"not shown for the total {there}, because a left-out rate is not proved to be defined and >= 0 at this T"
+        lines.append(f"REFUTED at F = {', '.join(factors)}: {item['direction']} [{item['class']}], {single.plain(item['T'])} K"
+                     + (f", {pressure} atm" if pressure else "") + f": {scope}")
+        lines += [f"  left out  {name}: {equation} ({reason})" for name, equation, reason in item["left_out"]]
+    return lines
+
+
 def meaning_lines():
     return ["What a verdict means:", *(f"  {kind}: {text}" for kind, text in MEANING.items())]
 
@@ -449,7 +474,7 @@ def main():
         say(f"REJECTED {text}")
     if not problems:
         say(*single.basis_lines(single.read_certificate(args.certificate), totals.problem, assumptions), *input_lines(totals),
-            *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *meaning_lines())
+            *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *refuted_lines(accepted, totals), *meaning_lines())
     say(single.outcome(problems))
     return 1 if problems else 0
 

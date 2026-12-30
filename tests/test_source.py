@@ -148,7 +148,8 @@ def test_an_unusable_certificate_is_rejected(tmp_path, monkeypatch, capsys, prog
 
 @pytest.mark.parametrize("bad", ["mech.txt", "thermo.txt", "transport.txt"])
 @pytest.mark.parametrize("program", ["collision_check.py", "collision_total_check.py"])
-def test_the_collision_checkers_reject_a_certificate_for_an_unusable_file(tmp_path, monkeypatch, capsys, program, bad):
+def test_a_file_that_the_collision_checkers_cannot_use(tmp_path, monkeypatch, capsys, program, bad):
+    """If the certificate is for another file, it is rejected. If it is for this file, the file is at fault: exit code 2."""
     write_inputs(tmp_path)
     monkeypatch.setitem(PROGRAMS, "collision.py", ((1, 2, 3), (*RANGE, "--factor", 1, "--out", tmp_path / "certificate.json",
                                                              *["--total"] * ("total" in program))))
@@ -156,10 +157,11 @@ def test_the_collision_checkers_reject_a_certificate_for_an_unusable_file(tmp_pa
     certificate, old = (tmp_path / "certificate.json").read_text(), Source.read(tmp_path / bad).sha256
     for data, reason in UNUSABLE[bad]:
         (tmp_path / bad).write_bytes(data)
-        for text, expected in ((certificate, "sha256"), (certificate.replace(old, Source.read(tmp_path / bad).sha256), reason)):
-            (tmp_path / "certificate.json").write_text(text)
-            code, out, err = call(monkeypatch, capsys, program, tmp_path)
-            assert (code, err) == (1, "") and out.startswith("REJECTED certificate: ") and expected in out.splitlines()[0]
+        (tmp_path / "certificate.json").write_text(certificate)
+        code, out, err = call(monkeypatch, capsys, program, tmp_path)
+        assert (code, err) == (1, "") and out.startswith("REJECTED certificate: ") and "sha256" in out.splitlines()[0]
+        (tmp_path / "certificate.json").write_text(certificate.replace(old, Source.read(tmp_path / bad).sha256))
+        assert call(monkeypatch, capsys, program, tmp_path) == (2, "", f"{tmp_path / bad}: {reason}\n")
 
 
 @pytest.mark.parametrize("program", ["__main__.py", "balance.py", "balance_check.py", "balance_count.py", "balance_count_check.py",

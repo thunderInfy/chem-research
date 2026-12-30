@@ -41,7 +41,7 @@ from dataclasses import dataclass
 from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, Context, Decimal
 from fractions import Fraction
 
-from chemcert.source import Source, imports, run, say
+from chemcert.source import InputError, Source, imports, run, say
 
 with imports(__name__):
     from flint import arb
@@ -758,6 +758,8 @@ def check_all(certificate_path, *paths):
         require(gas.split() == [gas], "the gas is not one word")
         for p in listed(pressures, "the pressures"):
             sized(p, "a pressure")
+    except InputError:  # the certificate is for this file, and the file cannot be used: exit code 2, see chemcert.source.run
+        raise
     except (Rejected, *MALFORMED) as err:
         return [], [], [f"certificate: {type(err).__name__}: {err}"], None
     accepted, problems = check_items(items, problem.directions, problem, factors, verify)

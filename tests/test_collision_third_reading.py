@@ -1,5 +1,6 @@
 """The points of the third reading of the collision checkers. Its fixtures, shortened, on the made-up species of made_up.py."""
 from fractions import Fraction as F
+from pathlib import Path
 
 import pytest
 from made_up import mechanism_text, thermo_text
@@ -148,3 +149,41 @@ def test_unknown_needs_no_bound(line):
     for changes, complaint in (({"nodes": nodes}, "pieces without an upper bound"), ({"verdicts": {"1": "VERIFIED"}}, "do not follow")):
         with pytest.raises(check.Rejected, match=complaint):
             verify({**item, **changes}, thing, p, [F(1)])
+
+
+# --- What a REFUTED sum leaves out ---
+
+@pytest.mark.parametrize("more, expected", [
+    ("", ["REFUTED at F = 1, 2: A + B [complete], 1000 K: nothing is left out, so it holds for the total, at every pressure"]),
+    ("A+B+M=>D2+M 1 0 0", ["REFUTED at F = 1, 2: A + B [complete for P -> 0], 1000 K: at this T it extends to the total, at every pressure",
+                           "  left out  {}f: A+B+M=>D2+M (third body, vanishes as P -> 0)"]),
+    ("A+B+M=>D2+M -1 0 0", ["REFUTED at F = 1, 2: A + B [complete for P -> 0], 1000 K: not shown for the total at every pressure, because a "
+                            "left-out rate is not proved to be defined and >= 0 at this T",
+                            "  left out  {}f: A+B+M=>D2+M (third body, vanishes as P -> 0)"])])
+def test_the_total_names_what_a_refuted_sum_leaves_out(more, expected):
+    p = problem(f"A+B=>D2 1E16 0 0\n{more}")
+    sums = total.Totals(p)
+    items = [certify_total(pair, p, [F(1), F(2), F(10**6)]) for pair in sums.sums.values()]
+    line = p.mechanism.reactions[-1].line
+    assert total.refuted_lines(items, sums) == [text.format(line) for text in expected]
+
+
+def test_the_total_says_at_which_pressure_a_sum_is_refuted():
+    p = problem("A+B=>D2 1 0 0\nPLOG /1 1E16 0 0/\nPLOG /2 1 0 0/")
+    sums = total.Totals(p)
+    items = [certify_total(pair, p, [F(1)]) for pair in sums.sums.values()]
+    assert total.refuted_lines(items, sums) == [
+        "REFUTED at F = 1: A + B [complete], 1000 K, 1 atm: nothing is left out, so it holds for the total, at this P"]
+
+
+def test_a_sum_of_printed_constants_is_not_about_the_total():
+    p = problem("A+B(+M)=>D2(+M) 1E16 0 0\nLOW /1E22 0 0/")
+    sums = total.Totals(p)
+    (item,) = (certify_total(pair, p, [F(1)]) for pair in sums.sums.values())
+    assert total.refuted_lines([item], sums) == [
+        "REFUTED at F = 1: A + B [with high-pressure limits], 1000 K: about the sum of these printed constants, not about the total"]
+
+
+def test_the_claims_say_at_which_temperature_a_sum_extends():
+    text = (Path(__file__).resolve().parents[1] / "notes/claims.md").read_text()
+    assert "A REFUTED sum extends to the total at that temperature if" in text
