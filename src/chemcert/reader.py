@@ -94,10 +94,18 @@ PHASES = ("G", "L", "S", "")
 # Blanks are accepted only between the exponent letter, its sign and its first digit ("1.0E 04"), where they cannot
 # change the value. A blank anywhere else inside a number is an error, because Fortran may read it as a zero.
 NUMBER = re.compile(r"([+-]?)(\d*)(\.?)(\d*)(?:[EeDd] *([+-]?) *(\d{1,3}))?")
+MAX_DIGITS = 100  # of a number in an input file; Python itself refuses to convert more than 4300
+
+
+def limited(text):
+    """The text of a number, or a ValueError if it has too many digits."""
+    if sum(c.isdigit() for c in text) > MAX_DIGITS:
+        raise ValueError(f"a number with more than {MAX_DIGITS} digits: {text[:20]}...")
+    return text
 
 
 def parse_number(text: str) -> Number:
-    text = text.strip(" ")
+    text = limited(text.strip(" "))
     match = NUMBER.fullmatch(text)
     if not match or not (match[2] or match[4]):
         raise ValueError(f"not a number: {text!r}")
@@ -150,7 +158,10 @@ def _keyword(content):
 
 
 def _add_element(composition, symbol, count, line, species, field):
-    symbol, count = symbol.strip(), count.strip()
+    try:
+        symbol, count = symbol.strip(), limited(count.strip())
+    except ValueError as err:
+        raise ReadError(line, species, field, str(err)) from None
     if symbol in ("", "0", "00") and count in ("", "0", "00", "0."):
         return  # an unused slot; some files fill it with zeros
     if not re.fullmatch(r"[A-Za-z][A-Za-z]?", symbol) or not re.fullmatch(r"[+-]?\d+\.?", count):
@@ -509,6 +520,8 @@ def _side(text, names, line, equation):
     meaning. A species that is counted zero times is refused. This is relative to the declared names: if SPECIES misses a name or has it
     wrong, the one meaning can be the wrong one."""
     bodies = {"M", "m"} - names
+    if long := re.search(rf"[\d.]{{{MAX_DIGITS + 1},}}", text):  # before it is tried as a coefficient, digit by digit
+        raise ReadError(line, None, "equation", f"a number with more than {MAX_DIGITS} digits: {long[0][:20]}...")
     meanings = _meanings(text, names, bodies)
     if not meanings:
         collider = re.search(r"\(\+([^()]*(?:\([^()]*\))?[^()]*)\)$", text)

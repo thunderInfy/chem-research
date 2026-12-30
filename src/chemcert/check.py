@@ -28,6 +28,7 @@ with imports(__name__):
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
 CP_POSITIVE, CP_PRINTED, CP_COMPATIBLE = "cp/R>0", "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
+MAX_LENGTH = 4000  # of a number in a certificate; Python itself refuses to convert more than 4300 digits
 WIDTH = Fraction(1, 10**20)  # how far the ends of a printed enclosure may lie outside the jump
 CP_BOUND = {CP_POSITIVE: Fraction(0), CP_PRINTED: Fraction(5, 2), CP_COMPATIBLE: Fraction(5, 2)}
 
@@ -44,6 +45,7 @@ def require(condition, message):
 def exact(text, name):
     """The exact value of a decimal or a fraction n/d. Only plain strings, so that what a checker prints is what it checked.
     An exponent has at most four digits: 1e1000000000 would fill the memory."""
+    require(type(text) is not str or len(text) <= MAX_LENGTH, f"{name} has more than {MAX_LENGTH} characters")
     require(type(text) is str and re.fullmatch(r"[+-]?[0-9]+(/[0-9]+|(\.[0-9]+)?([eE][+-]?[0-9]{1,4})?)", text),
             f"{name} is not a string with a decimal or a fraction")
     return Fraction(text)

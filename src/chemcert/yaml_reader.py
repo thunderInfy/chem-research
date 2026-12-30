@@ -4,7 +4,7 @@ ck2yaml drops trailing zeros, so the digits here do not show the original precis
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
-from chemcert.reader import ReadError, Species, Thermo, parse_number
+from chemcert.reader import MAX_DIGITS, ReadError, Species, Thermo, limited, parse_number
 
 KINDS = {str: "a value", list: "a list", dict: "a mapping"}
 
@@ -104,8 +104,9 @@ def read_yaml(text) -> Thermo:
         for symbol, count in _is(entry.get("composition"), dict, where, name, "composition").items():
             symbol, count = (_is(value, str, where, name, "composition") for value in (symbol, count))
             try:
-                composition[symbol.upper()] = int(count)
+                composition[symbol.upper()] = int(limited(count))
             except ValueError:
-                raise ReadError(where, name, "composition", f"expected a whole number of {symbol}, found {count!r}") from None
+                raise ReadError(where, name, "composition", f"expected a whole number of {symbol}, not one with more than {MAX_DIGITS} digits, "
+                                                            f"found {count[:20]!r}") from None
         species[name] = Species(name, number, phases.get(name, ""), composition, tlow, tmid, thigh, high, low)
     return Thermo("yaml", species)
