@@ -11,7 +11,8 @@ not equal the equilibrium constant of any thermodynamic data. We ask two questio
 
 A lower bound on size(T) is a cycle of reactions whose net reaction is empty: ln Kc adds up to 0 around it for any
 thermo data. An upper bound is a set of free energies, one number per species. These are free numbers, or free
-functions of T for a whole range. They are not a NASA fit, and their cp, h and s need not be realistic.
+functions of T for a whole range. They are not a NASA fit, and their cp, h and s need not be realistic. "Some thermo data" in this note means that.
+So size(T) within F at every T says that suitable numbers exist at each T; it does not say that one thermo file with realistic data gives them.
 
 **Effect on a simulation.** For one n-heptane/air mixture, making the 301 entries that are off by more than 10 consistent
 with the thermo file changes the computed ignition delay by up to 8.1 % if kr is replaced, and by up to 14.3 % if kf is
@@ -78,7 +79,8 @@ Lower and upper bounds on size(T) differ by about 1e-12 at each of the 24 temper
 at all of them. Least squares is the Euclidean distance from ln(kf/kr) to the consistent set, as printed. It is computed
 in floats and informational.
 
-**Worst cycle**, at 300 K. Its net reaction is empty, and |sum c ln(kf/kr)| / sum |c| = 0.0564:
+**Worst cycle**, at 300 K. Its net reaction is empty, and |sum c ln(kf/kr)| / sum |c| = 0.0564. (An ordinary line with M is tested: M and its
+efficiencies are the same in both directions and cancel in kf/kr.)
 
 | c | Line | Reaction | ln(kf/kr) |
 |---|---|---|---|
@@ -143,10 +145,12 @@ Every line balances exactly in elements. The tested lines involve 488 of the 654
 about the lowest temperatures of jet-stirred reactor experiments to flame temperatures. The thermo data of all tested
 species are defined from 300 to 3500 K.
 
-**Lines with a switched-off direction.** In 19 lines one direction has k <= 1e-10 cm3/(mol s) at every T that we looked
+**Lines with a switched-off direction.** In 19 lines one direction has k <= 1e-10 in the units of the file (mol, cm3, s) at every T that we looked
 at from 500 to 2000 K. The next slowest direction in the file is about 1e-4. It looks as if a tiny A was used where 412
-other lines have A = 0. They are inconsistent with any thermo data as they stand, but the size then mostly measures how
-tiny A is. So we give the result with and without them. This selection is ours, made by looking at the rates. The lines
+other lines have A = 0. For 18 of the lines this is a rate of two molecules, in cm3/(mol s). For line 1339 it is a rate of three (HCCO + CH2 + H),
+in cm6/(mol2 s), and there we compared the number only, so that choice depends on the unit. With these lines the size mostly measures how
+tiny A is, so we give the result with and without them. That they are switched off is our reading of the numbers; that each of them is
+inconsistent with every thermo data is not shown, since a cycle does not say which of its lines is off. This selection is ours, made by looking at the rates. The lines
 are 1151, 1163, 1229, 1339, 1693, 1695, 1697, 2867, 3550, 3552, 3554, 3556, 3558, 4413, 4415, 4417, 4419, 4421 and 4423,
 all but line 1339 of the types R + O2 = alkene + HO2, aldehyde + O2 and alkene + HO2.
 
@@ -166,8 +170,8 @@ catches 8 lines: 1229, 1303, 1325, 1329, 1339, 1363, 4192 and 4198. Leaving them
 shown, because the worst cycle goes through line 2867, whose tiny forward rate has A = 2.725E-19 and a nonzero E. This is a secondary
 number. The main result is the count, where nothing is left out by a rule.
 
-The certified lower and upper bounds agree in all the digits shown. The largest values are at 500 K and the smallest at
-2000 K. Without the 19 lines:
+The certified lower and upper bounds agree in all the digits shown. That holds for the largest and the smallest size over the whole range,
+not for their place: of the 24 temperatures, the size is largest at 500 K and smallest at 2000 K. Without the 19 lines:
 
 | T/K | size as printed | resolution | size within digits | own thermo as printed | least squares (1995 entries) |
 |---|---|---|---|---|---|
@@ -216,6 +220,8 @@ ln K = 2.1 for the same reaction.
 | 1 | 1349 | C3H4-P+C2H3<=>C3H3+C2H4 | 47.5088 |
 
 A cycle proves that at least one of its reactions is off. It cannot say which one, whatever the size of its coefficients.
+Lines 1325 and 1329 in this cycle have the reverse rate 1.000E+00 with n = E = 0, for three molecules. They fall under the rule for placeholders
+[above](#llnl-n-heptane-version-31), but are not among the 19 lines.
 
 **Own thermo.** The entries with the largest |ln(kf/kr) - ln Kc| over the 24 temperatures. A positive number means that
 kf/kr is larger than Kc. Lines marked * are among the 19.
@@ -233,7 +239,7 @@ kf/kr is larger than Kc. Lines marked * are among the 19.
 | 1229* | C3H6+HO2<=>C3H6O1-2+OH | 45.258 | 2000 | 45.249 |
 | 4192 | C2H5COC2H3+HO2<=>C2H5CO+CH2CHO+OH | 41.806 | 500 | 41.742 |
 
-**Defects in the files.** By default the reader refuses the thermo file. We asked for two things, and the report and the
+**Defects in the files that we retrieved.** By default the reader refuses the thermo file. We asked for two things, and the report and the
 checker list what was done:
 
 - `--repair-columns` accepted nine cards. In eight, the card number "4" is missing from column 80 (CPDOO, C5H81OOH5-4,
@@ -341,6 +347,7 @@ hydrogen the search takes 3 s.
 
 This section is informational. It uses floats, has no certificates, and describes patterns without proving a cause. The
 residual is ln(kf/kr) - ln Kc with the thermo file that comes with the mechanism. All 2014 entries are included.
+The three explanations below are guesses that we compared with the numbers. "Fits" means that a pattern agrees with the guess; it excludes no other one.
 
 | Entries with kf/kr within | 500 K | 1000 K | 1500 K | 2000 K |
 |---|---|---|---|---|
@@ -388,11 +395,11 @@ at 1000 K, 164 at 1500 K and 147 at 2000 K.
   the 187 are, we found none. By line number, the share at 1000 K is 17 to 19 % at lines 1000 to 1999 and 4000 to 4499,
   and at most 11 % elsewhere.
 
-**A narrow fit range: fits few of the large ones.** Of 12 temperatures from 300 to 3000 K, 1590 entries are within a factor
+**A narrow fit range: fits few of the large ones, as far as we looked.** Of 12 temperatures from 300 to 3000 K, 1590 entries are within a factor
 of 10 at all, 106 at none and 318 at some. If a fit were good in a window and bad outside, we would see entries within 1.1
 at three neighbouring temperatures and far off elsewhere. 113 entries do this with "far off" meaning more than 2: 110
 below the window and 3 above it. With "far off" meaning more than 10, only 4 do. So a limited range may explain moderate
-deviations at low T, but not the large ones. Most residuals shrink as T rises: of the 301 entries off by more than 10
+deviations at low T. For the large ones we do not see it; a window narrower than three of our temperatures would not show. Most residuals shrink as T rises: of the 301 entries off by more than 10
 somewhere from 500 to 2000 K, 237 do so at every step. That is also what a wrong reverse activation energy looks like.
 
 **Reverse rates set by hand: fits the most entries, but not all.**
@@ -403,6 +410,7 @@ somewhere from 500 to 2000 K, 237 do so at every step. That is also what a wrong
   424 (19 %) whose `REV` occurs on 5 or more lines, and 69 of the 1405 (5 %) with none of these traits.
 - A few rates account for much of it. `REV` 1.440E+10 with E = 15000 cal/mol occurs 34 times, all for RO2 + RH = RO2H + R
   or the like, and all 34 are high by about 2000 to 5000 at 1000 K. All 9 with 2.000E+10 and E = 15000 are large as well.
+  A rate shared by a class of reactions can come from a rule or from one fit used for all; the file does not say which.
 - Repetition alone is no sign of trouble. Of the 42 rates that occur on 5 or more lines, 32 have no large entry at
   1000 K. For example, 7.540E+12 with E = 0 for RO2 = R + O2 agrees within 2 %. There the forward
   rate looks computed from the reverse one.
@@ -434,11 +442,11 @@ uv run python -m chemcert.balance_check out/h2-balance.json cache/h2_v1b_mech.tx
 - "Some thermodynamic data" and "the file's thermo data" are different claims. The first is decided with free energies that need
   not belong to any thermo file, the second with the file alone.
 - REFUTED for "some thermodynamic data" comes with a cycle of reactions whose net reaction is empty. No thermo data can reproduce these
-  kf/kr within F. It does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose.
+  kf/kr within F, at the T of the claim. It does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose.
 - VERIFIED comes with one free energy per species. These are free numbers, not a fit that you could use as thermo data.
 - Lines with non-integer coefficients are marked as lumped, by the search and by the checker: for them kf/kr = Kc is a formal
   test of mass action. Other lumped steps cannot be recognised from the file.
-- Pressure-dependent reactions and those without two explicit rates are not tested. The report counts every excluded line by reason.
+- Reactions whose k depends on pressure (falloff, PLOG) and those without two explicit rates are not tested. An ordinary line with M is: M cancels in kf/kr. The report counts every excluded line by reason.
   Duplicate lines are tested as a sum.
 - You have to trust `balance_check.py`, `mechanism.py`, `reader.py` and the helpers they use from `check.py`; the full list is in
   [claims.md](claims.md#forward-and-reverse-rates-against-thermodynamics). You do not have to trust `balance_search.py`.
@@ -468,12 +476,21 @@ number within a factor 1.1, 2, 10 and 1000, and what the large ones have in comm
 
 - Certified at each listed T and F, but not between them: the bounds on N.
 - Certified over the whole range, not only at samples: the numbers in the tables of largest and smallest sizes, and the
-  verdicts for F.
+  verdicts for F. The checker does it in this way:
+  - *Largest size, lower bound:* one cycle at one T.
+  - *Largest size, upper bound:* free energies at 24 temperatures, the first and the last being the ends of the range. Between two neighbours each g_k(T) is a + e/T
+    through both values. For every entry the checker proves on the whole interval that ln(kf/kr) differs from the ln Kc of these g by no more than the
+    bound. With one Arrhenius form on each side the difference is p + q ln T + r/T, which has at most one stationary point, T = r/q, so the ends and
+    that point are enough. With a sum of duplicate lines it uses the mean value theorem in ball arithmetic and halves the interval where that is
+    not sharp enough.
+  - *Smallest size, lower bound:* the range is cut into pieces that must join and cover it, with one cycle for each piece, tested on the whole piece in the same way.
+  - *Smallest size, upper bound:* free energies at one T.
 - Certified at each listed T, but not between them: size(T), and the comparison with the own thermo.
 - Not certified: the resolution, the least-squares sizes, which cycle is worst for hydrogen above 332 K, and our choice
   of the 19 n-heptane lines.
 - The checker re-reads both files with the same reader as the search. As a cross-check, the species, stoichiometry,
-  third-body efficiencies and rate parameters of both mechanisms equal those that Cantera's `ck2yaml` reads. Our ln Kc
+  third-body efficiencies and rate parameters of both mechanisms agree with those that Cantera's `ck2yaml` reads (in [the comparison of the survey](survey.md#is-the-reader-right-comparison-with-cantera)
+  the rate constants at 500, 1000 and 2000 K within a relative 1e-9). Our ln Kc
   agrees with Cantera's within 1e-10, at 300, 1000, 1710 and 3500 K for hydrogen and at 500, 1391 and 2000 K for
   n-heptane.
 
