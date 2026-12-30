@@ -532,6 +532,9 @@ def test_tampering_is_rejected(files, tmp_path, name):
     kind, change, complaint = TAMPERINGS[name]
     changed = copy.deepcopy(files[2])
     assert problems(files, changed, tmp_path) == []
+    if name in ("factor below one", "range of one point"):
+        for cert in changed:  # in one certificate only, it would be the different settings that are refused
+            change(cert)
     change(next(c for c in changed if c["claim"] == NAMES[kind, PRINTED]))
     assert any(complaint in text for text in problems(files, changed, tmp_path))
 

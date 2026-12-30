@@ -392,17 +392,24 @@ def open_files(certificates_path, reactions_path, thermo_path):
     return certificates, options, problem, None
 
 
+def _settings(cert):
+    """Factor and range of a certificate as numbers, so that "2" and "2.0" are the same."""
+    try:
+        return exact(cert.get("factor"), "the factor"), *(exact(x, "a temperature") for x in listed(cert.get("range"), "the range", 2))
+    except (Rejected, ZeroDivisionError):
+        return None  # verify() rejects it
+
+
 def check_file(certificates_path, reactions_path, thermo_path):
     """Return (list of (certificate label, verdict), list of problems, Problem or None)."""
     reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
     certificates, options, problem, complaint = open_files(certificates_path, reactions, thermo)
     if complaint:
         return [], [complaint], None
+    if len(set(map(_settings, certificates)) - {None}) > 1:
+        return [], ["the certificates mix several factors or ranges"], None
     hashes = {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256}
     accepted, problems, seen = [], [], set()
-    settings = {(str(cert.get("factor")), str(cert.get("range"))) for cert in certificates}
-    if len(settings) != 1:
-        problems.append("the certificates mix several factors or ranges")
     for cert in certificates:
         # Only these two claims are about one T. An extra "T" in another certificate must not hide its verdict.
         single = CLAIMS.get(str(cert.get("claim")), (None,))[0] in (AT, OWN)

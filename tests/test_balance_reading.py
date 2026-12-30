@@ -142,6 +142,28 @@ def test_1_nothing_follows_if_no_rate_is_certainly_positive(tmp_path):
     assert verdicts[NAMES[AT, COMPATIBLE]] == "UNKNOWN", verdicts
 
 
+# --- 2: mixed settings ---
+
+def test_2_mixed_settings_give_no_verdict(tmp_path):
+    files = Files(tmp_path, "X=Y 2.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", gas("X"), gas("Y"))
+    witness = {"cycle": {}, "g": ["0.70", "0"]}
+    good = files.bound(AT, PRINTED, "VERIFIED", "0", "0.71", witness, factor="3")
+    alone = files.check(good).stdout
+    assert not rejected(alone, NAMES[AT, PRINTED]) and "VERIFIED  " in alone, alone
+    for change in ({"factor": "4"}, {"range": ["500", "1001"]}):
+        result = files.check(good, {**good, **change, "T": "600"})
+        assert result.returncode == 1
+        assert result.stdout.count("REJECTED") == 1 and "several factors or ranges" in result.stdout
+        assert "VERIFIED" not in result.stdout and "F = " not in result.stdout
+
+
+def test_2_settings_are_compared_as_numbers(tmp_path):
+    files = Files(tmp_path, "X=Y 2.0E0 0E0 0E0\nREV / 1.0E0 0E0 0E0 /", gas("X"), gas("Y"))
+    good = files.bound(AT, PRINTED, "VERIFIED", "0", "0.71", {"cycle": {}, "g": ["0.70", "0"]}, factor="3")
+    output = files.check(good, {**good, "T": "600", "factor": "3.0", "range": ["500.0", "1000"]}).stdout
+    assert "several" not in output and "at 2 T: 500, 600 K" in output, output
+
+
 # --- 3: the unit of a bare reference pressure ---
 
 YAML = """{file}species:
