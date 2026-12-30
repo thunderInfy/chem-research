@@ -12,8 +12,9 @@ from pathlib import Path
 
 from chemcert import collision_total, collision_total_check
 from chemcert.balance_check import log_ball
-from chemcert.collision_check import (CLASSES, DEFINITION, OMEGA, PLOG, REVERSE, Ratio, columns, count_lines, hashes,
-                                      input_lines, load)
+from chemcert.check import Rejected, exact
+from chemcert.collision_check import (BATH, CLASSES, DEFINITION, OMEGA, PLOG, PRESSURES, REVERSE, Ratio, columns, count_lines,
+                                      hashes, input_lines, load, witness_lines)
 from chemcert.collision_search import certificate
 from chemcert.outward import above, below
 from chemcert.source import Source, run
@@ -104,11 +105,21 @@ def main(argv=None):
                         help="leave out thermo entries that cannot be read, and list them")
     parser.add_argument("--integral", choices=tuple(OMEGA), default=DEFINITION["integral"], help="which Omega to use")
     parser.add_argument("--no-half", action="store_true", help="no factor 1/2 for two identical reactants")
+    parser.add_argument("--bath", default=BATH, metavar="SPECIES",
+                        help="the pure gas in which falloff lines are tested at a pressure (default: %(default)s)")
+    parser.add_argument("--pressures", nargs="+", default=PRESSURES, metavar="P",
+                        help="the pressures for that, in atm (default: 1 100)")
     parser.add_argument("--top", type=int, default=10, help="how many of the largest ratios to list")
     parser.add_argument("--out", type=Path, help="write the certificate here as JSON")
     args = parser.parse_args(argv)
     if not 1 <= args.range[0] < args.range[1] or min(args.factor) <= 0:
         parser.error("needs 1 <= LOW < HIGH and F > 0")
+    try:
+        positive = all(exact(p, "a pressure") > 0 for p in args.pressures)
+    except Rejected:
+        positive = False
+    if not positive:
+        parser.error("--pressures needs positive numbers, in atm")
     paths = args.reactions, args.thermo, args.transport
     reading = {"duplicates": args.duplicates, "repair_columns": args.repair_columns,
                "skip_unreadable": args.skip_unreadable}
@@ -121,14 +132,16 @@ def main(argv=None):
     factors = sorted(set(args.factor))
     if totals:
         result = collision_total.certificate(totals, factors)
-        collision_total.print_report(result["items"], totals, factors, args.top, print_missed)
+        collision_total.print_report(result["items"], result["bounded"], totals, factors, args.top, print_missed)
     else:
-        result = certificate(problem, factors)
+        result = certificate(problem, factors, args.bath, args.pressures)
         print_report(result["items"], problem, args.top)
+        print("\n" + "\n".join(witness_lines(result["witnesses"], args.bath, args.pressures)))
     print("\nREFUTED says that k exceeds F times the Lennard-Jones collision rate. It does not say that the mechanism is "
           "wrong: k_lim is\na model, and a large reverse rate from kf/Kc can come from kf or from the thermo data. For a "
           "falloff line both verdicts are\nabout its printed high-pressure rate constant kinf(T), "
-          f"{REVERSE}, not\nabout the rate that the mechanism uses at any pressure."
+          f"{REVERSE}, not\nabout the rate that the mechanism uses at any pressure, unless a pressure is given with it or the claim names every "
+          "pressure."
           "\n\nAssumptions:")
     for text in result["assumptions"]:
         print(f"  - {text}")
@@ -136,7 +149,7 @@ def main(argv=None):
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps({**result, **hashes(*paths), "reading": reading}, separators=(",", ":")) + "\n",
                             encoding="utf-8")
-        print(f"\nCertificate for {len(result['items'])} {'sums' if totals else 'directions'} written to {args.out}")
+        print(f"\nCertificate for {len(result['items']) + len(result.get('bounded', ()))} {'sums' if totals else 'directions'} written to {args.out}")
     return 0
 
 

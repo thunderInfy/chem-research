@@ -2,7 +2,8 @@
 
 Usage: python -m chemcert.collision_total_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
 
-Trusted base: this file and that of chemcert.collision_check, which defines k_lim and proves the bounds.
+Trusted base: this file and that of chemcert.collision_check, which defines k_lim and proves the bounds. It
+includes chemcert.source and chemcert.falloff.
 
 A pair is two reactant molecules {A, B}, in any order. Its sum has every direction with these reactants that
 chemcert.collision_check tests, whatever the products, once per line and direction, but no high-pressure limits. What the
@@ -14,6 +15,11 @@ in any of its PLOG lines. At the lowest of these it has its value for P -> 0. Th
 printed kinf is not the limit of the falloff formula, which is kinf Finf (see collision_check.KINF), and each
 PLOG line has the rate of its highest printed pressure. No other pressure counts.
 
+A third sum, for pairs in which every direction is a plain rate, PLOG or a falloff line that meets the conditions of
+chemcert.falloff, bounds the total itself at every pressure and in every mixture (BOUND_CLAIM). Each falloff line counts
+with an upper bound U(T) of its rate that needs no [M]; the plain and PLOG rates count as in the first sum. The proof is
+Proposition 3 of notes/falloff-pressure.md, and the tests are the seven points at its end.
+
 Left out without a trace: directions without a rate (irreversible, or A = 0). Listed apart: directions that return
 their reactants, which are no reactions; pairs without k_lim; and pairs of which every direction is left out.
 
@@ -24,6 +30,7 @@ A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M
 The conditions on T are proved on the whole range for each line. A line for which that fails counts as "anything else".
 So does a line with an auxiliary number that we cannot read, but with a reason of its own."""
 import argparse
+import copy
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
@@ -31,21 +38,24 @@ from fractions import Fraction
 from chemcert.source import Source, imports, run
 
 with imports(__name__):
-    from flint import arb
-
     from chemcert import collision_check as single
     from chemcert.balance_check import ball
-    from chemcert.check import Rejected, require
+    from chemcert.check import Rejected, exact, require
     from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
-                                          TRANSPORT, ZERO, Direction, channel, ways)
-    from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
-                                    parse_rate_number)
+                                          TRANSPORT, ZERO, Direction, Ratio, channel, ways)
+    from chemcert.falloff import Falloff, Undefined, Unreadable, values
+    from chemcert.mechanism import NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
          f"{single.REVERSE}, and each PLOG line at its highest printed pressure")
+BOUND_CLAIM = ("the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure "
+               "and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper "
+               "bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for "
+               "SRI, all divided by Kc in reverse")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
+BOUNDED = "total at every pressure"  # the class of BOUND_CLAIM; it has a list of its own in the certificate
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
 MEANING = {
     COMPLETE: "No direction with reactants A + B is left out, so the verdict is about their total in this file. "
@@ -66,12 +76,18 @@ MEANING = {
                       "the total rate at any pressure. REFUTED: the sum is above F k_lim; the mechanism need not reach that "
                       "rate, and in a chemically activated system, where the two-product channels vanish at high pressure, "
                       "the same collisions can be counted twice. So its cause is ambiguous. VERIFIED: the sum is not above "
-                      "F k_lim; with Finf > 1 the formulas can still exceed it at high pressure."}
+                      "F k_lim; with Finf > 1 the formulas can still exceed it at high pressure.",
+    BOUNDED: "No direction with reactants A + B is left out: each is a plain rate, PLOG, or A + B (+M) with LOW, TROE or "
+             "SRI. The sum has an upper bound of each falloff rate that holds at every [M], for the formulas as printed "
+             "and concentrations that are not negative. VERIFIED: the total is <= F k_lim at every pressure and in every "
+             "mixture. UNKNOWN: the bound is above F k_lim, or there is none. That refutes nothing, because no mixture "
+             "need reach the bound. All numbers are taken as printed; what their rounding allows is not tested."}
 FALLOFF = "falloff, vanishes as [M] -> 0"
 COLLIDER = "third body, vanishes as [M] -> 0"
 FALLOFF_UNKNOWN = "falloff that we read but cannot show to vanish as [M] -> 0"
 UNREADABLE = "falloff with auxiliary data that we cannot read: "  # followed by the keyword and what is wrong
-COUNTS = {"LOW": (3,), "HIGH": (3,), "PLOG": (4,), "TROE": (3, 4), "SRI": (3, 5)}  # how many numbers a keyword takes
+ZERO_KINF = "falloff with a printed kinf of 0"
+NOT_TESTED = "falloff, but its kinf is not tested: "  # followed by the reason
 
 
 def assumptions(definition, energy_unit, labelled=()):
@@ -86,54 +102,13 @@ def assumptions(definition, energy_unit, labelled=()):
 
 # --- What a left-out direction does ---
 
-class Unreadable(ValueError):
-    """The numbers of an auxiliary line cannot be read. The text names the keyword and the token."""
-
-
-def _values(key, text):
-    """The numbers between the slashes after this keyword, separated by blanks and by nothing else."""
-    values = []
-    for token in text.split():
-        try:
-            values.append(parse_rate_number(token).value)
-        except ValueError as err:
-            raise Unreadable(f"{key}, {err}") from None
-    if key in COUNTS and len(values) not in COUNTS[key]:
-        raise Unreadable(f"{key}, expected {' or '.join(map(str, COUNTS[key]))} numbers, found {len(values)}")
-    return values
-
-
-def _positive(function, a, b, depth=30):
-    """True only if the function, evaluated on balls, is certainly positive on [a, b]."""
-    if function(ball(a).union(ball(b))) > 0:
-        return True
-    middle = (a + b) / 2
-    return depth > 0 and bool(function(ball(middle)) > 0) and all(
-        _positive(function, *half, depth - 1) for half in ((a, middle), (middle, b)))
-
-
 def vanishes(r, first, last):
     """True only if the falloff rate constant of this line certainly goes to zero with [M] at every T in the range.
     Raises Unreadable if a number of its auxiliary lines cannot be read."""
-    data = {key: _values(key, text) for key, text in zip(r.keywords, r.data)}
-    if len(data) != len(r.keywords) or "LOW" not in data or len(data) > 2 or not set(data) <= {"LOW", "TROE", "SRI"}:
-        return False
-    if data["LOW"][0] * r.forward.a.value <= 0:
-        return False
     try:
-        if "TROE" in data:
-            a, t3, t1, *t2 = data["TROE"]
-            t2 = [x for x in t2 if x]  # T** = 0: a term exp(0) = 1, or none, as programs read it. None is the harder case
-            left, middle, rates = ball(1 - a), ball(a), (ball(1 / t3), ball(1 / t1))
-            return _positive(lambda t: left * (-t * rates[0]).exp() + middle * (-t * rates[1]).exp()
-                             + sum(((-ball(x) / t).exp() for x in t2), arb(0)), first, last)
-        if "SRI" in data:
-            a, b, c, *_ = data["SRI"]
-            a, b, rate = ball(a), ball(b), ball(1 / c)
-            return _positive(lambda t: a * (-b / t).exp() + (-t * rate).exp(), first, last)
-    except ZeroDivisionError:  # T3, T1 or c is 0: the numbers are read, but the form is not defined
+        return Falloff(r, Fraction(1)).positive(first, last)  # the energy unit makes no difference here
+    except Undefined:
         return False
-    return True
 
 
 def unreadable(mechanism):
@@ -143,7 +118,7 @@ def unreadable(mechanism):
         for key, text in zip(r.keywords, r.data):
             try:
                 if key in PRESSURE_KEYWORDS:
-                    _values(key, text)
+                    values(key, text)
             except Unreadable as err:
                 found.append(f"cannot read the auxiliary data of line {r.line}, {r.equation}: {err}")
     return found
@@ -155,9 +130,9 @@ def not_negative(r, rate):
         return False
     try:
         for key, text in zip(r.keywords, r.data):
-            values = _values(key, text)
+            numbers = values(key, text)
             place = {"LOW": 0, "HIGH": 0, "PLOG": 1, "SRI": 3}.get(key)  # of A, or of d in SRI
-            if place is not None and any(value < 0 for value in values[place:place + 1]):
+            if place is not None and any(value < 0 for value in numbers[place:place + 1]):
                 return False
     except Unreadable:
         return False
@@ -205,11 +180,14 @@ class Totals:
     def __init__(self, problem):
         self.problem = problem
         reasons = {(line, way): reason for line, way, _, reason in problem.excluded}
-        self.not_reactions, self.no_pair, found = [], [], {}
+        self.not_reactions, self.no_pair, found, zero = [], [], {}, {}
         for r in problem.mechanism.reactions:
             for way, left, right, kind, rate in ways(r):
                 name, reason = f"{r.line}{way}", reasons.get((r.line, way))
                 if reason in (NO_REVERSE, ZERO) or rate.a.value == 0 and not r.keywords:
+                    if reason == ZERO and r.falloff and kind != EXPLICIT and left != right:
+                        for pair, _ in _pairs_of(left, right):
+                            zero.setdefault(pair, []).append((name, ZERO_KINF))
                     continue
                 pairs = _pairs_of(left, right)
                 if left == right:
@@ -227,21 +205,37 @@ class Totals:
                         entry["high"].append(channel(r, way, kind, rate))
                     entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), not_negative(r, rate)))
         self.sums, self.no_limit, self.only_left_out = {}, [], []
+        self.bounded, self.not_bounded = {}, []  # not_bounded: (pair, ((direction, why it has no bound), ...))
+        for pair in zero:
+            found.setdefault(pair, {"main": [], "high": [], "out": []})
         for pair, entry in found.items():
             label, missing, out = " + ".join(pair), self._no_limit(pair), entry["out"]
             if missing:
-                self.no_limit.append((label, missing))
+                if entry["main"] or out:
+                    self.no_limit.append((label, missing))
                 continue
+            self._add_bounded(label, pair, entry, zero.get(pair, []), reasons)
             if entry["main"]:
                 self._add(label, pair, COMPLETE if not out else LOW_DENSITY
                           if all(reason in (FALLOFF, COLLIDER) for _, _, reason, _ in out) else INCOMPLETE,
                           entry["main"], out)
-            else:
+            elif out:
                 self.only_left_out.append((label, "+".join(name for name, *_ in out)))
             if entry["high"]:
                 added = {c.name for c in entry["high"]}
                 self._add(label, pair, AT_HIGH_PRESSURE, entry["main"] + entry["high"],
                           [x for x in out if x[0] not in added])
+
+    def _add_bounded(self, label, pair, entry, zero, reasons):
+        """The sum for BOUND_CLAIM, or why there is none. A pair without falloff lines has its verdict in the main sum."""
+        tested = {c.name for c in entry["high"]}
+        why = zero + [(name, NOT_TESTED + reasons[int(name[:-1]), name[-1]] if reason == FALLOFF else reason)
+                      for name, _, reason, _ in entry["out"] if reason != FALLOFF or name not in tested]
+        if why:
+            self.not_bounded.append((label, why))
+        elif entry["high"]:
+            total = Pair(label, pair, BOUNDED, tuple(entry["main"] + entry["high"]), (), False)
+            self.bounded[total.name] = total
 
     def _add(self, label, pair, kind, channels, out):
         extends = kind != AT_HIGH_PRESSURE and all(sign for *_, sign in out)
@@ -283,8 +277,28 @@ class Totals:
 
     def apart(self):
         """What is in no sum, as the certificate must repeat it."""
-        return {key: [list(x) for x in getattr(self, key)]
-                for key in ("no_limit", "only_left_out", "not_reactions", "no_pair")}
+        return {**{key: [list(x) for x in getattr(self, key)]
+                   for key in ("no_limit", "only_left_out", "not_reactions", "no_pair")},
+                "not_bounded": [[label, [list(x) for x in why]] for label, why in self.not_bounded]}
+
+
+class Ceiling(Ratio):
+    """The sum of BOUND_CLAIM over k_lim: a Ratio in which each falloff line has its upper bound over all [M]."""
+
+    def __init__(self, pair, problem):
+        super().__init__(pair, problem)
+        lines = {str(r.line): r for r in problem.mechanism.reactions if r.falloff}
+        self.falloff = {c.name: Falloff(lines[c.name[:-1]], problem.kelvin) for c in pair.channels if c.name[:-1] in lines}
+
+    def terms(self, a, b):
+        found = []
+        for c, term in zip(self.direction.channels, super().terms(a, b)):
+            if c.name in self.falloff:
+                factor, power = self.falloff[c.name].ceiling(a, b)
+                term = copy.copy(term)
+                term.a, term.q = term.a * factor, term.q + ball(power)
+            found.append(term)
+        return found
 
 
 def left_out(pair):
@@ -300,17 +314,43 @@ def verify(item, pair, problem, factors):
     single.verify(item, pair, problem, factors)
 
 
+def verify_bounded(item, pair, problem, factors):
+    """Raise Rejected unless the item proves its upper bound of the total and its verdicts follow from it."""
+    keys = {"channels", "direction", "class", "high", "nodes", "verdicts"}
+    require(set(item) == (keys | {"positive", "not_positive"} if pair.plog() else keys), "not the entries of its class")
+    require(item["direction"] == pair.label and item["class"] == pair.kind, "wrong pair or class")
+    high = None if item["high"] is None else exact(item["high"], "high")
+    require(high is None or high > 0, "the upper bound is not positive")
+    if pair.plog():
+        single.verify_slices(item, pair, problem, high, Ceiling)
+    else:
+        require(high is not None, "there is no upper bound")
+        bounded = Ceiling(pair, problem)
+        single.check_pieces(item["nodes"], problem, lambda a, b: bounded.at_most(high, a, b), "the upper bound")
+    require(item["verdicts"] == {str(f): "VERIFIED" if high is not None and high <= f else "UNKNOWN" for f in factors},
+            "the verdicts do not follow from the bound")
+
+
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Totals or None). paths: reactions, thermo, transport."""
+    accepted, _, problems, totals = check_all(certificate_path, *paths)
+    return accepted, problems, totals
+
+
+def check_all(certificate_path, *paths):
+    """Return (accepted items, accepted items of BOUND_CLAIM, list of problems, Totals or None)."""
     try:
         cert = single.read_certificate(certificate_path)
         problem, factors = single.check_header(cert, paths, CLAIM, assumptions)
         require(cert["meaning"] == MEANING, "the meaning of the classes is not the one used")
-        totals, items = Totals(problem), single.by_channels(cert["items"])
+        require(cert["bound_claim"] == BOUND_CLAIM, "unknown claim about the total at every pressure")
+        totals, items, bounds = Totals(problem), single.by_channels(cert["items"]), single.by_channels(cert["bounded"])
         require(cert["apart"] == totals.apart(), "the lists of what is in no sum are not those of the files")
     except (Rejected, *single.MALFORMED) as err:
-        return [], [f"certificate: {type(err).__name__}: {err}"], None
-    return *single.check_items(items, totals.sums, problem, factors, verify), totals
+        return [], [], [f"certificate: {type(err).__name__}: {err}"], None
+    accepted, problems = single.check_items(items, totals.sums, problem, factors, verify)
+    bounded, more = single.check_items(bounds, totals.bounded, problem, factors, verify_bounded)
+    return accepted, bounded, problems + [f"{BOUNDED}: {text}" for text in more], totals
 
 
 def input_lines(totals):
@@ -326,6 +366,11 @@ def input_lines(totals):
     lines += [f"  {count:5d}  {reason}" for reason, count in Counter(
         reason for pair in main for *_, reason in pair.left_out).most_common()]
     lines.append(f"{len(totals.sums) - len(main)} second sums {AT_HIGH_PRESSURE}")
+    lines.append(f"{len(totals.bounded)} third sums, {BOUNDED}")
+    lines.append(f"{len(totals.not_bounded)} pairs with a channel that has no value and no bound at every pressure, so without a "
+                 "third sum:")
+    lines += [f"  {count:5d}  {reason}" for reason, count in Counter(
+        reason for _, why in totals.not_bounded for reason in dict.fromkeys(x for _, x in why)).most_common()]
     lines.append(f"{len(totals.only_left_out)} pairs without a main sum, because every direction is left out")
     lines.append(f"{len(totals.no_limit)} pairs without k_lim, so without a verdict:")
     lines += [f"  {count:5d}  {reason}" for reason, count in Counter(x for _, x in totals.no_limit).most_common()]
@@ -345,13 +390,13 @@ def main():
     for name in ("certificate", "reactions", "thermo", "transport"):
         parser.add_argument(name, type=Source.read)
     args = parser.parse_args()
-    accepted, problems, totals = check_file(args.certificate, args.reactions, args.thermo, args.transport)
+    accepted, bounded, problems, totals = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
         print("REJECTED", text)
     if totals:
         factors = [Fraction(x) for x in single.read_certificate(args.certificate)["factors"]]
         print("\n".join([*single.basis_lines(totals.problem, factors, assumptions), *input_lines(totals),
-                         *single.count_lines(accepted, CLASSES), *meaning_lines()]))
+                         *single.count_lines(accepted + bounded, (*CLASSES, BOUNDED)), *meaning_lines()]))
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

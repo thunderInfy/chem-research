@@ -7,12 +7,30 @@ from fractions import Fraction
 from chemcert import collision_total_check as check
 from chemcert.balance_check import ball, log_ball
 from chemcert.collision_check import Ratio, columns, count_lines
-from chemcert.collision_search import certify
+from chemcert.collision_search import certify, enclose, peak, rounded_down, segments, signs, tolerance_at
 from chemcert.outward import above, below
 
 
 def certify_total(pair, problem, factors):
     return {**certify(pair, problem, factors), "left_out": check.left_out(pair), "refuted_extends": pair.extends}
+
+
+def certify_bounded(pair, problem, factors):
+    """The item for the total of a pair with falloff lines at every pressure."""
+    doubtful = pair.doubtful()
+    positive, not_positive = signs(doubtful, problem)
+    high, nodes = None, None
+    if set(positive) == set(doubtful):
+        ratios = {text: check.Ceiling(d, problem) for text, (d, _) in pair.slices().items()}
+        parts = segments(next(iter(ratios.values())), problem.first, problem.last)
+        found = [Fraction(rounded_down(best[0])) for best in (peak(ratio.at, parts) for ratio in ratios.values()) if best]
+        high, nodes = (enclose(ratios, parts, max(found), tolerance_at(max(found), factors), factors, pair.name) if found else
+                       enclose(ratios, parts, min(factors) / 2, Fraction(1), (), pair.name))
+    item = {"channels": [c.name for c in pair.channels], "direction": pair.label, "class": pair.kind, "high": high,
+            "nodes": nodes, "verdicts": {str(f): "VERIFIED" if high and Fraction(high) <= f else "UNKNOWN" for f in factors}}
+    if pair.plog():
+        return {**item, "positive": positive, "not_positive": not_positive}
+    return {**item, "nodes": nodes[None]}
 
 
 def certificate(totals, factors):
@@ -22,7 +40,9 @@ def certificate(totals, factors):
             "definition": problem.definition, "meaning": check.MEANING,
             "assumptions": check.assumptions(problem.definition, problem.mechanism.energy_unit, problem.labelled),
             "apart": totals.apart(),
-            "items": [certify_total(pair, problem, factors) for pair in totals.sums.values()]}
+            "items": [certify_total(pair, problem, factors) for pair in totals.sums.values()],
+            "bound_claim": check.BOUND_CLAIM,
+            "bounded": [certify_bounded(pair, problem, factors) for pair in totals.bounded.values()]}
 
 
 def shares(pair, problem, t, pressure=None):
@@ -80,14 +100,20 @@ def print_only_in_total(found, totals, top):
                 print(f"    and {len(pairs) - top} more; --top lists more")
 
 
-def print_report(items, totals, factors, top, print_missed):
-    print("\n" + "\n".join(count_lines(items, check.CLASSES)))
+def print_report(items, bounded, totals, factors, top, print_missed):
+    print("\n" + "\n".join(count_lines(items + bounded, (*check.CLASSES, check.BOUNDED))))
     print("\n" + "\n".join(check.meaning_lines()) + "\n")
     for item in items:
         for f, v in item["verdicts"].items():
             if v == "UNKNOWN":
                 print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
                       + (f"the largest ratio lies between {item['low']} and {item['high']}" if item["high"] else
+                         "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
+    for item in bounded:
+        for f, v in item["verdicts"].items():
+            if v == "UNKNOWN":
+                print(f"UNKNOWN at F = {f}: {item['direction']} [{item['class']}]: "
+                      + (f"our upper bound is {above(item['high'], '.5g')}, which refutes nothing" if item["high"] else
                          "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
     fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]

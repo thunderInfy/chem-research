@@ -2,7 +2,7 @@
 
 Usage: python -m chemcert.collision_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
 
-Trusted base: this file, chemcert.source, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input),
+Trusted base: this file, chemcert.source, chemcert.falloff, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input),
 chemcert.transport, a few helpers of chemcert.check and chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
 
 The claim, for two reactant molecules A and B: k(T) <= F k_lim(T) for every T in [Ta, Tb], where
@@ -28,8 +28,12 @@ the rates are positive where an A <= 0 leaves that open.
 
 An item proves low <= max k/k_lim <= high on the range: low at one T, high on a list of pieces that covers the range and
 is cut at every Tmid. There the data below Tmid are used up to Tmid, and those above from Tmid on, so both limits
-count."""
+count.
+
+A second claim, WITNESS_CLAIM, is about the rate k(T, P) of falloff lines in one pure gas. It is proved at one point (T, P)
+and can only be REFUTED or UNKNOWN; see `AtPressure`."""
 import argparse
+import copy
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
@@ -42,6 +46,7 @@ with imports(__name__):
     from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                         log_ball, temperature)
     from chemcert.check import Rejected, exact, interval, read_json, require
+    from chemcert.falloff import (NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency)
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
     from chemcert.reader import read_thermo
@@ -57,6 +62,17 @@ KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed hi
         "every pressure. Both verdicts are about the printed constant, not about the rate that the mechanism uses at any "
         "pressure. REFUTED: the printed constant is above F k_lim; the mechanism need not reach that rate. VERIFIED: the "
         "printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
+WITNESS_CLAIM = (
+    "At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff "
+    "formula as printed: k = kinf Pr/(1 + Pr) F, Pr = k0 [M]/kinf, F from TROE or SRI, 1 for LOW alone; in reverse k/Kc, or the "
+    "printed REV rate if there is one. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; for a line with "
+    "(+X) X counts 1 and nothing else does), for an ideal gas also at high pressure, where a real gas has another density. "
+    "If T** = 0, both readings (a term 1, no term) are above. "
+    "REFUTED: the point shows it. UNKNOWN: no witness at the pressures tried, which does not say that k stays below. All "
+    "numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.")
+NO_GAS = "the gas is not a species of the mechanism"
+NO_COLLIDER = "the efficiency of the gas is 0 in every line"
+BATH, PRESSURES = "N2", ("1", "100")  # atm; what the search takes unless told otherwise
 # Omega(x) = a x^-b + sum c exp(-d x), without the small sine term that the authors add to improve the fit
 OMEGA = {"(2,2)*": (Fraction("1.16145"), Fraction("0.14874"), ((Fraction("0.52487"), Fraction("0.7732")),
                                                               (Fraction("2.16178"), Fraction("2.43787")))),
@@ -376,6 +392,43 @@ class Ratio:
         return total
 
 
+class AtPressure:
+    """k(T, P)/k_lim of the falloff lines of one direction, in one pure gas. obstacle: why there is no witness at any T in the range
+    and any P, or None."""
+
+    def __init__(self, direction, problem, gas):
+        self.ratio, self.lines, self.obstacle = Ratio(direction, problem), [], None
+        if gas not in problem.mechanism.species:
+            self.obstacle = NO_GAS
+            return
+        of_line = {str(r.line): r for r in problem.mechanism.reactions}
+        for channel in direction.channels:
+            r = of_line[channel.name[:-1]]
+            try:
+                line = None if channel.kind == EXPLICIT else Falloff(r, problem.kelvin)
+            except (Undefined, Unreadable) as err:
+                self.obstacle = f"line {r.line}: {err}"
+                return
+            if line and line.nowhere_positive(problem.first, problem.last):
+                self.obstacle = f"line {r.line}: {NOT_POSITIVE} anywhere in the range"
+                return
+            self.lines.append((line, efficiency(r, gas)))
+        if all(line and not share for line, share in self.lines):
+            self.obstacle = NO_COLLIDER
+
+    def at(self, t, pressure):
+        """Ball around ln(k/k_lim) at T = t and this pressure in atm, both exact, or None if k is not certainly positive."""
+        terms = []
+        for (line, share), term in zip(self.lines, self.ratio.terms(t, t)):
+            if line and not share:
+                continue  # [M] = 0, so k = 0
+            term = copy.copy(term)
+            if line:
+                term.a = term.a * line.share(t, concentration(share, pressure, t, GAS_CONSTANT))
+            terms.append(term)
+        return self.ratio._log(terms, ball(t), log_ball(t), self.ratio.limit)
+
+
 # --- The directions to test ---
 
 def ways(r):
@@ -483,11 +536,15 @@ class Problem:
             return None
         return sum((count * ATOMIC_WEIGHTS[element] for element, count in composition.items()), Fraction(0))
 
+    def falloffs(self):
+        """The directions of falloff lines, by name."""
+        return {name: d for name, d in self.directions.items() if d.kind == HIGH_PRESSURE}
+
     def several_colliders(self):
         """{name: colliders} of the sums of printed kinf that add lines with different named colliders."""
         of_line = {str(r.line): r.collider for r in self.mechanism.reactions if r.falloff}
         found = {name: list(dict.fromkeys(of_line[c.name[:-1]] for c in direction.channels))
-                 for name, direction in self.directions.items() if direction.kind == HIGH_PRESSURE}
+                 for name, direction in self.falloffs().items()}
         return {name: colliders for name, colliders in found.items() if len(colliders) > 1}
 
     def outside_fit(self):
@@ -545,8 +602,8 @@ def verify(item, direction, problem, factors):
             require(value is not None and value >= log_ball(low), "within the digits k/k_lim can be below the bound")
 
 
-def verify_pressures(item, direction, problem, high):
-    """Check what an item for PLOG lines says about each pressure. Returns the Ratio at item["P"], where low is reached."""
+def verify_slices(item, direction, problem, high, ratio=Ratio):
+    """Check the upper bound of an item for PLOG lines at each pressure, and that it holds between them. Returns the slices."""
     slices, doubtful = direction.slices(), direction.doubtful()
     for key, text in item["not_positive"].items():
         t = temperature(text)
@@ -562,12 +619,42 @@ def verify_pressures(item, direction, problem, high):
         require(set(item["nodes"]) == set(slices), "the pressures are not the printed ones")
         require(set(item["positive"]) == set(doubtful), "it is not shown that every rate is positive")
         for text, nodes in item["nodes"].items():
-            bounded = Ratio(slices[text][0], problem)
+            bounded = ratio(slices[text][0], problem)
             check_pieces(nodes, problem, lambda a, b: bounded.at_most(high, a, b), f"P = {text} atm: the upper bound")
+    return slices
+
+
+def verify_pressures(item, direction, problem, high):
+    """Check what an item for PLOG lines says about each pressure. Returns the Ratio at item["P"], where low is reached."""
+    slices = verify_slices(item, direction, problem, high)
     require(item["P"] in slices, "P is not a printed pressure")
     at_p, is_exact = slices[item["P"]]
     require(is_exact, "at P only an upper bound of k is known")
     return Ratio(at_p, problem)
+
+
+def verify_witness(item, direction, problem, factors, gas, pressures):
+    """Raise Rejected unless each point of the item proves k(T, P) > F k_lim, at one of these pressures of this gas."""
+    require(item["direction"] == direction.label, "wrong direction")
+    rate, points = AtPressure(direction, problem, gas), item["at"]
+    require(item["reason"] == rate.obstacle, "the reason for no witness is not the one we find")
+    require(set(points) == {str(f) for f in factors}, "the factors are not those of the certificate")
+    for f in factors:
+        point = points[str(f)]
+        if point is None:
+            continue
+        require(rate.obstacle is None, "a witness where there can be none")
+        t, low = temperature(point["T"]), exact(point["low"], "low")
+        require(problem.first <= t <= problem.last, "T is outside the range")
+        require(point["P"] in pressures, "P is not one of the pressures of the certificate")
+        require(low > f, "the lower bound is not above F")
+        try:
+            value = rate.at(t, exact(point["P"], "P"))
+        except Undefined as err:
+            raise Rejected(f"no rate at this T and P: {err}") from None
+        require(value is not None and value >= log_ball(low), "k(T, P)/k_lim does not reach the lower bound")
+    require(item["verdicts"] == {f: "REFUTED" if point else "UNKNOWN" for f, point in points.items()},
+            "the verdicts do not follow from the witnesses")
 
 
 def load(reactions_path, thermo_path, transport_path, first, last, definition=None, **reading):
@@ -586,13 +673,26 @@ MALFORMED = KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, Attr
 
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
+    accepted, _, problems, problem = check_all(certificate_path, *paths)
+    return accepted, problems, problem
+
+
+def check_all(certificate_path, *paths):
+    """Return (accepted items, accepted witness items, list of problems, Problem or None)."""
     try:
         cert = read_certificate(certificate_path)
         problem, factors = check_header(cert, paths, CLAIM, assumptions)
-        items = by_channels(cert["items"])
+        items, witnesses = by_channels(cert["items"]), by_channels(cert["witnesses"])
+        require(cert["witness_claim"] == WITNESS_CLAIM, "unknown claim about falloff lines at a pressure")
+        gas, pressures = cert["gas"], cert["pressures"]
+        require(type(gas) is str and type(pressures) is list, "the gas or the pressures are not given")
+        require(all(exact(p, "a pressure") > 0 for p in pressures), "a pressure is not positive")
     except (Rejected, *MALFORMED) as err:
-        return [], [f"certificate: {type(err).__name__}: {err}"], None
-    return *check_items(items, problem.directions, problem, factors, verify), problem
+        return [], [], [f"certificate: {type(err).__name__}: {err}"], None
+    accepted, problems = check_items(items, problem.directions, problem, factors, verify)
+    witnessed, more = check_items(witnesses, problem.falloffs(), problem, factors,
+                                  lambda *args: verify_witness(*args, gas, pressures))
+    return accepted, witnessed, problems + [f"at a pressure: {text}" for text in more], problem
 
 
 def read_certificate(path):
@@ -657,10 +757,29 @@ def count_lines(items, classes=CLASSES):
         found = [item for item in items if item["class"] == kind]
         for f in found[0]["verdicts"] if found else ():
             counts = Counter(item["verdicts"][f] for item in found)
-            digits = sum(item["within_digits"] is not None and Fraction(item["within_digits"]["low"]) > Fraction(f)
+            digits = sum(item.get("within_digits") is not None and Fraction(item["within_digits"]["low"]) > Fraction(f)
                          for item in found)
             rows.append((kind, f, str(len(found)), *(str(counts[v]) for v in VERDICTS), str(digits)))
     return columns(rows)
+
+
+def witness_lines(witnesses, gas, pressures):
+    """The verdicts on falloff lines at a pressure, each REFUTED with its T, P and gas."""
+    if not witnesses:
+        return []
+    tried = ", ".join(pressures)
+    lines = [f"Falloff lines at a pressure: {len(witnesses)} directions, in pure {gas} at {tried} atm. {WITNESS_CLAIM}",
+             "A value at 100 atm or more is the one for an ideal gas."]
+    for f in witnesses[0]["at"]:
+        found = [item for item in witnesses if item["at"][f]]
+        lines.append(f"  F = {f}: {len(found)} REFUTED, {len(witnesses) - len(found)} UNKNOWN (no witness at the pressures tried)")
+        for item in found:
+            point = item["at"][f]
+            lines.append(f"    REFUTED at {float(Fraction(point['T'])):g} K, {point['P']} atm of {gas}: k(T, P) at least "
+                         f"{point['low']} k_lim: {'+'.join(item['channels'])}: {item['direction']}")
+    lines += [f"  UNKNOWN, no witness possible: {'+'.join(item['channels'])}: {item['direction']}: {item['reason']}"
+              for item in witnesses if item["reason"]]
+    return lines
 
 
 def basis_lines(problem, factors, assumed):
@@ -693,12 +812,14 @@ def main():
     for name in ("certificate", "reactions", "thermo", "transport"):
         parser.add_argument(name, type=Source.read)
     args = parser.parse_args()
-    accepted, problems, problem = check_file(args.certificate, args.reactions, args.thermo, args.transport)
+    accepted, witnesses, problems, problem = check_all(args.certificate, args.reactions, args.thermo, args.transport)
     for text in problems:
         print("REJECTED", text)
     if problem:
-        factors = [Fraction(x) for x in read_certificate(args.certificate)["factors"]]
-        print("\n".join(basis_lines(problem, factors, assumptions) + input_lines(problem) + count_lines(accepted)))
+        cert = read_certificate(args.certificate)
+        factors = [Fraction(x) for x in cert["factors"]]
+        print("\n".join(basis_lines(problem, factors, assumptions) + input_lines(problem) + count_lines(accepted)
+                        + witness_lines(witnesses, cert["gas"], cert["pressures"])))
     print("OK: every certificate checks" if not problems else f"FAILED: {len(problems)} problems")
     return 1 if problems else 0
 

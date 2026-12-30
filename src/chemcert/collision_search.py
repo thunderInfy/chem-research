@@ -6,7 +6,9 @@ from fractions import Fraction
 
 import numpy as np
 
-from chemcert.collision_check import CLAIM, Ratio, assumptions, sum_of_rates, verdict
+from chemcert.collision_check import (BATH, CLAIM, PRESSURES, WITNESS_CLAIM, AtPressure, Ratio, assumptions, sum_of_rates,
+                                      verdict)
+from chemcert.falloff import Undefined
 
 TOLERANCE = Fraction(1, 100)  # high/low - 1, for a ratio that is not far below every F
 COARSE = Fraction(1, 2)  # the same for one that is
@@ -72,6 +74,32 @@ def highest(ratio, parts, points=300):
     return best
 
 
+def peak(function, parts, points=(100, 20, 20)):
+    """(ball, T) with the largest value that this function of an exact T takes on some grids, or None. The function returns
+    a ball, or None, or raises Undefined, where it has no value."""
+    def value(t):
+        try:
+            return function(t)
+        except Undefined:
+            return None
+
+    best = None
+    for i, (a, b) in enumerate(parts):
+        start = a + min(STEP, (b - a) / 2) if i else a  # at Tmid itself the data below it count
+        low, high = start, b
+        for count in points:
+            grid = [low + (high - low) * k / count for k in range(count + 1)]
+            grid = sorted({low, high, *(min(max(round(t / STEP) * STEP, low), high) for t in grid)})
+            found = [(float(v.mid()), k, v) for k, v in enumerate(map(value, grid)) if v is not None]
+            if not found:
+                break
+            _, k, v = max(found, key=lambda entry: entry[0])
+            if best is None or v.mid() > best[0].mid():
+                best = v, grid[k]
+            low, high = grid[max(k - 1, 0)], grid[min(k + 1, len(grid) - 1)]
+    return best
+
+
 def cover(holds, a, b, depth=16):
     """Nodes after a, up to b, with holds(x, y) true on each piece, or None."""
     if holds(a, b):
@@ -111,6 +139,35 @@ def signs(doubtful, problem):
     return positive, not_positive
 
 
+def tolerance_at(low, factors):
+    return COARSE if 10 * low < min(factors) else TOLERANCE
+
+
+def enclose(ratios, parts, start, tolerance, factors, name):
+    """(high, {pressure: nodes}): an upper bound of all these ratios that the checker proves. It lies the tolerance above
+    start, or more if that fails, or closer if an F lies between them."""
+    def attempt(tolerance):
+        bound, nodes = rounded(start * (1 + tolerance), up=True), {}
+        for text, each in ratios.items():
+            pieces = prove(each, parts, bound)
+            if pieces is None:
+                return bound, None
+            nodes[text] = [str(x) for x in pieces]
+        return bound, nodes
+
+    high, nodes = attempt(tolerance)
+    while nodes is None:
+        tolerance *= 2
+        if tolerance > 1000:
+            raise ArithmeticError(f"no upper bound found for {name}")
+        high, nodes = attempt(tolerance)
+    for f in sorted(factors, reverse=True):
+        if start * (1 + FINEST) <= f < Fraction(high):
+            finer = attempt((f / start - 1) / 2)
+            high, nodes = finer if finer[1] else (high, nodes)
+    return high, nodes
+
+
 def certify(direction, problem, factors):
     """The item for one direction."""
     at, doubtful = direction.slices(), direction.doubtful()
@@ -126,27 +183,9 @@ def certify(direction, problem, factors):
         low, start, tolerance = "0", min(factors) / 2, Fraction(1)
     else:
         low = rounded_down(value)
-        start, tolerance = Fraction(low), COARSE if 10 * Fraction(low) < min(factors) else TOLERANCE
-
-    def attempt(tolerance):
-        bound, nodes = rounded(start * (1 + tolerance), up=True), {}
-        for text, each in ratios.items():
-            pieces = prove(each, parts, bound)
-            if pieces is None:
-                return bound, None
-            nodes[text] = [str(x) for x in pieces]
-        return bound, nodes
-
-    high, nodes = attempt(tolerance) if bounded else (None, None)
-    while bounded and nodes is None:
-        tolerance *= 2
-        if tolerance > 1000:
-            raise ArithmeticError(f"no upper bound found for {direction.name}")
-        high, nodes = attempt(tolerance)
-    for f in sorted(factors, reverse=True) if bounded else ():
-        if value is not None and Fraction(low) <= f < Fraction(high) and f >= start * (1 + FINEST):
-            finer = attempt((f / start - 1) / 2)
-            high, nodes = finer if finer[1] else (high, nodes)
+        start, tolerance = Fraction(low), tolerance_at(Fraction(low), factors)
+    high, nodes = enclose(ratios, parts, start, tolerance, factors if value is not None else (),
+                          direction.name) if bounded else (None, None)
     if Fraction(low) > min(factors):
         smallest = ratio.within_digits(t)
         digits = {"T": str(t), "low": "0" if smallest is None else rounded_down(smallest)}
@@ -159,9 +198,28 @@ def certify(direction, problem, factors):
     return {**item, "nodes": nodes[None]}
 
 
-def certificate(problem, factors):
+def witness(direction, problem, factors, gas, pressures):
+    """The item for falloff lines of one direction in this gas: for each F the lowest pressure at which k > F k_lim."""
+    rate, points = AtPressure(direction, problem, gas), {str(f): None for f in factors}
+    if rate.obstacle is None:
+        parts = segments(rate.ratio, problem.first, problem.last)
+        for pressure in sorted(pressures, key=Fraction):
+            best = peak(lambda t: rate.at(t, Fraction(pressure)), parts)
+            low = best and rounded_down(best[0])
+            for f in factors if best else ():
+                if points[str(f)] is None and Fraction(low) > f:
+                    points[str(f)] = {"T": str(best[1]), "P": pressure, "low": low}
+            if all(points.values()):
+                break
+    return {"channels": [c.name for c in direction.channels], "direction": direction.label, "reason": rate.obstacle,
+            "at": points, "verdicts": {f: "REFUTED" if point else "UNKNOWN" for f, point in points.items()}}
+
+
+def certificate(problem, factors, gas=BATH, pressures=PRESSURES):
     """The certificate for all tested directions, without the hashes of the input files."""
     return {"claim": CLAIM, "range": [str(problem.first), str(problem.last)], "factors": [str(f) for f in factors],
             "definition": problem.definition,
             "assumptions": assumptions(problem.definition, problem.mechanism.energy_unit, problem.labelled),
-            "items": [certify(direction, problem, factors) for direction in problem.directions.values()]}
+            "items": [certify(direction, problem, factors) for direction in problem.directions.values()],
+            "witness_claim": WITNESS_CLAIM, "gas": gas, "pressures": list(pressures),
+            "witnesses": [witness(d, problem, factors, gas, pressures) for d in problem.falloffs().values()]}
