@@ -19,6 +19,7 @@ from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compare_recompute as second  # noqa: E402
 from mechanisms import MECHANISMS, RANGES, ROOT, bath, options  # noqa: E402
 from table import RESULTS, markdown  # noqa: E402
 
@@ -351,6 +352,30 @@ def where(row):
     return f"{row['mechanism']} {lines_of(row)}{ways_of(row)}" + ("" if row["above"] == F else f" (above 1, not shown above {F})")
 
 
+def recomputed(every):
+    """The section on the comparison with recompute/, with its counts."""
+    found = second.compare(every, second.blind())
+    total, names = len(found), {r["key"]: r["mechanism"] for r in every}
+    differ = {check: second.failing(found, check) for check in (*second.CHECKS, "cell")}
+    count = {check: f"{total - len(keys)} of {total}" for check, keys in differ.items()}
+    listed = {check: "; ".join(f"{names[key]} {line}{way} ({second.values(found[key, line, way], check)})" for key, line, way in keys)
+              for check, keys in differ.items()}
+    wrong = "".join(f" **Not the same {second.CHECKS[check]}:** {listed[check]}." for check in second.CHECKS if differ[check])
+    others = sum(r["above"] != F for r in every)
+    return f"""## Recomputed by a second program
+
+Another model (gpt-6.3-astra) wrote its own program in floating point for the {total} rows of this note, from the raw mechanism files and without our
+numbers, and computed k/k_lim at the T of the witness and at 1000 K, to six digits. At the witness its value, rounded down, is the printed bound in {count["witness"]} rows.
+At 1000 K the answer to "above {F}" is the same in {count["answer"]}, and its value, within its rounding, meets our stored pair of bounds
+in {count["pair"]}. Rounded like the printed cell at 1000 K it equals the cell in {count["cell"]}{"; not in " + listed["cell"] if differ["cell"] else ""}.{wrong}
+This is not a certificate, and it does not test everything. It says nothing on completeness: only our rows, temperatures and pressures were computed,
+and nothing for the {others} other rows of the CSV (above 1 k_lim, not shown above {F}). The choices of input were given, not found again: which files, the first of
+repeated cards, the efficiency of N2, and also the formulas, the constants and the form of k_lim. An error in one of these would be in both.
+The rows, the instructions, the programs and the result are in [recompute](../experiments/survey1/recompute/README.md);
+`experiments/survey1/compare_recompute.py` makes the comparison.
+"""
+
+
 def note(stored, stated):
     every = build(stored, stated)
     rows = [r for r in every if r["above"] == F]
@@ -385,7 +410,8 @@ a large ratio at the edge of the range says less than one at 1000 K, and {at_fir
   given where it differs from that of the witness.
 - **above {F} at 1000 K:** "yes" if the lower bound at exactly 1000 K is above {F}, "no" if the upper bound is at most {F}, otherwise "not shown".
   For PLOG and falloff in part 1 it is taken at the P of the row, in part 2 for the printed kinf. This column and the next are computed for the table in
-  ball arithmetic with the functions of `chemcert.collision_check`; they are in no certificate and no second program checked them.
+  ball arithmetic with the functions of `chemcert.collision_check`; they are in no certificate. For the rows of this note a second program, in
+  floating point, gives the same values ([below](#recomputed-by-a-second-program)). That is a comparison, not a certificate.
 - **k/k_lim at 1000 K:** from the same computation, at the same P. `>=` is a lower bound, rounded down, in the rows with "yes"; `<=` is an upper
   bound, rounded up, in the rows with "no". Empty for "not shown".
 - **from Kc:** k is kf/Kc. The row names the line of kf and the thermo cards that enter, with their lines in the thermo file,
@@ -435,6 +461,7 @@ Groups with more than one row, with members that are only above 1 k_lim:
     text.append(markdown(["mechanism", "species", "line of the card", "rows", "lines of these rows"],
                          [[name, species, line, len(users), ", ".join(lines_of(r) + ways_of(r) for r in users)]
                           for name, species, line, users in shared]) if shared else "None.\n")
+    text.append(recomputed(every))
     text.append("## Near matches\n\nThe same species and direction, but other rate parameters or another way to give k. Not grouped. "
                 "Energies in the unit of each file.\n")
     near = near_matches(every)

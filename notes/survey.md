@@ -868,6 +868,7 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
     uv run --locked python experiments/priorart2/their_method.py --table1        # Table 1; needs the certificates of aramco
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/author_table.py --write        # notes/author-table.md and its data files
+    uv run --locked python experiments/survey1/compare_recompute.py --rerun      # its rows against the recomputation by another model
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
     uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json

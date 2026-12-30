@@ -26,7 +26,8 @@ a large ratio at the edge of the range says less than one at 1000 K, and 53 of t
   given where it differs from that of the witness.
 - **above 10 at 1000 K:** "yes" if the lower bound at exactly 1000 K is above 10, "no" if the upper bound is at most 10, otherwise "not shown".
   For PLOG and falloff in part 1 it is taken at the P of the row, in part 2 for the printed kinf. This column and the next are computed for the table in
-  ball arithmetic with the functions of `chemcert.collision_check`; they are in no certificate and no second program checked them.
+  ball arithmetic with the functions of `chemcert.collision_check`; they are in no certificate. For the rows of this note a second program, in
+  floating point, gives the same values ([below](#recomputed-by-a-second-program)). That is a comparison, not a certificate.
 - **k/k_lim at 1000 K:** from the same computation, at the same P. `>=` is a lower bound, rounded down, in the rows with "yes"; `<=` is an upper
   bound, rounded up, in the rows with "no". Empty for "not shown".
 - **from Kc:** k is kf/Kc. The row names the line of kf and the thermo cards that enter, with their lines in the thermo file,
@@ -184,6 +185,18 @@ A count, not a cause: common species such as OH and HO2 appear in many reactions
 | LLNL iso-octane 3 | CH3 | 123 | 2 | 1631r, 990r |
 | CRECK C1-C16 high temperature | HO2 | 51 | 2 | 19863r, 405r |
 | CRECK C1-C16 high temperature | O2 | 31 | 2 | 19863r, 405r |
+
+## Recomputed by a second program
+
+Another model (gpt-6.3-astra) wrote its own program in floating point for the 55 rows of this note, from the raw mechanism files and without our
+numbers, and computed k/k_lim at the T of the witness and at 1000 K, to six digits. At the witness its value, rounded down, is the printed bound in 55 of 55 rows.
+At 1000 K the answer to "above 10" is the same in 55 of 55, and its value, within its rounding, meets our stored pair of bounds
+in 55 of 55. Rounded like the printed cell at 1000 K it equals the cell in 54 of 55; not in DLR C1-C4 with chemiluminescence (Kathrotia et al.) 498r (2.73000e+01 against 27.2999 to 27.3, printed >= 27.29).
+This is not a certificate, and it does not test everything. It says nothing on completeness: only our rows, temperatures and pressures were computed,
+and nothing for the 120 other rows of the CSV (above 1 k_lim, not shown above 10). The choices of input were given, not found again: which files, the first of
+repeated cards, the efficiency of N2, and also the formulas, the constants and the form of k_lim. An error in one of these would be in both.
+The rows, the instructions, the programs and the result are in [recompute](../experiments/survey1/recompute/README.md);
+`experiments/survey1/compare_recompute.py` makes the comparison.
 
 ## Near matches
 

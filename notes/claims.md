@@ -83,7 +83,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Ground state of HeH+ at one distance, and He + H+ -> HeH+](#ground-state-of-heh-at-one-distance-and-he--h---heh) | interval | `chemcert.twoel.hehp_check` |
 | [An energy of He, Li+, H2 or HeH+ stated by someone else](#an-energy-of-he-li-h2-or-heh-stated-by-someone-else) | verdict | `chemcert.molecule_claim` |
 
-Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `chemcert.twoel.h2_check` gives one and does not use it. `experiments/survey1/author_table.py` copies bounds that `chemcert.collision_check` accepted; only its bounds and answers at 1000 K are its own, in ball arithmetic with the functions of that checker, and no other program checks them ([author-table.md](author-table.md)).
+Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `chemcert.twoel.h2_check` gives one and does not use it. `experiments/survey1/author_table.py` copies bounds that `chemcert.collision_check` accepted; only its bounds and answers at 1000 K are its own, in ball arithmetic with the functions of that checker. For the 55 directions above 10 k_lim a second program, in floating point, gives the same values at 1000 K, which is a comparison and not a certificate; for the 120 others, above 1 k_lim, no other program checks them ([author-table.md](author-table.md#recomputed-by-a-second-program)).
 
 ## Repaired: the collision checkers could accept false certificates (30 December 2026)
 
@@ -584,9 +584,10 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 ## Programs that look like a checker and are not one
 
-The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print. These four match and decide nothing:
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print. These five match and decide nothing:
 
 - `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
 - `src/chemcert/balance.py`: the same for detailed balance.
 - `experiments/survey1/lookup.py`: prints the lines of the files behind a finding, in floats.
 - `experiments/vign1/forged_cantera.py`: compares our reader with Cantera's on forged files.
+- `experiments/survey1/recompute/manual_checks.py`: another model's check, in floats, of two rows of its own recomputation.

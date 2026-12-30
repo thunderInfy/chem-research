@@ -1,0 +1,238 @@
+{
+  "team": "founders",
+  "worker": "c0208",
+  "engine": "codex",
+  "staged_at": "2026-12-30T11:09:04Z",
+  "repo_main": "772b02b9cb496e13228fe39340a7eef8204dc56d",
+  "files": [
+    {
+      "from": "local:recompute_rows.csv",
+      "path": "/work/recompute_rows.csv",
+      "sha256": "260ade53d122c9361bed7f8c7c39dd8dcdff4543a5a9a75335b222f4f00905bd"
+    },
+    {
+      "from": "local:DLR_Kathrotia2012_c1-c4.txt",
+      "path": "/work/DLR_Kathrotia2012_c1-c4.txt",
+      "sha256": "437a684b93cc6344cea779c12b93bb63186f28db9614ab058b4d0301249a7bda"
+    },
+    {
+      "from": "local:Mech_JetSurF2.0.txt",
+      "path": "/work/Mech_JetSurF2.0.txt",
+      "sha256": "5dbb5e87bd7baa68fd0b8aa332868012c4ff91cd4f03cde6bdcde1873480ae66"
+    },
+    {
+      "from": "local:Thermdat.txt",
+      "path": "/work/Thermdat.txt",
+      "sha256": "d82af906dca690df033e6a3cf925dc249ccd584a99c74868b79499a9a838d66b"
+    },
+    {
+      "from": "local:Trandat.txt",
+      "path": "/work/Trandat.txt",
+      "sha256": "97ef81c2011efabfe7f83a8f32cd0c3cc20aa0ea476588bdcc33016dbdc12fea"
+    },
+    {
+      "from": "local:AramcoMech3.0.MECH",
+      "path": "/work/AramcoMech3.0.MECH",
+      "sha256": "4c1bbcc0e9b7e5ef813628cc76f291acd202e7ed2976326090cf7a6292fadbd6"
+    },
+    {
+      "from": "local:ARAMCOMECH30.THERM",
+      "path": "/work/ARAMCOMECH30.THERM",
+      "sha256": "9782155c1d08213155e7278fac5c63258553c8836ca9ab4d78bd341b0f0c3187"
+    },
+    {
+      "from": "local:AramcoMech3.0.TRAN",
+      "path": "/work/AramcoMech3.0.TRAN",
+      "sha256": "c3085f7e0ca6f830763aa2195888e63a897b76c16006074e8720d919a672b87a"
+    },
+    {
+      "from": "local:ethanol_mech.txt",
+      "path": "/work/ethanol_mech.txt",
+      "sha256": "31bbc35ad36f9762e1e1af50180e026346766ebaad051a58c70e862bb2d7edc2"
+    },
+    {
+      "from": "local:ethanol_v1b_therm.txt",
+      "path": "/work/ethanol_v1b_therm.txt",
+      "sha256": "60e961a3517ecc3fb9615a9feb26474714bde083779042d91ee1b3f5213e3e9d"
+    },
+    {
+      "from": "local:ethanol_trandat.txt",
+      "path": "/work/ethanol_trandat.txt",
+      "sha256": "beceaac1cc385c1aa1fb9035eb73c63e2d699ba2f9a53b9f84e259d02f6eb08b"
+    },
+    {
+      "from": "local:nc7_ver3.1_mech.txt",
+      "path": "/work/nc7_ver3.1_mech.txt",
+      "sha256": "ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089"
+    },
+    {
+      "from": "local:n_heptane_v3.1_therm.dat.txt",
+      "path": "/work/n_heptane_v3.1_therm.dat.txt",
+      "sha256": "8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a"
+    },
+    {
+      "from": "local:n_heptane_v3.1_transport.txt",
+      "path": "/work/n_heptane_v3.1_transport.txt",
+      "sha256": "5af79e31c8b993ae9b0825cd930184de38a541fc9a14f8a02b55935a90b272e7"
+    },
+    {
+      "from": "local:ic8_ver3_mech.txt",
+      "path": "/work/ic8_ver3_mech.txt",
+      "sha256": "2fc57d65d8dd7b4e9793f09639f41aca114aa878624f4b93b726ba2f39a68d5f"
+    },
+    {
+      "from": "local:prf_v3_therm_dat.txt",
+      "path": "/work/prf_v3_therm_dat.txt",
+      "sha256": "acb98b7574d9568714b928444ebea8aae86e794168d1d597297dc2c00ff5ae4e"
+    },
+    {
+      "from": "local:prf_tran_dat_v1b.txt",
+      "path": "/work/prf_tran_dat_v1b.txt",
+      "sha256": "db1bbaa374153de3806e3e1dc8bb5325ddf7d2e3d981ced4218201678b629629"
+    },
+    {
+      "from": "local:CRECK_2003_TOT_HT.CKI",
+      "path": "/work/CRECK_2003_TOT_HT.CKI",
+      "sha256": "7671a248d8771179cc80c7c68fdc4c5f3fcce8fedf64eeb65a4542ab0b74b370"
+    },
+    {
+      "from": "local:CRECK_2003_TOT_HT.CKT",
+      "path": "/work/CRECK_2003_TOT_HT.CKT",
+      "sha256": "38e5867a1837a343a73715c472f40b7d4307ab685dcac7216cbfef76ba7c5fc7"
+    },
+    {
+      "from": "local:CRECK_2003_TOT_HT.TRC",
+      "path": "/work/CRECK_2003_TOT_HT.TRC",
+      "sha256": "afcaa2c0bae54d7eab52c82a2da89c10b061cd2ccd4568412d545ccb2443c372"
+    },
+    {
+      "from": "local:sandiego20161214_mechCK.txt",
+      "path": "/work/sandiego20161214_mechCK.txt",
+      "sha256": "728aa95e372aa71c59528850ac35511bf4c5f457954b9803c6ef823996163c73"
+    },
+    {
+      "from": "local:sandiego20160815_therm.txt",
+      "path": "/work/sandiego20160815_therm.txt",
+      "sha256": "ba9518b7007d007353ca6ac927f881b05d6b302bbb56bc32c9e1ee80d3333d92"
+    },
+    {
+      "from": "local:sandiego20160815_trans.txt",
+      "path": "/work/sandiego20160815_trans.txt",
+      "sha256": "dc8134f2c62cd54c7999d2428ac1de22743e2e331caef2da8286763bedd5ce94"
+    },
+    {
+      "from": "local:C0-C1_NOx.MECH",
+      "path": "/work/C0-C1_NOx.MECH",
+      "sha256": "6d49de8dbce5e9704be9c3fe88fef546e446cfc7afb18645245a4451b3442610"
+    },
+    {
+      "from": "local:C0-C1_NOx.THERM",
+      "path": "/work/C0-C1_NOx.THERM",
+      "sha256": "509538b3b1acb2d336c5a3a48d1084b591279686d39a84b5075acb7aed1e5274"
+    },
+    {
+      "from": "local:C0-C1_NOx.TRAN",
+      "path": "/work/C0-C1_NOx.TRAN",
+      "sha256": "6f87142f53cbe2095505c1ff18839f8bc100076a7c56b6940c9cb80428ba1e7d"
+    }
+  ],
+  "output": "recompute.csv",
+  "save_as": "experiments/survey1/results/recompute.csv",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "c4681426-c01d-43e3-b48c-b123e0affcfb",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2026-12-30T11:09:08Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0208/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0208/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "c4681426-c01d-43e3-b48c-b123e0affcfb",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "93abe11dfe9672365ad1a574701d51c1a3f23792c4f9696427cd13e4c47d7988",
+  "prompt_sha256": "a5eb891c85ebecfa1f428da701115cdaec4e282c3bac701d998fc67e1e8a9bd1",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2026-12-30T11:11:54Z",
+  "session_ok": true,
+  "tool_calls": 13,
+  "tool_calls_naming_outside_paths": 0,
+  "session_log": "c0208.jsonl",
+  "output_sha256": "40165db8dec730178595f1baf1a520bc0a081d8bcf01f1fddec7b7bc8f2cdabf"
+}
