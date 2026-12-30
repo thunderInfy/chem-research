@@ -1,0 +1,373 @@
+"""Tests of experiments/fcclower/check.py: a complete run on the small model of tests/test_rhfpsp_check.py (a deep, soft well, 8^3 grid), corrupted
+certificates, formulas made wrong on purpose, and the ball quantities against floats.
+
+The wrong formulas are put into the source text of the checker. On two waves, where the condition (S) is attained, each of them must accept
+something false, and the right source must refuse it."""
+import copy
+import importlib.util
+import itertools
+import json
+import shutil
+import types
+from fractions import Fraction as Fr
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytestmark = pytest.mark.xdist_group("fcclower")                # one process: the tests share a complete run of the checker
+TESTS = Path(__file__).parent
+HERE = TESTS.parent / "experiments" / "fcclower"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+make = load("fcclower_make_under_test", HERE / "make.py")
+small = load("fcclower_small_model", TESTS / "test_rhfpsp_check.py")
+q, search, arb = make.check, make.search, make.check.arb
+M, UNIT = small.M, small.UNIT
+
+
+@pytest.fixture(scope="module")
+def floats():
+    return small.Floats(M).run()
+
+
+@pytest.fixture(scope="module")
+def draft(floats):
+    rho = {tuple(G): round(x * 2**48) for G, x in zip(floats.G.tolist(), floats.rho) if G == sorted(map(abs, G), reverse=True) and any(G)}
+    b = 0.03 - floats.levels((0, 0, 0), 0.5)[1][0]
+    model = {"kind": "rhf-3d", "lattice": "fcc", "k": "full zone", "a_bohr": str(small.A), "pairs_per_cell": 1, "pseudopotential": small.PSP}
+    return make.certificate(model, rho, M, [("0.5", f"{b:.3f}", 30, 90)], f"{floats.bottom - 0.03:.3f}", f"{floats.top + 0.02:.3f}",
+                            {"c": 4, "E": 30, "F": 90}, small.WAVES, small.G2, 300, coarse=small.WAVES)
+
+
+@pytest.fixture(scope="module")
+def full(draft, tmp_path_factory):
+    path, out = tmp_path_factory.mktemp("full") / "log", []
+    return path, *q.check(draft, path, out=out.append), out
+
+
+@pytest.fixture
+def log(full, tmp_path):
+    return shutil.copy(full[0], tmp_path / "log")
+
+
+@pytest.fixture(scope="module")
+def work(draft):
+    return q.Work(draft)
+
+
+def verdict(cert, path, only=None):
+    out = []
+    return q.check(cert, path, only, out=out.append)[0], "\n".join(map(str, out))
+
+
+def changed(cert, value, *path):
+    return small.changed(cert, value, "proof", *path)
+
+
+def prepared(work, i, module=q):
+    """What `strip` takes for orbit i: (moments, upper bound on Lambda)."""
+    o, p = work.p.orbits[i], work.p
+    x = work.vector(o.j, 1e-5)
+    G, t = q.kpoint.waves(o.j, p.m, p.trial)
+    top = work.pot.unit * (q.ball(q.kpoint.residual(work.pot, o.j, p.m, G, t, x)[1]) + q.ball(work.pot.delta))
+    return G, t, x, top
+
+
+def tightest(cert):
+    """The orbit that limits eta: with 10% more, the float form of the lemma fails there."""
+    work = q.Work(cert)
+    values = []
+    for i, o in enumerate(work.p.orbits):
+        _, _, x, top = prepared(work, i)
+        values.append(q.slack(work.lemma(o, x, top)["eta"], work.v))
+    return int(np.argmin(values)), values
+
+
+# --- the energy -------------------------------------------------------------------------------------------------------------------
+
+def test_a_complete_run_gives_a_lower_bound_close_to_the_float_energy(floats, full):
+    _, result, L, out = full
+    assert result == "PROVEN", out[-3:]
+    assert 0 < floats.energy - float(L) < 0.02
+
+
+def test_claims(draft, full, log, floats):
+    L = full[2]
+    assert verdict({**draft, "E_low": q.psp.decimal(L, 10)}, log)[0] == "VERIFIED"
+    assert verdict({**draft, "E_low": str(L + Fr(1, 10**6))}, log)[0] == "UNKNOWN"
+
+
+def test_a_pilot_gives_no_energy(draft, tmp_path):
+    assert q.check(draft, tmp_path / "log", [0], out=lambda s: None) == ("PILOT", None)
+
+
+def test_a_log_is_used_again_but_not_for_other_parameters(draft, full, log, monkeypatch):
+    calls, real = [], q.Work.one_k
+    monkeypatch.setattr(q.Work, "one_k", lambda self, orbit: calls.append(orbit.j) or real(self, orbit))
+    assert verdict(draft, log)[0] == "PROVEN" and not calls
+    row = draft["proof"]["orbits"][1]
+    assert verdict(changed(draft, row["strip"]["u"] + "1", "orbits", 1, "strip", "u"), log)[0] == "PROVEN"
+    assert calls == [tuple(row["j"])]                                          # one orbit has new parameters: only that one is computed
+
+
+def test_two_results_for_one_task_are_refused(draft, log):
+    lines = Path(log).read_text().splitlines()
+    Path(log).write_text("\n".join(lines + [lines[-1]]) + "\n")
+    assert verdict(draft, log)[0] == "UNKNOWN"
+
+
+# --- corrupted certificates -------------------------------------------------------------------------------------------------------
+
+def test_the_grid_must_be_complete(draft, full, log):
+    rows = draft["proof"]["orbits"]
+    size = rows[3]["size"]
+    for bad in (rows[:-1], rows[1:], rows + [rows[2]], rows[:2] + [rows[1]] + rows[3:], [{**r, "size": size + (i == 3)} for i, r in enumerate(rows)],
+                [{**r, "size": size - (i == 3)} for i, r in enumerate(rows) if size > 1 or i != 3]):
+        result, out = verdict(changed(draft, bad, "orbits"), log)
+        assert result == "UNKNOWN", out
+
+
+def test_lower_end_itself_needs_every_orbit(draft, full, work):
+    log = q.Log(full[0], q.key(draft))
+    log.file.close()
+    results = [log.get(*t)["out"] for t in work.tasks()[1]]
+    assert q.lower_end(work.p, work.pot, results)[0] == full[2]
+    with pytest.raises(q.NotProven):
+        q.lower_end(work.p, work.pot, results[:-1])
+    p = copy.copy(work.p)
+    p.orbits = p.orbits[:-1]
+    with pytest.raises(q.NotProven):
+        q.lower_end(p, work.pot, results[:-1])
+
+
+def test_ten_percent_more_strip_is_refused_at_the_tight_orbit(draft, tmp_path):
+    i, values = tightest(draft)
+    assert 0 < values[i] < 0.1
+    more = changed(draft, str(Fr(draft["proof"]["eta"]) * Fr(11, 10)), "eta")
+    result, out = verdict(more, tmp_path / "log", [i])
+    assert result == "UNKNOWN" and "eta: " in out
+
+
+@pytest.mark.parametrize("where", [("mu",), ("orbits", 0, "strip", "mu")])
+def test_a_wrong_mu_is_refused(draft, floats, tmp_path, where):
+    nu = float(draft["proof"]["nu"])
+    for mu in (floats.top - 0.05, floats.levels((0, 0, 0))[1][0] + 1e-3, nu - 1e-3, nu + 0.01):     # below the level, just above it, just below nu, above nu
+        result, out = verdict(changed(draft, f"{mu:.6f}", *where), tmp_path / f"log{mu}", [int(np.argmax([sum(r["j"]) == 0 for r in draft["proof"]["orbits"]]))])
+        assert result == "UNKNOWN" and ("energy: " if where == ("mu",) else "eta: ") in out, (mu, out)
+
+
+@pytest.mark.parametrize("name, value", [("sigma", "0"), ("sigma", "1.01"), ("u", "0"), ("u", "-1"), ("u", "0.0001"), ("a", "0.6"), ("a", "0.4")])
+def test_wrong_parameters_of_the_lemma_are_refused(draft, tmp_path, name, value):
+    for part in ("strip", "energy"):
+        assert verdict(changed(draft, value, "orbits", 0, part, name), tmp_path / part, [0])[0] == "UNKNOWN"
+
+
+def test_wrong_constants_are_refused(draft, floats, tmp_path):
+    b = draft["proof"]["kinetic"][0]["b"]
+    assert "kinetic" in verdict(changed(draft, str(Fr(b) - Fr(1, 10)), "kinetic", 0, "b"), tmp_path / "b", [0])[1].split("NOT PROVEN")[1]
+    assert verdict(changed(draft, f"{floats.bottom + 0.3:.3f}", "nu"), tmp_path / "nu", [0, 1, 2, 3])[0] == "UNKNOWN"
+    assert verdict(changed(draft, f"{floats.top - 0.2:.3f}", "U"), tmp_path / "U", [0])[0] == "UNKNOWN"
+
+
+def test_a_changed_coefficient_changes_the_bound_downwards(draft, full, floats, tmp_path):
+    """rho is a trial density: any one gives a lower bound, a worse one a lower L. The old results must not be used for it."""
+    name = max(draft["proof"]["rho"]["coefficients"], key=lambda G: abs(draft["proof"]["rho"]["coefficients"][G]))
+    value = draft["proof"]["rho"]["coefficients"][name]
+    other = changed(draft, value + 2**48 // 50, "rho", "coefficients", name)
+    path = shutil.copy(full[0], tmp_path / "log")
+    out = []
+    result, L = q.check(other, path, out=out.append)
+    assert any("not used" in line for line in out)
+    assert result == "UNKNOWN" or float(L) < float(full[2]) - 1e-5
+
+
+@pytest.mark.parametrize("spoil", [
+    lambda c: c.pop("model"), lambda c: c.update(extra=1), lambda c: c["proof"].pop("eta"), lambda c: c["proof"].update(eta=0.1),
+    lambda c: c["proof"].update(eta="0"), lambda c: c["proof"].update(eta="-0.1"), lambda c: c["proof"].update(far=10), lambda c: c["proof"].update(orbits=[]),
+    lambda c: c["proof"]["orbits"][0].pop("energy"), lambda c: c["proof"]["orbits"][0]["energy"].update(mu="0"), lambda c: c["proof"].update(kinetic=[]),
+    lambda c: c["proof"]["orbits"][0].update(size=True), lambda c: c["proof"].update(kinetic=c["proof"]["kinetic"] * 2)])
+def test_malformed(draft, spoil):
+    cert = copy.deepcopy(draft)
+    spoil(cert)
+    with pytest.raises((ValueError, KeyError, TypeError)):
+        q.parse(cert)
+
+
+def test_a_name_given_twice_is_malformed(tmp_path):
+    (tmp_path / "c.json").write_text('{"proof": 1, "proof": 2}')
+    with pytest.raises(ValueError):
+        q.read(tmp_path / "c.json")
+
+
+# --- balls against floats -----------------------------------------------------------------------------------------------------------
+
+def compare(work, i, tolerance):
+    """The terms of the lemma at one orbit against dense floats written here and against the estimator of ../rhfstrip."""
+    o, p, h, v = work.p.orbits[i], work.p, float(work.h.mid()), float(work.v.mid())
+    G, t, x, top = prepared(work, i)
+    unit, w = float(work.pot.unit.mid()), x / np.linalg.norm(x.astype(float))
+    K = unit**0.5 * (G + np.array(o.j) / p.m)
+    T, mean = (K**2).sum(1), w**2 @ K
+    lemma, ab = work.lemma(o, x, top), [np.array(c) for c in zip(*sorted((float(a), float(b)) for a, (b, *_) in p.pairs.items()))]
+    point = make.float_point(work.pot, None, o.j, p.m, x, p.trial)
+    for name, vv, c in (("eta", v, o.strip), ("zero", 0.0, o.strip), ("energy", 0.0, o.energy)):
+        s, (mu, a, sigma, u) = lemma[name], (float(c[k]) for k in ("mu", "a", "sigma", "u"))
+        b = np.interp(a, *ab)
+        alpha1 = sigma * a - h / u**0.5
+        alpha0 = (1 - sigma) * float(p.nu) - sigma * b - mu - vv - h * u**0.5
+        P0 = mu - float(top.mid()) + vv - h * h
+        gram = 4 * np.einsum("ni,nj,n->ij", K - mean, K - mean, w**2 / (alpha0 + alpha1 * T))
+        assert [float(y.mid()) for y in (s.alpha0, s.alpha1, s.P0, s.real)] == pytest.approx([alpha0, alpha1, P0, 2 * h * np.linalg.norm(mean)], abs=1e-9)
+        got = np.array([[float(s.gram[min(i, k), max(i, k)].mid()) for k in range(3)] for i in range(3)])
+        extra = np.linalg.eigvalsh(got - gram)
+        assert -1e-9 < extra[0] and extra[-1] < tolerance * np.linalg.eigvalsh(gram)[-1]          # shells at their lower edge: above, and not by much
+        assert s.alpha1 >= 0 and q.slack(s, work.v if vv else arb(0)) == pytest.approx(
+            search.margin(point, (mu, alpha1, a, u, 1.0, 1.0), h, vv, float(p.nu), ab, level=3), abs=tolerance)
+
+
+def test_lemma_against_floats_in_the_small_model(work):
+    for i in range(0, len(work.p.orbits), 5):
+        compare(work, i, 0.1)
+
+
+def test_bounds_on_the_levels_against_dense_diagonalisation(draft, full, floats, work):
+    log = q.Log(full[0], q.key(draft))
+    log.file.close()
+    for i, o in enumerate(work.p.orbits):
+        out, level = log.get(*work.tasks()[1][i])["out"], floats.levels(tuple(x / M for x in o.j))[1][0]
+        assert float(Fr(out["l"])) - 1e-3 < level < float(Fr(out["top"])) + 1e-3 and Fr(out["l"]) <= Fr(out["top"])
+
+
+def test_covering_radius():
+    m = 5
+    B = np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]]) / m
+    near = np.array(list(itertools.product(range(-3, 4), repeat=3))) @ B
+    distance = lambda k: np.sqrt(((near - k)**2).sum(1)).min()
+    rng, h = np.random.default_rng(0), float(q.covering_radius(arb(1), m).mid())
+    assert distance(np.array([1, 0.5, 0]) / m) == pytest.approx(h)             # the deepest hole of the bcc lattice: attained
+    assert all(distance(rng.random(3) @ B) <= h + 1e-12 for _ in range(3000))
+
+
+def test_the_box_holds_the_levels_in_the_strip(draft, floats, work):
+    p, h, eta = work.p, float(work.h.mid()), float(work.p.eta)
+    mu = max(p.mu, *(o.strip["mu"] for o in p.orbits))
+    half = float(q.box(p.pairs, work.h, q.ball(p.eta), q.ball(mu)).mid())
+    (a, (b, *_)), = p.pairs.items()
+    A_, B_ = float(a), float(b) + eta**2
+    centre, rng, found = (float(mu) - B_ - h * h / A_) / 2, np.random.default_rng(1), []
+    for o in p.orbits[::6]:
+        G = small.lattice(floats.cut, np.array(o.j) / M)
+        H0 = floats.table(floats.v + small.KAPPA * floats.rho / np.maximum(floats.n2, 1))[tuple(np.moveaxis(G[:, None] - G[None], 2, 0))]
+        for _ in range(5):
+            x, y = rng.normal(size=(2, 3))
+            z = h * x / np.linalg.norm(x) + 1j * eta * y / np.linalg.norm(y)
+            levels = np.linalg.eigvals(H0 + np.diag(((UNIT**0.5 * (G + np.array(o.j) / M) + z)**2).sum(1)))
+            below = levels[levels.real < float(mu)]
+            assert len(below) == 1                                             # what the lemma says
+            found.append(abs(below[0] - centre))
+    assert max(found) <= half
+
+
+# --- wrong formulas ------------------------------------------------------------------------------------------------------------------
+
+def mutant(old, new):
+    """The checker with one piece of its source replaced."""
+    text = (HERE / "check.py").read_text()
+    assert text.count(old) == 1, "the source has changed: adapt the test"
+    module = types.ModuleType("fcclower_mutant")
+    module.__file__ = str(HERE / "check.py")
+    exec(compile(text.replace(old, new), "mutant", "exec"), module.__dict__)
+    return module
+
+
+class Two:
+    """Two waves, K = (1, 0, z) and (-1, 0, z), coupling -w: levels |K|^2 -+ w at k0. unit = 1. For y along x and h = 0, (S) is attained."""
+    z, w, a = 3, Fr(1, 2), Fr(1, 2)
+
+    def __init__(self):
+        self.G, self.t = np.array([[1, 0, self.z], [-1, 0, self.z]]), np.array([10, 10])
+        self.top, self.nu = 10 - self.w, 10 + self.w
+        self.b = self.w - (1 - self.a) * 10                                    # (1 - a)|K|^2 + W >= -b
+        self.moments = q.moments((0, 0, 0), 1, self.G, self.t, np.array([1, 1]))
+
+    def accepts(self, module, h, v, mu, sigma=Fr(0), u=Fr(10)):
+        try:
+            module.strip(arb(1), q.ball(h), self.moments, q.ball(self.top), self.nu, q.ball(v), mu, self.a, self.b, sigma, u)
+            return True
+        except Exception as e:
+            assert type(e).__name__ == "NotProven", e
+            return False
+
+    def form(self, zeta, mu):
+        """Smallest value of Re <(P - Q) y, (H - mu) y> with sign: positive where the lemma's conclusion holds by its own argument."""
+        H = np.diag(((self.G + zeta)**2).sum(1)) - float(self.w) * np.array([[0, 1], [1, 0]]) - float(mu) * np.eye(2)
+        F = np.array([[0, -1], [-1, 0]]) @ H                                   # 1 - 2 P with P on (1, 1)/sqrt 2
+        return np.linalg.eigvalsh((F + F.conj().T) / 2)[0]
+
+    def largest(self, module, h, mu, **more):
+        lo, hi = Fr(0), Fr(1)
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if self.accepts(module, h, mid**2, mu, **more) else (lo, mid)
+        return lo
+
+
+def test_the_strip_is_attained_and_a_flipped_sign_of_eta2_is_caught():
+    two = Two()
+    mu, y = two.top + Fr(7, 20), np.array([1.0, 0, 0])
+    eta = two.largest(q, 0, mu)
+    assert eta > Fr(1, 20) and abs(two.form(1j * float(eta) * y, mu)) < 1e-7   # sharp
+    for old, new in (("- mu_ - v - h * u_.sqrt()", "- mu_ + v - h * u_.sqrt()"), ("weights = [4 * unit", "weights = [2 * unit"),
+                     ("P0 = mu_ - top + v", "P0 = mu_ - top + 2 * v")):
+        wrong = two.largest(mutant(old, new), 0, mu)
+        assert wrong > eta and two.form(1j * float(wrong) * y, mu) < -1e-4, new
+        assert not two.accepts(q, 0, wrong**2, mu)
+
+
+def test_the_real_shift_is_needed():
+    two, h, up = Two(), Fr(1, 100), np.array([0, 0, 0.01])
+    more = {"sigma": h * Fr(3163, 5000), "u": Fr(10)}                          # alpha_1 = sigma/2 - h/sqrt(10) >= 0, hardly more
+    more["sigma"] = Fr(64, 10000)
+    mu = two.top + Fr(5, 100)                                                  # the level moves up by 2 h z = 0.06
+    assert not two.accepts(q, h, 0, mu, **more)
+    assert two.accepts(mutant("room = P0 - real", "room = P0"), h, 0, mu, **more) and two.form(up, mu) < -1e-3
+    mu = two.nu - Fr(5, 100)                                                   # and the upper level down by as much
+    assert not two.accepts(q, h, 0, mu, **more)
+    assert two.accepts(mutant("- mu_ - v - h * u_.sqrt()", "- mu_ - v"), h, 0, mu + Fr(1, 100), **more) and two.form(-up, mu + Fr(1, 100)) < -1e-3
+
+
+def test_what_the_right_source_accepts_holds():
+    two, rng, number = Two(), np.random.default_rng(3), 0
+    for _ in range(300):
+        h, mu = Fr(int(rng.integers(0, 40)), 1000), two.top + Fr(int(rng.integers(1, 100)), 100) * 2 * two.w
+        sigma, u = Fr(int(rng.integers(0, 300)), 5000), Fr(int(rng.integers(5, 20)))
+        eta = two.largest(q, h, mu, sigma=sigma, u=u)
+        if eta:
+            number += 1
+            for _ in range(20):
+                x, y = rng.normal(size=(2, 3)) * [1, 0.2, 1]
+                assert two.form(float(h) * x / np.linalg.norm(x) + 1j * float(eta) * y / np.linalg.norm(y), mu) > -1e-9
+    assert number > 50
+
+
+# --- the certificate for helium ---------------------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def helium():
+    cert = q.read(HERE / "certificates" / "helium-26.json")
+    return cert, q.Work(changed(cert, make.COARSE, "trial"))                   # vectors at 150 Ry: seconds instead of minutes, same formulas
+
+
+def test_helium_lemma_against_floats(helium):
+    cert, work = helium
+    q.psp.complete([(o.j, o.size) for o in work.p.orbits], 26)
+    for i in (0, len(work.p.orbits) // 2, len(work.p.orbits) - 1):
+        compare(work, i, 0.05)
