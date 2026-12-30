@@ -146,7 +146,7 @@ Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full ce
 
 ## 10. Limits
 
-- One R, one state. The supplied certificate is for R = 7/5 only; for another R one has to supply another one, with its own H2+ part. The proof does not change.
+- One R, one state. The supplied certificate is for R = 7/5 only; for another R one has to supply another one, with its own H2+ part. The proof does not change. What a bound for all R would need: [`h2-well-depth.md`](h2-well-depth.md).
 - With ρ at the true second level the width would be about three times smaller [estimate]. A lower ρ is the price of an elementary proof.
 - The proof was written by the authors of the code. A language model that saw only the checker, the certificate and the notes has read them. It found the interval justified and several statements too broad or incomplete; these are corrected here (2026-12-30). What it did not check is in [`claims.md`](claims.md#ground-state-of-h2-at-one-distance).
 - H2 is the easy case: the series stops and one integration remains because there are two centres and two electrons. This reduction of the integrals uses prolate coordinates, and we have none for a third centre. The weighted inequality of section 7 is more general: it holds wherever its hypotheses do.
