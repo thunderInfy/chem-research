@@ -1,10 +1,11 @@
 # H2: the weighted residual by the integral route
 
-**Go.** For fixed rational trial vectors u of 9, 20, 42 and 78 James-Coolidge functions, the norm, E = ⟨u, Hu⟩/⟨u, u⟩ and τ = ∫ r12 |(H − E)u|²/⟨u, u⟩ come out as enclosures with radii of at most 2e-32 (section 1),
+**Go.** For fixed rational trial vectors u of 9, 20, 42 and 78 James-Coolidge functions, J = ⟨u, u⟩/(4π²h⁶), E = ⟨u, Hu⟩/⟨u, u⟩ and τ = ∫ r12 |(H − E)u|²/⟨u, u⟩ come out as enclosures with radii of at most 2e-32 (section 1),
 all angular numbers m and both ends included. For 78 functions this takes **7 CPU seconds**, since each quantity collapses into one 1D integral. Sampling of the same
 vectors agrees within 1.9 standard errors. The estimated width for 78 functions is 0.240 mHa.
 
-**The norm.** N = ⟨u, u⟩ is the integral of u² over d³r₁d³r₂ in bohr. Code and tables give **J = N/(4π²h⁶)**, h = R/2 = 7/10, with 4π²h⁶ = 4.6445963527... It cancels in E and τ.
+**The norm.** N = ⟨u, u⟩ is the integral of u² over d³r₁d³r₂ in bohr. Code and tables give **J = N/(4π²h⁶)**, h = R/2 = 7/10, not N itself: N = 4π²h⁶J with 4π²h⁶ = 4.6445963527... The factor cancels in E and τ.
+(Corrected 2026-12-30: the radii are those of J, E and τ, computed by `h2_neumann.py` for these four stored vectors. They are not the radii of N, and not those of the later checker `h2_check.py`, which has its own precision.)
 
 | rule, fixed beforehand | result |
 |---|---|
@@ -19,7 +20,7 @@ Code: `experiments/twoel/h2_neumann.py` (integrals), `h2_singles.py` (single int
 
 ## 1. Results
 
-Enclosures, shown to fewer digits than they have; radii rounded up. The tests repeat the rows for 9 and 20 functions and require radii below 1e-24.
+Enclosures of J (not N), E and τ from `h2_neumann.py` for the four stored vectors, shown to fewer digits than they have; radii rounded up. The tests repeat the rows for 9 and 20 functions and require radii below 1e-24.
 
 | functions | J | E | τ | width, mHa [estimate] | radii of J, E, τ |
 |---|---|---|---|---|---|
