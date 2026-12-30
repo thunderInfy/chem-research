@@ -12,6 +12,10 @@ Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scopin
 | `h2_neumann.py experiments/twoel/vectors/h2-omega3.json` | H2 at R = 1.4 bohr, one fixed rational trial vector: J = norm/(4π²h⁶) (corrected 2026-12-30: not the norm), energy and the r12-weighted residual as enclosures, from five one-dimensional integrals | 4 to 7 CPU s per vector |
 | `h2_singles.py` | 52 single H2 integrals of every kind (cos(mφ)/r12 for m = 0 to 3, r12 to the powers 0 to 4), by `h2_neumann.py` and by sampling | not measured |
 | `h2_vectors.py make\|sample\|more [omega ...]` | `make` fits the trial vectors as `h2.py` does and rounds them to 12 decimals; `sample` and `more` compute the same three quantities by sampling, with 16 sets of 2^16 and 16 other sets of 2^18 points | not measured |
+| `heh_one.py` | one electron and charges 2, 1 (HeH2+) at two distances: the two lowest levels, float lower bounds, e₀ and ρ for HeH+ | below 1 min |
+| `heh_two.py check\|exact\|sample ...` | HeH+ at R = 73/50, 13 to 416 functions: energy, r12-weighted residual and width of the interval; `check` compares with H2 and with 1/r12 switched off | 10 to 90 CPU s per size |
+
+`heh_one.py` and `heh_two.py` belong to [`notes/hehp-scoping.md`](../../notes/hehp-scoping.md): floats, no proof.
 
 `vectors/h2-omega{2,3,4,5}.json` are the trial vectors made by `h2_vectors.py`, with 9, 20, 42 and 78 functions: the exponent a and the terms (m, n, j, k, p) with exact decimal coefficients.
 
