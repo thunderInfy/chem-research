@@ -119,7 +119,7 @@ def modes(F, lowest):
     return {m: p for m, p in H.items() if p != 0}
 
 
-# ---- one electron, sections 4 to 6 ----
+# ---- one electron, section 5 ----
 
 def moment(f):
     """Integral of f over -1 <= y <= 1."""
@@ -179,7 +179,7 @@ def second(n, m, c, B):
     return {"near": plus * p / 2, "one": -plus * w, "far": minus * p / 2, "decay": w * g + p * (r / 2 - tail(X**c * w, B))}
 
 
-# ---- from six dimensions to one, section 6 ----
+# ---- from six dimensions to one, sections 4 and 5 ----
 
 FUNCTIONS = ("near", "one", "far", "decay")     # of t = x1 - 1: L - E1(B t),  1,  exp(2B) E1(B (t + 2)),  exp(-B t)
 
@@ -221,7 +221,7 @@ def reduce(parts, B):
     return table
 
 
-# ---- the last integral, sections 7 and 8 ----
+# ---- the last integral, section 6 ----
 
 def ends(size, B, low, high):
     """Bounds for the absolute value of (*) over 0 < t < exp(-low) and over t > exp(high)."""
@@ -264,7 +264,7 @@ def finite(ball):
     return ball
 
 
-# ---- the bounds, sections 3 and 9 ----
+# ---- the bounds, section 7 ----
 
 def integrands(U, P):
     """The five integrands as lists of (F, over_D1). r12-weighted integrals are in units of h."""
