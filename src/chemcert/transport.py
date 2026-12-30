@@ -26,8 +26,9 @@ class LennardJones:
 
 
 class Transport:
-    """Names are matched exactly, or else ignoring case if only one name fits. A species with several entries that differ
-    has none that counts."""
+    """Names are matched exactly, or else ignoring case if only one name fits. A species for which several names fit, or with
+    several entries of different value, has no data that count. Entries of one name with equal values can differ in the digits
+    printed. Nothing says which of them counts, so what is claimed within the digits must hold for each: see entries_of."""
 
     def __init__(self, entries, remarks=()):
         self.entries, self.remarks = entries, tuple(remarks)  # name -> list of LennardJones
@@ -35,18 +36,33 @@ class Transport:
         for name in entries:
             self._folded.setdefault(name.upper(), []).append(name)
 
-    def find(self, name):
-        """(LennardJones, None) or (None, reason)."""
-        names = [name] if name in self.entries else self._folded.get(name.upper(), [])
+    def _names(self, name):
+        """The names of entries that fit this one."""
+        return [name] if name in self.entries else self._folded.get(name.upper(), [])
+
+    def entries_of(self, name):
+        """([LennardJones, ...], None), all with the same values, or ([], reason)."""
+        names = self._names(name)
         if not names:
-            return None, "no transport data"
-        found = {(e.eps.value, e.sigma.value): e for n in names for e in reversed(self.entries[n])}
-        if len(found) > 1:
-            return None, "several transport entries that differ"
-        (entry,) = found.values()
-        if entry.eps.value <= 0 or entry.sigma.value <= 0:
-            return None, "eps or sigma is not positive"
-        return entry, None
+            return [], "no transport data"
+        if len(names) > 1:
+            return [], "several names fit"
+        found = self.entries[names[0]]
+        if len({(e.eps.value, e.sigma.value) for e in found}) > 1:
+            return [], "several transport entries that differ"
+        if found[0].eps.value <= 0 or found[0].sigma.value <= 0:
+            return [], "eps or sigma is not positive"
+        return found, None
+
+    def find(self, name):
+        """(LennardJones, None) or (None, reason). For the values: other entries with the same can have other digits."""
+        found, reason = self.entries_of(name)
+        return (found[0], None) if found else (None, reason)
+
+    def ignoring_case(self, species):
+        """{name: name of its entries} of the species that are matched only if case is ignored."""
+        fits = {name: self._names(name) for name in species if name not in self.entries}
+        return {name: names[0] for name, names in fits.items() if len(names) == 1}
 
 
 def transport_of(source):

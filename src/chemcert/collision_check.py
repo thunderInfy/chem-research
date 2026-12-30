@@ -122,6 +122,9 @@ def assumptions(definition, energy_unit, labelled=()):
             "al. (1972) without its sine term, taken as exact.",
             half,
             "sigma is the arithmetic mean and eps the geometric mean of the two species, also for polar molecules.",
+            "Transport data: a species takes the entries with its exact name, otherwise those of the one name that fits ignoring case. "
+            "If several names fit, or the entries differ in value, it has none. Of entries with equal values and different "
+            "printed digits, the widest interval of each number counts within the digits.",
             "k_lim is a model of Lennard-Jones collisions, not a law of nature: a true capture rate can be larger.",
             "k is the sum of the channels listed.",
             KINF,
@@ -388,9 +391,11 @@ class Ratio:
 
     def within_digits(self, t):
         """Ball whose values are below ln(k/k_lim) at t for all numbers that round to the printed digits, or None.
-        k_lim grows with sigma and, because Omega falls with T/eps, with eps."""
-        limit = self._limit([interval(x.sigma, "nearest", False)[1] for x in self.pair],
-                            [interval(x.eps, "nearest", False)[1] for x in self.pair])
+        k_lim grows with sigma and, because Omega falls with T/eps, with eps. Of several transport entries with equal values
+        each number has the widest interval: whichever entry counts, its numbers are in there."""
+        entries = [self.problem.transport.entries_of(name)[0] for name in self.direction.reactants]
+        limit = self._limit(*([max(interval(getattr(x, number), "nearest", False)[1] for x in found) for found in entries]
+                              for number in ("sigma", "eps")))
         point, log_t = ball(t), log_ball(t)
         terms = []
         for channel, term in zip(self.direction.channels, self.terms(t, t)):
@@ -881,10 +886,19 @@ def basis_lines(cert, problem, assumed):
     return lines
 
 
+def reader_lines(problem):
+    """The remarks on how the three files are read."""
+    remarks = [*problem.mechanism.remarks, *problem.thermo.remarks, *problem.transport.remarks]
+    matched = problem.transport.ignoring_case(problem.mechanism.species)
+    if matched:
+        remarks.append(f"{len(matched)} species have their transport data from the one name that fits ignoring case: "
+                       + ", ".join(f"{quoted(name)} from {quoted(other)}" for name, other in matched.items()))
+    return blank_phase_lines(problem.mechanism, problem.thermo) + [f"Reader: {remark}" for remark in remarks]
+
+
 def input_lines(problem):
     """What was read, and what was left out and why."""
-    remarks = problem.mechanism.remarks + problem.thermo.remarks + problem.transport.remarks
-    lines = blank_phase_lines(problem.mechanism, problem.thermo) + [f"Reader: {remark}" for remark in remarks]
+    lines = reader_lines(problem)
     tested = sum(len(d.channels) for d in problem.directions.values())
     lines.append(f"{len(problem.mechanism.reactions)} reaction lines, 2 directions each: {tested} directions tested, as "
                  f"{len(problem.directions)} sums; {len(problem.excluded)} not tested:")

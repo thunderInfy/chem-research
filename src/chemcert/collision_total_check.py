@@ -52,8 +52,7 @@ with imports(__name__):
     from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                           THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
     from chemcert.falloff import Falloff, Undefined, Unreadable, values
-    from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
-                                    plog_table)
+    from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, condensed, plog_table)
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
@@ -408,8 +407,7 @@ def check_all(certificate_path, *paths):
 
 def input_lines(totals):
     """What was read, how the pairs divide into classes, and what is in no sum."""
-    parts = totals.problem.mechanism, totals.problem.thermo, totals.problem.transport
-    lines = blank_phase_lines(*parts[:2]) + [f"Reader: {remark}" for part in parts for remark in part.remarks]
+    lines = single.reader_lines(totals.problem)
     lines += [f"Reader: {text}" for text in unreadable(totals.problem.mechanism)]
     main = [pair for pair in totals.sums.values() if pair.kind != AT_HIGH_PRESSURE]
     kinds = Counter(pair.kind for pair in main)

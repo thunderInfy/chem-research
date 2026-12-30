@@ -43,6 +43,7 @@ RARE = {
     "a species is not a gas in the thermo data": "not a gas", "a reactant is charged": "charged reactant",
     "a reactant contains an element without an atomic weight in our table": "no atomic weight",
     "transport data of a reactant: eps or sigma is not positive": "eps or sigma not positive",
+    "transport data of a reactant: several names fit": "several transport names fit",
     "elements or charge do not balance exactly": "not balanced",
 }
 HEADINGS = REASONS | RARE

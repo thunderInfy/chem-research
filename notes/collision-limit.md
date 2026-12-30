@@ -72,6 +72,11 @@ All numbers are exact as printed. For each REFUTED direction the certificate als
 rate, thermo and transport numbers that round to the printed digits (atomic weights and Tmid stay exact). All REFUTED
 verdicts below survive this except one: JetSurF, 300-2500 K, F = 1, reverse from thermo.
 
+A transport file can have several entries for one species with equal values and different digits, as `5.68` and `5.680`. Nothing
+in the file says which one counts, so each number then has the widest of the printed intervals. This bound holds whichever entry
+is meant, and does not depend on their order. In the surveyed mechanisms two species that react have such entries: C5H4OH in JetSurF and C7H7
+in CRECK. The entry with the exact name counts, or else that of the one name that fits ignoring case; if several fit, there are no data.
+
 ### Falloff lines: what is tested
 
 *Added on 30 December 2026. This section is about the claim on the printed kinf(T), which is unchanged. The same certificates now
