@@ -5,6 +5,10 @@
 We ran the same checks on every mechanism of `data/mechanisms.toml` that we could obtain: 13 of 14. USC Mech II is
 missing: its links for reactions and thermo data gave HTTP 400 again on 2026-12-28.
 
+**How they were chosen.** The list was committed on 27 December 2026, before the scripts and the results of this survey (28 December). It has public
+mechanisms in CHEMKIN format whose reactions, thermo and transport data we could find for download. We wrote down no rule for the choice.
+So the 13 are not a sample of all mechanisms, and the counts here do not say how common such findings are elsewhere.
+
 The tables count verdicts, and next to them what was **not tested**. They are no ranking: the mechanisms differ in size, in
 purpose and in how much of them we can test. Chen et al. (2017) and Yalamanchi et al. (2020) screened
 published mechanisms against collision limits over a temperature range before us ([prior-art.md](prior-art.md)), and the lists
@@ -13,8 +17,13 @@ we add is a proof for the whole temperature range, with a certificate that a sep
 ([the argument and its assumptions](collision-limit.md#plog-rates-at-every-pressure)). We found no precedent for these proofs
 in what we read.
 
-**What a verdict means.** k_lim is the Lennard-Jones collision rate, a model and not a law of nature. REFUTED says "k exceeds
-F times the Lennard-Jones collision rate at one exact temperature", and that is all that is proved. A reverse rate from
+**Words.** DUPLICATE lines are lines of one reaction whose rates are added. A PLOG line has rates at several printed pressures. REV gives a
+printed reverse rate. Tmid is the temperature where a thermo card changes from one polynomial to the other. F is the factor in front of the limit.
+
+**What a verdict means.** k_lim is the Lennard-Jones collision rate, a yardstick from a model and no law of nature
+([what it can and cannot say](collision-limit.md#what-the-limit-is)). REFUTED says "k exceeds
+F times the Lennard-Jones collision rate at one exact temperature", and that is all that is proved. VERIFIED says that k is not above
+F times that rate at any temperature of the range; it may be equal. A reverse rate from
 thermo data is kf/Kc, so a large one can come from kf or from a thermo card. Where we name a likely cause below, it is marked
 as inferred. For four places we compared the numbers with the literature and with other versions of the files, and for four
 PLOG lines we looked for the range of the fit: [survey-sources.md](survey-sources.md). VERIFIED for a sum over a pair that is "incomplete" is about the listed channels only.
@@ -33,7 +42,9 @@ else in them is different, and no number in the tables of this note is.
 **Correction (2026-12-29).** For falloff lines this note and our certificates spoke about the limit P -> infinity. What was tested is the
 printed kinf(T). No verdict changes, but what the verdicts say does: [the correction](#correction-29-december-2026-falloff-lines).
 
-**Every certificate behind these tables was accepted by its separate checker.** The element balance is a count in exact
+**Every certificate behind these tables was accepted by its separate checker.** That rests on our reader, the checker and its arithmetic
+([what has gone wrong there](claims.md)). Anyone can repeat it: the hashes of the input files are in `data/mechanisms.toml`, the
+[commands](#commands) at the end. The element balance is a count in exact
 arithmetic without a certificate; a second count from Cantera's objects gave the same reactions. No verdict in these tables is UNKNOWN. Directions with
 [transport entries that differ](collision-limit.md#transport-entries-that-differ-only-refuted) are not in them; there UNKNOWN is common, since such a
 direction is never VERIFIED.
@@ -51,7 +62,7 @@ Each cell gives the number of directions REFUTED at F = 1 / 2 / 10 / 100, of the
 of their own: VERIFIED there means at every pressure, REFUTED means at one printed pressure and one temperature.
 
 <!-- table collision 500-2000 -->
-| Mechanism | forward | explicit reverse | reverse from thermo | PLOG, at any P | high-pressure limit | not tested | of these, for the thermo range | REFUTED that rounding could undo |
+| Mechanism | forward | explicit reverse | reverse from thermo | PLOG, at any P | high-pressure limit | not tested | of these, for the thermo range | REFUTED not shown to hold within the digits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 2 / 1 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | - | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0 / 1 / 0 / 0 |
@@ -68,8 +79,9 @@ of their own: VERIFIED there means at every pressure, REFUTED means at one print
 | CRECK C1-C16 high temperature | 3 / 2 / 1 / 1 of 11138 | - | 4 / 3 / 3 / 1 of 707 | 3 / 2 / 1 / 0 of 208 | 3 / 0 / 0 / 0 of 38 | 16777 | 0 | 0 |
 <!-- end -->
 
-The last column counts the REFUTED verdicts, at the same four factors, that would not hold for every set of numbers that
-rounds to the printed digits. They hold for the numbers as printed.
+The last column counts the REFUTED verdicts, at the same four factors, that are not shown to hold for every set of numbers that
+rounds to the printed digits: at the temperature of the certificate our lower bound over all such sets is not above F. Whether one
+of these sets stays at or under F times the limit on the whole range is not checked. The verdicts hold for the numbers as printed.
 
 ### What a plain grid of temperatures finds
 
@@ -206,18 +218,19 @@ direction, counts under both and once in "lines they belong to". The lines come 
 <!-- end -->
 
 - **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
-  has no such limit at finite pressure. The printed high-pressure rate constant kinf(T) of a falloff reaction is tested as its own class.
+  is outside this test of two molecules. The printed high-pressure rate constant kinf(T) of a falloff reaction is tested as its own class.
   PLOG lines are counted under the same reasons. None is left out because of its form. M on both sides of a PLOG line is a
   label and no third body ([sources](collision-limit.md#plog-rates-at-every-pressure)).
 - **No reverse.** The direction does not exist in the file.
 - **Thermo range.** A reverse rate from thermo data is left out unless every card it needs covers the whole range
   (`THERMO_RANGE` in `collision_check.py`). Forward and explicit reverse rates use no thermo data. So no violation here
-  rests on extrapolated thermo data. The directions left out are the ones where a violation could be missed: none on
-  500-2000 K, more on 300-2500 K (table below).
+  rests on extrapolated thermo data. For this reason no direction is left out on 500-2000 K, and 164 are on
+  300-2500 K (table below). The other reasons in this list leave out directions on both ranges, and there too a rate above the limit can be missed.
 - **A = 0.** The LLNL files switch a printed reverse rate off this way.
 - **No thermo data.** HCCOH in JetSurF 2.0, see below. **Other rate form.** The line with a photon (`HV`) in Galway 2013.
-- **Transport entries that differ.** A direction with such a species is not in these tables, since the format does not say
-  which one holds. For thermo data the format does (the first entry), and we follow it. Since 30 December 2026 the checker can refute such
+- **Transport entries that differ.** A direction with such a species is not in these tables, since nothing in the file says
+  which one holds. For thermo data we use the first entry. That is our choice: Cantera's converter does the same when it is told to be
+  permissive, and the CHEMKIN documentation that we could read states no rule ([detailed-balance.md](detailed-balance.md)). Since 30 December 2026 the checker can refute such
   a direction [for all entries at once](collision-limit.md#transport-entries-that-differ-only-refuted). These are listed there, not here: on 500-2000 K five of
   CRECK, one of them above 10 k_lim, and two of AramcoMech.
 
@@ -273,14 +286,14 @@ first published without a certificate is told in [claims.md](claims.md#repaired-
 
 Pairs whose sum exceeds F times the Lennard-Jones collision rate although no single direction does, at any temperature of the
 range or any pressure. "Any" pressure means that the pair has no PLOG channel. With high-pressure limits the sum is one of printed
-constants, not of rates at a pressure, and it can count collisions twice, so its cause is ambiguous.
+constants, not of rates at a pressure: no pressure applies to it, and the table has "none". It can count collisions twice, so its cause is ambiguous.
 
 <!-- table only in total -->
 | Mechanism | T (K) | pair | kind | lines | F | sum/k_lim at least | each direction at most | at T (K) | at P (atm) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | San Diego mechanism | 300-2500 | CH3 + HCO | complete | 75f + 159r + 217r + 226r | 1 | 1.131 | 0.9801 | 300 | any |
-| FFCM-1 | 500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | any |
-| FFCM-1 | 300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | any |
+| FFCM-1 | 500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | none |
+| FFCM-1 | 300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | none |
 | FFCM-1 | 300-2500 | CH3CO + O | complete | 363f + 364f | 1 | 1.046 | 0.7929 | 300 | any |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 500-2000 | C2H + O2 | complete | 650f + 651f + 652f + 653f + 1124f + 1132f | 1 | 1.406 | 0.9287 | 500 | any |
 | DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 500-2000 | AC3H5 + CH3 | complete | 856f + 955r + 978r + 991r + 1061r | 1 | 1.021 | 0.4725 | 500 | any |
@@ -349,7 +362,7 @@ duplicate lines that the verdicts are about.
 <!-- end -->
 
 All other tested directions are VERIFIED at every pressure; none is UNKNOWN. In these files no table has a repeated, single
-or out-of-order pressure, and none has a negative A, so all sums are positive. In CRECK, lines 1330 and 1338 are duplicates of
+or out-of-order pressure, and none has a negative A. The sum at each printed pressure is strictly positive, as the argument needs. In CRECK, lines 1330 and 1338 are duplicates of
 a falloff line. Their verdict is about the PLOG part alone.
 
 Above F = 10 on 500-2000 K:
@@ -388,10 +401,11 @@ balanced.
 | CRECK C1-C16 high temperature | 14462 | 113 | 113 | 0 | 3202 |
 <!-- end -->
 
-In 12 mechanisms no reaction is unbalanced. In CRECK 113 of 14462 do not balance exactly. All 113 are lumped steps with
+In 12 mechanisms no reaction that we can decide is unbalanced. In CRECK 113 of 14462 do not balance exactly. All 113 are lumped steps with
 coefficients printed to 15 decimals, such as `0.666666675047105BIN1B` in line 21556, and the largest imbalance is 2e-14 atoms.
-Inferred: that is the rounding of the coefficients, and nothing more. `results/unbalanced.csv` lists each by line with its
-elements and amounts. No reaction with integer coefficients is unbalanced in any mechanism.
+Inferred: that is the rounding of the coefficients. We did not check
+whether some coefficients within the printed digits balance exactly. `results/unbalanced.csv` lists each by line with its
+elements and amounts. No decided reaction with integer coefficients is unbalanced in any mechanism.
 
 Undecided are line 190 of Galway 2013 (`HV`) and lines 763 and 838 of JetSurF 2.0 (HCCOH, whose card cannot be read). The
 separate count, from the compositions and coefficients that Cantera reads, finds the same 113 lines and no other.
@@ -419,10 +433,11 @@ asks whether cp, h and s of the two polynomials can be equal at Tmid for some co
 | CRECK C1-C16 high temperature | 368 | 0 | 368 / 0 | 368 / 0 | 363 / 5 | 363 / 5 | 0 | 1.2e-06 (RTETRAOO) |
 <!-- end -->
 
-REFUTED for continuity says only that the printed digits do not allow it. Most of these jumps are far too small to matter,
-which is why the size of the jump in g/RT is printed: a jump of 0.001 changes an equilibrium constant by 0.1 %. In JetSurF 2.0
-four species jump by more than 0.1: CH3CHCHCHO (3.2), C2H3CHOCH2 (2.3), C4H5-2 (1.1) and C4H6-2 (0.73). A jump of 3.2 is a
-factor of 25 in Kc at Tmid. In LLNL iso-octane one species does: EC6H13O2 (0.689; line 2987 of its thermo file). There cp and h
+REFUTED for continuity says only that the printed digits do not allow it. So the size of the jump in g/RT is printed too. It is above
+0.001 for 34 of the 3170 cards. A jump of 0.001 in one species with coefficient 1 changes an equilibrium constant by 0.1 %. In JetSurF 2.0
+four species jump by more than 0.1: CH3CHCHCHO (3.2), C2H3CHOCH2 (2.3), C4H5-2 (1.1) and C4H6-2 (0.73). A jump of 3.22 is a
+factor of 25 in Kc at Tmid if the net coefficient of the species is 1 and no other species of the reaction jumps there. With a net coefficient of 2 it
+is a factor of 626, and jumps of several species can add up or cancel. In LLNL iso-octane one species does: EC6H13O2 (0.689; line 2987 of its thermo file). There cp and h
 join and only the entropy jumps, by 0.689 R. Inferred: that is close to ln 2 = 0.693, so a factor 2 for symmetry or optical
 isomers may have been applied to one of the two polynomials. The n-heptane file has the same card but does not use the species.
 
@@ -434,7 +449,7 @@ of the same name gives 7.8 and 11.0. The files of the CRECK group for plastics p
 
 ## Explicit reverse rates against thermodynamics
 
-Five mechanisms give reverse rates themselves, as REV lines or as pairs of `=>` lines. `chemcert.balance` asks if kf/kr
+We analysed five mechanisms that give reverse rates themselves, as REV lines or as pairs of `=>` lines. A sixth, JetSurF 2.0, has one such pair (below). `chemcert.balance` asks if kf/kr
 agrees within a factor 2 with *some* thermodynamic data, at every T, or at least at one T, in 500-2000 K. The number after
 the verdict is the smallest factor for which that is possible.
 
@@ -450,7 +465,10 @@ the verdict is the smallest factor for which that is possible.
 
 REFUTED says that no choice of thermo data makes all these pairs agree within a factor 2, not which reaction is the cause.
 The iso-octane and n-heptane files share their C0-C7 part. [detailed-balance.md](detailed-balance.md) looks at n-heptane
-line by line. JetSurF 2.0 has one pair of `=>` lines (3447 and 3448). It is left out: the file needs `--skip-unreadable`,
+line by line, and counts: At 1000 K, whatever thermo data one takes, at least 176 of the 2014 tested entries of LLNL n-heptane have kf/kr off by more
+than a factor 2, and at least 174 if the printed digits may vary. At a factor 10 it is at least 67 (65), at a factor 1000 it is 11 (11).
+That is one mechanism at one temperature; it counts ratios and names no culprits
+([how](detailed-balance.md#how-many-entries-are-off)). JetSurF 2.0 has one pair of `=>` lines (3447 and 3448). It is left out: the file needs `--skip-unreadable`,
 which the balance program does not have.
 
 ## The largest ratios, 500-2000 K
@@ -528,14 +546,18 @@ was known. They are given for AramcoMech and FFCM-1 only, and explained [below](
 
 Energies are printed as in the file. dH is the reaction enthalpy at 500 K of the line as written, from the file's own thermo
 cards. Everything marked "inferred" is our reading, not a proved statement. Many large ratios have one pattern in common: the
-line is endothermic as written, its printed activation energy is far below dH, and so the reverse gets a large negative
-activation energy. That is a statement about kf and the cards together. Chen et al. (2017) and Yalamanchi et al. (2020)
+line is endothermic as written and its printed activation energy is far below dH. Then the reverse often gets a negative
+activation energy. The condition is on the local slope: with concentrations in the units of Kc it is E + b R T - dH + dnu R T, where dnu is the
+change in the number of molecules, and it must be below 0. For every line named below as having an activation energy below dH it is below 0 at 500 and at 1000 K
+(floats), except line 611 of DLR, where it is about 0 and the A is the cause. That is a statement about kf and the cards together. Chen et al. (2017) and Yalamanchi et al. (2020)
 name a mismatch of the two as a cause before us.
 
-**LLNL hydrogen.** Nothing above the limit, on either range, and all reverse rates agree with thermodynamics within 1.05.
+**LLNL hydrogen.** Nothing above the limit, on either range. With the best possible thermo data, all tested reverse rates agree with thermodynamics
+within a factor 1.04 on 500-2000 K (table above). Against the file's own thermo data the largest factor on 500-2000 K is 1.12, at 500 K (it is 1.12 at 512 K too), and the
+largest on 300-2500 K is 1.155, at 300 K (floats at every 1 K; [detailed-balance.md](detailed-balance.md)).
 
 **Galway hydrogen/syngas 2013.** The two findings are quenching of OH* (lines 180 and 177), 2.04 and 1.89 times the limit at
-500 K. The printed digits allow 180f to be below 2. Collisions of an excited radical can be faster than the
+500 K. For 180f, F = 2 is not shown to hold for every set of numbers within the printed digits. Collisions of an excited radical can be faster than the
 Lennard-Jones model says, so a factor of 2 here is weak evidence of anything.
 
 **Galway syngas/NOx 2017.** Line 666, `NH2+NH2<=>N2H3+H 1.2E12 -0.03 10084` (cal/mol), has dH = 16.9 kcal/mol; its reverse
@@ -545,7 +567,8 @@ explain the ratios. The OH* quenching lines are those of the 2013 file.
 
 **San Diego.** Line 161, `2 C2H4<=>C2H3+C2H5 5.010e+14 0.000 64700.05`, has dH = 75.2 kcal/mol; the reverse is 254 times the
 limit at 500 K. Line 358, C4H10(+M)=2 C2H5(+M), high-pressure limit `2.720e+15 0.000 75609.94` with dH = 86.7 kcal/mol; the
-reverse is 9.15 times the limit. The n-heptane file prints the same rate in its line 1585.
+reverse is 9.15 times the limit. The n-heptane file has the same A and b in its line 1585; its E, `7.561E+04`, is
+this one rounded to four digits and differs by 0.06 cal/mol.
 
 **FFCM-1.** One finding: quenching of OH* by water (451f), 1.88 times the limit. For AramcoMech 1.3 this reaction was
 published as above the limit ([below](#which-of-these-were-known)).
@@ -556,11 +579,12 @@ reverse of line 47 2.47 at 500 K.
 **LLNL ethanol.** Line 320, c2h2+o=c2h+oh, `3.16E+15 -0.6 15000.0`, has dH = 30.5 kcal/mol; the reverse is 7.28e4 times the
 limit at 500 K. Line 321, `1.81E+11 0.0 17289.0`, has dH = 27.6 kcal/mol; the reverse is 44.7 times the limit. Inferred, for
 both line 320 and line 321: again the activation energy is below dH. Line 308, c2h3+ch3=c3h6, `4.46E+56 -13.0 13865.0`,
-is 10.6 times the limit at 528 K. Such an exponent is typical of a fit at one pressure over a limited range of T. We did not look for the range of the fit.
+is 10.6 times the limit at 528 K. Our guess: with such an exponent this is a fit at one pressure over a limited range of T. We did not look for its source.
 
 **DLR C1-C4.** The largest ratios of the survey. Energies are in kJ/mol, as the file declares.
 - Line 611, `CH4(+M)=CH3+H(+M)`, high-pressure limit `1.445E+40 0.000 439.000`: the reverse is 3.57e23 times the limit.
-  The A printed equals k_inf of Baulch et al. (1994, unchanged in 2005), 2.4e16 1/s, times Avogadro's number. The other
+  The A agrees to its four printed digits with that of k_inf in Baulch et al. (1994, unchanged in 2005), 2.4e16 1/s, times Avogadro's
+  number (1.4453e40). The other
   numbers of its three lines agree with both editions. Inferred: a conversion from molecules to moles was applied to a first-order constant,
   which should not get it. With 2.4e16 in a scratch copy the reverse is at most 0.60 times the limit. Our estimate, in
   floating point: the effective k as printed is about 1.6 times larger than with 2.4e16 at 1 atm, and more at higher
@@ -573,7 +597,8 @@ is 10.6 times the limit at 528 K. Such an exponent is typical of a fit at one pr
 - Line 433, H+O2(+M), high-pressure limit `1.746E+17 0 0`: 381 times the limit, as printed and without thermo data.
 - Its 25 pairs of `=>` lines need a factor 7.2e4 to agree with any thermo data.
 
-**JetSurF 2.0.** The six largest ratios, up to 1.06e12, are all abstractions from n-pentane that form SXC5H11. Inferred: the
+**JetSurF 2.0.** The six largest ratios, up to 1.06e12, are all reverses of lines that are written as abstractions from n-pentane and
+form SXC5H11; the direction above the limit consumes SXC5H11. Inferred: the
 SXC5H11 card (line 635 of the thermo file) gives a heat of formation of 173.5 kJ/mol, against 57.8 for PXC5H11 and 46.7 for
 S2XC5H11 in the same file. See [collision-limit.md](collision-limit.md).
 
@@ -594,8 +619,8 @@ the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /
 
 **LLNL iso-octane 3.** Its four largest ratios are the lines it shares with n-heptane (1631, 807, 990, 1627 here; 1589, 765,
 948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 21.6 times at
-500 K: line 7394, BC8H17O2H, `REV/ 1.462E+07 1.969 -7.862E+03 /`. Lines 6793 and 6795 are 10.01 times the limit; within the
-printed digits they can be below 10. 124 directions could not be tested because 28 species have no usable transport entry.
+500 K: line 7394, BC8H17O2H, `REV/ 1.462E+07 1.969 -7.862E+03 /`. Lines 6793 and 6795 are 10.01 times the limit; F = 10 is
+not shown to hold for every set of numbers within the printed digits. 124 directions could not be tested because 28 species have no usable transport entry.
 
 **CRECK C1-C16.** Most of it cannot be tested in both directions: 13007 lines are one-way, many of them lumped steps.
 - Line 7410, `CHOCH2CHO=HCO+CH2CHO 1.0000e+16 0.000 78000.00` (cal/mol), has dH = 91.1 kcal/mol; the reverse is 397 times the
@@ -609,8 +634,8 @@ printed digits they can be below 10. 124 directions could not be tested because 
 - Line 405, `O2+CH3OH=HO2+CH3O 3.5800e+04 2.270 42764.50`, has dH = 56.4 kcal/mol, and line 19863, `O2+C7H8=HO2+CH3C6H4
   1.6720e+06 2.361 53670.69`, has dH = 65.7 kcal/mol. Their reverses are 14.9 and 10.3 times the limit at 500 K. Inferred: again
   activation energies below dH.
-- Line 19443, `O2+C6H4OH=>OOC6H4OH 3.2100e+132 -38.080 33960.00`, is 2.8 times the limit at 500 K. Such an exponent is typical
-  of a fit at one pressure. Line 19885, `O2+CH3C6H4=>O2C6H4CH3`, prints the same three numbers, but there a PLOG table
+- Line 19443, `O2+C6H4OH=>OOC6H4OH 3.2100e+132 -38.080 33960.00`, is 2.8 times the limit at 500 K. Our guess: a fit at
+  one pressure. Line 19885, `O2+CH3C6H4=>O2C6H4CH3`, prints the same three numbers, but there a PLOG table
   replaces them.
 - Line 19885 with its PLOG table is 30.9 times the limit at 500 K and 0.1 atm. At 0.01, 1, 10 and 100 atm the ratio at 500 K is
   7.6, 2.5, 3.6e-5 and 7.3e-7 (floating point). So the printed rate at 500 K falls by a factor of about 7e4 from 1 to 10 atm.
@@ -624,7 +649,7 @@ Many rates are not meant for 300 K, so a finding here says less. The files do no
 of the PLOG lines named below.
 
 <!-- table collision 300-2500 -->
-| Mechanism | forward | explicit reverse | reverse from thermo | PLOG, at any P | high-pressure limit | not tested | of these, for the thermo range | REFUTED that rounding could undo |
+| Mechanism | forward | explicit reverse | reverse from thermo | PLOG, at any P | high-pressure limit | not tested | of these, for the thermo range | REFUTED not shown to hold within the digits |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | LLNL hydrogen (Ó Conaire et al.) | 0 / 0 / 0 / 0 of 13 | 0 / 0 / 0 / 0 of 13 | - | - | 0 / 0 / 0 / 0 of 2 | 10 | 0 | 0 |
 | Galway hydrogen/syngas 2013 (Kéromnès et al.) | 4 / 2 / 0 / 0 of 32 | - | 0 / 0 / 0 / 0 of 30 | - | 0 / 0 / 0 / 0 of 3 | 22 | 0 | 0 |
@@ -766,6 +791,9 @@ DUPLICATE lines are told apart by the number.
 | AramcoMech 3.0 | 500-2000 | 33 | 33 | 29 | 0 |
 | AramcoMech 3.0 | 300-2500 | 59 | 54 | 8 | 5 |
 
+The 63 lines of their list for AramcoMech 3.0 are 62 directions of ours: 6753r and 6755r are DUPLICATE lines of one reaction, which they list one by one and we add.
+That direction is among the 33 and the 54, so 33 + 29 = 54 + 8 = 62.
+
 - **Only in their list, 500-2000 K.** For all 3 in FFCM-1 and 25 of the 29 in AramcoMech, our implementation is above the
   limit only below 500 K. The other 4 have a reactant with several transport entries that differ (4768r, 5786f, 5791f,
   6037r), so we do not test them. *(30 December 2026: with the later [rule for such entries](collision-limit.md#transport-entries-that-differ-only-refuted)
@@ -774,13 +802,14 @@ DUPLICATE lines are told apart by the number.
 - **Only in their list, 300-2500 K.** The same 4, and 4 whose thermo data do not cover this range, so that we do not test them
   there (4974r, 5099r, 6224r, 6594r).
 - **Only ours, 300-2500 K.** All 5 have their largest ratio at 2500 K, and their grid ends at 2000 K (2029r, 2053r, 5790r,
-  5794r, 5943r). On 500-2000 K all 5 are certified below the limit. They are not in their list.
+  5794r, 5943r). On 500-2000 K all 5 are certified as not above the limit. They are not in their list.
 - **No difference** comes from the 1/2 for A + A, from temperatures between grid points on the common range, or from PLOG
   between the printed pressures.
 
-So on 500-2000 K every single direction that we find in these two files is in their lists. Our answer adds that, among the
-directions we test, nothing was missed between the samples. Their lists have no sums over a pair: C2H5+H and CH3CO+O in
-FFCM-1 and IC4H8O+OH in AramcoMech exceed the limit only [in total](#pairs-refuted-only-in-total).
+So on 500-2000 K every single direction that we find in these two files is in their lists. For the directions we test our answer adds that no other
+one is above the limit at a temperature between the samples; for a falloff line that is about the printed kinf(T). Their lists have no sums over a pair.
+CH3CO+O in FFCM-1 and IC4H8O+OH in AramcoMech exceed the limit only [in total](#pairs-refuted-only-in-total). So does C2H5+H in FFCM-1, but there the
+sum has printed high-pressure constants in it and is not a rate at any pressure.
 
 **Their lists against their method as we implemented it.** The program was written before we had the lists, from the
 paper, with the (2,2)* fit and without the 1/2 for A + A as in their public code. It uses floating point, 300-2000 K in steps
@@ -795,7 +824,7 @@ For the 4 and the 62, the temperatures and pressures above the limit are the sam
 k/k_coll to 0.8 %, which is the rounding to three digits. So the numbers they screened are those of our files, as far as these
 directions show.
 
-- **The one difference** is C4H71-O+OH=>C4H71-3OOH (4768r). It is in their list; with our file it is below the limit, at most
+- **The one difference** is C4H71-O+OH=>C4H71-3OOH (4768r). It is in their list; with our file it is not above the limit on their grid, at most
   0.81 times k_coll in our implementation. The forward rate and k_coll agree, and Kc differs. Our thermo file says that its
   entry for C4H71-O was refitted on 2018-11-13, after the date of their list. Our guess is that they used an older thermo
   file; we have not seen such a file.
@@ -818,17 +847,17 @@ and 11, and not rows 8 to 10.
 |---|---|---|---|---|---|---|
 | 1 | `OHV+H2O=>OH+H2O` | 608f | 5.93e12, 0.5, -860 | 2.77 at 300 K | 1.89 at 500 K | 300-2000 K |
 | 2 | `OHV+OH=>2 OH` | 611f | 6.01e12, 0.5, -764 | 3.08 at 300 K | 2.04 at 500 K | 300-2000 K |
-| 3 | `OHV+CO2=>OH+CO2` | 616f | 2.75e12, 0.5, -968 | 1.45 at 300 K | below 1 | 300-400 K |
-| 4 | `OHV+CO=>OH+CO` | 617f | 3.23e12, 0.5, -787 | 1.38 at 300 K | below 1 | 300-400 K |
-| 5 | `CH+CH2O=>H+CH2CO` | 1552f | 9.46e13, 0, -515 | 1.07 at 300 K | below 1 | 300 K |
+| 3 | `OHV+CO2=>OH+CO2` | 616f | 2.75e12, 0.5, -968 | 1.45 at 300 K | not above 1 | 300-400 K |
+| 4 | `OHV+CO=>OH+CO` | 617f | 3.23e12, 0.5, -787 | 1.38 at 300 K | not above 1 | 300-400 K |
+| 5 | `CH+CH2O=>H+CH2CO` | 1552f | 9.46e13, 0, -515 | 1.07 at 300 K | not above 1 | 300 K |
 | 6 | `C2H+H(+M)=>C2H2(+M)` | 1397f | 1.0e17, 0, 0 (high-pressure) | 190 at 300 K | 176 at 500 K | 300-2000 K |
-| 7 | `C2H5+C2H3=>2 C2H4` | 923r | 4.82e14, 0, 71530 | 1.86 at 300 K | below 1 | 300 K |
-| 8 | `PC2H4OH+O2=>O2C2H4OH` | 1646r | 3.9e16, -1.0, 30000 | below 1 | below 1 | none |
-| 9 | `OCH2OCHO+OH=>HO2CH2OCHO` | 1788r | 4.0e15, 0, 40900 | below 1 | below 1 | none |
-| 10 | `NC3H7O+OH=>NC3H7O2H` | 2367r | 1.5e16, 0, 42500 | below 1 | below 1 | none |
+| 7 | `C2H5+C2H3=>2 C2H4` | 923r | 4.82e14, 0, 71530 | 1.86 at 300 K | not above 1 | 300 K |
+| 8 | `PC2H4OH+O2=>O2C2H4OH` | 1646r | 3.9e16, -1.0, 30000 | not above 1 | not above 1 | none |
+| 9 | `OCH2OCHO+OH=>HO2CH2OCHO` | 1788r | 4.0e15, 0, 40900 | not above 1 | not above 1 | none |
+| 10 | `NC3H7O+OH=>NC3H7O2H` | 2367r | 1.5e16, 0, 42500 | not above 1 | not above 1 | none |
 | 11 | `CH2OH+H(+M)=>CH3OH(+M)` | 786r | 7.896e-3, 5.038, 84467.4 (high-pressure) | 196 at 300 K | 1.21 at 500 K | 300-500 K |
 
-"Below 1" is certified (VERIFIED at F = 1). So 8 of the 11 are still above the limit in version 3.0 on 300-2500 K, and 4 on
+"Not above 1" is certified (VERIFIED at F = 1). So 8 of the 11 are still above the limit in version 3.0 on 300-2500 K, and 4 on
 500-2000 K. For these 8 the last column agrees with the temperatures that Table 1 gives for 1.3. For rows 8 to 10 the paper
 says that later versions updated the thermo data of the species, and that 1.3 complies with the updated data. Table 1 gives
 the products of row 1 as H2O+O; we read the O as OH.
@@ -839,7 +868,8 @@ example OH*+H2O and C2H+H(+M).
 ## Is the reader right? Comparison with Cantera
 
 We converted every mechanism with Cantera's ck2yaml, on copies, and compared the species list, both sides of every reaction,
-the rate constants of every tested direction at 500, 1000 and 2000 K, and sigma and epsilon of every species.
+the rate constants of the tested directions at 500, 1000 and 2000 K, and sigma and epsilon of the species. Not all of them could be compared: the
+transport data of iso-octane, species with several different transport entries and what was taken out of the copies are missing, as listed below the tables.
 
 <!-- table cantera -->
 | Mechanism | repairs of the copy | species, ours / Cantera | reactions, ours / Cantera | k compared | directions with another k | largest other difference | unbalanced, Cantera's compositions | other differences |
@@ -870,12 +900,13 @@ below and above all. Cantera works in floating point, and so does this compariso
 | CRECK C1-C16 high temperature | 306 | 575 | 9120 | 1725 | 1725 | 1725 | 8e-14 | 0 |
 <!-- end -->
 
-No rate constant differs: the largest relative difference is about 1e-13, which is floating-point noise. The differences in
+No rate constant differs by more than our tolerance, 1e-9. The largest relative difference is about 1e-13, which is floating-point noise. The differences in
 the counts all have a known cause:
 
 - **Reactions.** Cantera turns a line with `REV` into two one-way reactions, so its number is higher for LLNL hydrogen, n-heptane
   and iso-octane. In Galway 2013 the line with `HV` (190) had to be taken out of the copy. In JetSurF 2.0 HCCOH and its two
-  reactions had to be taken out, since no program can read its thermo card.
+  reactions (763 and 838) had to be taken out, since neither our reader nor ck2yaml can read its thermo card. So one direction that we test was not compared:
+  763f, C2H2+OH=>HCCOH+H, which needs no thermo data. That is why k was compared for 3146 directions of JetSurF and we test 3147.
 - **Transport.** For species with several different entries (4 in AramcoMech, 6 in n-heptane, 24 in CRECK) our reader uses none, so
   there is nothing to compare. JetSurF 2.0 has two such
   species. ck2yaml refuses the transport file of iso-octane: line 1713 (IC5H7O) is cut short and 28 species
@@ -918,9 +949,12 @@ energy unit of the DLR file was tested against a hand calculation. The number of
 What the reader could not read is reported by line and not guessed. In JetSurF 2.0 the card of HCCOH is unreadable, so lines
 763 and 838 are undecided. The LLNL files have cards with a digit out of its column; where we repaired one, the certificate
 says so. Repeated thermo entries that differ occur in the ethanol, JetSurF, n-heptane, iso-octane and AramcoMech files: the first is used.
-Four findings on 500-2000 K involve such a species: 2092r in JetSurF, 3406r, 4974r and 6594r in AramcoMech. We repeated both
-runs with the last entry (`--duplicates last`, accepted by the checker as well). One verdict changes: 2092r is then VERIFIED at
-F = 1.
+Eight findings on 500-2000 K have a rate that uses such a card. In JetSurF these are 2092r, 4507r and 4172r: C2H5-2-SAX1C6H10
+has two cards with other coefficients, and the two of C6H10-12 have the same coefficients and another Tmid. In AramcoMech they are 3406r, 4974r and 6594r; 2277r in n-heptane and
+2319r in iso-octane are one reaction, CH3+IC3H7(+M)=>IC4H10(+M), with the printed kinf. We repeated the runs of
+JetSurF and AramcoMech with the last entry (`--duplicates last`, accepted by the checker as well). One verdict changes: 2092r is then VERIFIED at
+F = 1. 4507r stays above 10, at 49.7 (floats). For n-heptane and iso-octane we have floats every 5 K only: the largest ratio is 2.85 with the first card and 5.14 with the last,
+so both are above 2 and not above 10 either way.
 
 ## Correction, 29 December 2026: falloff lines
 
@@ -961,7 +995,8 @@ certified ones for every mechanism. With kinf Finf one verdict on a single direc
 Both are VERIFIED in our tables, and remain so for the printed constant. Over all 13 files Finf lies between 0.811 and 1.058, both in JetSurF.
 It is above 1 at some temperature on 123 falloff lines of JetSurF, 3 of CRECK and 2 each of AramcoMech 3.0 and FFCM-1. The estimate has two gaps:
 
-- DLR prints `TROE/0.5 0 0 0/` on 8 of the tested lines: 433, 451, 492, 570, 574, 586, 686 and 728. T*** and T* are 0, so Fcent is not
+- DLR prints three zeros after the first TROE number on 8 of the tested lines. The first number is 0.5 on 433, 451, 574 and 728, 0.60 on 492, 0.36 on 570, 0.45 on
+  586 and 0.35 on 686 ([correction](falloff-pressure.md#correction-30-december-2026-the-troe-numbers-of-eight-dlr-lines)). T*** and T* are 0, so Fcent is not
   defined as printed. Where Finf is not defined the estimate uses 1 and lists the line, so for these lines it says nothing about the formula.
 - T** = 0 is read as "no third term", as Cantera does. Besides those 8 lines this concerns DLR 563, 579, 713 and 888.
 
@@ -969,16 +1004,18 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 
 ## Limits
 
-- k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules, ions and excited species.
+- k_lim uses the sigma and epsilon of the mechanism's own file, also for polar molecules and excited species. A direction
+  with a charged reactant, or with a reactant whose coefficient is not an integer, is not tested; the tables of reasons have no such case, so none is hidden there.
 - For falloff reactions only the printed kinf(T) is tested: not the rate at a finite pressure, and not the value of the rate
-  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)). That holds for all tables of this note. Which
-  of these lines are above k_lim at 1 or 100 atm of N2 is now certified as well: [falloff-pressure.md](falloff-pressure.md#now-certified).
+  formula at infinite pressure ([correction](#correction-29-december-2026-falloff-lines)). That holds for all tables of this note. Lines
+  that we found above k_lim at 1 or 100 atm of N2 are certified as well: [falloff-pressure.md](falloff-pressure.md#now-certified). A line that is not among them is
+  undecided at that pressure, unless a bound for every pressure covers it.
 - For PLOG, "every pressure" rests on the interpolation in ln P and on a constant rate beyond the printed pressures. A program with
   another rule can give other rates between them.
-- The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. Pairs with such channels are tested only in the
-  limit P -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure. A bound of
-  the total at every pressure is in [falloff-pressure.md](falloff-pressure.md#now-certified), not in the tables here.
-- VERIFIED says nothing about the accuracy of a rate, only that it stays below the limit.
+- The sums over a pair leave out A + B (+M) and A + B + M at finite pressure. In the tables of this note, pairs with such channels are tested only in the
+  limit P -> 0 and, for A + B (+M), as a sum with the printed kinf(T), which is not the total rate at any pressure. For many pairs a bound of
+  the total at every pressure is proved in [falloff-pressure.md](falloff-pressure.md#now-certified), not in the tables here.
+- VERIFIED says nothing about the accuracy of a rate, only that it is not above the limit.
 - A mechanism can be used for a narrower range than ours. We did not read the papers of the mechanisms for their ranges.
 - We did not tell the authors. We looked at other versions of the files for four places only, and
   for the sources of four PLOG lines ([survey-sources.md](survey-sources.md)), not for the other lines named here.
@@ -986,7 +1023,7 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 ## Three forms counted in the raw text
 
 `experiments/survey1/raw_lines.py` looks for three forms in the text of the 13 mechanisms (reactions, thermo and transport file), without our reader, after
-cutting off the comments. `tests/test_raw_lines.py` pins the counts.
+cutting off the comments. `tests/test_not_tested.py` pins the counts.
 
 | Form | Lines |
 | --- | --- |

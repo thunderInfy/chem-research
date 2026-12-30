@@ -80,7 +80,7 @@ def exceeding(entry):
 
 
 def rounding(rows):
-    """How many REFUTED verdicts do not hold for all numbers that round to the printed digits, by factor."""
+    """How many REFUTED verdicts are not shown to hold for all numbers that round to the printed digits, by factor."""
     lost = [sum(row["verdicts"][f] == "REFUTED" and not (row["within_digits"] and Fraction(row["within_digits"]["low"])
                                                          > int(f)) for row in rows) for f in F]
     return " / ".join(map(str, lost)) if any(lost) else "0"
@@ -162,7 +162,7 @@ def collision_table(results, name):
                      left, c["not tested"].get(
                          "the thermo data do not cover the range", 0), rounding(c["exceeding"])])
     return markdown(["Mechanism", "forward", "explicit reverse", "reverse from thermo", "PLOG, at any P", "high-pressure limit", "not tested",
-                     "of these, for the thermo range", "REFUTED that rounding could undo"], rows)
+                     "of these, for the thermo range", "REFUTED not shown to hold within the digits"], rows)
 
 
 def not_tested_table(results, name):
@@ -207,7 +207,7 @@ def only_total_table(results):
             for (pair, kind), (e, factors) in found.items():
                 rows.append([r["name"], name, pair, kind, " + ".join(e["channels"]), ", ".join(factors), below(e["low"], ".4g"),
                              above(e["largest single, at most"], ".4g"), f"{float(Fraction(e['T'])):.0f}",
-                             f"{float(e['P']):g}" if "P" in e else "any"])
+                             f"{float(e['P']):g}" if "P" in e else "none" if kind == "with high-pressure limits" else "any"])
     return markdown(["Mechanism", "T (K)", "pair", "kind", "lines", "F", "sum/k_lim at least", "each direction at most", "at T (K)",
                      "at P (atm)"], rows)
 
