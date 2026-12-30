@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from fractions import Fraction as F
+from math import floor, isqrt
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -346,21 +347,62 @@ def test_no_interval_for_the_bond_length(folder, monkeypatch):
     assert "no interval for the R where E0(R) is lowest" in text and "every R where it is taken" not in text
 
 
-@pytest.mark.parametrize("side", ["left", "right"])
-def test_the_bounds_allow_no_shorter_interval(side):
-    """notes/h2-bond-length.md, section 3: a curve with R^2 E concave that fits all the bounds and is lowest from 7/5 to an end of the interval."""
-    top, middle, helium = F(PROVEN["h2-R1.4.json"][1]), F(7, 5), F(PROVEN["he-2.json"][0])
-    left, right = F(LIST["left"]), F(LIST["right"])
-    curve = [(left, checker.near(left, helium)), *((F(R), F(PROVEN[file][0])) for R, _, file in POINTS), (right, checker.far(right))]
-    a, b = checker.bond(curve, top)
-    a, b = (a + F(1, 10**6), middle) if side == "left" else (middle, b - F(1, 10**6))                 # the radius is cut after 6 decimals
+TOP = F(PROVEN["h2-R1.4.json"][1])
+LEFT_OF, RIGHT_OF = F(11, 8), F(57, 40)                                             # the distances that set the two ends
 
-    def energy(R):
-        t = min(max(R, a), b)                                                       # top R^2 on [a, b], its tangents at a and b outside
-        return top * (R**2 - (R - t)**2) / R**2
-    assert all(L <= energy(R) for R, L in curve) and energy(middle) == energy(a) == energy(b) == top
-    # on the half lines R^2 (E - bound) is quadratic: without a real zero for small R, and E > -1 for large R
-    assert (2 * top * a - 1)**2 < 4 * -top * a**2 * -helium and energy(right) > 2 * top * b / right > -1
+
+def listed():
+    """All 21 distances with their bounds, those of the certificates with 9 decimals."""
+    left, right = F(LIST["left"]), F(LIST["right"])
+    return [(left, checker.near(left, F(PROVEN["he-2.json"][0]))), *((F(R), F(PROVEN[file][0])) for R, _, file in POINTS), (right, checker.far(right))]
+
+
+def full_ends(digits, inside):
+    """Rational points within 2/10^digits of alpha and beta, the ends of B2 with exact roots: inside [alpha, beta], or outside."""
+    bounds, scale = dict(listed()), 10**digits
+    roots = [F(isqrt(floor((1 - bounds[R] / TOP) * scale**2)) + inside, scale) for R in (LEFT_OF, RIGHT_OF)]
+    for R, root in zip((LEFT_OF, RIGHT_OF), roots):
+        assert (root**2 > 1 - bounds[R] / TOP) == inside
+    return LEFT_OF * (1 + roots[0]), RIGHT_OF * (1 - roots[1])
+
+
+def lowest_on(a, b):
+    """E with R^2 E = top (R^2 - dist(R, [a, b])^2): the least of the tangents of top R^2 at the points of [a, b]. E = top on [a, b]."""
+    return lambda R: TOP * (R**2 - max(a - R, 0, R - b)**2) / R**2
+
+
+def broken(a, b):
+    """{R: by how much this curve is below the bound at R}, for the listed distances where it is."""
+    energy = lowest_on(a, b)
+    return {R: L - energy(R) for R, L in listed() if energy(R) < L}
+
+
+def test_the_bounds_allow_no_shorter_interval():
+    """notes/h2-bond-length.md, section 2: a curve with R^2 E concave that fits all the bounds and is lowest on all of [a, b], where a and b
+    are less than 1e-39 inside the ends of B2 with exact roots. Just outside them each end breaks the bound that sets it."""
+    a, b = full_ends(40, True)
+    energy = lowest_on(a, b)
+    assert broken(a, b) == {}
+    assert energy(a) == energy(F(7, 5)) == energy(b) == TOP < min(energy(a - F(1, 10**6)), energy(b + F(1, 10**6)))
+    # the half lines, for the tangent at every s in [a, b]; R^2 (E - bound) is quadratic in R:
+    helium = -F(PROVEN["he-2.json"][0])
+    assert (1 - 2 * TOP * b)**2 < 4 * helium * -TOP * a**2                          # P3: helium R^2 - (1 + 2|top|s) R + |top|s^2 has no real zero
+    assert 5 + 2 * TOP * b > 0                                                      # P7: R^2 + (5 - 2|top|s) R + |top|s^2 + 9 pi^2/4, term by term
+    # no shorter interval with ends of four decimals
+    assert F("1.3867") < a < F("1.3868") and F("1.4149") < b < F("1.4150")
+    out = full_ends(40, False)
+    assert 0 < a - out[0] < F(1, 10**39) and 0 < out[1] - b < F(1, 10**39)
+    assert set(broken(out[0], out[0])) == {LEFT_OF} and set(broken(out[1], out[1])) == {RIGHT_OF}
+
+
+@pytest.mark.parametrize("side, end, R, deficit", [(0, "1.386789", LEFT_OF, "1.102e-08"), (1, "1.414925", RIGHT_OF, "7.136e-09")], ids=["left", "right"])
+def test_the_ends_with_six_decimals_break_a_bound(side, end, R, deficit):
+    """The program cuts the radii after 6 decimals, so its ends are a little outside those of B2, and no curve with these bounds is lowest there."""
+    end, middle = F(end), F(7, 5)
+    assert checker.bond(listed(), TOP)[side] == end
+    for curve in ((end, end), (min(end, middle), max(end, middle))):                # lowest there alone, or from there to 7/5
+        (where, by), = broken(*curve).items()
+        assert where == R and f"{float(by):.3e}" == deficit
 
 
 def test_a_bound_above_the_upper_bound_is_an_error(folder, monkeypatch):
