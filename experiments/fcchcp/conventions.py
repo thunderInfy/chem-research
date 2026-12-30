@@ -9,7 +9,10 @@
 
 import importlib.util
 import json
+import os
+import resource
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -62,9 +65,11 @@ def main():
         if key in ours:
             mine = ours[key]["E_low_Ry_per_atom"] + ours[key]["miss_Ry_per_atom"] / 2
             out[f"{key}: ours minus DFTK, micro-Ry per atom"] = (mine - d[name][run]["energy"] / per) * 1e6
+    out["cpu_s"], out["peak_MB"] = round(time.process_time(), 1), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
     (HERE / "results" / "conventions.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
+    os.nice(10)
     main()

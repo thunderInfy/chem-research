@@ -24,6 +24,7 @@ The difference hcp - fcc is also computed plane by plane, a second method withou
 
 import json
 import os
+import resource
 import time
 from pathlib import Path
 
@@ -101,7 +102,7 @@ def main():
         print(S, *(f"{v:.12f}" for v in row.values()), flush=True)
     out["planes_difference_uRy"] = planes() * 1e6
     out["table_difference_uRy"] = (out["table_Ry"]["hcp"] - out["table_Ry"]["fcc"]) * 1e6
-    out["cpu_s"] = time.process_time() - start
+    out["cpu_s"], out["peak_MB"] = round(time.process_time() - start, 1), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "ion.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "direct_Ry"}, indent=1))

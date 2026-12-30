@@ -26,5 +26,7 @@
   -2.4782056328303574
  ],
  "hcp 4x4x3 300: ours minus DFTK, micro-Ry per atom": -1.0626166613292298e-05,
- "fcc1 4x4x4 300: ours minus DFTK, micro-Ry per atom": -9.00506336165563e-05
+ "fcc1 4x4x4 300: ours minus DFTK, micro-Ry per atom": -9.00506336165563e-05,
+ "cpu_s": 1.5,
+ "peak_MB": 100
 }

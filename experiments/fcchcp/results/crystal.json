@@ -113,6 +113,25 @@
   "cpu_s": 65.8,
   "peak_MB": 221
  },
+ "fcc3 4x4x2 600": {
+  "cell": "fcc3",
+  "mesh": [
+   4,
+   4,
+   2
+  ],
+  "ecut_Ry": 600,
+  "orbits": 8,
+  "E_low_Ry_per_atom": -1.4058096418647423,
+  "miss_Ry_per_atom": 8.344772231211614e-10,
+  "largest_residual": 9.395613942636673e-07,
+  "top_Ry": -0.08323254566845545,
+  "next_Ry": 0.6353755813317189,
+  "steps": 4,
+  "start": "fcchcp-fcc3-12x12x8-100",
+  "cpu_s": 101.2,
+  "peak_MB": 510
+ },
  "fcc3 6x6x4 100": {
   "cell": "fcc3",
   "mesh": [
@@ -150,6 +169,25 @@
   "start": "fcchcp-fcc3-4x4x2-300",
   "cpu_s": 45.4,
   "peak_MB": 207
+ },
+ "fcc3 6x6x4 600": {
+  "cell": "fcc3",
+  "mesh": [
+   6,
+   6,
+   4
+  ],
+  "ecut_Ry": 600,
+  "orbits": 24,
+  "E_low_Ry_per_atom": -1.4058216602779077,
+  "miss_Ry_per_atom": 2.2392741135609932e-10,
+  "largest_residual": 9.345793360297759e-07,
+  "top_Ry": -0.0857791152936099,
+  "next_Ry": 0.6353777869294365,
+  "steps": 2,
+  "start": "fcchcp-fcc3-4x4x2-600",
+  "cpu_s": 198.7,
+  "peak_MB": 510
  },
  "fcc3 8x8x6 100": {
   "cell": "fcc3",
@@ -265,6 +303,25 @@
   "cpu_s": 34.8,
   "peak_MB": 221
  },
+ "hcp 4x4x3 600": {
+  "cell": "hcp",
+  "mesh": [
+   4,
+   4,
+   3
+  ],
+  "ecut_Ry": 600,
+  "orbits": 8,
+  "E_low_Ry_per_atom": -1.4059175309239476,
+  "miss_Ry_per_atom": 8.36259352633308e-10,
+  "largest_residual": 9.388132841377842e-07,
+  "top_Ry": -0.08380267359762839,
+  "next_Ry": 0.635387349239143,
+  "steps": 4,
+  "start": "fcchcp-hcp-12x12x12-100",
+  "cpu_s": 70.0,
+  "peak_MB": 510
+ },
  "hcp 6x6x6 100": {
   "cell": "hcp",
   "mesh": [
@@ -302,6 +359,25 @@
   "start": "fcchcp-hcp-4x4x3-300",
   "cpu_s": 26.6,
   "peak_MB": 207
+ },
+ "hcp 6x6x6 600": {
+  "cell": "hcp",
+  "mesh": [
+   6,
+   6,
+   6
+  ],
+  "ecut_Ry": 600,
+  "orbits": 28,
+  "E_low_Ry_per_atom": -1.405929096523659,
+  "miss_Ry_per_atom": 1.9803187789208914e-10,
+  "largest_residual": 9.972073112516036e-07,
+  "top_Ry": -0.08570623930818232,
+  "next_Ry": 0.6353873902117679,
+  "steps": 2,
+  "start": "fcchcp-hcp-4x4x3-600",
+  "cpu_s": 116.5,
+  "peak_MB": 510
  },
  "hcp 8x8x9 100": {
   "cell": "hcp",

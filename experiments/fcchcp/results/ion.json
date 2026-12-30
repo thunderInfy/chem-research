@@ -46,5 +46,6 @@
  },
  "planes_difference_uRy": 98.19101494118638,
  "table_difference_uRy": 98.19101541008735,
- "cpu_s": 0.761216018
+ "cpu_s": 0.9,
+ "peak_MB": 35
 }
