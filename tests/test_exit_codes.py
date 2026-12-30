@@ -29,6 +29,7 @@ QUICK = {
                                              Solver=lambda pot: None)""")}
 
 REACTIONS = "A=B 2E9 0E0 0E0\nREV/1E9 0E0 0E0/\nA+M=B+M 1E13 0E0 0E0\nREV/1E13 0E0 0E0/\nA+B=>D2 1E13 0E0 0E0"
+FALLOFF = "A+B(+M)=>D2(+M) 1E16 0E0 0E0\nLOW/1E22 0E0 0E0/\nTROE/.6 100 1000/"  # far above the collision limit
 TRANSPORT = "".join(f"{name:8} 1 100.0 3.0 0.0 0.0 0.0\n" for name in ("A", "B", "C", "D2"))
 RANGE = "--range", "900", "1100", "--factor"
 SEARCHES = {  # certificate: how it is made
@@ -36,7 +37,9 @@ SEARCHES = {  # certificate: how it is made
     "balance.json": ("balance", "mech.txt", "thermo.txt", *RANGE, "2", "--nodes", "2"),
     "count.json": ("balance_count", "mech.txt", "thermo.txt", "--temperatures", "1000", "--factors", "2"),
     "collision.json": ("collision", "mech.txt", "thermo.txt", "transport.txt", *RANGE, "1"),
-    "total.json": ("collision", "mech.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--total")}
+    "total.json": ("collision", "mech.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--total"),
+    "witness.json": ("collision", "falloff.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--bath", "C", "--pressures", "1"),
+    "bound.json": ("collision", "falloff.txt", "thermo.txt", "transport.txt", *RANGE, "1", "--total")}
 
 CHEMCERT, FILES = "src/chemcert/{}.py", ("mech.txt", "thermo.txt", "transport.txt")
 HCP = "hcp.json", "--rho", str(ROOT / DATA[3]), "--log", "log.txt", "--jobs", "2", "--only", "k:0", "k:1"
@@ -72,6 +75,7 @@ def tree(tmp_path_factory):
     here.mkdir()
     for file, text in zip(FILES, (mechanism_text(REACTIONS), thermo_text(), TRANSPORT)):
         (here / file).write_text(text)
+    (here / "falloff.txt").write_text(mechanism_text(FALLOFF))
     for file in ("tests/data/synthetic.inp", "experiments/rhf1/certificates/pinned.json", "experiments/rhf1k/certificates/insulator-8.json",
                  "experiments/rhfnband/runs/hcp-21-21-13/hcp.json"):
         shutil.copy(ROOT / file, here)
@@ -166,6 +170,51 @@ def test_an_ordinary_no_keeps_its_code(tree, plant, name):
     run = start(tree, file, *arguments)
     assert run.returncode == code and text in run.stdout + run.stderr, (run.stdout, run.stderr)
     assert "INTERNAL" not in run.stderr
+
+
+OF_FALLOFF = {"collision_check": "witness.json", "collision_total_check": "bound.json"}  # a certificate that needs chemcert.falloff
+
+
+def check_falloff(tree, name):
+    return start(tree, CHEMCERT.format(name), OF_FALLOFF[name], "falloff.txt", *FILES[1:])
+
+
+@pytest.mark.parametrize("name, file, function", [
+    ("collision_check", "falloff", "share"), ("collision_check", "collision_check", "verify_witness"),
+    ("collision_total_check", "falloff", "ceiling"), ("collision_total_check", "collision_total_check", "verify_bounded")])
+def test_an_error_in_the_falloff_code(tree, plant, name, file, function):
+    run = check_falloff(tree, name)
+    assert run.returncode == 0 and "OK: every certificate checks" in run.stdout, (run.stdout, run.stderr)
+    plant(CHEMCERT.format(file), function, BUG)
+    is_internal(check_falloff(tree, name), "planted")
+
+
+@pytest.mark.parametrize("name", OF_FALLOFF)
+@pytest.mark.parametrize("first", ["from flint import arb", "from fractions import Fraction"])
+def test_the_falloff_module_cannot_be_imported(tree, name, first):
+    """At its import of flint, and at its first statement."""
+    module = tree / CHEMCERT.format("falloff")
+    text = module.read_text()
+    assert text.count(f"{first}\n") == 1
+    module.write_text(text.replace(f"{first}\n", 'raise ImportError("no falloff here")\n', 1))
+    try:
+        run = check_falloff(tree, name)
+    finally:
+        module.write_text(text)
+    is_internal(run, "no falloff here")
+    assert run.stdout == ""
+
+
+@pytest.mark.parametrize("name, field", [("collision_check", "witnesses"), ("collision_total_check", "bounded")])
+def test_a_false_or_malformed_falloff_item_is_rejected(tree, name, field):
+    certificate = json.loads((tree / "in" / OF_FALLOFF[name]).read_text())
+    item = certificate[field][0]
+    false = {"at": {"1": {**item["at"]["1"], "low": "1000000"}}} if field == "witnesses" else {"high": "1/1000000"}
+    for changes in (false, {"verdicts": None}, {next(iter(false)): 5}):
+        certificate[field][0] = {**item, **changes}
+        (tree / "in" / "forged.json").write_text(json.dumps(certificate))
+        run = start(tree, CHEMCERT.format(name), "forged.json", "falloff.txt", *FILES[1:])
+        assert run.returncode == 1 and "REJECTED" in run.stdout and "OK" not in run.stdout and "INTERNAL" not in run.stderr, run
 
 
 @pytest.mark.parametrize("package, name", [("numpy", "vign1 frame"), ("numpy", "rhfnband"), ("numpy", "rhfhcp"), ("ruamel/yaml", "check")])
