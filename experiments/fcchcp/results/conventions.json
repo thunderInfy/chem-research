@@ -1,0 +1,30 @@
+{
+ "hcp: largest |v_atom(G) - frozen fcc formula|, Ry bohr^3": 7.105427357601002e-15,
+ "hcp: V_0": 0.0,
+ "hcp: rho_0 / N": 2.0,
+ "hcp: volume per atom": 101.30600000000005,
+ "hcp: kappa * volume / 8 pi": 1.0,
+ "fcc3: largest |v_atom(G) - frozen fcc formula|, Ry bohr^3": 3.552713678800501e-15,
+ "fcc3: V_0": 0.0,
+ "fcc3: rho_0 / N": 2.0,
+ "fcc3: volume per atom": 101.30599999999998,
+ "fcc3: kappa * volume / 8 pi": 0.9999999999999999,
+ "fcc1: largest |v_atom(G) - frozen fcc formula|, Ry bohr^3": 3.552713678800501e-15,
+ "fcc1: V_0": 0.0,
+ "fcc1: rho_0 / N": 2.0,
+ "fcc1: volume per atom": 101.30600000000005,
+ "fcc1: kappa * volume / 8 pi": 1.0,
+ "frozen fcc: V_0": 0.0,
+ "frozen fcc: kappa * unit * volume / 8 pi": 1.0,
+ "lowest level at Gamma, frozen path minus ours, Ry": -6.938893903907228e-16,
+ "DFTK psp G = 0 constant per atom, Ry, fcc and hcp": [
+  -0.00013679334422817303,
+  -0.000136793344228173
+ ],
+ "DFTK Ewald per atom, Ry, fcc and hcp": [
+  -2.478303823845294,
+  -2.4782056328303574
+ ],
+ "hcp 4x4x3 300: ours minus DFTK, micro-Ry per atom": -1.0626166613292298e-05,
+ "fcc1 4x4x4 300: ours minus DFTK, micro-Ry per atom": -9.00506336165563e-05
+}
