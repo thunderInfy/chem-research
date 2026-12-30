@@ -1,34 +1,161 @@
-# Prior art for certified total energies
+# Prior art for our proven energies
 
-2026-12-28. [rhf-local-psp.md](rhf-local-psp.md) ("our result") encloses the energy per cell of an infinite crystal in one model. This note
-lists what others have done that is close, and what we may say about it. All searching and reading was done on 28 December 2026.
+28 and 30 December 2026. For three results of ours this note names the closest published work, what it proves and what it takes away from us. On 30 December we searched
+for work that would break our claims, not for support. A: the energy per cell of a helium crystal ([rhf-local-psp.md](rhf-local-psp.md), [nband-zone.md](nband-zone.md)). B: the well depth of H₂
+([h2-well-depth.md](h2-well-depth.md)). C: atoms and molecules with two electrons at fixed nuclei ([two-electron-helium.md](two-electron-helium.md), [h2-exact.md](h2-exact.md), [hehp-exact.md](hehp-exact.md)).
 
 **Answer.**
 
-- We may not claim a certified reduced Hartree–Fock (rHF) crystal energy with the basis limit and rounding included as ours. Wang and Yang (2026)
-  report one for a silicon model on a fixed set of k-points, with an interval about as wide as ours, and their checkers are proved correct in Lean.
-- What we found nowhere is a bound on the **k-grid error** joined to the other error parts. Wang and Yang (2026) say in their paper that they do not bound it. That is the
-  part of our result we can point at, in the words of section 4.
-- Janes and Rendell (2011), now read in full, matters less: it bounds the numerical error of a Hartree–Fock energy of molecules, for given orbitals in a fixed basis (section 3). Section 5 lists what is unread.
+- **C, helium: our interval has been beaten, and it was before we computed ours.** Shelley, Yang and Tartakovsky (November 2026) prove −2.903724674 < E(He) < −2.903724372 Ha, about 120 times narrower than ours, by the same inequality with the same separator,
+  in exact arithmetic, with public code. We may claim nothing for helium. For Li⁺, HeH⁺ and H₂ we found no interval with controlled rounding.
+- **A: we found nobody with all four error parts, nor with the other three for a potential that is not self-consistent.** Wang and Yang (2026) have three of the four, checked in Lean, and are stronger than we are in everything but the k-grid. A newer version of their paper, dated 22 December,
+  still says that the k-grid error is not bounded. The mechanism of our k-grid bound is Gontier and Lahbabi's (2016).
+- **B: lower bounds for the curve of H₂ were published in 1967**, at eight distances, by Jennings, who also says how an upper bound on a well depth would follow. They are about 160 times wider than ours at R = 1.4, stop at those distances, and their rounding is not controlled.
+  The concavity we use was proved for atoms in the 1970s. We found no earlier proven bound on the well depth from above that is near the true value.
 
 **Words.** *rHF*: Hartree–Fock without exchange, which is Kohn–Sham with the exchange-correlation (xc) term set to zero. *Basis*: the error of a finite
 set of plane waves or Gaussians. *k-grid*: the error of replacing the integral over the Brillouin zone by a finite sum. *SCF*: the error of stopping
-the self-consistency loop. *Rounding*: floating-point error, including that of the eigenvalue solver. *Γ*: the single k-point 0. 1 Ha = 2 Ry.
+the self-consistency loop. *Rounding*: floating-point error, including that of the eigenvalue solver. *Γ*: the single k-point 0. *D_e*: energy of two H atoms minus the lowest energy of H₂ with fixed nuclei. 1 Ha = 2 Ry.
 
-Labels: **[theirs]** the source says it; **[ours]** we infer it from the source and may be wrong.
+Labels: **[theirs]** the source says it; **[ours]** we infer it from the source and may be wrong. "Rigorous in principle" means: the formula is a proven bound, but it was evaluated in ordinary floating-point numbers.
 
-## 1. The table
+## 1. The closest work
+
+### A. Energy per cell of an infinite crystal
+
+Ours: rHF, helium with a published local pseudopotential, three dimensions, all four parts bounded.
+fcc: −1.40586310 ≤ E ≤ −1.40535577 Ry per cell, width 2.54e-4 Ha. hcp: −2.811899865 ≤ E ≤ −2.811314105 Ry per cell of two atoms, width 2.93e-4 Ha. Checker and certificates are public; the proofs are on paper.
+
+| Work, and what we read | What it proves | Basis / k-grid / SCF / rounding; width; code or proof | Ours adds | It has, we lack |
+|---|---|---|---|---|
+| **Wang and Yang (2026)**, [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284): in full. The [102-page version of 22 December](https://smu-diga.github.io/formal-in-silico-programme/assets/paper.pdf) on their programme page: the passages on rHF, energies and the k-grid only | rHF silicon with a model potential, 3D: the infimum of the discrete energy over all finite plane-wave sets | yes / **no [theirs]**, fixed k-points / yes / yes; 2.2e-4 Ha; checker proved in Lean; code and certificates not released | the k-grid; a published pseudopotential; the numbers can be inspected | machine-checked proofs; 8 electrons per cell; LDA and nonlocal potentials for the discrete model (silicon per cell to 8.1e-8 Ha); band gaps over the whole zone |
+| **Gontier and Lahbabi (2016)**, [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316): in full | rHF insulators, 3D: the k-grid error of energy and density falls like e^(−αL) | no / **yes** / self-consistent model, but no error of a stopped loop / no; no certified number | a number, and the other three parts; the gap is proved, not assumed | a theorem for every rHF insulator, and the exponential rate |
+| **Bordignon et al. (2025)**, [arXiv 2409.11769v2](https://arxiv.org/abs/2409.11769): nearly in full | convex mean-field models, periodic: how far a computed energy lies above the minimum | yes, given a bound on the gap / no [theirs] / yes / no; bound over error 1.07 for silicon | the k-grid; rounding; a proven lower bound for the empty levels | a method near to what plane-wave codes do, far tighter on basis and SCF |
+| **Herbst, Levitt and Cancès (2020)**, [arXiv 2004.13549v2](https://arxiv.org/abs/2004.13549): in full | band energies of silicon in a given potential | yes, with one exception / no / no / yes, interval arithmetic; no total energy | total energy; k-grid; SCF | silicon, and very narrow bounds on bands |
+| **McBee (2026)**, [doi 10.5281/zenodo.25645594](https://doi.org/10.5281/zenodo.25645594): abstract only | uniform electron gas at r_s = 1, true Coulomb repulsion, infinite system: energy per electron in [0.20517908, 0.64678528] Ha | — / — (the infinite limit is taken) / — / exact rationals; 0.44 Ha | a crystal, with basis and SCF errors; a far smaller width | the exact repulsion of electrons instead of a mean field |
+
+Nothing we found treats the four parts together, in one dimension either. In 1D, Wang and Yang prove that the limit of the cutoff is the energy of the continuum model, for a fixed grid of k-points.
+We also found no energy with basis, k-grid and rounding bounded for a *given* potential.
+
+### B. Well depth of H₂ over all distances
+
+Ours: 0.174473699 ≤ D_e ≤ 0.174763064 Ha, width 0.29 mHa, from a proven lower bound on the curve for every R > 0.
+
+| Work, and what we read | What it proves | Range of R; width; rounding; code | Ours adds | It has, we lack |
+|---|---|---|---|---|
+| **Jennings (1967)**, [doi 10.1063/1.1841057](https://doi.org/10.1063/1.1841057), J. Chem. Phys. 46, 2442: in full (2 pages) | lower bounds for the energy of H₂, and of He₂²⁺, by Miller's method | **eight distances**, 0.6 to 4 bohr. At 1.4: −1.214 below, −1.1745 above, a gap of 39 mHa. Rigorous in principle; approximate H₂⁺ functions, integrals to about three digits | all R, not eight points; 160 times narrower at 1.4; rounding; a bound on D_e as a statement | the excited state of He₂²⁺. For it Jennings writes: "We could obtain an upper bound to D_e for the excited state but the accuracy of the lower bound does not warrant it." (p. 2443) |
+| **Rebane (1973)** and **Narnhofer and Thirring (1975)**: citation only, in Lieb and Simon (1977), who credit them | the ground-state energy of *atoms*, suitably scaled, is concave in the nuclear charge | — ; no numbers known to us | the same argument for the distance of two nuclei, turned into bounds with numbers | priority for the idea |
+| **Goel (2026)**, [Hexagon 2612.07196v1](https://hexagonmath.org/2612.07196): section 2 up to theorem 2.1, the rest by keyword | electrons and moving nuclei in a volume V: at fixed entropy E V^(1/3) is concave in V^(−1/3), and two known states bound what lies between | every V; not a potential curve; no certified number | fixed nuclei; certified numbers | temperature, relativity, matter in bulk |
+| **Hofacker (2026)**, [arXiv 2610.34480](https://arxiv.org/abs/2610.34480): in part | a lower bound for the energy of any molecule, the same for all positions of the nuclei (their eq. 25) | **all R**, but very weak; analytic | a bound near the true curve | any molecule |
+
+Two consequences. (i) *Some* finite upper bound on D_e over all R follows from Hofacker's bound, and from older proofs of the stability of matter [ours]. So we may not write that there was none, only that we found none near the true value.
+(ii) Jennings' eight values suggest D_e ≲ 0.214 Ha, but without a bound between the points this proves nothing [ours].
+
+The pieces of our proof. *Concavity of R²E(R)*: we found it stated for no molecule, but it is the known argument, and we claim no priority. *Temple's inequality weighted with r₁₂, or with the repulsion weakened to s/r₁₂*: we found neither for two electrons. Near to it are the projection method of Thirring's school,
+which also uses r₁₂ as the inverse of the repulsion (Richard, Fröhlich, Graf and Seifert 1993, [arXiv nucl-th/9305013](https://arxiv.org/abs/nucl-th/9305013), read; it proves that H₂ with moving nuclei is stable), and a Cauchy–Schwarz inequality weighted with a distance in Shelley et al. (2026).
+
+### C. Two electrons at fixed nuclei
+
+Ours, in Ha, rounding controlled by exact rational and ball arithmetic:
+
+| | interval | width |
+|---|---|---|
+| He | −2.903759580 ≤ E ≤ −2.903724105 | 0.036 mHa |
+| Li⁺ | −7.279935371 ≤ E ≤ −7.279913170 | 0.023 mHa |
+| H₂, R = 1.4 | −1.174714099 ≤ E ≤ −1.174473699 | 0.24 mHa |
+| HeH⁺, R = 1.46 | −2.979001498 ≤ E ≤ −2.978704196 | 0.30 mHa |
+
+| Work, and what we read | What it proves | Width; rounding; code | Ours adds | It has, we lack |
+|---|---|---|---|---|
+| **Shelley, Yang and Tartakovsky (2026)**, "Sharp Ionization Bounds for Helium and Lithium", [Hexagon 2611.00325v1](https://hexagonmath.org/2611.00325): pp. 1–4, sections 5 and 6, parts of appendices B and E. Code: [doi 10.5281/zenodo.24130570](https://doi.org/10.5281/zenodo.24130570), 1.1 GB, not run | lemma 5.3: −2.903724674 < E(He) < −2.903724372. Also lower bounds for three electrons, and that He binds at most 2 and Li at most 4 electrons | **3.0e-7 Ha**, against our 3.55e-5. Temple with the separator −5/2, which is our −5Z²/8; 372 coefficients, exact rational integrals. No proof assistant; drafted by AI models; we saw no peer review. Some of their other results use floating point under stated assumptions | nothing for He but a second, independent program that runs in 1.5 s. Li⁺, H₂ and HeH⁺, which they do not treat | the width; three electrons (−7.493955380 < E(Li)); sharp electron counts |
+| **Bazley (1960)**, [doi 10.1103/PhysRev.120.144](https://doi.org/10.1103/PhysRev.120.144): abstract, and as quoted by Liang (2026) | lower bounds for He: −3.0637 for the ground state, −2.1655 for the next, and with these −2.9037474 from Temple | 2.3e-5 Ha below the true value; ours is 3.5e-5 below. Not certified | rounding | a tighter lower bound in 1960, and a better separator |
+| **Kinoshita (1959)**, [doi 10.1103/PhysRev.115.366](https://doi.org/10.1103/PhysRev.115.366): abstract | He: −2.9037467 from below | 2.2e-5 Ha below. Not certified | rounding | a tighter lower bound in 1959 |
+| **Porras, Feldmann and King (1999)**, Int. J. Quantum Chem. 71, 455: equation 1, as recorded in [two-electron-scoping.md](two-electron-scoping.md) | quote as the best Temple bound for He −2.90372437703413 | about 1e-14 Ha below the published energy. Not certified | rounding | about nine more digits |
+| **Nakashima and Nakatsuji (2008)**, Phys. Rev. Lett. 101, 240406: read | Temple-type lower bound for He with very many digits | separator not proven, rounding not controlled | proven separator; rounding | far more digits |
+| **Pollak and Martinazzo (2021)**, [doi 10.1021/acs.jctc.0c01301](https://doi.org/10.1021/acs.jctc.0c01301) (introduction, section 2), [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018) (read) | lower bounds tighter than Temple's from the same data | bound holds under a condition; rounding not controlled | proven conditions; rounding | better convergence |
+| **Jennings (1967)**, see B | H₂ and He₂²⁺ | 39 mHa at R = 1.4; not certified | 160 times narrower; rounding | eight distances with one method |
+| **Liu (2026)**, [arXiv 2608.25760](https://arxiv.org/abs/2608.25760): introduction, sections 2, 3 and 11 | H₂⁺ and linear H₃²⁺, one electron | width below 1.5e-50 for H₂⁺; interval arithmetic | the second electron | far more digits |
+
+The oldest works answer the question on width: with Temple's inequality helium reached 2e-5 Ha in 1959 and about 1e-14 Ha by 1999, and what was missing was certified arithmetic. That gap was closed for helium by Shelley et al. (2026).
+A Lean proof of a bound for helium-like ions also exists as a [pull request](https://github.com/facebookresearch/atlas-lean/pull/59195) of 18 December 2026 (page read). It drops the repulsion, so it gives about −4 Ha for He [ours].
+
+## 2. What we may write
+
+**A.**
+
+> In what we read (searches of 28 and 30 December 2026), we found no earlier enclosure of the energy per cell of an infinite crystal that covers the k-grid error together
+> with basis truncation, self-consistency and rounding. The closest work is Wang and Yang (2026), whose machine-checked interval for a reduced Hartree–Fock
+> silicon model covers the basis limit, self-consistency and rounding, for a model potential on a fixed set of k-points; they state that the k-grid error is not bounded.
+
+The two sentences belong together; the first alone would hide the nearest work. A paper should also say that the model is rHF for wide-gap crystals of helium, and that the exponential k-grid bound goes back to Gontier and Lahbabi (2016).
+Do not write "at Γ" or "at zero temperature" as a statement of Wang and Yang: we infer both.
+
+**B.**
+
+> In what we read (searches of 30 December 2026), we found no earlier proven upper bound on the well depth of H₂ that is close to its true value. Jennings (1967) computed lower bounds for the energy at eight distances, without control
+> of rounding and with a gap of about 39 mHa at R = 1.4. The concavity we use is a known scaling argument (Rebane 1973; Narnhofer and Thirring 1975; Goel 2026).
+
+Rebane and Narnhofer–Thirring are cited here through Lieb and Simon (1977) until somebody has read them.
+
+**C.**
+
+> For helium a certified interval about 120 times narrower than ours was published before (Shelley, Yang and Tartakovsky 2026). For Li⁺, H₂ and HeH⁺ we found no interval with controlled rounding in what we read; lower bounds
+> without such control exist, for H₂ since at least 1967 (Jennings).
+
+What we may **not** say:
+
+- "new", "first" or "only", for any of the three;
+- anything about precedent for the helium atom, except that others were better;
+- that ours is the only certified crystal energy, or the only one with the basis limit included;
+- that we are more accurate than Wang and Yang (2026), or more trustworthy: their proofs are formally checked and ours are not;
+- that the exponential k-grid bound, the concavity or Temple's inequality is our idea;
+- that no lower bound for the H₂ curve, or no upper bound on D_e, existed before;
+- anything about precedent for real materials, or for Kohn–Sham with xc, where our result says nothing.
+
+## 3. Unread, and what could change the conclusion
+
+Most important first. "Not obtained" means we found no free copy.
+
+For A:
+
+1. **The certificates and Lean statements behind claims C29–C33 of Wang and Yang.** Announced for release, not public on 30 December as far as we could see. They would settle the k-points, the temperature and the value of the energy. The k-grid is on the authors' work list, and
+   their paper changes every few weeks: look again before any paper of ours. Of the version of 22 December we have read only the passages named above.
+2. Janes and Rendell (2008), Gaussian integrals with intervals, [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and (2013), global optimisation of closed-shell Hartree–Fock, J. Global Optim. 56, 537,
+   [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5) (abstract read). Not obtained. The second may enclose the self-consistent energy of a molecule in a fixed basis; not crystals. Related: Lavor, Liberti, Maculan and Nascimento, EPL 77, 50006 (2007), a search hit.
+3. McBee (2026), the full text behind the two electron-gas records, the second being [doi 10.5281/zenodo.25645630](https://doi.org/10.5281/zenodo.25645630).
+4. Read only by keyword, so a remark could have escaped us: [arXiv 2111.01470](https://arxiv.org/abs/2111.01470) (practical error estimates; it says of a bound "This bound is not guaranteed", and keeps the k-grid fixed);
+   [arXiv 2410.04943](https://arxiv.org/abs/2410.04943) (guaranteed bounds for linear problems with atomic orbitals, e.g. H₂⁺; nonlinear Hartree–Fock is left to later work);
+   [arXiv 2104.09575](https://arxiv.org/abs/2104.09575) (spectra of periodic operators with error control, linear, no energy); [arXiv 2511.06957](https://arxiv.org/abs/2511.06957) (convergence of a regularised Kohn–Sham scheme).
+5. Cancès, Chakir and Maday (2012), [arXiv 1003.1612](https://arxiv.org/abs/1003.1612): abstract, and a search for words. A priori error estimates for plane waves; the abstract speaks of "large enough energy cut-offs", and we saw no computed constant and no k-grid.
+6. Dusson and Maday (2017), IMA J. Numer. Anal., and Maday and Turinici (2003), Numer. Math. 94, 739: not obtained. Cancès, Levitt and Thomas, [arXiv 2506.09595](https://arxiv.org/abs/2506.09595): abstract only.
+   The journal version of Chaykin et al., [doi 10.1021/acs.jctc.0c00497](https://doi.org/10.1021/acs.jctc.0c00497).
+
+For B:
+
+1. **T. K. Rebane, Opt. Spektrosk. 34, 846 (1973)** (English edition p. 488), **H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975)**, and **W. Thirring, Acta Phys. Austriaca Suppl. XIV, 631 (1975)**. Not obtained. Any of them may state the concavity for molecules too.
+2. W. H. Miller, J. Chem. Phys. 42, 4305 (1965), the method behind Jennings (1967), and papers citing Jennings. A later one may cover a whole range of R.
+3. P. G. Mezey, [doi 10.1002/qua.560220111](https://doi.org/10.1002/qua.560220111); J. D. Morgan and B. Simon (1980), [doi 10.1002/qua.560170609](https://doi.org/10.1002/qua.560170609); and [doi 10.1007/BF00533433](https://doi.org/10.1007/BF00533433): seen as search hits.
+4. R. F. Borkman and R. G. Parr, J. Chem. Phys. 48, 1116 (1968): abstract only. M. Seifert, diploma thesis, ETH Zürich (about 1993), on the stability of H₂: citation only.
+
+For C:
+
+1. **The Zenodo record of Shelley et al.** We checked the last step of lemma 5.3 by hand, not their integrals. Whoever wants to cite their number as proven should run their checker.
+2. N. W. Bazley and D. W. Fox, Int. J. Quantum Chem. 3, 587 (1969), [doi 10.1002/qua.560030506](https://doi.org/10.1002/qua.560030506); C. M. Rosenthal (1968), [doi 10.1002/qua.560020718](https://doi.org/10.1002/qua.560020718) (abstract: H₂⁺ and He);
+   M. Walmsley and C. A. Coulson, Math. Proc. Camb. Phil. Soc., on lower bounds for helium; J. Goodisman, J. Chem. Phys. 47, 5247 (1967). Not obtained. They could hold narrower uncertified bounds for H₂ than Jennings'.
+3. A. Lüchow and H. Kleindienst (1994), and H. Kleindienst and M. De Groot (1992), [doi 10.1002/qua.560440105](https://doi.org/10.1002/qua.560440105): Lehmann bounds with up to 920 functions, by citation and title. Bazley (1960) and Kinoshita (1959) beyond the abstracts.
+
+## 4. The wider table for crystals and mean-field models
 
 "—" means the question does not arise. Our own result is the first row, for comparison.
 
 | Work | Model | What is bounded | Basis | k-grid | SCF | Rounding | Largest system | How we read it |
 |---|---|---|---|---|---|---|---|---|
 | Our result, rhf-local-psp.md | rHF, published local pseudopotential, 3D crystal | energy per cell, both sides, width 2.54e-4 Ha | yes | yes | yes | yes, but the checker itself is not formally verified | fcc He, 1 atom, 2 electrons per cell | — |
-| Wang and Yang (2026), [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284), the rHF claims C29–C33 | rHF, model local pseudopotential, 3D | infimum of the discrete energy over all finite plane-wave sets, both sides, width 2.2e-4 Ha | yes | no [theirs]; fixed k-points, Γ only [ours] | yes | yes, checker proved in Lean | fcc Si, 411 plane waves | in full; proofs and data not released |
+| Wang and Yang (2026), [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284), the rHF claims C29–C33 | rHF, model local pseudopotential, 3D | infimum of the discrete energy over all finite plane-wave sets, both sides, width 2.2e-4 Ha | yes | no [theirs]; fixed k-points, Γ only [ours] | yes | yes, checker proved in Lean | fcc Si, 411 plane waves | in full; proofs and data not released; for the version of 22 December see section 5 |
 | same, claims W80–W89 | LDA, published nonlocal pseudopotential | energy per cell of a self-consistent solution of the discrete model, width 8.0e-8 Ha | no | no [theirs], fixed 8×8×8 mesh | yes, the solution is only locally unique | yes, same | fcc Si, cutoff about 10 Ha | in full, as above |
 | same, claims C02, C09 | rHF in one dimension | energy with the cutoff limit | yes | no, fixed grid | yes | yes, same | 1D model | in full, as above |
 | Bordignon et al. (2025), [arXiv 2409.11769v2](https://arxiv.org/abs/2409.11769), [doi 10.1137/25M1735676](https://doi.org/10.1137/25M1735676) | convex mean-field models, rHF among them; periodic | distance from a computed energy to the minimum | yes, given a bound on the gap | no | yes | no | Si (xc potential frozen), 8 k-points; HF molecule in a box | nearly in full, with appendices A and B |
-| Gontier and Lahbabi (2016), [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316) | rHF, 3D insulators | k-grid error of energy and density | no | yes, exponential rate; constants see section 3 | — | no | theorem, no certified number | sections 1–4 and 6, and 5 up to Lemma 5.5 |
+| Gontier and Lahbabi (2016), [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316) | rHF, 3D insulators | k-grid error of energy and density | no | yes, exponential rate; constants see section 5 | — | no | theorem, no certified number | in full |
 | Cancès et al. (2020), [arXiv 1805.07144v2](https://arxiv.org/abs/1805.07144) | given potential, metals | k-grid and smearing error | no | yes, constants exist but are not computed | — | no | theorem and float tests | in part |
 | Herbst, Levitt and Cancès (2020), [arXiv 2004.13549v2](https://arxiv.org/abs/2004.13549) | given potential, not self-consistent | band energies | yes; the bound on the gap assumes exact arithmetic inside the basis | no | no | yes, interval arithmetic, with that exception | Si, one cell | in full |
 | Dusson et al. (2023), [arXiv 2008.10871](https://arxiv.org/abs/2008.10871) | linear periodic operators | eigenvalues, by a Feshbach–Schur map | yes, constants not explicit | — | — | no | theory and float tests | in part |
@@ -41,12 +168,21 @@ Labels: **[theirs]** the source says it; **[ours]** we infer it from the source 
 | Gallistl et al. (2024), [arXiv 2402.06311](https://arxiv.org/abs/2402.06311) | Gross–Pitaevskii | ground-state energy, lower bound | yes | — | not known to us | not known to us | not an electron system | abstract only |
 | Hoang, Plum and Wieners (2009), [doi 10.1007/s00033-008-8021-2](https://doi.org/10.1007/s00033-008-8021-2) | photonic crystal, linear | a band gap over the whole zone, computer-assisted; no integral over the zone | yes [ours] | yes, for the gap: finite grid and perturbation | — | yes [ours] | not noted | abstract and slides |
 
-## 2. The closest works
+## 5. The closest works on crystals, in detail
 
 ### Wang and Yang (2026), "Machine-Checked Triple Correctness of Scientific Simulations"
 
 We read all 95 pages of version 1, main text and appendices, as text extracted from the PDF; of the figures we read only captions and labels. We also read the parts of
-their [programme page](https://smu-diga.github.io/formal-in-silico-programme/) that concern rHF. Page numbers are those of the PDF.
+their [programme page](https://smu-diga.github.io/formal-in-silico-programme/) that concern rHF. Page numbers are those of the PDF of version 1.
+
+**The version of 22 December 2026.** arXiv still had version 1 on 30 December, but the programme page serves a [PDF of 102 pages](https://smu-diga.github.io/formal-in-silico-programme/assets/paper.pdf) made on 22 December. We searched it for the words on the
+Brillouin zone, energies and rHF, and read those passages. What matters here:
+
+- The k-grid is still "not bounded by our three-dimensional certificates" (p. 89), and is still on the list of open obligations (p. 31).
+- The interval of claims C29–C33 is unchanged, 2.2e-4 Ha (pp. 14, 26, 52, 64). That the limit over all plane-wave sets is the energy of the continuum model "is proved on paper only (C39, T1)" (p. 64). Version 1 did not say so.
+- Their rHF silicon model "turned out to have no gap over the Brillouin zone in floating point" (p. 52). A k-grid bound like ours needs a gap, so it would not apply to that model [ours].
+- For the discrete LDA model they now give the energy of silicon, with the Ewald term, per cell: [−7.928721861, −7.928721780] Ha (p. 54), on the fixed 8×8×8 mesh.
+- The audit quoted below is qualified: of the 33 runs outside the intervals, 24 are within the programs' own tolerance under one reading of it and 11 under another (p. 59).
 
 **k-grid: not bounded, in their own words.** Appendix R, p. 82: "the error of Brillouin-zone quadrature (Cancès et al., 2020), the k-mesh part of the discretisation, is not bounded
 by our three-dimensional certificates, which certify the problem on a fixed mesh." The rest of the paper agrees with this:
@@ -69,8 +205,8 @@ None of these places gives the k-points, the temperature, the value of the energ
 - *k-points: Γ only [ours].* Every other result for 411 plane waves is at Γ, and table 13 (p. 92) says "Γ, up to 411 plane waves"; the runs on k-meshes use other sizes.
 - *Temperature: zero [ours].* The words are "ground-state energy", and the same model is also certified at zero temperature with 411 plane waves (p. 49).
 - *Infimum of what.* Of the "discrete energy", not of a free energy, which the paper names as such elsewhere.
-- *Is it the continuum energy?* In one dimension they prove that the infimum over cutoffs "equals the continuum infimum" (p. 41), for a model written in Fourier space. In three dimensions they say "continuum", but state no such theorem
-  for the energy. Either way "continuum" means no cutoff, at the same k-points.
+- *Is it the continuum energy?* In one dimension they prove that the infimum over cutoffs "equals the continuum infimum" (p. 41), for a model written in Fourier space. In three dimensions version 1 says "continuum" but states no such theorem
+  for the energy; the later version has it on paper. Either way "continuum" means no cutoff, at the same k-points.
 
 **DFTK in their audit.** They ran ABINIT, Quantum ESPRESSO and DFTK 0.8.0 on four discrete problems with "every numerical setting at the program defaults or as in the official tutorials", and "all 33 such runs that gave numbers are outside" (p. 11).
 A run counts as outside if any of its plane-wave counts, eigenvalues, gap or energies leaves a very narrow interval, "with no tolerance"; they give no cause specific to DFTK, and with aligned inputs the codes agree with
@@ -88,7 +224,7 @@ This does not affect section 8 of [rhf-local-psp.md](rhf-local-psp.md) [ours]: o
 
 - the step from a finite k-grid to the infinite crystal;
 - a published pseudopotential, with its endless Fourier series, in an energy bound that includes the basis limit;
-- the energy interval itself is written down, and its certificate can be inspected. Their code and data are announced for release "upon publication", at https://github.com/SMU-DIGA/formal-in-silico; that address gave "not found" on 28 December.
+- the energy interval itself is written down, and its certificate can be inspected. Their code and data are announced for release "upon publication", at https://github.com/SMU-DIGA/formal-in-silico; that address gave "not found" on 28 and 30 December.
 
 **Fairness.** Our crystal is easy: one occupied band, a wide gap, two electrons, no xc. Our k-grid bound needs that gap. The widths, 2.2e-4 and 2.54e-4 Ha,
 are for different models and do not rank the methods. For LDA their continuum argument does not close, as they say themselves, and ours would not even
@@ -120,8 +256,9 @@ apart. The mechanism of our k-grid bound, equation (4) of [rhf-kgrid-3d.md](rhf-
 
 **They do, we do not:** a general theorem for every rHF insulator, with an exponential rate, for energy and density.
 
-**We do, they do not:** a number. Their constants for a linear problem are explicit (they call them "very crude"); for the self-consistent problem the text we
-read says only that they do not depend on the grid. The gap is a hypothesis there and is proved in ours. Basis and rounding are not treated.
+**We do, they do not:** a number. We have now read the paper in full. For a linear problem (section 5) every constant has a formula in the size of the potential, the gap and the Fermi level; they call them "very crude". For the self-consistent
+problem (section 6) the bound C e^(−αL) holds only from some grid size on. That size comes from a convergence proved in an earlier paper without a rate one could compute, and C depends on the exact self-consistent potential and
+its gap, which are not known [ours]. So the theorem gives no number for a given grid. Their numerical section uses ordinary floating point. The gap is a hypothesis there and is proved in ours. Basis and rounding are not treated.
 
 ### Liu (2026), one-electron molecules in the whole space
 
@@ -133,7 +270,7 @@ eigenvalue of a Coulomb-singular Schrödinger operator on R3 has been reported."
 **We do, it does not:** a self-consistent field with more than one electron, and a crystal. Section 11 says that its integrals do not carry over "to an
 electron–electron term".
 
-## 3. The five questions
+## 6. Further questions on mean-field models
 
 1. **Bounds for total energies.** The rows above. With all constants known, and self-consistency included, we found Wang and Yang (2026) and Bordignon et al. (2025).
    Neither bounds the k-grid error.
@@ -141,7 +278,7 @@ electron–electron term".
    prove that constants exist.
 3. **Computer-assisted proofs and lower bounds.** Rounding is included in Wang and Yang (2026), Liu (2026), Chaykin et al. (2016), and, with the exception in the
    table, Herbst, Levitt and Cancès (2020). Chaykin et al. (2016) say in section 1 that "All rounding errors" are taken into account; their number is a bound for the RDM
-   relaxation in a finite set of orbitals, not for the molecule. Older Temple bounds for helium, such as Bazley (1960), we know only as cited by Liu (2026). Fefferman and
+   relaxation in a finite set of orbitals, not for the molecule. For helium see table C. Fefferman and
    de la Llave (1986) and Fefferman and Seco used interval arithmetic for questions about atoms and the stability of matter; unread.
 4. **Janes and Rendell (2011).** The title is "Placing Rigorous Bounds on Numerical Errors in Hartree–Fock Energy Computations", by Pete P. Janes and Alistair P. Rendell, J. Chem. Theory
    Comput. 7(6), 1631–1639. We have read it in full. It bounds the total energy of closed-shell molecules, exchange included, in a Gaussian basis. Interval arithmetic covers the one- and two-electron
@@ -156,45 +293,10 @@ electron–electron term".
    functional theory in Lean, with no energies (abstract and start of the introduction). We also saw a partly formal proof on the Lieb–Oxford bound, [arXiv 2612.12980](https://arxiv.org/abs/2612.12980),
    and two GitHub repositories with Lean proofs about Hartree–Fock kinetic energies (`CXY-one/hf-kinetic`, `hyperammonemia/hartree-fock-kinetic-witness`), as search hits only. We found nothing in Coq or Isabelle.
 
-## 4. What we may say
+## 7. The searches
 
-The sentence:
-
-> In what we read (searches of 28 December 2026), we found no earlier enclosure of the energy per cell of an infinite crystal that covers the k-grid error together
-> with basis truncation, self-consistency and rounding. The closest work is Wang and Yang (2026), whose machine-checked interval for a reduced Hartree–Fock
-> silicon model covers the basis limit, self-consistency and rounding, for a model potential on a fixed set of k-points; they state that the k-grid error is not bounded.
-
-The words on the k-grid rest on their p. 82, quoted in section 2. Do not write "at Γ" or "at zero temperature" as their statement: we infer both.
-
-The two sentences belong together. The first alone would hide the nearest work. A paper should also say that the model is rHF for a wide-gap crystal with one occupied band.
-
-What we may **not** say:
-
-- that ours is the only certified crystal energy, or the only one with the basis limit included;
-- that we are more accurate than Wang and Yang (2026), or more trustworthy: their proofs are formally checked and ours are not;
-- that the exponential k-grid bound is our idea;
-- anything about precedent for real materials, or for Kohn–Sham with xc, where our result says nothing;
-- "new" or "first".
-
-## 5. Unread, and what could change the conclusion
-
-Most important first.
-
-1. **The certificates and Lean statements behind C29–C33.** Not released. They would settle the k-points, the temperature, the value of the energy and what "continuum" means there. The k-grid is settled for version 1 of the
-   paper, but it is on the authors' work list, so a later version could bound it. Look again before any paper.
-2. **Two companions of Janes and Rendell (2011)**: Gaussian integrals with intervals (2008), [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and global optimisation of closed-shell
-   Hartree–Fock (2013), [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5). The second is probably the publication announced in 2011 [ours]. It could matter for "self-consistency", but hardly for crystals.
-3. **Gontier and Lahbabi (2016), section 5 after Lemma 5.5.** The self-consistent constants might be more explicit than we say.
-4. **Lower bounds for few-electron atoms**, for example [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018), and Bazley (1960). These concern the full Schrödinger equation, not crystals.
-5. The journal version of Chaykin et al., [doi 10.1021/acs.jctc.0c00497](https://doi.org/10.1021/acs.jctc.0c00497).
-6. Seen only as search hits or abstracts: [arXiv 2511.06957](https://arxiv.org/abs/2511.06957) and [arXiv 2410.04943](https://arxiv.org/abs/2410.04943), which cite Bordignon et al. (2025);
-   [arXiv 2111.01470](https://arxiv.org/abs/2111.01470); [arXiv 2104.09575](https://arxiv.org/abs/2104.09575); McBee (2026, Zenodo), an enclosure for the 8×8 Hubbard model; Dusson and Maday (2017); Maday and Turinici (2003).
-   Wang and Yang (2026) also cite Cancès, Chakir and Maday (2012) and Cancès et al. (2017), unread too. They cite nothing on k-grid bounds beyond Cancès et al. (2020), which is in the table.
-
-## 6. The searches
-
-All on 28 December 2026. Papers citing [arXiv 2409.11769](https://arxiv.org/abs/2409.11769) were also looked up on Semantic Scholar: three hits, one unrelated. Wang and Yang (2026) was not among them, so that index
-lags. We did not search MathSciNet, zbMATH, Web of Science or theses, nor in any language but English.
+**28 December 2026** (crystals and mean-field models). Papers citing [arXiv 2409.11769](https://arxiv.org/abs/2409.11769) were also looked up on Semantic Scholar: three hits, one unrelated. Wang and Yang (2026) was not among them, so that index
+lags. We did not search MathSciNet, zbMATH, Web of Science or theses, nor, on that day, in any language but English.
 
 Web search:
 
@@ -222,4 +324,32 @@ A second search service:
 19. Janes Rendell "Placing Rigorous Bounds on Numerical Errors in Hartree-Fock Energy Computations" full text pdf thesis ANU
 20. Janes thesis Australian National University rigorous error bounds Hartree-Fock interval arithmetic electronic structure pdf open access
 
-Some entries of the table (Dusson, Veeraraghavan, Gallistl, Hoang, Cancès) come from the reading for earlier notes: [dft-scoping.md](dft-scoping.md), [rhf-1d.md](rhf-1d.md), [rhf-kgrid-1d.md](rhf-kgrid-1d.md).
+Some entries of the table in section 4 (Dusson, Veeraraghavan, Gallistl, Hoang, Cancès) come from the reading for earlier notes: [dft-scoping.md](dft-scoping.md), [rhf-1d.md](rhf-1d.md), [rhf-kgrid-1d.md](rhf-kgrid-1d.md).
+
+**30 December 2026** (all three results). We did not search MathSciNet, zbMATH, Web of Science or catalogues of theses on this day either. The searches in German, Russian and French brought nothing we did not have; one search in each language is little.
+
+Web search:
+
+21. rigorous lower bound hydrogen molecule ground state potential energy curve all internuclear distances proven dissociation energy upper bound
+22. Jennings "Lower bounds" potential-energy curves H2 He2++ Proceedings of the Physical Society 1967 rigorous lower bounds intermediate Hamiltonian
+23. guaranteed error bound Brillouin zone integration total energy per unit cell reduced Hartree-Fock basis truncation interval arithmetic computer-assisted proof periodic
+24. Goerisch Lehmann-Maehly weighted residual interelectronic distance r12 weight lower bound two-electron atom molecule Temple inequality eigenvalue
+25. Born-Oppenheimer potential R^2 E(R) concave function of R scaling Coulomb ground state energy convexity in inverse distance lower bound interpolation molecule
+26. interval arithmetic verified eigenvalue enclosure hydrogen molecule OR helium atom two-electron Schrödinger operator rigorous computer-assisted bounds ground state energy
+27. Rebane inequalities for nonrelativistic total energies potential energy components isoelectronic molecules concavity internuclear distance Optics and Spectroscopy
+28. lower bounds potential energy curve hydrogen molecule H2 Miller Jennings Wilson "lower bounds" all internuclear distances upper bound to dissociation energy De
+29. Einschließung Eigenwerte Schrödinger-Operator Helium Wasserstoffmolekül untere Schranken Dissertation Lehmann-Goerisch Intervallarithmetik
+30. нижние границы энергии молекулы водорода двухэлектронные системы строгая оценка снизу вариационный метод Темпл
+31. bornes inférieures rigoureuses énergie molécule d'hydrogène hélium méthode Bazley-Fox Temple thèse encadrement valeurs propres
+32. hydrogen molecule Born-Oppenheimer ground state energy computer-assisted proof certified lower bound Temple inequality rational arithmetic 2026 preprint
+33. hexagonmath.org hexagon preprint molecule Coulomb Hamiltonian certified energy enclosure two-electron
+
+The second search service, by topic:
+
+34. Jennings 1967; papers of Miller's method; Bazley-Fox bounds for H2 (two searches); Temple bound and variance for H2; Walmsley and Coulson on helium; Gay and Löwdin, 1960s, He and H2
+35. rigorous lower bound for the dissociation energy of H2; computer-assisted proof of it
+36. Narnhofer and Thirring on convexity; Lieb and Simon on concavity; virial theorem and second derivative; electronic energy concave in the inverse distance
+37. McBee, certified electron gas; Janes and Rendell 2013; Maday and Turinici, error bars
+38. public collections of problems and AI-assisted proofs (lefttosolve, physics-commons, open-math-agents) for He, H2 and rHF crystals
+
+References followed: those of Shelley et al., Goel, Liang ([arXiv 2611.19370](https://arxiv.org/abs/2611.19370), read in part), Hofacker, Lieb and Simon (1977), and Pollak and Martinazzo, as far as they concern the three results.

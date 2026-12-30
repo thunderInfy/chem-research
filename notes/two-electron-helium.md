@@ -21,6 +21,9 @@ A reader should require exit code 0 *and* the complete report, down to the line 
 **This is not the measured ionisation energy.** That is 24.587389011 eV = 0.903570 Ha (NIST Atomic Spectra Database, read December 2026), 0.15 mHa below our interval. The model leaves out the
 motion of the nucleus and relativity. The reduced mass alone lowers I by about I/7300 = 0.12 mHa [estimate].
 
+**Others have done better for helium.** Shelley, Yang and Tartakovsky (November 2026) prove −2.903724674 < E < −2.903724372 Ha, an interval about 120 times narrower, also in exact arithmetic and also with Temple's inequality and the separator −5Z²/8. The lower bounds of Kinoshita (1959) and
+Bazley (1960) are tighter than ours too, without control of rounding. For Li⁺ we found no certified interval. Sources: [prior-art-certified-energies.md](prior-art-certified-energies.md), table C.
+
 The proof follows, in the order of the code. [textbook] marks what we use without proof.
 
 ## 1. Trial functions

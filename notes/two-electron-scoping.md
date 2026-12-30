@@ -61,7 +61,7 @@ a₁ = ⟨ψ, Aψ⟩ ≥ ⟨ψ, ψ/r12⟩ > 0. As a₁ is the bottom of the spec
 *The bound.* From Au = au + r and ⟨u, r⟩ = 0 one gets ⟨u, A⁻¹u⟩ = 1/a + ⟨r, A⁻¹r⟩/a² ≤ 1/a + τ/a². The spectrum of A is a₁ and a part in [ν, ∞), because ρ ≤ λ₂. There (x − a₁)(x − ν)/x ≥ 0; integrated
 over the spectral measure of u this is a − a₁ − ν + a₁ν⟨u, A⁻¹u⟩ ≥ 0. Solve for a₁. ∎
 Without ρ ≤ λ₂ the bound can fail.
-It is of Goerisch's type. We did not search whether it has been used for H2 before. The factor r12 removes one power of 1/r12 from every integral of |r|². We tested it on random matrices [checked].
+It is of Goerisch's type. In a search of 30 December 2026 we found no use of it for H2, or for any two electrons ([prior art](prior-art-certified-energies.md), table B). The factor r12 removes one power of 1/r12 from every integral of |r|². We tested it on random matrices [checked].
 
 **Which published lower bounds are guaranteed?** Temple and Lehmann bounds are, as mathematics, if ρ is a proven bound and the arithmetic is controlled. The very tight He bounds of
 Nakashima and Nakatsuji (PRL 101, 240406, 2008) take ρ from Weinstein's inequality for the first excited state. That inequality shows that *some* eigenvalue is near, not that it is the
