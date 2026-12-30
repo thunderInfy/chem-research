@@ -13,6 +13,7 @@ import pytest
 from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text, with_phase
 
 from chemcert import collision_check as check
+from chemcert import collision_total_check
 from chemcert.collision import missed
 from chemcert.collision_search import certificate, certify
 from chemcert.mechanism import NOT_GAS, ORDERS, RATE_FORM, UNBALANCED, read_mechanism
@@ -198,6 +199,23 @@ def test_reverse_and_high_pressure_limit():
     assert (direction.label, direction.kind) == ("A+B(+M)=>D2(+M)", check.HIGH_PRESSURE)
     kc = 101325 / (8.31446261815324 * 1000) * 1e-6  # of D2=A+B in mol/cm3
     assert float(check.Ratio(direction, p).at(F(1000))) == pytest.approx(log(1e13 / kc / k_lim(1000)), abs=1e-10)
+
+
+@pytest.mark.parametrize("assumptions", [check.assumptions, collision_total_check.assumptions])
+def test_the_rule_for_a_printed_zero_is_stated(assumptions):
+    """n = 0e1 is taken as exact, although half a unit in its last digit is 5. The reports must say so."""
+    rule = "A zero printed with an exponent is exactly zero; a zero printed without one keeps its rounding interval."
+    assert sum(rule in text for text in assumptions(check.DEFINITION, "KELVINS")) == 1
+
+
+def test_only_a_refuted_item_counts_as_refuted_within_the_digits():
+    """The certificate of the search with low = 0 in place of the bound, and the witness within the digits kept."""
+    p = problem(f"A+B=>D2 {3 * k_lim(1000):.12E} 0E0 0E0")
+    item = items(p, 1)["8f"]
+    assert check.count_lines([item])[1].split()[-1] == "1"
+    item = {**item, "low": "0", "verdicts": {"1": "UNKNOWN"}}
+    check.verify(item, p.directions["8f"], p, [F(1)])
+    assert check.count_lines([item])[1].split() == ["forward", "1", "1", "0", "0", "1", "0"]
 
 
 def test_within_the_digits():

@@ -68,8 +68,7 @@ def assumptions(claim, source, rounding):
                                  "printed digit (ties allowed).",
                       "truncate": "Coefficients were truncated towards zero: each lies less than one unit in its last "
                                   "printed digit further from zero."}[rounding])
-        items.append("A zero printed with an exponent is exactly zero; a zero printed without one keeps its rounding "
-                     "interval.")
+        items.append(ZEROS)
         if source == "yaml":
             items.append("UNRELIABLE PRECISION: digits come from a YAML conversion that drops trailing zeros, so the "
                          "rounding intervals may be too wide and a VERIFIED verdict may be wrong.")
@@ -82,6 +81,9 @@ def assumptions(claim, source, rounding):
     if claim == LN_KC:
         items.append("Ideal gas; Kc follows from the thermo data. Reactions with explicit REV parameters are left out.")
     return items
+
+
+ZEROS = "A zero printed with an exponent is exactly zero; a zero printed without one keeps its rounding interval."
 
 
 def interval(number, rounding, wide_zeros):

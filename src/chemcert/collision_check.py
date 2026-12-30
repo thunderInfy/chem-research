@@ -46,7 +46,7 @@ with imports(__name__):
 
     from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
                                         log_ball, temperature)
-    from chemcert.check import Rejected, exact, interval, listed, read_json, require
+    from chemcert.check import ZEROS, Rejected, exact, interval, listed, read_json, require
     from chemcert.falloff import NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
@@ -133,7 +133,7 @@ def assumptions(definition, energy_unit, labelled=()):
             "reverse rate needs Kc.",
             "An UNKNOWN without an upper bound (high: null) says that the certificate gives none, not that there is none.",
             "All numbers are exact as printed. within_digits lets the rate, transport and thermo coefficients vary by half "
-            "a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact.",
+            f"a unit in their last printed digit; atomic weights, Tmid and PLOG pressures stay exact. {ZEROS}",
             f"R = {float(GAS_CONSTANT)} J/(mol K), 1 cal = 4.184 J, energies in {energy_unit}, A in mol, cm3, s, K.",
             *([PLOG_LABEL.format(", ".join(labelled))] if labelled else [])]
 
@@ -815,7 +815,7 @@ def count_lines(items, classes=CLASSES):
         found = [item for item in items if item["class"] == kind]
         for f in found[0]["verdicts"] if found else ():
             counts = Counter(item["verdicts"][f] for item in found)
-            digits = sum(item.get("within_digits") is not None and Fraction(item["within_digits"]["low"]) > Fraction(f)
+            digits = sum(item["verdicts"][f] == "REFUTED" and Fraction(item["within_digits"]["low"]) > Fraction(f)
                          for item in found)
             rows.append((kind, f, str(len(found)), *(str(counts[v]) for v in VERDICTS), str(digits)))
     return columns(rows)

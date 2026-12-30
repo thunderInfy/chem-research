@@ -25,7 +25,7 @@ from chemcert.source import Source, imports, run, say
 with imports(__name__):
     from flint import arb, ctx, fmpq
 
-    from chemcert.check import Rejected, exact, interval, listed, read_certificates, require
+    from chemcert.check import ZEROS, Rejected, exact, interval, listed, read_certificates, require
     from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
     from chemcert.reader import OptionError, read_thermo
 
@@ -56,8 +56,7 @@ def assumptions(claim, energy_unit):
     else:
         items += ["Rate parameters were rounded to nearest: each lies within half a unit in its last printed digit. "
                   "Trailing zeros count as digits.",
-                  "A zero printed with an exponent is exactly zero; a zero printed without one keeps its rounding "
-                  "interval."]
+                  ZEROS]
         if kind == EVERY:
             items.append("VERIFIED lets the values within the printed digits differ from one T to the next.")
     if kind == OWN:
