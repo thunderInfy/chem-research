@@ -30,10 +30,17 @@ The exponent letter may be E, e, D or d. Nothing is rounded before the first ope
 where m is the number of molecules on the side the rate belongs to, and E in cal/mol. An M without parentheses is counted, an (+M) is counted for LOW but not for the main line. The readers also accept kcal/mol, J/mol, kJ/mol and K for E. MOLECULES and every other word are refused.
 
 **Reaction lines.** The last three blank-separated words are A, n, E. `=` and `<=>` mean reversible, `=>` means forward only.
+The third body and the keywords may be written in either case: `m` and `(+m)` in the hydrogen file are M and (+M). Species names must be spelled exactly as in the SPECIES list, with the same case. An equation that can be split into species in two ways is refused.
 
-**Species cards.** Fixed columns of the CHEMKIN format: name 1-18; four pairs of element and count in 25-44, a fifth in 74-78; phase 45; Tlow 46-55; Thigh 56-65; Tmid 66-73.
-Then 14 coefficients, 15 columns each, five per card: a1 ... a7 of the high range first, then a1 ... a7 of the low range. A count of 0 means that the element is absent. The phase must be G.
-In the hydrogen thermo file the card of `oh` has a digit in column 79; the format gives it no meaning and it is ignored.
+**Species cards.** Fixed columns of the CHEMKIN format: name in 1-18; four pairs of element and count in 25-44, a fifth in 74-78; phase 45; Tlow 46-55; Thigh 56-65; Tmid 66-73.
+Then 14 coefficients, 15 columns each, five per card: a1 ... a7 of the high range first, then a1 ... a7 of the low range. Points where the cards of these files need a rule (`reader.py`):
+
+- **Name.** It starts in column 1 and ends at the first blank. What follows in columns 1 to 24 is a date or a remark and is ignored: the card that begins `oh         7/13/` is the card of `oh`. A name that runs on into column 19 is refused.
+- **Elements.** A count of 0 means that the element is absent. So does a pair of blanks. Element symbols may be in either case.
+- **Phase.** The letter must be G or g.
+- **Tmid.** On some cards the number runs over from column 73 into 74-78, the place of the fifth element. If column 73 is not blank and column 74 holds a digit or a point, columns 66-78 are read as one number and there is no fifth element.
+  The card is refused unless columns 66-73 alone give the same value. So the extra digits can only be zeros.
+- **Column 79.** In the hydrogen thermo file the card of `oh` has a digit there; the format gives it no meaning and it is ignored.
 
 ## 1.2 Constants
 
@@ -57,7 +64,7 @@ Species fall into three groups (`reactor.py: Reactor.__init__`):
 - **inert**: not active, but it has a given initial amount above 0 or stands on both sides of a reaction. Its concentration is constant. It counts in [M], in the heat capacity and as a written collider. This is N2 in the hydrogen case and AR in the methane cases;
 - **dropped**: every other species. This is `ar` in the hydrogen case. It occurs only as an efficiency, and its amount is 0, so it changes nothing.
 
-In the methane cases AR has the amount 0. The reactions with AR as a written collider therefore have rate 0.
+In the methane cases of section 1.7 AR has the amount 0. The reactions with AR as a written collider therefore have rate 0 there, and in state B of section 1.9. This is not a rule for AR: in state A it has the amount 49e-8 mol/cm3 and counts like every inert species, in [M], in the heat capacity and as a written collider.
 
 ## 1.4 Rates
 
@@ -228,7 +235,7 @@ All free species start at exactly 0, and so do h2o, H2O and CO2. In mol/cm3, rou
 
 ## 1.9 Reference values
 
-Two states for each mechanism. All inputs are exact decimals. The values are from `reactor.py` with 256 bits, rounded to 25 digits **[run]**. dT/dt is in K/s, omega in mol/(cm3 s), c in mol/cm3.
+Two states for each mechanism. All inputs are exact decimals. The temperature ranges of section 1.5 follow from a T0. For state B it is the T0 of its case, 1100 K or 1500 K. State A belongs to no case; there we take T0 = T, 1200 K or 1600 K. The T0 of the case would give the same coefficients. The values are from `reactor.py` with 256 bits, rounded to 25 digits **[run]**. dT/dt is in K/s, omega in mol/(cm3 s), c in mol/cm3.
 
 **State A** tests f alone. Every species has a nonzero amount, so nothing has to be eliminated. The k-th species of the SPECIES list (k = 1, 2, ...) has the concentration k times a unit.
 
@@ -279,7 +286,7 @@ Third bodies, falloff, Troe and reverse rates all count here. Switching one of t
 **[run]** [tests/test_ignition_model.py](../tests/test_ignition_model.py) holds a second evaluation of f. It was written from the formulas of sections 1.4 to 1.6, for all species and without elimination. It shares the file readers and the number type with `reactor.py`.
 In the four states it agrees with `reactor.py` to a relative 1e-40 in every free variable. The test also checks that state B has the atoms and the energy of the start.
 
-**[run]** The same file compares that second evaluation with Cantera 3.2.0 for GRI-Mech 3.0: states A and B, dT/dt and omega of all 53 species. Cantera reads its own copy of the mechanism, `gri30.yaml`, with its own reader, and computes in doubles with its own constants.
+**[run]** `tests/test_ignition_model.py` also compares our second evaluation with Cantera 3.2.0 for GRI-Mech 3.0: states A and B, dT/dt and omega of all 53 species. Cantera reads its own copy of the mechanism, `gri30.yaml`, with its own reader, and computes in doubles with its own constants.
 Relative differences (Cantera minus ours, over ours); `uv run python tests/test_ignition_model.py cantera` prints all 54 for each state:
 
 | State | dT/dt | Largest among the species | Next | AR |
