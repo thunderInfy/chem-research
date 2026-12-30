@@ -22,7 +22,7 @@ def share(bounds, entries):
     if bounds is None:
         return "-"
     low, high = (f"{100 * n / entries:.1f}" for n in bounds)
-    return f"{low} %" if low == high else f"{low} to {high} %"
+    return (f"{low} %" if low == high else f"{low} to {high} %") + f" of {entries}"
 
 
 def markdown(head, rows):

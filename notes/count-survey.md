@@ -1,32 +1,39 @@
-# How many entries have kf/kr off by more than a factor 2 at 1000 K: at least 196 and 255 in two LLNL files, 14 in CRECK, 2 in DLR
+# How many entries have kf/kr off by more than a factor 2 at 1000 K: at least 196 and 255 in two related LLNL files, 14 in CRECK, 2 in DLR, 0 in LLNL hydrogen
 
-2026-12-30. The rules and what we expected were committed before the first count:
+2026-12-30. The rules and what we expected were committed before each count:
 [experiments/count_all/README.md](../experiments/count_all/README.md).
 
-**Result.** N(T, F) is the smallest number of entries to leave out of a mechanism so that some thermo data bring kf/kr of every
-other tested entry within a factor F at temperature T. At 1000 K, whatever thermo data one takes, at least 196 of the 2014 tested
-entries have kf/kr off by more than a factor 2, also if the printed digits may vary. That is LLNL n-heptane, counted
-[before](detailed-balance.md#how-many-entries-are-off). Counts of this size appear in one more file, LLNL iso-octane, with at least
-255 of 3063 (252 within the digits). It is no independent case: 1183 of its tested entries are also in n-heptane, with the same
-equation and the same printed parameters. In CRECK the number is 14 of 528, in DLR 2 of 25, and in LLNL hydrogen 0 of 17, so not
-every LLNL file has many. As a share, DLR (8 %) is close to the two large LLNL files (8 to 11 %) and CRECK is lower (2.7 %). At
-1000 K and F = 1000, only the two large LLNL files are above 0. In DLR and CRECK more than 90 % of the lines have no reverse rate
-that we can test, so the numbers say little about those files as a whole.
+**What we count.** Take some thermo data. They give an equilibrium constant for every reaction. We call an entry *off* if its kf/kr
+differs from that constant by more than a factor F. This may be deliberate: some authors choose measured rates for both directions. It
+also does not say which of the two rates is at fault. N(T, F) is the smallest number of tested entries that are off at temperature T,
+over all possible thermo data. In other words, it is the smallest number to leave out so that some thermo data bring all others within F.
+
+**Result.** At 1000 K, whatever thermo data one takes, at least 196 of the 2014 tested entries of LLNL n-heptane are off by more than a
+factor 2, also if the printed digits may vary (counted [before](detailed-balance.md#how-many-entries-are-off)). In LLNL iso-octane it is
+at least 255 of 3063 (252 within the digits), in CRECK 14 of 528, in DLR 2 of 25 and in LLNL hydrogen 0 of 17.
+
+The two large counts come from two related files. Of the tested entries of iso-octane, 1270 have the same equation as one of n-heptane,
+and 1183 of these also the same printed parameters. So we also counted on the 1793 entries of iso-octane whose equation is not
+tested in n-heptane. There N is 108 to 140 at F = 2 (104 to 138 within the digits) and 48 to 64 at F = 10 (48 to 63). So at F = 2 and 10 iso-octane is not only n-heptane again. At F = 1000 it mostly is: N of the 1793 is 1, against 12 or 13 for
+the whole file ([below](#iso-octane-without-what-it-shares-with-n-heptane)).
+
+We cannot say how common large counts are. In DLR and CRECK more than 90 % of the lines (455 of 505 and 13397 of 14462) have no
+reverse rate that we can test, so their numbers say little about those files as a whole.
 
 Certified bounds [lower, upper] on N at 1000 K, as printed:
 
 <!-- table result -->
 | Mechanism | tested entries | lines not tested | F = 2 | F = 10 | F = 1000 | N / tested, F = 2 |
 | --- | --- | --- | --- | --- | --- | --- |
-| LLNL hydrogen (earlier note) | 17 | 2 | [0, 0] | [0, 0] | [0, 0] | 0.0 % |
-| DLR C1-C4 | 25 | 455 | [2, 2] | [2, 2] | [0, 0] | 8.0 % |
-| CRECK C1-C16 | 528 | 13397 | [14, 14] | [0, 0] | [0, 0] | 2.7 % |
-| LLNL n-heptane 3.1 (earlier note) | 2014 | 808 | [196, 227] | [80, 80] | [11, 11] | 9.7 to 11.3 % |
-| LLNL iso-octane 3 | 3063 (1183 of them also in n-heptane) | 728 | [255, 336] | [99, 156] | [12, 13] | 8.3 to 11.0 % |
+| LLNL hydrogen (earlier note) | 17 | 2 | [0, 0] | [0, 0] | [0, 0] | 0.0 % of 17 |
+| DLR C1-C4 | 25 | 455 | [2, 2] | [2, 2] | [0, 0] | 8.0 % of 25 |
+| CRECK C1-C16 | 528 | 13397 | [14, 14] | [0, 0] | [0, 0] | 2.7 % of 528 |
+| LLNL n-heptane 3.1 (earlier note) | 2014 | 808 | [196, 227] | [80, 80] | [11, 11] | 9.7 to 11.3 % of 2014 |
+| LLNL iso-octane 3 | 3063 (1183 of them also in n-heptane) | 728 | [255, 336] | [99, 156] | [12, 13] | 8.3 to 11.0 % of 3063 |
 <!-- end -->
 
 The two rows marked "earlier note" are copied from [detailed-balance.md](detailed-balance.md#how-many-entries-are-off); the
-others are new. We draw no line for what is a "large" N.
+others were counted for this note. We draw no line for what is a "large" N.
 
 ## All temperatures and factors
 
@@ -80,7 +87,8 @@ CRECK every tested entry is made of separate one-way lines, at least one for eac
 
 ## iso-octane without what it shares with n-heptane
 
-Leaving out every tested entry of iso-octane whose equation is tested in n-heptane leaves 1793 of its 3063 entries. At 1000 K:
+Leaving out every tested entry of iso-octane whose equation is tested in n-heptane leaves 1793 of its 3063 entries. This count was
+added after the others; its rule and our expectation were committed before it ran. At 1000 K:
 
 <!-- table rest -->
 | F | mode | the 1793 entries | n-heptane, 2014 entries | at least, both together | all 3063 entries of iso-octane |
@@ -92,6 +100,20 @@ Leaving out every tested entry of iso-octane whose equation is tested in n-hepta
 | 1000 | as printed | [1, 1] | [11, 11] | 12 | [12, 13] |
 | 1000 | within digits | [1, 1] | [11, 11] | 12 | [12, 13] |
 <!-- end -->
+
+**The sum.** The entries tested in n-heptane and these 1793 have no reaction in common, so no entry is counted twice, and each lower bound
+holds for any thermo data. Hence, for the same T and F, at least the sum of the two lower bounds are off over both sets together, even if
+each file has its own thermo data: at F = 2 at least 304 of 2014 + 1793 = 3807 entries, 300 within the digits.
+
+The upper bounds do not add up to one for the full iso-octane file. That file has its own 1270 entries in place of those of n-heptane, 87 of
+them with other printed parameters, and a cycle can use entries of both parts. What holds is that N of the 1793 is at most N of the full file.
+
+The lower bounds rest on different checkers: those of the 1793 on the merged one, those of n-heptane at F = 2 and 10 on the prototype with a
+tree ([Method](#method)).
+
+As a share at F = 2, as printed, N is 6.0 to 7.8 % of the 1793 entries and 9.7 to 11.3 % of the 2014 of n-heptane. We had expected about the
+same share in both, measured against the number of entries minus the rank of their stoichiometry. At F = 2 it is 9 to 12 % of that number
+(1164) here, against 13 to 15 % of 1540 in n-heptane.
 
 ## n-heptane without 25 suspect lines
 
@@ -132,13 +154,13 @@ equation and any parameters it is 1270 entries.
 
 ## Limits
 
-- N counts ratios. It does not say which reactions are off, or whether kf or kr is. Other sets of the same size may do as well.
+- N counts ratios. It does not say which reactions are off, or which of kf and kr is at fault. Other sets of the same size may do as well.
 - The upper bound is for the tested entries. The lower bound extends to the untested lines only if they are added as entries that
   each count as one when left out, and change no tested entry.
-- F = 2 is a choice, not a measured uncertainty. Some authors choose measured rates for both directions on purpose
-  ([detailed-balance.md](detailed-balance.md)).
-- Five mechanisms, three of them from one group, are not a sample from which one can say how common this is.
-- DLR has 25 tested entries, so its 8 % rests on 2 entries.
+- F = 2 is a choice, not a measured uncertainty.
+- Five mechanisms, three of them from one group, are not a sample from which one can say how common this is. Large counts appear in two
+  of them, and these two are related.
+- DLR has only 25 tested entries.
 - The gaps are wide where N is large. For iso-octane at 1000 K and F = 10 the upper bound is 1.6 times the lower one.
 
 ## What we expected, and what was wrong
@@ -150,11 +172,15 @@ At 1000 K, as printed, if nothing else is said:
 | DLR: 3 to 8 at F = 2; 1 to 4 at F = 10; 0 or 1 at F = 1000 | 2; 2; 0 | first wrong |
 | CRECK: [20, 40]; [0, 5]; 0 | 14; 0; 0 | first wrong |
 | iso-octane: [240, 330]; [90, 120]; [12, 18] | [255, 336]; [99, 156]; [12, 13] | first two upper bounds higher than expected |
-| N / tested at F = 2: highest in DLR (12 to 32 %), 8 to 11 % in iso-octane, 4 to 8 % in CRECK | 8 %, 8.3 to 11.0 %, 2.7 %; n-heptane, with at least 9.7 %, is above DLR | wrong for DLR and CRECK |
+| N / tested at F = 2: highest in DLR (12 to 32 %), 8 to 11 % in iso-octane, 4 to 8 % in CRECK | 8.0 % of 25; 8.3 to 11.0 % of 3063; 2.7 % of 528; n-heptane has at least 9.7 % of 2014 | wrong for DLR and CRECK |
 | N falls as T rises in most rows | the bounds never rise with T and mostly fall, but neighbouring intervals often overlap | agrees, not proved for every step |
 | N within the digits at most 5 % below N as printed | CRECK at 1000 K and F = 2: 12 or 13 against 14, so 7 to 14 % | wrong there; open where the intervals are wide |
 | Overlap of iso-octane with n-heptane: 1500 entries | 1183 | wrong |
 | n-heptane without the 25 lines: lower bound 160 to 172; at least 50; 2 to 6 | 168; 62; 6 | right |
+| Added later, the 1793 entries of iso-octane: [130, 180]; [45, 75]; [2, 6] | [108, 140]; [48, 64]; [1, 1] | F = 2 too high, F = 10 right, F = 1000 too high |
+| the same within the digits: equal or lower by at most 3 | lower by 4 and 2; 0 and 1; 0 and 0 | the lower bound at F = 2 fell by 4; N itself is not known there |
+| so, with n-heptane, at least 326; 125; 13 | 304; 128; 12 | first and last too high |
+| time for these: 5 to 10 minutes | 5.5 minutes | right |
 | iso-octane: 45 minutes per pair of temperatures; the others less than 5 | 24 and 26 minutes; at most 4.2 | first wrong |
 
 ## Prior art
@@ -169,11 +195,13 @@ checks, with room for the printed digits. Our searches found no such count for d
 ```sh
 python3 -I tools/fetch.py                                    # the mechanism files, which are not in this repository
 uv run python experiments/count_all/run.py                   # all searches, one after the other
+uv run python experiments/count_all/rest.py                  # iso-octane without what it shares with n-heptane
 uv run python experiments/count_all/collect.py               # checks every certificate and writes results.json
 python3 experiments/count_all/table.py --write               # the tables of this note
 ```
 
-One process at a time, on a shared machine with a load of about 14. The limit was 2 hours per mechanism.
+One process at a time, on a shared machine with a load of about 14. The limit was 2 hours per mechanism. The run
+`isooctane-rest-1000` was added later, with a limit of 25 minutes and a load of about 17.
 
 <!-- table cost -->
 | run | end | wall/s | CPU/s | memory/MB | check/s | certificates/MB |
