@@ -203,3 +203,11 @@ def test_y_a_long_json_integer_is_rejected(balance, module, path):
     set_at(certificates[0], path, {"leave_out": ["LONG"]} if path == ("reading",) else "LONG")
     result = balance.check(module, json.dumps(certificates).replace('"LONG"', LONG))
     assert result.returncode == 1 and result.stderr == "" and "REJECTED certificate file: not JSON" in result.stdout
+
+
+# --- YAML: one element under two spellings ---
+
+@pytest.mark.parametrize("composition", ["{H: 1, h: 2}", "{h: 2, H: 2}", "{Ar: 1, H: 2, AR: 1}"])
+def test_yaml_an_element_given_twice(composition):
+    with pytest.raises(ReadError, match="species entry 1, species H2, field composition: .*given twice"):
+        read_yaml(YAML.format(selector="all").replace("{H: 2}", composition))

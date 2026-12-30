@@ -103,6 +103,8 @@ def read_yaml(text) -> Thermo:
         composition = {}
         for symbol, count in _is(entry.get("composition"), dict, where, name, "composition").items():
             symbol, count = (_is(value, str, where, name, "composition") for value in (symbol, count))
+            if symbol.upper() in composition:
+                raise ReadError(where, name, "composition", f"element {symbol} given twice")
             try:
                 composition[symbol.upper()] = int(limited(count))
             except ValueError:
