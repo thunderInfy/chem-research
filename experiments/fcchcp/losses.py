@@ -16,6 +16,7 @@ Only 2<u - l> is measured; we charge all of it to each side, which is too much f
 import importlib.util
 import json
 import os
+import resource
 import sys
 import time
 from pathlib import Path
@@ -43,6 +44,10 @@ def load(name, path):
     return module
 
 
+def peak():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+
+
 def strip():
     clock = time.process_time()
     es = load("rhfstrip_estimate", HERE.parent / "rhfstrip" / "estimate.py")
@@ -67,7 +72,7 @@ def strip():
     big = screen.Crystal(*screen.CRYSTALS["he-hcp"](), 60**2 / 4)
     for R in (30, 32, 34, 36, 38, 40, 42):
         out["tau"][R] = float(abs(big.V[big.G2 > R * R]).sum())
-    out["cpu_s"] = round(time.process_time() - clock, 1)
+    out["cpu_s"], out["peak_MB"] = round(time.process_time() - clock, 1), peak()
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "strip-hcp.json").write_text(json.dumps(out, indent=1) + "\n")
     print(out["strip_h0"], out["tau"], out["cpu_s"], "CPU s")
@@ -134,7 +139,7 @@ def table():
         for p in best:
             if p[0] < 40:
                 print(f"{p[0]:.2f} {p[1]:.2f} {p[2]} {p[3]}")
-    out["seconds_per_orbit"] = SECONDS
+    out["seconds_per_orbit"], out["cpu_s"], out["peak_MB"] = SECONDS, round(time.process_time(), 1), peak()
     (RESULTS / "losses.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
