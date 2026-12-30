@@ -293,7 +293,7 @@ They require T0 > 0, p > 0, amounts >= 0 and not all 0, different base species, 
 
 ## 2.1 `check.py`
 
-The certificate gives, for each piece in order: its length in ticks; for each variable the coefficients of p_i, integers divided by 2^e_i; and a bound w at both ends of each of `parts` equal parts, integers divided by 2^(e_i + 40). `parts` is a power of two.
+(Section 2.6 has the names in the file.) The certificate gives, for each piece in order: its length in ticks; for each variable the coefficients of p_i, integers divided by 2^e_i; and a bound w at both ends of each of `parts` equal parts, integers divided by 2^(e_i + 40). `parts` is a power of two.
 On a piece, p is a polynomial in the scaled time s in [0, 1], with t = t_piece + h s and h the length in seconds. w is linear on each part. Part j has the middle s_m = (2j+1)/(2 parts) and the half width r = 1/(2 parts), both exact.
 
 For each piece (`check.py: _check`):
@@ -318,7 +318,7 @@ J is computed by exact derivative rules together with f, over the same balls. It
 
 ## 2.2 `check_frame.py`
 
-The certificate gives:
+The certificate gives (section 2.6 has the names in the file):
 
 - p as before, with one exponent e_i for all pieces and at most 200 coefficients;
 - a cut of each piece into subintervals of length 2^-depth of the piece, each split into `parts` equal parts, a power of two up to 1024;
@@ -368,7 +368,7 @@ Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt
         |d(s)| <= SUM_(k<n) |a_k| r^k + |A| r^n
 
    a_k are the Taylor coefficients of d about s_m. A encloses the coefficient of order n about every point of the part: it is that coefficient of the series about the ball s_m +- r. This is Taylor's theorem with the Lagrange remainder: n terms and the remainder. A series that comes back shorter than n + 1 terms is refused.
-2. **V P is near I, not equal. Confirmed.** Section 2.2.1 has the correction. The condition is that the row sums of the bound of |I - V P| are below 1/2, not only below 1 as condition 3 says. This is stronger, so it does no harm.
+2. **V P is near I, not equal. Confirmed.** Section 2.2.1 has the correction. The condition is that the row sums of the bound of |I - V P| are below 1/2. Below 1 would be enough for the proof, as condition 3 says.
 3. **Where P' has its factor. Confirmed.** P' in M is d/dt. P is a polynomial in s on [-1, 1] with t = t_m + H s, so P' = (dP/ds)/H, and the code divides k P_k by H, in seconds. For p the scaled time is that of the piece, so p' = (dp/ds)/h with h the length of the piece in seconds.
 4. **The diagonal. Confirmed.** M_ii is the upper end of an enclosure of the signed entry, and may be negative. The other entries are upper bounds of absolute values. The upper end is the right one because it multiplies w_i > 0.
 5. **w does not fall. Confirmed at every boundary**: between steps, parts, subintervals and pieces, w at the left end is compared with w at the right end before it, plus the jump of p at the start of a piece. Inside a piece p is one polynomial and has no jump. At t = 0 the "before" is w = 0 and p = x(0).
@@ -425,6 +425,47 @@ Other doubles only steer: whether to split a part or halve a step, the margins i
 | `src/chemcert/outward.py` | the printed decimals of `check.py` | 36 |
 
 The counts are for whole files. The libraries, as installed for these runs: Python 3.12.15; python-flint 0.9.0 with FLINT 3.6.0 (all ball arithmetic, series and matrices); NumPy 2.5.5 (`check_frame.py`: storage of doubles, `nextafter`, `maximum`, unpacking of P). NumPy's linear algebra makes only proposals.
+
+## 2.6 The certificate files
+
+A certificate is one JSON object. `check.py` and `check_frame.py` have different formats. n is the number of variables, and every list over the variables has the order of x in section 1.6: T first, then the free species.
+Both formats have these keys:
+
+| Key | Content |
+|---|---|
+| `problem` | `mechanism` and `thermo`: SHA-256 of the two files. `t0` in K, `pressure` in Pa, `rise` in K: strings with a decimal or a fraction. `moles`: an object, species name to such a string. `base`: the list of the base species |
+| `tick` | an integer; the unit of time is 2^-tick s |
+| `order` | n of point 1 in section 2.3, the order of the Taylor expansion of the defect |
+| `a`, `b` | the ends of the interval, integers in ticks |
+| `pieces` | a list of objects, in the order of time. In each: `length`, an integer in ticks, and `p`, one list of integers per variable, the coefficients of p_i. The lowest power comes first; the scaled time is s in [0, 1] on the piece |
+
+**`check.py`.** Each piece also has
+
+- `e`: n integers. The coefficients of p_i are the integers of `p` divided by 2^e_i.
+- `w`: one entry [left, right] per part. Each side has n integers, and w_i is the integer divided by 2^(e_i + 40). The number of entries is `parts`.
+
+**`check_frame.py`.** Each piece also has `cuts`, a list of [depth, parts], one per subinterval in the order of time. The subinterval has the length 2^-depth of the piece. The other keys are at the top of the object:
+
+- `e`: n integers, for the `p` of all pieces.
+- `size`: the diagonal S, n doubles in the units of x. `floor`: floor_i, n doubles. `tube`: the width in rho_i, a double.
+- `aim`: a double, the wanted size of d in step 5 of section 2.2. It decides only how sharp d is.
+- `frames`: the values of P, an object with `bits` (0 to 62) and `data`, a text.
+
+**How P is packed** (`check_frame.py: pack, unpack`). Number the subintervals of all pieces k = 0 ... K-1 in the order of time. The array has 4K + 1 matrices of n x n integers. Matrix 4k + i is the value of P at the point i = 0 ... 4 of subinterval k, s = -1, -1/2, 0, 1/2, 1; entry [i][j] divided by 2^bits is P_ij.
+To pack, each matrix after the first is replaced by its difference from the one before. The differences are written as signed 64-bit integers, little-endian, matrix by matrix and row by row. These bytes are sorted by weight: first the lowest byte of every number, then the second byte of every number, and so on, 8 groups.
+The result is compressed as one xz stream and written in base64. Reading it back:
+
+    import base64, lzma
+    import numpy as np
+    def frames(certificate):
+        n, K = len(certificate["e"]), sum(len(piece["cuts"]) for piece in certificate["pieces"])
+        data = lzma.decompress(base64.b64decode(certificate["frames"]["data"]))              # 8 (4K + 1) n n bytes
+        steps = np.frombuffer(np.frombuffer(data, np.uint8).reshape(8, -1).T.tobytes(), "<i8")
+        return np.cumsum(steps.reshape(4 * K + 1, n, n), axis=0)                              # divide by 2^bits
+
+**[run]** On the hydrogen certificate this function gives the same array as `check_frame.py`.
+
+w is not in the files of `check_frame.py`: the checker makes it itself (step 8 of section 2.2). Neither format has a version number. A key that is not named here is not read.
 
 # Part 3: assumed and not checked
 

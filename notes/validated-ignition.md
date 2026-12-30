@@ -60,9 +60,11 @@ hydrogen intervals of section 4 (four from `check.py`, one in the moving frame) 
   Every decimal is read as an exact rational. Third bodies and falloff are used
   as the file states them. SRI falloff is not supported and is refused. The files are not in this repository.
 - **Constants**, which the files do not state: R = 8.31446261815324 J/(mol K), 1 cal = 4.184 J, standard pressure 101325 Pa.
-- **Initial state.** H2 : O2 : N2 = 2 : 1 : 3.76, all other species exactly zero, T0 = 1100 K, p = 101325 Pa.
-- **NASA polynomials.** For each species one range is used, the one that holds at T0, and the checker shows that T stays where
-  the file prescribes it: between 1000 and 1710 K here (Tmid of OH is 1710 K). A run through a Tmid is refused. There the
+- **Initial state.** Hydrogen: H2 : O2 : N2 = 2 : 1 : 3.76, T0 = 1100 K (in section 4 also 1200 K), p = 101325 Pa. Methane: CH4 : O2 : N2 = 1 : 2 : 7.52, T0 = 1500 K, p = 101325 Pa and
+  1013250 Pa. All other species start at exactly zero. A species that is in no reaction except as a third-body efficiency, and has no given amount, is dropped: `ar` in the hydrogen file.
+  Its amount is zero, so this changes nothing ([ignition-model.md](ignition-model.md), section 1.3).
+- **NASA polynomials.** For each species one range is used, chosen at T0: the high one if Tmid <= T0, so also for Tmid = T0, else the low one ([ignition-model.md](ignition-model.md), section 1.5).
+  The checker shows that T stays strictly inside the range: between 1000 and 1710 K for hydrogen (Tmid of OH is 1710 K), between 1478 and 3000 K for methane. A run through a Tmid is refused. There the
   right-hand side can jump, so one would have to say what a solution is. To join two halves at a Tmid, T' > 0 at the crossing is not enough. The enthalpy h of the two ranges must also agree at Tmid,
   or one must say what jumps there: if T and the concentrations are continuous, the energy jumps by the difference; if the energy is kept, as in our elimination, T or the base concentrations jump. We did not need this for hydrogen or methane.
 - **Trusted:** `check.py` (for the certificates in the moving frame also `check_frame.py`), `reactor.py`, the readers `chemcert.source`, `chemcert.mechanism` and `chemcert.reader`,
@@ -129,7 +131,7 @@ variable and part of a subinterval. The checker shows:
 
 1. the parts cover [0, b] without a gap or an overlap, in integers;
 2. on the tube the temperature is in the NASA range and f and J are defined and bounded;
-3. P is invertible on the part, since |I − V P| < 1 in the row-sum norm for some V; M_ii is above the diagonal and M_ij above the absolute value of the other entries of
+3. P is invertible on the part, since |I − V P| < 1 in the row-sum norm for some V (the code asks for more: below 1/2); M_ii is above the diagonal and M_ij above the absolute value of the other entries of
    P⁻¹(S⁻¹ J(y) S P − P') for every y in the tube and every time of the part, with P' = dP/dt (not dP/ds); g ≥ |P⁻¹| S⁻¹ |d| there;
 4. w is positive and linear on each of the steps that divide a part, w' > M w + g at both ends of each step, and w does not fall at any boundary: between steps, parts, subintervals and pieces. There are 8 equal steps, and where the
    checker finds no w a step is halved, up to 12 times; it checks in integers that they cover the part;
