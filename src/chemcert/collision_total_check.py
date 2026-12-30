@@ -52,7 +52,8 @@ CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every 
 BOUND_CLAIM = ("the total k(T, P, mixture) of all channels of A + B is <= F k_lim at every T in the range, at every pressure "
                "and in every mixture. Each plain and PLOG rate counts with its value, and each falloff line with an upper "
                "bound: max(0, kinf) for LOW alone, max(0, kinf) max(1, Fcent) for TROE, max(0, kinf d) T^e max(1, B) for "
-               "SRI, all divided by Kc in reverse")
+               "SRI, each divided by Kc if the rate is a reverse one from thermo data. A falloff line with REV has no "
+               "such bound")
 COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE = (
     "complete", "complete for [M] -> 0", "incomplete", "with high-pressure limits")
 BOUNDED = "total at every pressure"  # the class of BOUND_CLAIM; it has a list of its own in the certificate

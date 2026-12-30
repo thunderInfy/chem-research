@@ -64,9 +64,9 @@ KINF = ("For a falloff line (LOW, alone or with TROE or SRI) k is the printed hi
         "printed constant is not above F k_lim; with Finf > 1 the formula can still exceed it at high pressure.")
 WITNESS_CLAIM = (
     "At this T, at this pressure of this pure gas, k(T, P) > F k_lim(T). k is the sum over the same lines as for kinf, each with its falloff "
-    "formula as printed: k = kinf Pr/(1 + Pr) F, Pr = k0 [M]/kinf, F from TROE or SRI, 1 for LOW alone; in reverse k/Kc, or the "
-    "printed REV rate if there is one. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; for a line with "
-    "(+X) X counts 1 and nothing else does), for an ideal gas also at high pressure, where a real gas has another density. "
+    "formula as printed: k = kinf Pr/(1 + Pr) F, Pr = k0 [M]/kinf, F from TROE or SRI, 1 for LOW alone; in reverse the "
+    "printed REV rate if there is one, otherwise k/Kc. [M] is P/(RT) times the efficiency of the gas (1 if none is printed; "
+    "for a line with (+X) X counts 1 and nothing else does), for an ideal gas also at high pressure, where a real gas has another density. "
     "If T** = 0, both readings (a term 1, no term) are above. "
     "REFUTED: the point shows it. UNKNOWN: no witness at the pressures tried, which does not say that k stays below. All "
     "numbers are taken as printed; what their rounding allows is not tested, because k(T, P) can rise or fall with each of them.")

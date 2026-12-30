@@ -248,6 +248,15 @@ def test_reverse_rate_is_divided_by_the_equilibrium_constant():
     assert item["direction"] == "A+B(+M)=>D2(+M)" and float(item["at"]["1"]["low"]) == pytest.approx(2, rel=5e-3)
 
 
+def test_a_printed_reverse_rate_counts_as_it_is():
+    """REV on the falloff line: 2 k_lim at every pressure, although kinf/Kc is far below, and no bound for the total of the pair."""
+    p = problem(f"D2(+M)<=>A+B(+M) 1E-10 0E0 0E0\nLOW/1E-10 0E0 0E0/\nREV/{flat(2)}/", 1000, 1001)
+    item = witnesses(p, 1)["8r"]
+    assert item["at"]["1"]["P"] == "1" and float(item["at"]["1"]["low"]) == pytest.approx(2, rel=1e-3)
+    found, missing = bounded(p, 1)
+    assert "A + B" not in found and missing["A + B"]
+
+
 def test_duplicates_are_added():
     text = f"{lindemann(1.5, 'DUPLICATE')}\n{lindemann(1.5, 'DUPLICATE')}"
     (item,) = witnesses(problem(text, 1000, 1001), 1).values()
