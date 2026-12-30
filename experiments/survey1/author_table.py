@@ -415,7 +415,7 @@ At 1000 K the answer to "above {F}" is the same in {count["answer"]}, and its va
 in {count["pair"]}. Rounded like the printed cell at 1000 K it equals the cell in {count["cell"]}{"; not in " + listed["cell"] if differ["cell"] else ""}.{wrong}
 {recomputed_ends(every, special, total) if special else ""}
 This is not a certificate, and it does not test everything. It says nothing on completeness: only our rows, temperatures and pressures were computed.
-A direction that we missed would be missing there too. The {others} other rows of the CSV (above 1 k_lim, not shown above {F}) are not in these counts. The choices of input were given, not found again: which files, the first of
+A direction that we missed would be missing there too. The {others} other rows of the CSV (above 1 k_lim, not shown above {F}; those whose transport entries differ included) are not in these counts. The choices of input were given, not found again: which files, the first of
 repeated cards, the efficiency of N2, and also the formulas, the constants and the form of k_lim. An error in one of these would be in both.
 The rows, the instructions, the results and the programs of the first run are in [recompute](../experiments/survey1/recompute/README.md);
 `experiments/survey1/compare_recompute.py` makes the comparison.
@@ -461,14 +461,14 @@ a large ratio at the edge of the range says less than one at 1000 K, and {at_fir
 - **What is listed:** every single direction of the 13 surveyed mechanisms for which a certificate proves k > {F} k_lim at one
   exact temperature between {first} and {last} K. DUPLICATE lines of one form count as one direction, their sum. A direction that
   is not listed was tested and not shown to be above {F} k_lim, or was not tested; the counts of both are in [survey.md](survey.md).
-- **k_lim** is the Lennard-Jones collision rate, a model, here with the mechanism's own sigma and epsilon (half of it for two equal
+- **k_lim** is the Lennard-Jones collision rate, [a model and not an upper limit for every reaction](collision-limit.md#what-the-limit-is), here with the mechanism's own sigma and epsilon (half of it for two equal
   reactants). F = {F} is our judgement of what is worth a look. "Above" is not "wrong".
 - **T of witness:** for a rate without falloff, for PLOG and for a printed kinf it is the T of the largest ratio that the search
   found (300 equally spaced points between neighbouring Tmid of the species in Kc, then three finer grids of 300 around the best one,
   rounded to 0.001 K; for PLOG at each printed pressure, then the pressure with the largest). The rule is another one for a falloff line at a pressure:
   there it is the lowest of 1 and 100 atm at which the search found more than {F} k_lim, and at that pressure the T of the largest ratio on
   grids of 100, 20 and 20 intervals. Larger ratios elsewhere are not excluded by this table.
-- **direction** is written in the sense that is too fast, with the species of a side in alphabetical order; "r" means that it is
+- **direction** is written in the sense that is above the threshold, with the species of a side in alphabetical order; "r" means that it is
   the reverse of the printed equation, which is in the CSV.
 - **k/k_lim at least** is a proved lower bound at that T for the numbers exactly as printed, rounded down.
 {differing}- **P:** for PLOG the printed pressure of the witness; for a falloff line the pressure of pure N2 (written as the file writes it).
@@ -483,6 +483,7 @@ a large ratio at the edge of the range says less than one at 1000 K, and {at_fir
   bound, rounded up, in the rows with "no". Empty for "not shown". Two numbers: both ends, where transport entries differ.
 - **from Kc:** k is kf/Kc. The row names the line of kf and the thermo cards that enter, with their lines in the thermo file,
   because the line itself may be fine. An asterisk: the file has several entries for the species, and the first is used.
+  It does not say that their numbers differ in a way that matters.
 - **inferred cause:** only what [survey.md](survey.md#mechanism-by-mechanism) states and marks as inferred. Empty means that it states none.
 - **group:** rows with the same number have the same species, coefficients, direction and printed rate parameters (see [below](#groups)).
 
@@ -503,7 +504,7 @@ a large ratio at the edge of the range says less than one at 1000 K, and {at_fir
         text += [f"- {where(r)}: {r['reason']}." for r in special] + [""] * bool(special)
     inside = [r for r in rows if "gas" not in r and r["low within digits"] and Fraction(r["low within digits"]) <= F]
     if inside:
-        text.append(f"Within the printed digits these can be at or under {F} k_lim: {'; '.join(map(where, inside))}.\n")
+        text.append(f"Shown for the numbers exactly as printed, but not for every set of numbers that rounds to them (our lower bound over the digits is at or under {F} k_lim): {'; '.join(map(where, inside))}.\n")
     groups = {n: g for n, g in grouped(every).items() if any(r["above"] == F for r in g) and len(g) > 1}
     text.append(f"""## Groups
 
@@ -511,7 +512,7 @@ Two rows are in one group if they have the same species with the same coefficien
 direction, and the same printed parameters as exact numbers (A, n, E/R in K; also LOW, TROE, SRI, PLOG, REV and efficiencies where they enter).
 
 **{len({r['group'] for r in rows})} groups for {len(rows)} rows.** Species names that differ between files are not matched, so the number of groups is an upper bound on the number of different lines.
-Groups merge copied lines only, so the number of groups is not a number of independent errors.
+Groups merge only lines with the same numbers. That does not show that one was copied from the other, and the number of groups is not a number of independent errors.
 
 Groups (rows):
 
