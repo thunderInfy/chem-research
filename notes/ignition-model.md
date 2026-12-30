@@ -425,3 +425,18 @@ Other doubles only steer: whether to split a part or halve a step, the margins i
 | `src/chemcert/outward.py` | the printed decimals of `check.py` | 36 |
 
 The counts are for whole files. The libraries, as installed for these runs: Python 3.12.15; python-flint 0.9.0 with FLINT 3.6.0 (all ball arithmetic, series and matrices); NumPy 2.5.5 (`check_frame.py`: storage of doubles, `nextafter`, `maximum`, unpacking of P). NumPy's linear algebra makes only proposals.
+
+# Part 3: assumed and not checked
+
+If one of these is wrong, a printed interval can be false, and neither program would show it. All are **[assumed]**. Where a test bears on one, it is named.
+
+1. **The constants** R, cal and P0. The files do not state them, and other programs may use other values. The intervals hold for the values in section 1.2 only.
+2. **The meaning of the files**: the default units, Kc with 1 atm, efficiency 1 for unnamed species, the order of the TROE numbers, the powers for a species on both sides, that DUPLICATE rates add, the columns of the species cards. Sections 1.1 to 1.5 state our reading. The hash shows which bytes were read, not that they are the right version of a mechanism.
+3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. [tests/test_vign1.py](../tests/test_vign1.py) compares f with Cantera for hydrogen at three states.
+4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. That is one point for each mechanism, not a proof.
+5. **The proofs**: those in section 2 of [validated-ignition.md](validated-ignition.md), the equivalence in section 1.6 and the bounds in section 2.2.1. They are written by hand and not checked by a proof assistant.
+6. **FLINT and python-flint**: that every ball contains the exact result, also for series, polynomials and matrix inverses, and that a comparison is true only when it is certain.
+7. **Python, NumPy, the compiler and the machine**: integers, fractions, SHA-256, conversion to doubles, `nextafter`, subnormal doubles, no fault of the hardware during the run.
+8. **That the code that ran is the code in the repository**, with library versions that behave like those in section 2.5.
+
+Whether the reactor or the mechanism describes a real mixture is outside the claim.
