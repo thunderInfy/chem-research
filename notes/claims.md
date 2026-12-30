@@ -172,6 +172,16 @@ the texts. No file concerned has a zero A in a tested entry.
 
 The text of the assumptions for detailed balance changed again, so its older certificates are refused once more.
 
+On 30 December 2026 we ran search and checker for all 13 surveyed mechanisms with the code before and after the repairs of this second list, and compared every value of the output.
+We ran the thermo claims with both ways of rounding, detailed balance on 500 to 2000 K with factor 2, and its counts at 500, 1000, 1500 and 2000 K with factors 2, 10 and 1000.
+Only texts changed: no verdict, number or count. For detailed balance and counts there are certificates to compare for five mechanisms only: LLNL H2, DLR, LLNL n-heptane,
+LLNL isooctane and CRECK. Five others (Galway hydrogen, Galway NOx, San Diego, GRI-Mech 3.0 and AramcoMech 3.0) have no reaction to test. For FFCM-1, ethanol and JetSurF 2.0 the
+balance programs refuse the thermo file as it stands, before and after. No reaction was left out by an option in this comparison.
+
+The published runs that do leave reactions out are three for LLNL n-heptane: detailed balance without 19 lines, and detailed balance and a count without the placeholder rates.
+`tools/recheck.py --all` repeats them. It compares the published numbers of thermo, detailed balance, counts and the collision limit with a new run. With the repaired code all 36 runs
+came out the same. The collision checkers in that run did not have the repairs after their third reading yet.
+
 What the checkers still do not decide is listed for [thermo](gri30-thermo.md#what-the-checker-does-not-decide) and for
 [detailed balance](detailed-balance.md#what-stays-undecided). In these cases the answer is UNKNOWN or a refusal.
 
