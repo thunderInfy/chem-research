@@ -2,6 +2,10 @@ import H2Depth.Concave
 import H2Depth.Chord
 import H2Depth.Table
 import H2Depth.Temple
+import H2Depth.Hydrogen
+import H2Depth.Localise
+import H2Depth.TwoElectrons
+import H2Depth.Trial
 
 /-! The axioms behind every headline theorem, printed by the build. `propext`, `Classical.choice` and `Quot.sound` are those of Lean
 and Mathlib. `sorryAx` or `Lean.ofReduceBool` (from `native_decide`) must not appear. -/
@@ -18,3 +22,14 @@ and Mathlib. `sorryAx` or `Lean.ofReduceBool` (from `native_decide`) must not ap
 #print axioms H2Depth.example_hypotheses
 #print axioms H2Depth.temple_weaker_repulsion
 #print axioms H2Depth.temple_example
+#print axioms H2Depth.integrable_coulomb
+#print axioms H2Depth.hydrogen
+#print axioms H2Depth.one_electron
+#print axioms H2Depth.first_electron
+#print axioms H2Depth.two_electrons
+#print axioms H2Depth.large_distance
+#print axioms H2Depth.trial_bddBelow
+#print axioms H2Depth.trial_large_distance
+#print axioms H2Depth.trial_from_33
+#print axioms H2Depth.lower_bound_of_trial
+#print axioms H2Depth.trial_example
