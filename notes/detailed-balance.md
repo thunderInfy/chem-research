@@ -479,12 +479,16 @@ number within a factor 1.1, 2, 10 and 1000, and what the large ones have in comm
 
 ## Assumptions that matter
 
-- Ideal gas, mass action, and every tested line an elementary step. The file cannot show otherwise, except through
-  non-integer coefficients.
+- Ideal gas, mass action, and every tested line with integer coefficients an elementary step, which the file cannot show. A line with
+  non-integer coefficients is a lumped or global step: for it the test is formal mass action.
+- The tests against the file's own thermo data use the low polynomial at Tmid itself, and rate constants for concentrations in mol/cm3. The
+  output prints both. For free thermodynamic data neither matters: the free g_k take up a change of unit.
 - R = 8.31446261815324 J/(mol K) and 1 cal = 4.184 J. The authors may have used slightly different values.
 - "Within the printed digits" means rounding to nearest, with trailing zeros counted as digits. A zero printed with an
   exponent (`0.E0`) is exact. A zero without one (`0.`) stands for an interval, also as a pre-exponential factor: a duplicate line with
-  A = `0.` can then contribute to its sum. If a direction has no certainly positive lowest value, the answer is UNKNOWN.
+  A = `0.` can then contribute to its sum. The sign of a printed zero is ignored: `-0.` stands for the same interval as `0.`. Both
+  ends of an interval belong to it, so a value halfway between two printed ones (a tie) may round to either. What happens if the
+  lowest value of a rate is not positive is described under [What stays undecided](#what-stays-undecided).
 - Which lines have both directions is decided by the printed values: a direction whose A are all printed as zero is
   missing, and the entry is excluded, also from the claims within the printed digits.
 - A `REV` line shares the third-body efficiencies of its reaction, so M cancels in kf/kr. If all efficiencies are zero there is
@@ -502,9 +506,22 @@ number within a factor 1.1, 2, 10 and 1000, and what the large ones have in comm
 
 ## What stays undecided
 
-A sum of duplicate lines with a negative term, for example A = `1` and `-.5` in one direction and `.50` in the other. Within the
-printed digits its lowest value may not be positive, and then ln k has no lower end. The checker answers UNKNOWN or refuses the certificate,
-also where a sharper argument could decide. This is safe.
+A sum of duplicate lines can have a negative term, for example A = `1` and `-.5` in one direction and `.50` in the other. Within the
+printed digits the lowest value of such a sum may be zero or negative, and then ln k has no lower end. What the checker does then:
+
+- It never answers VERIFIED at a T where a tested rate has such an end. An upper bound needs both ends of every entry.
+- It can still answer REFUTED for free thermodynamic data. A cycle uses one end of ln(kf/kr) for each of its entries: the lower end where its
+  coefficient is positive, the upper end where it is negative. The proof goes through if these ends exist, whatever the other ends do.
+- It can still answer REFUTED for the file's own thermo data, by another entry whose two ends exist.
+- The lower end of a count works the same way: each of its cycles needs only the ends that it uses.
+
+This is sound. Suppose that some values that round to the printed ones satisfy the claim. An equilibrium constant is positive, so kf/kr is positive for every
+entry: kf and kr have the same sign. The lower end of ln(kf/kr) exists only if the lowest kf is positive, and the upper end only if the lowest kr
+is. So for an entry with one of its ends, one of the two rates is positive for all values within the digits, and here the other one is too. Then ln(kf/kr) exists
+and lies above that lower end, or below that upper end. These are the only facts that the proof uses, so its bound holds for the supposed values,
+and it says that the claim fails for them. Nothing is used about the entries outside the proof.
+
+In every other case the answer is UNKNOWN or the certificate is refused, also where a sharper argument could decide. This is safe.
 
 ## Repairs of 30 December 2026
 
@@ -512,6 +529,9 @@ A reading of the checkers in a clean room found ways to make them print somethin
 from the claims within the printed digits, so these could be falsely REFUTED and the count could be too high. The repairs are listed in
 [claims.md](claims.md#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026). None of the five mechanisms tested for detailed balance has a zero A
 in a tested entry, and no verdict, bound or count on this page changed when we ran everything again.
+
+A second reading on the same day found no false verdict of these two checkers. It found that the options in a certificate were tested only in its first record,
+and that this page promised UNKNOWN in cases where the checker rightly answers REFUTED. The section above is new.
 
 ## Sources
 

@@ -156,6 +156,22 @@ Detailed balance:
 published certificates of these claims: thermo of GRI-Mech 3.0 and h2o2, detailed balance and counts of the surveyed mechanisms. Nothing changed but
 the texts. No file concerned has a zero A in a tested entry.
 
+**A second list.** A second reading, of the repaired checkers, found the following. All of it is repaired, and each repair has a test.
+
+- In a CHEMKIN file, `(+HV)` was read as a collider named HV even if SPECIES does not list HV. The reaction then had a VERIFIED jump of ln Kc, while the output said
+  that reactions with a photon are left out. Such a line is now an error. If SPECIES lists HV, it is an ordinary collider.
+- The options in a certificate for detailed balance or a count (which lines are left out, how the thermo file is read) were tested only in the first record. A later record could say
+  `3.0000000000000001` or `true` where a line number belongs. We know of no false verdict from this.
+- With truncated digits, a bound that the values approach but do not reach was refused as REFUTED. It is now accepted. Such a record has `equal_to_bound` in place of
+  `below_bound_by`, also for cp/R > 0 where cp/R is exactly 0. The checker refuses the old form with a depth of 0.
+- Valid files were refused: a continuation card of the elements with a 1 in column 80 (an internal error), and a first species named like `2A` without a line of default temperatures.
+- A number with thousands of digits, in a certificate or an input file, ended the program with an internal error. It is now refused.
+- In a YAML file, `composition: {H: 1, h: 2}` was read as H = 2. An element given twice is now an error.
+- Texts said more than was shown. A message said that a bound fails where the checker could only not certify it, and the output did not say what its two counts of gases are for,
+  that a line with non-integer coefficients is tested as formal mass action, or which polynomial is used at Tmid.
+
+The text of the assumptions for detailed balance changed again, so its older certificates are refused once more.
+
 What the checkers still do not decide is listed for [thermo](gri30-thermo.md#what-the-checker-does-not-decide) and for
 [detailed balance](detailed-balance.md#what-stays-undecided). In these cases the answer is UNKNOWN or a refusal.
 
@@ -191,7 +207,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found no way to a false verdict on this claim, but gas species that the reader missed without a word and certificates of a wrong form that were accepted. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found no way to a false verdict on this claim, but gas species that the reader missed without a word and certificates of a wrong form that were accepted. The second found no way to a false verdict on this claim. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: Tmid and the range limits are exact as printed; at Tmid both polynomials are tested; 5/2 is the limit for an ideal gas.
 
 ### Compatible with continuity, or with cp/R at least 5/2
@@ -206,7 +222,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found no way to a false verdict on this claim, given that the sign of a printed zero is ignored, which was not said. It found valid certificates that are refused. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found no way to a false verdict on this claim, given that the sign of a printed zero is ignored, which was not said. It found valid certificates that are refused. The second found no way to a false verdict on this claim, but one more valid certificate that was refused. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: coefficients were rounded to nearest, a zero printed with an exponent is exactly zero, and the sign of a printed zero is ignored. "Flips with wide zeros" means that the search found no refutation once such zeros count as rounded; **the checker does not verify that none exists** ([details](gri30-thermo.md#how-the-verdicts-depend-on-the-assumptions)). YAML files drop trailing zeros, so use the CHEMKIN file here.
 
 ### Jumps of g/RT and ln Kc at Tmid
@@ -220,7 +236,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker; results in [gri30-thermo.md](gri30-thermo.md#results).
-- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found a false count of jumps above the limit, and false or unsupported intervals for ln Kc (a photon, species without a common range). The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found a false count of jumps above the limit, and false or unsupported intervals for ln Kc (a photon, species without a common range). The second found a jump of ln Kc that was VERIFIED for a photon written as a collider, `(+HV)`. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed for each claim by the function `assumptions` of the checker. The main ones: ideal gas for ln Kc, and reactions with their own `REV` rate are left out. A jump of ln Kc is claimed only where every net participant is a gas with thermo data on both sides of that temperature, and not for a reaction with a photon. The checker counts and names what is left out for these reasons.
 
 ### Forward and reverse rates against thermodynamics
@@ -235,8 +251,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#what-is-certified-and-what-is-only-sampled).
-- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found false REFUTED answers within the printed digits, and verdicts printed with the F and range of another certificate. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
-- **Assumptions:** printed by the function `assumptions` of the checker. The main ones: ideal gas and mass action, and every tested line is an elementary step. A line with fractional coefficients is tested formally and named. Within the printed digits, the rate parameters are chosen anew at each T, and a zero A printed without an exponent stands for an interval.
+- **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found false REFUTED answers within the printed digits, and verdicts printed with the F and range of another certificate. The second found no way to a false verdict, but options that were tested only in the first record of a certificate. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Assumptions:** printed by the function `assumptions` of the checker. The main ones: ideal gas and mass action, and every tested line with integer coefficients is an elementary step. A line with fractional coefficients is tested as formal mass action and named. The tests against the file's own thermo data use the low polynomial at Tmid and concentrations in mol/cm3. Within the printed digits, the rate parameters are chosen anew at each T, and a zero A printed without an exponent stands for an interval.
 - **Not printed:** a `REV` line shares the third-body efficiencies of its reaction, so that M cancels in kf/kr ([note](detailed-balance.md#assumptions-that-matter)).
 
 ### How many rate entries are off
@@ -250,7 +266,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#how-many-entries-are-off).
-- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room and without python-flint, so it did not run the original checker. It found counts that were too high within the printed digits, and text of the certificate that could add lines to the output. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
+- **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found counts that were too high within the printed digits, and text of the certificate that could add lines to the output. The second found no wrong count, but options that were tested only in the first record of a certificate. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed by the function `count_assumptions`: those of the block above at one T.
 - **Not printed:** the one of the block above.
 

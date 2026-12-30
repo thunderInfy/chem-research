@@ -85,11 +85,9 @@ which rounding of the printed digits can explain. N is below by about 1.36e-3 ne
 
 These gaps are safe: the answer is UNKNOWN or a refusal, never a wrong verdict.
 
-- With truncation, a bound that is reached only at an end that the interval does not contain. Example: constant cp/R = `2.4` is compatible with
-  every value below 2.5 and not with 2.5. The checker accepts neither verdict on "compatible with cp/R >= 5/2".
 - A lower bound on cp that is attained exactly at an irrational temperature inside the range.
 - In the fixed layout of a CHEMKIN thermo file, some cards that a Fortran program would read: an upper temperature that touches the middle one
-  without a blank, a first card `2A` without the line of default temperatures, and a coefficient such as `2.000-01`. The reader stops with an error.
+  without a blank, and a coefficient such as `2.000-01`. The reader stops with an error.
 
 ## Repairs of 30 December 2026
 
@@ -97,6 +95,11 @@ A reading of the checker in a clean room found ways to make it print something f
 for a reaction with a photon, and a jump of ln Kc where the species have no common temperature range. They are repaired
 ([list](claims.md#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)). The published certificates were made again,
 because the text of the assumptions changed. No verdict, interval or count on this page changed.
+
+A second reading on the same day found a jump of ln Kc that was VERIFIED for a reaction with a photon, written as the collider `(+HV)`, and two cases that
+were refused although they can be decided. With truncation, constant cp/R = `2.4` stands for every value from 2.4 up to, but not including, 2.5. "Compatible with
+cp/R >= 5/2" is now REFUTED for it. The certificate then says that the largest value is equal to the bound and is not attained, and gives no depth. A first
+species named like `2A` is now read without a line of default temperatures.
 
 ## Comparison with an earlier float prototype
 
