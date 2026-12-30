@@ -76,7 +76,9 @@ Float quadrature of ⟨r_i, r_j⟩ with 120 and 160 nodes, which agree to about 
 | 54 | 37, 31 | −4.0609136 | −4.0609035 |
 | 96 (certificate) | 46, 33 | −4.06090355 | −4.06090319 |
 
-For the certificate the loss is 1.8e-7 in g, 4e-8 in g₂, 3.5e-7 in e₀ and 2.2e-7 in ρ. So python-flint is not needed. In section 1 of the scoping note we found no false statement, but one gap and two simplifications:
+For the certificate the loss is 1.8e-7 in g, 4e-8 in g₂, 3.5e-7 in e₀ and 2.2e-7 in ρ. So python-flint is not needed. Section 1 of the scoping note had two false statements and one gap, and it can be simplified twice (corrected 2026-12-30; we had written that it contained no false statement):
+- *False.* Its exact route for B: the y integral of 1/D is L/ξ, L = log(1 + 2/t), and the moment of e^(−2at)L/(1 + t) is not among the integrals it lists. The checker does not use this route.
+- *False.* Its lemma on the third level did not ask for positive charges. Step 1 does.
 - *Gap.* It applies step 5 to (h − s)f itself. That is valid and useless: with our vectors g ≥ −5.01, g₂ ≥ −1.95 and ρ ≤ −5.59 [estimate], far below E(HeH⁺). (h − s)f is not small; step 6 is what makes the rational route work.
 - (c + dy)² ≤ 2c² + 2d² gives away a factor 2 that parity saves (step 5).
 - Step 9 needs neither the symmetric class nor a unique, positive ground state. Step 8 needs no inverse of h − s, so no special case when s is a level.

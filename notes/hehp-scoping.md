@@ -26,20 +26,20 @@ Labels: [proven] argument given here or in the note named; [checked] by a run de
 
 h = −Δ/2 − 2/r_A − 1/r_B on the whole space, levels g < g₂ ≤ g₃ ≤ …, without the repulsion 2/R.
 
-**What the two-electron bound needs.** H = h₁ + h₂ + 2/R + 1/r12 ≥ H₀ = h₁ + h₂ + 2/R. Let S be the functions unchanged by exchange of the electrons. *H₀ ≥ 2g + 2/R, and the second level of H₀ in S is g + g₂ + 2/R.* The levels of H₀ in S are the sums of two levels of h, each pair counted once; the lowest is 2g, the next g + g₂ (2g₂ is not lower). Min-max carries the second statement to H. So e₀ ≤ 2g + 2/R and ρ ≤ g + g₂ + 2/R are allowed. [proven]
+**What the two-electron bound needs.** H = h₁ + h₂ + 2/R + 1/r12 ≥ H₀ = h₁ + h₂ + 2/R. Let S be the functions unchanged by exchange of the electrons. *H₀ ≥ 2g + 2/R, and the second level of H₀ in S is g + g₂ + 2/R.* The essential spectrum of H₀ starts at g + 2/R, above g + g₂ + 2/R since g₂ < 0. Below it, the levels of H₀ in S are 2/R plus the sum of two discrete levels of h, each pair counted once; the lowest sum is 2g, the next g + g₂ (2g₂ is not lower). (Essential spectrum added 2026-12-30.) Min-max carries the second statement to H. So e₀ ≤ 2g + 2/R and ρ ≤ g + g₂ + 2/R are allowed. [proven]
 The ground state of H is in S: it is unique and positive, so exchange leaves it unchanged. This needs an isolated lowest eigenvalue, which follows from E < ρ as in h2-exact, section 7. Inversion is not used. [proven]
 
-**Lemma (third level).** *For −Δ/2 − Z_A/r_A − Z_B/r_B and every R > 0, all levels but the two lowest are ≥ −(Z_A + Z_B)²/8; here −9/8.* [proven]
+**Lemma (third level).** *For −Δ/2 − Z_A/r_A − Z_B/r_B with Z_A, Z_B > 0 and every R > 0, all levels but the two lowest are ≥ −(Z_A + Z_B)²/8; here −9/8.* [proven] (Corrected 2026-12-30: the signs were not stated. For charges 1, −1 and large R it is false: the bound would be 0, but there are more than two negative levels.)
 Proof. Put c = Z_A/(Z_A + Z_B) and split h = k_A + k_B, k_A = −cΔ/2 − Z_A/r_A, k_B = −(1−c)Δ/2 − Z_B/r_B. Both are hydrogen problems; k_A has the levels −Z_A²/(2cn²) = −Z_A(Z_A + Z_B)/(2n²), k_B the levels −Z_B(Z_A + Z_B)/(2n²). If f is orthogonal to both ground states, two conditions, then ⟨f, hf⟩ ≥ −[Z_A(Z_A+Z_B) + Z_B(Z_A+Z_B)]/8 · |f|². Min-max. ∎
 For charges 2, 1 the split is 2:1, with second levels −3/4 and −3/8.
 
 **Bound for g and g₂ (Lehmann-Maehly).** *Let f₁, f₂ be in the domain of h, σ = −9/8, A = (⟨f_i, (h−σ)f_j⟩) negative definite, B = (⟨(h−σ)f_i, (h−σ)f_j⟩), and μ₁ ≤ μ₂ < 0 the eigenvalues of A against B. Then g₂ ≥ σ + 1/μ₁ and g ≥ σ + 1/μ₂.* [proven]
 Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h−σ)f span a plane W, on which the form of (h−σ)⁻¹ has the eigenvalues μ. (If σ is an eigenvalue, W is orthogonal to its eigenvectors; work on their complement.) (h−σ)⁻¹ has exactly two negative eigenvalues, 1/(g₂−σ) ≤ 1/(g−σ). By min-max they are at most μ₁ and μ₂. ∎
-*B may be replaced by any larger matrix*: this moves the negative μ towards 0 and lowers both bounds. [proven]
+*B may be replaced by any matrix that is larger as a quadratic form*, not entry by entry (made precise 2026-12-30): this moves the negative μ towards 0 and lowers both bounds. [proven]
 
-**Trial functions and integrals.** e^(−pt) times a polynomial in t and y, both parities; no factor e^(by) is needed, see the table. A holds polynomial moments, rational. B needs ∫∫e^(−2pt)Q_iQ_j/D with D = x² − y², in one of two ways. [proven]
-- *Exactly*: odd powers of y integrate to 0, even ones give a polynomial and a polynomial times L = log(1 + 2/t); then ∫t^k e^(−Bt)L dt is elementary up to E₁(2B), log B and Euler's constant. Balls suffice.
-- *Rationally, as in h2plus-exact, steps 4 and 5*: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.59, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
+**Trial functions and integrals.** e^(−pt) times a polynomial in t and y, both parities; no factor e^(by) is needed, see the table. A holds polynomial moments, rational. B needs ∫∫e^(−2pt)Q_iQ_j/D with D = x² − y², x = 1 + t.
+- *Exactly*: withdrawn 2026-12-30. We had claimed that the y integral gives polynomials and polynomials times L = log(1 + 2/t), so that E₁, log and Euler's constant suffice. But the coefficient of L from y^(2k) is x^(2k−1), and k = 0 leaves L/x. Its moment ∫e^(−2pt)L/(1 + t)dt is not among the integrals ∫t^k e^(−2pt)L dt meant there, and we have no such closed form for it. It does not cancel: for f = e^(−pt), Q² at x = y = 0 is (2p²/R²)² ≠ 0.
+- *Rationally* [proven], not affected by this and used by the checker, as in h2plus-exact, steps 4 and 5: write Q(0, y) = c + dy + (1−y²)G, which takes care of both nuclei, y = ±1. The c² there becomes (c + dy)² ≤ 2c² + 2d². Each term is a quadratic form in the coefficients of Q, so the result is a matrix above B. The loss was not measured. *Corrected 2026-12-30: applied to Q of (h−σ)f, as written here, this is valid but useless (ρ ≤ −5.59, below E). It has to be applied to the residuals (h − E_i)f_i alone, the rest of B being exact; then it costs 3.5e-7 in e₀ and 2.2e-7 in ρ. And by parity (c + dy)² may be replaced by c² + d², without the factor 2.*
 
 **Numbers at R = 73/50** [estimate, `heh_one.py`]. (M+1)(K+1) functions; E is the literature value of HeH⁺.
 
@@ -52,7 +52,7 @@ Proof. A < 0 gives two levels below σ, by the lemma exactly two. The vectors (h
 
 So g₂ = −1.38864 is below −9/8 and the bound applies. The third Ritz value is −0.842.
 *How good must g₂ be?* ρ > E needs g₂ above about −1.63. A crude bound does not do it: with one orthogonality condition and any split of the kinetic energy one gets −2.0000 at best. Twelve functions do.
-*Effect on the width.* For small τ the width is τν/(ν−a), a = E − e₀ = 1.082, ν = ρ − e₀ = 1.327: a factor 5.4, against about 7.5 for H2 at 7/5. With the 12-function bounds it is 6.4. Below 1.59 mHa means τ < 2.9e-4 (2.5e-4).
+*Effect on the width.* With a = E − e₀ = 1.082 and ν = ρ − e₀ = 1.327 the width is exactly aντ/(a(ν−a) + ντ), which section 3 uses (added 2026-12-30). For small τ this is τν/(ν−a): a factor 5.4, against about 7.5 for H2 at 7/5. With the 12-function bounds it is 6.4. Below 1.59 mHa means τ < 2.9e-4 (2.5e-4).
 
 ## 2. Two electrons: what changes against `h2-exact.md`
 
@@ -64,16 +64,17 @@ So g₂ = −1.38864 is below −9/8 and the bound applies. The third Ritz value
 | 4, exchange of sum and integral | no; the 1/D₁ bound holds for both nuclei | same |
 | 4, the series stops at n = m + d | no: it needs a polynomial in y₂, not an even one | **it still stops** |
 | 5, y₁ integral over 1/D₁ | yes: an odd power raises an error | odd monomials are dropped before, see below |
+| 5, `collect` | yes: a monomial with b + d odd raises an error (row added 2026-12-30) | the same |
 | 7, class, e₀, ρ | yes | section 1 |
 | 3 (angle, series), 5 and 6 (x₂, last integral, end bounds), 7 (weighted inequality) | no | same |
 
-**The odd powers.** D₁, D₂, w, r12 and the volume do not change under (y₁, y₂) → (−y₁, −y₂): that is a reflection of space together with an exchange of the nuclei, and these quantities do not contain the charges. So a monomial y₁^b y₂^d with b + d odd, times any power of r12, integrates to exactly 0. It is dropped from the integrand before the series is used. In what is left, the y₂ integral vanishes unless n + m + d is even; then n + m + b is even too, and `first` meets even powers alone. [proven] Each monomial is absolutely integrable by step 1 of section 4 there, so the integrand may be split. Hence the code for the integrals can be used as it is.
+**The odd powers.** D₁, D₂, w, r12 and the volume do not change under (y₁, y₂) → (−y₁, −y₂): that is a reflection of space together with an exchange of the nuclei, and these quantities do not contain the charges. So a monomial y₁^b y₂^d with b + d odd, times r12^q with q ≥ −1, also over D₁, integrates to exactly 0. (Corrected 2026-12-30: we had written "any power"; y₁/r12³ is not absolutely integrable.) It is dropped before the series is used, but from the finished integrand alone, not from U or P: the product of two odd factors is even. In what is left, the y₂ integral vanishes unless n + m + d is even; then n + m + b is even too, and `first` meets even powers alone. [proven] Each such monomial is absolutely integrable by step 1 of section 4 there, so the integrand may be split. Hence the code for the integrals can be used as it is.
 
 **A factor e^(−b(y₁+y₂))** is not needed for "go", but it helps: section 3. With it the series no longer stops. For m = 0, n integrations by parts give, with β = 2b,
 
     |∫P_n(y) y^d e^(−βy) dy| ≤ 2/(2n+1)!! · max |∂ⁿ(y^d e^(−βy))|,
 
-which falls like β^n/(2n+1)!! up to powers of n, and 0 < P_n(x_<)Q_n(x_>) ≤ Q₀(x_>), |P_n(y₁)| ≤ 1. [proven] So the tail is tiny after some ten terms beyond d. For m > 0 the same should hold with factors polynomial in n; not worked out. The y₁ integral over 1/D₁ would bring in E₁ at arguments β(x ± 1), hence other integrals over x₂. That is the real cost.
+which falls like β^n/(2n+1)!! up to powers of n, and 0 < P_n(x_<)Q_n(x_>) ≤ Q₀(x_>), |P_n(y₁)| ≤ 1. [proven] So the tail is tiny after some ten terms beyond d. For m > 0 the same should hold with factors polynomial in n; not worked out. The y₁ integral over 1/D₁ would bring in e^(βx)E₁(β(x ± 1)) and, with growing arguments, e^(−βx)Ei(β(x ± 1)) (the second added 2026-12-30), hence other integrals over x₂. That is the real cost. We do not use the factor.
 
 ## 3. Floats
 
@@ -119,7 +120,7 @@ We found no rigorous lower bound for HeH⁺ and none for a reaction energy. This
 
 ## 6. Not checked
 
-- Nothing has been proven in numbers: g, g₂, e₀, ρ are floats (2026-12-30: these four are now proven, see section 1), and a second reader has not seen the arguments of sections 1 and 2.
-- Whether the rational bound for B in section 1 is good enough; if not, the exact route applies. (2026-12-30: it is, applied to the residuals.)
+- Nothing has been proven in numbers: g, g₂, e₀, ρ are floats (2026-12-30: these four are now proven, see section 1), and no complete second reading of sections 1 and 2 is recorded. (2026-12-30: an independent reader found the errors corrected there.)
+- Whether the rational bound for B in section 1 is good enough. (2026-12-30: it is, applied to the residuals. The exact route named here as a way out is withdrawn, see section 1.)
 - E and τ for ω = 5 and 7 by a second method.
 - Other R. At R = 1.463283 ρ − E = 0.243; no two-electron run was made there.
