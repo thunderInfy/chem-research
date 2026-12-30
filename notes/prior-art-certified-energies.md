@@ -8,6 +8,7 @@ for work that would break our claims, not for support. A: the energy per cell of
 
 - **C, helium: our interval has been beaten, and it was before we computed ours.** Shelley, Yang and Tartakovsky (November 2026) prove −2.903724674 < E(He) < −2.903724372 Ha, about 120 times narrower than ours, by the same inequality with the same separator,
   in exact arithmetic, with public code. We may claim nothing for helium. For Li⁺, HeH⁺ and H₂ we found no interval with controlled rounding.
+  Four sources read later on 30 December do not change this. They have lower bounds for atoms and molecules with many more electrons than ours, but those for the atoms B, C, O and F are one-sided for the neutral atoms, and those for molecules hold only in a finite set of orbitals.
 - **A: we found nobody with all four error parts, nor with the other three for a potential that is not self-consistent.** Wang and Yang (2026) have three of the four, checked in Lean, and are stronger than we are in everything but the k-grid. A newer version of their paper, dated 22 December,
   still says that the k-grid error is not bounded. The mechanism of our k-grid bound is Gontier and Lahbabi's (2016).
 - **B: lower bounds for the curve of H₂ were published in 1967**, at eight distances, by Jennings, who also says how an upper bound on a well depth would follow. They are about 160 times wider than ours at R = 1.4, stop at those distances, and their rounding is not controlled.
@@ -75,9 +76,24 @@ Ours, in Ha, rounding controlled by exact rational and ball arithmetic:
 | **Pollak and Martinazzo (2021)**, [doi 10.1021/acs.jctc.0c01301](https://doi.org/10.1021/acs.jctc.0c01301) (introduction, section 2), [doi 10.1021/acsphyschemau.1c00018](https://doi.org/10.1021/acsphyschemau.1c00018) (read) | lower bounds tighter than Temple's from the same data | bound holds under a condition; rounding not controlled | proven conditions; rounding | better convergence |
 | **Jennings (1967)**, see B | H₂ and He₂²⁺ | 39 mHa at R = 1.4; not certified | 160 times narrower; rounding | eight distances with one method |
 | **Liu (2026)**, [arXiv 2608.25760](https://arxiv.org/abs/2608.25760): introduction, sections 2, 3 and 11 | H₂⁺ and linear H₃²⁺, one electron | width below 1.5e-50 for H₂⁺; interval arithmetic | the second electron | far more digits |
+| **Shelley, Yang and Tartakovsky (30 December 2026)**, "Sharp ionization bounds for boron, carbon, oxygen and fluorine", [Hexagon 2612.12124v1](https://hexagonmath.org/2612.12124), 62 pages: sections 1–3 and 9, parts of 6 and of appendices G and I; the rest by keyword | lower bounds for the neutral atoms: B −24.65930, C −37.876, O −75.103, F −99.8139 Ha. Upper bounds for the anions: B⁻ −24.66075, C⁻ −37.8865, O⁻ −75.1111, F⁻ −99.8500 Ha. So each of the four binds exactly one extra electron | see below the table. Checked by a Python program, 26 jobs; the large matrices in floating point, with error bounds under stated assumptions. No proof assistant. "The analysis and code await independent review." Not run by us | narrower bounds, as far as we can tell; two-sided bounds for neutral systems; molecules | 5 to 10 electrons; sharp electron counts |
+| **FormalChem Collaboration and Hu (2026)**, "An improved rigorous ionization bound for beryllium", [aiXiv 2612.09697v3](https://aixiv.online/abs/2612.09697v3), 24 pages: abstract, sections 8–11, part of 7 | Be binds at most 6 electrons; whether it binds 5 or 6 is left open. On the way E(Be) ≤ −14.4577 Ha. In a side remark (section 9), Temple's inequality for Be²⁺, two electrons: E > −13.655794 Ha, **if** the next level is above −10 Ha, which is "not proved in this paper" | Be²⁺: 0.24 mHa below their trial energy; exact rationals, not in Lean. The finite certificates are checked in Lean, but the main theorem there assumes a model of the atom that is not shown to exist | a proven separator, so bounds without a condition | the count for Be; part of the proof in Lean |
+
+**The bounds for B, C, O and F.** The paper does not say how far they are from the true energies. For B and C the estimates −24.65391 and −37.8450 Ha, seen in a search excerpt of a [NIST review](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=932142), put them about 5 and 31 mHa
+below [ours]; for O and F we looked up no value. The paper gives no separate upper bound for the neutral atoms, so no interval. For the anions its inequality (2.2) also gives a lower bound, which makes intervals 0.10 to 0.17 Ha wide [ours]. For nitrogen it has an upper bound, −54.5848 Ha.
+In the parts we read, and in a search for words in the rest, there is nothing on H₂, HeH⁺, Li⁺ or a crystal.
+
+**Lower bounds in a finite set of orbitals.** The [chemlower board of QArena](https://qarena.ai/b/chemlower) (December 2026; problem page and description of the verifier read, the verifier's code not) collects certificates for lower bounds, checked in exact integer arithmetic. The certificate writes the
+Hamiltonian minus the bound as a sum of squares, up to a remainder that is bounded too. A twin board, "sciup", collects upper bounds for most of the systems. A text on the page says that the two together enclose the full-CI energy, that is the exact energy *within the given orbitals*. We confirm the restriction:
+
+- *What it has and we lack:* many correlated electrons. The records on 30 December: an iron–sulphur cluster Fe₄S₄ with 54 electrons in 36 orbitals, ≥ −327.521743 Ha, with −327.081696 as certified upper value; Fe₂S₂ with 30 electrons in 20 orbitals, ≥ −116.693379 Ha, with −116.596856 above;
+  N₂ stretched to 1.8 Å in the STO-3G basis, 13 mHa below full CI; a ring H₈, 17 mHa below; a 4×4 Hubbard model. For stretched N₂ and H₈ we saw no certified upper value.
+- *What it leaves out:* the error of the basis or of the choice of active orbitals. More orbitals lower the energy, so a lower bound of this kind is **no** lower bound for the molecule itself. The integrals are inputs: each printed decimal is taken as exact, and those for STO-3G come from an ordinary
+  floating-point program. The page does not say that the verifier is formally proved.
+- *Its closest reference:* Rubin, Low and DePrince (2026), [arXiv 2602.05069](https://arxiv.org/abs/2602.05069): abstract only. Sums of squares, linked to reduced density matrices, for Hubbard models, molecules and iron–sulphur clusters. By the QArena page their value for Fe₄S₄, about −327.931 Ha, is floating point.
 
 The oldest works answer the question on width: with Temple's inequality helium reached 2e-5 Ha in 1959 and about 1e-14 Ha by 1999, and what was missing was certified arithmetic. That gap was closed for helium by Shelley et al. (2026).
-A Lean proof of a bound for helium-like ions also exists as a [pull request](https://github.com/facebookresearch/atlas-lean/pull/59195) of 18 December 2026 (page read). It drops the repulsion, so it gives about −4 Ha for He [ours].
+A Lean proof of a bound for helium-like ions also exists as a [pull request](https://github.com/facebookresearch/atlas-lean/pull/59195) of 18 December 2026 (page read). It drops the repulsion, so it gives about −4 Ha for He [ours]. For the Lean libraries FormalChem and chemlib see section 6, item 5.
 
 ## 2. What we may write
 
@@ -102,10 +118,13 @@ Rebane and Narnhofer–Thirring are cited here through Lieb and Simon (1977) unt
 > For helium a certified interval about 120 times narrower than ours was published before (Shelley, Yang and Tartakovsky 2026). For Li⁺, H₂ and HeH⁺ we found no interval with controlled rounding in what we read; lower bounds
 > without such control exist, for H₂ since at least 1967 (Jennings).
 
+Where the text speaks of molecules in general, add that certified lower bounds in a fixed set of orbitals exist for far more electrons (Chaykin et al. 2016; the QArena board), and that they do not bound the energy of the molecule itself.
+
 What we may **not** say:
 
 - "new", "first" or "only", for any of the three;
 - anything about precedent for the helium atom, except that others were better;
+- that proven lower bounds stop at two or three electrons: there are some for B, C, O and F;
 - that ours is the only certified crystal energy, or the only one with the basis limit included;
 - that we are more accurate than Wang and Yang (2026), or more trustworthy: their proofs are formally checked and ours are not;
 - that the exponential k-grid bound, the concavity or Temple's inequality is our idea;
@@ -143,6 +162,10 @@ For C:
 2. N. W. Bazley and D. W. Fox, Int. J. Quantum Chem. 3, 587 (1969), [doi 10.1002/qua.560030506](https://doi.org/10.1002/qua.560030506); C. M. Rosenthal (1968), [doi 10.1002/qua.560020718](https://doi.org/10.1002/qua.560020718) (abstract: H₂⁺ and He);
    M. Walmsley and C. A. Coulson, Math. Proc. Camb. Phil. Soc., on lower bounds for helium; J. Goodisman, J. Chem. Phys. 47, 5247 (1967). Not obtained. They could hold narrower uncertified bounds for H₂ than Jennings'.
 3. A. Lüchow and H. Kleindienst (1994), and H. Kleindienst and M. De Groot (1992), [doi 10.1002/qua.560440105](https://doi.org/10.1002/qua.560440105): Lehmann bounds with up to 920 functions, by citation and title. Bazley (1960) and Kinoshita (1959) beyond the abstracts.
+4. The program of Shelley et al. for B, C, O and F, and the parts of the paper not named in table C.
+5. The verifier of the QArena board: the download needs an account, and we made none. Rubin, Low and DePrince (2026) beyond the abstract. Two papers cited there on lower bounds from reduced density matrices: Zhao, Braams, Fukuda, Overton and Percus, J. Chem. Phys. 120, 2095 (2004), and
+   Mazziotti, Phys. Rev. Lett. 108, 263002 (2012).
+6. The Lean source of FormalChem, chemlib and FormalChem-Research. We read their documentation and lists of theorems only.
 
 ## 4. The wider table for crystals and mean-field models
 
@@ -292,6 +315,10 @@ electron–electron term".
 5. **Formal verification.** Wang and Yang (2026) is by far the closest. Marques, D'Amico and Pittalis (2026), [arXiv 2611.32370](https://arxiv.org/abs/2611.32370), prove theorems of lattice density
    functional theory in Lean, with no energies (abstract and start of the introduction). We also saw a partly formal proof on the Lieb–Oxford bound, [arXiv 2612.12980](https://arxiv.org/abs/2612.12980),
    and two GitHub repositories with Lean proofs about Hartree–Fock kinetic energies (`CXY-one/hf-kinetic`, `hyperammonemia/hartree-fock-kinetic-witness`), as search hits only. We found nothing in Coq or Isabelle.
+   *FormalChem and chemlib* ([FormalChem](https://github.com/FormalChem/FormalChem), [chemlib](https://github.com/FormalChem/chemlib)), two Lean 4 libraries of December 2026. We searched the README files, the API map and change log of chemlib, and the lists of theorems of FormalChem, not the Lean source.
+   We found no theorem that bounds the total energy of an atom or molecule with two or more electrons by numbers, and no Temple inequality. For one electron chemlib has the exact levels of hydrogen-like atoms. It also has the self-adjointness of the hydrogen-like Hamiltonian and general variational bounds.
+   Numbers for an atom are in a third repository, [FormalChem-Research](https://github.com/FormalChem/FormalChem-Research), with the beryllium paper of table C: the energy of a trial function for Be, below −14.45 Ha, is checked in Lean; that it bounds E(Be) is part of the assumed model. FormalChemLab, described in [prior-art.md](prior-art.md), is a fourth repository of the same GitHub organisation,
+   and its README calls it part of "the FormalChem ecosystem": the same project, but separate code, for contracts about experiments.
 
 ## 7. The searches
 
@@ -351,5 +378,14 @@ The second search service, by topic:
 36. Narnhofer and Thirring on convexity; Lieb and Simon on concavity; virial theorem and second derivative; electronic energy concave in the inverse distance
 37. McBee, certified electron gas; Janes and Rendell 2013; Maday and Turinici, error bars
 38. public collections of problems and AI-assisted proofs (lefttosolve, physics-commons, open-math-agents) for He, H2 and rHF crystals
+
+Later the same day, for the four sources added last (QArena, Hexagon 2612.12124, FormalChem, FormalChem and Hu):
+
+39. FormalChem and Hu beryllium binds at most six electrons Lean ionization
+40. qarena chemlower verifier source verifiers/chemlower.py github
+41. FormalChemLab github chemistry certificates Lean exact rational
+42. FormalChem chemlib Lean Temple inequality helium ground state energy lower bound theorem
+43. FormalChem chemlib theorem hydrogen atom ground energy -1/2 Hartree Lean groundEnergy hydrogenic sInf spectrum
+44. nonrelativistic ground state energies boron, carbon, oxygen, fluorine, with the expected values
 
 References followed: those of Shelley et al., Goel, Liang ([arXiv 2611.19370](https://arxiv.org/abs/2611.19370), read in part), Hofacker, Lieb and Simon (1977), and Pollak and Martinazzo, as far as they concern the three results.
