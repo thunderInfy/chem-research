@@ -1,5 +1,6 @@
 """experiments/survey1/compare_recompute.py: the author table against the numbers of another model, and that a wrong number is noticed.
 Also that the files of all three runs in recompute/ are those in their records."""
+import copy
 import hashlib
 import json
 import sys
@@ -31,7 +32,7 @@ def changed(key=KEY, **values):
 
 def test_every_row_above_ten_agrees_at_both_temperatures():
     found = second.compare(BUILT, second.blind())
-    assert len(found) == 55
+    assert len(found) == 55 and sum(r["above"] == second.F for r in BUILT) == 56  # the other one was in the third run
     assert {check: second.failing(found, check) for check in second.CHECKS} == {"witness": [], "answer": [], "pair": []}
 
 
@@ -130,3 +131,101 @@ def test_the_programs_give_the_committed_file_again():
     if missing := [n for n in names if n != second.ROWS.name and not (second.CACHE / n).is_file()]:
         pytest.skip(f"cache/ lacks {', '.join(missing)}")
     assert second.rerun() == second.RESULT.read_bytes()
+
+
+# --- The two later runs: transport entries that differ ---
+
+COLLISION = json.loads((table.RESULTS / "creck.json").read_text(encoding="utf-8"))["collision"]
+SEVEN = {"2770r", "3125r", "3147r", "3149r", "16572r", "27250r", "27284r"}
+
+
+def test_the_smallest_ratios_of_the_second_run_meet_the_certified_bounds():
+    found = second.compare_entries(COLLISION, second.later("recompute2"))
+    assert {(name, t) for name, t in found} == {(name, t) for name in SEVEN for t in (300, 500)} and all(v["agrees"] for v in found.values())
+    assert {name for (name, t), v in found.items() if t == 300 and v["listed"]} == SEVEN
+    assert {name for (name, t), v in found.items() if t == 500 and v["listed"]} == {"2770r", "3147r", "3149r", "27284r"}
+
+
+def test_the_seven_rows_are_all_above_ten_and_the_only_ones():
+    listed = COLLISION["300-2500"]["transport entries differ"]["exceeding"]
+    assert {"+".join(x["channels"]) for x in listed if x["above 10 k_lim"]} == SEVEN
+
+
+def test_a_direction_that_is_not_refuted_at_500_k_has_a_bound_there_that_meets_the_blind_value():
+    """The results do not store the bound of such a direction, so it is computed again from the files, with the functions of the checker."""
+    from survey import sources  # noqa: PLC0415
+    if missing := [f for f in second.MECHANISMS["creck"][1:4] if not (second.CACHE / f).is_file()]:
+        pytest.skip(f"cache/ lacks {', '.join(missing)}")
+    problem = table.check.load(*sources("creck"), F(500), F(2000), **table.options("creck"))
+    others = second.later("recompute2")
+    for name in ("3125r", "16572r", "27250r"):
+        low, high = table.at_temperature(problem.one_sided[name], problem, F(500))
+        assert second.meets(others[name, 500]["ratio_min"], low) and second.meets(others[name, 500]["ratio_max"], high, upper=True) and F(low) < 1
+
+
+def test_the_third_run_agrees_with_both_ends_and_with_the_second():
+    found = second.compare_ends(BUILT, second.later("recompute3"), second.later("recompute2"))
+    assert len(found) == 7 and all(agrees for agrees, _ in found.values()), found
+
+
+@pytest.mark.parametrize("text, bound, upper, same", [  # "0.99" is 0.985 to 0.995; a unit of the bound is 0.001
+    ("0.99", "0.995", False, True), ("0.99", "0.996", False, False), ("0.99", "0.984", False, True), ("0.99", "0.983", False, False),
+    ("0.99", "0.985", True, True), ("0.99", "0.984", True, False), ("0.99", "0.996", True, True), ("0.99", "0.997", True, False),
+    ("1.0005", "1.000", False, True), ("1.0016", "1.000", False, False), ("0.9994", "1.000", False, False), ("0.9994", "1.000", True, True)])
+def test_a_value_meets_a_bound_within_its_rounding_and_one_unit(text, bound, upper, same):
+    assert second.meets(text, bound, upper) is same
+
+
+def moved(others, name, t, column, bound, units):
+    """The numbers of a later run with one of them moved by so many units of the last digit, of its own or of the bound that it is compared
+    with, whichever is larger. One unit of the bound is allowed, so two are the least that must always be noticed."""
+    row = others[name, F(t)]
+    value = F(row[column]) + units * 2 * max(map(second.half_unit, (row[column], bound)))
+    return {**others, (name, F(t)): {**row, column: f"{float(value):.7e}"}}
+
+
+def stored(name, t):
+    listed = COLLISION[second.LATER_RANGES[t]]["transport entries differ"]["exceeding"]
+    return next(x["low"] for x in listed if "+".join(x["channels"]) == name)
+
+
+@pytest.mark.parametrize("name, t", [(name, 300) for name in sorted(SEVEN)] + [("2770r", 500), ("3147r", 500), ("3149r", 500), ("27284r", 500)])
+@pytest.mark.parametrize("units", [-2, 2])
+def test_two_units_of_the_last_digit_in_the_second_run_are_noticed(name, t, units):
+    found = second.compare_entries(COLLISION, moved(second.later("recompute2"), name, t, "ratio_min", stored(name, t), units))
+    assert [key for key, v in found.items() if not v["agrees"]] == [(name, t)]
+
+
+def test_a_blind_ratio_above_one_that_we_do_not_refute_is_noticed():
+    others = second.later("recompute2")
+    others["3125r", F(500)] = {**others["3125r", F(500)], "ratio_min": "1.0000001e+00"}
+    assert [key for key, v in second.compare_entries(COLLISION, others).items() if not v["agrees"]] == [("3125r", 500)]
+
+
+def test_a_direction_missing_from_the_list_of_the_results_or_at_another_t_is_refused():
+    less, other = copy.deepcopy(COLLISION), copy.deepcopy(COLLISION)
+    less["500-2000"]["transport entries differ"]["exceeding"].pop()
+    other["300-2500"]["transport entries differ"]["exceeding"][0]["T"] = "301"
+    with pytest.raises(ValueError, match="refuted"):
+        second.compare_entries(less, second.later("recompute2"))
+    with pytest.raises(ValueError, match="the witness is at 301 K"):
+        second.compare_entries(other, second.later("recompute2"))
+
+
+@pytest.mark.parametrize("t", [500, 1000])
+@pytest.mark.parametrize("column", ["ratio_min", "ratio_max"])
+@pytest.mark.parametrize("units", [-2, 2])
+def test_another_end_in_the_third_run_is_noticed(t, column, units):
+    row = next(r for r in BUILT if r["above"] == second.F and "entries" in r)
+    bound = row["at the witness" if t == 500 else "hot"][column == "ratio_max"]
+    others = moved(second.later("recompute3"), "2770r", t, column, bound, units)
+    found = second.compare_ends(BUILT, others, second.later("recompute2"))
+    end = "lower" if column == "ratio_min" else "upper"
+    assert f"2770r at {t} K, {end} end" in [what for what, (agrees, _) in found.items() if not agrees]
+
+
+def test_the_third_run_has_exactly_the_rows_of_the_table_with_several_entries():
+    with pytest.raises(ValueError, match="not the same rows"):
+        second.compare_ends([r for r in BUILT if "entries" not in r], second.later("recompute3"), second.later("recompute2"))
+    with pytest.raises(ValueError, match="not the same rows"):
+        second.compare_ends(BUILT, second.later("recompute2"), second.later("recompute2"))

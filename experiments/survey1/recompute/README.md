@@ -1,11 +1,11 @@
 # Rows of the survey, computed again by another model
 
-Three runs: the 55 rows of the author table (`recompute.csv`), and [two later ones](#two-later-runs-seven-rows-of-creck) for seven rows of CRECK that are
-not in that table (`recompute2.csv`, `recompute3.csv`).
+Three runs: 55 of the 56 rows of the author table (`recompute.csv`), and [two later ones](#two-later-runs-seven-rows-of-creck) for seven rows of CRECK
+(`recompute2.csv`, `recompute3.csv`). One of the seven, 2770r, is the 56th row of the table; the others are above 10 k_lim below 500 K only.
 
-## The first run: the rows of the author table
+## The first run: 55 rows of the author table
 
-The 55 rows of [author-table.md](../../../notes/author-table.md) (above 10 k_lim), recomputed from the raw mechanism files by
+55 of the 56 rows of [author-table.md](../../../notes/author-table.md) (above 10 k_lim), all that the table had at that time, recomputed from the raw mechanism files by
 **gpt-6.3-astra, reasoning effort high, on 30 December 2026**. It wrote its own programs, in floating point with the Python standard
 library. It is a comparison, not a certificate.
 
@@ -37,7 +37,7 @@ not something that the program finds out.
 
 The raw files are not in the repository, because no licence clearly allows us to pass them on. [data/inputs.toml](../../../data/inputs.toml) has the address and sha256 of each.
 
-## Compare the first run, and run it again
+## Compare the runs, and run the first one again
 
     uv run --locked python experiments/survey1/compare_recompute.py            # from the committed files alone
     python3 -I tools/fetch.py                                                  # the raw files, into cache/
@@ -47,7 +47,7 @@ The last one copies the rows and the raw files into a new folder, after checking
 compares the new `recompute.csv` with the committed one byte for byte. On 30 December 2026 it was the same on our machine; another
 mathematical library could change a last digit.
 
-The comparison joins by mechanism, line and direction, because the table is in another order now. `tests/test_recompute.py` makes it in every test run.
+The first command compares all three runs; the last copies and reruns only the first. The comparison joins by mechanism, line and direction, because the table is in another order now. `tests/test_recompute.py` makes it in every test run.
 The result is in [author-table.md](../../../notes/author-table.md#recomputed-by-a-second-program).
 
 ## Two later runs: seven rows of CRECK
@@ -82,5 +82,19 @@ These are unchanged copies too, and the records are again the published form.
 
 **The programs of these two runs are not in the repository.** They exist only in the logs of the runs, so unlike the first run these two cannot be run again from here.
 
-**The comparison with our certificates is not here yet.** It comes with the next rerun of the survey. Until then these files say nothing about agreement with our numbers.
-`tests/test_recompute.py` only checks that the files are those of the runs, and that the raw files were those of the author table.
+### Compared with our certificates
+
+`experiments/survey1/compare_recompute.py` joins by line and direction and compares in exact fractions; `tests/test_recompute.py` does it in every test run. A blind
+value stands for the interval of half a unit of its last digit to each side. It must meet our stored bound; one unit of the last digit of that bound is allowed for its rounding, and
+nothing else.
+
+- **`recompute2.csv`, 300 K:** all seven smallest ratios meet the lower bound of the certificate in `results/creck.json`.
+- **`recompute2.csv`, 500 K:** the result file has four of the seven, those refuted at F = 1 on 500-2000 K: 2770r, 3147r, 3149r and 27284r. All four agree.
+- **The other three at 500 K**, 3125r (0.641), 16572r (0.984) and 27250r (0.145), are not refuted on 500-2000 K, and the result file has no number for them. So the test computes both ends
+  at 500 K again from the files, with the functions of the checker: at least 0.641348, 0.984290 and 0.144519, at most 0.843271, 0.999029 and 0.171971. The blind ends meet them. The upper ends are
+  below 1, so at 500 K no choice of entries puts one of these three above k_lim. In ours that is a computation for this comparison, in no certificate.
+- **`recompute3.csv`, 2770r:** the smallest ratio meets our lower end and the largest our upper end, at 500 K (22.38 to 23.47) and at 1000 K (0.3714 to 0.3867). The 500 K numbers are those of
+  `recompute2.csv`, digit for digit.
+
+So the 56 rows of the author table agree at the T of the witness and at 1000 K: 55 by the first run, one by the third. This tests the arithmetic of these rows. It does not test that no
+direction was missed, because the rows and the temperatures were ours, nor the choices of input, which were given.

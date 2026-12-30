@@ -137,7 +137,9 @@ single directions nor for the sums over a pair. The ratio is a lower bound for e
 | AramcoMech 3.0 | 5786f and 5791f 1.22 | 5786f and 5791f 3.91; 6027r+6037r (PLOG, 0.1 atm) 2.09 |
 | CRECK C1-C16 | 2770r **22.3**; 3147r 6.53; 27284r 4.69; 3149r 1.60; 1076r (PLOG, 100 atm, 818.717 K) 1.10 | 27284r **534557**; 2770r **10448**; 3147r **156**; 3149r **60.7**; 27250r **30.4**; 3125r **25.8**; 16572r **10.4**; 3127r 9.77; 3239r 5.95; 16576r 2.49; 3616r 2.42; 577r 1.82; 3257r 1.34; 16564r 1.17; 1076r as on the left |
 
-All others are at the lower end of the range, 500 K or 300 K. **Bold** is above 10 k_lim; each of these still needs a recomputation of its own.
+All others are at the lower end of the range, 500 K or 300 K. **Bold** is above 10 k_lim. Another model recomputed these
+seven at 300 K and at 500 K without our numbers; its smallest ratio over all choices of entries meets each of our bounds
+([recompute](../experiments/survey1/recompute/README.md#compared-with-our-certificates)).
 Numbers are rounded down. All of them stay above k_lim within the digits.
 
 - On 300-2500 K, 13 of the 48 directions of AramcoMech are not compared at all: a thermo entry that they need ends at 2000 K.
@@ -148,7 +150,8 @@ Numbers are rounded down. All of them stay above k_lim within the digits.
   confirm before. The fourth of that kind, 4768r, stays UNKNOWN.
 - UNKNOWN here can be close to the limit: 16572r of CRECK has 0.984 at 500 K with the largest numbers. We did not look for directions that are
   above the limit of some entries but not of all.
-- The survey's published tables were made before this rule and do not contain these rows.
+- The tables of [survey.md](survey.md) count these directions under "not tested" and do not list them. The result files of the survey have them, under
+  "transport entries differ", and the [author table](author-table.md) has 2770r of CRECK, the one above 10 k_lim on 500-2000 K.
 
 ### Falloff lines: what is tested
 

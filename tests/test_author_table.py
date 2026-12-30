@@ -4,9 +4,11 @@ import io
 import json
 import sys
 from fractions import Fraction as F
+from itertools import product
 from pathlib import Path
 
 import pytest
+import test_transport_entries as entries
 from test_collision import problem
 
 from chemcert import collision_check as check
@@ -25,12 +27,16 @@ LOW = "LOW/1E40 0E0 0E0/"  # so large that k is kinf at 1 atm
 
 def rows_of(reactions, units="KELVINS", **thermo):
     """The stored rows of a made-up mechanism, from the certificate that the search makes for it."""
-    p = problem(reactions, first=500, last=2000, units=units, **thermo)
-    made = certificate(p, [F(1), F(10)], gas="C")
+    return stored_rows(problem(reactions, first=500, last=2000, units=units, **thermo))
+
+
+def stored_rows(p):
+    made = certificate(p, survey.FACTORS, gas="C")
     found = {"exceeding": [survey.row(i) for i in made["items"] if i["verdicts"]["1"] != "VERIFIED"],
              "falloff at a pressure": {
                  "no witness possible": {"+".join(w["channels"]): w["reason"] for w in made["witnesses"] if w["reason"]},
-                 "witnesses": [w for w in made["witnesses"] if any(w["at"].values())]}}
+                 "witnesses": [w for w in made["witnesses"] if any(w["at"].values())]},
+             "transport entries differ": survey.one_sided_facts(p, made["one_sided"])}
     return table.facts(p, found, "C")
 
 
@@ -63,8 +69,10 @@ def test_the_stored_file_has_the_numbers_of_the_survey_and_every_direction_above
         rows = {"+".join(c["name"] for c in row["channels"]): row for row in mine["rows"]}
         singles = {"+".join(i["channels"]): i for i in found["exceeding"]}
         witnesses = {"+".join(w["channels"]): w["at"] for w in found["falloff at a pressure"]["witnesses"]}
-        assert set(rows) == set(singles) | set(witnesses), key
-        for name, item in singles.items():
+        differ = {"+".join(i["channels"]): i for i in found["transport entries differ"]["exceeding"]}
+        assert set(rows) == set(singles) | set(witnesses) | set(differ), key
+        assert {name: row["entries"] for name, row in rows.items() if "entries" in row} == {n: i["entries"] for n, i in differ.items()}
+        for name, item in {**singles, **differ}.items():
             assert [rows[name].get(x) for x in ("T", "P", "low")] == [item.get(x) for x in ("T", "P", "low")], (key, name)
         for name, at in witnesses.items():
             for f in ("1", "10"):  # each with its own witness
@@ -76,7 +84,8 @@ def test_the_table_has_as_many_rows_as_the_survey_has_refuted_directions():
     built = table.build(STORED, {})
     for key in table.MECHANISMS:
         result = json.loads((table.RESULTS / f"{key}.json").read_text(encoding="utf-8"))
-        items = result["collision"][table.RANGE]["exceeding"]
+        found = result["collision"][table.RANGE]
+        items = found["exceeding"] + found["transport entries differ"]["exceeding"]
         for f in (1, 10):
             assert sum(r["key"] == key and r["above"] >= f for r in built) == sum(i["verdicts"][str(f)] == "REFUTED" for i in items)
 
@@ -223,6 +232,12 @@ def test_the_committed_cells_at_1000_k_are_on_the_safe_side():
     built = table.build(STORED, {})
     for row, line in zip(built, csv.DictReader(io.StringIO(table.csv_text(built))), strict=True):
         shown, cell = line["above 10 at 1000 K"], line["k/k_lim at 1000 K"]
+        if "entries" in row:
+            low, high = map(F, row["hot"])
+            printed = [F(x) for x in cell.split(" to ")]
+            assert shown == {"yes": "yes, for every printed entry", "no": "no, for every printed entry"}.get(table.answer(row["hot"]), "not shown")
+            assert low * F(999, 1000) < printed[0] <= low <= high <= printed[1] < high * F(1001, 1000)
+            continue
         if shown == "not shown":
             assert cell == ""
             continue
@@ -295,3 +310,80 @@ def test_the_answer_for_falloff_and_plog_is_at_the_pressure_of_the_row():
     assert one < hundred < kinf
     low, high = (float(table.at_temperature(plog, p, F(1000), F(x))[0]) for x in (1, 10))
     assert high == pytest.approx(100 * low, rel=1e-4)
+
+
+# --- Transport entries that differ: both ends ---
+
+def differing(line, *found, name="A"):
+    """The problem on 500-2000 K for one line of A and B, where A has these transport entries (eps in K, sigma in Angstrom)."""
+    return entries.problem(line, entries.table(*found, name=name), first=500, last=2000)
+
+
+def every_mix(line, t, *found):
+    """k/k_lim at t for every choice of a sigma and an eps from these entries of A, each from a file with that one entry."""
+    ratios = []
+    for (eps, _), (_, sigma) in product(found, repeat=2):
+        p = differing(line, (eps, sigma))
+        ratios.append(float(check.Ratio(p.directions["8f"], p).at(F(t)).exp()))
+    return ratios
+
+
+@pytest.mark.parametrize("found", [(entries.WIDE, entries.DEEP), (entries.SMALL, entries.LARGE), ((250, 3), entries.WIDE, entries.DEEP)])
+@pytest.mark.parametrize("t", [500, 1000])
+def test_every_mix_of_the_entries_lies_between_the_two_ends_and_reaches_them(found, t):
+    line = "A+B=>C 1E16 0 0"
+    p = differing(line, *found)
+    low, high = map(float, table.at_temperature(p.one_sided["8f"], p, F(t)))
+    mixes = every_mix(line, t, *found)
+    assert low < high and all(low <= x * (1 + 1e-12) and x * (1 - 1e-12) <= high for x in mixes)
+    assert low == pytest.approx(min(mixes), rel=1e-5) and high == pytest.approx(max(mixes), rel=1e-5)
+
+
+@pytest.mark.parametrize("scale, answer", [("0.9", "no"), ("1.1", "not shown"), ("3", "yes")])
+def test_ends_on_both_sides_of_ten_show_nothing(scale, answer):
+    """The A factor is chosen so that the upper end is at 10 times the scale. The ends are more than a factor 1.5 and less than 2.5 apart."""
+    found = entries.WIDE, entries.DEEP
+    p = differing("A+B=>C 1E14 0 0", *found)
+    top = float(table.at_temperature(p.one_sided["8f"], p, HOT := F(1000))[1])
+    line = f"A+B=>C {1e15 * float(scale) / top:.6E} 0 0"
+    p = differing(line, *found)
+    pair = table.at_temperature(p.one_sided["8f"], p, HOT)
+    assert 1.5 < float(pair[1]) / float(pair[0]) < 2.5 and table.answer(pair) == answer
+    if answer == "not shown":
+        assert F(pair[0]) < 10 < F(pair[1]) and min(every_mix(line, 1000, *found)) < 10 < max(every_mix(line, 1000, *found))
+
+
+def test_equal_entries_and_one_entry_have_one_value():
+    p = differing("A+B=>C 1E16 0 0", entries.WIDE, entries.WIDE)
+    low, high = map(float, table.at_temperature(p.directions["8f"], p, F(1000)))
+    assert not p.one_sided and high < low * 1.0001
+
+
+def test_a_row_with_entries_that_differ_says_so_and_has_both_ends():
+    p = differing("A+B=>C 1E17 0 0\nA+C=>B 5E15 0 0\nB+C=>A 1E17 0 0", entries.WIDE, entries.DEEP)
+    rows = {table.lines_of(r): r for r in build(stored_rows(p))}
+    ten, one, plain = rows["8"], rows["9"], rows["10"]
+    assert [r["above"] for r in (ten, one, plain)] == [10, 1, 10] and [r["part"] for r in rows.values()] == [1, 1, 1]
+    low, high = ten["at the witness"]
+    assert F(low) <= F(ten["value"]) < F(high) and ten["value"] == ten["low"]
+    cells = dict(zip(table.HEAD, table.cells(ten)))
+    assert cells["above 10 at 1000 K"] == "yes, for every printed entry" and cells["k/k_lim at 1000 K"] == table.ends(ten["hot"])
+    assert "A (lines 5, 6 of the transport file)" in ten["reason"] and f"is {table.ends((low, high))} at" in ten["reason"]
+    lines = {r["line"]: r for r in csv.DictReader(io.StringIO(table.csv_text(list(rows.values()))))}
+    assert [(lines[x]["transport entries differ"], bool(lines[x]["note"])) for x in ("8", "9", "10")] == [("yes", True), ("yes", True), ("", False)]
+
+
+def test_a_falloff_line_with_entries_that_differ_has_no_witness_at_a_pressure():
+    p = differing(f"A+B(+M)=>D2(+M) 1E17 0 0\n{LOW}", entries.WIDE, entries.DEEP)
+    (row,) = build(stored_rows(p))
+    assert row["part"] == 2 and "transport entries differ" in row["reason"] and row["at a pressure"] == {}
+
+
+def test_the_row_of_creck_has_both_ends():
+    """Line 2770 in reverse: the ends at 500 and 1000 K against the numbers found before the table had them."""
+    row = next(r for r in table.build(STORED, {}) if r["key"] == "creck" and table.lines_of(r) == "2770")
+    assert (row["above"], table.ways_of(row), row["T"], row["direction"]) == (10, "r", "500", "C6H5+HO2=>C6H6+O2")
+    assert "transport entries that differ: C6H5 (lines 466, 960, 1093 of the transport file);" in row["reason"]
+    for pair, low, high in ((row["hot"], "0.371456429756", "0.386691879995"), (row["at the witness"], "22.3840317753", "23.4704339736")):
+        assert F(pair[0]) <= F(low) < F(pair[0]) * F(100001, 100000) and F(high) <= F(pair[1]) < F(high) * F(100001, 100000)
+    assert table.answer_cell(row) == "no, for every printed entry"

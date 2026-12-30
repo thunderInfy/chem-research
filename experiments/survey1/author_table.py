@@ -8,6 +8,9 @@ author_table.csv (also every direction above 1 k_lim) and notes/author-table.md.
 Which stored numbers are used: for a single direction the certified lower bound `low` at `T` of the certificate, which does
 not depend on F. For a falloff line at a pressure the certificate has one witness for each F: rows above 10 k_lim use
 the one for F = 10, never the one for F = 1, which can be at a lower pressure. The columns "above 1" of the CSV use F = 1.
+
+Rows with "entries": a reactant has several transport entries that differ. The checker proves a lower bound of k/k_lim for them,
+with the largest sigma and eps of all entries. Here, at one T, an upper one is added, with the smallest (`largest_ratio`).
 """
 import csv
 import hashlib
@@ -91,9 +94,18 @@ def bounds(ball):
     return None if ball is None or not ball.is_finite() else [below(ball.exp(), ".6g"), above(ball.exp(), ".6g")]
 
 
+def largest_ratio(ratio, t):
+    """Ball around ln(k/k_lim) at T = t with the smallest sigma and the smallest eps of the entries of each reactant. k_lim grows
+    with both, so k/k_lim is at most this for every printed entry and every mix of them, as it is at least ratio.at(t), which has
+    the largest. Any sigma and eps between the smallest and the largest are covered too. None if k is not certainly positive."""
+    smallest = ratio._limit(*([min(getattr(x, number).value for x in found) for found in ratio.entries] for number in ("sigma", "eps")))
+    return ratio._log(ratio.terms(t, t), check.ball(t), check.log_ball(t), smallest)
+
+
 def at_temperature(direction, problem, t, pressure=None, gas=None):
     """Bounds of k/k_lim at exactly t with the functions of the checker, or None if they show no value there. pressure (atm):
-    of a PLOG table, or with gas that of a falloff line in this gas. A falloff line without gas: its printed kinf."""
+    of a PLOG table, or with gas that of a falloff line in this gas. A falloff line without gas: its printed kinf. If a reactant has
+    transport entries that differ, the two bounds are for every entry and every mix of them."""
     of_line = {str(r.line): r for r in problem.mechanism.reactions}
     if any(c.nu is not None and problem.kc_fault(of_line[c.name[:-1]], at=t) for c in direction.channels):
         return None  # among the reasons: the thermo data do not cover t
@@ -109,19 +121,25 @@ def at_temperature(direction, problem, t, pressure=None, gas=None):
         direction, exact = direction.at_pressure(pressure)
         if not exact:
             return None
-    return bounds(check.Ratio(direction, problem).at(t))
+    ratio = check.Ratio(direction, problem)
+    pair = bounds(ratio.at(t))
+    if pair and ratio.one_sided:
+        pair[1] = bounds(largest_ratio(ratio, t))[1]
+    return pair
 
 
 def facts(problem, found, gas):
     """What the rows of one mechanism need. found: one range of results/KEY.json. The first list has every single direction
-    above k_lim, the witnesses at a pressure join it by their channels."""
+    above k_lim, the witnesses at a pressure join it by their channels, and the last ones are those with transport entries that differ."""
     of_line = {str(r.line): r for r in problem.mechanism.reactions}
     falloff = found["falloff at a pressure"]
     witnesses = {"+".join(w["channels"]): w for w in falloff["witnesses"]}
     singles = {"+".join(item["channels"]): item for item in found["exceeding"]}
+    one_sided = {"+".join(item["channels"]): item for item in found["transport entries differ"]["exceeding"]}
     rows = []
-    for name in {**singles, **witnesses}:
-        direction, item, witness = problem.directions[name], singles.get(name), witnesses.get(name)
+    for name in {**singles, **witnesses, **one_sided}:
+        direction = (problem.one_sided if name in one_sided else problem.directions)[name]
+        item, witness = singles.get(name) or one_sided.get(name), witnesses.get(name)
         channels = [(c, of_line[c.name[:-1]]) for c in direction.channels]
         left, right = sides(channels[0][1])
         sides_of = (left, right) if direction.channels[0].name[-1] == "f" else (right, left)
@@ -136,10 +154,13 @@ def facts(problem, found, gas):
             row["low within digits"] = (item["within_digits"] or {}).get("low")
             row["at 1000 K"] = at_temperature(direction, problem, HOT, Fraction(item["P"]) if plog else None)
         if direction.kind == check.HIGH_PRESSURE:
-            row["no witness possible"] = falloff["no witness possible"].get(name)
+            row["no witness possible"] = check.ENTRIES_DIFFER if name in one_sided else falloff["no witness possible"].get(name)
             row["at a pressure"] = {f: {**w, "gas": gas, "at 1000 K": at_temperature(
                 direction, problem, HOT, Fraction(w["P"]), gas)} for f in ("1", str(F))
                 if witness and (w := witness["at"][f])}
+        if name in one_sided:
+            row["entries"] = item["entries"]
+            row["at the witness"] = at_temperature(direction, problem, Fraction(item["T"]), Fraction(item["P"]) if plog else None)
         rows.append(row)
     return rows
 
@@ -177,11 +198,34 @@ def bound_at_hot(row):
 
 
 def hot_cell(row):
-    """The bound rounded in its own direction: a lower one down, an upper one up. Empty if there is none."""
+    """The bound rounded in its own direction: a lower one down, an upper one up. Empty if there is none. Both ends if the transport
+    entries of a reactant differ: they are apart because of the entries, not because of the computation."""
+    if "entries" in row and row["hot"]:
+        return ends(row["hot"])
     if (found := bound_at_hot(row)) is None:
         return ""
     sign, value = found
     return f"{sign} {(below if sign == '>=' else above)(value, '.4g')}"
+
+
+def ends(pair):
+    return f"{below(pair[0], '.4g')} to {above(pair[1], '.4g')}"
+
+
+def answer_cell(row):
+    shown = answer(row["hot"])
+    return f"{shown}, for every printed entry" if "entries" in row and shown != "not shown" else shown
+
+
+def entries_reason(row):
+    """Why such a row has two ends, and the ends. Empty for the other rows."""
+    if "entries" not in row:
+        return ""
+    several = [f"{name} (lines {', '.join(str(x['line']) for x in found)} of the transport file)" for name, found in row["entries"].items()
+               if len({(Fraction(x["sigma"]), Fraction(x["eps"])) for x in found}) > 1]
+    hot = f" and {ends(row['at 1000 K'])} at {HOT} K" if row["at 1000 K"] else ""
+    return (f"transport entries that differ: {' and '.join(several)}; for every printed entry and every mix of them k/k_lim is "
+            f"{ends(row['at the witness'])} at {number(row['T'])} K{hot}")
 
 
 def size(row):
@@ -206,7 +250,7 @@ def placed(row, factor):
     if row["class"] != check.HIGH_PRESSURE:
         if Fraction(row["low"]) <= factor:
             return None
-        return {**row, "part": 1, "value": row["low"], "hot": row["at 1000 K"], "reason": ""}
+        return {**row, "part": 1, "value": row["low"], "hot": row["at 1000 K"], "reason": entries_reason(row)}
     if (w := row["at a pressure"].get(str(factor))) and Fraction(w["low"]) > factor:
         return {**row, "part": 1, "value": w["low"], "T": w["T"], "P": w["P"], "gas": w["gas"], "hot": w["at 1000 K"],
                 "kinf": kinf, "kinf T": row.get("T"), "reason": ""}
@@ -316,7 +360,7 @@ def cells(row, tick="`"):
     if kinf and Fraction(row["kinf T"]) != Fraction(row["T"]):
         kinf += f" at {number(row['kinf T'])} K"
     return [row["mechanism"], lines_of(row), ways_of(row), f"{tick}{row['direction']}{tick}", given(row), number(row["T"]),
-            below(row["value"], ".4g"), pressure, kinf, answer(row["hot"]), hot_cell(row), cards_of(row), group_of(row), row["cause"]]
+            below(row["value"], ".4g"), pressure, kinf, answer_cell(row), hot_cell(row), cards_of(row), group_of(row), row["cause"]]
 
 
 def csv_text(rows):
@@ -324,13 +368,13 @@ def csv_text(rows):
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(["shown above", "part", *HEAD, "equation in the file", "note", "within digits k/k_lim at least", "falloff above 1: P (atm)",
-                     "falloff above 1: T (K)", "falloff above 1: k/k_lim at least"])
+                     "falloff above 1: T (K)", "falloff above 1: k/k_lim at least", "transport entries differ"])
     for row in rows:
         digits = row.get("low within digits")
         one = row.get("at a pressure", {}).get("1")
         writer.writerow([row["above"], row["part"], *cells(row, ""), " + ".join(c["equation"] for c in row["channels"]),
                          row["reason"], below(digits, ".4g") if digits else "",
-                         *((number(one["P"]), number(one["T"]), below(one["low"], ".4g")) if one else ("", "", ""))])
+                         *((number(one["P"]), number(one["T"]), below(one["low"], ".4g")) if one else ("", "", "")), "yes" if "entries" in row else ""])
     return out.getvalue()
 
 
@@ -362,17 +406,33 @@ def recomputed(every):
               for check, keys in differ.items()}
     wrong = "".join(f" **Not the same {second.CHECKS[check]}:** {listed[check]}." for check in second.CHECKS if differ[check])
     others = sum(r["above"] != F for r in every)
+    special, rows = [r for r in every if r["above"] == F and "entries" in r], sum(r["above"] == F for r in every)
     return f"""## Recomputed by a second program
 
-Another model (gpt-6.3-astra) wrote its own program in floating point for the {total} rows of this note, from the raw mechanism files and without our
+Another model (gpt-6.3-astra) wrote its own program in floating point for {total} of the {rows} rows of this note, from the raw mechanism files and without our
 numbers, and computed k/k_lim at the T of the witness and at 1000 K, to six digits. At the witness its value, rounded down, is the printed bound in {count["witness"]} rows.
 At 1000 K the answer to "above {F}" is the same in {count["answer"]}, and its value, within its rounding, meets our stored pair of bounds
 in {count["pair"]}. Rounded like the printed cell at 1000 K it equals the cell in {count["cell"]}{"; not in " + listed["cell"] if differ["cell"] else ""}.{wrong}
-This is not a certificate, and it does not test everything. It says nothing on completeness: only our rows, temperatures and pressures were computed,
-and nothing for the {others} other rows of the CSV (above 1 k_lim, not shown above {F}). The choices of input were given, not found again: which files, the first of
+{recomputed_ends(every, special, total) if special else ""}
+This is not a certificate, and it does not test everything. It says nothing on completeness: only our rows, temperatures and pressures were computed.
+A direction that we missed would be missing there too. The {others} other rows of the CSV (above 1 k_lim, not shown above {F}) are not in these counts. The choices of input were given, not found again: which files, the first of
 repeated cards, the efficiency of N2, and also the formulas, the constants and the form of k_lim. An error in one of these would be in both.
-The rows, the instructions, the programs and the result are in [recompute](../experiments/survey1/recompute/README.md);
+The rows, the instructions, the results and the programs of the first run are in [recompute](../experiments/survey1/recompute/README.md);
 `experiments/survey1/compare_recompute.py` makes the comparison.
+"""
+
+
+def recomputed_ends(every, special, total):
+    """The paragraph on the rows with several transport entries, which came back in a later run with both ends."""
+    names = "; ".join(map(where, special))
+    found = second.compare_ends(every, second.later("recompute3"), second.later("recompute2"))
+    if wrong := [f"{what} ({numbers})" for what, (agrees, numbers) in found.items() if not agrees]:
+        return f"\n**Not the same in the later run for {names}:** {'; '.join(wrong)}.\n"
+    both = total + len(special)
+    return f"""
+The same model computed {names} in later runs, with every choice of sigma and epsilon among the transport entries. The smallest and the largest ratio meet our two ends, within their
+rounding, at the T of the witness and at 1000 K, and the answer to "above {F}" is the same. With this row, {both} of {both} rows agree at the T of the witness and {both} of {both} at 1000 K.
+The programs of the later runs are not in the repository, only in the logs of the runs.
 """
 
 
@@ -382,6 +442,12 @@ def note(stored, stated):
     first, last = stored["range_K"]
     hot = [answer(r["hot"]) for r in rows]
     at_first, at_last = (sum(Fraction(r["T"]) == end for r in rows) for end in (first, last))
+    special_rows = [r for r in rows if "entries" in r]
+    differing = f"""- **Transport entries that differ:** {'; '.join(map(where, special_rows))}. A reactant has several transport entries with other numbers, and nothing
+  in the file says which one counts. For {'this row' if len(special_rows) == 1 else 'these rows'} the two ends of k/k_lim are for all printed transport entries of that species and any mix of them, and the
+  number at the witness is the lower end. The lower end has the largest sigma and the largest epsilon of all entries, which give the largest k_lim, the upper end the smallest. The
+  certificate has the lower end at the witness only; the other ends are computed for the table. For the other {len(rows) - len(special_rows)} rows k/k_lim is enclosed for the one set of values that the file has.
+""" if special_rows else ""
     text = [f"""# Single directions above {F} k_lim, line by line
 
 Generated by `experiments/survey1/author_table.py --write` from the survey's checked results and the mechanism files. Do not edit it by hand.
@@ -405,15 +471,16 @@ a large ratio at the edge of the range says less than one at 1000 K, and {at_fir
 - **direction** is written in the sense that is too fast, with the species of a side in alphabetical order; "r" means that it is
   the reverse of the printed equation, which is in the CSV.
 - **k/k_lim at least** is a proved lower bound at that T for the numbers exactly as printed, rounded down.
-- **P:** for PLOG the printed pressure of the witness; for a falloff line the pressure of pure N2 (written as the file writes it).
+{differing}- **P:** for PLOG the printed pressure of the witness; for a falloff line the pressure of pure N2 (written as the file writes it).
 - **printed kinf:** only for falloff lines, the first three numbers of the line, in reverse divided by Kc. It is not the rate at any pressure. Its T is
   given where it differs from that of the witness.
 - **above {F} at 1000 K:** "yes" if the lower bound at exactly 1000 K is above {F}, "no" if the upper bound is at most {F}, otherwise "not shown".
   For PLOG and falloff in part 1 it is taken at the P of the row, in part 2 for the printed kinf. This column and the next are computed for the table in
   ball arithmetic with the functions of `chemcert.collision_check`; they are in no certificate. For the rows of this note a second program, in
-  floating point, gives the same values ([below](#recomputed-by-a-second-program)). That is a comparison, not a certificate.
+  floating point, gives the same values ([below](#recomputed-by-a-second-program)). That is a comparison, not a certificate, and it has two
+  limits: it got our rows and temperatures, so it does not test that no direction was missed; and it got our choices of input, so an error in one of these would be in both.
 - **k/k_lim at 1000 K:** from the same computation, at the same P. `>=` is a lower bound, rounded down, in the rows with "yes"; `<=` is an upper
-  bound, rounded up, in the rows with "no". Empty for "not shown".
+  bound, rounded up, in the rows with "no". Empty for "not shown". Two numbers: both ends, where transport entries differ.
 - **from Kc:** k is kf/Kc. The row names the line of kf and the thermo cards that enter, with their lines in the thermo file,
   because the line itself may be fine. An asterisk: the file has several entries for the species, and the first is used.
 - **inferred cause:** only what [survey.md](survey.md#mechanism-by-mechanism) states and marks as inferred. Empty means that it states none.
