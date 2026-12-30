@@ -274,7 +274,8 @@ def ratios(certificate, prefix, kinds, limit_kind):
 
 
 def not_for_the_total(items):
-    """The REFUTED sums that are certified for the listed channels only, by name. A sum with high-pressure limits is no total."""
+    """The REFUTED sums that are certified for the listed channels only, also at the T of the item, by name. A sum with high-pressure
+    limits is no total."""
     return ", ".join(sorted(i["direction"].replace(" ", "") for i in items if "REFUTED" in i["verdicts"].values()
                             and not i["refuted_extends"] and i["class"] != collision_total_check.AT_HIGH_PRESSURE)) or "none"
 

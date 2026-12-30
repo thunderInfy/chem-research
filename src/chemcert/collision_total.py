@@ -13,7 +13,8 @@ from chemcert.source import say
 
 
 def certify_total(pair, problem, factors):
-    return {**certify(pair, problem, factors), "left_out": check.left_out(pair), "refuted_extends": pair.extends}
+    item = certify(pair, problem, factors)
+    return {**item, "left_out": check.left_out(pair), "refuted_extends": pair.extends(problem, Fraction(item["T"]))}
 
 
 def certify_bounded(pair, problem, factors):
@@ -118,8 +119,8 @@ def print_report(items, bounded, totals, factors, top, print_missed):
                          "not every printed PLOG rate is shown to be positive, so the sum has no upper bound"))
     main = [item for item in items if item["class"] != check.AT_HIGH_PRESSURE]
     fixed = [i["direction"] for i in main if "REFUTED" in i["verdicts"].values() and not i["refuted_extends"]]
-    say(f"{len(fixed)} REFUTED main sums do not extend to the total, because a left-out rate is not proved "
-          "to be defined and >= 0" + (f": {', '.join(fixed)}" if fixed else ""))
+    say(f"{len(fixed)} REFUTED main sums do not extend to the total at the T of the item, because a left-out rate is not "
+          "proved to be defined and >= 0 there" + (f": {', '.join(fixed)}" if fixed else ""))
     if main:
         print_missed(main, totals.problem, totals.sums)  # names a sum by its channels
     say("", f"Largest main sums over k_lim ({min(top, len(main))} of {len(main)}):")

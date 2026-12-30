@@ -31,7 +31,10 @@ A + B (+M) goes to zero with [M] because k = kinf Pr/(1 + Pr) Fc with Pr = k0 [M
   TROE        Fc -> Fcent^(1/(1 + 1/0.14^2)), if Fcent(T) > 0, whether T** = 0 means a term 1 or none
   SRI         Fc -> d T^e, if a exp(-b/T) + exp(-T/c) > 0, because its power 1/(1 + log10(Pr)^2) goes to zero
 The conditions on T are proved on the whole range for each line. A line for which that fails counts as "anything else".
-So does a line with an auxiliary number that we cannot read, but with a reason of its own."""
+So does a line with an auxiliary number that we cannot read, but with a reason of its own.
+
+One thing is decided at a single temperature, the T of the item: refuted_extends, whether what is left out can only add to
+the sum there (see not_negative). No class, bound or other verdict depends on it."""
 import argparse
 import copy
 from collections import Counter
@@ -42,7 +45,7 @@ from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from chemcert import collision_check as single
-    from chemcert.balance_check import ball
+    from chemcert.balance_check import ball, temperature
     from chemcert.check import Rejected, exact, require
     from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                           THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
@@ -64,16 +67,18 @@ BOUNDED = "total at every pressure"  # the class of BOUND_CLAIM; it has a list o
 CLASSES = (COMPLETE, LOW_DENSITY, INCOMPLETE, AT_HIGH_PRESSURE)
 MEANING = {
     COMPLETE: "No direction with reactants A + B is left out, so the verdict is about their total in this file. "
-              "VERIFIED holds at every pressure. REFUTED holds at P if the item has a P, otherwise at every pressure.",
+              "VERIFIED holds at every pressure. REFUTED holds at the T of the item, at P if the item has a P, otherwise at "
+              "every pressure.",
     LOW_DENSITY: "Only A + B (+M) with a falloff form and A + B + M (or a named collider) are left out. Both vanish as "
                  "[M] -> 0. In that limit the total is the sum of the listed channels, with PLOG lines at their lowest "
                  "printed pressure. VERIFIED holds for the total in that limit and says nothing about the total at any "
-                 "other pressure. REFUTED without a P holds for the total in that limit, and at every pressure if "
-                 "refuted_extends is true. REFUTED with a P holds for the listed channels at P, and for the total at P if "
-                 "refuted_extends is true. It says nothing about the limit unless P is the lowest pressure printed in "
-                 "these channels; then it holds in the limit.",
-    INCOMPLETE: "Something else is left out. VERIFIED holds for the listed channels only, not for the total. REFUTED holds "
-                "for the total if refuted_extends is true, at P if the item has a P, otherwise at every pressure.",
+                 "other pressure. REFUTED is about the T of the item only. Without a P it holds at T for the total in that "
+                 "limit, and for the total at every pressure if refuted_extends is true. With a P it holds at T for the "
+                 "listed channels at P, and for the total at P if refuted_extends is true. It says nothing about the limit "
+                 "unless P is the lowest pressure printed in these channels; then it holds in the limit.",
+    INCOMPLETE: "Something else is left out. VERIFIED holds for the listed channels only, not for the total. REFUTED is about "
+                "the T of the item only: at T it holds for the listed channels, and for the total if refuted_extends is "
+                "true, at P if the item has a P, otherwise at every pressure.",
     AT_HIGH_PRESSURE: "The sum with the printed high-pressure rate constant kinf(T) of A + B (+M) added, "
                       f"{single.REVERSE}, and PLOG lines at their highest printed pressure (P is the highest of all). "
                       "It mixes the two: kinf need not equal the limit of the rate formula at high pressure, which is kinf "
@@ -97,11 +102,14 @@ NOT_TESTED = "falloff, but its kinf is not tested: "  # followed by the reason
 
 def assumptions(definition, energy_unit, labelled=()):
     return [*single.assumptions(definition, energy_unit, labelled),
-            "For a REFUTED sum to extend to a total with more channels it is sufficient that every left-out rate constant is >= 0. It is "
-            "not necessary: the excess can be larger than what a negative one takes away. refuted_extends is true only if every "
-            "left-out rate constant is proved to be defined and >= 0 on the whole range, at every pressure and in every mixture; "
-            "false says that we do not prove this, not that the total is below. It is false for data that we cannot read, a rate "
-            "form or pressure dependence without a formula here, and a reverse rate without thermo data for the range.",
+            "A REFUTED sum is above F k_lim at the T of its item. For the total with more channels to be above it at that T it is "
+            "sufficient that every left-out rate constant is >= 0 there. It is not necessary: the excess can be larger than what a "
+            "negative one takes away. refuted_extends is true only if every left-out rate constant is proved to be defined and >= 0 "
+            "at the T of the item, at every pressure and in every mixture. It says nothing about the total at any other temperature, "
+            "also not at the T of within_digits, which can be another one. False says that we do not prove this, not that the total "
+            "is below. It is false for data that we cannot read, a rate form or pressure dependence without a formula here, a "
+            "reverse rate without thermo data at T, and every sum with high-pressure limits. Every item has refuted_extends, by the "
+            "same rule; it means something only for REFUTED.",
             "A + M and A (+M) are not counted as reactions of A + B, although B can be the third body M.",
             "within_digits takes all rate, thermo and transport numbers of the sum at their worst together, so it is "
             "conservative."]
@@ -144,8 +152,8 @@ def no_rate(r, kind, rate, problem):
     return not r.falloff and not keywords & PRESSURE_KEYWORDS
 
 
-def not_negative(r, kind, rate, problem):
-    """True only if the rate constant of this direction is proved to be defined and >= 0 at every T in the range, every
+def not_negative(r, kind, rate, problem, t):
+    """True only if the rate constant of this direction is proved to be defined and >= 0 at the exact temperature t, at every
     pressure and in every mixture. What we do not read or have no formula for is not proved.
     With orders of its own (FORD, RORD) a direction has no rate constant of A + B. The reader refuses negative efficiencies."""
     keywords, forms = set(r.keywords), set(r.keywords) & PRESSURE_KEYWORDS
@@ -156,7 +164,7 @@ def not_negative(r, kind, rate, problem):
             values(key, text)
     except Unreadable:
         return False
-    if kind == THERMAL and problem.kc_fault(r):
+    if kind == THERMAL and problem.kc_fault(r, at=t):
         return False
     if "PLOG" in forms:
         table, _ = plog_table(r)
@@ -171,7 +179,7 @@ def not_negative(r, kind, rate, problem):
             falloff = Falloff(r, Fraction(1))  # the energy unit makes no difference here
         except Undefined:
             return False
-        return falloff.can_be_positive and falloff.positive(problem.first, problem.last)
+        return falloff.can_be_positive and falloff.positive(t, t)
     return not forms and rate.a.value >= 0
 
 
@@ -181,7 +189,12 @@ def not_negative(r, kind, rate, problem):
 class Pair(Direction):
     """A sum over channels with the same reactants. kind is one of CLASSES."""
     left_out: tuple  # (line and f or r, equation, reason)
-    extends: bool  # whether every left-out rate constant is proved to be >= 0
+    left_out_rates: tuple  # (RateLine, kind, rate), in the same order
+
+    def extends(self, problem, t):
+        """Whether k > F k_lim for this sum at t proves the same for the total at t: every left-out rate constant is proved to be
+        defined and >= 0 there. The sums with printed high-pressure constants say nothing about it."""
+        return self.kind in (COMPLETE, LOW_DENSITY, INCOMPLETE) and all(not_negative(*rate, problem, t) for rate in self.left_out_rates)
 
     def pressures(self):
         """With high-pressure limits only the highest one: every PLOG line has the rate of its highest printed pressure."""
@@ -238,7 +251,7 @@ class Totals:
                         continue
                     if reason is None:
                         entry["high"].append(channel(r, way, kind, rate))
-                    entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), not_negative(r, kind, rate, problem)))
+                    entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), (r, kind, rate)))
         self.sums, self.no_limit, self.only_left_out = {}, [], []
         self.bounded, self.not_bounded = {}, []  # not_bounded: (pair, ((direction, why it has no bound), ...))
         for pair, entry in found.items():
@@ -267,12 +280,11 @@ class Totals:
         if why:
             self.not_bounded.append((label, why))
         elif entry["high"]:
-            total = Pair(label, pair, BOUNDED, tuple(entry["main"] + entry["high"]), (), False)
+            total = Pair(label, pair, BOUNDED, tuple(entry["main"] + entry["high"]), (), ())
             self.bounded[total.name] = total
 
     def _add(self, label, pair, kind, channels, out):
-        extends = kind != AT_HIGH_PRESSURE and all(sign for *_, sign in out)
-        total = Pair(label, pair, kind, tuple(channels), tuple(x[:3] for x in out), extends)
+        total = Pair(label, pair, kind, tuple(channels), tuple(x[:3] for x in out), tuple(x[3] for x in out))
         self.sums[total.name] = total
 
     def _why(self, r, kind, collider, reason):
@@ -348,8 +360,8 @@ def left_out(pair):
 def verify(item, pair, problem, factors):
     """Raise Rejected unless the item says what is left out and proves its bounds and verdicts."""
     require(item["left_out"] == left_out(pair), "the left-out directions are not the ones of the file")
-    require(item["refuted_extends"] is pair.extends, "wrong refuted_extends")
-    single.verify(item, pair, problem, factors)
+    single.verify(item, pair, problem, factors)  # also that T is an exact number in the range
+    require(item["refuted_extends"] is pair.extends(problem, temperature(item["T"])), "wrong refuted_extends at the T of the item")
 
 
 def verify_bounded(item, pair, problem, factors):

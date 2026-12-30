@@ -11,10 +11,12 @@ import pytest
 from made_up import NOT_A_CERTIFICATE, get_at, mechanism_text, misspelt, set_at, thermo_text, with_phase
 from test_collision import TRANSPORT, k_lim, problem, run
 
-from chemcert import collision_check, mechanism
+from chemcert import collision_check, falloff, mechanism
 from chemcert import collision_total_check as check
+from chemcert.balance_check import ball
 from chemcert.collision import missed
 from chemcert.collision_total import certify_total, only_in_total, shares
+from chemcert.reader import read_chemkin
 
 FALLOFF = "A+B(+M)=>D2(+M) {:.12E} 0E0 0E0\nLOW/1E16 0E0 0E0/"
 
@@ -31,6 +33,12 @@ def hump(peak, at):
 
 def totals(reactions, first=900, last=1100, **options):
     return check.Totals(problem(reactions, first, last, **options))
+
+
+def extends(sums, name="8f", *temperatures):
+    """Whether REFUTED at 1000 K, or at each of these temperatures, extends from this sum to the total."""
+    found = [sums.sums[name].extends(sums.problem, F(t)) for t in temperatures or [1000]]
+    return found if temperatures else found[0]
 
 
 def items(sums, *factors):
@@ -165,7 +173,7 @@ def test_a_falloff_line_with_a_kinf_of_0_blocks_every_claim_about_the_total(low)
     sums = totals(f"{MAIN}{FALLOFF.format(1e10)}\n{line}")
     assert {pair.kind for pair in sums.sums.values()} == {check.INCOMPLETE, check.AT_HIGH_PRESSURE}
     assert not sums.bounded and len(sums.not_bounded) == 1
-    assert not any(pair.extends for pair in sums.sums.values())
+    assert not any(extends(sums, name) for name in sums.sums)
     assert totals(line).only_left_out == [("A + B", "8f")]  # alone it is listed
 
 
@@ -187,7 +195,7 @@ def test_unreadable_falloff_data_are_named(data, complaint):
     """Not the reason of a line that is read but not proved to vanish. The first is as in JetSurF, line 1963."""
     sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
     main = sums.sums["8f"]
-    assert main.kind == check.INCOMPLETE and not main.extends
+    assert main.kind == check.INCOMPLETE and not extends(sums)
     reason = f"falloff with auxiliary data that we cannot read: {complaint}"
     assert main.left_out == (("9f", "A+B(+M)=>D2(+M)", reason),)
     assert f"Reader: cannot read the auxiliary data of line 9, A+B(+M)=>D2(+M): {complaint}" in check.input_lines(sums)
@@ -198,7 +206,7 @@ def test_falloff_that_is_read_but_not_proved_to_vanish(data):
     """Fcent < 0, T3 = 0 and c = 0: numbers that are read, so nothing to correct in the format."""
     sums = totals(MAIN + FALLOFF.format(1e14) + "\n" + data)
     main = sums.sums["8f"]
-    assert main.kind == check.INCOMPLETE and not main.extends
+    assert main.kind == check.INCOMPLETE and extends(sums, "8f", 900, 1000, 1100) == [False] * 3
     assert [reason for *_, reason in main.left_out] == ["falloff that we read but cannot show to vanish as [M] -> 0"]
     assert not any("cannot read" in line for line in check.input_lines(sums))
 
@@ -240,20 +248,22 @@ NO_KC = [("", "no thermo", collision_check.NO_THERMO), ("", "solid", mechanism.N
 @pytest.mark.parametrize("a", ["1E10", "0E0"])
 @pytest.mark.parametrize("extra, how, reason", NO_KC)
 def test_a_reverse_rate_without_a_kc_is_neither_0_nor_positive_nor_vanishing(left, right, a, extra, how, reason):
-    """Its class would say that the total is in the sum, or is in the limit [M] -> 0, and REFUTED would extend to the total."""
+    """Its class would say that the total is in the sum, or is in the limit [M] -> 0, and REFUTED would extend to the total. Where
+    only the thermo range is short, REFUTED does extend at a T inside it, and the class stays."""
     if extra == "unbalanced":
         left, extra = left.replace("D2", "C"), ""
     low = "\nLOW/1E16 0E0 0E0/" if "(" in left else ""
     text = f"{MAIN}{left}={right} {a} 0E0 0E0{low}{extra}"
     sums = altered(problem(text, 200 if how == 200 else 900, 1100), how)
     main = sums.sums["8f"]
-    assert (main.kind, main.extends) == (check.INCOMPLETE, False)
+    assert main.kind == check.INCOMPLETE and not extends(sums, "8f", sums.problem.first)[0]
+    assert extends(sums) is (how == 200 and not (low and a == "0E0"))  # with kinf = 0 the falloff formula is 0/0
     assert main.left_out == (("9r", f"{left}={right}", reason),)
 
 
 def test_a_reverse_rate_of_0_with_a_kc_is_still_no_rate():
     sums = totals(MAIN + "D2=A+B 0E0 0E0 0E0")
-    assert (sums.sums["8f"].kind, sums.sums["8f"].extends) == (check.COMPLETE, True)
+    assert (sums.sums["8f"].kind, extends(sums)) == (check.COMPLETE, True)
 
 
 @pytest.mark.parametrize("line", ["A+B=>D2 1E10 0E0 0E0\nFORD/A -1/", "A+B=>D2 0E0 0E0 0E0\nFORD/A -1/",
@@ -261,8 +271,9 @@ def test_a_reverse_rate_of_0_with_a_kc_is_still_no_rate():
                                   "D2=A+B 1E10 0E0 0E0\nREV/0E0 0E0 0E0/\nRORD/A -1/"])
 def test_a_rate_with_orders_of_its_own_is_neither_0_nor_positive(line):
     """With a negative order it has no value without A, and it is no rate constant of A + B."""
-    main = totals(MAIN + line).sums["8f"]
-    assert (main.kind, main.extends, [reason for *_, reason in main.left_out]) == (check.INCOMPLETE, False, [mechanism.ORDERS])
+    sums = totals(MAIN + line)
+    main = sums.sums["8f"]
+    assert (main.kind, extends(sums), [reason for *_, reason in main.left_out]) == (check.INCOMPLETE, False, [mechanism.ORDERS])
 
 
 def test_no_bound_of_a_total_with_an_undefined_reverse_rate():
@@ -300,7 +311,7 @@ def test_falloff_counts_only_in_the_second_sum():
     assert main["refuted_extends"] and not second["refuted_extends"] and second["left_out"] == []
 
 
-@pytest.mark.parametrize("line, extends", [
+@pytest.mark.parametrize("line, expected", [
     ("A+B+M=>D2+M 1E16 0E0 0E0", True), ("A+B+M=>D2+M -1E16 0E0 0E0", False),
     (FALLOFF.format(-1e14), False), (FALLOFF.format(1e14).replace("1E16", "-1E16"), False),
     ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 -1E13 0E0 0E0/", False), ("A+B=>D2 1E13 0E0 0E0\nPLOG/1E0 1E13 0E0 0E0/", False),  # one pressure
@@ -321,17 +332,112 @@ def test_falloff_counts_only_in_the_second_sum():
     ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nSRI/-2 0 1000/", False),
     ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/1E10 0E0 0E0/", True),  # REV is that rate alone
     ("D2(+M)=A+B(+M) 1E13 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/-1E10 0E0 0E0/", False)])
-def test_refuted_extends_only_if_every_left_out_rate_is_proved_to_be_no_less_than_0(line, extends):
+def test_refuted_extends_only_if_every_left_out_rate_is_proved_to_be_no_less_than_0(line, expected):
     sums = totals(MAIN + line)
-    if extends is None:
+    if expected is None:
         assert sums.sums["8f+9f"].left_out == ()
     else:
-        assert sums.sums["8f"].left_out and sums.sums["8f"].extends is extends
+        assert sums.sums["8f"].left_out and extends(sums) is expected
 
 
-def test_a_reverse_rate_without_thermo_data_for_the_range_does_not_extend():
-    line = MAIN + "D2+M=A+B+M 1E10 0E0 0E0"
-    assert [totals(line, first=first).sums["8f"].extends for first in (900, 200)] == [True, False]  # the data begin at 300 K
+# --- At which T a refutation extends to the total ---
+
+def ending(name, top):
+    """The made-up thermo data, from 300 K, with those of one species ending at this T and not at 5000 K."""
+    line = next(line for line in thermo_text().splitlines() if line.startswith(name + " "))
+    return thermo_text().replace(line, line.replace("5000.000", f"{top}.000"))
+
+
+def with_thermo(text, thermo, first=900, last=3000):
+    p = problem(text, first, last)
+    return check.Totals(collision_check.Problem(p.mechanism, read_chemkin(thermo), p.transport, p.first, p.last))
+
+
+REVERSE = ["D2=A+B 1E10 0E0 0E0", "D2+M=A+B+M 1E10 0E0 0E0", "D2(+M)=A+B(+M) 1E10 0E0 0E0\nLOW/1E16 0E0 0E0/"]
+
+
+@pytest.mark.parametrize("line", REVERSE)
+def test_a_reverse_rate_extends_where_its_thermo_data_are(line):
+    """The ends of the data are inside them, as for the whole range."""
+    above, below = F(2000) + F(1, 10**30), F(300) - F(1, 10**30)
+    sums = with_thermo(MAIN + line, ending("D2", 2000))
+    assert sums.sums["8f"].left_out == (("9r", line.split()[0], collision_check.THERMO_RANGE),)
+    assert extends(sums, "8f", 900, 1500, 2000, above, 3000) == [True, True, True, False, False]
+    sums = with_thermo(MAIN + line, thermo_text(), first=200)
+    assert extends(sums, "8f", 200, below, 300, 3000) == [False, False, True, True]
+
+
+@pytest.mark.parametrize("line", REVERSE)
+@pytest.mark.parametrize("peak, expected", [(1500, True), (2500, False)])
+def test_the_flag_is_that_of_the_t_of_the_item(line, peak, expected):
+    """And the checker accepts no other."""
+    sums = with_thermo(f"A+B=>C+C {hump(1.5, peak)}\n{line}", ending("D2", 2000))
+    item = items(sums, 1)["A + B", check.INCOMPLETE]
+    assert item["verdicts"] == {"1": "REFUTED"} and (F(item["T"]) < 2000) is expected
+    assert item["refuted_extends"] is expected
+    for wrong in (not expected, int(expected), str(expected), None):
+        with pytest.raises(check.Rejected, match="wrong refuted_extends"):
+            check.verify({**item, "refuted_extends": wrong}, sums.sums["8f"], sums.problem, [F(1)])
+
+
+@pytest.mark.parametrize("n, moved", [(-1, "2500"), (2, "1000")])
+def test_an_item_moved_to_another_t_needs_the_flag_of_that_t(n, moved):
+    """k is above k_lim on the whole range, so the item is right at both temperatures, apart from the flag."""
+    sums = with_thermo(f"A+B=>C+C {20 * k_lim(1000) / 1000**n:.12E} {n}E0 0E0\n{REVERSE[0]}", ending("D2", 2000))
+    item, main = items(sums, 1)["A + B", check.INCOMPLETE], sums.sums["8f"]
+    changed = {**item, "T": moved, "low": "1.01"}
+    assert item["refuted_extends"] is (n < 0) and item["verdicts"] == {"1": "REFUTED"}
+    with pytest.raises(check.Rejected, match="wrong refuted_extends"):
+        check.verify(changed, main, sums.problem, [F(1)])
+    check.verify({**changed, "refuted_extends": n > 0}, main, sums.problem, [F(1)])
+
+
+@pytest.mark.parametrize("form", ["TROE/1.5 10000 1200/", "SRI/-0.3 0 1250/"])  # Fcent and B change sign near 1500 K
+@pytest.mark.parametrize("peak", [1200, 2500])
+def test_a_falloff_rate_extends_where_its_centre_is_positive(form, peak):
+    sums = totals(f"A+B=>C+C {hump(1.5, peak)}\n{FALLOFF.format(1e14)}\n{form}", 900, 3000)
+    assert sums.sums["8f"].kind == check.INCOMPLETE  # its rate is not shown to vanish on the whole range
+    assert items(sums, 1)["A + B", check.INCOMPLETE]["refuted_extends"] is (peak == 1200)
+
+
+def test_the_centre_at_one_temperature():
+    """An interval of zero width: a sign that the balls decide, and 0, which is not positive and must not be halved for ever."""
+    assert falloff.is_positive(lambda t: t - 1, F(1001, 1000), F(1001, 1000))
+    calls, third = [], F(1, 3)
+    assert not falloff.is_positive(lambda t: calls.append(t) or t - ball(third), third, third)
+    assert len(calls) < 100
+
+
+@pytest.mark.parametrize("line", [
+    "A+B+M=>D2+M -1E16 0E0 0E0", "D2+M=A+B+M -1E10 0E0 0E0", FALLOFF.format(1e14) + "\nTROE/0.9, 700 400/",
+    "A+B=>D2 1E13 0E0 0E0\nFORD/A 0.5/", "D2=A+B 1E10 0E0 0E0\nRORD/A 0.5/", "A+B(+M)=>D2(+M) 1E13 0E0 0E0"])
+def test_what_is_not_shown_to_be_positive_extends_at_no_t(line):
+    sums = with_thermo(MAIN + line, ending("D2", 2000))
+    assert sums.sums["8f"].left_out and extends(sums, "8f", 900, 1500, 2000, 2500, 3000) == [False] * 5
+
+
+@pytest.mark.parametrize("line", [*REVERSE, *(line.replace("1E10", "0E0") for line in REVERSE)])
+def test_what_is_decided_on_the_whole_range_does_not_follow_the_t_of_the_item(line):
+    """The class, what is left out and the total at every pressure, for a sum that is VERIFIED at a T inside the data of D2."""
+    text = f"A+B=>C+C {hump(0.7, 1500)}\n{FALLOFF.format(1e10)}\n{line}"
+    sums = with_thermo(text, ending("D2", 2000))
+    item = items(sums, 1)["A + B", check.INCOMPLETE]
+    assert item["verdicts"] == {"1": "VERIFIED"} and F(item["T"]) < 2000
+    assert ["11r", line.split()[0], collision_check.THERMO_RANGE] in item["left_out"]
+    assert not sums.bounded and sums.not_bounded == [("A + B", [("11r", collision_check.THERMO_RANGE)])]
+    whole = with_thermo(text, thermo_text())
+    kinf_is_0 = "(" in line and " 0E0 0E0 0E0" in line
+    assert {pair.kind for pair in whole.sums.values()} >= {check.INCOMPLETE if kinf_is_0 else check.LOW_DENSITY}
+    grows_with_m = line == REVERSE[1]  # k0 [M] has no upper bound
+    assert bool(whole.bounded) is not (kinf_is_0 or grows_with_m)
+
+
+def test_the_texts_say_at_which_t():
+    for kind in (check.COMPLETE, check.LOW_DENSITY, check.INCOMPLETE):
+        assert "the T of the item" in check.MEANING[kind]
+    text = " ".join(check.assumptions(problem(MAIN).definition, "KELVINS"))
+    assert "at the T of the item" in text and "nothing about the total at any other temperature" in text and "within_digits" in text
+    assert "means something only for REFUTED" in text
 
 
 @pytest.mark.parametrize("form, expected", [
@@ -436,6 +542,16 @@ def test_numbers_in_an_unusual_form_are_rejected(path, files, written, tmp_path)
         (tmp_path / "changed.json").write_text(json.dumps(changed))
         _, found, _ = check.check_file(tmp_path / "changed.json", *files)
         assert any("is not a string" in text or "must be strings" in text for text in found), (value, found)
+
+
+@pytest.mark.parametrize("value", [None, 1000, "", "warm", "1/0", "1E3 ", "0", "-1000", "899.99", "1100.01", ["1000"], {}])
+def test_a_wrong_temperature_is_a_rejection_and_no_error(value, files, written, tmp_path):
+    """The flag is decided at T, so nothing may be computed from T before it is known to be a number in the range."""
+    cert = json.loads(written.read_text())
+    pair(cert, 3)["T"] = value  # B + B, with a left-out rate
+    (tmp_path / "changed.json").write_text(json.dumps(cert))
+    checked = run("chemcert.collision_total_check", tmp_path / "changed.json", *files)
+    assert checked.returncode == 1 and "REJECTED" in checked.stdout and not checked.stderr, checked.stdout + checked.stderr
 
 
 @pytest.mark.parametrize("name", TAMPERING)

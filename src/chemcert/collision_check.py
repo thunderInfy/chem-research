@@ -545,10 +545,10 @@ class Problem:
                 return TRANSPORT + missing
         return fault
 
-    def kc_fault(self, r):
-        """Why kf/Kc is no reverse rate constant of this line on the whole range, or None. Where it is None, Kc is defined and
-        positive, so kf/Kc has the sign of kf, is 0 where kf is and vanishes with it. Nothing may be said of a reverse rate from
-        thermo data, not even that it is 0, unless this is None."""
+    def kc_fault(self, r, at=None):
+        """Why kf/Kc is no reverse rate constant of this line on the whole range, or only at the exact temperature `at`, or None.
+        Where it is None, Kc is defined and positive, so kf/Kc has the sign of kf, is 0 where kf is and vanishes with it. Nothing
+        may be said of a reverse rate from thermo data, not even that it is 0, unless this is None."""
         if not _mass_action(r):
             return ORDERS
         if any(name not in self.thermo.species for name in r.nu):
@@ -558,7 +558,8 @@ class Problem:
         if imbalance(r, self.thermo):
             return UNBALANCED
         species = [self.thermo.species[name] for name in r.nu]
-        if any(s.tlow.value > self.first or s.thigh.value < self.last for s in species):
+        first, last = (self.first, self.last) if at is None else (at, at)
+        if any(s.tlow.value > first or s.thigh.value < last for s in species):
             return THERMO_RANGE
         return None
 

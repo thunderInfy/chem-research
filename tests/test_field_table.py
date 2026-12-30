@@ -149,7 +149,8 @@ def seen_by_total(files):
     return {**ratios(totals.sums, totals.problem), **totals.apart(),
             "assumed": collision_total_check.assumptions(totals.problem.definition, files.mechanism.energy_unit,
                                                          totals.problem.labelled),
-            "left out": {name: (collision_total_check.left_out(pair), pair.extends) for name, pair in totals.sums.items()}}
+            "left out": {name: (collision_total_check.left_out(pair), [pair.extends(totals.problem, F(t)) for t in (300, 1000, 3000)])
+                         for name, pair in totals.sums.items()}}
 
 
 def seen_by_ignition(files):
