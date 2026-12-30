@@ -3,6 +3,7 @@
     uv run python tests/test_ignition_model.py            prints them
     uv run python tests/test_ignition_model.py lines      prints the code lines of the trusted files
     uv run python tests/test_ignition_model.py cantera    prints f for GRI-Mech 3.0 against Cantera, species by species
+    uv run python tests/test_ignition_model.py reactions  prints the rates of its 325 reactions against Cantera, one by one
 
 `plain` is a second evaluation, written from the formulas of the note and not from reactor.py: all species and T, no elimination.
 It shares with reactor.py only the file readers and the number type."""
@@ -94,8 +95,9 @@ def values(made, x):
     return dt, dict(zip(made.free, rates)), at.amounts([q(v) for v in x])[0]
 
 
-def plain(files, t, c):
-    """dT/dt and omega of every species, from the formulas of the note. t: exact; c: species -> concentration (others: 0)."""
+def plain(files, t, c, each=None):
+    """dT/dt and omega of every species, from the formulas of the note. t: exact; c: species -> concentration (others: 0).
+    each: a list that gets [forward, reverse] rate of every reaction, in the order of the file."""
     mechanism, thermo = read(files)
     gas, atm, cal = q("8.31446261815324"), q(101325), q("4.184")
     t_exact, t = Fraction(t), q(t)
@@ -138,6 +140,8 @@ def plain(files, t, c):
             for n, v in side.items():
                 if n != "M":
                     rate[i] = rate[i] * c[n]**int(v)
+        if each is not None:
+            each.append(rate)
         for n, v in r.nu.items():
             omega[n] += q(v) * (rate[0] - rate[1])
     return -sum((u[n] * omega[n] for n in c), arb(0)) / sum((v * cv[n] for n, v in c.items()), arb(0)), omega
@@ -274,6 +278,49 @@ def test_gri_agrees_with_the_mechanism_that_comes_with_cantera(state):
     assert max(map(abs, cantera_gaps(gas, t, c, ours).values())) > 1e-9
 
 
+# HIDDEN: the reactions (numbers in the order of the file, from 1) that the test of f does not see: if one of these rates changes by
+# 1e-6, nothing in f moves by more than 1e-12 at state A or B. TEMPERATURES: three, because k = A T^b exp(-E/(R T)) has three constants.
+HIDDEN, TEMPERATURES = [2, 31, 39, 40, 41, 42, 242, 243, 263], ["1200", "1600", "2400"]
+
+
+def our_rates(t):
+    """Forward and reverse rate of each reaction of GRI-Mech 3.0 at temperature t and the concentrations of state A (mol, cm3, s)."""
+    made, each = state_a("methane, 1 atm")[0], []
+    plain(GRI, t, {n: q(v) for n, v in made.start.items()}, each)
+    return {n: float(v) for n, v in made.start.items()}, np.array([[float(v) for v in rate] for rate in each])
+
+
+def rate_gaps(gas, t, c, ours):
+    """|Cantera - ours| / ours, forward and reverse, of each reaction. A rate that is 0 for us (no reverse) must be 0 there too."""
+    gas.TD = float(t), 1
+    gas.concentrations = [c[n.upper()] * 1e3 for n in gas.species_names]
+    theirs = np.array([gas.forward_rates_of_progress, gas.reverse_rates_of_progress]).T * 1e-3  # from kmol/(m3 s)
+    assert theirs.shape == ours.shape and ((theirs == 0) == (ours == 0)).all()
+    return abs(theirs - ours) / np.where(ours == 0, 1, ours)
+
+
+@needs_files
+@pytest.mark.parametrize("t", TEMPERATURES)
+def test_every_gri_reaction_agrees_with_cantera(t):
+    """One by one, so that no reaction can hide in a sum. No rate is a difference, so there is no cancellation either."""
+    gas = ct.Solution("gri30.yaml")
+    c, ours = our_rates(t)
+    assert ours.shape == (325, 2) and (ours[:, 0] > 0).all()
+    assert (ours[:, 1] == 0).tolist() == [not r.reversible for r in gas.reactions()] and (ours[:, 1] == 0).sum() == 16
+    for r, mine in zip(gas.reactions(), read(GRI)[0].reactions):  # the same reaction in the same place
+        # Cantera takes a species on both sides, as in H + O2 + O2 <=> HO2 + O2, for a collider and leaves it out of both.
+        collider = Counter([r.third_body.name.upper()] if r.third_body and r.third_body.name != "M" else [])
+        for side, words in ((r.reactants, mine.left), (r.products, mine.right)):
+            assert Counter({n.upper(): v for n, v in side.items()}) + collider == {n: v for n, v in words.items() if n != "M"}, r.equation
+    assert rate_gaps(gas, t, c, ours).max() < 1e-12
+    # The bound can fail, for each reaction that is hidden in the sums: its rate constant changed by 1e-6.
+    for number in HIDDEN:
+        gas.set_multiplier(1 + 1e-6, number - 1)
+        gaps = rate_gaps(gas, t, c, ours).max(axis=1)
+        assert gaps[number - 1] > 0.9e-6 and np.delete(gaps, number - 1).max() < 1e-12
+        gas.set_multiplier(1, number - 1)
+
+
 TRUSTED = [*(f"experiments/vign1/{n}.py" for n in ("reactor", "check", "check_frame")),
            *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward"))]
 
@@ -301,5 +348,11 @@ if __name__ == "__main__":
             t, c, ours = our_f(state)
             for n, gap in cantera_gaps(ct.Solution("gri30.yaml"), t, c, ours).items():
                 print(f"{name} {n:7} {ours[n]: .10e} relative difference {gap: .1e}")
+    elif sys.argv[1:] == ["reactions"]:
+        for t in TEMPERATURES:
+            gas = ct.Solution("gri30.yaml")
+            c, ours = our_rates(t)
+            for i, (gap, rate) in enumerate(zip(rate_gaps(gas, t, c, ours), ours)):
+                print(f"{t} K {i + 1:3} {gas.reaction(i).equation:38} forward {rate[0]:.10e} {gap[0]:.1e}  reverse {rate[1]:.10e} {gap[1]:.1e}")
     else:
         print("\n".join(shown()))

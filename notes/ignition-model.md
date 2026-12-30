@@ -307,8 +307,36 @@ The agreement depends on the constants. With other ones in our program the large
 | R = 8.314 J/(mol K) | 2.4e-3 (C) | 4.8e-4 (HNO) |
 | P0 = 1 bar | 1.6e-2 (CH3) | 2.3e-2 (CH2CHO) |
 
-Not every reaction is tested well by two states. We multiplied the rate of one reaction at a time by 1 + 1e-6. For 316 of the 325 some value moves by more than 1e-12, the bound of the test, in at least one of the two states. For the other nine (numbers 2, 31, 39, 40, 41, 42, 242, 243 and 263 in the order of the file) an error
-of that size would not be seen.
+Not every reaction is tested well by these sums. We multiplied the rate of one reaction at a time by 1 + 1e-6. For 316 of the 325 some value moves by more than 1e-12, the bound of the test, in at least one of the two states. For the other nine (numbers 2, 31, 39, 40, 41, 42, 242, 243 and 263 in the order of the file) an error
+of that size would not be seen in f. Their part in the sums is too small:
+
+| Reaction | Largest share at A | at B | Why it is small | Largest difference in f, A / B, for 1 + 1e-6 |
+|---|---|---|---|---|
+| 2: H + O + M = OH + M | 4.8e-7 (OH) | 8.6e-8 (O) | three-body, thin gas | 9.1e-13 / 1.7e-14 |
+| 31: CO + O2 = CO2 + O | 1.5e-9 (CO2) | 1.0e-1 (CO) | slow, E = 47.8 kcal/mol; at A also near balance; at B see below | 1.3e-14 / 2.2e-13 |
+| 39: 2H + M = H2 + M | 7.7e-7 (H) | 2.7e-7 (H) | three-body, thin gas | 7.5e-13 / 2.1e-13 |
+| 40: 2H + H2 = 2H2 | 9.1e-10 (H) | 5.4e-12 (H) | the same, one collider | 1.3e-14 / 1.7e-14 |
+| 41: 2H + H2O = H2 + H2O | 3.0e-8 (H) | 2.1e-8 (H) | the same | 2.9e-14 / 1.7e-14 |
+| 42: 2H + CO2 = H2 + CO2 | 2.9e-9 (H) | 3.5e-10 (H) | the same | 1.3e-14 / 1.7e-14 |
+| 242: CH2 + N2 = HCN + NH | 7.0e-6 (HCN) | 3.1e-7 (NH) | slow, E = 74 kcal/mol | 4.3e-14 / 1.7e-14 |
+| 243: CH2(S) + N2 = HCN + NH | 3.2e-8 (HCN) | 5.4e-8 (NH) | slow, E = 65 kcal/mol | 1.3e-14 / 1.7e-14 |
+| 263: HNCO + O = CO + HNO | 6.5e-6 (HNCO) | 7.3e-6 (HNCO) | slow, E = 44 kcal/mol | 2.3e-13 / 1.1e-13 |
+
+A share is the part of one net rate in the production or in the destruction of a species, whichever is larger. The table has the largest one over all species, from Cantera in doubles. Differences near 1.3e-14 and 1.7e-14 are the round-off of the unchanged
+comparison. Reaction 31 at B shows that a large share is not enough: it is a tenth of the destruction of CO, but the production of CO is so much larger that omega_CO does not feel it.
+
+**[run]** So a test compares the reactions one by one: `uv run python tests/test_ignition_model.py reactions` prints all of them. No reaction can hide in a sum there. We take the concentrations of state A, where every species is present, and compare the forward and the reverse
+rate of each of the 325 reactions with Cantera's rates of progress. We compare the two rates and not their difference, so nothing cancels. A and B have the same temperature, and at one temperature an error in A of k = A T^b exp(-E/(R T)) can cancel an error in b or E. So we use three temperatures.
+The test also requires that the reaction in each place has the same species and coefficients in both programs. Duplicates stay separate. All 16 one-way reactions have the reverse rate 0 in both. Largest relative differences:
+
+| T | Forward | Reverse | Largest of the nine |
+|---|---|---|---|
+| 1200 K | 5.6e-15 | 3.5e-14 | 1.8e-14 (263, reverse) |
+| 1600 K | 1.2e-14 | 2.8e-14 | 1.6e-14 (263, reverse) |
+| 2400 K | 1.1e-14 | 3.3e-14 | 1.5e-14 (263, reverse) |
+
+The bound of the test is 1e-12, as for f. It can fail: with one rate constant changed by 1e-6, that reaction differs by 1.0e-6 and the others by at most 3.5e-14. The test does this for the nine; we ran it once for all 325. We did not add a third state for f: this comparison is stricter for the rates, and the sums
+over the reactions are tested at A and B. The rates are those of our second evaluation, not of `reactor.py`, which gives only the sums. The two agree in these sums to 1e-40, which is far below the smallest share in the table.
 
 # Part 2: what the checkers compute
 
@@ -504,7 +532,7 @@ If one of these is wrong, a printed interval can be false, and neither program w
 
 1. **The constants** R, cal and P0. The files do not state them, and other programs may use other values. The intervals hold for the values in section 1.2 only.
 2. **The meaning of the files**: the default units, Kc with 1 atm, efficiency 1 for unnamed species, the order of the TROE numbers, the powers for a species on both sides, that DUPLICATE rates add, the columns of the species cards. Sections 1.1 to 1.5 state our reading. The hash shows which bytes were read, not that they are the right version of a mechanism.
-3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0 at states A and B, every species, to 1.7e-14. These are tests at single points, in doubles. A program written from part 1 alone, with its own parser, gives the values of section 1.9 too, to 25 digits.
+3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0: every species at states A and B, to 1.7e-14, and the forward and reverse rate of each of the 325 reactions at three temperatures, to 3.5e-14. These are tests at single points, in doubles. A program written from part 1 alone, with its own parser, gives the values of section 1.9 too, to 25 digits.
 4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. That is one point for each mechanism, not a proof.
 5. **The proofs**: those in section 2 of [validated-ignition.md](validated-ignition.md), the equivalence in section 1.6 and the bounds in section 2.2.1. They are written by hand and not checked by a proof assistant.
 6. **FLINT and python-flint**: that every ball contains the exact result, also for series, polynomials and matrix inverses, and that a comparison is true only when it is certain.

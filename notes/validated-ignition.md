@@ -505,7 +505,7 @@ with the ends rounded outward (relative width 2.0e-18). SciPy's quadrature, aske
 Half the spacing of doubles there is 1.06e-22 s, so no double is closer to the interval.
 
 **Tests.** The checker rejects the certificates we tried with a changed coefficient (a small enough change is harmless and passes), a shrunken bound, a dropped piece, a rise of 0 or
-below, a negative pressure or amount, and others (`tampered` in the test file). For hydrogen f agrees with Cantera to 1e-11 and J with differences to 1e-7. For GRI-Mech 3.0 a test compares f with Cantera's own `gri30.yaml` at two states away from the path: dT/dt and all 53 species agree to 1.7e-14 ([ignition-model.md](ignition-model.md), section 1.9). On the path the difference is up to 2.6e-10 of f, by cancellation: see the table on f and J above. All of it takes 12 s.
+below, a negative pressure or amount, and others (`tampered` in the test file). For hydrogen f agrees with Cantera to 1e-11 and J with differences to 1e-7. For GRI-Mech 3.0 a test compares f with Cantera's own `gri30.yaml` at two states away from the path: dT/dt and all 53 species agree to 1.7e-14. Nine reactions are too small in these sums to be tested by them, so another test compares the forward and reverse rate of each of the 325 reactions, at three temperatures: they agree to 3.5e-14 ([ignition-model.md](ignition-model.md), section 1.9). On the path the difference is up to 2.6e-10 of f, by cancellation: see the table on f and J above. All of it takes 12 s.
 
 ## 5. Larger mechanisms
 
@@ -664,7 +664,7 @@ We found no published run of a validated integrator on a combustion mechanism, s
 | Methane with bound c) | **Go**: proved for one mixture and temperature at two pressures, 1 and 10 atm | Certificates accepted by `check_frame.py` in 73 and 66 CPU minutes: at 1 atm after a repair of how it proposes w, at 10 atm on the first run with nothing changed |
 
 - **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
-- **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0 (on the path, and f at two more states with every species), the small system against quadrature, rejection of damaged certificates.
+- **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0 (on the path, f at two more states with every species, and each of the 325 reactions alone at three temperatures), the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
 - **Measured without proof:** the delay of the reduced methane mechanism, the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
