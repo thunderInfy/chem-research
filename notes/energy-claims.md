@@ -149,15 +149,15 @@ The command is
 
     uv run python -m chemcert.energy_claim claim.json
 
-A report goes to stdout. The messages for codes 1 and 2 go to stderr, and stdout is then empty.
+A report goes to stdout. The messages for codes 2 and 3 go to stderr, and stdout is then empty.
 
 | exit code | |
 |---|---|
 | 0 | one of the three verdicts |
-| 1 | our side is broken: a record is missing, unreadable or rejected |
 | 2 | the claim cannot be used: the file cannot be opened, or it is malformed, or about a different model |
+| 3 | our side is broken: a record is missing, unreadable or rejected, or there was another internal error |
 
-In Python, `energy_claim.answer` returns the code and the text for a file that is already read. A file that cannot be opened is handled before that, by `chemcert.source.run`.
+In Python, `energy_claim.answer` returns the code and the text for a file that is already read, and raises `Broken` if our side is broken. A file that cannot be opened is handled before that, by `chemcert.source.run`.
 
 The verdict is the line that holds one of the three words and nothing else. The words can also appear in other lines, for example in "VERIFIED was impossible from the start".
 

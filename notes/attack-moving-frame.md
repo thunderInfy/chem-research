@@ -6,7 +6,7 @@
   and the printed remarks get the same bytes. The pipe of `attack_two_readings.py` now gives UNKNOWN. The checkers of balances and of collision
   rates and the survey had the same pattern and are repaired in the same way.
 - *Finding 2.* The reader (`src/chemcert/reader.py`) refuses a coefficient of M other than 1 and names the line.
-- *Finding 3.* A worker process that dies ends the run with UNKNOWN and exit code 1. `tick` may be at most 1000 and the exponents at most 10 000 (in our certificates: 100, and 141 to 203).
+- *Finding 3.* A worker process that dies ends the run. At first the answer was UNKNOWN with exit code 1; since 30 December 2026 it is an internal error, exit code 3, without a verdict. `tick` may be at most 1000 and the exponents at most 10 000 (in our certificates: 100, and 141 to 203).
   MemoryError and RecursionError give UNKNOWN. If the C library behind python-flint cannot get memory it may end the process instead: no verdict then, but with one process also no UNKNOWN.
 - *Finding 4.* The printed width is not below the difference of the printed ends, and the margins are labelled as plain doubles, not certified.
 - *Finding 5* is still assumed, and `validated-ignition.md` now says so.

@@ -10,7 +10,7 @@ spectrum. If `he_check.py` ends with exit code 0 and prints its complete report,
 
 Widths are the difference of the two printed ends, rounded up to 0.001 mHa (0.035475 and 0.022201 before rounding). Published values: Table 1 of arXiv:2608.10695v1 (2026), read December 2026;
 they are used in tests only. They lie 2.8·10⁻⁷ Ha (He) and 2.5·10⁻⁷ Ha (Li⁺) below the printed upper ends, also rounded up, so nearly all of the width comes from the lower bound.
-Each certificate has two trial functions of 70 terms (6 kB). The checker has 250 lines. It takes about 1.5 s and the search about 25 s [measured, one core of a shared machine].
+Each certificate has two trial functions of 70 terms (6 kB). The checker takes about 1.5 s and the search about 25 s [measured, one core of a shared machine].
 
     uv run python experiments/twoel/he_check.py experiments/twoel/certificates/he-2.json     # or he-3.json
     uv run python experiments/twoel/he_find.py 2 7 FILE                                      # search, not trusted
@@ -126,7 +126,7 @@ literature says nothing about ρ. Its value rests on the proof in section 4.
 
 The other tests cover rounding, refused certificates and the exit codes, among them: an internal error, or a failure while any of the four numbers is formatted, gives code 3 and prints no "PROVEN".
 
-*Independent reproduction.* An independent reading of this note found no error in the bounds. It computed both intervals with its own implementation in rational arithmetic, without our code and without FLINT, and
+*Independent reproduction.* An independent reading of this note, by a language model that saw only the files it was given, found no error in the bounds. It computed both intervals with its own implementation in rational arithmetic, without our code and without FLINT, and
 got the same numbers to all printed decimals. That reading did not run `he_check.py` with python-flint and did not review the search.
 
 ## 7. What is trusted, and limits

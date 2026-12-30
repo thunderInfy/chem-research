@@ -20,23 +20,24 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 ### Exit codes
 
-They differ between programs. "Crash" is an uncaught Python exception, which gives 1. Only the three checkers in `twoel` catch it and give 3.
+They differ between programs. An internal error is an exception that the program does not expect, or a package that cannot be imported. It says nothing about the claim. Most programs then end with 3: the last line on stderr is "INTERNAL ERROR, nothing proven: ...", and stdout has no verdict. Some programs do not catch it. Python then ends them with 1, which is also one of their answers; the table calls this a crash. One exception to code 3: if stdout itself cannot be written, for example on a full disk, the three checkers in `twoel` print that line too, but Python adds its own message after it and ends with 120.
 
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED; crash | a file cannot be opened or read; wrong usage | |
-| `chemcert.energy_claim` | a verdict was printed, whichever | our side is broken; crash | the claim cannot be used; wrong usage | |
-| `band1`, `rhf1`, `rhf1k`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
-| `rhfpsp/check.py`, `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
+| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED | a file cannot be opened or read; wrong usage | internal error |
+| `chemcert.energy_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a record of ours that is missing or rejected |
+| `rhf1/check.py`, `rhf1k/check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; missing file; no arguments | | internal error |
+| `band1`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
+| `rhfpsp/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
+| `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
-| `rhfblock/kpoint.py` | proven | not proven; crash | wrong usage | |
-| `rhfhcp/kpoint.py` | nothing failed | one argument failed; no arguments; crash | two arguments failed: the code is the number of failures | three failed |
-| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN; crash, also for a missing file | wrong usage | |
+| `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
+| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
 | `twoel/he_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `twoel/h2plus_check.py` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `twoel/h2_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
-So 0 from the first two rows does not mean VERIFIED: read the output. Except for the three checkers in `twoel`, 1 can also be a crash: read the last line.
+So 0 from the first two rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. An error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
 ## Overview
 
@@ -267,7 +268,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Proof:** rhf-local-psp.md, [section 2](rhf-local-psp.md#2-proofs-with-an-infinite-potential), [section 7](rhf-local-psp.md#7-a-checker-for-one-k-point) and [section 8](rhf-local-psp.md#8-the-checker-for-the-energy-per-cell), and the note of the block above.
 - **Read by:** language models as second readers; one of them had only the note and the code, one reading was cut off, one was not blind. They found inputs that were accepted falsely, since repaired ([a second reading](rhf-local-psp.md#a-second-reading)). None made the full run. No person has refereed the proofs and nobody has verified them formally.
 - **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: no exchange or correlation, states with the period of the lattice.
-- **Not printed:** that the log is trusted; the head of the program says it.
+- **Not printed:** that the log is trusted; the head of the program says it. The hashes of the program files in the log leave out `src/chemcert/outward.py`, so a run does not notice a change of that file.
 
 ### Lowest level of the fcc helium model at one k-point
 
@@ -281,6 +282,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Proof:** rhf-local-psp.md, [section 2](rhf-local-psp.md#2-proofs-with-an-infinite-potential) and [section 7](rhf-local-psp.md#7-a-checker-for-one-k-point).
 - **Read by:** as in the block above.
 - **Assumptions:** the line "ASSUMED:" of the output: `check` takes (3)' as given for the listed pairs (a, b); `kinetic` proves it.
+- **Printed too strongly:** "sum |W_G|" is shown rounded up, like an upper bound, but it is the sum of the rounded coefficients. The sum plus the printed delta is an upper bound, for the coefficients up to the cutoff. The proof uses the sum for the rounded operator only, where it is exact.
 
 ### Several levels of a helium model at one k-point
 
@@ -306,8 +308,7 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
 - **Proof:** hcp-helium-kpoint.md, [(3)' at k = 0](hcp-helium-kpoint.md#3-at-k--0), and the note of the block above.
 - **Read by:** the proof of (3)' a second time by a language model of another family, which found no error in the proof or in the values of b. It did not rerun the program. There is no formal proof and no outside reader ([least certain](hcp-helium-kpoint.md#least-certain)).
-- **Assumptions:** the program prints no list.
-- **Not printed:** that `check` takes (3)' as given, and the model: no exchange or correlation, a pseudopotential, the G = 0 term of the potential set to zero ([what is proven, given what](hcp-helium-kpoint.md#what-is-proven-given-what)).
+- **Assumptions:** printed at the start of the output: the model (no exchange or correlation, a pseudopotential, the G = 0 term of the potential set to zero), the density of `rho.json`, and for `check` and `control` that (3)' is taken as given for the listed pairs ([what is proven, given what](hcp-helium-kpoint.md#what-is-proven-given-what)).
 
 ### Energy of the hcp helium model, full zone
 
@@ -368,8 +369,8 @@ Programs that use floats and prove nothing have no block: `chemcert.balance_resi
 - **Search, not trusted:** `experiments/twoel/he_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** two-electron-helium.md, [the separator](two-electron-helium.md#4-the-separator-ρ--5z²8) and [the two bounds](two-electron-helium.md#5-the-two-bounds).
-- **Read by:** no proof assistant, and nobody outside the team has checked the proof ([section 7](two-electron-helium.md#7-what-is-trusted-and-limits)). The note reports an "independent reading", without saying by whom: it found no error in the bounds and got the same intervals with its own program. It did not run `he_check.py` with python-flint.
-- **Assumptions:** the lines "Assumptions:", printed by the function `main` when the answer is PROVEN: a fixed point nucleus, no relativity.
+- **Read by:** no proof assistant, and nobody outside the team has checked the proof ([section 7](two-electron-helium.md#7-what-is-trusted-and-limits)). The "independent reading" that the note reports was made by a language model that saw only the files it was given. It found no error in the bounds and got the same intervals with its own program. It did not run `he_check.py` with python-flint.
+- **Assumptions:** the lines "Assumptions:", printed by the function `report` when the answer is PROVEN: a fixed point nucleus, no relativity.
 - **Not printed:** the textbook theorems that the proof uses (self-adjointness, the levels of hydrogen, the spectral theorem).
 
 ### Two lowest levels of H2+
