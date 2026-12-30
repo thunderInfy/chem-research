@@ -16,7 +16,12 @@ The best energies in the literature, without a proven error, give D_e = 0.174475
 | aim: at most 0.5 mHa | met |
 | at most 25 distances, at most 10 CPU h of search | 16 and two free ends, 112 CPU s |
 
-**Who has read the proofs in section 1.** Besides us, a language model of another family (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room with only an earlier version of this note with the same proofs, the three notes it relies on and `chords.py`. It found no error in P0 to P8, but conditions that were not stated; they are now. It did not see the checker or the certificates, and it did not check all the integrals of the other notes or prove the H2+ values at the new distances. The corrections after it were reviewed only by us. No person outside the team has read the proofs.
+**Who has read this.** Besides us, a language model of another family (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room.
+*The proofs in section 1.* The first reader had only an earlier version of this note with the same proofs, the three notes it relies on and `chords.py`. It found no error in P0 to P8, but conditions that were not stated; they are now. It did not see the checker or the certificates, and it did not check all the integrals of the other notes or prove the H2+ values at the new distances.
+*The program.* The second reader had the four checkers, the certificates, this note and three of the notes it relies on. It ran the whole check, got the interval above and found no false bound. With its own code it recomputed two of the twelve P5 bounds (section 6), the H2+ levels at four distances, all 17 chords and both ends.
+It found one flaw: a file named for two kinds of bound was opened twice, so if it was exchanged in between, the report credited one name with bounds that no single file proves. That is repaired, and so are several sentences here and in the programs that said too much.
+It did not check the integrals for the other H2 vectors, the helium bound, python-flint, the full expansion of 1/r12 ([`h2-integrals.md`](h2-integrals.md) was not given to it) or our tests with errors put into the programs.
+The corrections after both readings were reviewed only by us. No person outside the team has read the proofs or the program.
 
 ## 1. Proofs
 
@@ -97,12 +102,12 @@ From R = 3 on the bounds are far below E₀: by 37 mHa at 3 and by 163 mHa at 6,
 ## 3. What the checker does
 
 `h2_depth_check.py` reads a list: names of certificate files, a distance for each, and the two ends. There is no energy in it.
-- *Every bound is computed* from its certificate by `h2_check.py` (P5), `h2plus_check.py` (P6) or `he_check.py` (helium, for P3). Each file is read once. π in P7 is a ball. The bounds are then fractions, and so is all arithmetic with chords.
+- *Every bound is computed* from its certificate by `h2_check.py` (P5), `h2plus_check.py` (P6) or `he_check.py` (helium, for P3). Each name is opened once, and all that is said of it comes from the same bytes; a symbolic link is followed. π in P7 is a ball. The bounds are then fractions, and so is all arithmetic with chords.
 - *Refused:* distances that do not increase strictly, a left end above 0.578, a right end below 33, a certificate for another R than the list says, a nuclear charge other than 2, an s outside (0, 1].
-- *UNKNOWN:* if the bound of any certificate in the list cannot be proven, there is no interval at all.
+- *UNKNOWN:* if a bound that is needed cannot be proven for any one certificate in the list, there is no interval at all. P6 needs only the lowest even level of H2+, so there the odd vector may fail. P5 needs both levels, and E_s certainly between e₀ and ρ; the file for the upper bound must pass the same test.
 - *s < 1 gives no upper bound*, as part of the repulsion is missing. `h2_check.py` prints none, and the depth checker refuses such a file as the source of the upper bound.
-- *Left out, a distance costs width and not truth:* the chord then spans the gap.
-- *Processes:* each certificate is one job. The result does not depend on their number, and a process that dies ends the program with an internal error.
+- *A distance left out* never makes the interval false: the chord then spans the gap. In the list used here, leaving out any single one of the 16 makes the interval wider (tested). That is no general rule: a valid but very weak bound at a point can be worse than no point there.
+- *Processes:* each certificate is one job. The result does not depend on their number, and a process that dies while a result is outstanding ends the program with an internal error. If one dies after all results have arrived, the report is complete and the exit code is 0.
 
 **Why an excited level of H2+ cannot pass as the lowest one.** At R = 11/2 the search `h2plus_find.py`, started at −2, finds an even level near −0.31; the lowest one is −0.699. The checker does not ask which level a vector is meant for.
 In each parity every level but the lowest is ≥ −1/2, for every R > 0 ([`h2plus-exact.md`](h2plus-exact.md), step 1). `enclose` answers only if the energy of the vector is below −1/2, and then Temple's inequality with this separator bounds the *lowest* level, whatever the vector looks like. A vector near an excited level has an energy above −1/2, and the answer is UNKNOWN. A poor mixture below −1/2 gives a true bound that is wide.
@@ -140,7 +145,8 @@ In each parity every level but the lowest is ≥ −1/2, for every R > 0 ([`h2pl
 For s = 1/2 and four functions, E_s is compared with E₁ − (1 − s)⟨1/r12⟩, and E_s and τ with sampling; s = 1 in the format with s gives the interval of `h2-exact.md`. The proven curve lies below the energies of Sims and Hagstrom at all distances in `tests/test_h2_depth.py`.
 
 - The proofs: who has read them, and what was not read, is said at the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
-- All bounds with two electrons come from `h2_check.py`, so an error there would show in all of them. Its integrals were compared with other routes for small vectors, mostly at R = 7/5, and not for the vectors used here.
+- The twelve P5 bounds and the lower end of D_e come from `h2_check.py`. An error there can depend on the input, so a right bound at one distance does not vouch for the others. P3 and P6 do not use this program, and P7 uses only its rounding of a ball.
+- We compared its integrals with other routes for small vectors, mostly at R = 7/5. The second reader compared E_s and τ for two of the vectors used here, with all terms and its own quadrature: R = 1.45 (s = 1) and R = 3 (s = 0.9). They agree to 2·10⁻¹³ in E_s and 2.4·10⁻¹² in τ, and give the same printed bounds. These are numerical estimates, not proofs. The other ten P5 vectors were not compared. The vector behind the lower end of D_e was recomputed by an earlier reader ([`claims.md`](claims.md#ground-state-of-h2-at-one-distance)).
 - The comparison with reference energies notices a bound that is too high only once it passes them. They are 0.04 to 0.11 mHa above the bounds with s = 1, but 37 mHa and more above those with s < 1.
 - What is trusted: the four checkers, `chemcert.source`, Python, python-flint, and the proofs named above ([`claims.md`](claims.md#well-depth-of-h2)).
 - The CPU times are from one machine. Memory was not measured. The list is not optimal.
