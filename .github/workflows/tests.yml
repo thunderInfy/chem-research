@@ -3,6 +3,8 @@ on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      TECTONIC_CACHE_DIR: /home/runner/.cache/tectonic-papers
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -23,9 +25,10 @@ jobs:
           echo "$RUNNER_TEMP/tectonic" >> "$GITHUB_PATH"
           ./tectonic --version
       # The TeX files that tectonic downloads. A paper that needs a new package adds to them, so the key follows the papers.
+      # tectonic puts them, and the format it makes from them, in TECTONIC_CACHE_DIR (without it, on Linux, in ~/.cache/tectonic).
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/Tectonic
+          path: ${{ env.TECTONIC_CACHE_DIR }}
           key: tectonic-0.17.0-${{ hashFiles('papers/**/*.tex', 'papers/**/*.bib') }}
           restore-keys: tectonic-0.17.0-
       # If a source site is down, the tests that need its files are skipped and listed; the build does not fail.
