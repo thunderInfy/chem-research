@@ -126,16 +126,48 @@ class Hitting:
             return np.inf, None, None
         return r.fun, r.x, -r.ineqlin.marginals
 
-    def integer(self, cycles, seconds):
-        """(hitting set, lower bound on its size) over the given cycles. Small random costs, so that ties are broken differently."""
+    def integer(self, cycles, seconds, gap=0.0):
+        """(hitting set, lower bound on its size) over the given cycles. Small random costs, so that ties are broken differently.
+        With a gap the first set that is that close to the bound will do."""
         if not cycles:
             return set(), 0
         cost = 1 + 1e-4 * self.rng.random(self.n)
         r = milp(cost, constraints=LinearConstraint(self.rows(cycles), 1, np.inf), integrality=np.ones(self.n), bounds=Bounds(0, 1),
-                 options={"time_limit": max(1.0, seconds)})
+                 options={"time_limit": max(1.0, seconds), "mip_rel_gap": gap})
         if r.x is None:
             return None, 0
         return set(np.flatnonzero(r.x > 0.5).tolist()), ceil(r.mip_dual_bound / (1 + 1e-4) - ROOM)
+
+    def swap(self, size, start, until):
+        """A set of `size` entries that meets every known cycle, or None if the swaps find none. Each step adds an entry of a cycle that is
+        still open and drops the entry that is missed least; cycles that stay open gain weight."""
+        if size < 1:
+            return None if self.pool else set()
+        rows = self.rows(self.pool)
+        columns, inside = rows.T.tocsr(), np.zeros(self.n)
+        order = [int(i) for i in self.rng.permutation(sorted(start))][:size]
+        order += [int(i) for i in self.rng.permutation(self.n) if i not in start][:size - len(order)]
+        inside[order] = 1
+        hit, weight, since = rows @ inside, np.ones(len(self.pool)), np.zeros(self.n)
+        for step in range(1, 8 * len(self.pool) + 1):
+            is_open = np.flatnonzero(hit < 0.5)
+            if not len(is_open):
+                return set(np.flatnonzero(inside).tolist())
+            if step % 256 == 0 and time.time() > until:
+                return None
+            weight[is_open] += 1
+            cycle = np.fromiter(self.pool[self.rng.choice(is_open)], int)
+            gain = columns[cycle] @ (weight * (hit < 0.5))
+            new = cycle[np.argmax(gain * (1 + 0.01 * self.rng.random(len(cycle))) - 1e9 * (since[cycle] > step - 3))]
+            inside[new], since[new] = 1, step
+            hit += columns[[new]].toarray()[0]
+            alone = columns @ (weight * (abs(hit - 1) < 0.5))
+            alone += 1e9 * (since > step - 3) + 1e12 * (since == step)
+            alone[inside < 0.5] = np.inf
+            old = int(np.argmin(alone + 1e-6 * since / step))
+            inside[old], since[old] = 0, step
+            hit -= columns[[old]].toarray()[0]
+        return None
 
     def price(self, until, tries=20):
         """LP rounds until no cheap cycle is found or the time is over."""
@@ -193,54 +225,106 @@ class Hitting:
 
     # --- The tree ---
 
-    def tree(self, target, until):
-        """(tree with float weights, list of cycles) that proves N >= target over the known cycles, or None."""
-        leaves = 0
+    def quick(self, rows, open_rows, kept, active, enough):
+        """`cover` for the cycles `open_rows` (row numbers of the matrix `rows`), with few of them in the LP: it starts with `active` and
+        adds violated ones. Stops as soon as the value is above `enough`: a packing of some of the cycles is a packing.
+        (value, x, {row: weight})."""
+        chosen = np.intersect1d(active, open_rows)
+        if len(chosen) < 50:
+            chosen = np.union1d(chosen, open_rows[:200])
+        top = np.full(self.n, np.inf)
+        top[list(kept)] = 0
+        while True:
+            r = linprog(np.ones(self.n), A_ub=-rows[chosen], b_ub=-np.ones(len(chosen)), bounds=np.stack([np.zeros(self.n), top], 1), method="highs")
+            if r.x is None:
+                return np.inf, None, {}
+            weights = {int(k): float(-w) for k, w in zip(chosen, r.ineqlin.marginals) if w < -1e-9}
+            lack = 1 - (rows @ r.x)[open_rows]
+            late = np.argsort(-lack)[:150]
+            late = open_rows[late[lack[late] > 1e-7]]
+            if r.fun > enough or not len(late):
+                return r.fun, r.x, weights
+            chosen = np.union1d(np.fromiter(weights, int, len(weights)), late) if len(chosen) > 1500 else np.union1d(chosen, late)
 
-        def grow(cycles, out, kept):
-            nonlocal leaves
+    def cut(self, x, out, tries=6):
+        """Adds violating cycles that miss `out` and have a total x below 1. How many."""
+        trial, keep, new = x + 1e-3 * (1 + self.rng.random(self.n)), self.rest(out), 0
+        for _ in range(tries):
+            cycle = self.cycle(trial, keep)
+            if cycle is None:
+                break
+            on = list(cycle)
+            new += x[on].sum() < 1 - 1e-3 and self.add(cycle)
+            trial[on] = 1.5 * trial[on] + 0.05
+        return new
+
+    def tree(self, target, until, rounds=2):
+        """A tree with float weights that proves N >= target, or None. New cycles are looked for in the nodes too."""
+        start, leaves, nodes, made = time.time(), 0, 0, [None, 0]
+
+        def matrix():
+            if made[1] != len(self.pool):
+                made[:] = self.rows(self.pool), len(self.pool)
+            return made[0]
+
+        def opened(rows, out):
+            mark = np.zeros(self.n)
+            mark[list(out)] = 1
+            return np.flatnonzero(rows @ mark < 0.5)
+
+        def grow(out, kept, active, done):
+            """`done` is the share of the tree that is finished if both children of every node count half."""
+            nonlocal leaves, nodes
+            nodes += 1
             if time.time() > until:
-                raise TimeoutError
-            need = target - len(out)
-            if need <= 0:
-                leaves += 1
-                return {"weights": []}
-            open_cycles = [c for c in cycles if not c & out]
-            dead = next((c for c in open_cycles if c <= kept), None)
-            if dead:
-                leaves += 1
-                return {"weights": [(dead, float(need))]}
-            value, x, weights = self.cover(open_cycles, kept)
-            if value > need - 1 + 1e-5:
-                leaves += 1
-                return {"weights": [(c, w) for c, w in zip(open_cycles, weights) if w > 1e-9]}
-            # Branch where both children are likely to rise: a middle price on an entry of many cycles that are tight.
+                raise TimeoutError(f"at {done:.4f} of the tree")
+            if nodes % 50 == 0:
+                self.say(f"    {time.time() - start:.0f} s: {nodes} nodes, {leaves} leaves, {done:.4f} done, {len(self.pool)} cycles")
+            need, turn = target - len(out), 0
+            while True:
+                if need <= 0:
+                    leaves += 1
+                    return {"weights": []}
+                rows = matrix()
+                open_rows = opened(rows, out)
+                dead = next((c for c in map(self.pool.__getitem__, open_rows) if c <= kept), None) if kept else None
+                if dead:
+                    leaves += 1
+                    return {"weights": [(dead, float(need))]}
+                value, x, weights = self.quick(rows, open_rows, kept, active, need - 1 + 1e-5)
+                if value > need - 1 + 1e-5:
+                    leaves += 1
+                    return {"weights": [(self.pool[k], w) for k, w in weights.items()]}
+                active = np.fromiter(weights, int, len(weights))
+                whole = abs(x - np.round(x)).max() < 1e-6
+                if whole and not self.missed(out | set(np.flatnonzero(x > 0.5).tolist()), repeats=1):
+                    self.offer(self.smaller(out | set(np.flatnonzero(x > 0.5).tolist())))
+                    raise ValueError(f"a set of {len(self.best)} is enough")
+                if not whole and (turn >= rounds or not self.cut(x, out)):
+                    break
+                turn += 1
             use = np.zeros(self.n)
-            for c, w in zip(open_cycles, weights):
-                if w > 1e-9:
-                    use[list(c)] += 1
-            score = np.minimum(x, 1 - x) * (1 + use)
-            candidates = [int(i) for i in np.argsort(-score)[:6] if score[i] > 1e-9]
-            if not candidates:  # an integer solution below the target: the known cycles do not prove it
-                raise ValueError(f"the known cycles have a hitting set of {len(out) + round(value)}")
-            best = None
-            for i in candidates:
-                down = self.cover([c for c in open_cycles if i not in c], kept)[0] + 1
-                up = self.cover(open_cycles, kept | {i})[0]
-                gains = [min(v, need) - value for v in (down, up)]
-                mark = max(gains[0], 1e-3) * max(gains[1], 1e-3)
-                if best is None or mark > best[0]:
-                    best = mark, i
-            i = best[1]
-            return {"entry": i, "out": grow(open_cycles, out | {i}, kept), "kept": grow(open_cycles, out, kept | {i})}
+            for k in weights:
+                use[list(self.pool[k])] += 1
+            score, best = np.minimum(x, 1 - x) * (1 + use), None
+            for i in (int(i) for i in np.argsort(-score)[:8] if score[i] > 1e-9):
+                down = self.quick(rows, open_rows[np.asarray(rows[open_rows][:, [i]].todense()).ravel() < 0.5], kept, active, need - 2 + 1e-5)
+                up = self.quick(rows, open_rows, kept | {i}, active, need - 1 + 1e-5)
+                gains = [max(min(v, need) - value, 1e-3) for v in (down[0] + 1, up[0])]
+                if best is None or gains[0] * gains[1] > best[0]:
+                    best = gains[0] * gains[1], i, *(np.union1d(active, np.fromiter(w, int, len(w))) for w in (down[2], up[2]))
+            _, i, first, second = best
+            half = 0.5 ** (len(out) + len(kept) + 1)
+            left = grow(out | {i}, kept, first, done)
+            return {"entry": i, "out": left, "kept": grow(out, kept | {i}, second, done + half)}
 
         try:
-            made = grow(self.pool, frozenset(), frozenset())
+            tree = grow(frozenset(), frozenset(), np.zeros(0, int), 0.0)
         except (TimeoutError, ValueError) as err:
             self.say(f"  no tree for {target}: {type(err).__name__} {err} after {leaves} leaves")
             return None
-        self.say(f"  tree for {target} with {leaves} leaves")
-        return made
+        self.say(f"  tree for {target} with {leaves} leaves in {time.time() - start:.0f} s")
+        return tree
 
 
 def exact_cycle(count, support):
@@ -309,6 +393,7 @@ def search(count, seconds, say=lambda *text: None, state=None, save=lambda state
     start = time.time()
     until, h, lower = start + seconds, Hitting(count, say), 0
     if state:
+        lower = state.get("lower", 0)
         for cycle in state["pool"]:
             h.add(cycle)
         h.best = state["best"]
@@ -319,25 +404,53 @@ def search(count, seconds, say=lambda *text: None, state=None, save=lambda state
     while time.time() < until and (lower < len(h.best)):
         if turn % 4 == 0:
             h.price(min(until, time.time() + 0.15 * seconds))
+        # Any hitting set below the best list shows new cycles or is a better list. Only if there is none does the bound matter.
+        lower, tried, chosen = max(lower, ceil(h.lp_value - ROOM)), 0, h.best
+        while time.time() < until and lower < len(h.best):
+            chosen = h.swap(len(h.best) - 1, chosen, until)
+            if chosen is None:
+                break
+            tried += 1
+            if not h.missed(chosen, repeats=2):
+                h.offer(h.smaller(chosen))
+            if tried % 10 == 0:
+                say(f"  {time.time() - start:.0f} s: {tried} sets of {len(h.best) - 1} tried, {len(h.pool)} cycles")
+                save({"pool": h.pool, "best": h.best, "lower": lower})
+            if tried % 40 == 0:
+                break
+        if chosen is not None or lower >= len(h.best):
+            turn += 1
+            h.price(min(until, time.time() + 0.1 * seconds))
+            continue
+        say(f"  no set of {len(h.best) - 1} found by swaps")
         chosen, bound = h.integer(h.pool, until - time.time())
         lower = max(lower, bound)
         if chosen is not None and not h.missed(chosen):
             h.offer(chosen)
-        for size in (8, 14, 20):
+        for size in (12, 20, 30) if turn % 4 == 0 else ():
             if lower < len(h.best) and time.time() < until:
                 h.replace(min(size, len(h.best)), min(until, time.time() + 0.05 * seconds))
         turn += 1
         say(f"{time.time() - start:.0f} s: LP {h.lp_value:.3f}, integer program {lower}, upper bound {len(h.best)}, {len(h.pool)} cycles")
-        save({"pool": h.pool, "best": h.best})
+        save({"pool": h.pool, "best": h.best, "lower": lower})
     return h, lower
 
 
-def certify(problem, mode, factor, t, seconds=60, say=lambda *text: None, state=None, save=lambda state: None):
-    """A certificate that tree_check has accepted: the best tree that the time allows (as long again as the search)."""
+def flat(cert):
+    """The same certificate as chemcert.balance_count_check reads it, if the tree is a single leaf (the packing alone). Else None."""
+    witness = cert["witness"]
+    if "entry" in witness["tree"]:
+        return None
+    cycles = [{"weight": w, "cycle": witness["cycles"][i]} for i, w in witness["tree"]["weights"]]
+    return cert | {"witness": {"cycles": cycles, "left_out": witness["left_out"], "g": witness["g"]}}
+
+
+def certify(problem, mode, factor, t, seconds=60, tree_seconds=None, say=lambda *text: None, state=None, save=lambda state: None):
+    """A certificate that tree_check has accepted: the best tree that the time allows (as long again as the search if not given)."""
     count = Count(Search(problem), mode, factor, t)
     h, lower = search(count, seconds, say, state, save)
-    tree, until = None, time.time() + seconds
-    for target in range(lower, 0, -1):
+    tree, until = None, time.time() + (seconds if tree_seconds is None else tree_seconds)
+    for target in range(lower if until > time.time() else 0, 0, -1):
         tree = h.tree(target, until)
         if tree or time.time() > until:
             break
@@ -357,6 +470,8 @@ def main():
     parser.add_argument("--factor", type=Fraction, required=True)
     parser.add_argument("--within-digits", action="store_true")
     parser.add_argument("--seconds", type=float, default=600)
+    parser.add_argument("--tree-seconds", type=float, help="time for the tree; 0 gives the packing alone")
+    parser.add_argument("--flat", type=Path, help="also write the packing alone in the format of chemcert.balance_count_check")
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -371,9 +486,12 @@ def main():
             args.pool.write_bytes(pickle.dumps(state))
 
     mode = balance_check.COMPATIBLE if args.within_digits else balance_check.PRINTED
-    made = certify(problem, mode, args.factor, args.temperature, args.seconds, lambda text: print(text, flush=True), state, save)
+    made = certify(problem, mode, args.factor, args.temperature, args.seconds, args.tree_seconds, lambda text: print(text, flush=True), state, save)
     made |= {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256, "reading": reading}
     args.out.write_text(json.dumps([made], indent=1) + "\n", encoding="utf-8")
+    if args.flat and flat(made):
+        count_check.verify(flat(made), problem)
+        args.flat.write_text(json.dumps([flat(made)], indent=1) + "\n", encoding="utf-8")
     print(f"{made['lower']} <= N <= {made['upper']}, written to {args.out}")
     return 0
 
