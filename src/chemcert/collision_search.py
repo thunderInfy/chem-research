@@ -35,8 +35,9 @@ class Floats:
     """ln(k/k_lim) on an array of T, from the balls of the checker's Ratio. k <= 0 gives -inf."""
 
     def __init__(self, ratio, a, b):
-        self.terms = [(float(t.a), float(t.p), float(t.q), float(t.r), [float(c) for c in t.c])
-                      for t in ratio.terms(a, b)]
+        terms = ratio.terms(a, b)
+        terms = [t for t in terms if not t.a.is_zero()] or terms[:1]  # the exponent of a term 0 could hide the others
+        self.terms = [(float(t.a), float(t.p), float(t.q), float(t.r), [float(c) for c in t.c]) for t in terms]
         limit = ratio.limit
         self.scale, self.eps, self.a, self.b = map(float, (limit.log_scale, limit.eps, limit.a, limit.b))
         self.waves = [(float(c), float(d)) for c, d in limit.terms]

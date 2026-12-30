@@ -21,8 +21,10 @@ with an upper bound U(T) of its rate that needs no [M]; the plain and PLOG rates
 Proposition 3 of notes/falloff-pressure.md, and the tests are the seven points at its end.
 
 Left out without a trace: directions without a rate, which are the reverse of an irreversible line and those whose rate is
-proved to be 0 (see no_rate). A falloff line with a printed kinf of 0 is not one: its formula is 0/0. Nor is a reverse rate from
-thermo data without a Kc (collision_check.Problem.kc_fault): nothing is proved of it, so it is left out as "anything else".
+proved to be 0 (see no_rate). A rate with A printed as a zero without an exponent, "0.", is not one: it adds nothing to the sum
+as printed, but it is an interval within the digits, so it is named like any other. Nor is a falloff line with a printed kinf
+of 0: its formula is 0/0. Nor is a reverse rate from thermo data without a Kc (collision_check.Problem.kc_fault): nothing is
+proved of it, so it is left out as "anything else".
 Listed apart: directions that return their reactants, which are no reactions; pairs without k_lim; and pairs of which every
 direction is left out.
 
@@ -45,7 +47,7 @@ from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
     from chemcert import collision_check as single
-    from chemcert.balance_check import ball, temperature
+    from chemcert.balance_check import COMPATIBLE, _is_zero, ball, temperature
     from chemcert.check import Rejected, exact, require
     from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
                                           THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
@@ -140,10 +142,11 @@ def unreadable(mechanism):
 
 
 def no_rate(r, kind, rate, problem):
-    """True only if the rate of this direction is proved to be 0 at every T, at every pressure and in every mixture. With orders of
+    """True only if the rate of this direction is proved to be 0 at every T, at every pressure and in every mixture. A zero printed
+    without an exponent does not prove it, because the numbers that round to it are an interval (check.ZEROS). With orders of
     its own (FORD, RORD) it is not: a negative order has no value where the concentration is 0."""
     keywords = set(r.keywords)
-    if rate.a.value != 0 or keywords & OTHER_RATE_FORMS or not _mass_action(r):
+    if not _is_zero(rate.a, COMPATIBLE) or keywords & OTHER_RATE_FORMS or not _mass_action(r):
         return False
     if kind == THERMAL and problem.kc_fault(r):
         return False
@@ -251,7 +254,7 @@ class Totals:
                         continue
                     if reason is None:
                         entry["high"].append(channel(r, way, kind, rate))
-                    entry["out"].append((name, r.equation, self._why(r, kind, collider, reason), (r, kind, rate)))
+                    entry["out"].append((name, r.equation, self._why(r, kind, rate, collider, reason), (r, kind, rate)))
         self.sums, self.no_limit, self.only_left_out = {}, [], []
         self.bounded, self.not_bounded = {}, []  # not_bounded: (pair, ((direction, why it has no bound), ...))
         for pair, entry in found.items():
@@ -287,7 +290,7 @@ class Totals:
         total = Pair(label, pair, kind, tuple(channels), tuple(x[:3] for x in out), tuple(x[3] for x in out))
         self.sums[total.name] = total
 
-    def _why(self, r, kind, collider, reason):
+    def _why(self, r, kind, rate, collider, reason):
         """Why a direction is not in the main sum. reason: why it is not tested alone, or None."""
         keywords = set(r.keywords)
         if not _mass_action(r) or keywords & OTHER_RATE_FORMS:
@@ -297,7 +300,7 @@ class Totals:
             return fault or COLLIDER
         if reason == NO_LOW:
             return reason
-        if reason == ZERO:
+        if reason == ZERO or reason is None and kind != EXPLICIT and rate.a.value == 0:
             return ZERO_KINF
         if not collider and r.falloff and not keywords - {"LOW", "TROE", "SRI"}:
             try:

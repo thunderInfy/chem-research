@@ -229,6 +229,20 @@ def test_within_the_digits():
     assert digits("1.00E+15") == pytest.approx(log(0.995e15 / omega_low), abs=1e-9)
 
 
+@pytest.mark.parametrize("zero, exact", [("0.", False), ("0", False), ("0.0", False), ("0E0", True), ("0.00E+00", True)])
+@pytest.mark.parametrize("line", ["A+B=>D2 {} 0E0", "C+C=A+B 1E0 0E0 0E0\nREV/{} 0E0/", "A+B(+M)=>D2(+M) {} 0E0\nLOW/1E16 0E0 0E0/"])
+def test_a_duplicate_line_with_a_printed_zero_counts_within_the_digits(line, zero, exact):
+    """3 k_lim(1000 K) = 2.7e15, and a second line that is 0 as printed. At T >= 900 K it can be -0.05 * 900^6 = -2.7e16, or ten
+    times that. The old checker left it out of the sum and accepted REFUTED within digits for F = 1."""
+    first, second = f"{3 * k_lim(1000):.12E} 0E0", f"{zero} 6."
+    p = problem(f"{line.format(first)}\nDUP\n{line.format(second)}\nDUP", 900, 1100)
+    item = next(item for item in items(p, 1).values() if item["direction"].startswith("A+B"))
+    assert item["verdicts"] == {"1": "REFUTED"} and len(item["channels"]) == (1 if exact else 2)
+    low = F(item["within_digits"]["low"])
+    assert low > 2 if exact else low == 0
+    assert (check.ZERO in [reason for *_, reason in p.excluded]) is exact
+
+
 @pytest.mark.parametrize("units, energy", [("CAL/MOLE", "1000"), ("KCAL/MOLE", "1"), ("JOULES/MOLE", "4184"),
                                            ("KELVINS", str(4184 / 8.31446261815324))])
 def test_energy_units(units, energy):

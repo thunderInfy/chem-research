@@ -15,7 +15,7 @@ from chemcert import collision_check, falloff, mechanism
 from chemcert import collision_total_check as check
 from chemcert.balance_check import ball
 from chemcert.collision import missed
-from chemcert.collision_total import certify_total, only_in_total, shares
+from chemcert.collision_total import certify_bounded, certify_total, only_in_total, shares
 from chemcert.reader import read_chemkin
 
 FALLOFF = "A+B(+M)=>D2(+M) {:.12E} 0E0 0E0\nLOW/1E16 0E0 0E0/"
@@ -264,6 +264,100 @@ def test_a_reverse_rate_without_a_kc_is_neither_0_nor_positive_nor_vanishing(lef
 def test_a_reverse_rate_of_0_with_a_kc_is_still_no_rate():
     sums = totals(MAIN + "D2=A+B 0E0 0E0 0E0")
     assert (sums.sums["8f"].kind, extends(sums)) == (check.COMPLETE, True)
+
+
+@pytest.mark.parametrize("line, name", [
+    ("A+B=>C+C {} 6. 0.", "9f"), ("A+B=>D2 {} 6. 0.", "9f"), ("C+C=A+B 1E0 0E0 0E0\nREV/{} 6. 0./", "9r"),
+    ("C+C=A+B {} 6. 0.", "9r")])  # the last is kf/Kc with Kc = 1
+@pytest.mark.parametrize("zero, exact", [("0.", False), ("0", False), ("0.0", False), ("0E0", True), ("0.00E+00", True)])
+def test_a_zero_without_an_exponent_counts_within_the_digits(line, name, zero, exact):
+    """k(8f) is 1.5 k_lim(1000 K) = 1.37e15 cm3/(mol s). At T >= 900 K the other line is 0 as printed, but it can be
+    -0.5 * 900^6 = -2.7e17 for 0. and 0, and -0.05 * 900^6 = -2.7e16 for 0.0. So a sum that rounds to these digits can be
+    below k_lim, and below 0. The old checker dropped the line and accepted a sum of 8f alone, called complete and REFUTED
+    within digits: at least 1.505 k_lim at 900 K."""
+    sums = totals(f"A+B=>D2 {flat(1.5)}\n{line.format(zero)}")
+    item = items(sums, 1, 2)["A + B", check.COMPLETE]
+    assert item["verdicts"] == {"1": "REFUTED", "2": "VERIFIED"} and item["left_out"] == [] and item["T"] == "900"
+    assert float(F(item["low"])) == pytest.approx(1.5 * k_lim(1000) / k_lim(900), rel=1e-6)
+    assert item["channels"] == (["8f"] if exact else ["8f", name])
+    low = F(item["within_digits"]["low"])
+    assert low > F(3, 2) if exact else low == 0
+
+
+def test_the_old_certificate_of_a_sum_without_its_printed_zero_is_refused():
+    """What the old checker accepted for A = 0.: the sum of line 8 alone."""
+    text = f"A+B=>D2 {flat(1.5)}\nA+B=>C+C {{}} 6. 0."
+    old = items(totals(text.format("0E0")), 1)["A + B", check.COMPLETE]
+    assert old["channels"] == ["8f"] and F(old["within_digits"]["low"]) > 1
+    sums = totals(text.format("0."))
+    new = items(sums, 1)["A + B", check.COMPLETE]
+    for item in old, {**new, "within_digits": old["within_digits"]}:
+        with pytest.raises(check.Rejected):
+            check.verify(item, sums.sums["8f+9f"], sums.problem, [F(1)])
+
+
+def test_a_printed_zero_too_small_to_change_the_verdict():
+    """0. 4. 0. can be -0.5 * 900^4.5 exp(0.5/900) = -9.8e12 at 900 K, with n = 4.5 and E/R = -0.5 K. That is about 1.1 % of
+    k_lim there, which can be 3.4 % larger than printed (see test_collision.test_within_the_digits)."""
+    def low(line):
+        item = items(totals(f"A+B=>D2 {flat(1.5)}{line}"), 1)["A + B", check.COMPLETE]
+        assert item["verdicts"] == {"1": "REFUTED"} and item["T"] == "900"
+        return float(F(item["within_digits"]["low"]))
+
+    share = 0.5 * 900**4.5 * exp(0.5 / 900) / k_lim(900, 3.05e-10, 100.05)
+    assert 0.010 < share < 0.012
+    assert low("\nA+B=>C+C 0. 4. 0.") == pytest.approx(low("") - share, rel=1e-6)
+
+
+@pytest.mark.parametrize("line, kind, why", [
+    ("A+B+M=>C+C+M {} 6. 0.", check.LOW_DENSITY, check.COLLIDER),
+    ("D2(+M)=A+B(+M) 1E10 0E0 0E0\nLOW/1E16 0E0 0E0/\nREV/{} 6. 0./", check.INCOMPLETE, check.FALLOFF_UNKNOWN)])
+def test_a_printed_zero_outside_the_main_sum_is_named(line, kind, why):
+    """The old checker dropped both without a word and called the sum complete."""
+    item = items(totals(f"A+B=>D2 {flat(1.5)}\n{line.format('0.')}"), 1)["A + B", kind]
+    assert [reason for *_, reason in item["left_out"]] == [why] and item["refuted_extends"] is True
+    ((key, item),) = items(totals(f"A+B=>D2 {flat(1.5)}\n{line.format('0E0')}"), 1).items()
+    assert key == ("A + B", check.COMPLETE) and item["left_out"] == []
+
+
+def test_a_printed_zero_in_the_sum_with_high_pressure_limits():
+    """As printed, kinf = 0 adds nothing to the sum of the constants, but its falloff formula stays 0/0."""
+    text = f"{FALLOFF.format(1.5 * k_lim(1000))}\nDUP\nA+B(+M)=>D2(+M) {{}} 6. 0.\nLOW/1E16 0E0 0E0/\nDUP"
+    for zero, channels in ("0.", ["8f", "11f"]), ("0E0", ["8f"]):
+        sums = totals(text.format(zero))
+        item = items(sums, 1)["A + B", check.AT_HIGH_PRESSURE]
+        assert item["channels"] == channels and item["verdicts"] == {"1": "REFUTED"}
+        assert (F(item["within_digits"]["low"]) == 0) is (zero == "0.")
+        assert sums.not_bounded == [("A + B", [("11f", check.ZERO_KINF)])] and not sums.bounded
+
+
+def test_a_bound_at_every_pressure_with_a_printed_zero():
+    """This claim is about the numbers as printed, so the bound is kinf = 0.5 k_lim(1000 K), 0.519 k_lim at 900 K."""
+    sums = totals(FALLOFF.format(0.5 * k_lim(1000)) + "\nA+B=>C+C 0. 6. 0.")
+    (pair,) = sums.bounded.values()
+    item = certify_bounded(pair, sums.problem, [F(1)])
+    check.verify_bounded(item, pair, sums.problem, [F(1)])
+    assert item["channels"] == ["10f", "8f"] and item["verdicts"] == {"1": "VERIFIED"}
+    assert 0.5 * k_lim(1000) / k_lim(900) < F(item["high"]) < 0.53
+
+
+def test_a_pair_with_nothing_but_printed_zeros():
+    """As printed k = 0. Nothing is REFUTED, so nothing is said within the digits."""
+    item = items(totals("A+B=>C+C 0. 6. 0.\nB+A=>D2 0.0 6. 0."), 1)["A + B", check.COMPLETE]
+    assert item["verdicts"] == {"1": "VERIFIED"} and item["low"] == "0" and item["within_digits"] is None
+    assert not totals("A+B=>C+C 0E0 6. 0.").sums
+
+
+def test_a_new_total_with_a_printed_zero_among_its_lines():
+    sums = totals(f"A+B=>D2 {flat(0.7)}\nA+B=>C+C {flat(0.7)}\nA+B=>A+C 0. 3. 0.")
+    ((total, singles),) = only_in_total(list(items(sums, 1).values()), sums.problem, [F(1)])["1"]
+    assert total["channels"] == ["8f", "9f", "10f"] and [s["verdicts"]["1"] for s in singles] == ["VERIFIED"] * 3
+
+
+def test_a_printed_zero_with_a_huge_exponent_does_not_hide_the_other_rates():
+    """exp(1E6/T) is e^1000 at 1000 K, and nothing times 0. The search must still find 8f."""
+    item = items(totals(f"A+B=>D2 {flat(1.5)}\nA+B=>C+C 0. 0. -1E6"), 1)["A + B", check.COMPLETE]
+    assert item["verdicts"] == {"1": "REFUTED"} and F(item["within_digits"]["low"]) == 0
 
 
 @pytest.mark.parametrize("line", ["A+B=>D2 1E10 0E0 0E0\nFORD/A -1/", "A+B=>D2 0E0 0E0 0E0\nFORD/A -1/",

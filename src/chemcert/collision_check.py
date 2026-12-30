@@ -46,8 +46,8 @@ from chemcert.source import Source, imports, run, say
 with imports(__name__):
     from flint import arb
 
-    from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
-                                        log_ball, temperature)
+    from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _is_zero, _rate,
+                                        ball, log_ball, temperature)
     from chemcert.check import ZEROS, Rejected, exact, interval, listed, read_json, require
     from chemcert.falloff import NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
@@ -529,7 +529,7 @@ class Problem:
             if unusable:
                 return unusable
         fault = self.kc_fault(r) if kind == THERMAL else None
-        if not is_plog(r) and rate.a.value == 0:
+        if not is_plog(r) and _is_zero(rate.a, COMPATIBLE):  # a zero without an exponent counts within the digits
             return fault or ZERO
         if fault == NO_THERMO or any(name not in self.thermo.species for name in left):
             return NO_THERMO
