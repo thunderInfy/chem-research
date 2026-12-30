@@ -138,7 +138,8 @@ bounds above F k_lim refutes nothing. What still keeps a pair from being complet
 
 It said F <= max(1, Fcent), so k <= kinf max(1, Fcent), and F <= d T^e max(1, b). Both are right under the conditions above. What it did not say:
 the b is the bracket B and not the SRI number b; d >= 0 and B >= 0 are needed; for T** = 0 the bound can depend on the reading; and for
-Fcent <= 1 the bound is reached to 2e-6, so for one line of this kind, with k0 > 0, (U) can say nothing that kinf does not. For several
+Fcent <= 1 the bound is reached to 2e-6 (relative), so for one line of this kind, with k0 > 0, (U) says nothing that kinf does not, except if the largest
+kinf/k_lim exceeds F by less than that margin. For several
 lines the sum of the bounds need not be reached: they need not come near their bounds at the same [M].
 
 ### What a checker must test before it uses a bound
@@ -170,8 +171,8 @@ is tested by itself. Which species a line changes is decided by its net coeffici
 Known before: the certified verdicts on kinf (562 directions; REFUTED at F = 1: 29 on 500-2000 K, 35 on 300-2500 K), and that Finf is at most
 1.058, so Fcent is at most about 19; Finf > 1 occurs on 123 lines of JetSurF, 3 of CRECK, 2 each of AramcoMech 3.0 and FFCM-1.
 
-1. *(U), single directions.* At F = 1 at least 95 % of the kinf-VERIFIED directions pass the bound. Those that fail are the DLR lines with
-   `TROE/0.5 0 0 0/` (8 lines, no defined Fcent) and at most 10 of JetSurF, because of Fcent > 1. Among them JetSurF 4799r on 300-2500 K.
+1. *(U), single directions.* At F = 1 at least 95 % of the kinf-VERIFIED directions pass the bound. Those that fail are the DLR lines whose
+   last three TROE numbers are 0 (8 lines, no defined Fcent; the text gave one first number for all, [corrected](#correction-30-december-2026-the-troe-numbers-of-eight-dlr-lines)) and at most 10 of JetSurF, because of Fcent > 1. Among them JetSurF 4799r on 300-2500 K.
 2. *(W).* Of the kinf-REFUTED directions about a third exceed k_lim at 1 atm already, and about two thirds at 100 atm. Lines between large
    radicals pass first. Pure N2 changes little, because its efficiency is mostly 1.
 3. *Sums.* About three quarters of the 519 sums with (+M) become complete for every pressure; the others keep an A + B + M. More than 90 % of the
@@ -188,24 +189,24 @@ numbers: on both ranges and in all 13 mechanisms the program finds the same REFU
 Where Fcent is not defined as printed there are two readings: *printed* (no bound) and *Cantera* (T*** = 0 or T* = 0 makes the term 0,
 Fcent is at least 1e-300, T** = 0 means no third term). The counts are for *printed* unless we say otherwise.
 
-### Single directions: does the bound stay below F k_lim?
+### Single directions: is the bound at most F k_lim?
 
 562 directions with a kinf verdict on each range. "kinf" is what we certify today.
 
 | Range / K | | F = 1 | F = 2 | F = 10 | F = 100 |
 |---|---|---|---|---|---|
-| 500-2000 | kinf below | 533 | 541 | 550 | 555 |
-| | bound below, printed | 526 | 534 | 541 | 547 |
-| | bound below, Cantera | 533 | 541 | 548 | 554 |
-| 300-2500 | kinf below | 527 | 532 | 538 | 541 |
-| | bound below, printed | 520 | 525 | 531 | 534 |
-| | bound below, Cantera | 526 | 531 | 538 | 541 |
+| 500-2000 | kinf not above | 533 | 541 | 550 | 555 |
+| | bound not above, printed | 526 | 534 | 541 | 547 |
+| | bound not above, Cantera | 533 | 541 | 548 | 554 |
+| 300-2500 | kinf not above | 527 | 532 | 538 | 541 |
+| | bound not above, printed | 520 | 525 | 531 | 534 |
+| | bound not above, Cantera | 526 | 531 | 538 | 541 |
 
 So 526 of 533 and 520 of 527 kinf-VERIFIED directions would be VERIFIED at F = 1 for every pressure. The others, at any of the four F:
 
 | Direction | Range / K | fails at F = | kinf / k_lim | bound / k_lim | largest over T and [M] | Reason |
 |---|---|---|---|---|---|---|
-| DLR 451f, 492f, 570f, 574f, 586r, 686r | both | all | below 1 | none | | Fcent undefined, `TROE/0.5 0 0 0/` |
+| DLR 451f, 492f, 570f, 574f, 586r, 686r | both | all | not above 1 | none | | Fcent undefined, `TROE/x 0 0 0/` with x = 0.500, 0.60, 0.36, 0.500, 0.45, 0.350 ([corrected](#correction-30-december-2026-the-troe-numbers-of-eight-dlr-lines)) |
 | DLR 728r | 500-2000 | all | 0.464 | none | | the same |
 | DLR 728r | 300-2500 | 10, 100 | 2.91 | none | | the same |
 | JetSurF 4799r | 300-2500 | 1, 2 | 0.9968 | 5.51 | 4.89 | Fcent > 1 |
@@ -220,7 +221,7 @@ above F k_lim too, so there (U) is false in the float estimate, not only out of 
 at F = 1 reads differently for the rate: kinf is VERIFIED on 300-2500 K, but at 300 K k is 1.04 k_lim at each of our five pressures.
 
 A caution: JetSurF 1961r has commas between its TROE numbers. The float program reads them, the checkers' reader does not. As the checkers
-are, that direction would get no U, and each count in the rows "bound below" would be one lower (525 and 519 at F = 1).
+are, that direction would get no U, and each count in the rows "bound not above" would be one lower (525 and 519 at F = 1).
 
 ### kinf-REFUTED directions: from which pressure on?
 
@@ -236,18 +237,19 @@ Pure N2 gives the same counts. In fact it changes no number except in DLR, where
 and passes k_lim at 29 atm instead of 12.
 
 All of them, k/k_lim with the T of the maximum over the range in K. Bold: above 1. "f" and "r" are the two directions of the
-printed line. Last column: the lowest pressure at which k reaches k_lim anywhere in the range; our scan starts at 1e-6 atm. It uses the ideal-gas
+printed line. Last column: the first crossing that our scan found. It samples P from 1e-6 atm upwards in steps of 0.05 in log10 P, each time on the 1 K grid, takes the
+first P with k above k_lim at some T, and narrows down the last step by bisection. It is not proved that k is nowhere above k_lim at a lower pressure. It uses the ideal-gas
 law, so values above some 100 atm are only a measure of how far away the limit is.
 
 **500-2000 K**
 
-| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | above 1 from (atm) |
+| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | first sampled crossing (atm) |
 |---|---|---|---|---|---|---|---|---|---|
 | San Diego | 358r | `2 C2H5(+M)=>C4H10(+M)` | 9.15 (500) | **9.1 (500)** | **9.13 (500)** | **9.15 (500)** | **9.15 (500)** | **9.15 (500)** | <= 1e-6 |
 | GRI-Mech 3.0 | 78f | `CH2+H(+M)=>CH3(+M)` | 1.1 (500) | 2.97e-04 (500) | 0.00283 (500) | 0.025 (500) | 0.157 (500) | 0.445 (500) | 6.1e+03 |
 | LLNL ethanol | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 3.45 (817) | **1.44 (514)** | **2.45 (540)** | **2.94 (589)** | **3.17 (640)** | **3.3 (685)** | 0.004 |
 | LLNL ethanol | 355r | `ch2+co(+M)=>ch2co(+M)` | 2.73 (500) | 0.756 (500) | **2.16 (500)** | **2.66 (500)** | **2.72 (500)** | **2.73 (500)** | 0.015 |
-| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 382 (500) | 0 | 0 | 0 | 0 | 0 | none |
+| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 382 (500) | not defined | not defined | not defined | not defined | not defined | - |
 | DLR | 611r | `CH3+H(+M)=>CH4(+M)` | 3.57e+23 (500) | 8.55e-04 (649) | 0.00855 (649) | 0.0854 (649) | 0.854 (649) | **8.54 (649)** | 12 |
 | JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 9.61 (2000) | 0.178 (2000) | 0.583 (2000) | **1.39 (2000)** | **2.55 (2000)** | **3.83 (2000)** | 0.38 |
 | JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 5.84 (500) | **5.77 (500)** | **5.84 (500)** | **5.86 (500)** | **5.88 (500)** | **5.89 (500)** | 3.4e-05 |
@@ -275,7 +277,7 @@ law, so values above some 100 atm are only a measure of how far away the limit i
 
 **300-2500 K**
 
-| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | above 1 from (atm) |
+| Mechanism | line | direction | printed kinf | 0.01 atm | 0.1 atm | 1 atm | 10 atm | 100 atm | first sampled crossing (atm) |
 |---|---|---|---|---|---|---|---|---|---|
 | San Diego | 242r | `CH2OH+CH3(+M)=>C2H5OH(+M)` | 19.7 (300) | **19.7 (300)** | **19.7 (300)** | **19.7 (300)** | **19.6 (300)** | **19.6 (300)** | <= 1e-6 |
 | San Diego | 325r | `C2H5+CH3(+M)=>C3H8(+M)` | 9.56 (300) | **9.55 (300)** | **9.56 (300)** | **9.56 (300)** | **9.56 (300)** | **9.55 (300)** | <= 1e-6 |
@@ -284,9 +286,9 @@ law, so values above some 100 atm are only a measure of how far away the limit i
 | LLNL ethanol | 97r | `ch2(s)+h2o(+M)=>ch3oh(+M)` | 150 (300) | **122 (300)** | **144 (300)** | **148 (300)** | **149 (300)** | **150 (300)** | 4.7e-06 |
 | LLNL ethanol | 211r | `c2h5+oh(+M)=>c2h5oh(+M)` | 3.45 (817) | **1.44 (514)** | **2.45 (540)** | **2.94 (589)** | **3.17 (640)** | **3.3 (685)** | 0.004 |
 | LLNL ethanol | 355r | `ch2+co(+M)=>ch2co(+M)` | 624 (300) | **624 (300)** | **624 (300)** | **624 (300)** | **624 (300)** | **624 (300)** | <= 1e-6 |
-| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 431 (300) | 0 | 0 | 0 | 0 | 0 | none |
+| DLR | 433f | `H+O2(+M)=>HO2(+M)` | 431 (300) | not defined | not defined | not defined | not defined | not defined | - |
 | DLR | 611r | `CH3+H(+M)=>CH4(+M)` | 3.75e+23 (398) | 8.55e-04 (649) | 0.00855 (649) | 0.0854 (649) | 0.854 (649) | **8.54 (649)** | 12 |
-| DLR | 728r | `CH3+HCO(+M)=>CH3HCO(+M)` | 2.91 (300) | 0 | 0 | 0 | 0 | 0 | none |
+| DLR | 728r | `CH3+HCO(+M)=>CH3HCO(+M)` | 2.91 (300) | not defined | not defined | not defined | not defined | not defined | - |
 | JetSurF 2.0 | 4152r | `C2H5+CH2-3-1C6H10(+M)=>C3H7-3-TAX1C6H10(+M)` | 37.8 (2500) | 0.465 (2500) | **1.33 (2500)** | **3.05 (2500)** | **5.71 (2500)** | **9.07 (2500)** | 0.051 |
 | JetSurF 2.0 | 4172r | `C6H10-12+nC3H7(+M)=>C2H5-4-SAX1C7H12(+M)` | 2.46e+04 (300) | **2.59e+04 (300)** | **2.58e+04 (300)** | **2.58e+04 (300)** | **2.57e+04 (300)** | **2.57e+04 (300)** | <= 1e-6 |
 | JetSurF 2.0 | 4507r | `C2H5+C6H10-12(+M)=>C2H5-2-SAX1C6H10(+M)` | 4.50e+05 (300) | **4.73e+05 (300)** | **4.72e+05 (300)** | **4.72e+05 (300)** | **4.71e+05 (300)** | **4.70e+05 (300)** | <= 1e-6 |
@@ -313,7 +315,10 @@ law, so values above some 100 atm are only a measure of how far away the limit i
 | CRECK | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 8.9 (300) | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.9 (300)** | **8.89 (300)** | <= 1e-6 |
 | CRECK | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1.42 (440) | **1.4 (432)** | **1.41 (435)** | **1.41 (437)** | **1.42 (438)** | **1.42 (439)** | <= 1e-6 |
 
-The three rows of zeros are not findings. In DLR 433f and 728r, `TROE/0.5 0 0 0/`, Cantera's reading gives Fcent = 1e-300 and a rate of zero. In a side run
+The three rows "not defined" are DLR 433f and 728r, `TROE/0.5 0 0 0/` and `TROE/0.500 0 0 0/`: T*** = T* = 0, so the printed formula has no value. Until
+30 December 2026 they showed 0, and the text said that Cantera's reading gives "a rate of zero". That was not exact: Cantera reads exp(-T/0) as 0 and then
+replaces Fcent = 0 by 1e-300. With this floor the formula gives a positive number without meaning, 1e-237 to 1e-228 k_lim at these pressures. It comes from the
+rule of the program, not from the file. In a side run
 (not stored) we gave them F = 1 or a constant Fcent = 0.5, all efficiencies 1:
 
 | Direction, range / K | reading | 1 atm | 100 atm | above 1 from | in N2 |
@@ -327,8 +332,8 @@ The three rows of zeros are not findings. In DLR 433f and 728r, `TROE/0.5 0 0 0/
 
 The directions fall into two groups. In 20 of 29 and 25 of 35 k passes k_lim at 1 atm or far below. These are mostly recombinations of
 larger radicals and the additions in JetSurF, which reach their high-pressure limit early, but C2H + H is among them too. For the other 9 and 10,
-mostly small species with H, O2, CH3 or OH, it takes about 12 atm or more, and for 8 and 9 of them more than 100 atm or a line whose formula is not defined. Several rows are the same line copied from one
-mechanism into another (n-heptane, iso-octane and in part AramcoMech), so these are not 29 or 35 independent cases.
+mostly small species with H, O2, CH3 or OH, it takes about 12 atm or more, and for 8 and 9 of them more than 100 atm or a line whose formula is not defined. Several rows have the same printed numbers in more than one
+mechanism (n-heptane, iso-octane and in part AramcoMech). Probably one was taken from another or both from one source, which equal numbers alone do not show. So these are not 29 or 35 independent cases.
 
 ### Sums over a pair
 
@@ -415,17 +420,17 @@ This is a judgement, not a result.
 **Do (W), and (U) for the sums, in one change. Do not do (U) for single directions as work of its own.**
 
 - *(W): yes.* It is the only one of the three that tells the reader something about the mechanisms that they cannot guess. A REFUTED for kinf is open to the objection
-  that nobody reaches that limit. For 20 of 29 and 25 of 35 directions the objection fails at 1 atm; for 8 and 9 it holds up to 100 atm. The survey
+  that nobody reaches that limit. For 20 of 29 and 25 of 35 directions the objection fails at 1 atm; for 8 and 9 we found no rate above k_lim at any of our five pressures up to 100 atm, on a grid of 1 K. The survey
   should say which are which. It is also the cheapest: one evaluation at one point.
 - *(U) for sums: yes, with less weight.* It decides almost nothing that "with high-pressure limits" does not. But it replaces a sum that is no rate at any pressure, and on which we base
   nothing, by a true statement about the total for 477 and 469 sums. We would drop the old class for VERIFIED and keep it only where the new one is UNKNOWN,
   or drop it altogether.
-- *(U) for single directions: only as a by-product.* For Fcent <= 1 it is the kinf statement (Proposition 2), and 98.7 % pass. A sentence in the claim says it as
+- *(U) for single directions: only as a by-product.* For Fcent <= 1 it is the kinf statement up to the 2e-6 of Proposition 2, and 98.7 % pass. A sentence in the claim says it as
   well: "where Fcent <= 1, this bounds k at every pressure". The exception, JetSurF 4799r, is better shown by a (W) witness.
 - *If only one:* (W).
 
 Both change the claim text, so doing them together makes the certificates once, not twice. The change should wait for the repair of input errors now under
-way, because the comma line and `TROE/0.5 0 0 0/` depend on how the reader treats such input.
+way, because the comma line and the DLR lines with `TROE/x 0 0 0/` depend on how the reader treats such input.
 
 ## Now certified
 
@@ -434,7 +439,8 @@ proves them in ball arithmetic. The tables in section 3 are the earlier floats a
 
 Two claims are new in the certificates of the collision check. They change none of the earlier claims or verdicts.
 
-- **A rate at one pressure (W).** "At this T, this pressure and in this gas, k(T, P) > F k_lim(T)." The gas is one pure species, N2 unless
+- **A rate at one pressure (W).** "At this T, this pressure and in this gas, k(T, P) > F k_lim(T)." This is the evidence. The claim that it refutes is the opposite,
+  k(T, P) <= F k_lim(T) at every T of the range and at the listed pressures, as [claims.md](claims.md#a-falloff-rate-at-one-pressure-above-the-collision-limit) has it. The gas is one pure species, N2 unless
   `--bath` names another, with [M] = its efficiency times P/(RT). It is taken as an ideal gas; whether the
   thermo file calls it a solid is not looked at. The search tries the pressures of `--pressures` (1 and 100 atm) in rising order and
   keeps the first that works. The verdict is REFUTED, or UNKNOWN: the certificate supplies no witness. UNKNOWN does not say that the rate is
@@ -444,8 +450,8 @@ Two claims are new in the certificates of the collision check. They change none 
   bounds above F k_lim refutes nothing, and a certificate may also give no bound at all, which is UNKNOWN too. It is a class of its own, "total at every pressure", next to the four older ones. A pair with a
   channel for which no such bound is certified here gets no such sum and is listed with the reason (a printed REV rate is one, although it has a value at every pressure). A pair without falloff lines is not in this class either: its main sum already says it.
 
-"Above k_lim" is not "wrong": k_lim is a model, and the sigma and epsilon in it are the mechanism's own. Several rows are one line copied from
-one mechanism to another, so the rows are not independent findings.
+"Above k_lim" is not "wrong": k_lim is [a model](collision-limit.md#what-the-limit-is), and the sigma and epsilon in it are the mechanism's own. Several rows have the same printed
+numbers in more than one mechanism, so the rows are not independent findings.
 
 **500-2000 K**, counts at F = 1/2/10/100
 
@@ -546,7 +552,7 @@ not cover 300-2500 K. For the other mechanisms the number is the same on both ra
 | CRECK C1-C16 high temperature | 19361r | `BENZYNE+H(+M)=>C6H5(+M)` | 1 | 300 | 8.89 |
 | CRECK C1-C16 high temperature | 24620r | `H+RXYLENE(+M)=>XYLENE(+M)` | 1 | 436.864 | 1.41 |
 
-JetSurF 4799r on 300-2500 K is the one row of these two tables whose printed kinf is VERIFIED below the limit at F = 1 (k/k_lim at most 0.997).
+JetSurF 4799r on 300-2500 K is the one row of these two tables whose printed kinf is VERIFIED at F = 1, so not above the limit (k/k_lim at most 0.997).
 The rate at 1 atm is above kinf because its TROE numbers give Fcent > 1, about 5.5 at 300 K.
 
 The last column of the last two tables is rounded down. T is the point of the proof, not a claim about where the ratio is largest. Where a row says
@@ -561,6 +567,28 @@ pairs with 478 and 470 below k_lim, and this section 506 and 505 with 477 and 46
 **What has been read.** Section 1 was read four times by a language model. The list of what a checker must test and this implementation were read three times more by one, which found
 [faults](#what-was-not-tested) each time. The repairs after the last reading were reviewed only by us. What the implementation was tested with: rates from Cantera 3.2.0, values
 worked out by hand, and forged certificates, in `tests/test_collision_falloff.py`.
+
+## Correction, 30 December 2026: the TROE numbers of eight DLR lines
+
+This note and [survey.md](survey.md) said that eight tested lines of the DLR mechanism print `TROE/0.5 0 0 0/`. The file prints this on four of them:
+
+| Line | first TROE number | the other three |
+|---|---|---|
+| 433 | 0.5 | 0 |
+| 451, 574, 728 | 0.500 | 0 |
+| 492 | 0.60 | 0 |
+| 570 | 0.36 | 0 |
+| 586 | 0.45 | 0 |
+| 686 | 0.350 | 0 |
+
+**What changes: only the text.** T*** = T* = 0 on all eight, so Fcent is not defined as printed, whatever the first number is. The checkers read the numbers from the
+file and refuse such a line because of the two zeros, before they use the first number. In the float program, Cantera's reading makes every term 0, again whatever the first
+number is. A constant Fcent = 0.5 was used only in the side run above, for 433f and 728r, and both print 0.5. So no verdict and no number used 0.5 for a line that prints something else.
+
+**How it got in.** The sentence with one form for all eight lines appears in the history on 29 December 2026 (commit ceb100e), already in this form, and later texts repeated it.
+The list of lines came from a program that stores the line numbers and not their TROE numbers. Line 433 is the first of the list and prints `0.5`. That fits one line quoted
+for all eight, but the history does not record how the sentence was made. The right values for 586 and 686 had been in [survey-sources.md](survey-sources.md) since
+28 December; nobody compared the two notes.
 
 ## What was not tested
 
@@ -589,7 +617,7 @@ worked out by hand, and forged certificates, in `tests/test_collision_falloff.py
 - The maxima come from a grid of 1 K. A sharp peak between grid points could change a value close to 1; we did not refine the grid.
 - (W) for sums, and mixtures other than all efficiencies 1 and pure N2. A bath gas with a large efficiency (H2O, for example) would lower the pressures.
 - Whether a T and P at which k passes k_lim matters in an application, and the effect on any simulation.
-- Programs other than Cantera, and how they read `TROE/0.5 0 0 0/`.
+- Programs other than Cantera, and how they read `TROE/x 0 0 0/`.
 - k_lim itself: sigma and epsilon are the mechanism's own, as everywhere in the survey.
 
 ## Commands
