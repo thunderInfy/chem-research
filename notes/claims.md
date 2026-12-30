@@ -27,6 +27,7 @@ They differ between programs. An internal error is an exception that the program
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED | a file cannot be opened or read; wrong usage | internal error |
+| `count1/tree_check.py` | every certificate accepted | a certificate REJECTED; a missing file; crash | wrong usage | |
 | `chemcert.energy_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a record of ours that is missing or rejected |
 | `chemcert.molecule_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a certificate of ours that is missing, refused or about another system, or that proves no interval |
 | `rhf1/check.py`, `rhf1k/check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; missing file; no arguments | | internal error |
@@ -62,6 +63,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Jumps of g/RT and ln Kc at Tmid](#jumps-of-grt-and-ln-kc-at-tmid) | interval | `chemcert.check` |
 | [Forward and reverse rates against thermodynamics](#forward-and-reverse-rates-against-thermodynamics) | verdict | `chemcert.balance_check` |
 | [How many rate entries are off](#how-many-rate-entries-are-off) | interval | `chemcert.balance_count_check` |
+| [How many rate entries are off, with a tree](#how-many-rate-entries-are-off-with-a-tree) | interval | `count1/tree_check.py` |
 | [One rate constant against the collision limit](#one-rate-constant-against-the-collision-limit) | verdict | `chemcert.collision_check` |
 | [A falloff rate at one pressure above the collision limit](#a-falloff-rate-at-one-pressure-above-the-collision-limit) | REFUTED or UNKNOWN | `chemcert.collision_check` |
 | [The sum of all rates of A + B against the collision limit](#the-sum-of-all-rates-of-a--b-against-the-collision-limit) | verdict | `chemcert.collision_total_check` |
@@ -285,6 +287,21 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** a language model (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. The first time it had no python-flint, so it did not run the original checker. The second time it ran the repaired one. The first reading found counts that were too high within the printed digits, and text of the certificate that could add lines to the output. The second found no wrong count, but options that were tested only in the first record of a certificate. The repairs were reviewed only by us ([what happened](#repaired-the-thermo-and-detailed-balance-checkers-30-december-2026)).
 - **Assumptions:** printed by the function `count_assumptions`: those of the block above at one T.
 - **Not printed:** the one of the block above.
+
+### How many rate entries are off, with a tree
+
+- **Names in the code:** none of its own; it reads the two names of the block above.
+- **Meaning:** The same number, in the interval given. Only the proof of the lower end differs: the certificate splits the problem into cases, "this entry is left out" and "this entry is kept", and bounds each case.
+- **Answer:** an interval, no verdict, as above. A prototype.
+- **Program:** `experiments/count1/tree_check.py`; [how to run it](detailed-balance.md#how-many-entries-are-off)
+- **Our files:** `experiments/count1/tree_check.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/count1/tree_search.py`, `experiments/count1/blocks.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above.
+- **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#how-many-entries-are-off).
+- **Read by:** only the authors of the code, so far. The tests compare it with the count over all subsets for small networks and give it damaged certificates.
+- **Assumptions:** those of the block above. The program does not print them.
+- **Not printed:** the assumptions, and the one of the block above.
 
 ### One rate constant against the collision limit
 
