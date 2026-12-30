@@ -173,7 +173,7 @@ def _auxiliary(entry, content, names, both, line):
                 raise ReadError(line, None, "REV", "given twice, or for an irreversible reaction")
             entry["reverse"] = Arrhenius(*_numbers(data.split(), line, "REV", 3))
         elif key in ("FORD", "RORD"):
-            name, *order = data.split()
+            name, *order = data.split() or [""]
             if name not in names or (key, name) in entry["orders"]:
                 raise ReadError(line, name, key, "unknown species, or given twice")
             entry["orders"][key, name] = _numbers(order, line, key, 1)[0].value

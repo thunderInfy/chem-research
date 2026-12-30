@@ -54,3 +54,9 @@ class Case:
 
 def of(certificates, claim):
     return next(cert for cert in certificates if cert["claim"] == claim)
+
+
+@pytest.mark.parametrize("keyword", ["FORD", "RORD"])
+def test_7_an_order_without_a_species_is_an_input_error(tmp_path, keyword):
+    case = Case(tmp_path, [card("A"), card("B")], f"A=B 1 0 0\n{keyword} //")
+    assert case.search.returncode == 2 and "line 4" in case.search.stderr, case.search.stderr
