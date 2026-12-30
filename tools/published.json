@@ -1134,8 +1134,8 @@
     ],
     "total PLOG": [],
     "only in total": [
-     "500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | any",
-     "300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | any",
+     "500-2000 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8316 | 554 | none",
+     "300-2500 | C2H5 + H | with high-pressure limits | 206r + 414f + 409f | 1 | 1.164 | 0.8321 | 554 | none",
      "300-2500 | CH3CO + O | complete | 363f + 364f | 1 | 1.046 | 0.7929 | 300 | any"
     ],
     "PLOG": [],
