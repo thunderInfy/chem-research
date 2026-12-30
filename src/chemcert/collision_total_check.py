@@ -28,16 +28,18 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
-from flint import arb
+from chemcert.source import Source, imports, run
 
-from chemcert import collision_check as single
-from chemcert.balance_check import ball
-from chemcert.check import Rejected, require
-from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
-                                      TRANSPORT, ZERO, Direction, channel, ways)
-from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
-                                parse_rate_number)
-from chemcert.source import Source, run
+with imports(__name__):
+    from flint import arb
+
+    from chemcert import collision_check as single
+    from chemcert.balance_check import ball
+    from chemcert.check import Rejected, require
+    from chemcert.collision_check import (CHARGED, EXPLICIT, HIGH_PRESSURE, NO_LOW, NO_REVERSE, NO_THERMO, NO_WEIGHT,
+                                          TRANSPORT, ZERO, Direction, channel, ways)
+    from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, blank_phase_lines, condensed,
+                                    parse_rate_number)
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "

@@ -215,18 +215,21 @@ def test_an_unusable_yaml_file_is_one_line(tmp_path, monkeypatch, capsys, old, n
 
 @pytest.mark.parametrize("bug", [KeyError("species"), ValueError("no number"), AttributeError("get"), InputError("no file named"),
                                  reader.AccountError(3, "the reader did not account for this line")])
-def test_a_bug_in_a_reader_is_not_a_defect_of_the_file(tmp_path, monkeypatch, bug):
+def test_a_bug_in_a_reader_is_not_a_defect_of_the_file(tmp_path, monkeypatch, capsys, bug):
     def broken(*_):
         raise bug
     write_inputs(tmp_path)
     if type(bug) is InputError:
-        with pytest.raises(InputError):
+        with pytest.raises(SystemExit) as end:
             run(broken)
-        return
-    monkeypatch.setattr(reader, "read_chemkin", broken)
-    monkeypatch.setattr(sys, "argv", ["chemcert", str(tmp_path / "thermo.txt")])
-    with pytest.raises(type(bug)):
-        runpy.run_path(str(CODE / "__main__.py"), run_name="__main__")
+    else:
+        monkeypatch.setattr(reader, "read_chemkin", broken)
+        monkeypatch.setattr(sys, "argv", ["chemcert", str(tmp_path / "thermo.txt")])
+        with pytest.raises(SystemExit) as end:
+            runpy.run_path(str(CODE / "__main__.py"), run_name="__main__")
+    out, err = capsys.readouterr()
+    assert (end.value.code, out) == (3, "")
+    assert err.startswith("Traceback") and err.splitlines()[-1] == f"INTERNAL ERROR, nothing proven: {bug!r}"
 
 
 def test_every_command_is_in_the_table():
@@ -247,7 +250,7 @@ def test_a_file_name_is_printed_on_one_line(tmp_path, monkeypatch, capsys, name,
         2, "", f"{printed}: line 1: a carriage return alone, in a file with line feeds\n")
 
 
-def test_run_keeps_the_exit_code_and_other_errors():
+def test_run_keeps_the_exit_code_and_gives_3_for_other_errors(capsys):
     for code in (None, 0, 1):
         with pytest.raises(SystemExit) as end:
             run(lambda: code)
@@ -255,7 +258,14 @@ def test_run_keeps_the_exit_code_and_other_errors():
     for error in (ValueError("no file"), OSError("no name")):
         def main():
             raise error
-        with pytest.raises(type(error), match=str(error)):
+        with pytest.raises(SystemExit) as end:
+            run(main)
+        assert end.value.code == 3
+        assert capsys.readouterr().err.splitlines()[-1] == f"INTERNAL ERROR, nothing proven: {error!r}"
+    for error in (KeyboardInterrupt(), SystemExit(7)):
+        def main():
+            raise error
+        with pytest.raises(type(error)):
             run(main)
 
 

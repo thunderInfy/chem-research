@@ -2,8 +2,8 @@
 
 Usage: python -m chemcert.check CERTIFICATES.json THERMO [--reactions FILE]
 
-Trusted base: this file, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), Python integers and fractions, and
-python-flint's ball arithmetic, which is used only for ln(Tmid).
+Trusted base: this file, chemcert.source, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), Python integers and
+fractions, and python-flint's ball arithmetic, which is used only for ln(Tmid).
 
 Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps at Tmid are J = A c with rows cp/R,
 h/R, s/R. Only the a1 entries of the s row are irrational (ln Tmid), so every quantity below has the form p + q*ln(Tmid)
@@ -15,11 +15,13 @@ from collections import Counter
 from fractions import Fraction
 from math import comb
 
-from flint import arb, ctx, fmpq
+from chemcert.source import Source, imports, run
 
-from chemcert.mechanism import mechanism_of
-from chemcert.reader import ReadError, reactions_of, thermo_of
-from chemcert.source import Source, run
+with imports(__name__):
+    from flint import arb, ctx, fmpq
+
+    from chemcert.mechanism import mechanism_of
+    from chemcert.reader import ReadError, reactions_of, thermo_of
 
 ctx.prec = 256
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
@@ -312,9 +314,10 @@ def sha256(path):
 
 def read_json(path):
     """The content of a certificate file, a path or a Source. Rejected unless it is JSON."""
+    data = Source.read(path).data
     try:
-        return json.loads(Source.read(path).data.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        return json.loads(data.decode("utf-8"))
+    except (ValueError, RecursionError) as err:  # also a number with too many digits, and a value nested too deeply
         raise Rejected(f"not JSON ({err})") from None
 
 

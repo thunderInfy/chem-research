@@ -373,8 +373,8 @@ def test_a_value_nested_too_deeply_to_be_printed():
 
 def test_missing_record(monkeypatch, tmp_path):
     monkeypatch.setattr(ec, "FOLDER", tmp_path)
-    code, text = ask(GOOD)
-    assert code == 1 and text == "broken on our side: our record helium-hcp.json cannot be read: No such file or directory"
+    with pytest.raises(ec.Broken, match="^our record helium-hcp.json cannot be read: No such file or directory$"):
+        ask(GOOD)
     assert ask("{")[0] == 2
 
 
@@ -385,8 +385,8 @@ def test_rejected_record(monkeypatch, tmp_path, path, value):
     record = json.loads((ec.FOLDER / "helium-hcp.json").read_text())
     (tmp_path / "helium-hcp.json").write_text(json.dumps(changed(record, path, value)))
     monkeypatch.setattr(ec, "FOLDER", tmp_path)
-    code, text = ask(GOOD)
-    assert code == 1 and text.startswith("broken on our side: our record helium-hcp.json is not usable: ") and "\n" not in text
+    with pytest.raises(ec.Broken, match="^our record helium-hcp.json is not usable: .*$"):
+        ask(GOOD)
 
 
 def test_unreadable_records(monkeypatch, tmp_path):
@@ -394,18 +394,20 @@ def test_unreadable_records(monkeypatch, tmp_path):
     path = tmp_path / "helium-hcp.json"
     for data in (b"", b"{", b"\xff", b"[" * 100000):
         path.write_bytes(data)
-        assert ask(GOOD)[0] == 1
+        with pytest.raises(ec.Broken):
+            ask(GOOD)
     path.unlink()
     path.mkdir()
-    assert ask(GOOD)[0] == 1
+    with pytest.raises(ec.Broken):
+        ask(GOOD)
 
 
 def test_a_record_without_constants(monkeypatch, tmp_path):
     record = json.loads((ec.FOLDER / "helium-hcp.json").read_text())
     (tmp_path / "helium-hcp.json").write_text(json.dumps(changed(record, "model.geometry.a_squared_bohr2", "0")))
     monkeypatch.setattr(ec, "FOLDER", tmp_path)
-    code, text = ask(changed(GOOD, "model.geometry.a_squared_bohr2", "0"))
-    assert code == 1 and "cannot be computed" in text
+    with pytest.raises(ec.Broken, match="cannot be computed"):
+        ask(changed(GOOD, "model.geometry.a_squared_bohr2", "0"))
 
 
 # The command
@@ -445,8 +447,10 @@ def test_command_without_a_verdict(file, tmp_path):
 
 def test_command_with_a_missing_record(file, tmp_path):
     shutil.copytree(ec.FOLDER.parent, tmp_path / "chemcert", ignore=shutil.ignore_patterns("__pycache__", "helium-hcp.json"))
-    assert command(file(GOOD), tmp_path) == (
-        1, "", "broken on our side: our record helium-hcp.json cannot be read: No such file or directory\n")
+    code, out, err = command(file(GOOD), tmp_path)
+    last = err.splitlines()[-1]
+    assert (code, out) == (3, "") and last.startswith("INTERNAL ERROR, nothing proven: Broken(")
+    assert "our record helium-hcp.json cannot be read: No such file or directory" in last
     assert command(file(claim("fcc", "-1")), tmp_path)[0] == 0
 
 

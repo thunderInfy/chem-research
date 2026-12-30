@@ -18,7 +18,10 @@ Then |x_i - p_i| <= w_i as far as the pieces go (notes/validated-ignition.md, se
 Each file is read once, and its hash, what is checked and what is printed come from the same bytes (chemcert.source). So nothing is
 assumed about the files staying as they are during the run.
 
-Trusted: this file, reactor.py, chemcert.mechanism, chemcert.reader and chemcert.source, Python, python-flint."""
+Trusted: this file, reactor.py, chemcert.mechanism, chemcert.reader, chemcert.source, chemcert.outward (for the printed decimals), some
+helpers and constants of chemcert.check and chemcert.balance_check, Python, python-flint.
+
+Exit codes: 0 VERIFIED, 1 UNKNOWN, 2 wrong usage or a file that cannot be opened, 3 internal error."""
 import argparse
 import json
 import sys
@@ -26,16 +29,18 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-from flint import arb, arb_poly, arb_series, ctx, fmpq
+from chemcert.source import Source, imports, run
 
 sys.path.insert(0, str(Path(__file__).parent))
-from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE  # noqa: E402
-from chemcert.check import Rejected, exact, require  # noqa: E402
-from chemcert.mechanism import read_mechanism  # noqa: E402
-from chemcert.outward import above, below  # noqa: E402
-from chemcert.reader import thermo_of  # noqa: E402
-from chemcert.source import Source  # noqa: E402
-from reactor import Reactor  # noqa: E402
+with imports(__name__):
+    from flint import arb, arb_poly, arb_series, ctx, fmpq
+
+    from chemcert.balance_check import CALORIE, GAS_CONSTANT, STANDARD_PRESSURE
+    from chemcert.check import Rejected, exact, require
+    from chemcert.mechanism import read_mechanism
+    from chemcert.outward import above, below
+    from chemcert.reader import thermo_of
+    from reactor import Reactor
 
 FINE, COARSE = 160, 64  # bits: for the defect, for the Jacobian over the box
 GUARD = 40  # w is given in units 2^GUARD times finer than p
@@ -203,18 +208,17 @@ def reason(error):
     return str(error) if isinstance(error, Rejected) else f"{type(error).__name__}: {error}"
 
 
-def print_inputs(certificate, mechanism, thermo):
+def describe_inputs(certificate, mechanism, thermo):
     """The model, the names, hashes and reader remarks of the three files, each a Source, and how much was read from the mechanism."""
-    print("  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.\n"
-          f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
-          f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa")
-    for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo)):
-        print(f"  {name} {source.name}, SHA-256 {source.sha256}")
     reactions = read_mechanism(mechanism.columns)
-    print(f"  Read from the mechanism: {len(reactions.species)} species, {len(reactions.reactions)} reactions (lines with '=')")
-    for part in (reactions, thermo_of(thermo)):
-        for remark in part.remarks:
-            print(f"  Reader: {remark}")
+    return "\n".join([
+        "  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.",
+        f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
+        f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa",
+        *(f"  {name} {source.name}, SHA-256 {source.sha256}"
+          for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo))),
+        f"  Read from the mechanism: {len(reactions.species)} species, {len(reactions.reactions)} reactions (lines with '=')",
+        *(f"  Reader: {remark}" for part in (reactions, thermo_of(thermo)) for remark in part.remarks)])
 
 
 def main():
@@ -234,14 +238,14 @@ def main():
     ends = below(a, '.13e'), above(b, '.13e')
     width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
     relative = f", relative {above(width / Fraction(ends[0]), '.2e')}" if a else ""
+    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
     print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
           f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
-          f"[{ends[0]}, {ends[1]}] s, width {above(width, '.2e')} s{relative}")
-    print(f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
-          f"{time.perf_counter() - begin:.1f} s")
-    print_inputs(*sources)
+          f"[{ends[0]}, {ends[1]}] s, width {above(width, '.2e')} s{relative}\n"
+          f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
+          f"{time.perf_counter() - begin:.1f} s\n{describe_inputs(*sources)}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

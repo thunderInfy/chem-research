@@ -33,9 +33,12 @@ which are then checked. Everything else in the certificate is only a choice: a b
 Each file is read once, and its hash, what is checked and what is printed come from the same bytes (chemcert.source). So nothing is
 assumed about the files staying as they are during the run.
 
-Trusted: this file, reactor.py, check.py (`Model`, the readers of the problem), chemcert.mechanism, chemcert.reader and
-chemcert.source; python-flint; Python; and that NumPy stores and returns the doubles it is given, small ones too (gradual
-underflow)."""
+Trusted: this file, reactor.py, check.py (`Model`, the readers of the problem), chemcert.mechanism, chemcert.reader, chemcert.source,
+chemcert.outward, some helpers and constants of chemcert.check and chemcert.balance_check; python-flint; Python; and that NumPy
+stores and returns the doubles it is given, small ones too (gradual underflow).
+
+Exit codes: 0 VERIFIED, 1 UNKNOWN, 2 wrong usage or a file that cannot be opened, 3 internal error, also in a worker process, or if one
+of them dies."""
 import argparse
 import base64
 import contextlib
@@ -46,20 +49,23 @@ import multiprocessing
 import os
 import sys
 import time
+import traceback
 from fractions import Fraction
 from math import comb
 from multiprocessing.connection import wait
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-import numpy as np  # noqa: E402
-from flint import arb, arb_mat, arb_poly, arb_series, ctx, fmpq, fmpq_mat  # noqa: E402
+from chemcert.source import Source, imports, run  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
-from chemcert.check import Rejected, exact, require  # noqa: E402
-from chemcert.source import Source  # noqa: E402
-import check as single  # noqa: E402
-from check import FINE, Model, ball, dyadic, reactor_of, shifted, subinterval  # noqa: E402
+with imports(__name__):
+    import numpy as np
+    from flint import arb, arb_mat, arb_poly, arb_series, ctx, fmpq, fmpq_mat
+
+    from chemcert.check import Rejected, exact, require
+    import check as single
+    from check import FINE, Model, ball, dyadic, reactor_of, shifted, subinterval
 
 BITS = 96  # for M
 ORDER = 10  # of the Taylor expansion of J
@@ -70,6 +76,10 @@ DEGREE = 4  # of P
 DEEPEST = 60  # a subinterval is at least 2^-60 of its piece
 SPLITS = 4  # the defect is bounded on up to 2^4 pieces of a part
 FAILURES = (*single.FAILURES, EOFError, lzma.LZMAError)
+
+
+class Crashed(Exception):
+    """A process of `in_order` broke, and not by one of FAILURES: an internal error, not a finding about the certificate."""
 
 
 # --- Matrix polynomials in balls ---
@@ -451,7 +461,7 @@ def march(chain, start, results, target, a, b):
 
 
 def _work(function, numbers, reader, writer):
-    """One of the processes of `in_order`. A failure is its last message; an error that is not one of FAILURES ends it without."""
+    """One of the processes of `in_order`. A failure is its last message: Rejected, or Crashed for an error that is not one of FAILURES."""
     reader.close()
     for k in numbers:
         try:
@@ -459,13 +469,18 @@ def _work(function, numbers, reader, writer):
         except (Rejected, *FAILURES) as error:
             writer.send(Rejected(single.reason(error)))
             return
+        except Exception as error:
+            crashed = Crashed(f"subinterval {k}: {error!r}")
+            crashed.add_note("In the worker process:\n" + "".join(traceback.format_exception(error)))
+            writer.send(crashed)
+            return
         writer.send(result)
 
 
 def in_order(function, count, jobs):
-    """function(0), ..., function(count - 1), computed by `jobs` processes. Raises Rejected in the turn of a k that failed, and as soon
-    as a process has died. That shows because each has a pipe of its own, and nobody else holds the end it writes to: the pipe ends.
-    (multiprocessing.Pool would wait for ever.)"""
+    """function(0), ..., function(count - 1), computed by `jobs` processes. Raises Rejected or Crashed in the turn of a k that failed,
+    and Crashed as soon as a process has died. That shows because each has a pipe of its own, and nobody else holds the end it writes
+    to: the pipe ends. (multiprocessing.Pool would wait for ever.)"""
     context, processes, owed, done = multiprocessing.get_context("fork"), [], {}, {}
     try:
         for i in range(min(jobs, count)):
@@ -482,12 +497,12 @@ def in_order(function, count, jobs):
                     try:
                         result = reader.recv()
                     except (EOFError, OSError) as error:
-                        raise Rejected(f"a process died before it finished subinterval {owed[reader][-1]}") from error
+                        raise Crashed(f"a process died before it finished subinterval {owed[reader][-1]}") from error
                     done[owed[reader].pop()] = result
-                    if not owed[reader] or isinstance(result, Rejected):
+                    if not owed[reader] or isinstance(result, (Rejected, Crashed)):
                         del owed[reader]
             result = done.pop(k)
-            if isinstance(result, Rejected):
+            if isinstance(result, (Rejected, Crashed)):
                 raise result
             yield result
     finally:
@@ -555,19 +570,19 @@ def main():
         digits += 1
     ends = decimal(a, digits, False), decimal(b, digits, True)
     width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
-    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
-          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
-          f"[{ends[0]}, {ends[1]}] s, width {decimal(width, 2, True)} s")
     cuts = [cut for piece in certificate["pieces"] for cut in piece["cuts"]]
     spent = time.process_time(), sum(os.times()[2:4])
-    print(f"  {len(certificate['pieces'])} pieces, {len(cuts)} subintervals, {sum(parts for _, parts in cuts)} parts, "
-          f"{time.perf_counter() - begin:.0f} s, {sum(spent):.0f} CPU s")
-    print("  The tightest place of each kind of check. These are plain doubles, for information, and not certified:")
-    for name, (value, where) in margins.items():
-        print(f"    {name} {value:.2e}, {where}")
-    single.print_inputs(*sources)
+    tightest = "\n".join(f"    {name} {value:.2e}, {where}" for name, (value, where) in margins.items())
+    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
+    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
+          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
+          f"[{ends[0]}, {ends[1]}] s, width {decimal(width, 2, True)} s\n"
+          f"  {len(certificate['pieces'])} pieces, {len(cuts)} subintervals, {sum(parts for _, parts in cuts)} parts, "
+          f"{time.perf_counter() - begin:.0f} s, {sum(spent):.0f} CPU s\n"
+          "  The tightest place of each kind of check. These are plain doubles, for information, and not certified:\n"
+          f"{tightest}\n{single.describe_inputs(*sources)}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

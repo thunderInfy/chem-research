@@ -2,8 +2,8 @@
 
 Usage: python -m chemcert.balance_check CERTIFICATES.json REACTIONS THERMO
 
-Trusted base: this file, chemcert.mechanism, chemcert.reader, two helpers of chemcert.check, Python integers and
-fractions, and python-flint's ball arithmetic.
+Trusted base: this file, chemcert.source, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input), helpers of
+chemcert.check, Python integers and fractions, and python-flint's ball arithmetic.
 
 L_r(T) = ln(kf_r/kr_r). For ideal gases and mass action, ln Kc_r = -sum_k nu_rk g_k, where g_k(T) is g/RT of species k
 plus a term ln(RT/p0) that is the same for every species. Leaving the g_k free therefore covers every possible thermo.
@@ -20,12 +20,14 @@ from collections import Counter
 from fractions import Fraction
 from functools import lru_cache
 
-from flint import arb, ctx, fmpq
+from chemcert.source import Source, imports, run
 
-from chemcert.check import Rejected, exact, interval, read_certificates, require
-from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
-from chemcert.reader import OptionError, read_thermo
-from chemcert.source import Source, run
+with imports(__name__):
+    from flint import arb, ctx, fmpq
+
+    from chemcert.check import Rejected, exact, interval, read_certificates, require
+    from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
+    from chemcert.reader import OptionError, read_thermo
 
 ctx.prec = 256
 GAS_CONSTANT = Fraction("8.31446261815324")  # J/(mol K), exact in the SI since 2019

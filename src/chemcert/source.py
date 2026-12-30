@@ -4,8 +4,10 @@ A verdict names a file by its SHA-256. It holds for that file only if the hash a
 not promise that: a file can be replaced between two readings, and a named pipe gives what its writer likes each time. So whoever
 hashes and parses a file reads it here, once, and passes this object on, not the path."""
 import hashlib
+import os
 import re
 import sys
+import traceback
 import unicodedata
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -84,20 +86,44 @@ def one_line(text):
     return "".join(repr(c)[1:-1] if unicodedata.category(c) in ("Cc", "Zl", "Zp") else c for c in text)
 
 
+def internal_error(err):
+    """Report an error that is not a defect of the input: the traceback on stderr, then one line that says that nothing was proven. Returns
+    the exit code of all our checkers for it, 3. An uncaught exception would give 1, which is also an answer."""
+    traceback.print_exception(err)
+    print(one_line(f"INTERNAL ERROR, nothing proven: {err!r}"), file=sys.stderr)
+    try:
+        sys.stdout.flush()
+    except OSError:  # stdout is what failed; Python would try it again at the end and turn the code into 120
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    return 3
+
+
+@contextmanager
+def imports(name):
+    """Around the imports of a program with this __name__: one that fails is an internal error. In a module that another program imports it
+    is raised, and that program reports it."""
+    try:
+        yield
+    except Exception as err:
+        if name != "__main__":
+            raise
+        sys.exit(internal_error(err))
+
+
 def run(main):
     """Run the main() of a command and exit with its code. A file that cannot be opened is one line with its name on stderr and exit
     code 2, not a traceback, and so is a file that a reader cannot use. The commands read their input files before they print a
-    verdict. Any other error is raised as before: it is a bug in our code, also an InputError that names no file."""
+    verdict. Any other error is internal, also an InputError that names no file: exit code 3."""
     try:
         code = main()
-    except OSError as err:
-        if err.filename is None:
-            raise
-        print(one_line(f"{err.filename}: {err.strerror}"), file=sys.stderr)
-        code = 2
-    except InputError as err:
-        if err.file is None:
-            raise
-        print(one_line(f"{err.file}: {err.reason}"), file=sys.stderr)
-        code = 2
+        sys.stdout.flush()  # an answer that cannot be written is an internal error too
+    except Exception as err:
+        if isinstance(err, OSError) and err.filename is not None:
+            print(one_line(f"{err.filename}: {err.strerror}"), file=sys.stderr)
+            code = 2
+        elif isinstance(err, InputError) and err.file is not None:
+            print(one_line(f"{err.file}: {err.reason}"), file=sys.stderr)
+            code = 2
+        else:
+            code = internal_error(err)
     sys.exit(code)

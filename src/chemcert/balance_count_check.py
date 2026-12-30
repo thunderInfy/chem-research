@@ -17,10 +17,12 @@ import argparse
 from fractions import Fraction
 from math import ceil
 
-from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
-                                    open_files, read_cycle, temperature)
-from chemcert.check import Rejected, exact, require
-from chemcert.source import Source, run
+from chemcert.source import Source, imports, run
+
+with imports(__name__):
+    from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
+                                        open_files, read_cycle, temperature)
+    from chemcert.check import Rejected, exact, require
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}

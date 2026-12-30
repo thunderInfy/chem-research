@@ -2,8 +2,8 @@
 
 Usage: python -m chemcert.collision_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
 
-Trusted base: this file, chemcert.mechanism, chemcert.reader, chemcert.transport, a few helpers of chemcert.check and
-chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
+Trusted base: this file, chemcert.source, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input),
+chemcert.transport, a few helpers of chemcert.check and chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
 
 The claim, for two reactant molecules A and B: k(T) <= F k_lim(T) for every T in [Ta, Tb], where
 
@@ -34,16 +34,18 @@ from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
 
-from flint import arb
+from chemcert.source import Source, imports, run
 
-from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
-                                    log_ball, temperature)
-from chemcert.check import Rejected, exact, interval, read_json, require
-from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
-                                _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
-from chemcert.reader import read_thermo
-from chemcert.source import Source, run
-from chemcert.transport import ATOMIC_WEIGHTS, transport_of
+with imports(__name__):
+    from flint import arb
+
+    from chemcert.balance_check import (COMPATIBLE, ENERGY_IN_KELVIN, GAS_CONSTANT, PRINTED, STANDARD_PRESSURE, _rate, ball,
+                                        log_ball, temperature)
+    from chemcert.check import Rejected, exact, interval, read_json, require
+    from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
+                                    _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
+    from chemcert.reader import read_thermo
+    from chemcert.transport import ATOMIC_WEIGHTS, transport_of
 
 AVOGADRO = Fraction("6.02214076e23")
 REVERSE = "in reverse the printed REV rate if there is one, otherwise kinf/Kc"  # for a falloff line; the claims use it too

@@ -636,6 +636,8 @@ try:
     print("VERIFIED", sorted(t.cf.examine(t.integrators(), c, t.cf.ball(t.LEVEL), {jobs}).items()), "optimized", not __debug__)
 except t.Rejected as error:
     print("REJECTED", error)
+except t.cf.Crashed as error:
+    print("CRASHED", error)
 """
 
 
@@ -664,7 +666,7 @@ def test_without_asserts_and_with_two_processes():
 @pytest.mark.parametrize("victim", [0, 3, 7])
 def test_a_process_that_dies_gives_no_verdict(victim):
     """multiprocessing.Pool never hears of a lost subinterval and waits for ever."""
-    assert script(jobs=2, victim=victim, timeout=15) == f"REJECTED a process died before it finished subinterval {victim}\n"
+    assert script(jobs=2, victim=victim, timeout=15) == f"CRASHED a process died before it finished subinterval {victim}\n"
 
 
 def test_a_process_that_dies_ends_the_program(program, monkeypatch):
@@ -676,8 +678,8 @@ def test_a_process_that_dies_ends_the_program(program, monkeypatch):
             os._exit(0)  # not even a bad exit code
         return original(model, chain, k)
     monkeypatch.setattr(cf, "local", local)
-    passed, out = run(json.dumps(good), "--jobs", "2")
-    assert not passed and "a process died before it finished subinterval 5" in out
+    with pytest.raises(cf.Crashed, match="a process died before it finished subinterval 5"):  # `run` of chemcert.source makes 3 of it
+        run(json.dumps(good), "--jobs", "2")
 
 
 # --- The equations and the reading of the mechanism ---

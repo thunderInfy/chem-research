@@ -2,11 +2,12 @@
 
     uv run python -m chemcert.energy_claim claim.json
 
-prints the report and exits with code 0. If there is no verdict, the reason goes to stderr, and the code is 1 if our side is broken and 2 if
-the claim cannot be used. The claim is a JSON file; notes/energy-claims.md describes its fields. The interval comes from a record in
+prints the report and exits with code 0. If there is no verdict, the reason goes to stderr, and the code is 2 if the claim cannot be used and
+3 if our side is broken. The claim is a JSON file; notes/energy-claims.md describes its fields. The interval comes from a record in
 chemcert/crystals. It is NOT recomputed here: the record names the certificate and the command that does it. Computed here, as balls: the
 constants that the interval omits (ewald.py). Every decision is made with fractions, rounded outward.
-Trusted: this file, ewald.py with the Ewald formula, outward.py (for the printed decimals), python-flint, and the record with its assumptions.
+Trusted: this file, ewald.py with the Ewald formula, outward.py (for the printed decimals), source.py, python-flint, and the
+record with its assumptions.
 """
 import argparse
 import json
@@ -16,11 +17,13 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 
-from flint import ctx
+from chemcert.source import Source, imports, run
 
-from chemcert import ewald
-from chemcert.outward import above, below
-from chemcert.source import Source, run
+with imports(__name__):
+    from flint import ctx
+
+    from chemcert import ewald
+    from chemcert.outward import above, below
 
 FOLDER = Path(__file__).parent / "crystals"
 KINDS = {"fcc": ("type", "a_squared_bohr2"), "hcp": ("type", "a_squared_bohr2", "c2_over_a2")}  # the fields of each geometry
@@ -385,7 +388,8 @@ def report(claim, known):
 
 
 def answer(source):
-    """The exit code and the text for a claim file that is already read. 0: a verdict. 1: our side is broken. 2: the claim cannot be used."""
+    """The exit code and the text for a claim file that is already read. 0: a verdict. 2: the claim cannot be used. If our side is broken,
+    this raises Broken, and `run` makes 3 of it."""
     try:
         try:
             claim = read_claim(source.text)
@@ -398,8 +402,6 @@ def answer(source):
     except DifferentModel as err:
         return 2, ("a different model: the claim does not match any of our records, so there is no verdict\n"
                    f"{err}\nTwo descriptions of one crystal can differ in this way; we only compare the fields.")
-    except Broken as err:
-        return 1, f"broken on our side: {err}"
 
 
 def main():
