@@ -72,17 +72,32 @@ We found no run of any validated integrator on a combustion mechanism, so **we c
 
 In 2026 the four numerical tools took 10 000 to 320 181 steps. What is compared is the width of x + y + z at the end, which is conserved exactly. KeYmaera X proves that symbolically, so its time is not comparable.
 
-## A test for a later task: CAPD on our hydrogen problem
+## CAPD on the hydrogen case
 
-Not done. **CAPD::DynSys [13] looks like the best candidate**, because it can prove the crossing time itself.
+### Rules, fixed before the first run on the full problem
 
-- **Licence:** GPL-3.0 on GitHub. Keep it as an outside tool, with no code copied into this repo.
-- **Right-hand side:** a formula string (`par:…;var:…;fun:…;`) or a C++ function on `capd::autodiff::Node`. exp, log and sqrt are available, so Arrhenius rates and NASA polynomials can be written down.
-  A script would print the 6 equations left after the exact elimination, with the printed decimals as intervals.
-- **Event:** a `CoordinateSection` T = T0 + 400 K if T is one of the variables, otherwise a `NonlinearSection`. The Poincaré map returns the crossing time.
-- **Case:** 1100 K and 1 atm, starting from a point. Fix in advance the time limit, the orders and the precisions to try (double, then multiple precision).
-- **Question:** does it reach the crossing, in how many steps, and does its interval overlap [7.8290331879886e-05, 7.8290331879888e-05] s? An overlap would also be an independent check of our result.
-- **Unknown:** the step size it can take. The paper reports good performance up to 80 variables (section 1.1), but the word "stiff" does not occur in it.
+Written and committed on 2026-12-30, before CAPD had integrated the hydrogen equations. We had built CAPD, read its documentation and written the export.
+
+- **Case.** Hydrogen as in section 1 of [validated-ignition.md](validated-ignition.md): H2 : O2 : N2 = 2 : 1 : 3.76, 1100 K, 101325 Pa, all radicals exactly 0, target T0 + 400 K, the same files and constants.
+- **Tool.** CAPD 6.1.0, commit 99f53fd7a6fb9087c9f83f7e1ce15c2fbcc138bb, GPL-3.0, kept outside this repo.
+- **Budget.** 60 CPU minutes per configuration, one process. Six configurations: double precision with orders 10, 20, 30 and 100 bits with orders 20, 30, 40. CAPD's documentation, as far as we read it, recommends no other orders; its examples use 20 and 30.
+- **Seventh run.** The best of the six again, with each concentration divided by the power of 2 nearest its maximum on the path. "Best" is the narrowest interval, or the latest time reached if none crosses.
+- **Success.** CAPD returns a finite interval for the crossing time and reports the first crossing.
+- **Record for a failure.** Time reached, steps, last step, width of each variable, and what ended the run.
+
+Choices we made from the documentation and the code, also before the first run:
+
+| Choice | Reason |
+|---|---|
+| Time in units of 2^-20 s, exactly | The step control has a default smallest step of 2^-20 in the time unit of the equations. In seconds that is 9.5e-7 s, about as long as one step of our own method, so the default could stop a run that is otherwise fine |
+| Set type `C0Rect2Set` | The documentation says "in general it is the best choice for integration of ODE's especially when the eigenvalues are of a different magnitude" (`dynset.dox`) |
+| Tolerances and step control at CAPD's defaults | We have no better knowledge. The tolerance is relative to the largest variable, which is T |
+| In double precision, falloff terms below exp(−10^4) are left out | Two reactions have T\*\*\* = 1e-30 and T\*\* = 1e100, so their terms are about exp(−1e33) and exp(−1e97). Double precision encloses them in [0, 5e-324], and Taylor coefficients then multiply that by about 1e30 per order. So the double runs concern a slightly different equation, and CAPD does not prove what the difference does. The 100-bit runs keep every term |
+
+Each configuration first runs step by step with a log and then, from the start, with CAPD's own `PoincareMap`. The CPU budget covers both.
+
+**What CAPD says about "first".** `BasicPoincareMap.h`: "For given Dynamical System and section it computes first return map", and "@returns P(v) - first intersection of the trajectory of v with Poincare section." In the code (`PoincareMap_templateMembers.h`) it checks each step whose enclosure touches the section,
+and throws "possible nontransversal return to the section" if the flow might not cross transversally there. We rely on this and did not verify the code.
 
 VNODE-LP is the second choice. It takes a C++ template, needs an interval library, and encloses the state at a given time. The crossing would take two runs, to a and to b, and a proof that T stays below the target before a.
 
@@ -156,7 +171,7 @@ Adjoint methods estimate the error of a computed quantity but do not bound it. W
 
 Run on 2026-12-30. We looked only at the top results the tool returned for each.
 
-With the office search tool:
+With a search API:
 
     validated integration ignition delay combustion interval arithmetic rigorous bounds
     rigorous enclosure ignition delay time chemical kinetics mechanism verified ODE solver
