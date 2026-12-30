@@ -18,14 +18,18 @@ def middle(entry):
 
 
 def cell(certificate):
-    """Verdict of a cp claim, with the depth below the bound if refuted."""
+    """Verdict of a cp claim, with the depth below the bound if refuted. At equality there is no depth."""
     if certificate is None:
         return "-"
     if certificate["verdict"] != "REFUTED":
         return certificate["verdict"]
     witness = certificate["witness"]
     flips = certificate.get("wide_zeros", {}).get("verdict") == "NOT REFUTED"
-    return (f"REFUTED by {below(witness['below_bound_by'], '.2e')} at {float(Fraction(witness['T'])):.6g} K"
+    if witness.get("equal_to_bound"):
+        depth = ", cp/R is 0" if certificate["claim"] == check.CP_POSITIVE else ", 5/2 is not attained"
+    else:
+        depth = f" by {below(witness['below_bound_by'], '.2e')}"
+    return (f"REFUTED{depth} at {float(Fraction(witness['T'])):.6g} K"
             + (" (flips with wide zeros)" if flips else ""))
 
 

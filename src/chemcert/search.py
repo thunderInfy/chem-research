@@ -176,23 +176,20 @@ def _subdivide(polynomial, a, b, accept, depth=30):
 
 def cp_bound(species, claim, thermo, rounding):
     certificate = _certificate(claim, species, thermo, rounding)
-
-    def fails(value):
-        return value <= 0 if claim == check.CP_POSITIVE else value < 0
-
     value, t, side = _lowest(species, claim, rounding, False)
-    if fails(value):
-        certificate.update(verdict="REFUTED", witness={"T": str(t), "range": side, "below_bound_by": str(-value)})
+    if not check.bound_holds(value, species, side, claim, rounding):
+        depth = {"below_bound_by": str(-value)} if value else {"equal_to_bound": True}
+        certificate.update(verdict="REFUTED", witness={"T": str(t), "range": side, **depth})
         if claim == check.CP_COMPATIBLE:
             wide, wide_t, wide_side = _lowest(species, claim, rounding, True)
             certificate["wide_zeros"] = ({"verdict": "REFUTED", "T": str(wide_t), "range": wide_side}
-                                         if fails(wide) else {"verdict": "NOT REFUTED"})
+                                         if not check.bound_holds(wide, species, wide_side, claim, rounding, True)
+                                         else {"verdict": "NOT REFUTED"})
         return _emit(certificate, thermo)
-    strict = check.is_strict(claim, rounding)
     witness = {}
     for side in ("low", "high"):
         points = _subdivide(check.cp_polynomial(species, side, claim, rounding), *check.side_range(species, side),
-                            (lambda m: m > 0) if strict else (lambda m: m >= 0))
+                            lambda smallest, side=side: check.bound_holds(smallest, species, side, claim, rounding))
         if points is None:
             return {**certificate, "reason": f"no proof on the {side} range within 30 bisections, and no violation found"}
         witness[side] = [str(p) for p in points]

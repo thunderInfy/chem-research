@@ -207,10 +207,17 @@ def cp_polynomial(species, side, claim, rounding, wide_zeros=False):
     return coefficients
 
 
-def is_strict(claim, rounding):
-    """Whether the polynomial must be > 0, not just >= 0. Truncation excludes the upper end of each interval, so there
-    a value of exactly 5/2 at the upper corner would not be attained."""
-    return claim == CP_POSITIVE or (claim == CP_COMPATIBLE and rounding == "truncate")
+def corner_attained(species, side, rounding, wide_zeros=False):
+    """Whether the largest admissible value of each cp coefficient is itself admissible. Truncation leaves an upper end open, unless
+    it is the printed number: so for a negative number and for an exact zero. One open end is enough to miss the corner, as T > 0."""
+    return rounding == "nearest" or all(interval(a, rounding, wide_zeros)[1] == a.value for a in getattr(species, side)[:5])
+
+
+def bound_holds(value, species, side, claim, rounding, wide_zeros=False):
+    """Whether this value of the polynomial, or of a lower limit of it, meets the bound. Exactly 0 does not for cp/R > 0, nor where the
+    upper corner is not attained: every admissible choice then lies below it."""
+    equality = claim != CP_POSITIVE and (claim != CP_COMPATIBLE or corner_attained(species, side, rounding, wide_zeros))
+    return value > 0 or (value == 0 and equality)
 
 
 def side_range(species, side):
@@ -306,24 +313,29 @@ def check_cp(cert, species, claim, rounding):
             t, side = exact(entry["T"], "T"), entry["range"]
             low, high = side_range(species, side)
             require(low <= t <= high, "T is outside the range")
-            return evaluate(cp_polynomial(species, side, claim, rounding, wide), t)
+            found = evaluate(cp_polynomial(species, side, claim, rounding, wide), t)
+            require(not bound_holds(found, species, side, claim, rounding, wide),
+                    "with wide zeros the bound holds at T" if wide else "the bound holds at T")
+            return found
         found = value(witness, False)
-        require(found <= 0 if claim == CP_POSITIVE else found < 0, "the bound holds at T")
-        require(exact(witness["below_bound_by"], "below_bound_by") == -found, "wrong depth")
+        if found == 0:  # missed, but not by an amount
+            require(witness.get("equal_to_bound") is True and "below_bound_by" not in witness,
+                    "the value at T equals the bound: this needs equal_to_bound = true and no below_bound_by")
+        else:
+            require("equal_to_bound" not in witness and exact(witness["below_bound_by"], "below_bound_by") == -found, "wrong depth")
         if claim == CP_COMPATIBLE:
             require(cert["wide_zeros"]["verdict"] in ("REFUTED", "NOT REFUTED"), "bad wide_zeros verdict")
             if cert["wide_zeros"]["verdict"] == "REFUTED":
-                require(value(cert["wide_zeros"], True) < 0, "with wide zeros the bound holds at T")
+                value(cert["wide_zeros"], True)
         return
-    strict = is_strict(claim, rounding)
     for side in ("low", "high"):
         points = rationals(witness[side])
         require((points[0], points[-1]) == side_range(species, side), "the subdivision misses part of the range")
         polynomial = cp_polynomial(species, side, claim, rounding)
         for a, b in zip(points, points[1:]):
             require(a < b, "the subdivision is not increasing")
-            smallest = min(bernstein(polynomial, a, b))
-            require(smallest > 0 if strict else smallest >= 0, f"Bernstein coefficients on [{a}, {b}] do not prove it")
+            require(bound_holds(min(bernstein(polynomial, a, b)), species, side, claim, rounding),
+                    f"Bernstein coefficients on [{a}, {b}] do not prove it")
 
 
 def check_ln_kc(cert, thermo, reactions, threshold):

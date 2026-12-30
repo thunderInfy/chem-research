@@ -8,6 +8,7 @@ from made_up import get_at, mechanism_text, set_at, thermo_text
 from test_thermo_reading import YAML, Case, card, of, with_
 
 from chemcert import check, reader
+from chemcert.__main__ import cell
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import AccountError, ReadError, read_chemkin
 from chemcert.yaml_reader import read_yaml
@@ -32,6 +33,87 @@ def test_h_a_declared_hv_is_a_collider_and_a_photon_in_the_equation_stays_one():
     assert (declared.collider, declared.keywords) == ("HV", ("LOW",))
     photon, = read_mechanism("SPECIES OH* OH END\nREACTIONS\nOH*<=>OH+HV 1 0 0\nEND\n").reactions
     assert (photon.collider, photon.keywords) == (None, ("HV",))
+
+
+# --- P: at exactly 5/2 it matters whether the upper corner of the intervals is attained ---
+
+EXACT = ("0.E0",) * 7
+OPEN = with_(0, "2.4")  # truncated: a1 in [2.4, 2.5), and the rest exactly 0
+MIXED = with_(0, "-0.5", with_(1, "2.9"))  # truncated: a1 in (-0.6, -0.5], a2 in [2.9, 3.0), so below 5/2 at 1 K
+CLOSED = with_(0, "2.")  # to nearest: a1 in [1.5, 2.5]
+NEVER = {"verdict": "NOT REFUTED"}
+
+
+@pytest.mark.parametrize("a, wide_zeros, attained", [
+    (EXACT, False, True), (EXACT, True, False), (with_(3, "0.", EXACT), False, False), (with_(0, "-2.4", EXACT), False, True),
+    (with_(0, "-2.4", EXACT), True, False), (OPEN, False, False), (MIXED, False, False), (with_(5, "7.", EXACT), False, True)])
+def test_p_when_the_upper_corner_is_attained(a, wide_zeros, attained):
+    species = read_chemkin(thermo_file(card("A", low=a))).species["A"]
+    assert check.corner_attained(species, "low", "truncate", wide_zeros) is attained
+    assert check.corner_attained(species, "low", "nearest", wide_zeros) is True
+    assert check.corner_attained(species, "high", "truncate", wide_zeros) is False  # 3. at a1
+
+
+def bound(folder, low, rounding):
+    case = Case(folder, [card("A", low=low)], options=("--rounding", rounding))
+    return case, case.certificates
+
+
+@pytest.mark.parametrize("low", [OPEN, MIXED])
+def test_p_a_bound_that_is_not_attained_is_refuted(tmp_path, low):
+    case, certificates = bound(tmp_path, low, "truncate")
+    cert = of(certificates, check.CP_COMPATIBLE)
+    assert cert["verdict"] == "REFUTED" and cert["wide_zeros"] == NEVER
+    assert cert["witness"] == {"T": "1", "range": "low", "equal_to_bound": True}
+    assert cell(cert) == "REFUTED, 5/2 is not attained at 1 K (flips with wide zeros)" and cell(cert) in case.search.stdout
+    assert case.check().returncode == 0
+    # VERIFIED at equality
+    cert.update(verdict="VERIFIED", witness={"low": ["1", "2"], "high": ["2", "3"]})
+    assert "do not prove it" in case.check(certificates).stdout
+
+
+def test_p_a_bound_that_is_attained_is_verified(tmp_path):
+    case, certificates = bound(tmp_path, CLOSED, "nearest")
+    cert = of(certificates, check.CP_COMPATIBLE)
+    assert cert["verdict"] == "VERIFIED" and case.check().returncode == 0
+    # REFUTED at equality
+    for depth in ({"equal_to_bound": True}, {"below_bound_by": "0"}):
+        cert.update(verdict="REFUTED", witness={"T": "1", "range": "low", **depth}, wide_zeros=NEVER)
+        assert "the bound holds at T" in case.check(certificates).stdout
+
+
+@pytest.mark.parametrize("rounding, a1", [("truncate", "-1.5"), ("nearest", "0.")])
+def test_p_the_same_with_wide_zeros(tmp_path, rounding, a1):
+    """At 1 K the four zeros can reach 1 each (truncated, not attained) or 1/2 each (to nearest, attained): the sum is 5/2 for both."""
+    case, certificates = bound(tmp_path, with_(0, a1), rounding)
+    cert = of(certificates, check.CP_COMPATIBLE)
+    refuted = {"verdict": "REFUTED", "T": "1", "range": "low"}
+    assert cert["verdict"] == "REFUTED" and cert["wide_zeros"] == (refuted if rounding == "truncate" else NEVER)
+    assert case.check().returncode == 0
+    if rounding == "nearest":
+        cert["wide_zeros"] = refuted
+        assert "with wide zeros the bound holds at T" in case.check(certificates).stdout
+
+
+@pytest.mark.parametrize("change", [
+    {"below_bound_by": "0"}, {"below_bound_by": "0", "equal_to_bound": True}, {"equal_to_bound": 1}, {"equal_to_bound": False}, {}])
+def test_p_equality_is_recorded_in_one_way(tmp_path, change):
+    case, certificates = bound(tmp_path, OPEN, "truncate")
+    of(certificates, check.CP_COMPATIBLE)["witness"] = {"T": "1", "range": "low", **change}
+    assert f"REJECTED A: {check.CP_COMPATIBLE}: " in case.check(certificates).stdout
+
+
+def test_p_a_depth_and_equality_exclude_each_other(tmp_path):
+    case, certificates = bound(tmp_path, with_(0, "2.3"), "truncate")
+    of(certificates, check.CP_COMPATIBLE)["witness"]["equal_to_bound"] = True
+    assert "wrong depth" in case.check(certificates).stdout
+
+
+def test_p_cp_of_exactly_zero_is_not_below_zero_by_0(tmp_path):
+    case, certificates = bound(tmp_path, EXACT, "nearest")
+    cert = of(certificates, check.CP_POSITIVE)
+    assert cert["witness"] == {"T": "1", "range": "low", "equal_to_bound": True}
+    assert cell(cert) == "REFUTED, cp/R is 0 at 1 K" and case.check().returncode == 0
 
 
 # --- D: a species whose name starts with a digit, first in a file without default temperatures ---
@@ -161,7 +243,7 @@ class Balance:
         REV/1E0 0E0 0E0/
     """
 
-    def __init__(self, folder, *options, reactions=reactions, certificates=True):
+    def __init__(self, folder, *options, reactions=reactions):
         self.mechanism, self.thermo, self.out = (folder / name for name in ("mech.inp", "thermo.dat", "out.json"))
         self.mechanism.write_text(mechanism_text(reactions))
         self.thermo.write_text(thermo_text())
