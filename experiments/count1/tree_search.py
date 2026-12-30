@@ -1,6 +1,7 @@
 """Search for N(T, F) by an implicit hitting set, with a branching tree for the lower bound. Untrusted: tree_check.verify tests the result.
 
-Usage: uv run python experiments/count1/tree_search.py REACTIONS THERMO --temperature T --factor F [--within-digits] --out FILE
+Usage: uv run python experiments/count1/tree_search.py REACTIONS THERMO --temperature T --factor F [--within-digits]
+    [--seconds S] [--tree-seconds S] [--pool FILE] [--flat FILE] --out FILE
            [--seconds S] [--pool FILE]     (the pool keeps the cycles and the best list, so that a search can be continued)
 
 A set can be left out exactly if it meets every violating cycle. The steps, until the time is over:
@@ -391,7 +392,6 @@ def certify(problem, mode, factor, t, seconds=60, tree_seconds=None, say=lambda 
         h.offer(set(np.flatnonzero(count.excess(g) > 0).tolist()))
     tree, tree_until = None, until + (seconds if tree_seconds is None else tree_seconds)
     while tree is None and time.time() < until:
-        size = len(h.best)
         ready = search(h, until, say, save)
         save({"pool": h.pool, "best": h.best})
         if ready:
