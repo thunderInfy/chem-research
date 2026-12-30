@@ -363,15 +363,22 @@ def load(reactions_path, thermo_path, duplicates=None, repair_columns=False, lea
 
 
 def check_options(options):
-    """Rejected unless these are values that `reading` can have, so that load() never sees any other."""
-    require(type(options) is dict, "not an object")
+    """The options with the defaults filled in. Rejected unless these are values that `reading` can have, so that load() never sees
+    any other. Do this before comparing two of them: Python calls 3.0 and 3 equal, and also True and 1."""
+    require(type(options) is dict, "reading: not an object")
     for name in options:
-        require(name in STRICT, f"unknown option {name}")
+        require(name in STRICT, f"reading: unknown option {name}")
     options = {**STRICT, **options}
-    require(options["duplicates"] in (None, "first", "last"), "duplicates is not null, first or last")
-    require(type(options["repair_columns"]) is bool, "repair_columns is not true or false")
+    require(options["duplicates"] in (None, "first", "last"), "reading: duplicates is not null, first or last")
+    require(type(options["repair_columns"]) is bool, "reading: repair_columns is not true or false")
     lines = options["leave_out"]
-    require(type(lines) is list and all(type(line) is int for line in lines), "leave_out is not a list of line numbers")
+    require(type(lines) is list and all(type(line) is int for line in lines), "reading: leave_out is not a list of line numbers")
+    return options
+
+
+def require_same_reading(cert, options):
+    """options: those of the first certificate, as check_options() returns them."""
+    require(check_options(cert.get("reading", STRICT)) == options, "the certificates read the files in different ways")
 
 
 def open_files(certificates_path, reactions_path, thermo_path):
@@ -381,11 +388,10 @@ def open_files(certificates_path, reactions_path, thermo_path):
         certificates = read_certificates(certificates_path)
     except Rejected as err:
         return None, None, None, f"certificate file: {err}"
-    options = certificates[0].get("reading", STRICT) if certificates else STRICT
     try:
-        check_options(options)
+        options = check_options(certificates[0].get("reading", STRICT) if certificates else STRICT)
     except Rejected as err:
-        return None, None, None, f"reading: {err}"
+        return None, None, None, str(err)
     try:
         problem = load(reactions_path, thermo_path, **options)
     except OptionError as err:
@@ -419,7 +425,7 @@ def check_file(certificates_path, reactions_path, thermo_path):
         try:
             for field, value in hashes.items():
                 require(cert[field] == value, f"different {field}")
-            require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
+            require_same_reading(cert, options)
             key = cert["claim"], temperature(cert["T"]) if single else None
             require(key not in seen, "given twice")
             verify(cert, problem)

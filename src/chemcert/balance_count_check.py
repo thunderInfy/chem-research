@@ -20,8 +20,8 @@ from math import ceil
 from chemcert.source import Source, imports, run, say
 
 with imports(__name__):
-    from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, STRICT, assumptions, ball, input_lines, log_ball,
-                                        open_files, read_cycle, temperature)
+    from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, assumptions, ball, input_lines, log_ball, open_files,
+                                        read_cycle, require_same_reading, temperature)
     from chemcert.check import Rejected, exact, listed, require
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
@@ -97,7 +97,7 @@ def check_file(certificates_path, reactions_path, thermo_path):
         try:
             for field, value in hashes.items():
                 require(cert[field] == value, f"different {field}")
-            require(cert.get("reading", STRICT) == options, "the certificates read the files in different ways")
+            require_same_reading(cert, options)
             key = cert["claim"], temperature(cert["T"]), exact(cert["factor"], "the factor")
             require(key not in seen, "given twice")
             verify(cert, problem)

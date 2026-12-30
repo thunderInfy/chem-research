@@ -2,13 +2,16 @@
 Each is a test that failed before its repair. The letters are the labels of that reading's fixtures (see notes/claims.md)."""
 import copy
 import json
+from fractions import Fraction
 
 import pytest
-from made_up import get_at, mechanism_text, set_at, thermo_text
+from flint import arb
+from made_up import BAD_READINGS, get_at, mechanism_text, set_at, thermo_text
 from test_thermo_reading import YAML, Case, card, of, with_
 
 from chemcert import check, reader
 from chemcert.__main__ import cell
+from chemcert.balance_check import check_options
 from chemcert.mechanism import read_mechanism
 from chemcert.reader import AccountError, ReadError, read_chemkin
 from chemcert.yaml_reader import read_yaml
@@ -293,3 +296,54 @@ def test_y_a_long_json_integer_is_rejected(balance, module, path):
 def test_yaml_an_element_given_twice(composition):
     with pytest.raises(ReadError, match="species entry 1, species H2, field composition: .*given twice"):
         read_yaml(YAML.format(selector="all").replace("{H: 2}", composition))
+
+
+# --- L, T: the reading options of every record ---
+
+@pytest.fixture(scope="module")
+def left_out(tmp_path_factory):
+    return Balance(tmp_path_factory.mktemp("left_out"), "--leave-out", 14)
+
+
+@pytest.mark.parametrize("module", ["balance", "balance_count"])
+@pytest.mark.parametrize("option, text, complaint", [
+    ("leave_out", "[14.0000000000000001]", "leave_out is not a list of line numbers"),
+    ("leave_out", "[14.0]", "leave_out is not a list of line numbers"),
+    ("repair_columns", "0", "repair_columns is not true or false"),
+    ("repair_columns", "0.0", "repair_columns is not true or false")])
+def test_l_a_later_record_with_an_option_that_only_python_calls_equal(left_out, module, option, text, complaint):
+    certificates = copy.deepcopy(left_out.certificates[module])
+    assert len(certificates) > 1 and left_out.check(module, certificates).returncode == 0
+    certificates[-1]["reading"][option] = "HERE"
+    result = left_out.check(module, json.dumps(certificates).replace('"HERE"', text))
+    assert result.returncode == 1 and result.stderr == "", result.stderr
+    (line,) = (line for line in result.stdout.splitlines() if "reading" in line or "different ways" in line)
+    assert line.startswith("REJECTED") and line.endswith(f"reading: {complaint}"), line
+
+
+@pytest.mark.parametrize("module", ["balance", "balance_count"])
+@pytest.mark.parametrize("reading, complaint", BAD_READINGS[:-1])  # the last one has a good form
+def test_l_a_bad_reading_in_a_later_record(balance, module, reading, complaint):
+    certificates = copy.deepcopy(balance.certificates[module])
+    certificates[-1]["reading"] = reading
+    result = balance.check(module, certificates)
+    assert result.returncode == 1 and f"reading: {complaint}" in result.stdout and result.stderr == "", result
+
+
+@pytest.mark.parametrize("first, later", [([1], [True]), ([True], [1]), ([0], [False])])
+def test_l_true_is_not_line_1(first, later):
+    with pytest.raises(check.Rejected, match="reading: leave_out is not a list of line numbers"):
+        for lines in first, later:
+            check_options({"leave_out": lines})
+
+
+@pytest.mark.parametrize("module", ["balance", "balance_count"])
+def test_l_an_option_that_is_not_given_has_its_default(balance, left_out, module):
+    """In the first record and in a later one alike. Other options are still refused."""
+    for i in (0, -1):
+        certificates = copy.deepcopy(balance.certificates[module])
+        del certificates[i]["reading"]["repair_columns"]
+        assert balance.check(module, certificates).returncode == 0
+    certificates = copy.deepcopy(left_out.certificates[module])
+    del certificates[-1]["reading"]["leave_out"]
+    assert "the certificates read the files in different ways" in left_out.check(module, certificates).stdout
