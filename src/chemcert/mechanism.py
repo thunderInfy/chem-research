@@ -423,19 +423,21 @@ def classify(mechanism, thermo):
             directions[left == start].append(r.forward)
             if r.reverse:
                 directions[left != start].append(r.reverse)
-        forward, reverse = (tuple(k for k in directions[d] if k.a.value) for d in (True, False))
+        # The printed values decide which directions exist. The entry keeps every rate: a printed zero can stand for an interval.
+        forward, reverse = (any(k.a.value for k in directions[d]) for d in (True, False))
         thermal = [r.arrow != "=>" and not r.reverse for r, _ in members]
         if any(thermal):
             excluded += [(r.line, r.equation, FROM_THERMO if t else SHARED) for (r, _), t in zip(members, thermal)]
         elif forward and reverse:
             lines = "+".join(str(r.line) for r, _ in members)
             fractional = any(v.denominator != 1 for side in (first.left, first.right) for v in side.values())
-            entries.append(Entry(f"{lines}: {first.equation}", first.nu, forward, reverse, len(members), fractional))
+            entries.append(Entry(f"{lines}: {first.equation}", first.nu, tuple(directions[True]), tuple(directions[False]),
+                                 len(members), fractional))
         else:
             one_way.setdefault(key[:2], []).append((members, forward or reverse, bool(forward)))
     for (low, _), found in one_way.items():
         # Two groups that differ only in efficiencies and run in opposite directions
-        ways = {(members[0][1] == low) == is_forward for members, channels, is_forward in found if channels}
+        ways = {(members[0][1] == low) == is_forward for members, any_rate, is_forward in found if any_rate}
         for members, _, _ in found:
             for r, _ in members:
                 reason = (COLLIDERS if len(ways) == 2 else ZERO_FORWARD if not r.forward.a.value

@@ -56,7 +56,8 @@ def assumptions(claim, energy_unit):
     else:
         items += ["Rate parameters were rounded to nearest: each lies within half a unit in its last printed digit. "
                   "Trailing zeros count as digits.",
-                  ZEROS]
+                  ZEROS,
+                  "A direction counts as missing if every A in it is printed as zero, with or without an exponent."]
         if kind == EVERY:
             items.append("VERIFIED lets the values within the printed digits differ from one T to the next.")
     if kind == OWN:
@@ -148,8 +149,13 @@ def _rate(channel, end, mode, kelvin):
     return a, n[other], e[1 - other] * kelvin
 
 
+def _is_zero(number, mode):
+    """Whether a printed A adds nothing to a sum. In the compatible mode a zero without an exponent is an interval."""
+    return not number.value and (mode == PRINTED or interval(number, "nearest", False) == (0, 0))
+
+
 def _log_k(channels, end, mode, kelvin):
-    terms = tuple(_rate(channel, end, mode, kelvin) for channel in channels)
+    terms = tuple(_rate(channel, end, mode, kelvin) for channel in channels if not _is_zero(channel.a, mode))
     if len(terms) == 1 and terms[0][0] > 0:
         a, n, e = terms[0]
         return Form(log_ball(a), n, -e)
