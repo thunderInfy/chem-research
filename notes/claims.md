@@ -592,7 +592,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Search, not trusted:** `experiments/h2_depth/find.py`, `experiments/h2_depth/cost.py`, `experiments/h2_depth/scan.py`, `experiments/h2_depth/ion.py`, `experiments/twoel/h2plus_find.py`, `experiments/twoel/h2_find.py`, `experiments/twoel/he_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** P1 to P8 in [h2-well-depth.md](h2-well-depth.md#1-proofs), with those of [H2 at one distance](#ground-state-of-h2-at-one-distance), [H2+](#two-lowest-levels-of-h2) and [the helium atom](#ground-state-of-a-two-electron-atom).
-- **Read by:** nobody but the authors has read P1 to P8.
+- **Read by:** a language model of another family (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room with only an earlier version of the note with the same proofs, the three notes it relies on and the chord formula as code (`chords.py`, not the checker). It read P0 to P8 and found no error, but conditions that were not stated; they are now. It did not see the program or the certificates. It did not check all the integrals of the other notes, and did not prove the H2+ values at the new distances. The corrections after it were reviewed only by us. No person outside the team has read the proofs ([top of the note](h2-well-depth.md)).
 - **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
 - **Not printed:** the textbook theorems that the proofs use (self-adjointness, min-max, the spectral theorem, positivity of the ground state).
 

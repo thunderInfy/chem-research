@@ -16,14 +16,14 @@ The best energies in the literature, without a proven error, give D_e = 0.174475
 | aim: at most 0.5 mHa | met |
 | at most 25 distances, at most 10 CPU h of search | 16 and two free ends, 112 CPU s |
 
-**Nobody but the authors has read the proofs in section 1.** Until someone has, the interval rests on them.
+**Who has read the proofs in section 1.** Besides us, a language model of another family (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room with only an earlier version of this note with the same proofs, the three notes it relies on and `chords.py`. It found no error in P0 to P8, but conditions that were not stated; they are now. It did not see the checker or the certificates, and it did not check all the integrals of the other notes or prove the H2+ values at the new distances. The corrections after it were reviewed only by us. No person outside the team has read the proofs.
 
 ## 1. Proofs
 
-H(R) = T + W_R + 1/R on L²(R⁶), T = −(Δ₁+Δ₂)/2, W_R the attraction by the nuclei plus 1/r12. "Energy" means infimum of the spectrum. No step but P5 needs it to be an eigenvalue, and P5 proves that it is.
+H(R) = T + W_R + 1/R on L²(R⁶), T = −(Δ₁+Δ₂)/2, W_R the attraction by the nuclei plus 1/r12. "Energy" means infimum of the spectrum. No step but P5 needs an eigenvalue, and P5 proves the one it needs: the bottom of H_s, under its hypotheses.
 
 **P0. The infimum as a variational quantity [proven].** The Coulomb terms are form bounded relative to T with bound 0 (Hardy), so H(R) is bounded below with form domain H¹(R⁶) for every R > 0, and
-E₀(R) = inf ⟨φ,H(R)φ⟩ over unit vectors φ ∈ H¹. Electrons as fermions have the same energy: a function with spin has at least this energy, and by P4 functions symmetric under exchange, which go with the singlet, reach it.
+E₀(R) = inf ⟨φ,H(R)φ⟩ over unit vectors φ ∈ H¹. Electrons as fermions have the same energy: a function with spin has at least this energy, and by P4 functions symmetric under exchange, which go with the singlet, come arbitrarily close to the same infimum. This does not say that one attains it.
 
 **P1. f(R) = R²E₀(R) is concave on (0, ∞) [proven].** (U_Rφ)(r) = R^(−3)φ(r/R) is unitary on L²(R⁶) and maps H¹ onto itself. Lengths scale by R, so ⟨U_Rφ,H(R)U_Rφ⟩ = R^(−2)⟨φ,Tφ⟩ + R^(−1)⟨φ,Vφ⟩ with V the potential for nuclei
 at distance 1, their repulsion included. So f(R) = inf_φ (⟨φ,Tφ⟩ + R⟨φ,Vφ⟩) over a set of φ that does not depend on R. For each φ this is affine in R; an infimum of affine functions that is finite is concave. ∎
@@ -31,7 +31,7 @@ Nothing is attained or differentiated here. The same proof holds for R²e(R), e(
 
 **P2. Chords [proven].** If L₁ ≤ E₀(R₁), L₂ ≤ E₀(R₂) and R₁ < R < R₂, then f(R) is at least the value at R of the line A + BR through (R₁, R₁²L₁) and (R₂, R₂²L₂), because the weights of the two ends are positive.
 So E₀(R) ≥ Ax² + Bx with x = 1/R. Its minimum over [R₁, R₂] is −B²/(4A) if A > 0 and 1/R₂ < −B/(2A) < 1/R₁, and the smaller of L₁, L₂ otherwise: rational arithmetic. Outside [R₁, R₂] one weight is negative and the chord gives no lower bound.
-*Loss.* With exact ends at distance h around R it is at most (h²/8) max|f″|/R², where f″ = 2E₀ + 4RE₀′ + R²E₀″ wherever E₀ is twice differentiable.
+*Loss.* Let h = R₂ − R₁ be the full spacing, and assume that f is C² on [R₁, R₂]. Then a chord with exact ends lies at most (h²/8) max|f″|/R² below E₀(R), f″ = 2E₀ + 4RE₀′ + R²E₀″. This is an estimate for planning; the checker does not use it.
 
 **P3. Small R [proven].** W_R is the mean of the potentials of two helium atoms, one at each nucleus (each has −2/r and 1/r12). An infimum of a mean is at least the mean of the infima, so E₀(R) ≥ E(He) + 1/R ≥ −2.903759580 + 1/R
 ([`two-electron-helium.md`](two-electron-helium.md)). This exceeds −1.174473699 for R < 1/1.729285881 = 0.57827…. It holds for every R, so any small R may serve as the left end of a chord at no cost.
@@ -40,14 +40,16 @@ So E₀(R) ≥ Ax² + Bx with x = 1/R. Its minimum over [R₁, R₂] is −B²/(
 and |∇φ̄|² ≤ ¼Σ|∇(φ∘g)|² (Cauchy-Schwarz). So the infimum over S equals the infimum over H¹, also if it is not attained.
 
 **P5. Temple's bound with a weaker repulsion [proven].** Let 0 < s ≤ 1 and H_s = H₀ + s/r12, with H₀ the Hamiltonian without 1/r12 (1/R included). Then E₀(R) ≥ inf spec H_s, since 1/r12 ≥ 0.
-Let H₀ ≥ e₀, let ρ be a lower bound for the second level of H₀ in S, u ∈ S a unit vector in the domain, E_s = ⟨u,H_su⟩, τ = ∫r12|(H_s−E_s)u|² < ∞, a = E_s − e₀, ν = ρ − e₀. If 0 < a < ν, then
+Let H₀ ≥ e₀, let ρ be a lower bound for the second min-max value of H₀ in S, counted with multiplicity and with the essential spectrum (so the spectral subspace of H₀ in S below ρ has dimension at most 1), u ∈ S a unit vector in the domain, E_s = ⟨u,H_su⟩, τ = ∫r12|(H_s−E_s)u|² < ∞, a = E_s − e₀, ν = ρ − e₀. If 0 < a < ν, then
 
     E₀(R) ≥ e₀ + a²(ν−a)/(a(ν−a) + ντ/s).
 
 *Proof.* H_s ≥ H₀, so by min-max H_s has in S at most one level below ρ, and because E_s < ρ it has one, λ + e₀, an eigenvalue; the rest of its spectrum in S is ≥ ρ. By P4 it is inf spec H_s. A = H_s − e₀ ≥ s/r12 has no kernel, so λ > 0 and A is invertible on S.
 (t−λ)(t−ν)/t ≥ 0 on the spectrum gives a − λ − ν + λν⟨u,A⁻¹u⟩ ≥ 0. With r = (H_s−E_s)u, Au = au + r and r ⊥ u, so ⟨u,A⁻¹u⟩ = (a + q)/a², q = ⟨r,A⁻¹r⟩. Solving for λ, λ ≥ a²(ν−a)/(a(ν−a) + νq). Finally A ≥ s/r12 implies A⁻¹ ≤ r12/s as forms, so q ≤ τ/s. ∎
+The eigenvalue is inf spec H_s. For s < 1 this does not say that the bottom of H₁, the true E₀(R), is an eigenvalue, and E_s need not be an upper bound on E₀(R).
 s = 1 is the bound of `h2-exact.md`. *Why s < 1 is needed:* the bound works only if E_s < ρ, and for s = 1 this fails once E₀(R) > ρ(R).
-From H2+, with g and o lower bounds of its lowest even and odd level, e₀ = 2g + 1/R and ρ = 1/R + min(g − 1/2, 2o) for every R > 0 ([`h2plus-exact.md`](h2plus-exact.md)).
+From H2+, with g and o lower bounds of its lowest even and odd level, e₀ = 2g + 1/R and ρ = 1/R + min(g − 1/2, 2o) for every R > 0, both at this same R ([`h2plus-exact.md`](h2plus-exact.md): step 1 allows one level below −1/2 in each parity, and step 7 counts the pairs in S).
+*In the program* e₀ and ρ are exact fractions, E_s and τ are balls that contain the true values. Unless inf E_s > e₀ and sup E_s < ρ are certain, both strictly, the answer is UNKNOWN. The formula is then evaluated on the whole balls, with τ/s, and the lower end of the result is rounded down. No end of E_s is singled out, since the bound need not be monotonic in E_s.
 
 **P6. Without 1/r12 [proven].** E₀(R) ≥ 2e(R) + 1/R =: b(R) for every R. R²b(R) is concave by P1 (R²·1/R is affine), so chords work for b with points from H2+ alone.
 
@@ -56,8 +58,9 @@ From H2+, with g and o lower bounds of its lowest even and odd level, e₀ = 2g 
     e(R) ≥ −1/2 − 1/(R/2 − w) − π²/(32w²).
 
 *Proof.* Nuclei at z = ∓R/2. Let θ(z) rise linearly from 0 at −w to π/2 at w, constant outside; J_A = cos θ, J_B = sin θ. They are Lipschitz, J_A² + J_B² = 1, and for φ ∈ H¹: |∇φ|² = |∇(J_Aφ)|² + |∇(J_Bφ)|² − θ′²|φ|², θ′² ≤ π²/(16w²).
-On the support of J_A, z ≤ w and r_B ≥ R/2 − w; there −Δ/2 − 1/r_A ≥ −1/2 as a form. Likewise for B. Adding the two parts and half of θ′² gives the claim. ∎
-With w = R/6: b(R) ≥ −1 − 5/R − 9π²/(4R²). The right side increases with R and at R = 33 it is above −1 − 0.1720. So **E₀(R) > −1.1720 for all R ≥ 33**, with no computation.
+On the support of J_A, z ≤ w and r_B ≥ R/2 − w; there −Δ/2 − 1/r_A ≥ −1/2 as a form. Likewise for B. With h = −Δ/2 − 1/r_A − 1/r_B and |φ| = 1, the localisation term is subtracted:
+⟨φ,hφ⟩ = ⟨J_Aφ,hJ_Aφ⟩ + ⟨J_Bφ,hJ_Bφ⟩ − ½∫θ′²|φ|² ≥ −1/2 − 1/(R/2 − w) − π²/(32w²). ∎
+With w = R/6: b(R) ≥ −1 − 5/R − 9π²/(4R²). The right side increases with R. At R = 33 it is −1 − (5/33 + π²/484), and π < 22/7 gives 5/33 + π²/484 < 278/1617 < 0.1720. The further digits in section 2 come from the program, with π as a ball. So **E₀(R) > −1.1720 for all R ≥ 33**, with no computation.
 
 **P8. The whole half line [proven].** Let 0 < R₁ < … < R_n with proven L_i ≤ E₀(R_i), where L_i may come from P3, P5, P6 or P7. If R₁ ≤ 0.578 and R_n ≥ 33, then inf_R E₀(R) ≥ min(−1.17447, the chord minima of P2 over all neighbours), and D_e ≤ −1 − this number.
 The checker does not use the constant −1.17447: it takes P3 at R₁ and P7 at R_n, which hold on (0, R₁] and [R_n, ∞), into the minimum. How good the number is depends on the list of distances: section 2.
@@ -136,7 +139,7 @@ In each parity every level but the lowest is ≥ −1/2, for every R > 0 ([`h2pl
 
 For s = 1/2 and four functions, E_s is compared with E₁ − (1 − s)⟨1/r12⟩, and E_s and τ with sampling; s = 1 in the format with s gives the interval of `h2-exact.md`. The proven curve lies below the energies of Sims and Hagstrom at all distances in `tests/test_h2_depth.py`.
 
-- The proofs: see the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
+- The proofs: who has read them, and what was not read, is said at the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
 - All bounds with two electrons come from `h2_check.py`, so an error there would show in all of them. Its integrals were compared with other routes for small vectors, mostly at R = 7/5, and not for the vectors used here.
 - The comparison with reference energies notices a bound that is too high only once it passes them. They are 0.04 to 0.11 mHa above the bounds with s = 1, but 37 mHa and more above those with s < 1.
 - What is trusted: the four checkers, `chemcert.source`, Python, python-flint, and the proofs named above ([`claims.md`](claims.md#well-depth-of-h2)).
