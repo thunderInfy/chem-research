@@ -1,0 +1,326 @@
+{
+ "llnl-h2": {
+  "reaction lines": 21,
+  "directions": 10,
+  "lines": 6,
+  "lines with neither direction": 4,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 8,
+    "lines": 4
+   },
+   "one reactant molecule": {
+    "directions": 2,
+    "lines": 2
+   }
+  }
+ },
+ "galway-h2": {
+  "reaction lines": 48,
+  "directions": 22,
+  "lines": 15,
+  "lines with neither direction": 7,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 12,
+    "lines": 6
+   },
+   "irreversible: no reverse rate": {
+    "directions": 2,
+    "lines": 2
+   },
+   "one reactant molecule": {
+    "directions": 6,
+    "lines": 6
+   },
+   "rate form other than Arrhenius": {
+    "directions": 2,
+    "lines": 1
+   }
+  }
+ },
+ "galway-nox": {
+  "reaction lines": 251,
+  "directions": 63,
+  "lines": 46,
+  "lines with neither direction": 17,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 30,
+    "lines": 15
+   },
+   "irreversible: no reverse rate": {
+    "directions": 9,
+    "lines": 9
+   },
+   "one reactant molecule": {
+    "directions": 24,
+    "lines": 22
+   }
+  }
+ },
+ "sandiego": {
+  "reaction lines": 271,
+  "directions": 93,
+  "lines": 75,
+  "lines with neither direction": 18,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 30,
+    "lines": 15
+   },
+   "one reactant molecule": {
+    "directions": 41,
+    "lines": 41
+   },
+   "three or more reactant molecules": {
+    "directions": 22,
+    "lines": 22
+   }
+  }
+ },
+ "ffcm1": {
+  "reaction lines": 291,
+  "directions": 68,
+  "lines": 58,
+  "lines with neither direction": 10,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 11,
+    "lines": 6
+   },
+   "irreversible: no reverse rate": {
+    "directions": 13,
+    "lines": 13
+   },
+   "one reactant molecule": {
+    "directions": 33,
+    "lines": 32
+   },
+   "three or more reactant molecules": {
+    "directions": 11,
+    "lines": 11
+   }
+  }
+ },
+ "gri30": {
+  "reaction lines": 325,
+  "directions": 86,
+  "lines": 74,
+  "lines with neither direction": 12,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 24,
+    "lines": 12
+   },
+   "irreversible: no reverse rate": {
+    "directions": 16,
+    "lines": 16
+   },
+   "one reactant molecule": {
+    "directions": 30,
+    "lines": 30
+   },
+   "three or more reactant molecules": {
+    "directions": 16,
+    "lines": 16
+   }
+  }
+ },
+ "ethanol": {
+  "reaction lines": 383,
+  "directions": 122,
+  "lines": 102,
+  "lines with neither direction": 20,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 32,
+    "lines": 16
+   },
+   "one reactant molecule": {
+    "directions": 51,
+    "lines": 49
+   },
+   "three or more reactant molecules": {
+    "directions": 39,
+    "lines": 39
+   }
+  }
+ },
+ "dlr": {
+  "reaction lines": 505,
+  "directions": 178,
+  "lines": 150,
+  "lines with neither direction": 28,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 36,
+    "lines": 18
+   },
+   "irreversible: no reverse rate": {
+    "directions": 63,
+    "lines": 63
+   },
+   "one reactant molecule": {
+    "directions": 73,
+    "lines": 68
+   },
+   "three or more reactant molecules": {
+    "directions": 6,
+    "lines": 6
+   }
+  }
+ },
+ "jetsurf": {
+  "reaction lines": 2163,
+  "directions": 1179,
+  "lines": 938,
+  "lines with neither direction": 241,
+  "reasons": {
+   "a species has no thermo data": {
+    "directions": 3,
+    "lines": 2
+   },
+   "a third body takes part": {
+    "directions": 21,
+    "lines": 11
+   },
+   "irreversible: no reverse rate": {
+    "directions": 76,
+    "lines": 76
+   },
+   "one reactant molecule": {
+    "directions": 911,
+    "lines": 734
+   },
+   "three or more reactant molecules": {
+    "directions": 82,
+    "lines": 82
+   },
+   "transport data of a reactant: several transport entries that differ": {
+    "directions": 86,
+    "lines": 76
+   }
+  }
+ },
+ "heptane": {
+  "reaction lines": 2827,
+  "directions": 1830,
+  "lines": 1450,
+  "lines with neither direction": 380,
+  "reasons": {
+   "A = 0": {
+    "directions": 77,
+    "lines": 77
+   },
+   "a third body takes part": {
+    "directions": 22,
+    "lines": 11
+   },
+   "irreversible: no reverse rate": {
+    "directions": 176,
+    "lines": 176
+   },
+   "one reactant molecule": {
+    "directions": 1112,
+    "lines": 1001
+   },
+   "three or more reactant molecules": {
+    "directions": 343,
+    "lines": 343
+   },
+   "transport data of a reactant: several transport entries that differ": {
+    "directions": 100,
+    "lines": 97
+   }
+  }
+ },
+ "aramco": {
+  "reaction lines": 3037,
+  "directions": 1598,
+  "lines": 1341,
+  "lines with neither direction": 257,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 20,
+    "lines": 10
+   },
+   "irreversible: no reverse rate": {
+    "directions": 334,
+    "lines": 334
+   },
+   "one reactant molecule": {
+    "directions": 1181,
+    "lines": 1030
+   },
+   "three or more reactant molecules": {
+    "directions": 15,
+    "lines": 15
+   },
+   "transport data of a reactant: several transport entries that differ": {
+    "directions": 48,
+    "lines": 48
+   }
+  }
+ },
+ "isooctane": {
+  "reaction lines": 3796,
+  "directions": 2398,
+  "lines": 1947,
+  "lines with neither direction": 451,
+  "reasons": {
+   "A = 0": {
+    "directions": 179,
+    "lines": 179
+   },
+   "a third body takes part": {
+    "directions": 22,
+    "lines": 11
+   },
+   "one reactant molecule": {
+    "directions": 1388,
+    "lines": 1252
+   },
+   "three or more reactant molecules": {
+    "directions": 489,
+    "lines": 489
+   },
+   "transport data of a reactant: no transport data": {
+    "directions": 124,
+    "lines": 112
+   },
+   "transport data of a reactant: several transport entries that differ": {
+    "directions": 196,
+    "lines": 182
+   }
+  }
+ },
+ "creck": {
+  "reaction lines": 14462,
+  "directions": 16777,
+  "lines": 14000,
+  "lines with neither direction": 2777,
+  "reasons": {
+   "a third body takes part": {
+    "directions": 23,
+    "lines": 12
+   },
+   "irreversible: no reverse rate": {
+    "directions": 13007,
+    "lines": 13007
+   },
+   "one reactant molecule": {
+    "directions": 959,
+    "lines": 922
+   },
+   "three or more reactant molecules": {
+    "directions": 5,
+    "lines": 5
+   },
+   "transport data of a reactant: several transport entries that differ": {
+    "directions": 2783,
+    "lines": 2675
+   }
+  }
+ }
+}

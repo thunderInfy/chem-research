@@ -123,8 +123,10 @@ without PLOG rates. It is not a verdict.
 
 The PLOG numbers count sums of duplicate lines; as single lines they are 9 and 139.
 
-**What came out.** Search and check ran on these five files with the code before and after the rule. The 500-2000 K numbers agree with the
-table. CRECK has one more: a PLOG line, which the estimate did not include. No earlier verdict, bound or witness changed, neither for
+**What came out.** Search and check ran on these five files with the code before and after the rule. For JetSurF, heptane, iso-octane and
+AramcoMech the 500-2000 K numbers are those of the table. **For CRECK we expected 4 directions above k_lim (F = 1) on 500-2000 K and found 5.** The four expected ones are there, with
+the ratios expected. The fifth is 1076r, C2H5 + OH => C2H5OH (the reverse of the printed line), a PLOG rate: 1.10 k_lim at 100 atm and 818.717 K. The estimate evaluated no PLOG
+rates; it only counted them (the 112 in the table). So it could not have found this one, and it was no test of the PLOG directions. No earlier verdict, bound or witness changed, neither for
 single directions nor for the sums over a pair. The ratio is a lower bound for every entry and every mix, at the T given.
 
 | Mechanism | 500-2000 K | 300-2500 K |

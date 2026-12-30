@@ -79,6 +79,28 @@ rounds to the printed digits. They hold for the numbers as printed.
 | CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777 |
 <!-- end -->
 
+These are directions. The next table gives for each reason also the number of reaction lines, in brackets. A line with two reasons, one for each
+direction, counts under both and once in "lines they belong to". The lines come from the mechanism files, read by the checker
+(`experiments/survey1/not_tested.py`); the directions are the same as above, by reason and in total.
+
+<!-- table lines not tested 500-2000 -->
+| Mechanism | reaction lines in the file | directions not compared | lines they belong to | of these, neither direction compared | one reactant | third body | 3 or more reactants | no reverse (=>) | transport entries differ | no transport data | A = 0 | no thermo data | other rate form |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 21 | 10 | 6 | 4 | 2 (2) | 8 (4) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 48 | 22 | 15 | 7 | 6 (6) | 12 (6) | 0 | 2 (2) | 0 | 0 | 0 | 0 | 2 (1) |
+| Galway syngas/NOx 2017 (Zhang et al.) | 251 | 63 | 46 | 17 | 24 (22) | 30 (15) | 0 | 9 (9) | 0 | 0 | 0 | 0 | 0 |
+| San Diego mechanism | 271 | 93 | 75 | 18 | 41 (41) | 30 (15) | 22 (22) | 0 | 0 | 0 | 0 | 0 | 0 |
+| FFCM-1 | 291 | 68 | 58 | 10 | 33 (32) | 11 (6) | 11 (11) | 13 (13) | 0 | 0 | 0 | 0 | 0 |
+| GRI-Mech 3.0 | 325 | 86 | 74 | 12 | 30 (30) | 24 (12) | 16 (16) | 16 (16) | 0 | 0 | 0 | 0 | 0 |
+| LLNL ethanol (Marinov) | 383 | 122 | 102 | 20 | 51 (49) | 32 (16) | 39 (39) | 0 | 0 | 0 | 0 | 0 | 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 178 | 150 | 28 | 73 (68) | 36 (18) | 6 (6) | 63 (63) | 0 | 0 | 0 | 0 | 0 |
+| JetSurF 2.0 | 2163 | 1179 | 938 | 241 | 911 (734) | 21 (11) | 82 (82) | 76 (76) | 86 (76) | 0 | 0 | 3 (2) | 0 |
+| LLNL n-heptane 3.1 | 2827 | 1830 | 1450 | 380 | 1112 (1001) | 22 (11) | 343 (343) | 176 (176) | 100 (97) | 0 | 77 (77) | 0 | 0 |
+| AramcoMech 3.0 | 3037 | 1598 | 1341 | 257 | 1181 (1030) | 20 (10) | 15 (15) | 334 (334) | 48 (48) | 0 | 0 | 0 | 0 |
+| LLNL iso-octane 3 | 3796 | 2398 | 1947 | 451 | 1388 (1252) | 22 (11) | 489 (489) | 0 | 196 (182) | 124 (112) | 179 (179) | 0 | 0 |
+| CRECK C1-C16 high temperature | 14462 | 16777 | 14000 | 2777 | 959 (922) | 23 (12) | 5 (5) | 13007 (13007) | 2783 (2675) | 0 | 0 | 0 | 0 |
+<!-- end -->
+
 - **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
   has no such limit at finite pressure. The printed high-pressure rate constant kinf(T) of a falloff reaction is tested as its own class.
   PLOG lines are counted under the same reasons. None is left out because of its form. M on both sides of a PLOG line is a
@@ -856,6 +878,20 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
 - We did not tell the authors. We looked at other versions of the files for four places only, and
   for the sources of four PLOG lines ([survey-sources.md](survey-sources.md)), not for the other lines named here.
 
+## Three forms counted in the raw text
+
+`experiments/survey1/raw_lines.py` looks for three forms in the text of the 13 mechanisms (reactions, thermo and transport file), without our reader, after
+cutting off the comments. `tests/test_raw_lines.py` pins the counts.
+
+| Form | Lines |
+| --- | --- |
+| `(+HV)`, a photon written like the collider of a falloff line | 0 |
+| `HV` as a word | 1: Galway hydrogen/syngas 2013, `h2_co_nuig_chem.inp:190`, `OH*<=>OH+HV` |
+| `1` in column 80 right after a card that ends in `&` | 0 |
+
+The last 0 says little: no line of these files ends in `&`, so the form with a continued element line does not occur at all. Of the first cards of thermo entries, with
+`1` in column 80, there are thousands.
+
 ## Commands
 
     python3 -I tools/fetch.py                                          # the files, into cache/
@@ -872,6 +908,8 @@ No falloff line in the 13 files has all efficiencies zero. The numbers are in `r
     uv run --locked python experiments/survey1/table.py --write        # the tables of this note, and the CSV files
     uv run --locked python experiments/survey1/author_table.py --write        # notes/author-table.md and its data files
     uv run --locked python experiments/survey1/compare_recompute.py --rerun      # its rows against the recomputation by another model
+    uv run --locked python experiments/survey1/not_tested.py --write   # directions and lines not compared, by reason; results/not_tested.json
+    uv run --locked python experiments/survey1/raw_lines.py --write    # HV and column 80 in the raw text; results/raw_lines.json
     uv run --locked python experiments/survey1/lookup.py KEY 10        # the largest ratios with their lines in the file
     uv run --locked python experiments/survey1/lookup.py KEY 10 300-2500 PLOG    # the same for PLOG lines, by pressure
     uv run --locked python experiments/survey1/finf.py                 # float estimate: what kinf Finf would change; results/finf.json

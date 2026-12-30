@@ -1,0 +1,95 @@
+{
+ "llnl-h2": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 10
+ },
+ "galway-h2": {
+  "(+HV)": [],
+  "HV": [
+   "h2_co_nuig_chem.inp:190"
+  ],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 15
+ },
+ "galway-nox": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 44
+ },
+ "sandiego": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 106
+ },
+ "ffcm1": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 54
+ },
+ "gri30": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 53
+ },
+ "ethanol": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 1106
+ },
+ "dlr": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 70
+ },
+ "jetsurf": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 480
+ },
+ "heptane": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 1537
+ },
+ "aramco": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 1571
+ },
+ "isooctane": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 1489
+ },
+ "creck": {
+  "(+HV)": [],
+  "HV": [],
+  "1 after &": [],
+  "ends in &": 0,
+  "1 in column 80": 442
+ }
+}
