@@ -3,11 +3,11 @@
 Usage: uv run python experiments/count1/tree_search.py REACTIONS THERMO --temperature T --factor F [--within-digits] --out FILE
            [--seconds S] [--pool FILE]     (the pool keeps the cycles and the best list, so that a search can be continued)
 
-A set can be left out exactly if it meets every violating cycle. The steps, repeated until the time is over or the bounds meet:
+A set can be left out exactly if it meets every violating cycle. The steps, until the time is over:
   1. price: solve the LP relaxation over the cycles known so far and look for violating cycles whose entries have a total price below 1;
-  2. solve the hitting set over the known cycles as an integer program. If its solution S meets every violating cycle, S is optimal. If not,
-     add violating cycles that miss S;
-  3. take some entries out of the best list and find the best way to replace them, by step 2 on what is left (this lowers the upper bound).
+  2. swap: find a set that meets every known cycle and is one smaller than the best list, by swapping entries. If it meets every violating
+     cycle, it is the new best list. If not, add violating cycles that miss it;
+  3. if the swaps find no such set, prove by branch and cut that there is none: the tree. If it meets a smaller list instead, go back to 1.
 The pricing is heuristic: it minimises sum(price |c|) at a fixed violation, not the price of the support."""
 import argparse
 import json
@@ -19,7 +19,7 @@ from math import ceil, floor
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+from scipy.optimize import linprog
 from scipy.sparse import csc_matrix, csr_matrix, hstack, vstack
 
 import tree_check
@@ -126,18 +126,6 @@ class Hitting:
             return np.inf, None, None
         return r.fun, r.x, -r.ineqlin.marginals
 
-    def integer(self, cycles, seconds, gap=0.0):
-        """(hitting set, lower bound on its size) over the given cycles. Small random costs, so that ties are broken differently.
-        With a gap the first set that is that close to the bound will do."""
-        if not cycles:
-            return set(), 0
-        cost = 1 + 1e-4 * self.rng.random(self.n)
-        r = milp(cost, constraints=LinearConstraint(self.rows(cycles), 1, np.inf), integrality=np.ones(self.n), bounds=Bounds(0, 1),
-                 options={"time_limit": max(1.0, seconds), "mip_rel_gap": gap})
-        if r.x is None:
-            return None, 0
-        return set(np.flatnonzero(r.x > 0.5).tolist()), ceil(r.mip_dual_bound / (1 + 1e-4) - ROOM)
-
     def swap(self, size, start, until):
         """A set of `size` entries that meets every known cycle, or None if the swaps find none. Each step adds an entry of a cycle that is
         still open and drops the entry that is missed least; cycles that stay open gain weight."""
@@ -203,25 +191,6 @@ class Hitting:
         if self.best is None or len(out) < len(self.best):
             self.best = set(out)
             self.say(f"  upper bound {len(out)}")
-
-    def replace(self, size, until):
-        """Takes `size` entries out of the best list, those that share cycles with a random one, and replaces them by as few as possible."""
-        first = int(self.rng.choice(sorted(self.best)))
-        near = {i: 0.0 for i in self.best}
-        for cycle in self.pool:
-            if first in cycle:
-                for i in cycle & self.best:
-                    near[i] += 1 / len(cycle)
-        order = sorted(self.best, key=lambda i: (i != first, -near[i] - 0.05 * self.rng.random()))
-        fixed = self.best - set(order[:size])
-        while time.time() < until:
-            open_cycles = [c for c in self.pool if not c & fixed]
-            chosen, bound = self.integer(open_cycles, 10)
-            if chosen is None or len(chosen) >= size or bound >= size:
-                return
-            if not self.missed(fixed | chosen, repeats=2):
-                self.offer(self.smaller(fixed | chosen))
-                return
 
     # --- The tree ---
 
@@ -388,75 +357,59 @@ def certificate(count, tree, best):
             "witness": {"cycles": used, "tree": done, "left_out": [problem.entries[i].name for i in left_out], "g": [str(x) for x in g]}}
 
 
-def search(count, seconds, say=lambda *text: None, state=None, save=lambda state: None):
-    """(Hitting, lower bound in floats) when the bounds meet or the time is over."""
-    start = time.time()
-    until, h, lower = start + seconds, Hitting(count, say), 0
-    if state:
-        lower = state.get("lower", 0)
-        for cycle in state["pool"]:
-            h.add(cycle)
-        h.best = state["best"]
-    if h.best is None:
-        g = np.array([float(x) for x in count.upper()])
-        h.offer(set(np.flatnonzero(count.excess(g) > 0).tolist()))
-    turn = 0
-    while time.time() < until and (lower < len(h.best)):
-        if turn % 4 == 0:
-            h.price(min(until, time.time() + 0.15 * seconds))
-        # Any hitting set below the best list shows new cycles or is a better list. Only if there is none does the bound matter.
-        lower, tried, chosen = max(lower, ceil(h.lp_value - ROOM)), 0, h.best
-        while time.time() < until and lower < len(h.best):
-            chosen = h.swap(len(h.best) - 1, chosen, until)
-            if chosen is None:
-                break
-            tried += 1
-            if not h.missed(chosen, repeats=2):
-                h.offer(h.smaller(chosen))
-            if tried % 10 == 0:
-                say(f"  {time.time() - start:.0f} s: {tried} sets of {len(h.best) - 1} tried, {len(h.pool)} cycles")
-                save({"pool": h.pool, "best": h.best, "lower": lower})
-            if tried % 40 == 0:
-                break
-        if chosen is not None or lower >= len(h.best):
-            turn += 1
-            h.price(min(until, time.time() + 0.1 * seconds))
-            continue
-        say(f"  no set of {len(h.best) - 1} found by swaps")
-        chosen, bound = h.integer(h.pool, until - time.time())
-        lower = max(lower, bound)
-        if chosen is not None and not h.missed(chosen):
-            h.offer(chosen)
-        for size in (12, 20, 30) if turn % 4 == 0 else ():
-            if lower < len(h.best) and time.time() < until:
-                h.replace(min(size, len(h.best)), min(until, time.time() + 0.05 * seconds))
-        turn += 1
-        say(f"{time.time() - start:.0f} s: LP {h.lp_value:.3f}, integer program {lower}, upper bound {len(h.best)}, {len(h.pool)} cycles")
-        save({"pool": h.pool, "best": h.best, "lower": lower})
-    return h, lower
-
-
-def flat(cert):
-    """The same certificate as chemcert.balance_count_check reads it, if the tree is a single leaf (the packing alone). Else None."""
-    witness = cert["witness"]
-    if "entry" in witness["tree"]:
-        return None
-    cycles = [{"weight": w, "cycle": witness["cycles"][i]} for i, w in witness["tree"]["weights"]]
-    return cert | {"witness": {"cycles": cycles, "left_out": witness["left_out"], "g": witness["g"]}}
+def search(h, until, say, save):
+    """Swaps and LP rounds until the swaps find no set below the best list (True) or the time is over (False)."""
+    start, tried, chosen = time.time(), 0, h.best
+    while time.time() < until:
+        if tried % 40 == 0:
+            h.price(min(until, time.time() + 60))
+        if len(h.best) <= ceil(h.lp_value - ROOM):
+            return True
+        chosen = h.swap(len(h.best) - 1, chosen, until) or h.swap(len(h.best) - 1, set(), until)
+        if chosen is None:
+            return time.time() < until
+        tried += 1
+        if not h.missed(chosen, repeats=2):
+            h.offer(h.smaller(chosen))
+        if tried % 20 == 0:
+            say(f"  {time.time() - start:.0f} s: {tried} sets tried, upper bound {len(h.best)}, {len(h.pool)} cycles")
+            save({"pool": h.pool, "best": h.best})
+    return False
 
 
 def certify(problem, mode, factor, t, seconds=60, tree_seconds=None, say=lambda *text: None, state=None, save=lambda state: None):
-    """A certificate that tree_check has accepted: the best tree that the time allows (as long again as the search if not given)."""
+    """A certificate that tree_check has accepted. `state` has the cycles and a list from an earlier search, perhaps of another F or mode."""
     count = Count(Search(problem), mode, factor, t)
-    h, lower = search(count, seconds, say, state, save)
-    tree, until = None, time.time() + (seconds if tree_seconds is None else tree_seconds)
-    for target in range(lower if until > time.time() else 0, 0, -1):
-        tree = h.tree(target, until)
-        if tree or time.time() > until:
-            break
-    if tree is None:  # the packing alone, which needs no branching
-        value, _, weights = h.cover(h.pool)
+    h, until = Hitting(count, say), time.time() + seconds
+    for cycle in state["pool"] if state else ():
+        if cycle not in h.known and exact_cycle(count, cycle):
+            h.add(cycle)
+    if state and count.fits(h.rest(state["best"])) is not None:
+        h.best = set(state["best"])
+    else:
+        g = np.array([float(x) for x in count.upper()])
+        h.offer(set(np.flatnonzero(count.excess(g) > 0).tolist()))
+    tree, tree_until = None, until + (seconds if tree_seconds is None else tree_seconds)
+    while tree is None and time.time() < until:
+        size = len(h.best)
+        ready = search(h, until, say, save)
+        save({"pool": h.pool, "best": h.best})
+        if ready:
+            size = len(h.best)
+            tree = h.tree(size, time.time() + 0.7 * (tree_until - time.time()))
+            save({"pool": h.pool, "best": h.best})
+            if len(h.best) == size:
+                break
+    value, _, weights = h.cover(h.pool)
+    say(f"  LP {value:.4f} with {len(h.pool)} cycles, upper bound {len(h.best)}")
+    if tree is None:  # the packing alone, and then trees for one more at a time
         tree = {"weights": [(c, w) for c, w in zip(h.pool, weights) if w > 1e-9]}
+        for target in range(ceil(value - ROOM) + 1, len(h.best) + 1):
+            higher = h.tree(target, tree_until) if time.time() < tree_until else None
+            if higher is None:
+                break
+            tree = higher
+        save({"pool": h.pool, "best": h.best})
     made = certificate(count, tree, h.best)
     tree_check.verify(made, problem)
     return made
