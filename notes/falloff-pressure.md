@@ -109,7 +109,8 @@ For any signs of REV and d the SRI bound is max(0, REV d) T^e max(1, B); for LOW
 the forward Pr and F to be defined. We take Cantera's reading, direction by direction. *Forward:* the line is a falloff line like any other, and (U) and (W) use its formula.
 *REV:* the printed rate is tested alone, for this channel only. If it is not zero, the reverse channel has no bound U_j in our program, so the pair of its
 reactants gets no (U); the forward channel of the same line keeps its bound, and its pair can have a (U). (W) counts the REV rate as it stands, also where the
-efficiency of the gas is 0. A REV rate with A = 0 is no rate and is left out of both. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
+efficiency of the gas is 0. A REV rate with an exact zero as A (`0E0`) is no rate and is left out of both. One with a zero without an exponent (`0.`) is treated like one that is not zero:
+it has no (U), and (W) counts it with the printed value, 0. No falloff line in the 13 files has a REV line ([our count](survey.md#correction-29-december-2026-falloff-lines)).
 
 ### All reactions of A + B
 

@@ -144,8 +144,24 @@ the texts. No file concerned has a zero A in a tested entry.
 What the checkers still do not decide is listed for [thermo](gri30-thermo.md#what-the-checker-does-not-decide) and for
 [detailed balance](detailed-balance.md#what-stays-undecided). In these cases the answer is UNKNOWN or a refusal.
 
-**Known and not repaired.** `chemcert.collision_total_check` has the fault of the zero A too (first point under detailed balance), for "within digits" only: a line of A + B with A printed as `0.` is
-taken as no rate at all. A sum that is REFUTED "within digits" can then be wrong about the total. The answer with the numbers as printed is right. No surveyed mechanism has such a line.
+## Repaired: a rate printed as zero in the collision claims (30 December 2026)
+
+`chemcert.collision_total_check` and `chemcert.collision_check` had the fault of the zero A too (first point under detailed balance), for "within digits" only. A zero
+printed without an exponent, such as `0.`, stands for an interval and can be negative; one with an exponent, such as `0E0`, is exact. The answers with the numbers as
+printed were right.
+
+- A line of A + B with A printed as `0.` was dropped from the sum. In a mechanism made for the test, one line has 1.5 times the limit at 1000 K and a second one is
+  `0. 6. 0.`, so its rate can be anything between -0.5 T^6 and 0.5 T^6. The sum was called complete and REFUTED within digits, at least 1.505 times the limit at 900 K. With values that
+  round to the printed ones it can be below the limit.
+- One rate constant printed as several DUPLICATE lines had the same fault, if one of them has such an A.
+- A + B + M with such an A, and such a REV rate on a falloff line, were left out of the sum without a word, and the sum was called complete.
+
+Now such a line counts as any other: it adds nothing to the sum as printed, it is an interval within the digits, and the certificate names it. Only an exact zero is still
+dropped. The text of the assumptions did not change. An old certificate that leaves out such a line is refused, because its list of lines is no longer the right one.
+
+**Our published results.** None is concerned. In the 13 surveyed mechanisms no A of a forward, REV or PLOG rate, DUPLICATE lines included, is a zero without an exponent. We counted this twice, with our reader and
+with a text search of the files that does not use it. The only zeros have an exponent: 412 REV rates in the heptane mechanism and 658 in the isooctane mechanism.
+With the repaired programs we made and checked again, on 30 December 2026, every case of `tools/recheck.py`. All published values came out the same.
 
 ## The claims
 
