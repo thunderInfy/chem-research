@@ -1,4 +1,4 @@
-"""The checker of exact bounds for H2+ (experiments/twoel/h2plus_check.py): other routes to the same numbers, an exact case, refused
+"""The checker of exact bounds for H2+ (src/chemcert/twoel/h2plus_check.py): other routes to the same numbers, an exact case, refused
 files, and a table of errors put into a copy of the checker with the tests that notice them."""
 import ast
 import json
@@ -13,7 +13,8 @@ import numpy as np
 import pytest
 from scipy.integrate import quad
 
-DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
+DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
+EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
 CHECKER = DIR / "h2plus_check.py"
 SOURCE = CHECKER.read_text()
 FILES = {F(7, 5): DIR / "certificates" / "h2plus-R1.4.json", F(2): DIR / "certificates" / "h2plus-R2.0.json"}
@@ -369,8 +370,7 @@ def test_internal_error_has_its_own_exit_code_and_prints_no_bound(monkeypatch, c
 
 def test_search_writes_an_accepted_certificate(tmp_path, monkeypatch):
     path = tmp_path / "found.json"
-    monkeypatch.setitem(sys.modules, "h2plus_check", check)
-    source = (DIR / "h2plus_find.py").read_text()
+    source = (EXPERIMENTS / "h2plus_find.py").read_text()
     from flint import ctx
     before = ctx.prec
     try:

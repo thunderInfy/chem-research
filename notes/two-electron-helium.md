@@ -12,7 +12,7 @@ Widths are the difference of the two printed ends, rounded up to 0.001 mHa (0.03
 they are used in tests only. They lie 2.8·10⁻⁷ Ha (He) and 2.5·10⁻⁷ Ha (Li⁺) below the printed upper ends, also rounded up, so nearly all of the width comes from the lower bound.
 Each certificate has two trial functions of 70 terms (6 kB). The checker takes about 1.5 s and the search about 25 s [measured, one core of a shared machine].
 
-    uv run python experiments/twoel/he_check.py experiments/twoel/certificates/he-2.json     # or he-3.json
+    uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json     # or he-3.json
     uv run python experiments/twoel/he_find.py 2 7 FILE                                      # search, not trusted
 
 **Exit codes of the checker.** 0: PROVEN. 1: UNKNOWN, no bound. 2: certificate refused, or wrong usage. 3: internal error (for instance python-flint is missing), with one line on stderr and no verdict.

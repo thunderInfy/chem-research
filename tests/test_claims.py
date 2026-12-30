@@ -134,7 +134,7 @@ def trace(program):
     sys.addaudithook(hook)
     path, loader = ROOT / program, None
     if program.startswith("src/"):
-        module = importlib.import_module("chemcert." + path.stem)
+        module = importlib.import_module(".".join(Path(program).relative_to("src").with_suffix("").parts))
     elif (path.parent / "load.py").is_file():                            # rhfnband compiles its files itself
         loader = by_path(path.parent / "load.py").Loader(ROOT / "experiments")
         module = loader.get(path.stem)

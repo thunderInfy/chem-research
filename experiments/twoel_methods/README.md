@@ -37,7 +37,7 @@ A first short run was too slow, so we made the grids smaller, (150, 770) to (120
 |---|---|
 | `compute.py` | the calculation; the only part that needs PySCF |
 | `results.json` | versions, settings, inputs, raw and printed energies, failures, finer grid |
-| `intervals.json` | the ends as the three checkers in [`../twoel`](../twoel) print them |
+| `intervals.json` | the ends as the three checkers in [`src/chemcert/twoel`](../../src/chemcert/twoel) print them |
 | `compare.py` | errors and verdicts in fractions, no PySCF |
 | `tables.md` | all rows, written by `compare.py` |
 

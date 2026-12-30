@@ -1,4 +1,4 @@
-"""The checker of proven energy intervals for two electrons and one nucleus, experiments/twoel/he_check.py.
+"""The checker of proven energy intervals for two electrons and one nucleus, src/chemcert/twoel/he_check.py.
 
 Every CHECK takes the checker as an argument, so that the same checks also run on copies with a seeded error; test_seeded_error
 says which of them notice it. Nothing here compares with he.py. Reference: Z = 1, 2, 3 in Table 1 of arXiv:2608.10695
@@ -17,7 +17,8 @@ import pytest
 from flint import arb, ctx, fmpq
 from scipy.integrate import dblquad
 
-DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
+DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
+EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
 SOURCE = (DIR / "he_check.py").read_text()
 LITERATURE = {1: "-0.527751016544377", 2: "-2.90372437703412", 3: "-7.27991341266931"}
 
@@ -404,7 +405,7 @@ def test_flint_missing():
 # ---- the search ----
 
 def test_search_makes_a_certificate(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(DIR))
+    monkeypatch.syspath_prepend(str(EXPERIMENTS))
     import he_find
     monkeypatch.setattr(he_find.he, "potential", he_find.he.potential)         # find() replaces it; undone afterwards
     path = tmp_path / "small.json"

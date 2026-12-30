@@ -1,6 +1,6 @@
 """Proves lower <= E0 <= upper for the ground state of H2 with its nuclei fixed at the rational distance R (bohr, hartree, 1/R included).
 
-    uv run python experiments/twoel/h2_check.py experiments/twoel/certificates/h2-R1.4.json
+    uv run python -m chemcert.twoel.h2_check src/chemcert/twoel/certificates/h2-R1.4.json
 
 This file and h2plus_check.py are trusted; the certificate and the program that made it are not. The section numbers refer to the
 proof, in notes/h2-exact.md. All algebra is rational. Balls (arb) enter in `enclose`, the last integration.
@@ -22,8 +22,8 @@ from functools import lru_cache
 from math import factorial
 try:
     from flint import Ordering, acb, acb_poly, arb, arb_poly, ctx, fmpq, fmpq_mpoly_ctx, fmpq_poly
-    import h2plus_check as h2plus
-    from h2plus_check import Refused, down, keys, need, no_float, rational, unique, up
+    from chemcert.twoel import h2plus_check as h2plus
+    from chemcert.twoel.h2plus_check import Refused, down, keys, need, no_float, rational, unique, up
 except Exception as problem:
     print(f"INTERNAL ERROR, nothing proven: python-flint or h2plus_check.py: {problem!r}", file=sys.stderr)
     sys.exit(3)

@@ -18,7 +18,7 @@ A lower bound for H2 needs a number e₀ below H2 without the electron repulsion
 So e₀ = −1.854254 and ρ = −1.069984, first used in [`two-electron-scoping.md`](two-electron-scoping.md) as estimates, are proven to be allowed at R = 7/5.
 The checker takes 0.4 s of CPU time per certificate.
 
-    python3 -I experiments/twoel/h2plus_check.py experiments/twoel/certificates/h2plus-R1.4.json
+    uv run python -m chemcert.twoel.h2plus_check src/chemcert/twoel/certificates/h2plus-R1.4.json
 
 Prior art: Liu, arXiv:2608.25760v2, encloses the lowest level at R = 2 with a width of 1.3e-50 hartree (6.5e-51 in that paper's unit), in interval arithmetic; the value given there lies inside our interval. The lemma in step 1 is
 Lemma 6 of that paper, which also cites earlier Temple bounds for H2+ that rest on it, with an accuracy of about 1e-3 hartree. We needed both parities, R = 7/5, and a checker small enough to read.

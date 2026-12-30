@@ -18,7 +18,7 @@ from chemcert.energy_claim import REFUTED, VERIFIED, decide
 from chemcert.outward import above, below
 
 HERE = Path(__file__).resolve().parent
-TWOEL = HERE.parent / "twoel"
+TWOEL = HERE.parents[1] / "src" / "chemcert" / "twoel"
 TOLERANCE = Fraction(16, 10000)
 HYDROGEN = Fraction(-1, 2)
 ROUNDING = Fraction(1, 10**9)  # the printed energies have 9 decimals

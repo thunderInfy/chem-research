@@ -15,16 +15,18 @@ Scripts behind [`notes/two-electron-scoping.md`](../../notes/two-electron-scopin
 
 `vectors/h2-omega{2,3,4,5}.json` are the trial vectors made by `h2_vectors.py`, with 9, 20, 42 and 78 functions: the exponent a and the terms (m, n, j, k, p) with exact decimal coefficients.
 
+The trusted checkers and their certificates are in [`src/chemcert/twoel`](../../src/chemcert/twoel), so that they are part of the installed package.
+
 | trusted checker | what it proves | note |
 |---|---|---|
-| `he_check.py certificates/<he file>` | an interval for the ground state of He | [`two-electron-helium.md`](../../notes/two-electron-helium.md) |
-| `h2plus_check.py certificates/h2plus-R1.4.json` | the lowest even and odd level of H2+, and from them e₀ and ρ for H2 | [`h2plus-exact.md`](../../notes/h2plus-exact.md) |
-| `h2_check.py certificates/h2-R1.4.json` | an interval for the ground state of H2 at R = 7/5, in about 15 CPU s; uses `h2plus_check.py` | [`h2-exact.md`](../../notes/h2-exact.md) |
+| `he_check` with `he-2.json` or `he-3.json` | an interval for the ground state of He or Li+ | [`two-electron-helium.md`](../../notes/two-electron-helium.md) |
+| `h2plus_check` with `h2plus-R1.4.json` or `h2plus-R2.0.json` | the lowest even and odd level of H2+, and from them e₀ and ρ for H2 | [`h2plus-exact.md`](../../notes/h2plus-exact.md) |
+| `h2_check` with `h2-R1.4.json` | an interval for the ground state of H2 at R = 7/5, in about 15 CPU s; uses `h2plus_check` | [`h2-exact.md`](../../notes/h2-exact.md) |
 
 Exit codes of the checkers: 0 proven, 1 UNKNOWN, 2 refused, 3 internal error.
-`certificates/h2-R1.4.json` holds the vector of `vectors/h2-omega5.json` and the H2+ certificate; `h2_find.py` puts them together.
+`h2-R1.4.json` holds the vector of `vectors/h2-omega5.json` and the H2+ certificate; `h2_find.py` puts them together.
 
-Run with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`; those of the checkers in `tests/test_he_check.py`, `test_h2plus_check.py` and `test_h2_check.py`.
+Run a checker with `uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json`, and a program of this folder with `uv run python experiments/twoel/<script>`. All use one process. The tests are in `tests/test_twoel.py`; those of the checkers in `tests/test_he_check.py`, `test_h2plus_check.py` and `test_h2_check.py`.
 
 Reference values, used for comparison only (in `he.py` also to pick the eigenvalue and assert that the bounds enclose it, in `h2.py` as the start of an iteration):
 

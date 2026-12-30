@@ -1,6 +1,6 @@
 """Searches the trial vectors for h2plus_check.py. Untrusted: whatever it writes is judged by the checker alone.
 
-    uv run python experiments/twoel/h2plus_find.py 7/5 experiments/twoel/certificates/h2plus-R1.4.json
+    uv run python experiments/twoel/h2plus_find.py 7/5 src/chemcert/twoel/certificates/h2plus-R1.4.json
 
 For every exponent a on a grid the lowest Ritz vector of the functions exp(-a t) t^i y^(2k+b), i <= M, k <= K, is found by inverse
 iteration with 400 bits. The coefficients are rounded to integers, the largest having 24 digits. The exponent with the best lower
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from flint import arb, arb_mat, ctx, fmpq
 
-import h2plus_check as check
+from chemcert.twoel import h2plus_check as check
 
 ctx.prec = 400
 DIGITS = 24

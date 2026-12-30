@@ -1,7 +1,7 @@
 """Writes the certificate for h2_check.py from a trial vector of h2_vectors.py and an H2+ certificate. Not trusted, computes nothing.
 
     uv run python experiments/twoel/h2_find.py experiments/twoel/vectors/h2-omega5.json \\
-        experiments/twoel/certificates/h2plus-R1.4.json experiments/twoel/certificates/h2-R1.4.json
+        src/chemcert/twoel/certificates/h2plus-R1.4.json src/chemcert/twoel/certificates/h2-R1.4.json
 """
 import json
 import sys

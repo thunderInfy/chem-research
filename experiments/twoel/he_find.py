@@ -1,6 +1,6 @@
 """Searches the two trial vectors of a certificate for he_check.py. Not trusted: floats, no error control.
 
-    uv run python experiments/twoel/he_find.py 2 7 experiments/twoel/certificates/he-2.json
+    uv run python experiments/twoel/he_find.py 2 7 src/chemcert/twoel/certificates/he-2.json
 
 The arguments are Z, the largest total power (7 gives 70 functions) and the file to write. The matrices come from he.py.
 The vector "upper" has the lowest energy. The vector "temple" has the best Temple bound, which is the Lehmann-Maehly bound

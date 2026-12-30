@@ -33,9 +33,9 @@ They differ between programs. An internal error is an exception that the program
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
-| `twoel/he_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
-| `twoel/h2plus_check.py` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
-| `twoel/h2_check.py` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.he_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
+| `chemcert.twoel.h2_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 
 So 0 from the first two rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
 
@@ -71,11 +71,11 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Energy of the hcp helium model, full zone](#energy-of-the-hcp-helium-model-full-zone) | interval | `rhfnband` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
-| [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `twoel/he_check.py` |
-| [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `twoel/h2plus_check.py` |
-| [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `twoel/h2_check.py` |
+| [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
+| [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
+| [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
 
-Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `twoel/h2_check.py` gives one and does not use it.
+Programs that use floats and prove nothing have no block: `chemcert.balance_residuals`, the tables and comparisons in `experiments/survey1`, and the scoping, estimate and simulation programs (`rhflih`, `rhfnonlocal`, `rhfscreen`, `rhfstrip`, `ignition1`, `jsr1`, `meas1`, `priorart2`, and every `estimate.py`, `compare.py`, `twoel/he.py`, `h2.py`, `h2plus.py`, `h2_integral.py`, `h2_singles.py`, `h2_vectors.py`). `twoel/h2_neumann.py` encloses integrals for H2 in ball arithmetic, but it is not a checker and gives no bound for H2 ([h2-integrals.md](h2-integrals.md)). `chemcert.twoel.h2_check` gives one and does not use it.
 
 ## Repaired: the collision checkers could accept false certificates (30 December 2026)
 
@@ -431,8 +431,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Meaning:** The lowest energy of two electrons around one fixed point nucleus of charge Z, without relativity, lies in the interval given; so does the ionisation energy that follows from it.
 - **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED.
 - **What it does not say:** The measured ionisation energy of helium lies outside the interval, because the motion of the nucleus and relativity are left out.
-- **Program:** `experiments/twoel/he_check.py`; [how to run it](../experiments/twoel/README.md)
-- **Our files:** `experiments/twoel/he_check.py`
+- **Program:** `src/chemcert/twoel/he_check.py`; [how to run it](../experiments/twoel/README.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/he_check.py`
 - **Search, not trusted:** `experiments/twoel/he_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** two-electron-helium.md, [the separator](two-electron-helium.md#4-the-separator-ρ--5z²8) and [the two bounds](two-electron-helium.md#5-the-two-bounds).
@@ -446,8 +446,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Meaning:** For one electron and two fixed protons at distance R, without relativity and without the repulsion 1/R of the protons, the lowest even level and the lowest odd level lie in the intervals given.
 - **Answer:** two intervals, each of which can be UNKNOWN. A certificate that is not of the right form is REFUSED. The program also prints two numbers that a lower bound for H2 may use.
 - **What it does not say:** This program does not bound H2 itself; [the next one](#ground-state-of-h2-at-one-distance) does. The bounds are not bounds for the molecule in nature.
-- **Program:** `experiments/twoel/h2plus_check.py`; [how to run it](h2plus-exact.md)
-- **Our files:** `experiments/twoel/h2plus_check.py`
+- **Program:** `src/chemcert/twoel/h2plus_check.py`; [how to run it](h2plus-exact.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2plus_check.py`
 - **Search, not trusted:** `experiments/twoel/h2plus_find.py`
 - **Outside packages:** none
 - **Proof:** [h2plus-exact.md, in the order of the code](h2plus-exact.md#proof-in-the-order-of-the-code).
@@ -460,8 +460,8 @@ The repairs after the first changed no value. We compared every sum over A + B b
 - **Meaning:** For two electrons and two fixed protons at the rational distance R of the certificate, without relativity, the lowest energy lies in the interval given. The repulsion 1/R of the protons is included.
 - **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. We have one certificate, for R = 7/5 bohr.
 - **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. It is not a bound for the molecule in nature.
-- **Program:** `experiments/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
-- **Our files:** `experiments/twoel/h2_check.py`, `experiments/twoel/h2plus_check.py`
+- **Program:** `src/chemcert/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`
 - **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`
 - **Outside packages:** `python-flint`
 - **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md).

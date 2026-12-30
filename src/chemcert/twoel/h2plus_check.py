@@ -2,7 +2,7 @@
 
     h = -Laplace/2 - 1/rA - 1/rB,   nuclei A and B fixed at the rational distance R, no nuclear repulsion, hartree and bohr
 
-    python3 -I experiments/twoel/h2plus_check.py experiments/twoel/certificates/h2plus-R1.4.json
+    uv run python -m chemcert.twoel.h2plus_check src/chemcert/twoel/certificates/h2plus-R1.4.json
 
 The proof is in notes/h2plus-exact.md; its steps have the numbers used here.
 Coordinates: xi = (rA + rB)/R = 1 + t, y = (rA - rB)/R, D = xi^2 - y^2. Inversion changes the sign of y only.

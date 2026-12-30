@@ -1,4 +1,4 @@
-"""The checker of a proven energy interval for H2 at R = 7/5, experiments/twoel/h2_check.py.
+"""The checker of a proven energy interval for H2 at R = 7/5, src/chemcert/twoel/h2_check.py.
 
 Every CHECK takes the checker as an argument, so that the same checks also run on copies with a seeded error; test_seeded_error
 says which of them notice it. The checks run at 104 bits and a low tolerance; the program itself runs in test_certificate.
@@ -20,17 +20,19 @@ import numpy as np
 import pytest
 from flint import acb, arb, ctx, fmpq, fmpq_poly
 
-DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
+from chemcert.twoel import h2plus_check as h2plus
+
+DIR = Path(__file__).resolve().parents[1] / "src" / "chemcert" / "twoel"
+EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
 SOURCE = (DIR / "h2_check.py").read_text()
 CERTIFICATE = DIR / "certificates" / "h2-R1.4.json"
 LITERATURE = Fraction("-1.174475714220")
-sys.path.insert(0, str(DIR))
+sys.path.insert(0, str(EXPERIMENTS))
 try:
     import h2
     import h2_find
-    import h2plus_check as h2plus
 finally:
-    sys.path.remove(str(DIR))
+    sys.path.remove(str(EXPERIMENTS))
 
 
 def load(source, name="h2_check_copy"):
@@ -363,7 +365,7 @@ def test_certificate():
 
 
 def nine(**changes):
-    vector = json.loads((DIR / "vectors" / "h2-omega2.json").read_text())
+    vector = json.loads((EXPERIMENTS / "vectors" / "h2-omega2.json").read_text())
     terms = {tuple(k): int(Fraction(c) * 10**12) for k, c in zip(vector["terms"], vector["coefficients"])}
     return small({**terms, **changes.pop("replaced", {})}, vector["a"], denominator=10**12, **changes)
 
@@ -405,7 +407,7 @@ def test_no_floats_and_no_other_imports():
     tree = ast.parse(SOURCE)
     imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    assert imported == {"json", "sys", "fractions", "functools", "math", "flint", "h2plus_check"}
+    assert imported == {"json", "sys", "fractions", "functools", "math", "flint", "chemcert.twoel", "chemcert.twoel.h2plus_check"}
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, float)]
     assert not [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "float"]
     assert len(SOURCE.splitlines()) <= 400
@@ -514,5 +516,5 @@ def test_flint_missing():
 
 def test_certificate_is_what_h2_find_writes(tmp_path):
     path = tmp_path / "h2.json"
-    h2_find.write(DIR / "vectors" / "h2-omega5.json", DIR / "certificates" / "h2plus-R1.4.json", path)
+    h2_find.write(EXPERIMENTS / "vectors" / "h2-omega5.json", DIR / "certificates" / "h2plus-R1.4.json", path)
     assert path.read_bytes() == CERTIFICATE.read_bytes()

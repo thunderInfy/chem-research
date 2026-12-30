@@ -1,6 +1,6 @@
 """Proves L <= E(Z) <= U for the ground state of two electrons and one fixed nucleus of charge Z.
 
-    uv run python experiments/twoel/he_check.py experiments/twoel/certificates/he-2.json
+    uv run python -m chemcert.twoel.he_check src/chemcert/twoel/certificates/he-2.json
 
 This file is trusted; the certificate and the program that made it are not. The section numbers refer to the proof, in
 notes/two-electron-helium.md. All numbers are rational (fmpq) until the last step, where log 2 and pi^2 become balls (arb).
