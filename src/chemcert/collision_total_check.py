@@ -196,6 +196,8 @@ def _pairs_of(left, right):
     """[(pair, whether a third body takes part)] for a direction with these reactants."""
     if any(Fraction(count).denominator != 1 for count in left.values()):
         return []
+    if sum(count for name, count in left.items() if name != "M") not in (2, 3):  # before a count becomes a list of names
+        return []
     molecules = sorted(name for name, count in left.items() if name != "M" for _ in range(int(count)))
     if len(molecules) == 2 and left.get("M", 0) <= 1:
         return [(tuple(molecules), "M" in left)]

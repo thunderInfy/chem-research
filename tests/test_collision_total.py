@@ -453,3 +453,12 @@ def test_checker_prints_what_the_verdicts_rest_on(files, written):
     printed = run("chemcert.collision_total_check", written, *files).stdout
     for text in ("Range 900 to 1100 K, F = 1, 2", "k_lim has a factor 1/2", "Omega(2,2)*"):
         assert text in printed, text
+
+
+def test_a_large_coefficient_is_counted_and_not_written_out(monkeypatch):
+    """1000000000000 H are no pair. They were once written out as a list of names, which fills the memory; 20000 show it here."""
+    seen = []
+    monkeypatch.setattr(check, "sorted", lambda names, **more: seen.append(list(names)) or sorted(seen[-1], **more), raising=False)
+    sums = totals(f"20000A=>D2 {flat(1)}\nA+20000B+M=>D2+M {flat(1)}\nA+B=>D2 {flat(0.5)}")
+    assert list(sums.sums) == ["10f"]
+    assert max(map(len, seen)) < 10

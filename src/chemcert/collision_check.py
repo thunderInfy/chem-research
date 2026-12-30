@@ -600,12 +600,13 @@ def check_pieces(texts, problem, holds, claim):
     data that count at that one T. Every bound on the range goes through here."""
     nodes = [temperature(x) for x in listed(texts, "the nodes")]
     require(len(nodes) > 1 and (nodes[0], nodes[-1]) == (problem.first, problem.last), "the pieces miss the range")
-    for a, b in zip(nodes, nodes[1:]):
+    for i, (a, b) in enumerate(zip(nodes, nodes[1:])):
         require(a < b, "the nodes are not increasing")
-        require(holds(a, b), f"{claim} is not proved on [{a}, {b}] K")
+        if not holds(a, b):  # the message has the nodes as they are written: Python prints no integer of more than 4300 digits
+            raise Rejected(f"{claim} is not proved on [{texts[i]}, {texts[i + 1]}] K")
     # At T = Tmid the data below Tmid count (Ratio.terms). A piece that ends at Tmid uses them, so it covers its last node. No
     # piece ends at the first node: if that is a Tmid, the pieces have only used the data above it.
-    require(holds(problem.first, problem.first), f"{claim} is not proved at {problem.first} K, the start of the range")
+    require(holds(problem.first, problem.first), f"{claim} is not proved at {texts[0]} K, the start of the range")
 
 
 def verify(item, direction, problem, factors):

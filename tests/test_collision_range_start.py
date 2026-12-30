@@ -60,3 +60,20 @@ def test_the_search_finds_the_value_at_the_start(name):
 
 def test_the_assumptions_state_the_rule():
     assert any("at T = Tmid the coefficients for low T" in text for text in single.assumptions(single.DEFINITION, "KELVINS"))
+
+
+LONG = "999." + "0" * 4299 + "1"  # as a fraction it has more digits than Python prints
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_a_node_with_many_digits(name):
+    """It is a rational like any other. With the wrong thermo data the item is rejected for the right reason."""
+    claim_of, lines = CASES[name]
+    good, bad = (problem(lines, 999, 1001, **thermo) for thermo in (SMOOTH, JUMP))
+    claim, search, verify = claim_of(good)
+    item = search(claim, good, [F(10**6)])
+    nodes = ["999", LONG, "1000", "1001"]
+    item["nodes"] = dict.fromkeys(item["nodes"], nodes) if type(item["nodes"]) is dict else nodes
+    verify(item, claim, good, [F(10**6)])
+    with pytest.raises(single.Rejected, match=r"is not proved on \[999, 999\.0"):
+        verify(item, claim_of(bad)[0], bad, [F(10**6)])
