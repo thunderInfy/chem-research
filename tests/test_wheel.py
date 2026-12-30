@@ -31,7 +31,7 @@ def test_wheel_contains_the_data(wheel, folder, count):
 
 
 def test_wheel_contains_the_two_electron_checkers(wheel):
-    assert {f"chemcert/twoel/{x}.py" for x in ("__init__", "he_check", "h2plus_check", "h2_check", "heh2plus_check", "hehp_check")} <= set(wheel.namelist())
+    assert {f"chemcert/twoel/{x}.py" for x in ("__init__", "he_check", "h2plus_check", "h2_check", "h2_depth_check", "heh2plus_check", "hehp_check")} <= set(wheel.namelist())
 
 
 def test_a_claim_is_checked_with_the_unpacked_wheel_alone(wheel, tmp_path):

@@ -56,6 +56,7 @@ CASES = {
     "he_check": (TWOEL, ("he-2.json",), "interval", ("empty.json",), 2, "REFUSED: "),
     "h2plus_check": (TWOEL, ("h2plus-R1.4.json",), "intervals", ("empty.json",), 2, "REFUSED: "),
     "h2_check": (TWOEL, ("h2-R1.4.json",), "interval", ("empty.json",), 2, "REFUSED: "),
+    "h2_depth_check": (TWOEL, ("depth.json", "2"), "bounds", ("empty.json",), 2, "REFUSED: "),
     "vign1": ("experiments/vign1/check.py", ("empty.json", *FILES[:2]), "_check", (), 1, "UNKNOWN: rejected"),
     "vign1 frame": ("experiments/vign1/check_frame.py", ("empty.json", *FILES[:2]), "check", (), 1, "UNKNOWN: rejected"),
     "rhf1": ("experiments/rhf1/check.py", ("pinned.json",), "lower_bound", ("wrong.json",), 1, "NOT VERIFIED"),
@@ -66,6 +67,7 @@ CASES = {
 MOLECULE = {"system": "He", "quantity": "total energy", "energy": "-2.90372", "tolerance": "0.0001", "unit": "Ha",
             "model": "exact nonrelativistic energy, fixed point nuclei"}
 TWO_ELECTRONS = "he_check", "h2plus_check", "h2_check"
+DEPTH = {"format": "h2-depth-1", "helium": "he-2.json", "upper": "h2-R1.4.json", "left": "1/2", "points": [["7/5", "h2plus", "h2plus-R1.4.json"]], "right": "33"}
 PROGRAMS = pytest.mark.parametrize("name", CASES)
 
 
@@ -95,6 +97,7 @@ def tree(tmp_path_factory):
     claim, = (x for x in re.findall(r"```json\n(.*?)```", (ROOT / "README.md").read_text(), re.S) if '"tolerance"' in x)
     (here / "claim.json").write_text(claim)
     (here / "molecule.json").write_text(json.dumps(MOLECULE))
+    (here / "depth.json").write_text(json.dumps(DEPTH))
     (here / "empty.json").write_text("{}")
     (here / "deep.json").write_text("[" * 100000)
     for file, (search, *arguments) in SEARCHES.items():
@@ -195,7 +198,8 @@ def test_an_ordinary_no_keeps_its_code(tree, plant, name):
 
 
 @pytest.mark.parametrize("name, module, constant", [
-    ("he_check", "he_check", "W"), ("h2plus_check", "h2plus_check", "D"), ("h2_check", "h2plus_check", "D"), ("h2_check", "h2_check", "V")])
+    ("he_check", "he_check", "W"), ("h2plus_check", "h2plus_check", "D"), ("h2_check", "h2plus_check", "D"), ("h2_check", "h2_check", "V"),
+    ("h2_depth_check", "h2_check", "V")])
 def test_an_error_while_a_two_electron_module_is_loaded(tree, name, module, constant):
     """These compute constants before `main`; h2_check loads h2plus_check. Python ends with 1 there, which would read as UNKNOWN."""
     path = tree / TWOEL.format(module)
@@ -214,7 +218,7 @@ def test_an_error_while_a_two_electron_module_is_loaded(tree, name, module, cons
 FORGED = "\nPROVEN, Z = 2\n"
 
 
-@pytest.mark.parametrize("name", TWO_ELECTRONS)
+@pytest.mark.parametrize("name", [*TWO_ELECTRONS, "h2_depth_check"])
 def test_a_line_feed_in_a_name_or_a_key_adds_no_line(tree, name):
     """The name of a file that is absent, and a key of a certificate, as an unknown key and twice."""
     here = tree / "in"
@@ -292,6 +296,13 @@ def test_an_error_in_a_worker_of_the_frame_checker(tree, plant, statement, error
     plant(file, "check", "list(in_order(lambda k: local(None, None, k), 2, 2))")
     plant(file, "local", statement)
     is_internal(start(tree, file, "empty.json", *FILES[:2], "--jobs", "2"), error)
+
+
+def test_a_worker_of_the_depth_checker_dies(tree, plant):
+    """A distance without a bound may not be left out."""
+    file, arguments, function, *_ = case("h2_depth_check")
+    plant(file, function, "if job[0] == 'h2plus': os._exit(1)")
+    is_internal(start(tree, file, *arguments), "terminated abruptly")
 
 
 def test_a_worker_of_the_band_checker_dies(tree, plant):
