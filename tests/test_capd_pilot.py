@@ -23,12 +23,14 @@ def test_table(tmp_path):
     assert "| 48 | maximum/2^10, T - T0 | 45 % | 1 | 10 |" in short and "| 29 | maximum | 0 % | 10 |" in short
 
 
-def test_of_two_logs_the_longer_counts(tmp_path):
-    for folder, seconds in ("a", 10), ("b", 30):
+def test_of_two_copies_the_longer_counts_and_two_runs_both_count(tmp_path):
+    first = SETTINGS + STEP.format(50, 0.2, 0.004, 5)
+    for folder, text in ("a", first), ("b", first + STEP.format(100, 0.4, 0.004, 30)), ("c", SETTINGS + STEP.format(50, 0.2, 0.004, 6)):
         (tmp_path / folder).mkdir()
-        (tmp_path / folder / "gri30-ss.0.x.log").write_text(SETTINGS + STEP.format(100, 0.4, 0.004, seconds))
+        (tmp_path / folder / "gri30-ss.0.x.log").write_text(text)
     for order in ("a", "b"), ("b", "a"):
         assert "| 0.3 |" in (text := table("full", *(tmp_path / f for f in order))) and "1 configurations" in text
+    assert "2 configurations, 0.01 CPU hours" in table("full", *(tmp_path / f for f in "abc"))
 
 
 def test_the_script_runs_both_cases_and_keeps_the_ends(tmp_path):

@@ -35,7 +35,7 @@ What is left, not found in what we read: these parts together, on a mechanism of
 
 ## Why do existing validated integrators struggle with such systems?
 
-We found no published run of a validated integrator on a combustion mechanism. Our own run of CAPD on hydrogen **succeeded** ([below](#capd-on-the-hydrogen-case)), so "struggle" is not true of every such system. For larger mechanisms we have no run, and **we cannot say that a tool fails on them.** What there is:
+We found no published run of a validated integrator on a combustion mechanism. Our own run of CAPD on hydrogen **succeeded** ([below](#capd-on-the-hydrogen-case)), so "struggle" is not true of every such system. For larger mechanisms we have no finished run from t = 0 ([the state of our try on methane](#capd-on-methane)), and **we cannot say that a tool fails on them.** What there is:
 
 **The step size stays limited, also for implicit formulas**
 
@@ -101,7 +101,7 @@ and throws "possible nontransversal return to the section" if the flow might not
 
 ### Results
 
-**CAPD reached the crossing in all four double precision runs we finished, and each interval contains ours. The three runs with 100 bits are not done.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
+**CAPD reached the crossing in all four double precision runs we finished, and each interval contains ours. The three runs with 100 bits did not fit into the time of these rules; one of them is going on with a larger budget, see below.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
 
 Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 
@@ -115,7 +115,11 @@ Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 | 100 bits, 30 | not finished: we stopped it after a few steps | | | about 2 per step |
 | 100 bits, 40 | not run | | | |
 
-**What is missing.** The runs with 100 bits did not fit into our time, on a machine shared with other work. CAPD did not fail in them: order 30 was in its first steps, all accepted, when we stopped it. A step cost about 2 CPU s. If order 30 needs at least as many steps as in double precision, one pass takes 500 CPU s or more. The tolerance is 1e-33 instead of 1e-18, so we expect about three times as many steps, and then the two passes come near the limit of 60 CPU minutes (an estimate). We therefore chose the seventh run as the best of the three finished runs, not of six as the rule says. A 100-bit run that crossed would probably have been narrower.
+**What is missing.** (Written on 2026-12-30.) The runs with 100 bits did not fit into our time, on a machine shared with other work. CAPD did not fail in them: order 30 was in its first steps, all accepted, when we stopped it. A step cost about 2 CPU s. If order 30 needs at least as many steps as in double precision, one pass takes 500 CPU s or more. The tolerance is 1e-33 instead of 1e-18, so we expect about three times as many steps, and then the two passes come near the limit of 60 CPU minutes (an estimate). We therefore chose the seventh run as the best of the three finished runs, not of six as the rule says. A 100-bit run that crossed would probably have been narrower.
+
+**Added later, with a larger budget: 100 bits, order 30.** On 2026-12-30, after the results above were known, we started this configuration again with 180 CPU minutes instead of 60 and the same settings otherwise. The crossing is computed from the set reached just before it, not from the start, which saves the second pass. So this run is outside the rules above, whatever comes out. On 2026-12-31 at 00:44 UTC it was still running: step 400, t = 75.0 units of 2^-20 s of about 82, 866 CPU s, enclosure of T 3.2e-23 K wide. Nothing has gone wrong in it.
+
+**Skipped.** The rules above may have called for the rescaled seventh run with 100 bits. We did not make it and do not plan to, nor the 100-bit runs with orders 20 and 40.
 
 So CAPD has crossed only for the slightly different equation, with the falloff terms below exp(−10^4) left out, and its intervals are for that one.
 
@@ -158,6 +162,8 @@ So hydrogen does not separate the methods. The reasons above for expecting troub
 
 ### Methane: an estimate, not a run
 
+*Remark of 2026-12-31: this estimate was made before CAPD had integrated any methane equation. It stays until a counted run gives a measurement. The section [CAPD on methane](#capd-on-methane) has the pilot, which measured the cost of a step, and the rules of the counted runs. The settings there differ from the order 20 assumed here.*
+
 For the 48 variables of GRI-Mech 3.0 we estimate **between about 10 and 400 CPU hours per crossing** in double precision at order 20, if the enclosure stays narrow. We do not know whether it would.
 
 - *Steps:* our explicit Taylor estimate is 47 000 pieces, uncertain by a factor of 2. CAPD at order 20 took 7 times our number of pieces on hydrogen; where stiffness limits the step the factor may be nearer 1. That gives 47 000 to 330 000 steps.
@@ -170,6 +176,157 @@ Memory, compile time and the growth of the widths are not in the estimate.
 It is one tool on one mechanism at one temperature. It says that CAPD copes with our hydrogen case, and nothing about other tools or larger mechanisms. We are not experts in CAPD: its authors might choose better settings.
 
 We did not try VNODE-LP, our second choice. It takes a C++ template, needs an interval library, and encloses the state at a given time. The crossing would take two runs, to a and to b, and a proof that T stays below the target before a.
+
+## CAPD on methane
+
+**Nothing is decided yet.** This section has a pilot, the rules of two counted runs, and what we expect from them. The rules, the table and the expectation were committed on 2026-12-31 before the first counted run started. The result will be added below; the rules will not change.
+
+Why we do this: for hydrogen CAPD is about as cheap as our method, and for methane we had only an estimate. If CAPD does methane too, we drop the claim that methane needs our method, and keep the certified delay.
+
+### The two cases
+
+| | First case | Second case |
+|---|---|---|
+| Mechanism | GRI-Mech 3.0 as printed | GRI-Mech 3.0 without the reactions of N and of C3 species |
+| Variables (T and species) | 48 | 29 |
+| Mixture and start | CH4 : O2 : N2 = 1 : 2 : 7.52, 1500 K, 101325 Pa, all other species exactly 0 | the same |
+| Target | T0 + 400 K | the same |
+| Delay we compare with | [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s, proved with our method: 89 CPU min for `certify.py`, 73 to 78 for `check_frame.py` | about 1.0984e-3 s, computed, not proved |
+
+The second case is easier. It is there to show how the cost depends on the size, and to have an answer if the first case does not finish.
+
+### The pilot
+
+**What it was for.** Choosing the settings. It is limited to 6 CPU hours for everything, stopped and failed runs included, and used 3.7 CPU hours up to the commit of the rules: 3.50 h in 171 runs on methane (one of them was stopped before its first log line and counts as 0), 0.23 h for the 100-bit hydrogen run, which is still going, and 0.01 h in two small trials on hydrogen. The four finished hydrogen runs of the section above (0.02 h) are not in it, and neither are builds, tests of the export and the floating-point model. We take the largest CPU time in each log; what a stopped run did after its last log line is missing.
+
+**No pilot run is a result about the full problem.** Most start from a point on the computed path, so all width collected before that point is missing. Places on the path are given in percent of a clock that runs half with time and half with temperature: 45 % is about 0.90 ms, 60 % about 1.04 ms, 75 % about 1.08 ms, and the crossing is at 1.10 ms.
+
+**How to read the table.** A time unit is 2^-20 s, about 0.95 µs, and the crossing is at 1153.6 units for 48 variables and 1151.8 for 29. "maximum" means that each species is counted in units of the power of 2 near its largest amount on the path; "/2^10" means units 1024 times finer; "T − T0" means that the first variable is T − T0 instead of T. The tolerance is CAPD's absolute and relative tolerance, equal unless two numbers are given. CPU s per time unit is the cost of a step over the length of the last step.
+
+**CPU times in the table are upper values.** Almost all runs were made on a shared machine with 4 CPUs while up to ten processes were running, and we did not record the load for each run. The row marked with a star is the measurement of the chosen settings from t = 0; its load is given below. We did not find a quiet time for it either.
+
+Runs of at least 60 CPU s, one by one:
+
+| Variables | Unit of a species | Start | Order | Tolerance | Steps | Time units done | Step, first and last | CPU s per step | CPU s per time unit | Width of T, K | End |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 48 | maximum | 75 % | 4 | 1e-10 | 23681 | 19 | 0.0013, 0.00024 | 0.046 | 1.9e+02 | 0.29 | crossed |
+| 48 | maximum | 75 % | 8 | 1e-12 | 10095 | 19 | 0.0022, 0.0015 | 0.14 | 99 | 0.0005 | crossed |
+| 48 | maximum/2^10 | 75 % | 8 | 1e-10 | 1475 | 2.52 | 0.0017, 0.0016 | 0.14 | 87 | 1.7e-09 | stopped by us |
+| 48 | maximum/2^10 | 75 % | 12 | 1e-12 | 1625 | 4.25 | 0.0027, 0.0026 | 0.27 | 1.1e+02 | 2.3e-09 | stopped by us |
+| 48 \* | maximum/2^10, T - T0 | 0 % | 10 | 1e-07, rel 1e-13 | 1875 | 14 | 0.0051, 0.0078 | 0.19 | 25 | 2.1e-12 | stopped by us |
+| 48 | maximum/2^10, T - T0 | 45 % | 10 | 1e-07, rel 1e-13 | 1850 | 8.58 | 0.0046, 0.0046 | 0.21 | 46 | 7.3e-11 | stopped by us |
+| 48 | maximum/2^10, T - T0 | 75 % | 8 | 1e-06, rel 1e-13 | 925 | 1.92 | 0.0021, 0.0021 | 0.15 | 71 | 2.1e-10 | stopped by us |
+| 48 | maximum/2^10, T - T0 | 75 % | 10 | 1e-07, rel 1e-13 | 1850 | 4.64 | 0.0026, 0.0024 | 0.21 | 87 | 9.4e-10 | stopped by us |
+| 29 | maximum | 45 % | 4 | 1e-12 | 3945 | 17.9 | 0.0046, 0.0044 | 0.022 | 4.9 | 5.6e-07 | budget used |
+| 29 | maximum | 45 % | 4 | 1e-10 | 27343 | 102 | 0.01, 0.00032 | 0.02 | 63 | 10 | T wider than 10 K |
+| 29 | maximum | 45 % | 6 | 1e-12 | 1958 | 16.3 | 0.0083, 0.0083 | 0.043 | 5.2 | 3.1e-07 | budget used |
+| 29 | maximum | 45 % | 8 | 1e-14 | 1231 | 9.32 | 0.0076, 0.0076 | 0.069 | 9.1 | 1.9e-09 | budget used |
+| 29 | maximum | 45 % | 8 | 1e-12 | 1293 | 16.1 | 0.013, 0.012 | 0.066 | 5.4 | 2.5e-07 | budget used |
+| 29 | maximum | 45 % | 12 | 1e-14 | 629 | 9.52 | 0.015, 0.015 | 0.14 | 8.9 | 1.3e-09 | budget used |
+| 29 | maximum | 45 % | 20 | 1e-18 | 271 | 5.55 | 0.021, 0.021 | 0.31 | 15 | 2.7e-10 | budget used |
+| 29 | maximum | 75 % | 4 | 1e-10 | 3000 | 7.75 | 0.0028, 0.0023 | 0.02 | 8.8 | 0.00024 | stopped by us |
+| 29 | maximum | 75 % | 8 | 1e-12 | 4140 | 18.9 | 0.0056, 0.0034 | 0.067 | 20 | 0.0084 | crossed |
+| 29 | maximum/2^10 | 45 % | 8 | 1e-12 | 11325 | 62.3 | 0.0059, 0.0051 | 0.051 | 10 | 6.9e-08 | stopped by us |
+| 29 | maximum/2^10 | 45 % | 12 | 1e-14 | 3075 | 26.7 | 0.0088, 0.0083 | 0.1 | 12 | 3.5e-09 | stopped by us |
+| 29 | maximum/2^10 | 75 % | 8 | 1e-10 | 5340 | 18.9 | 0.0042, 0.0027 | 0.058 | 22 | 0.0015 | crossed |
+| 29 | maximum/2^10 | 75 % | 12 | 1e-14 | 1325 | 6.22 | 0.0049, 0.0044 | 0.11 | 24 | 3.4e-09 | stopped by us |
+| 29 | maximum/2^10 | 75 % | 12 | 1e-12 | 3149 | 18.9 | 0.0068, 0.0049 | 0.11 | 22 | 8.4e-06 | crossed |
+| 29 | maximum/2^10, T - T0 | 0 % | 12 | 1e-09, rel 1e-13 | 2850 | 69.7 | 0.028, 0.022 | 0.097 | 4.3 | 2.7e-10 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 25 % | 12 | 1e-09, rel 1e-13 | 2925 | 45.7 | 0.016, 0.016 | 0.095 | 6.1 | 2.1e-10 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 45 % | 12 | 1e-12 | 7450 | 82.2 | 0.012, 0.01 | 0.1 | 10 | 1.1e-07 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 60 % | 12 | 1e-09, rel 1e-13, set=fixed2 | 1150 | 9.92 | 0.0088, 0.0083 | 0.096 | 12 | 4.4e-10 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 60 % | 12 | 1e-09, rel 1e-13 | 8960 | 63.2 | 0.0088, 0.0046 | 0.13 | 28 | 3.8e-05 | crossed |
+| 29 | maximum/2^10, T - T0 | 60 % | 12 | 1e-09, rel 1e-13 | 3575 | 29.3 | 0.0088, 0.0076 | 0.1 | 13 | 1.9e-07 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 60 % | 12 | 1e-09, rel 1e-13, factor=1 | 775 | 6.8 | 0.0088, 0.0088 | 0.1 | 12 | 1.9e-10 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 60 % | 12 | 1e-09, rel 1e-13, factor=1e9 | 775 | 6.8 | 0.0088, 0.0088 | 0.1 | 12 | 1.9e-10 | stopped by us |
+| 29 | maximum/2^10, T - T0 | 75 % | 12 | 1e-12 | 3264 | 18.9 | 0.0068, 0.0046 | 0.11 | 23 | 6.3e-06 | crossed |
+
+Shorter trials, grouped by variables, units and start. The file [capd_pilot.md](../experiments/vign1/capd_pilot.md) has every configuration on a line of its own, the bad ones too; `capd_pilot.py` makes both tables from the logs.
+
+| Variables | Unit of a species | Start | Trials | Orders | Tolerances | Other settings | CPU s per step | CPU s per time unit | Cheapest per time unit |
+|---|---|---|---|---|---|---|---|---|---|
+| 48 | maximum | 5 % | 1 | 4 | 1e-10 |  | 0.045 | 10 | order 4, 1e-10, width of T 5.4e-10 |
+| 48 | maximum | 25 % | 1 | 4 | 1e-10 |  | 0.046 | 11 | order 4, 1e-10, width of T 7e-10 |
+| 48 | maximum | 45 % | 44 | 3 to 30 | 1e-18 to 1e-06 | set=horect2, set=hotriple, set=intv2, set=pped2, set=triple, terms=2 | 0.029 to 1.5 | 8.8 to 1.9e+02 | order 3, 1e-08, width of T 1.1e-07 |
+| 48 | maximum | 60 % | 1 | 4 | 1e-10 |  | 0.045 | 21 | order 4, 1e-10, width of T 8.4e-09 |
+| 48 | maximum | 75 % | 4 | 3 to 6 | 1e-10 to 1e-08 |  | 0.03 to 0.092 | 13 to 38 | order 3, 1e-08, width of T 7.8e-06 |
+| 48 | maximum | 90 % | 1 | 4 | 1e-10 |  | 0.043 | 51 | order 4, 1e-10, width of T 1e-08 |
+| 48 | maximum, -march=native | 45 % | 1 | 4 | 1e-10 |  | 0.047 | 13 | order 4, 1e-10, width of T 4.5e-09 |
+| 48 | maximum/2^10 | 5 % | 4 | 8 to 10 | 1e-13 to 1e-11 |  | 0.14 to 0.19 | 31 to 51 | order 8, 1e-11, width of T 1.2e-10 |
+| 48 | maximum/2^10 | 45 % | 6 | 8 to 12 | 1e-14 to 1e-11 |  | 0.15 to 0.29 | 59 to 1e+02 | order 8, 1e-11, width of T 1e-10 |
+| 48 | maximum/2^10 | 90 % | 6 | 8 to 12 | 1e-14 to 1e-11 |  | 0.14 to 0.38 | 1.6e+02 to 2.5e+02 | order 8, 1e-11, width of T 1.1e-10 |
+| 48 | maximum/2^10, T - T0 | 0 % | 1 | 10 | 1e-07 |  | 0.21 | 29 | order 10, 1e-07, rel 1e-13, width of T 2.2e-13 |
+| 48 | maximum/2^10, T - T0 | 5 % | 17 | 6 to 20 | 1e-10 to 1e-05 |  | 0.1 to 0.87 | 18 to 77 | order 6, 1e-05, rel 1e-13, width of T 1.5e-11 |
+| 48 | maximum/2^10, T - T0 | 45 % | 18 | 6 to 20 | 1e-10 to 1e-05 |  | 0.11 to 0.7 | 25 to 98 | order 8, 1e-05, rel 1e-13, width of T 1.1e-11 |
+| 48 | maximum/2^10, T - T0 | 75 % | 3 | 8 to 12 | 1e-12 to 1e-07 |  | 0.15 to 0.29 | 93 to 1.2e+02 | order 8, 1e-07, rel 1e-13, width of T 1.3e-11 |
+| 29 | maximum | 5 % | 7 | 3 to 8 | 1e-12 to 1e-10 |  | 0.014 to 0.067 | 1.5 to 3.3 | order 3, 1e-12, width of T 7.9e-08 |
+| 29 | maximum | 25 % | 1 | 4 | 1e-10 |  | 0.022 | 1.9 | order 4, 1e-10, width of T 8.2e-06 |
+| 29 | maximum | 45 % | 3 | 4 | 1e-10 | set=fixed2, set=norm2 | 0.021 to 0.024 | 2 to 2.3 | order 4, 1e-10, set=fixed2, width of T 2.3e-05 |
+| 29 | maximum | 60 % | 1 | 4 | 1e-10 |  | 0.022 | 4 | order 4, 1e-10, width of T 4.9e-06 |
+| 29 | maximum | 75 % | 8 | 3 to 8 | 1e-12 to 1e-10 | set=norm2 | 0.021 to 0.068 | 7.2 to 42 | order 6, 1e-10, width of T 1.4e-06 |
+| 29 | maximum | 90 % | 1 | 4 | 1e-10 |  | 0.021 | 12 | order 4, 1e-10, width of T 2.3e-06 |
+| 29 | maximum/2^10 | 45 % | 8 | 8 to 20 | 1e-16 to 1e-11 |  | 0.053 to 0.3 | 7.6 to 16 | order 8, 1e-11, width of T 1.8e-10 |
+| 29 | maximum/2^10 | 75 % | 1 | 12 | 1e-12 | set=triple | 0.11 | 17 | order 12, 1e-12, set=triple, width of T 5.7e-10 |
+| 29 | maximum/2^10, T - T0 | 0 % | 1 | 12 | 1e-09 |  | 0.11 | 3.8 | order 12, 1e-09, rel 1e-13, width of T 1.2e-11 |
+
+**What we read from it.**
+
+- *Finer units and T − T0 keep the enclosure narrow.* From 75 % to the crossing, 29 variables at order 12 end with a width of T of 8.4e-6 K in finer units and 6.3e-6 K with T − T0 as well. In units of the maximum, order 8, it is 8.4e-3 K. With 48 variables in units of the maximum it is 0.29 K at order 4 and 5.0e-4 K at order 8. Order and tolerance matter too: in finer units order 8 with 1e-10 ends at 1.5e-3 K, so with 29 variables most of the gain may come from them and not from the units.
+- *Low orders are cheap per step and wide.* Order 4 with tolerance 1e-10 in units of the maximum is the one bad run: from 45 % the enclosure of T passed 10 K after 102 time units, and the steps had become 30 times shorter.
+- *Orders 8 to 12 cost about the same per time unit*, with an absolute tolerance of 1e-6 to 1e-9 in the finer units. Order 20 costs more.
+- *Other set types and options changed little.* Tripletons, fixed columns and other factors for the reorganization gave the same widths or cost more, in short trials.
+- *Most of the remaining growth comes from the width of the set itself, as far as we can tell.* With 29 variables from 60 %, the narrow set at the beginning collects 7e-10 K of final width per time unit. At that rate the crossing would have 5e-8 K; it has 3.8e-5 K. So the errors of the single steps are not the main part. Wrapping and the width of the Jacobian both can do this, and we did not separate them. We looked at how the set is stored, for 29 variables from 60 %: CAPD never fell back to the unit matrix for its frame. In CAPD's set x + C r0 + B r, new width collected in the part B r until CAPD moved it into C r0. That happened twice, and the width did not jump. The width of T grew from 4e-11 K to 3.8e-5 K in 61 time units. This run crossed, in 1165 CPU s with other processes on the machine.
+
+**A model of the growth.** `capd_frame.py` follows only the frame and the rounding errors, in floating point. It proves nothing. From t = 0 it gives a final width of T of 2.7e-5 K for 48 variables and 2.8e-6 K for 29. From 60 %, where we can compare, CAPD's width was 2 times the model's after 10 time units and about 45 times at the crossing. The model leaves out the widths of the Jacobian and the reorganization of the set.
+
+**The chosen settings from t = 0, 48 variables** (the row with a star). 1875 steps to t = 14.0, 360 CPU s, 0.19 CPU s per step. The step grew from 0.005 to 0.0076 in the first 330 steps and stayed between 0.0075 and 0.0079 after that. The width of T reached 2.1e-12 K and grew about in proportion to time. The load average was 9 to 15 on 4 CPUs, so the process got about half a CPU; the time on the clock will be longer than the CPU time. Between t = 14 and t = 945 we have no measurement for 48 variables with these settings.
+
+### Rules of the counted runs, fixed before they start
+
+- **Tool.** CAPD 6.1.0, the same commit and build as for hydrogen, double precision. Falloff terms below exp(−10^4) are left out, as in the double runs for hydrogen, so CAPD's answer is for that slightly different equation.
+- **Start.** From t = 0 at the exact initial values, both cases. No state from the pilot is used.
+
+| Setting | 48 variables | 29 variables | Why |
+|---|---|---|---|
+| Order | 10 | 12 | Among the cheapest per time unit; these are the settings we measured over long stretches |
+| Absolute tolerance | 1e-7 | 1e-9 | In the finer units. Larger values saved little |
+| Relative tolerance | 1e-13 | 1e-13 | So small that it does not choose the step |
+| Units, first variable | largest amount / 2^10, T − T0 | the same | Narrowest in the pilot |
+| Set type | `C0Rect2Set` | the same | No other type was better |
+| Smallest step | 2^-40 time units | the same | CAPD's default 2^-20 is no limit by the mathematics |
+| Budget | **24 CPU hours** | **12 CPU hours** | Fixed by us before the pilot was closed |
+
+- **Order of the runs.** 48 variables first, then 29, one process.
+- **A run ends** when it crosses; when CAPD throws an exception; when the step reaches the smallest step; when the enclosure of T is wider than 10 K; or when the budget is used up.
+- **The crossing.** Step by step until just before the target, then CAPD's `PoincareMap` from the set reached there. For hydrogen we ran the map from the start; here that would double the cost.
+- **A crash of the machine is not an outcome.** Then the run starts again from the beginning.
+- **No second try with other settings.** If somebody makes one all the same, it is labelled "added later".
+- **The budget is not raised**, however close the run is.
+
+How we will read the outcomes:
+
+| Outcome | What we will write |
+|---|---|
+| It crosses | CAPD handles this case. We give its interval and cost next to ours, and drop the claim that this case needs our method |
+| The budget ends and the enclosure is still narrow | "Did not finish in 24 CPU hours, reached t = ...". Then what the rest would cost, from the measured cost and growth, labelled as an extrapolation. We do not say that CAPD fails |
+| The enclosure grows past 10 K, CAPD throws, or the step gets too small | Where, which variable, how fast, and "with these settings". We are not experts in CAPD and say nothing about CAPD in general |
+
+If CAPD's interval contains ours, that tests the integration only. The equations come from us in both. A CAPD result gets no VERIFIED, because we did not check CAPD's code.
+
+### What we expect
+
+Written before the runs. The steps are the sum over the path of the measured step lengths; where we have no measurement we interpolate.
+
+| | 48 variables | 29 variables |
+|---|---|---|
+| Steps | about 216,000 (200,000 to 260,000) | about 80,000 (75,000 to 90,000) |
+| CPU s per step | 0.19 to 0.21 | 0.10 to 0.13 |
+| CPU hours | about 12 (11 to 15) | about 2.5 (2 to 3.5) |
+| Final width of T, a guess | about 1e-3 K | about 1e-4 K |
+
+The width is a guess: the model's final width times the factor of about 45 seen from 60 %, rounded to a power of ten. It could be wrong by a factor of 10 or more. The model starts from rounding errors only, so it says too little about the first part of the path: at t = 70 CAPD's width with 29 variables is 2.7e-10 K and the model's 1.1e-13 K. We therefore checked in floating point what the measured widths near t = 0, in the middle and at 75 % become at the target, without any further growth from the width of the set. For 48 variables every time unit adds 1e-9 to 2e-9 K, so about 2e-6 K over the whole path. For 29 variables it is 2.3e-8 K per time unit near the start and 4e-9 K at 25 %, so about 1e-5 K. Both are below the guesses in the table; we take the rest to be growth from the width of the set itself, late on the path. The larger widths of 29 variables near the start fit the longer steps there, but we did not test that.
+
+Both estimates of the cost are below the budgets, and both widths are far below 10 K. So we expect both runs to cross.
 
 ## Sources
 
