@@ -40,6 +40,18 @@ def test_programs_are_unchanged():
     assert {name: hashlib.sha256((DIR / name).read_bytes()).hexdigest() for name in UNCHANGED} == UNCHANGED
 
 
+def test_the_report_of_the_reader_is_unchanged_and_the_notes_no_longer_wait_for_it():
+    digest = hashlib.sha256((DIR / "attack.md").read_bytes()).hexdigest()
+    assert digest == "4c3fbac379a13d07cda2873fcb38ffe6433c33ca6ef31b936b4aac91b1f3a8d3"
+    readme = (DIR / "README.md").read_text()
+    assert digest in readme
+    notes = DIR.parents[1] / "notes"
+    for text in (readme, (notes / "fcc-hcp-helium.md").read_text(), (notes / "theorems.md").read_text()):
+        assert "a separate Claude session" in text
+        for pending in ("being read separately", "is going through them", "vouch for them here", "not vouched for here"):
+            assert pending not in text
+
+
 @pytest.mark.parametrize("source", LOGS)
 def test_intervals_come_out_again_and_lie_inside_ours(source, ours):
     assert compare.mismatches(compare.from_log(LOGS[source]), TEXT, ours) == []

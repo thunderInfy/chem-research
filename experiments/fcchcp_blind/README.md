@@ -1,6 +1,6 @@
 # fcc against hcp helium, derived and computed a second time without our answer
 
-**Status: a second derivation of d > 0, up to rounding.** Here d = e(fcc) − e(hcp) per atom, for helium in reduced Hartree-Fock with a local GTH pseudopotential. A language model of another family got the statement of the model and nothing else, chose its own method, and found d in [9.2399, 9.2423] µRy, so hcp is lower. Its proofs are on paper, and a separate reader is going through them; we do not vouch for them here. Its numbers are ordinary floating point, and no rounding error is enclosed. Our own result is in [`fcc-hcp-helium.md`](../../notes/fcc-hcp-helium.md).
+**Status: a second derivation of d > 0, up to rounding.** Here d = e(fcc) − e(hcp) per atom, for helium in reduced Hartree-Fock with a local GTH pseudopotential. A language model of another family got the statement of the model and nothing else, chose its own method, and found d in [9.2399, 9.2423] µRy, so hcp is lower. Its proofs are on paper. They have had two readings, one by us and one by a separate Claude session, which found one gap that can be repaired and no error that changes a number ([below](#a-reading-of-its-proofs)); no person outside the team has read them. Its numbers are ordinary floating point, and no rounding error is enclosed. Our own result is in [`fcc-hcp-helium.md`](../../notes/fcc-hcp-helium.md).
 
     uv run python experiments/fcchcp_blind/compare.py                                     # from its logs, about a second; exit code 1 on a mismatch
     uv run python experiments/fcchcp_blind/compare.py experiments/fcchcp_blind/rerun/log  # from our rerun of its programs
@@ -81,8 +81,43 @@ To run them, with `python3` from our locked environment first on the PATH:
 
     uv run python experiments/fcchcp_blind/planewaves.py DIR --out FILE    # DIR: where run.sh ran; about 2 minutes on a busy machine
 
+## A reading of its proofs
+
+A separate Claude session (claude-opus-5-6, medium effort) read the whole text, with the programs that `reading.md` here leaves out, on 31 December 2026, 11:08 to 11:41 UTC, in a closed folder with that text and `prompt.md`, without this repository and without the web. It was asked to find the error. Its report is [`attack.md`](attack.md), unchanged; the labels in it are the reader's. We have read the proofs too, but keep no separate report of that.
+
+**Nine of the ten steps are sound; one has a gap, which can be repaired, and no number changes.** The trace inequality (step 3) says that X must be invertible and gives no reason. Here A = β − H, D = Y\*AY > 0, Λ holds the positive eigenvalues of A, and X the components of Y along their eigenvectors. The repair:
+
+> D ≤ X\*ΛX with D > 0, so Xc = 0 gives c\*Dc ≤ 0 and hence c = 0; X is square, so it is invertible.
+> X is square because A has EXACTLY n positive eigenvalues: at most n by the gap test (level n+1 at or above β at every k), at least n because D > 0.
+
+With n+1 positive eigenvalues the inequality can fail; the report has an example.
+
+**Recomputed by the reader, with its own code in floats:**
+
+- the gap test, with its own coarser density (harmonics up to 23, not the density s of the text): minima 0.117025 (fcc) and 0.120364 (hcp), against losses between the mesh points of at most 0.0180 and 0.0134;
+- both Ewald sums, to the 16 digits of the text;
+- the sums behind τ, 1.7949·10⁻¹¹ and 2.3536·10⁻¹¹ Ry;
+- energies on finite meshes, up to 8×8×8 for fcc and 8×8×5 for hcp. They support the text's values on those meshes to about 4·10⁻⁹ and 7·10⁻⁹ Ry per cell, and say nothing about widths of 10⁻⁹;
+- the final arithmetic, from the numbers in the text.
+
+**Only read by it, not recomputed:** B0, R, q, ε, the window [−0.34, −0.082] Ry of the Ritz matrix M, and a² for the final trial state. It ran none of the programs. What we have on these:
+
+| | what covers it | what that is worth |
+|---|---|---|
+| all six | our rerun prints the same values | the same programs again, so no independent check |
+| B0, R, q, a² | `compare.py` finds the logged values equal to those in the text, and R, q, a within the allowances | agreement of records; nothing is recomputed |
+| ε, upper end of M | `compare.py` asks ε ≤ 10⁻⁶ and the upper end ≤ −0.08 in the logs | the same; it does not read the lower end of M |
+| M | `planewaves.py`, our own solver, agrees with its Ritz values at 5 random k per crystal | independent, but a sample in floats |
+
+So B0, R, q, ε and a² have not been recomputed by a program that is not its own.
+
+**The sign alone needs far less than the interval.** By the reader's estimate, which we have not redone, errors of 10⁻⁶ Ry per cell in B0 and any proved R(fcc) ≤ 10⁻⁷ Ry², about 1800 times its value, would be enough together with the other tolerances in its table ("What needs interval arithmetic" in [`attack.md`](attack.md)).
+
+The report also lists eleven differences or omissions between the programs and the text, none of which changes a number. For example, `checkgap.py` does not subtract the loss between the mesh points, and no program asserts the constants that the proofs use.
+
 ## Files
 
+- `attack.md`: the report of the reader, byte for byte, sha256 `4c3fbac379a13d07cda2873fcb38ffe6433c33ca6ef31b936b4aac91b1f3a8d3`.
 - `reading.md`: its text. The code of its twelve blocks is left out, because those are the programs and `run.sh` here; the headings are still there. (The whole text has 875 lines, sha256 `d4968bd8e03ad6428b39e46615fc26d2d40dc6277d1791a7801b023386f20d76`.)
 - `prompt.md`: what it was given.
 - `he.py`, `est.py`, `separate.py`, `checks.py`, `gap.py`, `train.py`, `checkgap.py`, `compress.py`, `integ.py`, `density.py`, `audit.py`, `run.sh`: its programs, unchanged. Do not repair or tidy them; a test compares their hashes.
@@ -98,4 +133,4 @@ Its arrays (.npz, hundreds of MB) are not here; `run.sh` makes them again.
 2. The two formulas above, evaluated in fractions from the logged numbers, give the intervals of its text.
 3. Those intervals, and that of d, lie inside ours. Ours are read from our records through `experiments/fcchcp/decide.py`.
 
-[`tests/test_fcchcp_blind.py`](../../tests/test_fcchcp_blind.py) runs this on both logs and checks that an altered number is noticed. It checks arithmetic and agreement, not its proofs.
+[`tests/test_fcchcp_blind.py`](../../tests/test_fcchcp_blind.py) runs this on both logs and checks that an altered number is noticed; it also compares the hash of `attack.md`. It checks arithmetic and agreement, not its proofs.
