@@ -40,6 +40,7 @@ They differ between programs. An internal error is an exception that the program
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
+| `vign1/reduction_error.py` | VERIFIED or REFUTED | UNKNOWN; crash | the two texts do not fit together or are not outputs of `check_frame.py`; a file cannot be read; wrong usage | |
 | `chemcert.twoel.he_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
@@ -49,7 +50,7 @@ They differ between programs. An internal error is an exception that the program
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1` that check a certificate, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -89,6 +90,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
+| [Ignition delay with reactions left out](#ignition-delay-with-reactions-left-out) | verdict | `vign1/reduction_error.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
 | [Two lowest levels of HeH2+](#two-lowest-levels-of-heh2) | interval | `chemcert.twoel.heh2plus_check` |
@@ -638,6 +640,22 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Open:** the names of the input files are printed as they are (`describe_inputs` in `check.py`), so a file name with a line break can add an output line that starts with VERIFIED.
 - **Assumptions:** as in the block [boxes](#ignition-delay-boxes), but the files are as printed only up to the factors. The family and δ are printed with the verdict.
 - **Not printed:** what δ does not cover. A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
+
+### Ignition delay with reactions left out
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** |d| ≤ 1e-3 for d = (tau_reduced − tau_full) / tau_full. tau_full is the ignition delay of the block [moving frame](#ignition-delay-moving-frame) for the two files as printed, tau_reduced the delay for the same files without the reactions that a stated rule leaves out, with the same mixture, T0, pressure and rise.
+- **Answer:** VERIFIED, REFUTED or UNKNOWN, with an interval of d. REFUTED means that |d| is above 1e-3 on the whole interval. We have three cases, all for one methane mixture and GRI-Mech 3.0 with 120 of 325 reactions left out: REFUTED at 1500 K and 1 atm, REFUTED at 1500 K and 10 atm, VERIFIED at 1800 K and 1 atm ([table](reduction-error.md#4-certificates-and-verdicts)).
+- **What it does not say:** It compares two models. It does not say that either is close to real methane, or that a mechanism is good or bad. It says nothing about other temperatures, pressures or mixtures, nor which of the reactions left out causes the change.
+- **Program:** `experiments/vign1/reduction_error.py`; [commands](validated-ignition.md#8-commands)
+- **Our files:** `experiments/vign1/reduction_error.py`, `src/chemcert/__init__.py`, `src/chemcert/outward.py`
+- **Search, not trusted:** none of its own. The two certificates come from `experiments/vign1/certify.py`.
+- **Outside packages:** `python-flint`
+- **Rests on:** two outputs of `check_frame.py`, which this program reads as text. It opens no certificate and no mechanism, and it cannot see whether a text was changed or made up. So the verdict also needs every file in the block [moving frame](#ignition-delay-moving-frame), and the two outputs have to be real. The program only checks that both say VERIFIED, that problem and input files are the same, and that reactions are left out in the first and not in the second. The six outputs that we used are in the [records](../experiments/vign1/records/README.md).
+- **Proof:** [reduction-error.md, section 2](reduction-error.md#2-from-two-delays-to-d).
+- **Read by:** us only. We computed the three intervals again from the exact fractions with a few lines of other code; the ends and the verdicts agree.
+- **Assumptions:** those of the block [moving frame](#ignition-delay-moving-frame), and that the two texts are outputs of that checker. The last lines of the output name them.
+- **Not printed:** how the two texts were made. The threshold 1e-3 is fixed in the program; the three cases were fixed before the runs, and case 1 was not blind ([section 1](reduction-error.md#1-the-claim-fixed-before-the-run)).
 
 ### Ground state of a two-electron atom
 

@@ -29,6 +29,7 @@ about 1.5e4 there.
 These are statements about a model: a mechanism, its thermo data and an ideal reactor. They say nothing about how long real
 hydrogen or methane takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than these widths.
 One interval for all mechanisms with rates within a small factor of the printed ones: [ignition-family.md](ignition-family.md).
+How far the delay moves when 120 of the 325 reactions of GRI-Mech 3.0 are left out, with four more methane certificates: [reduction-error.md](reduction-error.md).
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
 [tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py),
@@ -691,15 +692,16 @@ We found no published run of a validated integrator on a combustion mechanism, s
 | Hydrogen/air at 1 atm, one mechanism, one NASA range | **Go** at the two temperatures tried | Proved intervals at 1100 and 1200 K, checked in 12 s. No other mechanism of this size was tried |
 | Methane with bound b) and our explicit Taylor code | **No-go** on cost | Growth 1.8e33 against 354, floating point; about 40 digits and 26 CPU days estimated. Bound b) with a collocation solution at a tolerance of about 1e-40 was not tried |
 | Methane with bound c) | **Go**: proved for one mixture and temperature at two pressures, 1 and 10 atm | Certificates accepted by `check_frame.py` in 73 and 66 CPU minutes: at 1 atm after a repair of how it proposes w, at 10 atm on the first run with nothing changed |
+| Methane with bound c), other cases | **Go**: the whole mechanism at 1800 K and 1 atm, and the mechanism without 120 reactions at 1500 K (1 and 10 atm) and at 1800 K (1 atm) | Certificates accepted by `check_frame.py` in 22 to 47 CPU minutes ([reduction-error.md](reduction-error.md#4-certificates-and-verdicts)) |
 
-- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top. For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
+- **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top; and the four methane intervals of [reduction-error.md](reduction-error.md#4-certificates-and-verdicts). For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
 - **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0 (on the path, f at two more states with every species, and each of the 325 reactions alone at three temperatures), the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
-- **Measured without proof:** the delay of the reduced methane mechanism, the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
+- **Measured without proof:** the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.
 - **Conjectured:** nothing here. An earlier version conjectured that such a checker would close for methane at a similar cost; it does.
 
-For hydrogen one mechanism, one mixture, one pressure and two temperatures were tried, for methane one mechanism, one mixture, one temperature and two pressures. Two cases do not show that it works for others. Near the explosion limits the growth can be much larger, and we have not looked.
+For hydrogen one mechanism, one mixture, one pressure and two temperatures were tried, for methane one mixture and one mechanism, whole and with 120 reactions left out, at 1500 K with two pressures and at 1800 K with one. These few cases do not show that it works for others. Near the explosion limits the growth can be much larger, and we have not looked.
 
 ## 8. Commands
 
@@ -714,6 +716,12 @@ For hydrogen one mechanism, one mixture, one pressure and two temperatures were 
     uv run python experiments/vign1/check_frame.py out/gri30.json cache/grimech30.dat cache/thermo30.dat --jobs 2    # 78 CPU minutes
     uv run python experiments/vign1/certify.py gri30-10atm out/gri30-10atm.json    # 107 CPU minutes, 21.48 MB
     uv run python experiments/vign1/check_frame.py out/gri30-10atm.json cache/grimech30.dat cache/thermo30.dat --jobs 2    # 66 CPU minutes
+    uv run python experiments/vign1/certify.py gri30-1800K out/gri30-1800K.json    # 68 CPU minutes, 20.73 MB
+    uv run python experiments/vign1/check_frame.py out/gri30-1800K.json cache/grimech30.dat cache/thermo30.dat    # 47 CPU minutes
+    uv run python experiments/vign1/certify.py gri30-c2 out/gri30-c2.json    # reduced; also gri30-c2-10atm, gri30-c2-1800K; 57, 44, 32 CPU minutes
+    uv run python experiments/vign1/check_frame.py out/gri30-c2.json cache/grimech30.dat cache/thermo30.dat    # the same for the other two; 40, 31, 22 CPU minutes
+    uv run python experiments/vign1/reduction_error.py REDUCED.txt FULL.txt    # two outputs of check_frame.py; seconds
+    uv run python experiments/vign1/reduction_run.py    # these four certificates, their checks and the three verdicts, one after the other
     uv run python experiments/vign1/closing.py gri30-10atm    # 3 minutes after certify.py, whose stored results it reads
     uv run python experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
     uv run python experiments/vign1/attack_cantera.py out/gri30.json    # f and J against Cantera; without a file: hydrogen
