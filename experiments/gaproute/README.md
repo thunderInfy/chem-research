@@ -84,7 +84,10 @@ functional. With any of these switches the program prints "nothing is proved" an
 
 The table is a sample. Three of its errors pass the checker, and there are others: a wrong constant in V, in the tail or in the density would be
 an error of the program too, which no certificate can show. The tests compare the potential, the energy of one trial state per crystal, the
-convolutions, the Gram matrices and the tail with other code, on small inputs. What remains is reading.
+convolutions, the Gram matrices and the tail with other code, on small inputs. For the potential, the Coulomb factor and the tail there is
+also a comparison at every reciprocal vector of the full certificates, with a program written from definition (C) without our code
+([`experiments/gaproute_operator`](../gaproute_operator/README.md)): they agree. It does not cover an error in (C) or in the two crystal
+settings, which both programs share, nor what `check.py` does with the numbers. What remains is reading.
 
 ## What is still trusted
 
@@ -166,7 +169,8 @@ the small ones and the notes, and could run them. Its report is `attack2.md`. It
   `core.py` and the same density. With the density of the checker too, its value is above that energy by at most 2.5e-13 Ry.
 
 It did not compute the ground energies, and did not check the infinite-dimensional proofs, the tiling of the zone, the tail of the potential,
-the ion energies or d. It did not audit NumPy, BLAS or FLINT, and did not run the tests of this repository.
+the ion energies or d. It did not audit NumPy, BLAS or FLINT, and did not run the tests of this repository. The potential at the other
+vectors, and the tail, were compared later with another program ([`experiments/gaproute_operator`](../gaproute_operator/README.md)).
 
 | finding | what was done |
 |---|---|
