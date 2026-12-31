@@ -26,35 +26,34 @@
     "per": "primitive cell",
     "omits": ["ewald", "psp_g0"],
     "printed": "[-2.81189987, -2.81131410]",
-    "source": "the exact ends that the checker printed, experiments/rhfnband/runs/hcp-21-21-13/output.txt"
+    "source": "the exact ends that the checker printed, experiments/rhfnband/runs/hcp-21-21-13-one-run/output.txt"
   },
   "assumptions": [
     "the energy is the infimum over states with the period of the lattice, per primitive cell, in the limit of the full zone",
     "the proofs in notes/nband-zone.md, section 11.2: on paper, read by language models, not refereed by a person and not formally verified",
-    "python-flint, numpy's integer arithmetic and Python; the log, which the last sum of the checker trusts"
+    "python-flint, numpy's integer arithmetic and Python; no result was taken from an existing log, all 338 were computed in this one run"
   ],
   "certificate": {
     "path": "experiments/rhfnband/runs/hcp-21-21-13/hcp.json",
     "sha256": "028f3e66d66e46efdf4501839399f34f12a630cd1541be93908b642c542f18fa"
   },
   "log": {
-    "sha256": "56cf5842ad65c3bcc5f9285d8caab4d6ea58b9be654b2ea6a8dfdde8cea38ddc",
-    "bytes": 28274335,
+    "sha256": "615a03dde7b78203d5e4676e44a4d74380da965becc19e24b1c9cf8dbb128a93",
+    "bytes": 28274504,
     "available": "not in the repository because of its size, so a reader cannot check this hash; a new run writes a new log"
   },
   "commit": {
-    "run": "d435edb56639318d24c1841c9027bf0724cefe47",
-    "public": "d435edb56639318d24c1841c9027bf0724cefe47",
-    "note": "the run used this commit"
+    "run": "632903247e86033e2de773651d7db50d6b40f269",
+    "public": "632903247e86033e2de773651d7db50d6b40f269",
+    "note": "the sources at this commit give the key that the run printed; the record of the run names its files by sha256, not by a commit"
   },
   "recompute": {
     "commands": [
       "git clone https://github.com/thunderInfy/chem-research",
       "cd chem-research",
-      "cp experiments/rhfnband/runs/hcp-21-21-13/hcp.json hcp.json",
-      "git checkout d435edb56639318d24c1841c9027bf0724cefe47",
-      "uv run python experiments/rhfnband/check.py hcp.json --rho experiments/rhfhcp/rho.json --log new.log --jobs 2"
+      "git checkout 632903247e86033e2de773651d7db50d6b40f269",
+      "uv run python experiments/rhfnband/check.py experiments/rhfnband/runs/hcp-21-21-13/hcp.json --rho experiments/rhfhcp/rho.json --log new.log --jobs 1"
     ],
-    "cost": "about 4.4 CPU hours"
+    "cost": "about 4.3 CPU hours"
   }
 }

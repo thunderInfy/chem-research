@@ -46,7 +46,7 @@ KNOWN = {  # SHA-256 of the files of each record
      "66eb61f40e44164a0bd14e6364ff3d9c8c4379e110681e99e5c87ad81c3fbd3d"),
     ("4af69ca0c80dd6594a0dac2064fdde903c2f67c9144a5b5dc4fb86b4ca4a2ee4",
      "028f3e66d66e46efdf4501839399f34f12a630cd1541be93908b642c542f18fa",
-     "6c42012243ab488a8cd44c0fa5f2c4d969ac0517a9122063ed438142a34f7fd0"),
+     "5bda479d07e97ccdc2a640a34c88016f9ae453ef78f41d94f6d5ae57536631f0"),
 }
 ATOMS = {"fcc": 1, "hcp": 2}                                                             # in the primitive cell
 SHAPE = {"fcc": (ion_balls.FCC_A2, None), "hcp": (ion_balls.HCP_A2, ion_balls.HCP_C2)}   # a^2 in bohr^2, (c/a)^2

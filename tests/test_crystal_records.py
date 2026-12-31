@@ -18,9 +18,10 @@ from chemcert import ewald
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = Path(chemcert.__file__).parent / "crystals"
 RECORDS = {name: json.loads((FOLDER / f"helium-{name}.json").read_text()) for name in ("fcc", "hcp")}
-PUBLIC = {"fcc": "e6a83421cee35416c066ef943e3294d35556a7f9", "hcp": "d435edb56639318d24c1841c9027bf0724cefe47"}
+PUBLIC = {"fcc": "e6a83421cee35416c066ef943e3294d35556a7f9", "hcp": "632903247e86033e2de773651d7db50d6b40f269"}
 RAN = {**PUBLIC, "fcc": "1521b0d1872212a3293c3de3d57432a3f02c69ac"}  # the note has the first seven digits
-RUN = "experiments/rhfnband/runs/hcp-21-21-13/"
+RUN = "experiments/rhfnband/runs/hcp-21-21-13-one-run/"
+CERTIFICATE = "experiments/rhfnband/runs/hcp-21-21-13/hcp.json"  # the run used the certificate of the older run
 
 
 @cache
@@ -52,7 +53,7 @@ def expected_model(kind):
         geometry = {"type": "fcc", "a_squared_bohr2": Fr(psp.A_HE)**2}
     else:
         ratio = 1 / loader().get("crystal").hcp().A[2][2]
-        assert json.loads(text(RUN + "hcp.json"))["model"] == "hcp-helium"
+        assert json.loads(text(CERTIFICATE))["model"] == "hcp-helium"
         geometry = {"type": "hcp", "a_squared_bohr2": loader().get("rhfhcp/kpoint.py").A2, "c2_over_a2": ratio}
     return {
         "theory": {"method": "reduced Hartree-Fock", "exchange_correlation": "none", "nuclei": "clamped", "temperature_kelvin": 0, "basis": "complete"},
@@ -82,8 +83,9 @@ def printed(kind):
     (low, high), = re.findall(r"exactly: \[(-?\d+/\d+), (-?\d+/\d+)\]", output)
     (below, above), = re.findall(r"PROVEN, given the assumptions above: (\S+) <= E <= (\S+) Ry per cell", output)
     size = re.search(r"It has ([\d ]+) bytes and the sha256\s+`([0-9a-f]{64})`", readme)
-    assert digest(RUN + "hcp.json") in provenance and digest("experiments/rhfhcp/rho.json") in provenance
-    return Fr(low), Fr(high), f"[{below}, {above}]", int(size[1].replace(" ", "")), size[2], re.search(r"commit (\w+)", provenance)[1]
+    assert digest(CERTIFICATE) in provenance and digest("experiments/rhfhcp/rho.json") in provenance
+    commit = re.search(r"The sources at commit (\w+) of the main branch give this key", readme)[1]
+    return Fr(low), Fr(high), f"[{below}, {above}]", int(size[1].replace(" ", "")), size[2], commit
 
 
 def tie(kind, record):
@@ -95,13 +97,14 @@ def tie(kind, record):
     assert (Fr(interval["lower"]), Fr(interval["upper"]), interval["printed"]) == (low, high, decimals)
     assert (interval["unit"], interval["per"], interval["omits"]) == ("Ry", "primitive cell", ["ewald", "psp_g0"])
     assert record["certificate"]["sha256"] == digest(record["certificate"]["path"])
-    assert record["certificate"]["path"] == {"fcc": "experiments/rhfpsp/certificates/helium-40.json", "hcp": RUN + "hcp.json"}[kind]
+    assert record["certificate"]["path"] == {"fcc": "experiments/rhfpsp/certificates/helium-40.json", "hcp": CERTIFICATE}[kind]
     assert (record["log"]["bytes"], record["log"]["sha256"]) == (size, log) and "not in the repository" in record["log"]["available"]
     assert (record["commit"]["run"], record["commit"]["public"]) == (RAN[kind], PUBLIC[kind]) and RAN[kind].startswith(commit)
     commands = record["recompute"]["commands"]
     assert f"git checkout {PUBLIC[kind]}" in commands
     if kind == "hcp":
-        assert commands[-1] in text(RUN + "README.md") and f"cp {RUN}hcp.json hcp.json" in commands
+        assert commands[-1] in text(RUN + "README.md") and CERTIFICATE in commands[-1]
+        assert interval["source"].endswith(f" {RUN}output.txt")
     else:
         assert commands[-1].replace("new.log", "LOG") in text("notes/rhf-local-psp.md")
 
@@ -120,9 +123,9 @@ def test_interval_is_closed_and_has_its_decimals(kind):
 
 @pytest.mark.parametrize("kind", RECORDS)
 def test_public_commit_has_the_files(kind):
-    """A reader checks out the public commit: its checker files and certificate must be those of today (fcc) or its density (hcp)."""
+    """A reader checks out the public commit: its checker files and certificate must be those of today (fcc) or its density and certificate (hcp)."""
     paths = {"fcc": ["experiments/rhfpsp/check.py", "experiments/rhfpsp/kpoint.py", RECORDS["fcc"]["certificate"]["path"]],
-             "hcp": ["experiments/rhfhcp/rho.json"]}[kind]
+             "hcp": ["experiments/rhfhcp/rho.json", CERTIFICATE]}[kind]
     for path in paths:
         shown = subprocess.run(["git", "show", f"{PUBLIC[kind]}:{path}"], cwd=ROOT, capture_output=True)
         if shown.returncode:
