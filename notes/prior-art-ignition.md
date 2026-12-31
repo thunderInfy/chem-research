@@ -101,7 +101,7 @@ and throws "possible nontransversal return to the section" if the flow might not
 
 ### Results
 
-**CAPD reached the crossing in all four double precision runs we finished, and each interval contains ours. The three runs with 100 bits did not fit into the time of these rules; one of them is going on with a larger budget, see below.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
+**CAPD reached the crossing in all four double precision runs we finished, and each interval contains ours. The three runs with 100 bits did not fit into the time of these rules. One of them, started again later with a larger budget, crossed too, see below.** Proved by CAPD, assuming that CAPD and our export are right. We did not check CAPD's code, so we give it no VERIFIED.
 
 Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 
@@ -117,11 +117,13 @@ Ours, for comparison: [7.8290331879886e-05, 7.8290331879888e-05] s.
 
 **What is missing.** (Written on 2026-12-30.) The runs with 100 bits did not fit into our time, on a machine shared with other work. CAPD did not fail in them: order 30 was in its first steps, all accepted, when we stopped it. A step cost about 2 CPU s. If order 30 needs at least as many steps as in double precision, one pass takes 500 CPU s or more. The tolerance is 1e-33 instead of 1e-18, so we expect about three times as many steps, and then the two passes come near the limit of 60 CPU minutes (an estimate). We therefore chose the seventh run as the best of the three finished runs, not of six as the rule says. A 100-bit run that crossed would probably have been narrower.
 
-**Added later, with a larger budget: 100 bits, order 30.** On 2026-12-30, after the results above were known, we started this configuration again with 180 CPU minutes instead of 60 and the same settings otherwise. The crossing is computed from the set reached just before it, not from the start, which saves the second pass. So this run is outside the rules above, whatever comes out. On 2026-12-31 at 00:44 UTC it was still running: step 400, t = 75.0 units of 2^-20 s of about 82, 866 CPU s, enclosure of T 3.2e-23 K wide. Nothing has gone wrong in it.
+**Added later, with a larger budget: 100 bits, order 30.** On 2026-12-30, after the results above were known, we started this configuration again with 180 CPU minutes instead of 60 and the same settings otherwise. The crossing is computed from the set reached just before it, not from the start, which saves the second pass. So this run is outside the rules above, whatever comes out.
+
+It crossed on 2026-12-31: 639 steps in 1383 CPU s, 2.2 per step, and 69 CPU s for the crossing, so 24 of the 180 CPU minutes. The interval is [7.82903318798869796546422468e-05, 7.82903318798869796546422509e-05] s, 4.0e-30 s wide. At the last step before the crossing the enclosure of T was 7.7e-22 K wide. This run keeps every falloff term, so it is for the same equation as ours. Our certificate gives [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s, 1.6e-26 s wide, in about 70 CPU s; CAPD's interval lies inside it. We did not try to make ours as narrow as possible, so the widths do not compare the two methods.
 
 **Skipped.** The rules above may have called for the rescaled seventh run with 100 bits. We did not make it and do not plan to, nor the 100-bit runs with orders 20 and 40.
 
-So CAPD has crossed only for the slightly different equation, with the falloff terms below exp(−10^4) left out, and its intervals are for that one.
+So the four runs of these rules are for the slightly different equation, with the falloff terms below exp(−10^4) left out. Only the 100-bit run added later is for the full equation.
 
 Ends are rounded outward. The steps are those of the logged run, which goes on to the first step end above the target. None of the four finished runs threw an exception or came near the limit of 60 CPU minutes. Widths of the enclosures at the end of the logged run:
 
@@ -179,7 +181,7 @@ We did not try VNODE-LP, our second choice. It takes a C++ template, needs an in
 
 ## CAPD on methane
 
-**Nothing is decided yet.** This section has a pilot, the rules of two counted runs, and what we expect from them. The rules, the table and the expectation were committed on 2026-12-31 before the first counted run started. The result will be added below; the rules will not change.
+**Nothing is decided yet.** This section has a pilot, the rules of two counted runs, and what we expect from them. The rules, the table and the expectation were committed on 2026-12-31 before the first counted run started. The result will be added below; the rules will not change. The first run has been going since 2026-12-31 01:47 UTC ([state](#state-of-the-counted-runs)).
 
 Why we do this: for hydrogen CAPD is about as cheap as our method, and for methane we had only an estimate. If CAPD does methane too, we drop the claim that methane needs our method, and keep the certified delay.
 
@@ -327,6 +329,29 @@ Written before the runs. The steps are the sum over the path of the measured ste
 The width is a guess: the model's final width times the factor of about 45 seen from 60 %, rounded to a power of ten. It could be wrong by a factor of 10 or more. The model starts from rounding errors only, so it says too little about the first part of the path: at t = 70 CAPD's width with 29 variables is 2.7e-10 K and the model's 1.1e-13 K. We therefore checked in floating point what the measured widths near t = 0, in the middle and at 75 % become at the target, without any further growth from the width of the set. For 48 variables every time unit adds 1e-9 to 2e-9 K, so about 2e-6 K over the whole path. For 29 variables it is 2.3e-8 K per time unit near the start and 4e-9 K at 25 %, so about 1e-5 K. Both are below the guesses in the table; we take the rest to be growth from the width of the set itself, late on the path. The larger widths of 29 variables near the start fit the longer steps there, but we did not test that.
 
 Both estimates of the cost are below the budgets, and both widths are far below 10 K. So we expect both runs to cross.
+
+### State of the counted runs
+
+**Running since 2026-12-31 01:47:15 UTC, 48 variables first.** There is no result yet. The run with 29 variables starts by itself when the first one ends. The rules and the expectation above were committed before the start and have not been changed since.
+
+    nice -n 10 bash capd_long.sh gri30-final gri30-c2-final counted
+
+`capd_long.sh` is a copy of [the script in the repo](../experiments/vign1/capd_long.sh). The two programs are builds of `capd_run.cpp` with the headers from
+
+    uv run python experiments/vign1/capd_export.py MODEL.h --case gri30 --scaled --finer 10 --shared --from-start
+
+and the same with `--case gri30-c2`. Their SHA-256:
+
+| Program | SHA-256 |
+|---|---|
+| `gri30-final` | aa62a4139a208bc4bf57cdf388acfb8c8da31bbcbafa35221f86c5e7864bb44c |
+| `gri30-c2-final` | 9b5cc3271102010255cb6ce79d8bff80a108cb8bf1578aa74a6ac9ca28f36d0a |
+
+The logs are `counted/gri30.log` and `counted/gri30-c2.log`, outside the repo. They have a line every 100 steps and end with the reason for the end and the exit code. To read one:
+
+    uv run python experiments/vign1/capd_compare.py log counted/gri30.log --case gri30 --scaled --finer 10 --from-start --all
+
+At 01:57 UTC the first run was at step 800, t = 5.7 of about 1153.6 time units, with 171 CPU s used, steps of 0.0078 units and an enclosure of T 8.3e-13 K wide. This is the same as in the pilot run with these settings. The machine is shared (load average about 9 on 4 CPUs at the start), so the run gets less than one CPU and will take longer on the clock than in CPU time.
 
 ## Sources
 
