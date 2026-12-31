@@ -3,6 +3,7 @@ here is an enclosure.
 
     uv run python experiments/argon_float/frame.py columns LABEL K TOP STEPS        snapshots and columns, to scratch-argon/
     uv run python experiments/argon_float/frame.py R LABEL K TOP STEPS POINTS RS DEGREES   the residual integral R, all waves counted
+    uv run python experiments/argon_float/frame.py density LABEL K TOP STEPS POINTS R DEGREES SIGMA   its density against that of run SIGMA
 
 LABEL: a run of scf.py, which gives the density and v. K: the sphere of the columns. TOP: columns kept. STEPS: STEPS + 1 Lobatto points
 per axis of every wedge carry a snapshot. POINTS: Gauss points per axis for the integrals. RS: 100,160,..; DEGREES: exact (the frames of
@@ -99,6 +100,18 @@ class Columns(fl.Columns):
         return {"r": r, "degrees": degrees or "exact", "Gauss points per axis": points, "R": R / total, "R inside": inside / total,
                 "q": q / total, "eps": eps, "top": top, "bottom": low, "B0": B / total - half, "CPU s": round(time.process_time() - begin)}
 
+    def density(self, r, degrees, points, sigma):
+        """0.5 || sigma - s ||_h^2 for s the density of the trial state C (2 - S) C*, integrated with the Gauss points, and sigma of a run."""
+        x, weight = fl.gauss(points)
+        total = volume = 0.0
+        for k, density, frames in self.frames(r, degrees, x):
+            for t, C in zip(weight * density, frames):
+                e, V = np.linalg.eigh(2 * np.eye(self.c.N) - C.T @ C)
+                total, volume = total + t * self.s.density(self.U[:, :r] @ (C @ V * e**0.5)), volume + t
+        F = np.zeros(self.c.shape)
+        F.ravel()[self.c.index(self.s.nv)] = total[fl.at(self.s.box["near"][0], self.s.nv)] / volume
+        return 0.5 * self.c.dual2(self.c.symmetrise(F) - scf.load(sigma, False).rho)
+
 
 def main(words):
     what, label, K, top, steps, *rest = words
@@ -107,6 +120,10 @@ def main(words):
         n = np.arange(20, len(f.sigma), 20)
         scf.save("columns", f"{label}, K = {K}, steps {steps}", {"snapshots": f.snapshots, "singular values": dict(zip(map(str, n), f.sigma[n]))})
         return
+    if what == "density":
+        points, r, d, sigma = rest
+        value = f.density(int(r), None if d == "exact" else tuple(map(int, d.split("-"))), int(points), sigma)
+        return scf.save("frame density", f"{label}, K = {K}, steps {steps}, r = {r}, {d}, {points} points", {"sigma": sigma, "density term": value})
     points, ranks, degrees = int(rest[0]), [int(x) for x in rest[1].split(",")], rest[2].split(",")
     for r in ranks:
         for d in degrees:
