@@ -91,6 +91,8 @@ The upper end needs neither (H1) nor the sign in (H3).
 
 No property of the crystal is used beyond v_{GT} = χ(G)v_G, which the checker tests for the rounded integers v_G, every G and every T. For fcc χ = 1 for the 48 matrices of the cube group. For hcp the point group has 24 elements; 12 have χ = 1 and 12 have χ(G) = (−1)^{g₃}, the factor of a glide or screw by half the height c. Reason: T maps the pair ±(⅓,⅔,¼) to itself, or to itself moved by (0,0,½), modulo integers.
 
+For hcp there are stars, g₁−g₂ divisible by 3 and g₃ odd, where V_G = 0 because of the places of the atoms, but where no symmetry forbids a density: s_G and v_G are not 0 there. So the signs on a star are taken from χ, not from the structure factor. A star is set to 0 only if two operations with different signs map a vector to the same place.
+
 By convexity nothing is lost, but we do not need that: the levels are equal by the lemma, and the trial state is *defined* on the other wedges by the lemma, so ⨍ over B is the weighted mean over the wedges, and the density is the mean over T of χ(G)σ_{GT}, with σ the mean over the wedges.
 
 **Lemma 4 (fcc).** In units 2π/7.4 the zone is |x|,|y|,|z| ≤ 1, |x|+|y|+|z| ≤ 3/2. The part with x ≥ y ≥ z ≥ 0 is the union of the tetrahedra O L K W, O L U W, O X U W with X = (1,0,0), W = (1,½,0), L = (½,½,½), K = (¾,¾,0), U = (1,¼,¼). Their shares of the volume are 3/8, 3/8, 1/4.
@@ -140,7 +142,8 @@ All functions of k are polynomials in the cube coordinates. If c has degrees (m�
 | v_G from V_G + h_G s_G | balls; rounded to 2⁻⁵⁶; one value per star, copied with χ | in τ: number of G times 2⁻⁵⁷, about 1e−12, plus the tail of V beyond Q, about 2e−11 |
 | symmetry of v, s | integers | none |
 | v∗𝒰, v∗v, b∗b | product of two big integers (Kronecker substitution) | none |
-| v∗𝒰 rounded to 2⁻⁶⁰ | ball of radius ω = 2⁻⁶¹√(number of G) in ℓ² for each column | about 5e−16 in each Gram entry with v∗𝒰, 1e−14 in R |
+| columns 𝒰 | integers times 2^{e_j}·2⁻³⁴, e_j ≥ 0 chosen for each column (fewer bits where the state uses it less) | none: these rounded numbers are 𝒰 |
+| v∗𝒰 rounded to 2⁻⁵⁸ | ball of radius ω = 2⁻⁵⁹√(number of G) in ℓ² for each column | about 2e−15 in each Gram entry with v∗𝒰, 1e−14 in R |
 | Gram matrices | integers | none |
 | κ = \|G\|²/integer, π, square roots, cosines | balls, 128 bits or more | below 1e−30 |
 | Gauss nodes and weights, polynomials | balls | below 1e−25 |
@@ -155,4 +158,4 @@ All functions of k are polynomials in the cube coordinates. If c has degrees (m�
 
 each, because a shift has norm one and the trace norm of an r × r matrix is at most √r times its Frobenius norm. This changes ‖·‖_h by at most c_K η.
 
-**The tail.** For |G| > Q sums of |V_G| are taken over all lattice points up to a second radius, and beyond it by the number of lattice points in shells, at most the volume of the shell widened by the diameter of a cell, divided by the volume of a cell.
+**The tail.** For |G| > Q sums of |V_G| are taken over all lattice points up to a second radius, and beyond it by the number of lattice points in shells, at most the volume of the shell widened by the diameter of a cell, divided by the volume of a cell. The shells are r+j ≤ |G| < r+j+1, j = 0, 1, …, with r ≥ 45. The bound of a shell is (number of points with |G| < r+j+1) × (largest |V_G|), where the exponential is taken at the inner and the polynomial at the outer radius. From one shell to the next the exponential falls by e^{−(2r+1)·0.02} ≤ e^{−1.82} < 0.17 and the other factors grow by less than (47/46)³(47/46)² < 1.12 (the term 1/|G|² falls), so the ratio is below ½ and the sum over all shells is at most twice the first.
