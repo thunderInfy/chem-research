@@ -468,10 +468,10 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 ### Lower bound of the energy of the fcc helium model
 
 - **Names in the code:** `fcclower/1`
-- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the fcc helium model with a published local pseudopotential, over all states of the infinite crystal with one electron pair per cell, is at least L. The Ewald energy and the G → 0 constant are left out.
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the fcc helium model with a published local pseudopotential, over states with the period of the lattice and one electron pair per cell, is at least L. The Ewald energy and the G → 0 constant are left out.
 - **Answer:** PROVEN with L, or UNKNOWN. If the certificate claims an E_low, also VERIFIED or UNKNOWN for it. It never says REFUTED, since a lower bound alone refutes no lower bound.
 - **What it does not say:** nothing about how close L is to the energy: that needs an upper bound, from another program. It is not the energy of solid helium and is not to be compared with experiment.
-- **Program:** `experiments/fcclower/check.py`; [the checker and the certificate](fcc-lower-strip.md#4-the-checker-and-the-certificate)
+- **Program:** `experiments/fcclower/check.py`; [the checker and the certificate](fcc-lower-strip.md#4-the-checker-and-the-certificate), [the run](fcc-lower-strip.md#7-the-run-the-lower-end-certified)
 - **Our files:** `experiments/fcclower/check.py`, `experiments/rhfpsp/check.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`, `experiments/rhf3k/check.py`, `experiments/rhf3/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
 - **Can be loaded, not trusted:** `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/make.py`; only float functions of the estimate load them
 - **Search, not trusted:** `experiments/fcclower/make.py`
@@ -480,7 +480,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Proof:** fcc-lower-strip.md, [section 2](fcc-lower-strip.md#2-from-the-exact-energy-to-l) and [section 3](fcc-lower-strip.md#3-the-hypotheses-of-the-lemma-for-n--1-and-a-local-potential), with the lemma of [direct-strip.md](direct-strip.md) and the notes of the two blocks above.
 - **Read by:** the lemma of direct-strip.md has had two readers, us and a second engine. Nobody but their author has read the chain in fcc-lower-strip.md and this program. No person outside the team has read any of it.
 - **Assumptions:** the constant `ASSUMES` of `experiments/rhfpsp/check.py`, printed by the program. The main ones: no exchange or correlation, a pseudopotential fitted for LDA, one atom per fixed fcc cell.
-- **Not printed:** that the log is trusted; the head of the program says it. The hashes of the program files in the log leave out `src/chemcert/outward.py`, as in the block above.
+- **Not printed:** that the log is trusted; the head of the program says it. That head also says "over all states of the infinite crystal", which is too strong: the proof is for states with the period of the lattice, as the printed line "assumes:" says. The hashes of the program files in the log leave out `src/chemcert/outward.py`, as in the block above.
 
 ### Lowest level of the fcc helium model at one k-point
 

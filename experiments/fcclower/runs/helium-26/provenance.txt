@@ -1,0 +1,16 @@
+started 2026-12-31T00:34:46Z
+ended 2026-12-31T03:33:59Z, exit 0
+The run was not interrupted. Its log already had the 8 rows of the pilot (2 kinetic tasks, 6 orbits), made before with the same key; it did not compute them again.
+key 355eda9e5cb41601453b3c9dd8f64f9587101e1a8ad7aa9697b6303a95553c3c
+The checker and the certificate are those of commit 074b2f4. All files below had these hashes when the run had ended.
+
+0c2a8555e5d99399a9112b5a08ff18c19cd52b929daa91c935379ac88e41982f  experiments/fcclower/certificates/helium-26.json
+59ec1422370014d556e32b485e6fb99167903ce52d30726437d9b9be56199c60  experiments/fcclower/check.py
+e1487929033f94a08eecaab9b1458869550cf666ea1f3bee1039f9162ca97f11  experiments/rhfpsp/check.py
+cd754d4df9e85f29ca943a19a6fb46ec3a3496090923139468a2ebdd6e6c0666  experiments/rhfpsp/kpoint.py
+f215bc0999d57b543c18c355648fdb8d29487340d7164deed49c7b76f78f533d  experiments/rhfpsp/estimate.py
+3ee144b0d1c7112c95bff8b72871ac3949921b539c407a61bcc88b69df6d7e68  experiments/rhf3k/check.py
+a71802149674b37b00bae6733ff38a3d92f85e165291ab2ec6adf028470da268  experiments/rhf3/check.py
+89ef191a1b959d533dadb5144648fba9db643796e47fbfe0de1a149aec9201d3  experiments/band1/check.py
+005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py   (not part of the key)
+d2b87f84efb430709f419e3c05de02f17f696479680ca63560c6725ce12cc671  the log, not in git

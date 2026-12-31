@@ -1,6 +1,8 @@
 # A certified lower end for fcc helium with the direct strip bound
 
-**Status: sections 1 to 3 were written and committed before any code and before any number of this task.** Results follow below them once there are any.
+**Result [certified]: E_inf ≥ −1.40582288 Ry per cell, 1.08 µRy below the float reference.** The target, fixed before any code, was 2 µRy. The bound is for the model described next, not for solid helium. Details are in section 7, limits in section 8.
+
+*Order of the text.* Sections 1 to 3 were written and committed before any code and before any number of this task, sections 4 and 5 before the result was read. Later we only narrowed the first sentence of section 2 to states with the period of the lattice, which is what the proof covers.
 
 The model is that of [`rhf-local-psp.md`](rhf-local-psp.md): fcc helium, a = 7.4 bohr, GTH-PADE local pseudopotential, reduced Hartree-Fock (no exchange, no correlation), one electron pair per cell. It says
 nothing about real helium. Ry and bohr. [proven] has a complete proof in our notes, [certified] was accepted by a checker, [tested] is a float comparison, [estimate] a float number that nothing certifies.
@@ -15,7 +17,7 @@ Primes mark equations of [`rhf-kgrid-3d.md`](rhf-kgrid-3d.md), (6N) to (8N) thos
 
 ## 2. From the exact energy to L
 
-E_inf(V) is the infimum of the energy per cell over all states of the infinite crystal with one pair per cell. V^c is V cut at |G| ≤ R, rho the density in the certificate (a finite sum with rational coefficients), H(k) = |k + G|² + V^c + V_rho.
+E_inf(V) is the infimum of the energy per cell over the states of the infinite crystal that have the period of the lattice and one pair per cell. V^c is V cut at |G| ≤ R, rho the density in the certificate (a finite sum with rational coefficients), H(k) = |k + G|² + V^c + V_rho.
 λ₁(k) ≤ λ₂(k) ≤ ... are the levels of H(k). ⟨ ⟩ is the mean over the m³ grid and ∫ the mean over the Brillouin zone.
 
 | | step | source | what the checker computes |
@@ -96,3 +98,86 @@ Its η is 0.99 times the smallest one the search found, 0.14145 at orbit 482, k 
 - **A changed coefficient of rho** is not an error, since L is a lower bound for any rho. It lowers L, and the log of the old certificate is not used for the new one. On the small model only.
 - **Wrong formulas.** Two waves with one coupling give a case in which (S) is attained: the largest η the checker accepts is where the conclusion of the lemma starts to fail. With the sign of η² flipped in α₀, with half of M, or
   with 2η² in P₀, the checker accepts an η at which the conclusion is false. The same without the shift h|⟨2D⟩| in (S), and without h√u in α₀. The right source refuses each of these cases.
+
+## 6. The pilot
+
+Six orbits, computed before the rest, among them the tightest one of the float search (482). The rule of section 1 asked for a projection of at most 2 µRy within 3 CPU h.
+
+| orbit | 26 k | CPU s | slack of (S) at v = η² | at v = 0 | at v = 0, common mu | 2(Λ − l), µRy |
+|---|---|---|---|---|---|---|
+| 0 | (0, 0, 0) | 10.2 | 0.8001 | 1.0000 | 1.0000 | 0.65 |
+| 120 | (12, 6, 4) | 9.4 | 0.5399 | 0.9462 | 0.9605 | 0.90 |
+| 250 | (16, 10, 2) | 9.2 | 0.3116 | 0.9509 | 0.9593 | 1.09 |
+| 370 | (20, 4, 2) | 9.7 | 0.2148 | 0.9540 | 0.9598 | 1.20 |
+| 482 | (25, 1, 1) | 9.9 | 0.0348 | 0.9896 | 0.9906 | 1.29 |
+| 500 | (26, 4, 4) | 9.9 | 0.0432 | 0.9991 | 0.9992 | 1.31 |
+
+The slack is 1 − (left side)/P₀ in (S). It is a float, printed for us to read; that (S) holds is decided in balls. Projection: E − L = 1.21 µRy with the mean of 2(Λ − l), 1.45 with the largest, in 1.4 CPU h. So the run went ahead.
+
+## 7. The run: the lower end [certified]
+
+    E_inf ≥ −1.40582288 Ry per cell.
+
+The checker printed −1.4058228752, which it had already rounded down. **−1.40582288 Ry** is 1.08 µRy below the reference −1.4058218, and the target was −1.4058238. **Target met.** L is not above −1.405821, the value that would have meant an error.
+
+Record: [`experiments/fcclower/runs`](../experiments/fcclower/runs/README.md), with the output, the hashes and a table of all 511 orbits. The certificate and the program files that ran are the committed ones, by their hashes.
+
+**The terms of L**
+
+| term | value, Ry |
+|---|---|
+| 2⟨l⟩ | −0.30343851 |
+| ½D(rho, rho) | 1.1023843 |
+| 2A_f | 1.3643e-7 |
+| 2τ | 1.6412e-12 |
+
+**Where the gap comes from**
+
+| part | µRy |
+|---|---|
+| levels, 2⟨Λ − l⟩ | 1.10 |
+| zone, 2A_f | 0.14 |
+| potential beyond the cutoff, 2τ | 0.000002 |
+| sum: from L to 2⟨Λ⟩ − ½D(rho, rho) | 1.24 |
+
+The sum is 0.17 µRy more than the distance to the reference, because it ends at another energy: 2⟨Λ⟩ − ½D(rho, rho) = −1.40582163, with trial vectors up to 600 Ry. Our float energies at 600 Ry give −1.40582166
+([`fcc-hcp-helium.md`](fcc-hcp-helium.md), section 3). The reference is that of DFTK at 700 Ry, −1.40582176, with seven decimals [tested].
+Almost all of the gap is in the levels. A finer grid could remove only the 0.14.
+
+The density mismatch on the grid is |rho~ − rho| ≤ 1.05e-5, so step 2 costs about 5.5e-5 µRy there. L does not use it.
+
+**The smallest slacks in (S)**
+
+| | slack | orbit | 26 k |
+|---|---|---|---|
+| **v = η²** | **0.0302** | 496 | (26, 2, 0) |
+| v = 0, mu of the orbit | 0.9420 | 234 | (16, 0, 0) |
+| v = 0, one common mu | 0.9544 | 270 | (17, 1, 1) |
+
+The smallest of all is 0.0302, at orbit 496. It is small by choice: a larger η makes A_f smaller, so η is 0.99 times the largest one that the float search allowed at its tightest orbit. At 20 of the 511 orbits the slack is below 0.05. The condition of step 3, with the common mu, is far from failing.
+The tightest orbit of the search was 482, with slack 0.0348 here. The search compared the largest η of each orbit, with shorter vectors, and not the slack at one η.
+
+**Cost.** 1.43 CPU h with the pilot, of the 3 allowed; 9.60 s per orbit. Peak memory 2.47 GB in the two kinetic tasks, 0.40 GB in the rest.
+
+**Recomputed [tested].** [`tests/test_fcclower_run.py`](../tests/test_fcclower_run.py) computes ½D, 2A_f, 2τ and L again in floats, without code of the checker, from the certificate and the table of the levels. It cannot see whether a level l is right.
+
+## 8. What it gives, what is missing, and the limits
+
+**The interval for fcc.** With the certified upper end from an explicit trial state (14³; section 10.1 of `explicit-trial-state.md` on another branch, not merged when this was written)
+
+    −1.40582288  ≤  E_inf  ≤  −1.40580999  Ry per cell,   width 1.29e-5 Ry.
+
+The interval certified before, −1.40586310 to −1.40535577, is 39 times wider. Now the upper end makes most of the width: it is 11.8 µRy above the reference, the lower end 1.08 below.
+
+**fcc against hcp is still open.** Nothing certifies which one is lower. By floats it is hcp, by 9.25 ± 0.05 µRy per atom [estimate]. The claim to certify is U_hcp/2 + I_hcp < L + I_fcc, with I the ion-ion energy per atom. With this L three things are missing:
+
+- *An upper end for hcp.* U_hcp has to be at most −2.81184214 Ry per cell, that is −1.40592107 per atom. This leaves 8.0 µRy per atom above the float energy, and on 18×18×12 we expect to need 3.6 [estimate]. The hcp upper end certified so far, −2.81131410, is far too high.
+- *The ion-ion difference in balls.* The 98.191 µRy used here is a float number, on which several methods agree to 1e-4 µRy.
+- *A reading of this checker by somebody else.* Only its author has read it and the chain in sections 2 and 3. The lemma (S) has had two readers.
+
+**Limits**
+
+- *The model.* Reduced Hartree-Fock without exchange and correlation, a pseudopotential fitted for LDA, fixed nuclei, one density. The ion-ion energy and the G → 0 constant are left out. It is not the energy of solid helium.
+- *The states.* Those with the period of the lattice. We do not prove that no state with a larger period is lower. The head of `check.py` says "over all states of the infinite crystal", which is too strong. We left it, since the changed file would no longer have the hash of the run.
+- *The log is trusted.* The final sum takes the levels from the log, and that the conditions were accepted. Its checksums find damage, not forgery. It is larger than 20 MB and not in the repository; the command in the record makes it again in about 1.4 CPU h.
+- *The software.* Python, numpy's integers, python-flint and FLINT, and the machine.
