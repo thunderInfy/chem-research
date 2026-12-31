@@ -148,26 +148,47 @@ And, as in validated-ignition.md: the uncertainty of measured rate coefficients 
 
 **What the family really does [floats].** family_floats.py integrates the linear equation for the effect of each of the 42 directions on the delay. To first order the delays of the family fill τ (1 ± 1.27 δ), so no interval can have a relative width below 2.53 δ. One line decides most of it: the forward direction of line 20 has the share −0.85 of a relative change of the delay per relative change of its rate, line 22 forward −0.15 and line 40 forward +0.12.
 
-**What the bound gives.** search_family.py computes the polynomials and the bounds w with the steps of the certificate. Unlike in search.py, the box follows the bounds of each variable; a fixed box fails already at δ = 1e-9. Relative width is (b − a)/τ. The last column is the largest w_i/x_i over all concentrations and times.
+**What the bound gives.** search_family.py computes the polynomials and the bounds w. Unlike in search.py, the box follows the bounds of each variable; a fixed box fails already at δ = 1e-9. Relative width is (b − a)/b. The fourth column is the largest w_i/x_i over all concentrations and times.
 
-| δ | relative width of [a, b] | width / δ | largest relative bound |
-|---|---|---|---|
-| 0 | 1.5e-12 | | 3.8e-10 |
-| 1e-10 | 5.62e-9 | 56 | 5.1e-7 |
-| 1e-8 | 5.63e-7 | 56 | 5.1e-5 |
-| 1e-7 | 5.68e-6 | 57 | 5.2e-4 |
-| 1e-6 | 6.31e-5 | 63 | 6.4e-3 |
-| 2e-6 | 1.43e-4 | 72 | 1.7e-2 |
-| 4e-6 | 3.93e-4 | 98 | 6.6e-2 |
-| 5e-6 | 5.99e-4 | 120 | 0.13 |
-| 6e-6 | 9.21e-4 | 153 | 0.27 |
-| 8e-6 | 2.81e-3 | 351 | 3.5 |
-| 1.2e-5 | does not close | | |
+| δ | relative width of [a, b] | width / δ | largest relative bound | label |
+|---|---|---|---|---|
+| 0 | 1.5e-12 | | 3.8e-10 | search only |
+| 1e-10 | 5.58e-9 | 56 | 5.1e-7 | **[enclosed]**, section 8 |
+| 1e-8 | 5.59e-7 | 56 | 5.1e-5 | **[enclosed]**, section 8 |
+| 1e-6 | 6.24e-5 | 62 | 6.6e-3 | **[enclosed]**, section 8 |
+| 4e-6 | 3.92e-4 | 98 | 7.4e-2 | **[enclosed]**, section 8 |
+| 6e-6 | 9.47e-4 | 158 | 0.36 | search only |
+| 8e-6, 1e-5 | does not close | | | |
 
-These are results of the search, computed with enclosures but not confirmed by the checker, except where section 8 says so. Settings: growth step 0.025, 2 K, order 8; 83 pieces, 1194 subintervals, 14 to 25 s for each δ.
+"Search only" means computed with enclosures by the search but not run through the checker. Settings: growth step 0.025, 2 K, order 8, polynomials up to 30 K after the target; 83 pieces and 1202 subintervals up to b.
 
-- The largest δ is between 8e-6 and 1.2e-5. There the bound of a concentration is larger than the concentration itself.
-- For small δ the width is 56 δ. The linear form of the same bound, without any step error, gives 30.8 δ, and the family itself 2.53 δ. So a factor of 12 is lost by taking absolute values and nearly another 2 by the steps.
-- The steps matter more than anything else. At δ = 1e-8 the growth step 0.4 gives 1.1e-4, 0.1 gives 1.6e-6 and 0.025 gives 5.6e-7.
+- The largest δ is between 6e-6 and 8e-6 with these settings. Near it the bound of a concentration is a good part of the concentration itself.
+- For small δ the width is 56 δ. The linear form of the same bound, without any step error, gives 30.8 δ, and the family itself 2.53 δ **[floats]**. So a factor of 12 is lost by taking absolute values and nearly another 2 by the steps.
+- The steps matter much. At δ = 1e-8 the growth step 0.4 gives 1.1e-4, 0.1 gives 1.6e-6 and 0.025 gives 5.6e-7 (search only).
 
-**Against the guess.** It closes at 1e-10, as guessed, and up to about 1e-5, which we did not expect. The guessed width of 1e-6 to 1e-5 holds for coarse steps only (2.8e-6 in a checked certificate with growth step 0.4); with fine steps it is 5.6e-9.
+**Against the guess.** It closes at 1e-10, as guessed, and up to 6e-6, which we did not expect. The guessed width of 1e-6 to 1e-5 holds for coarse steps only (2.8e-6 in a checked certificate with growth step 0.4); with fine steps it is 5.6e-9.
+
+## 8. Checked certificates for hydrogen **[enclosed]**
+
+check_family.py is the checker of the component-wise certificate with condition 3_δ. It is a new file: its loop is a copy of the one in check.py with five changed lines, a test compares the two, and check.py and check_frame.py are untouched. So no old certificate needs a new check. family.py has the directions, their columns F_r and the gross rates G.
+
+Hydrogen in air, 1100 K, 1 atm, rise 400 K. For every member of the family the first time at T0 + rise is in
+
+| δ | [a, b] in s | relative width |
+|---|---|---|
+| 1e-10 | [7.8290331661296e-05, 7.8290332098478e-05] | 5.59e-9 |
+| 1e-8 | [7.8290310002076e-05, 7.8290353757450e-05] | 5.59e-7 |
+| 1e-6 | [7.8287897025387e-05, 7.8292784208576e-05] | 6.25e-5 |
+| 4e-6 | [7.8275359131127e-05, 7.8306048990768e-05] | 3.93e-4 |
+
+Each check takes about 30 s of CPU time, a search 6 s after 41 s for the polynomials, which serve all δ. The files (0.6 MB each) are not in the repository. These commands make and check one again:
+
+    uv run python experiments/vign1/search_family.py out/h2-family.json --delta 1e-6
+    uv run python experiments/vign1/check_family.py out/h2-family.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
+
+All four contain the interval of the merged certificate for the printed mechanism, [7.8290331879886e-05, 7.8290331879888e-05] s, as they must.
+
+**What the tests show** (tests/test_ignition_family.py). With delta 0 the checker gives the same results and the same refusals as check.py, for a small system and for hydrogen. A certificate is refused if G is half of what it should be, or if net rates are used in place of gross rates.
+Members of the family (all factors up, all down, forward up and backward down, random), integrated in floats, stay inside the bounds w and reach the target inside [a, b]. For the small system the delays of members, certified one by one with check.py, are inside too and fill more than 0.3 of the interval.
+
+**Two errors of the search, found by the checker and the tests.** The search is not trusted, and here that mattered. A first version ended its polynomials just after the target, too early for b at larger δ. Later its margin of 1e-9 on the matrix was too small: the enclosure on the final bounds may be larger, by some 1e-8, than the one on the wider box used in the search. Both certificates were refused; both errors are repaired, and the table of section 7 was made after that.
