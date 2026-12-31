@@ -1,7 +1,10 @@
 """The gap check of experiments/gaproute_bands (Lemma 7 with verified arithmetic): a family of small matrices whose levels are known, the gap
 check of helium, direct sums and integrals, and errors made on purpose."""
+import hashlib
+import json
 import math
 import random
+import struct
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
@@ -16,6 +19,7 @@ from scipy.special import gamma, spherical_jn
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENTS = ROOT / "experiments"
+ENERGY = EXPERIMENTS / "gaproute_bands" / "energy.py"                        # the energy checker; not on main yet when this was written
 
 
 with PlainImports(EXPERIMENTS / "gaproute_bands"):
@@ -206,6 +210,17 @@ def test_a_wrong_mesh_is_refused():
     broken(lambda mesh: mesh["OLKW"].__setitem__(0, (*mesh["OLKW"][0][:3], mesh["OLKW"][0][0])))
 
 
+def test_a_half_space_without_a_normal_is_refused():
+    """0.x + 0 >= 0 holds everywhere, so it changes no body; but then every facet lies "in a face", and a mesh with a hole would pass."""
+    name = "OLUW"
+    parts, faces = cells.mesh(2)[name], cells.planes(cells.WEDGES[name])
+    nothing = ((Fr(0), Fr(0), Fr(0)), Fr(0))
+    cells.tiles(parts, faces, name)
+    for some in (parts, parts[1:]):
+        with pytest.raises(Bad, match="without a normal"):
+            cells.tiles(some, [*faces, nothing], name)
+
+
 def test_every_point_has_an_image_in_the_region():
     """The proof in gap_cells.py, step by step, at random points."""
     rng = np.random.default_rng(0)
@@ -236,6 +251,20 @@ def test_the_radii_hold():
         distance = error(ours.M, theirs)
         assert 0 < distance < ours.e < 1e-6 * np.linalg.norm(ours.M)
     assert Fr(gf.above(Fr(1, 3))) >= Fr(1, 3) and arb(gf.above(-third)) >= -third
+
+
+def test_up():
+    """The lemma of gap_floats.up at its edge: up(x) >= t if x >= (1 - 2^-41) t - 2^-901. And why it needs this hypothesis: the computed
+    sqrt(y * y) is 0 at y = 2^-600, and up of it is far below y."""
+    rng = random.Random(5)
+    for e in (*range(-1074, -880, 3), *range(-880, 900, 40)):
+        t = Fr(rng.randrange(2**52, 2**53)) * Fr(2)**(e - 52)
+        x = max(Fr(0), (1 - Fr(1, 2**41)) * t - Fr(1, 2**901))
+        near = float(x)
+        near = near if Fr(near) >= x else math.nextafter(near, math.inf)     # the smallest float the lemma allows
+        assert Fr(near) >= x and Fr(gf.up(near)) >= t
+    y = 2.0**-600
+    assert math.sqrt(y * y) == 0 and gf.up(math.sqrt(y * y)) < y
 
 
 def test_positive():
@@ -327,26 +356,63 @@ SHELL = ([0, 1.17, 1.57, 3.13, 4.31, 4.7, 6.27, 7.44, 9.4, 12.5, 15.7, 20, 25, 2
          [8, 3.92, 3.18, 1.39, 0.71, 0.55, 0.13, -0.05, -0.2, -0.27, -0.25, -0.19, -0.12, -0.084, -0.02, 0])
 
 
+def made_up(m):
+    """A made-up density (floats) at the reciprocal vectors m: SHELL with straight lines between its points and a small change on some stars."""
+    n2 = (m * m).sum(1)
+    return np.interp(n2 * (2 * math.pi / 10.04)**2, *SHELL) * (1 + 0.01 * np.cos(np.abs(m).max(1)) * (n2 > 0))
+
+
+def star_starts(nq):
+    """The first member of every star but G = 0, as the energy checker orders them, computed without gap_model: the orbits under core.group of the
+    vectors of core.lattice."""
+    g, _ = core.lattice(core.FCC, nq)
+    code = np.array([10**8, 10**4, 1])
+    orbit = np.min([(g @ T) @ code for T in core.group(core.FCC)], axis=0)
+    begin = np.sort(np.unique(orbit, return_index=True)[1])
+    return g[begin[1:]] @ np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]])
+
+
+def write(path, nq, s, /, **change):
+    """A trial file with the fields of the energy checker for argon. What the gap check does not use is a dummy; None leaves a field out."""
+    d = np.zeros(1)
+    data = {"crystal": np.array("ar"), "nk": np.int64(1), "nq": np.int64(nq), "columns": np.int64(1), "s": check.shuffle(s), "shift": d, "u": d,
+            "c0": d, "c1": d, "c2": d} | change
+    check.save(path, {k: v for k, v in data.items() if v is not None})
+    return path
+
+
+def sha(nq, s):
+    """The digest, typed in again: sha256 of nq and the integers, 8 bytes each, little-endian."""
+    return hashlib.sha256(struct.pack(f"<{len(s) + 1}q", nq, *s.tolist())).hexdigest()
+
+
 @pytest.fixture(scope="module")
 def density(tmp_path_factory):
-    """A made-up density (floats): SHELL with straight lines between its points and a small change on some stars, |G| <= 15, in the layout of
-    argon_float/scf.py."""
-    Q, u = 15.0, 2 * math.pi / 10.04
-    m = model.lattice(int((Q / u)**2))
-    n2 = (m * m).sum(1)
-    rho = np.interp(n2 * u * u, *SHELL) * (1 + 0.01 * np.cos(np.abs(m).max(1)) * (n2 > 0))
-    box = np.zeros((64, 64, 64))
-    n = np.stack([(m[:, 1] + m[:, 2]) // 2, (m[:, 0] + m[:, 2]) // 2, (m[:, 0] + m[:, 1]) // 2], 1)
-    box[tuple((n % 64).T)] = rho * (1 + 1e-14 * np.random.default_rng(3).normal(size=len(m)))      # not symmetric to the last bits
-    path = tmp_path_factory.mktemp("argon") / "density.npz"
-    np.savez(path, rho=box, Q=Q)
-    return path
+    nq = int((15 * 10.04 / 2 / math.pi)**2)                                    # |G| <= 15
+    s = np.rint(np.ldexp(made_up(star_starts(nq)), 56)).astype(np.int64)
+    return SimpleNamespace(nq=nq, s=s, path=write(tmp_path_factory.mktemp("argon") / "trial.xz", nq, s))
 
 
 @pytest.fixture(scope="module")
 def argon(density):
     with ctx.workprec(128):
-        return gap.Argon(density)
+        return gap.Argon(model.read_trial(density.path))
+
+
+@pytest.fixture
+def easy(monkeypatch):
+    """`Argon.cell` replaced: it notes the call and returns `margin`. So the verdict is tested without the hour of matrices."""
+    seen = SimpleNamespace(margin=1.0, calls=0, v=None)
+
+    def cell(self, *_):
+        seen.calls, seen.v = seen.calls + 1, self.pot.v
+        return {"waves": 1, "J": 1, "vertices": [{"r": 0.0}], "margin": seen.margin, "c": 1.0}
+    monkeypatch.setattr(gap.Argon, "cell", cell)
+    return seen
+
+
+def quiet(*words, **more):
+    return gap.run(*words, log=lambda *_: None, **more)
 
 
 def matrix(m, k, v, C):
@@ -358,37 +424,193 @@ def matrix(m, k, v, C):
 
 
 def test_potential(density, argon):
-    """v is symmetric exactly and equals the formulas typed in again here; v^2 equals direct sums."""
-    m, rho = model.read_density(density)
+    """v is symmetric exactly and equals the formulas typed in again here, up to tau in the sum of the moduli; v^2 equals direct sums."""
     pot, u = argon.pot, 2 * math.pi / 10.04
-    table = {tuple(a): b for a, b in zip(pot.m.tolist(), pot.v.tolist())}
+    m = pot.m
+    table = {tuple(a): b for a, b in zip(m.tolist(), pot.v.tolist())}
     assert all(table[-x, -y, -z] == table[y, x, z] == table[z, -y, x] == b for (x, y, z), b in table.items()) and table[0, 0, 0] == 0
+    assert len(m) == len(model.lattice(density.nq)) and not m[0].any()
     n2 = (m * m).sum(1)[1:] * u * u
     omega = 10.04**3 / 4
-    want = 2 / omega * np.exp(-0.08 * n2) * (-32 * math.pi / n2 + (2 * math.pi)**1.5 * 0.064 * -7.1) + 8 * math.pi / omega / n2 * rho[1:]
-    assert np.abs(pot.v[1:] * 2.0**-model.V_BITS - want).max() < 1e-11
+    want = (2 / omega * np.exp(-0.08 * n2) * (-32 * math.pi / n2 + (2 * math.pi)**1.5 * 0.064 * -7.1)
+            + 8 * math.pi / omega / n2 * made_up(m)[1:])
+    off = np.abs(pot.v[1:] * 2.0**-model.V_BITS - want)
+    assert off.max() < 1e-12
     assert float(pot.b) == pytest.approx(np.abs(want).sum(), abs=1e-9)
     far = model.lattice(6000)
     x = (far * far).sum(1) * u * u
     x = x[x > n2.max() + 1e-9]
     tail = (2 / omega * np.exp(-0.08 * x) * (32 * math.pi / x + (2 * math.pi)**1.5 * 0.064 * 7.1)).sum()
-    assert tail <= float(pot.tau) < 1000 * tail                                      # the count of vectors in local_tail is crude
+    assert off.sum() + tail <= float(pot.tau) < 1000 * tail                          # the count of vectors in local_tail is crude
     for g in ([0, 0, 0], [1, -1, 3], [4, 0, -2], [9, 9, 1]):
         direct = sum(b * table.get((g[0] - x, g[1] - y, g[2] - z), 0) for (x, y, z), b in table.items())
         assert model.squares(pot, np.array([g])) == [direct]
 
 
-def test_a_density_without_the_symmetry(tmp_path, density):
-    with np.load(density) as z:
-        rho = np.array(z["rho"])
-    rho[1, 0, 0] += 0.1                                                      # (-1, 1, 1): not the representative of its star
-    np.savez(tmp_path / "x.npz", rho=rho, Q=15.0)
-    m, r = model.read_density(tmp_path / "x.npz")
-    where, names, values, changed = model.symmetric_density(m, r)
-    assert changed == pytest.approx(0.1, abs=1e-9)
-    assert len(set(values[where[(m * m).sum(1) == 3]].tolist())) == 1
-    with pytest.raises(Bad, match="incomplete star|vectors are missing"):
-        model.potential(m[:-1], where[:-1], names, values)
+def test_every_star_has_its_integer(density):
+    """The k-th integer of the file belongs to the star of the k-th first member in the order of the energy checker."""
+    s = np.arange(1, len(density.s) + 1)
+    m, where, names, values = model.spread(model.Trial(density.nq, s))
+    at = {tuple(x): v for x, v in zip(m.tolist(), values[where].tolist())}
+    assert [at[tuple(x)] for x in star_starts(density.nq).tolist()] == s.tolist() and at[0, 0, 0] == 0
+    for x, y, z in ((3, 1, 1), (4, 2, 0), (5, 3, 1)):
+        assert len({at[p] for p in ((x, y, z), (z, x, y), (-y, z, -x), (x, -z, y))}) == 1
+
+
+def test_an_incomplete_lattice_is_refused(density):
+    m, where, names, values = model.spread(model.read_trial(density.path))
+    for keep in (slice(None, -1), slice(1, None)):
+        with pytest.raises(Bad, match="incomplete star|vectors are missing"):
+            model.potential(m[keep], where[keep], names, values)
+    whole = where != where[-1]                                                 # a whole star left out
+    names2, where2 = np.unique(where[whole], return_inverse=True)
+    if (m[whole]**2).sum(1).max() == (m**2).sum(1).max():
+        with pytest.raises(Bad, match="vectors are missing"):
+            model.potential(m[whole], where2, names[names2], values[names2])
+    wrong = where.copy()
+    wrong[[5, 200]] = wrong[[200, 5]]
+    with pytest.raises(Bad, match="the table of the stars"):
+        model.potential(m, wrong, names, values)
+
+
+# --- the trial file and the verdict ------------------------------------------------------------------------------------------------------------------
+
+def test_the_verdict_names_the_digest_of_the_integers(density, easy, tmp_path):
+    """The digest is that of the integers, computed here without the program; the same density in another file has the same one."""
+    want = sha(density.nq, density.s)
+    other = write(tmp_path / "other.xz", density.nq, density.s, nk=np.int64(7))
+    assert other.read_bytes() != density.path.read_bytes()
+    for path in (density.path, other):
+        last, rows = quiet(path)
+        assert last.startswith("PROVED: lambda_5(H(k)) >= 128469/200000 Ry (about 0.642345) for all k") and want in last and len(rows) == 24
+        assert f"|G|^2 <= {density.nq} (2 pi/a)^2" in last
+    s = density.s.copy()
+    s[-1] += 1                                                               # the last bit of one integer
+    assert model.read_trial(write(tmp_path / "x.xz", density.nq, s)).digest == sha(density.nq, s) != want
+
+
+@pytest.mark.skipif(not ENERGY.exists(), reason="the energy checker (experiments/gaproute_bands/energy.py) is not in this tree yet")
+def test_the_same_h_as_the_energy_checker(density, argon):
+    """The digest of energy.density_digest, and tau covers the potential of the energy checker: the sum of |its v_G - ours| and of the local
+    part beyond its sphere. Skipped only while the file is missing."""
+    with PlainImports(ENERGY.parent, EXPERIMENTS / "gaproute"):
+        import energy
+        assert energy.density_digest(density.nq, density.s) == model.read_trial(density.path).digest
+        theirs = energy.potential(energy.AR, energy.ARGON, density.nq, density.s)
+    ours = {tuple(a): b for a, b in zip(argon.pot.m.tolist(), argon.pot.v.tolist())}
+    m = np.array(theirs.g) @ np.array(model.RECIPROCAL)
+    assert len(m) == len(ours) - 1 and (0, 0, 0) not in set(map(tuple, m.tolist()))
+    off = sum(abs(int(b) - (ours[tuple(a)] << 16)) for a, b in zip(m.tolist(), theirs.v))
+    assert 0 < Fr(off, 2**56) + Fr(float(model.local_tail(density.nq))) <= Fr(float(argon.pot.tau))
+
+
+def test_a_planted_state_file_has_no_effect(density, easy, tmp_path):
+    """Rows with margins that nobody computed, where the old program looked for them and where the new one writes its record: every cell is
+    computed, and a margin -1 or nan is not accepted wherever it comes from. The option is gone."""
+    state = tmp_path / "state.jsonl"
+    state.write_text("".join(json.dumps({"key": "x", "cell": i, "margin": 1.0, "c": 1.0, "vertices": [{"r": 0.0}], "CPU s": 0}) + "\n" for i in range(24)))
+    with pytest.raises(SystemExit) as stop:
+        gap.main([str(density.path), "--state", str(state)])
+    assert stop.value.code == 2 and easy.calls == 0
+    for margin in (-1.0, 0.0, math.nan, math.inf):
+        easy.margin, easy.calls = margin, 0
+        last, rows = quiet(density.path, beta=Fr(1000), record=state)
+        assert last.startswith("UNKNOWN: margin > 0 (cell 0") and easy.calls == 24
+        state.write_text(json.dumps(json.loads(state.read_text()) | {"verdict": "PROVED"}))
+    rows = [{"cell": i, "margin": 1.0} for i in range(24)]
+    trial = model.read_trial(density.path)
+    assert gap.verdict(rows, 24, Fr(1), trial).startswith("PROVED")
+    for some in (rows[1:], rows[1:] + rows[1:2], rows + rows[:1], []):               # a cell missing, one twice
+        assert gap.verdict(some, 24, Fr(1), trial).startswith("PART")
+
+
+def test_a_file_swapped_after_it_was_read(density, easy, tmp_path, monkeypatch):
+    """The file changes as soon as it has been read once. Digest, sha256 and potential are those of the first bytes."""
+    path = tmp_path / "trial.xz"
+    path.write_bytes(density.path.read_bytes())
+    other = write(tmp_path / "other.xz", density.nq, density.s // 2).read_bytes()
+    first, read, reads = hashlib.sha256(path.read_bytes()).hexdigest(), Path.read_bytes, []
+
+    def swap(self):
+        raw = read(self)
+        if self == path:
+            reads.append(self)
+            path.write_bytes(other)
+        return raw
+    monkeypatch.setattr(Path, "read_bytes", swap)
+    lines = []
+    last, _ = gap.run(path, log=lines.append)
+    assert last.startswith("PROVED") and sha(density.nq, density.s) in last and first in "\n".join(lines) and len(reads) == 1
+    assert (easy.v == gap.gm.potential(*model.spread(model.Trial(density.nq, density.s))).v).all()
+    assert path.read_bytes() == other
+
+
+def test_malformed_trial_files(density, easy, tmp_path):
+    """UNKNOWN with the reason, never PROVED, although every cell would pass."""
+    nq, s, d = density.nq, density.s, np.zeros(1)
+    large = s.copy()
+    large[7] = 2**62
+    planes = check.shuffle(s)
+    cases = {
+        "s of another type": ({"s": s}, "s: type"),
+        "s in floats": ({"s": planes.astype(float)}, "s: type"),
+        "s of objects": ({"s": np.array([None])}, "cannot be decoded"),
+        "s without planes": ({"s": planes.ravel()}, "s: type"),
+        "one integer missing": ({"s": check.shuffle(s[:-1])}, "integers for"),
+        "one integer more": ({"s": check.shuffle(np.r_[8 << 56, s])}, "integers for"),
+        "no integers": ({"s": planes[:, :0]}, "s: shape"),
+        "2^62": ({"s": check.shuffle(large)}, "2^62"),
+        "nq = 0": ({"nq": np.int64(0)}, "0 < nq"),
+        "nq = -1": ({"nq": np.int64(-1)}, "0 < nq"),
+        "nq = 2^62": ({"nq": np.int64(2**62)}, "0 < nq"),
+        "nq = 8000": ({"nq": np.int64(8000)}, "0 < nq"),
+        "nq a float": ({"nq": np.float64(nq)}, "nq: type"),
+        "nq a list": ({"nq": np.array([nq, nq])}, "nq: type"),
+        "another nq": ({"nq": np.int64(nq - 20)}, "integers for"),
+        "helium": ({"crystal": np.array("fcc")}, "crystal: not ar"),
+        "crystal a number": ({"crystal": np.int64(1)}, "crystal: not ar"),
+        "no crystal": ({"crystal": None}, "fields"),
+        "no s": ({"s": None}, "fields"),
+        "a field more": ({"rho": d}, "fields"),
+    }
+    for name, (change, reason) in cases.items():
+        last, rows = quiet(write(tmp_path / "bad.xz", nq, s, **change))
+        assert last.startswith("UNKNOWN: ") and reason in last and not rows, (name, last)
+    good = density.path.read_bytes()
+    for raw in (b"", b"PROVED", good[:-40], good[:200] + b"x" + good[201:]):
+        (tmp_path / "bad.xz").write_bytes(raw)
+        assert quiet(tmp_path / "bad.xz")[0].startswith("UNKNOWN: trial file: the file cannot be decoded")
+    assert quiet(tmp_path / "missing.xz")[0].startswith("UNKNOWN: trial file")
+    assert easy.calls == 0
+
+
+def test_the_numbers_a_user_may_choose(density, easy):
+    for change, reason in (({"m": 0}, "1 <= m"), ({"m": 13}, "1 <= m"), ({"eta": Fr(1)}, "0 < eta < 1"), ({"eta": Fr(0)}, "0 < eta < 1"),
+                           ({"eta": Fr(1, 2**21)}, "2^-20 <= eta"), ({"inner": 63.0}, "0 < inner <= block"), ({"inner": 0.0}, "0 < inner <= block"),
+                           ({"outer": 1e9}, "0 < inner <= block"), ({"outer": math.nan}, "0 < inner <= block"), ({"beta": Fr(10**7)}, "beta'"),
+                           ({"c2": Fr(-1)}, "C2"), ({"only": {24}}, "--cells: numbers from 0 to 23"), ({"only": {-1}}, "--cells: numbers from 0 to 23")):
+        last, _ = quiet(density.path, **change)
+        assert last.startswith("UNKNOWN: ") and reason in last, (change, last)
+    assert easy.calls == 0
+    assert quiet(density.path, only=set(range(24)))[0].startswith("PROVED")                 # all of them is the zone
+    assert quiet(density.path, only=set(range(23)))[0].startswith("PART: 23 of 24")
+
+
+def test_the_exit_code(density, easy, capsys):
+    path = str(density.path)
+    assert gap.main([path]) == 0 and capsys.readouterr().out.splitlines()[-1].startswith("PROVED")
+    assert gap.main([path, "--cells", "0,1"]) == 1 and gap.main([path, "--m", "0"]) == 1
+    easy.margin = 0.0
+    assert gap.main([path]) == 1
+
+
+def test_printed_bounds_are_bounds():
+    rng = random.Random(1)
+    for x in [0.0, -0.0, 0.020058, -0.020058, 1e-9, -1e-9, 9.62554664, *(rng.uniform(-20, 20) for _ in range(300))]:
+        for digits in (3, 5):
+            low, high = Fr(gap.decimal(x, digits)), Fr(gap.decimal(x, digits, up=True))
+            assert low <= Fr(x) <= high and high - low <= Fr(1, 10**digits)
+    assert (gap.decimal(9.62554664, 3), gap.decimal(-0.00001, 3), gap.decimal(math.inf, 3)) == ("9.625", "-0.001", "inf")
 
 
 def test_one_cell_of_argon(argon):
@@ -411,11 +633,8 @@ def test_one_cell_of_argon(argon):
         argon.cell(t, args[0], beta, args[1], 9.0, 40.0)
 
 
-def test_verdicts(density):
-    """No verdict for the zone from a part of the cells; C2 too small, eta outside and a failing cell give UNKNOWN with the name."""
-    quiet = {"log": lambda *_: None}
-    assert gap.run(density, eta=Fr(1), **quiet)[0].startswith("UNKNOWN: 0 < eta < 1")
-    assert gap.run(density, c2=Fr("1.9124"), **quiet)[0].startswith("UNKNOWN: C2 >= the curvature")
-    verdict, rows = gap.run(density, outer=30.0, inner=5.0, only={3}, **quiet)
-    assert verdict.startswith("UNKNOWN: 1 cells failed; cell 3: c > 0") and "margin" not in rows[0]
-    assert gap.run(density, only=set(), **quiet)[0].startswith("PART")
+def test_failures_are_named(density):
+    """C2 too small and a failing cell, with the real cells."""
+    assert quiet(density.path, c2=Fr("1.9124"))[0].startswith("UNKNOWN: C2 >= the curvature")
+    last, rows = quiet(density.path, outer=30.0, inner=5.0, only={3})
+    assert last.startswith("UNKNOWN: 1 cells failed; cell 3: c > 0") and "margin" not in rows[0]
