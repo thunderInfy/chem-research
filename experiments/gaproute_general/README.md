@@ -13,7 +13,7 @@ the pseudopotential has them.
 | `floats.py` | the five programs `bands`, `cut`, `frame`, `mesh`, `projector`; it builds on `../rhfnonlocal/estimate.py` and `../rhfscreen/estimate.py` |
 | `costs.py`, `costs.json` | CPU time, memory and width scaled from the helium records, and the numbers that go in |
 | `run.sh` | the commands with which the tables of the note were made |
-| `../../tests/test_gaproute_general.py` | helium against T10 with a second cutoff, and checks of the parts |
+| `../../tests/test_gaproute_general.py` | helium against T10 with a second cutoff, checks of the parts, Lemma 7 of the note on finite matrices with wrong versions of it, and the degrees of the integrands |
 
 ## Commands
 

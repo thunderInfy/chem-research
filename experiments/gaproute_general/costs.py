@@ -3,7 +3,8 @@
     uv run python experiments/gaproute_general/costs.py
 
 The check of the fcc certificate was run once more on a busy machine (2026-12-31) and its wall time split by stage; these shares, rounded, are
-applied to the 286 CPU s of ../gaproute/results/fcc.json. hcp is predicted from fcc as a test of the scaling; its record is 593 s, 2.56 GB.
+applied to the 286 CPU s it took then. hcp is predicted from fcc as a test of the scaling; it took 593 s and 2.56 GB. Both checks were run
+again since, with small repairs: ../gaproute/results/ now has 295 s and 604 s. The estimates are not rescaled for this 3 %.
 costs.json holds the other rows: waves, columns r, degrees and R from `cut` and `frame` of floats.py, e from `projector`.
 """
 import json
@@ -30,8 +31,8 @@ def cost(small, big, r, n, wedges, degrees, d=0):
 
 
 def width(R, gap, n, q, mbar, e=0.0):
-    """2 R / delta with delta = gap / 2, 2 mbar q, and 4 n e for the projectors (Proposition 3, once for each end)."""
-    return 4 * R / gap + 2 * mbar * q + 4 * n * e
+    """2 R / delta with delta = gap / 2, then 2 mbar q (Theorems A and B) and 2 n e (Proposition 3), each once for each end."""
+    return 4 * R / gap + 4 * mbar * q + 4 * n * e
 
 
 def main():
