@@ -183,6 +183,14 @@ def test_the_family_encloses_the_one_mechanism():
         inner = outer
 
 
+def entries(tree):
+    """Every dictionary in a record, at any depth."""
+    if isinstance(tree, dict):
+        yield tree
+    for part in tree.values() if isinstance(tree, dict) else tree if isinstance(tree, list) else ():
+        yield from entries(part)
+
+
 def test_the_counts_in_the_text():
     """Numbers of lines, entries and pairs outside the tagged lines."""
     results = record("experiments/count_all/results.json")
@@ -207,6 +215,8 @@ def test_the_counts_in_the_text():
     assert f"({left_out} in n-heptane)" in NOTE
     (upper,) = re.findall(r'"direction": "C2H \+ H",\s*"high": "([\de-]+)"', json.dumps(survey("heptane"), default=str))
     assert f"upper bound {Decimal(upper):f} of the total" in NOTE
+    (entry,) = [e for e in entries(survey("heptane")) if e.get("direction") == "C2H + H" and "high" in e]
+    assert entry["channels"] == ["765f"]  # the only channel of the total, so the bound holds for the direction itself
 
 
 def test_which_entry_of_a_species_counts():

@@ -27,7 +27,7 @@ All of part 1 is **[code]**, except where a label says otherwise.
 The exponent letter may be E, e, D or d. Nothing is rounded before the first operation in ball arithmetic.
 
 **Units.** The keywords after REACTIONS set the units of A and E for the whole file (`mechanism.py`). Without a keyword they are mol, cm, s, K and cal/mol. The hydrogen file says cal/mole; the GRI file says nothing. So both use A in (cm3/mol)^(m-1) / s,
-where m is the number of molecules on the side the rate belongs to, and E in cal/mol. An M without parentheses is counted, an (+M) is counted for LOW but not for the main line. The readers also accept kcal/mol, J/mol, kJ/mol and K for E. MOLECULES and every other word are refused.
+where m is the number of molecules on the side the rate belongs to, and E in cal/mol. In A T^n, T is the number of kelvins; with units, A also has the factor K^(-n). An M without parentheses is counted, an (+M) is counted for LOW but not for the main line. The readers also accept kcal/mol, J/mol, kJ/mol and K for E. MOLECULES and every other word are refused.
 
 **Reaction lines.** The last three blank-separated words are A, n, E. `=` and `<=>` mean reversible, `=>` means forward only.
 The third body and the keywords may be written in either case: `m` and `(+m)` in the hydrogen file are M and (+M). Species names must be spelled exactly as in the SPECIES list, with the same case. An equation that can be split into species in two ways is refused.
@@ -60,7 +60,7 @@ All coefficients in the three cases are positive integers; anything else is refu
 
 Species fall into three groups (`reactor.py: Reactor.__init__`):
 
-- **active**: nu_kr is not 0 for some r;
+- **active**: nu_kr is not 0 for some r. Every other species has net change 0 in all reactions, also if it is written as a collider, so its concentration is constant;
 - **inert**: not active, but it has a given initial amount above 0 or stands on both sides of a reaction. Its concentration is constant. It counts in [M], in the heat capacity and as a written collider. This is N2 in the hydrogen case and AR in the methane cases;
 - **dropped**: every other species. This is `ar` in the hydrogen case. It occurs only as an efficiency, and its amount is 0, so it changes nothing.
 
@@ -107,7 +107,7 @@ Without a TROE line (Lindemann) F = 1. The line TROE / a T3 T1 T2 / has its numb
 
 1. The reaction has a REV line: k_b = k(A, n, E of the REV line; T). It is multiplied by the same m. REV with A = 0 means that there is no backward reaction. REV together with falloff is refused.
 2. The arrow is `=>`: k_b = 0.
-3. Otherwise k_b = k_f / Kc. Here k_f is the complete forward coefficient, with the falloff and F. So for falloff the ratio k_f/k_b is Kc at every pressure.
+3. Otherwise k_b = k_f / Kc. Here k_f is the complete forward coefficient, with the falloff and F. So for falloff k_b Kc = k_f at every pressure. At [M] = 0 the Lindemann form gives k_f = k_b = 0, and this equation still holds, while the ratio k_f/k_b has no value. Only the Troe form needs [M] > 0, for the logarithm of Pr.
 
 In the hydrogen file the two falloff reactions have REV lines that are commented out with `!`. They fall under case 3. All others fall under case 1.
 
@@ -151,7 +151,7 @@ The sums run over all species, inert ones too: they have omega = 0 but add to th
 
 Let n_ek be the number of atoms of element e in species k. Let `free` be the active species that are not in the base. The conservation laws are
 
-    SUM_(k active) n_ek c_k(t) = SUM_(k active) n_ek c_k(0)                for each element e
+    SUM_(k active) n_ek c_k(t) = SUM_(k active) n_ek c_k(0)                for each element e that occurs in an active species
     SUM_(k active, inert) (u_k(T)/R) c_k(t) = U0 = SUM_(k active, inert) (u_k(T0)/R) c_k(0)
 
 They are solved in two steps (`reactor.py: _solve, Evaluator.amounts`).
@@ -173,10 +173,10 @@ For methane N = (-1, -2, 2, 0, 1) for CH4, O2, H2O, N2, CO2: the denominator is 
 The variables are x = (T, c of the free species in the order of the SPECIES list), and f(x) = (dT/dt, omega of the free species), with the base concentrations put in.
 Hydrogen: x = (T, h, o, oh, ho2, h2o2). Methane: T and the 47 species that are left when CH4, O2, H2O, N2, CO2 and AR are taken out of the list.
 
-**Why both systems have the same solution.** Every reaction balances exactly in every element; the code checks this in rational numbers. So the full system keeps the element sums. Its equation for T is d/dt SUM_k u_k(T) c_k = 0, so it keeps U0 too.
-A solution of the full system therefore satisfies the linear equations above, and its free part satisfies the reduced system. Conversely, take a solution of the reduced system and define the base concentrations by the linear equations. Their derivatives satisfy
+**Why both systems have the same solution.** Every reaction balances exactly in every element; the code checks this in rational numbers. So the full system keeps the element sums. An element that occurs only in inert species, such as N in the hydrogen case and Ar in the methane cases, gives no equation: those concentrations are constant one by one. Their heat stays in the energy equation, and their factors stay in the rates. Its equation for T is d/dt SUM_k u_k(T) c_k = 0, so it keeps U0 too.
+A solution of the full system that starts at the initial state of section 1.7 therefore satisfies the linear equations above, whose right sides are the values at that state, and its free part satisfies the reduced system. For a start with other element sums or another U0 this is false: B_b and U0 would be others. Conversely, take a solution of the reduced system and define the base concentrations by the linear equations. Their derivatives satisfy
 SUM_k n_ek dc_k/dt = 0 and SUM_k u_k dc_k/dt + (SUM_k cv_k c_k) dT/dt = 0. The numbers omega_b satisfy the same equations. The equations have one solution when the base matrix is regular, so dc_b/dt = omega_b.
-What is needed is checked: the elimination of the elements is exact and stops if the matrix is singular, and SUM_b N_b u_b(T) and the heat capacity SUM_k cv_k c_k are shown to be nonzero on the whole tube, because ball arithmetic refuses to divide by a ball that contains 0.
+What is needed is checked: the elimination of the elements is exact and stops if the matrix is singular, and SUM_b N_b u_b(T) and the heat capacity SUM_k cv_k c_k are shown to be nonzero on the whole tube, because ball arithmetic refuses to divide by a ball that contains 0. The programs do not ask for the sign of the heat capacity, and this proof does not need it. Along the solution it is positive all the same: see point 10 of section 2.3.
 
 ## 1.7 Initial state and event
 
@@ -340,7 +340,7 @@ over the reactions are tested at A and B. The rates are those of our second eval
 
 ## 1.10 J is the derivative of f
 
-The certificates need J = df/dx. `Evaluator.f(x, True)` of `reactor.py` computes it by rules that are written by hand. This section says what [tests/test_jacobian_identity.py](../tests/test_jacobian_identity.py) shows about them. **[run]** For hydrogen and for methane at both pressures, J agrees with the derivative of f in every entry, in exact arithmetic modulo a prime above 2^127, at random points. An identity that fails would pass one such run with a chance below 2^-86.
+The certificates need J = df/dx. `Evaluator.f(x, True)` of `reactor.py` computes it by rules that are written by hand. This section says what [tests/test_jacobian_identity.py](../tests/test_jacobian_identity.py) shows about them. **[run]** For hydrogen and for methane at both pressures, J agrees with the derivative of f in every entry, in exact arithmetic modulo a prime above 2^127, at points from a random generator with fixed seeds. This is deterministic evidence. For ideal random draws, an identity that fails would pass one such run with a chance below 2^-86; for the fixed seeds no such chance is defined.
 
 **The run.** `f` works over any number type.
 
@@ -350,33 +350,33 @@ The certificates need J = df/dx. `Evaluator.f(x, True)` of `reactor.py` computes
 - *J* comes from f(x, True) at the same point with the same tables. The test compares every entry, and the values of f of the two calls.
 - *Refused.* A denominator that is 0 modulo p stops the run, in a constant and in 1/u.
 
-A cheaper form compares J e with the derivative in one random direction e. It tests all entries at once; if one is wrong at x, it misses that with probability 1/p.
+A cheaper form compares J e with the derivative in one random direction e. It tests all entries at once. For an ideal draw of e, a row of J with a wrong entry at x agrees with probability exactly 1/p, since a linear form that is not 0 vanishes on one p-th of all e. So all wrong rows agree with probability at most 1/p.
 
-**The formal expressions.** Let K be the field of fractions of the polynomials with integer coefficients in x_1..x_n and in symbols s_1, s_2, ..., one symbol for each different argument that the program gives to exp or log. "Different" means different as an element of K. The program run over K gives f_i and J_ij in K. Let D_j be the derivation of K with D_j x_k = 1 for k = j and 0 otherwise, D_j s = s D_j u for s = exp(u), and D_j s = (D_j u)/u for s = log(u). It is well defined, since u contains only symbols that came before s. Dual numbers over K compute D_j f_i. Let R_ij = J_ij - D_j f_i.
+**The formal expressions.** Let K be the field of fractions of the polynomials with integer coefficients in x_1..x_n and in symbols s_1, s_2, ..., one symbol for each different pair of an operation, exp or log, and an argument that the program gives to it. "Different" means another operation, or an argument that is another element of K. The program run over K gives f_i and J_ij in K. Let D_j be the derivation of K with D_j x_k = 1 for k = j and 0 otherwise, D_j s = s D_j u for s = exp(u), and D_j s = (D_j u)/u for s = log(u). It is well defined, since u contains only symbols that came before s. Dual numbers over K compute D_j f_i. Let R_ij = J_ij - D_j f_i.
 
-**Proposition.** (a) If R_ij = 0 in K for all i and j, then J(x) is the matrix of the derivatives of f at every real point x where the program is defined: all denominators nonzero and all arguments of log positive. (b) If some R_ij is not 0 in K, one run with random p, x and tables accepts with a probability of at most
+**Proposition.** (a) If R_ij = 0 in K for all i and j, then J(x) is the matrix of the derivatives of f at every real point x where the program is defined: all denominators nonzero and all arguments of log positive. (b) If some R_ij is not 0 in K, one run with ideal random draws of p, x and the tables accepts with a probability of at most
 
     (d + P d')/2^127 + (b + P b')/(127 * 2^119),    P = m(m - 1)/2,
 
 where m is the number of calls of exp and log. Write R_ij = N/M and the arguments as N_k/M_k, all with integer coefficients. d bounds the degree of N and 2^b the sum of the absolute values of its coefficients; d' and b' do the same for every N_k M_l - N_l M_k.
 
-*Proof of (a).* **[proven]** Fix such a point. Put the real numbers in for x and, in the order of the program, the real values exp(u) and log(u) for the symbols. This is a homomorphism to the real numbers from the subring of K that is generated by the numbers of the run and by the inverses of its denominators, none of which goes to 0. It takes the f_i and J_ij of K to those of the real run, because the program takes the same path in both: its conditions depend on the data of the mechanism and not on x, apart from the tests in `log` and `inverse`, which raise an error or do nothing. By the chain rule, applied step by step, it takes D_j f_i to the partial derivative of f_i at the point; f is differentiable there, as the conditions also hold nearby. It takes R_ij = 0 to 0. If two arguments are equal in K, they are equal as functions, so one symbol for both is right.
+*Proof of (a).* **[proven]** Fix such a point. Put the real numbers in for x and, in the order of the program, the real values exp(u) and log(u) for the symbols. This is a homomorphism to the real numbers from the subring of K that is generated by the numbers of the run and by the inverses of its denominators, none of which goes to 0. It takes the f_i and J_ij of K to those of the real run, because the program takes the same path in both: its conditions depend on the data of the mechanism and not on x, apart from the tests in `log` and `inverse`, which raise an error or do nothing. By the chain rule, applied step by step, it takes D_j f_i to the partial derivative of f_i at the point; f is differentiable there, as the conditions also hold nearby. It takes R_ij = 0 to 0. If two arguments of the same operation are equal in K, they are equal as functions, so one symbol for both is right.
 
-*Proof of (b).* **[proven]** Give every symbol of K its own random residue. The run does the same unless two arguments that differ in K have the same residue. So it can accept only if one of these holds: (i) N is 0 at the random point modulo p, or (ii) for some pair k, l, the polynomial N_k M_l - N_l M_k, which is not 0, is 0 at the point modulo p. M and the M_k are products of denominators that the run has inverted, so they are not 0 there. Take one polynomial that is not 0, of degree d and with coefficient sum at most 2^b. Either p divides all its coefficients, or it is a polynomial modulo p that is not 0, and it vanishes at a random point with probability at most d/p < d/2^127 (Schwartz and Zippel). For the former, one coefficient that is not 0 has fewer than b/127 prime factors above 2^127, and there are more than 2^119 primes to draw from: pi(2y) - pi(y) > 3y/(5 ln y) for y >= 20.5 (Rosser and Schoenfeld 1962, corollary 3), with y = 2^127. Add up over N and the P pairs. []
+*Proof of (b).* **[proven]** Give every symbol of K its own random residue. The run does the same unless two arguments of the same operation that differ in K have the same residue. (P counts the pairs of exp with log too, which is more than needed.) So it can accept only if one of these holds: (i) N is 0 at the random point modulo p, or (ii) for some pair k, l, the polynomial N_k M_l - N_l M_k, which is not 0, is 0 at the point modulo p. M and the M_k are products of denominators that the run has inverted, so they are not 0 there. Take one polynomial that is not 0, of degree d and with coefficient sum at most 2^b. Either p divides all its coefficients, or it is a polynomial modulo p that is not 0, and it vanishes at a random point with probability at most d/p <= d/2^127 (Schwartz and Zippel). For the former, one coefficient that is not 0 has at most b/127 prime factors above 2^127, and there are more than 2^119 primes to draw from: pi(2y) - pi(y) > 3y/(5 ln y) for y >= 20.5 (Rosser and Schoenfeld 1962, corollary 3), with y = 2^127. Add up over N and the P pairs. []
 
 So the two accidents are part of the bound: two different arguments with the same residue are case (ii), and a constant whose denominator p divides is refused.
 
-**The numbers.** The test computes d, b and m by running the program over a number type that carries bounds for degrees and coefficient sums, through f, J and the dual numbers. They are crude: nothing is cancelled. **[run]**
+**The numbers.** The test computes d, b, m, d' and b' by running the program over a number type that carries bounds for degrees and coefficient sums, through f, J and the dual numbers. They are crude: nothing is cancelled. **[run]**
 
-| Case | Variables | d | b | m | Chance of a miss, one run |
-|---|---|---|---|---|---|
-| hydrogen | 6 | 33829 | 3.3e7 | 202 | < 2^-96 |
-| methane, 1 and 10 atm | 48 | 776397 | 4.1e9 | 2352 | < 2^-86 |
-| made-up mechanism, see below | 2 | 16586 | 6.3e6 | 106 | < 2^-100 |
+| Case | Variables | d | b | m | d' | b' | Chance of a miss, one ideal run |
+|---|---|---|---|---|---|---|---|
+| hydrogen | 6 | 33829 | 32835613 | 202 | 33 | 31024 | < 2^-96 |
+| methane, 1 and 10 atm | 48 | 776397 | 4094611386 | 2352 | 53 | 289948 | < 2^-86 |
+| made-up mechanism, see below | 2 | 16586 | 6311467 | 106 | 23 | 8360 | < 2^-100 |
 
-d has 1 added for the random direction. The test makes six runs for hydrogen and for the made-up mechanism, four for methane at 1 atm and three at 10 atm. Every entry is compared one by one in three runs for each of the two small ones and in one for methane at 1 atm; `uv run python tests/test_jacobian_identity.py` does this at 10 atm too, and it agrees.
+d has 1 added for the random direction. One wrong entry R_ij = N/M is enough as a witness, however many there are: the run in direction e accepts only if N is 0 at x, which has the bound deg N, or if row i of R(x), which is then not 0, gives 0 with e, which has the bound 1. The test makes six runs for hydrogen and for the made-up mechanism, four for methane at 1 atm and three at 10 atm. Every entry is compared one by one in three runs for each of the two small ones and in one for methane at 1 atm; `uv run python tests/test_jacobian_identity.py` does this at 10 atm too, and it agrees.
 
-**What this is not.** It is a randomised check with a chance of error, not a formal proof. The seeds are fixed, so that the test is the same each time, and the random numbers come from the generator of Python: the bound holds for true random draws. The check covers the text of `reactor.py` and the exact data of these cases. For other data the program may take another path.
+**What this is not.** It is not a formal proof. The bound (b) is a statement about ideal random draws. The seeds are fixed and the numbers come from the generator of Python, so the test is the same each time, and it either sees a wrong entry or does not. What we have is deterministic evidence: the identity holds at the points tried. To take it for an identity in K is a step that (b) makes plausible and does not prove. The check covers the text of `reactor.py` and the exact data of these cases. For other data the program may take another path.
 
 **Branches.** **[run]** Number of reactions that take each branch of `f` and `_falloff`:
 
@@ -400,9 +400,23 @@ The two mechanisms do not reach: a one-way reaction with +M or falloff, Troe wit
 - by methane and not by hydrogen, which has no such reaction: a wrong derivative of the Lindemann form;
 - by hydrogen and not by methane, which has no REV line: no T-derivative of a REV rate; no derivative of [M] in a REV rate.
 
-**Balls.** By (a), if `f(x, True)` over the balls of Arb returns for a box x, every denominator was shown to be nonzero and every argument of log positive on the whole box, and the balls for J contain the derivative of f at each of its points. This still trusts FLINT and python-flint, and that `reactor.py` is given balls that contain its constants.
+**Balls.** Suppose that all R_ij are 0 in K. The runs above support this and do not prove it. Then, by (a), if `f(x, True)` over the balls of Arb returns for a box x, every denominator was shown to be nonzero and every argument of log positive on the whole box, and the balls for J contain the derivative of f at each of its points. This still trusts FLINT and python-flint, and that `reactor.py` is given balls that contain its constants.
 
-**The rates of the family.** `family.py`, used by `check_family.py` for the bound G, has no derivative; its J is the one above. It does form the rate of every direction again, with formulas of its own. **[run]** In the same arithmetic, the sum of its F_r Q_r over all directions is f, for the same four cases, with a chance of a miss below the ones in the table. Two errors put into it are noticed. The sum does not see how it is divided: two directions with errors that cancel would pass, and G needs each direction by itself.
+**The rates of the family.** `family.py`, used by `check_family.py` for the bound G, has no derivative; its J is the one above. It does form the rate of every direction again, with formulas of its own. **[run]** In the same arithmetic, the sum of its F_r Q_r over all directions is f, for the same four cases, at three fixed seeds. For ideal draws the chance of a miss is below the ones in the table. Two errors put into it are noticed. The sum does not see how it is divided: two directions with errors that cancel would pass, and G needs each direction by itself.
+
+*Each direction alone.* **[run]** So a second test compares every column F_r Q_r by itself, in the same arithmetic. Its reference is f of `reactor.py` for a mechanism with one line. The forward direction must be f of the line made one-way. The backward direction must be f of the whole line minus that. The state, the species and the conservation laws stay those of the full mechanism, and the T component is compared like the others. All 42 directions of hydrogen agree at three fixed seeds, and so do all 634 of methane, at both pressures, and all 20 of the made-up mechanism. The labels, the line and which way, agree too. For ideal draws the chance of a miss in one run is below 2^-95, 2^-84 and 2^-99.
+
+**[run]** Five errors put into `family.py` are noticed. The number of wrong directions in hydrogen, methane and the made-up mechanism:
+
+| Error | Wrong directions | Does the sum notice it? |
+|---|---|---|
+| no (p0/RT)^dn in Kc | 2, 57, 3 | yes |
+| net change of a base species left out of the heat | 34, 263, 19 | yes |
+| wrong sign of the backward directions | 21, 307, 8 | yes |
+| one factor only for A + A | 7, 24, 7 | yes |
+| the same amount moved from the backward to the forward direction | 42, 614, 16 | no |
+
+The test shares with the program: the readers of the files, the data of each line and what counts as inert (`Reactor`), and from `Evaluator` the Arrhenius and falloff functions, the thermo functions and the concentrations of the base species. An error there is the same on both sides and is not seen. `family.py` writes by itself, and the test therefore checks: [M], Kc from the thermo functions, the powers of the concentrations, the net changes and their signs, and the heat of each direction. `gross` then adds absolute values; that sum was only read.
 
 # Part 2: what the checkers compute
 
@@ -499,7 +513,7 @@ Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt
 5. **w does not fall. Confirmed at every boundary**: between steps, parts, subintervals and pieces, w at the left end is compared with w at the right end before it, plus the jump of p at the start of a piece. Inside a piece p is one polynomial and has no jump. At t = 0 the "before" is w = 0 and p = x(0).
    In the frame, P has the same value on both sides of every joint, also between pieces, because the value is stored once, and S is the same everywhere. So z changes at a joint only by the jump of p.
 6. **T < T0 + rise on all of [0, a]. Confirmed.** Every part that begins before a is checked. If p_T' > 0 is shown on the whole part, the largest p_T up to a is the value at min(end of the part, a), and this one is used. Otherwise it is the upper bound of p_T over the whole part, also beyond a.
-   To it the largest bound of |x_T - p_T| over the whole part is added. A part is a closed interval, so t = a itself is included when a > 0. For a = 0 nothing is checked before a, and T(0) = T0 < T0 + rise holds because rise > 0 is required. At b the value p_T(b) is used, less the largest bound over the part that contains b.
+   To it the largest bound of |x_T - p_T| over the whole part is added. A part is a closed interval, so t = a itself is included when a > 0. If a is a joint of two parts, only the part that ends there is checked; that is enough, because T is continuous and T(a) is one number. For a = 0 nothing is checked before a, and T(0) = T0 < T0 + rise holds because rise > 0 is required. At b the value p_T(b) is used, less the largest bound over the part that contains b.
 7. **Coverage. Confirmed, in integers.** Pieces: each starts where the one before ends, by adding lengths in ticks. Parts of a piece or subinterval: j = 0 ... parts-1, all of them. Subintervals: positions in units of 2^-60 of the piece. Each starts where the one before ends and at a multiple of its own length, and the last must end at exactly 2^60. Steps: step 9 of section 2.2.
    a and b are compared with the ends of parts in units of a tick divided by the number of parts.
 8. **Rounding. Confirmed**; section 2.4 has the table and what `nextafter` has to guarantee.
@@ -510,6 +524,8 @@ Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt
     - for each Troe reaction [M] > 0, so Pr > 0, and Fcent > 0, since a logarithm is taken; and the denominators 0.75 - 1.27 L - 0.14 y and 1 + (...)^2 are not 0;
     - for each falloff reaction k_inf + k_0 [M] is not 0;
     - the heat capacity SUM cv_k c_k and the denominator SUM N_b u_b(T) of section 1.6 are not 0.
+
+    The programs accept a negative heat capacity: `inverse` takes either sign. For the solution it cannot be negative. H(t) = SUM cv_k(T(t)) c_k(t) is continuous, because each species has one NASA polynomial for the whole run. It is not 0 as long as x(t) stays in the tube, and it is positive at t = 0: [theorems-kinetics.md](theorems-kinetics.md) prints lower bounds for the three initial states (K4), from exact fractions. So it is positive on [0, b]. At other points of the tube its sign is not claimed.
 
     A failure raises an error or gives an infinite ball, and both reject. All powers of concentrations are positive integers, so no root occurs.
 
@@ -599,7 +615,7 @@ If one of these is wrong, a printed interval can be false, and neither program w
 1. **The constants** R, cal and P0. The files do not state them, and other programs may use other values. The intervals hold for the values in section 1.2 only.
 2. **The meaning of the files**: the default units, Kc with 1 atm, efficiency 1 for unnamed species, the order of the TROE numbers, the powers for a species on both sides, that DUPLICATE rates add, the columns of the species cards. Sections 1.1 to 1.5 state our reading. The hash shows which bytes were read, not that they are the right version of a mechanism.
 3. **That the readers and `reactor.py` do what part 1 says.** **[run]** The second evaluation of section 1.9 agrees at four states, but it uses the same readers. Cantera has its own readers: [tests/test_vign1.py](../tests/test_vign1.py) compares f with it for hydrogen at three states, and section 1.9 for GRI-Mech 3.0: every species at states A and B, to 1.7e-14, and the forward and reverse rate of each of the 325 reactions at three temperatures, to 3.5e-14. These are tests at single points, in doubles. A program written from part 1 alone, with its own parser, gives the values of section 1.9 too, to 25 digits.
-4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. **[run]** Section 1.10 covers all points: J and the derivative of f agree as formal expressions, for the three cases, up to a chance of error below 2^-86 in each run. That is a randomised check with fixed seeds, not a formal proof.
+4. **That J is the derivative of f.** Its rules are written by hand, and a wrong entry could make M too small. **[run]** A test compares every entry with a difference quotient at state B, for both mechanisms, to 1e-30 of the largest entry of its column. **[run]** Section 1.10 is about all points: it compares J and the derivative of f as formal expressions, for the three cases, modulo a large prime, and finds no difference. For ideal random draws one run would miss a difference with a chance below 2^-86. The seeds are fixed, so this is deterministic evidence, not a formal proof.
 5. **The proofs**: those in section 2 of [validated-ignition.md](validated-ignition.md), the equivalence in section 1.6 and the bounds in section 2.2.1. They are written by hand and not checked by a proof assistant.
 6. **FLINT and python-flint**: that every ball contains the exact result, also for series, polynomials and matrix inverses, and that a comparison is true only when it is certain.
 7. **Python, NumPy, the compiler and the machine**: integers, fractions, SHA-256, conversion to doubles, `nextafter`, subnormal doubles, no fault of the hardware during the run.
