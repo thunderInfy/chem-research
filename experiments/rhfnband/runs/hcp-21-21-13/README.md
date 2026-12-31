@@ -38,5 +38,6 @@ checksums find damage and mixed runs, not a forgery. The four rows were later co
 out identical [tested].
 
 The checker has been repaired since. It says PROVEN only if every result was computed in the same run; for a run like this one it would give the
-interval as UNKNOWN, with exit code 1. The stored output is that of the old version and is unchanged. We have not made the run again in one go. It
-would take about 15 700 CPU s, or 4.4 CPU hours [estimate: the sum of the recorded times, 15 724 CPU s; about 3.1 hours with two processes].
+interval as UNKNOWN, with exit code 1. The stored output is that of the old version and is unchanged. We have made the run
+again in one go, with the repaired checker and an empty log: [`../hcp-21-21-13-one-run`](../hcp-21-21-13-one-run/). It computed all 338 results in 15 538 CPU s and
+gives the same interval, as exact fractions, and the same result for each task. `experiments/fcchcp/decide.py` uses that record, not this one.

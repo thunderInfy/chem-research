@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN = ROOT / "experiments" / "rhfnband" / "runs" / "hcp-21-21-13"
+ONE_RUN = RUN.parent / "hcp-21-21-13-one-run"  # the same tasks again, all in one run, by the repaired checker
 NOTE = (ROOT / "notes" / "nband-zone.md").read_text()
 README = (ROOT / "README.md").read_text()
 OUTPUT = (RUN / "output.txt").read_text()
@@ -104,6 +105,25 @@ def test_parts_add_up_to_the_width():
     assert abs(sum(map(float, cells[:4])) - float(cells[4])) < 1e-9
     assert (f"{1e3 * width / ATOMS:.3f}", f"{13605.693 * width / ATOMS:.1f}") == ("0.293", "4.0")
     assert "0.293 mRy = 4.0 meV per atom" in NOTE
+
+
+def test_the_run_in_one_go_gives_the_same():
+    """All 338 results computed in the run; the interval, the parts of the sum and every row of the table are those of the older run."""
+    output, provenance = (ONE_RUN / "output.txt").read_text(), (ONE_RUN / "provenance.txt").read_text()
+    assert "\nfrom an existing log, not computed again: 0 pairs, 0 k-points\ncomputed in this run: 2 pairs, 336 k-points\n" in output
+    assert re.findall(r"^(?:PROVEN|  exactly).*$", output, re.M) == re.findall(r"^(?:PROVEN|  exactly).*$", OUTPUT, re.M)
+    assert output.count("PROVEN") == 1 and "UNKNOWN: " not in output and "exit 0" in provenance
+    parts_ = re.findall(r"^  (\S+)\s+([-+]\d\.\d+e[-+]\d+)  \(scaled, approximate, NOT a bound\)$", output, re.M)
+    assert {name: float(value) for name, value in parts_} == printed() and len(parts_) == 9
+    with open(ONE_RUN / "rows.csv", newline="") as file:
+        rows = list(csv.DictReader(file))
+    without_time = [[{k: v for k, v in row.items() if k != "CPU s"} for row in table] for table in (rows, ROWS)]
+    assert without_time[0] == without_time[1] and len(rows) == 338
+    done = re.findall(r"^\['(k|pair)', '?(\w+)'?\]: proven, ([\d.]+) CPU s", output, re.M)
+    assert [(f"{kind} {name}", seconds) for kind, name, seconds in done] == [(row["task"], row["CPU s"]) for row in rows]
+    for name in ("hcp.json", "rho.json"):
+        path = RUN / name if name == "hcp.json" else ROOT / "experiments/rhfhcp" / name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() in provenance
 
 
 def test_dftk_number_lies_inside():
