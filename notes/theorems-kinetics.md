@@ -336,7 +336,7 @@ Then in each of the three cases there are rational numbers 0 < a* < b*, the ends
     (K4b)  1.10020155838986887224850e-03 ≤ τ ≤ 1.10020155838986887224882e-03   s, methane, 1 atm
     (K4c)  1.72156346870215747409058e-04 ≤ τ ≤ 1.72156346870215747409111e-04   s, methane, 10 atm
 
-Records: K4a `experiments/vign1/certificates/hydrogen-1100K.json`, fields `a`, `b`, `tick`: a* = a/2¹⁰⁰ s and b* = b/2¹⁰⁰ s. K4b and K4c: `PROVED` in `tests/test_vign1_blind.py`, where they are compared with [`validated-ignition.md`](validated-ignition.md) and with a separate computation, `experiments/vign1/blind/result.json`. See gap G5.
+Records: K4a `experiments/vign1/certificates/hydrogen-1100K.json`, fields `a`, `b`, `tick`: a* = a/2¹⁰⁰ s and b* = b/2¹⁰⁰ s. K4b and K4c: the outputs of `check_frame.py`, in the logs listed in `experiments/vign1/records/README.md`, with a* and b* as fractions; `tests/test_vign1_blind.py` compares the decimals with [`validated-ignition.md`](validated-ignition.md) and with a separate computation, `experiments/vign1/blind/result.json`. See gap G5.
 
 These digits depend on the hypothesis. With p₀ = 1 bar, with another calorie, with R cut to ten digits or with the file's numbers rounded to doubles the model is another one, and nothing here says that its delay lies in the same interval.
 
@@ -378,14 +378,14 @@ Theorem K4 follows, with a = a* and b = b*: a certificate gives p, S, P, ρ and 
 - Lemmas 2 and 3. [paper: above, and [`validated-ignition.md`](validated-ignition.md) §2]
 - Lemma 1. [paper: above, and [`ignition-model.md`](ignition-model.md) §1.6]
 - Hypotheses (i) to (iv), (J), Lemma 3's inequalities, the domain and the regular B. [program: `check_frame.py`, with `reactor.py` for f and J, in ball arithmetic]
-- J is a hand-written derivative of f in the program, not one found by differentiation of the code for f. [program; formulas in [`ignition-model.md`](ignition-model.md); tested against differences at one point per mechanism, which is a test and no proof]
+- J is a hand-written derivative of f in the program. It agrees with the derivative of that f as an identity in all variables, for the three cases. [checked by `tests/test_jacobian_identity.py`, exactly modulo a random prime, with a chance of error below 2⁻⁸⁶; no formal proof. Proposition and bound: [`ignition-model.md`](ignition-model.md) §1.10. See gap G9]
 - That f in the program is the f written here. [checked by reading; a separate program written from the formulas gives values inside the intervals, [float]]
 
 **Constants.** *Inputs:* the two files, T₀, p, n_k, ΔT, R, cal, p₀. *Proof parameters:* p, S, P, ρ, w, the subdivision, the choice of base species.
 
 **What it does not say.** It is about the stated model with these digits, not about an experiment. The small width of the intervals says nothing about how well the rates are known; those are uncertain by percents to factors. No sign of a concentration is claimed: the tubes contain negative values.
 
-**Weakest link.** That f and J in `reactor.py` are the ones written here. A wrong J would make Lemma 2 void, a wrong f would prove a true statement about another model. The reader is next: until 29 December 2026 it dropped reactions that begin with a species named SPEC or SPECIES. Neither file has one, and the certificates were checked again after the repair.
+**Weakest link.** That f in `reactor.py` is the one written here. A wrong f would prove a true statement about another model, and the check of J against f would not notice. A wrong J would make Lemma 2 void; for that a very small chance is left (G9). The reader is next: until 29 December 2026 it dropped reactions that begin with a species named SPEC or SPECIES. Neither file has one, and the certificates were checked again after the repair.
 
 ## K5. Ignition delay of a family of mechanisms
 
@@ -402,7 +402,7 @@ Each Q_r is real-analytic on D by itself, as its formula has no other denominato
     (K5c)  7.8287897025387e-05 ≤ τ_θ ≤ 7.8292784208576e-05   s, for δ = 1e-6
     (K5d)  7.8275359131127e-05 ≤ τ_θ ≤ 7.8306048990768e-05   s, for δ = 4e-6
 
-Record: the table in [`ignition-family.md`](ignition-family.md) §8; K5c also in `experiments/vign1/blind/family_reading.json`. See gap G6.
+Record: the outputs of `check_family.py`, in the logs listed in `experiments/vign1/records/README.md`, with a*_δ and b*_δ as fractions. The table in [`ignition-family.md`](ignition-family.md) §8 has the same decimals; K5c is also in `experiments/vign1/blind/family_reading.json`. See gap G6.
 
 **Proof.** *Conservation.* Σ_k n_ek ω_k = Σ_r θ_r Q_r Σ_k n_ek ν_kr = 0 for every θ, and the energy argument of Lemma 1 holds for any ω. So the reduction to 6 free variables is the same for all θ, with the same base concentrations at a point x, and gives x' = f_θ(x) with
 
@@ -426,7 +426,7 @@ Therefore |x − p| ≤ w for every θ as long as the solution exists. The boxes
 
 **What it does not say.** It covers constant factors on rates. It does not cover a changed activation energy or temperature exponent, a changed third-body efficiency, one of k_0 and k_inf alone, other thermo data, or another R, p₀ or calorie: these factors depend on T or on the mixture, or are no factors on rates. A δ of 4e-6 is far below the uncertainty of any measured rate.
 
-**Weakest link.** As in K4, f and J of `reactor.py`; and the bounds G, which must contain every direction, also those whose net rate nearly cancels.
+**Weakest link.** As in K4, f of `reactor.py`; and the bounds G, which must contain every direction, also those whose net rate nearly cancels.
 
 # Gaps found
 
@@ -439,14 +439,14 @@ Therefore |x − p| ≤ w for every θ as long as the solution exists. The boxes
 
 **In the records**
 
-- **G5. Methane intervals** [open]. No output of a checker run on methane is on main. K4b and K4c are pinned as text in a test and in a note. The certificates (23365319 and 21479720 bytes) are not in the repository, only their SHA-256. The exact fractions of the ends are printed for 10 atm and not for 1 atm.
-- **G6. Family intervals** [open]. The certificates of K5 are not in the repository, and no test compares the table in the note with a run. Only δ = 1e-6 has a second record, the text of a reading. For this note we made the certificates for δ = 1e-10, 1e-8, 1e-6 and 4e-6 again on 31 December 2026 with the programs of that day: each was VERIFIED, with the SHA-256 that the table in `ignition-family.md` gives. That run is not pinned either.
+- **G5. Methane intervals** [open in part]. The outputs of the checker for K4b and K4c, with the exact fractions of the ends, are in the logs listed in `experiments/vign1/records/README.md`, with the SHA-256 of the certificates and of the trusted files at those runs. The trusted files were those of the repository on 31 December 2026; the README names each one that has changed since. A test derives K4b and K4c from the fractions. Open: the certificates (23365319 and 21479720 bytes) are not in the repository. An output is no proof, and to check again one has to make the certificates first; a check then takes more than an hour of CPU time for each.
+- **G6. Family intervals** [open in part]. The outputs of the checker for the four δ, from runs on 31 December 2026 with the trusted files of that day, are in the same folder. A test derives K5a to K5d from their fractions and compares them with the table in `ignition-family.md`. Open: as in G5, the certificates (0.6 MB each) are not in the repository. Here it takes minutes to make them and about half a minute to check each.
 - **G7. Certificates of K1 to K3** [open]. They are not in the repository. The records are summaries of runs; `tools/recheck.py` makes the certificates again and compares.
 - **G8. The lower end 196** [stated here]. It comes from the search within the digits and from a prototype checker. The search for the values as printed gave 191. The step from one to the other is right (a set that is admissible as printed is admissible within the digits), but the record shows only the result.
 
 **In the proofs**
 
-- **G9. The derivative J** [open]. Lemma 2 needs a true enclosure of the Jacobian. The program uses formulas derived by hand. No step proves that they are the derivative of the f in the program; there is a test at one point per mechanism.
+- **G9. The derivative J** [closed up to a very small chance of error]. Lemma 2 needs a true enclosure of the Jacobian, and the program uses formulas derived by hand. `tests/test_jacobian_identity.py` runs the code of `reactor.py` on residues modulo a random prime, with the values of exp and log as unknowns, and compares J with the derivative of f by dual numbers. They agree for hydrogen and for methane at both pressures. By the proposition in [`ignition-model.md`](ignition-model.md) §1.10 this covers all points of the domain, with a chance of error below 2⁻⁸⁶ if prime and points are random; the test takes them from fixed seeds. It is no formal proof. It does not say that f is the one written here, nor does it test the ball arithmetic that encloses J.
 - **G10. Factors that change in time** [open]. The proof of K5 seems to allow θ_r(t) or θ_r(x) with values in [1 − δ, 1 + δ]. That is not written out, and the theorem is for constants. The bound δG alone would not do: the factors must also be regular enough that a solution exists and is unique. Changes of E or n would need it.
 - **G11. Reading the file** [open]. In all five results the map from the text of a file to numbers is a program. The theorems hold for the numbers that it reads. The conventions are written in [`ignition-model.md`](ignition-model.md) and [`claims.md`](claims.md), but not as a grammar that one could check a file against. For n-heptane and iso-octane the choice among several entries of one species is part of the map. With the last entry instead of the first, some k_f/Kc in K3 are other numbers. The record of K3 is for the first entry; for the last one there are floats only, see [`survey.md`](survey.md).
 - **G12. Pairs without a bound at every pressure** [open]. For a pair with a line A + B + M no bound at every pressure exists, as its rate is not bounded. A limit for termolecular steps would need another yardstick.

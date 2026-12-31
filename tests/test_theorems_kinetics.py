@@ -1,8 +1,8 @@
 """The tagged lines of notes/theorems-kinetics.md are those of the records, so the note cannot drift.
 
 A line such as "(K2a)  196 ≤ N_C7(1000, 2) ≤ 227   of 2014 entries" is read as text: tag, lower end, quantity, upper end, rest. All five are
-compared with what the records say, digit by digit. No checker runs here. Two records are weak, and the note says so in its gaps: the methane
-intervals are pinned in tests/test_vign1_blind.py and those of the family in a table of notes/ignition-family.md."""
+compared with what the records say, digit by digit. No checker runs here. For methane and the family the record is the output of
+a checker run, see tests/test_ignition_records.py; the certificates are not in the repository, and the note says so in its gaps."""
 import json
 import re
 from decimal import Decimal
@@ -10,6 +10,7 @@ from fractions import Fraction as Fr
 from functools import cache
 
 import pytest
+import test_ignition_records
 import test_theorems
 import test_vign1_blind
 from test_theorems import ROOT, outward, text
@@ -107,6 +108,12 @@ def collisions():
     return lines
 
 
+def from_log(tag, digits):
+    """The two ends of the recorded run for this theorem, from its exact fractions, rounded outward to this many places."""
+    (name,) = [name for name, run in test_ignition_records.RECORDS.items() if run["theorem"] == tag]
+    return outward(*test_ignition_records.read(test_ignition_records.LOGS[name])["ends"], digits)
+
+
 def ignition():
     lines = {}
     certificate = json.loads(text("experiments/vign1/certificates/hydrogen-1100K.json"))
@@ -114,9 +121,10 @@ def ignition():
     low, high = outward(*(Fr(int(certificate[end]), 2**100) for end in "ab"), 28)
     assert (low, high) == tuple(map(Fr, test_vign1_blind.PROVED["hydrogen_1atm"]))
     lines["K4a"] = low, "τ", high, "s, hydrogen, 1 atm"
-    for tag, pressure in ("K4b", 1), ("K4c", 10):
-        low, high = test_vign1_blind.PROVED[f"methane_{pressure}atm"]
-        lines[tag] = Fr(low), "τ", Fr(high), f"s, methane, {pressure} atm"
+    for tag, pressure, digits in ("K4b", 1, 26), ("K4c", 10, 27):
+        low, high = from_log(tag, digits)
+        assert (low, high) == tuple(map(Fr, test_vign1_blind.PROVED[f"methane_{pressure}atm"]))
+        lines[tag] = low, "τ", high, f"s, methane, {pressure} atm"
     return lines
 
 
@@ -129,9 +137,12 @@ def family_table():
 
 
 def family():
-    table = family_table()
-    return {tag: (Fr(table[delta][0]), "τ_θ", Fr(table[delta][1]), f"s, for δ = {delta}")
-            for tag, delta in (("K5a", "1e-10"), ("K5b", "1e-8"), ("K5c", "1e-6"), ("K5d", "4e-6"))}
+    table, lines = family_table(), {}
+    for tag, delta in ("K5a", "1e-10"), ("K5b", "1e-8"), ("K5c", "1e-6"), ("K5d", "4e-6"):
+        low, high = from_log(tag, 18)
+        assert (low, high) == tuple(map(Fr, table[delta]))
+        lines[tag] = low, "τ_θ", high, f"s, for δ = {delta}"
+    return lines
 
 
 @cache

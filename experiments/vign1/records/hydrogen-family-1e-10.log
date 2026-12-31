@@ -1,0 +1,13 @@
+VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in
+  [99244785922509453409747563/1267650600228229401496703205376, 99244786476702505528639643/1267650600228229401496703205376] s, which lies in
+  [7.8290331661296e-05, 7.8290332098478e-05] s, width at most 4.38e-13 s, relative at most 5.59e-09
+  for every mechanism that has the rate of each direction (forward and backward apart) multiplied by a constant of its own
+  in [1 - delta, 1 + delta], delta = 1e-10 (exactly 1/10000000000)
+  83 pieces, 1202 subintervals, 32.1 s
+  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.
+  Constants: R = 8.31446261815324 J/(mol K), 1 cal = 4.184 J, standard pressure 101325 Pa
+  Certificate c0276-h2-1e-10.json, SHA-256 8ea8580a29343f1e4d98cb0a565e4c817ac89b66ee99bcec7990bbfc3cee4c50
+  Mechanism h2_v1b_mech.txt, SHA-256 d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b
+  Thermo h2_v1a_therm.txt, SHA-256 f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58
+  Read from the mechanism: 10 species, 21 reactions (lines with '=')
+  Reader: ignored a digit in column 79, which the format does not define: oh
