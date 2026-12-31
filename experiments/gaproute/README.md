@@ -6,8 +6,19 @@ the proof there is ours in notation, theirs in substance.
 
 ## State
 
-fcc is proved with rounding (31 December 2026): −1.40582179996821 ≤ E(fcc) ≤ −1.40582178656702 Ry per primitive cell, 280 s CPU, 0.85 GB.
-The hcp check is running; the difference comes after it.
+All four stages are done (31 December 2026). Every end below is proved with rounding by `check.py` (E) or follows from the two records
+and the ion-ion balls by exact fractions (d). Electrons only, Ry per primitive cell:
+
+| | interval | width per atom | CPU | memory |
+|---|---|---|---|---|
+| E(fcc) | −1.40582179996821 ≤ E ≤ −1.40582178656702 | 0.0134 µRy | 288 s | 0.85 GB |
+| E(hcp) | −2.81185848654409 ≤ E ≤ −2.81185843609208 | 0.0252 µRy | 570 s | 2.56 GB |
+| d = e(fcc) − e(hcp), with ions | 9.22706 ≤ d ≤ 9.26570 µRy per atom | 0.0386 µRy | seconds | |
+
+The intervals overlap those of T7b, T7c, T8a, T8b and T9c, and those of the blind run (floats: d in [9.2399, 9.2423]).
+
+Nearly all of the width is the term 2R/(δ(1−ε)) of the lower end, the residual of the trial frame outside a sphere of radius 37 (fcc) or
+36 (hcp) and with fewer columns and lower degrees than in the blind run. A larger radius and more columns narrow it, for memory and time.
 
 ## Files
 
