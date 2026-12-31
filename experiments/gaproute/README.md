@@ -17,8 +17,9 @@ and the ion-ion balls by exact fractions (d). Electrons only, Ry per primitive c
 
 The intervals overlap those of T7b, T7c, T8a, T8b and T9c, and those of the blind run (floats: d in [9.2399, 9.2423]).
 
-Nearly all of the width is the term 2R/(δ(1−ε)) of the lower end, the residual of the trial frame outside a sphere of radius 37 (fcc) or
-36 (hcp) and with fewer columns and lower degrees than in the blind run. A larger radius and more columns narrow it, for memory and time.
+Nearly all of the width is the term 2R/(δ(1−ε)) of the lower end. R is larger here than in the blind run (8.8e-10 against 5.4e-11 for
+fcc, 3.3e-9 against 1.1e-10 for hcp) because the trial frame has a smaller sphere (radius 37 for fcc, 36 for hcp), fewer columns and lower
+degrees. A larger frame narrows the intervals, for memory and time.
 
 ## Files
 
