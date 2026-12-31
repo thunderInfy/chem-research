@@ -504,6 +504,18 @@ def test_the_same_h_as_the_energy_checker(density, argon):
     assert 0 < Fr(off, 2**56) + Fr(float(model.local_tail(density.nq))) <= Fr(float(argon.pot.tau))
 
 
+def test_the_record_needs_no_directory_and_holds_the_verdict(density, easy, tmp_path):
+    record = tmp_path / "new" / "record.json"
+    last, rows = quiet(density.path, record=record)
+    data = json.loads(record.read_text())
+    assert data["verdict"] == last and data["trial density"] == sha(density.nq, density.s) and len(data["cells"]) == len(rows) == 24
+    (tmp_path / "file").write_text("")
+    easy.calls = 0
+    with pytest.raises(OSError):                                             # before the first cell
+        quiet(density.path, record=tmp_path / "file" / "record.json")
+    assert easy.calls == 0
+
+
 def test_a_planted_state_file_has_no_effect(density, easy, tmp_path):
     """Rows with margins that nobody computed, where the old program looked for them and where the new one writes its record: every cell is
     computed, and a margin -1 or nan is not accepted wherever it comes from. The option is gone."""

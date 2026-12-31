@@ -179,6 +179,9 @@ def run(path, m=2, beta=Fr("0.642345"), c2=gm.C2, eta=Fr("0.03"), inner=15.0, ou
         argon = Argon(trial, c2)
     except FAULTS as x:
         return f"UNKNOWN: {str(x) or type(x).__name__}", []
+    if record:                                                               # a path that cannot be written fails here, not after the last cell
+        Path(record).parent.mkdir(parents=True, exist_ok=True)
+        Path(record).write_text('{"verdict": "none: the run did not end"}\n')
     loss = (1 + ball(c2) / 2) * ball(L) * argon.u2
     code = hashlib.sha256(b"".join((HERE / x).read_bytes() for x in PROGRAMS)).hexdigest()
     log(__doc__.split("\n\n")[0])
