@@ -1,0 +1,168 @@
+{
+  "team": "founders",
+  "worker": "c0343",
+  "engine": "codex",
+  "staged_at": "2026-12-31T22:00:42Z",
+  "repo_main": "be0db64a31a9ec3a480d2d7dea1ef13407e55475",
+  "files": [
+    {
+      "from": "main@be0db64a31a9:notes/gap-route-general.md",
+      "path": "/work/notes/gap-route-general.md",
+      "sha256": "727cdb441f4cc4e6f118be7a3e0dfb602f5762d478980459fefa32a1718d94ff"
+    },
+    {
+      "from": "main@be0db64a31a9:notes/gap-route-projectors.md",
+      "path": "/work/notes/gap-route-projectors.md",
+      "sha256": "e0b7e32c8cf978e0c4b1b04fee8463d3cf96e255b38a327437abe029843d64d4"
+    },
+    {
+      "from": "main@be0db64a31a9:experiments/gaproute_projectors/bounds.py",
+      "path": "/work/experiments/gaproute_projectors/bounds.py",
+      "sha256": "c5e89de898f5333deae34a3220e61d4dfabfdd5e6c4e366fcfdcaa560ec5d137"
+    },
+    {
+      "from": "main@be0db64a31a9:experiments/gaproute/check.py",
+      "path": "/work/experiments/gaproute/check.py",
+      "sha256": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1"
+    },
+    {
+      "from": "main@be0db64a31a9:experiments/gaproute/core.py",
+      "path": "/work/experiments/gaproute/core.py",
+      "sha256": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
+    },
+    {
+      "from": "local:gap.py",
+      "path": "/work/gap.py",
+      "sha256": "9dc1231276d2dae75256d400b068a5e47ec122c2d91859e89d7c449edab60309"
+    },
+    {
+      "from": "local:gap_lemma7.py",
+      "path": "/work/gap_lemma7.py",
+      "sha256": "7ec9d815522757c3f6778e436ffae188605c5e5a372558fc281f10a544c02fe5"
+    },
+    {
+      "from": "local:gap_model.py",
+      "path": "/work/gap_model.py",
+      "sha256": "f62dc16c99f786ef1a097e7b914f890f35449968e1ba6f5a6d071a0ac35bb31f"
+    },
+    {
+      "from": "local:gap_cells.py",
+      "path": "/work/gap_cells.py",
+      "sha256": "01e8b5d7bc34cdd1a91f8ef341ddfbf3e6d95bef463195daab774000561df736"
+    },
+    {
+      "from": "local:gap_floats.py",
+      "path": "/work/gap_floats.py",
+      "sha256": "bceca1b9f624998b4005cb509cc78de05e363d46496963edf97bf67c83a87388"
+    },
+    {
+      "from": "local:GAP.md",
+      "path": "/work/GAP.md",
+      "sha256": "86dcce0a00098263765ba882bef35c1b630621418a493ad634548a59551fc4ad"
+    },
+    {
+      "from": "local:ar-19-80-864.xz",
+      "path": "/work/ar-19-80-864.xz",
+      "sha256": "f940627a57450dce0c7d0d65557b9acdc06c03194c64c19e1b95d8a421940c3d"
+    }
+  ],
+  "output": "reading.md",
+  "save_as": "experiments/gaproute_bands/reading-gap-2.md",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "dc7f8028-8caf-4f39-8566-1e5cc38abe02",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2026-12-31T22:00:45Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0343/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0343/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "dc7f8028-8caf-4f39-8566-1e5cc38abe02",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "7805ec0d0792cf94be922bfa84922e963d480c6544add2a65bd52f80f60f6fd2",
+  "prompt_sha256": "077b426418ad512c4e831bc05582698dee0db120721bbb77a3a4989973203bbb",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2026-12-31T22:11:24Z",
+  "session_ok": true,
+  "tool_calls": 41,
+  "tool_calls_naming_outside_paths": 2,
+  "session_log": "c0343.jsonl",
+  "output_sha256": "1f8594b2ac83db47fdd005d43eccf332f0ad058618e88099ad35f59c12a88350"
+}
