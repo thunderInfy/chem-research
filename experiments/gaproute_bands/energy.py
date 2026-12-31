@@ -508,7 +508,7 @@ def density_digest(nq, stars):
     return hashlib.sha256(np.concatenate(([nq], stars)).astype("<i8").tobytes()).hexdigest()
 
 
-WRONG = {"2 atoms for 2 n", "one end", "wedge", "gauss u", "gauss v", "gauss w", "h", "no gap"}
+WRONG = {"2 atoms for 2 n", "one end", "wedge", "h", "no gap"}
 
 
 def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None, wrong=()):
@@ -554,20 +554,19 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
     u_norm = upper(frobenius(grams.s - identity(r)) + 1).sqrt()
     eps, mu, mbar = arb(0), None, arb(0)
     energy, q, res, dens = arb(0), arb(0), arb(0), arb_mat(r, r)
-    fewer = tuple(int(f"gauss {x}" in wrong) for x in "uvw")
     for i, (wedge, share, c) in enumerate(zip(cr.wedges, shares, trial.frames, strict=True)):
         if "wedge" in wrong and i == 1:
             continue
         frame = core.Frame(c)
         e1, m1, m2, coefficients = frame_bounds(op, wedge, frame, store, f"wedge{i}", steps)
         need(e1 < 1, f"(H2): the frame is far from orthonormal, eps = {e1.str(4)}")
+        need(m1 > 0, f"(H3): M_nu is not negative on wedge {i}, mu = {m1.str(5)}")
         eps, mu, mbar = eps.max(e1), m1 if mu is None else mu.min(m1), mbar.max(m2)
         log(f"wedge {i}: eps {e1.str(3)}, M_nu <= -{m1.str(5)}, |M_nu| <= {m2.str(5)}")
-        x = integrals(op, wedge, frame, coefficients, store, f"wedge{i}", fewer)
+        x = integrals(op, wedge, frame, coefficients, store, f"wedge{i}")
         w = ball(share)
         energy, q, res, dens = energy + w * x[0], q + w * x[1], res + w * x[2], dens + x[3] * w
         log(f"wedge {i}: share {share}, energy {x[0].str(18)}, R {x[2].str(6)}, q {x[1].str(4)}")
-    need(mu > 0, f"(H3): M_nu is not negative, mu = {mu.str(5)}")
     a, ck = density_distance(cr, pot, trial.g, trial.n, trial.u, dens, u_norm)
     electrons = 2 * (cr.atoms if "2 atoms for 2 n" in wrong else n)
     b0 = electrons * ball(nu) + 2 * energy - pot.s_norm2 / 2

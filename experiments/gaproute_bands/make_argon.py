@@ -21,9 +21,16 @@ import scipy.fft as sf  # noqa: E402
 import taylor  # noqa: E402
 from flint import ctx  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("gaproute_general_floats", HERE.parent / "gaproute_general" / "floats.py")
-fl = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(fl)
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+fl = load("gaproute_general_floats", HERE.parent / "gaproute_general" / "floats.py")
+make = load("gaproute_make", HERE.parent / "gaproute" / "make.py")
 nl = fl.nl
 AR = energy.AR
 UNIT = 2 * np.pi / float(energy.A)
@@ -87,9 +94,6 @@ def frame(reduced, wedge, degrees, bands=4):
         y = lowest(x)
         a, _, b = np.linalg.svd(y.T @ ref)
         out.append((y @ (a @ b)).T)
-    spec = importlib.util.spec_from_file_location("gaproute_make", HERE.parent / "gaproute" / "make.py")
-    make = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(make)
     c = make.coefficients(np.array(out).reshape(*(m + 1 for m in degrees), bands, -1))
     return np.ldexp(np.rint(np.ldexp(c, 46)), -46)
 
@@ -106,11 +110,8 @@ def representatives(bound):
 def trial(nk, nq, stars, u, degrees, log=print):
     """The arrays of a trial file. stars: integers times 2^-V_BITS; u: orthonormal columns in the order of core.lattice(AR, nk)."""
     ctx.prec = energy.PREC
-    weight = np.abs(u).max(0)
-    # integers of at most U_BITS bits: 2^-(U_BITS+1) on each entry
-    bits = np.full(u.shape[1], core.U_BITS)
-    assert weight.max() < 1.5
-    small = np.rint(np.ldexp(u.T, bits[:, None])).astype(np.int64)
+    assert np.abs(u).max() < 1.5
+    small = np.rint(np.ldexp(u.T, core.U_BITS)).astype(np.int64)
     pot = energy.potential(AR, energy.ARGON, nq, stars)
     g, _, cart = waves(nk)
     reduced = Reduced(g, cart, u, pot)
@@ -151,8 +152,8 @@ def main():
         print(path, hashlib.sha256(Path(path).read_bytes()).hexdigest())
     rho, z = np.load(args.density)["rho"], np.load(args.columns_file)
     reach = float(args.density.split("-")[-2])                       # ar-21-21-8.npz: |G| <= 21
-    make, table = nl.CRYSTALS["ar"]
-    c = fl.Crystal(*make(), reach**2 / 4, reach**2, table)
+    cell, table = nl.CRYSTALS["ar"]
+    c = fl.Crystal(*cell(), reach**2 / 4, reach**2, table)
     assert c.shape == rho.shape
 
     def own(n):
