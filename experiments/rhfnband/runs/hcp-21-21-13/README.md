@@ -19,3 +19,24 @@ with Python 3.12.15, numpy 2.5.5, scipy 1.18.1 and python-flint 0.9.0 gives this
 that commit, `hcp.json` from this folder and an empty log. The checker of a later commit gives another key.
 
     uv run python experiments/rhfnband/check.py hcp.json --rho experiments/rhfhcp/rho.json --log new.log --jobs 2
+
+## What the last call took from the log
+
+The run was made in three calls with one log and one key, all at commit d435edb. The last call printed the interval and PROVEN. It took 4 of its 338
+results from the log ("4 of 338 results taken from the log" in `output.txt`) and computed the other 334:
+
+| result | computed by | CPU s |
+|---|---|---|
+| pair "low" | the first call | 51.097 |
+| k 288 | the second call | 48.686 |
+| k 289 | the second call | 49.879 |
+| k 0 | the second call | 42.439 |
+| the other 334: pair "high" and 333 k-points | the last call | 15 531.954 |
+
+So, given the assumptions, the interval rests on the log too: on these four rows being what the program computed in the two earlier calls. The key and the
+checksums find damage and mixed runs, not a forgery. The four rows were later computed again with our code, in [the attack](attack.md), and came
+out identical [tested].
+
+The checker has been repaired since. It says PROVEN only if every result was computed in the same run; for a run like this one it would give the
+interval as UNKNOWN, with exit code 1. The stored output is that of the old version and is unchanged. We have not made the run again in one go. It
+would take about 15 700 CPU s, or 4.4 CPU hours [estimate: the sum of the recorded times, 15 724 CPU s; about 3.1 hours with two processes].

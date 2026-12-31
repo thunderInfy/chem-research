@@ -33,7 +33,7 @@ They differ between programs. An internal error is an exception that the program
 | `band1`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
 | `rhfpsp/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
 | `fcclower/check.py` | proven (with `pilot`: the orbits asked for) | not proven; missing file; crash | malformed; wrong usage | |
-| `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
+| `rhfnband/check.py` | proven, every pair and k-point computed in this run | no enclosure, also with `--only`; an enclosure with results from the log (UNKNOWN); malformed; missing file | wrong usage | internal error |
 | `explicit/check.py` | proven, every orbit computed in this run | no bound, also with `--only`; a bound with results from the log (UNKNOWN); malformed; missing file | wrong usage | internal error |
 | `fcchcp/decide.py` | VERIFIED | UNKNOWN | a record refused; missing file; wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
@@ -529,14 +529,14 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 - **Names in the code:** `hcp-helium`
 - **Meaning:** The reduced Hartree–Fock energy per cell of the hcp helium model with two coupled bands, for states with the period of the lattice and in the limit of the full zone, lies in the interval given. The Ewald energy and the G → 0 constant are left out.
-- **Answer:** an interval, with PROVEN or UNKNOWN.
+- **Answer:** an interval with PROVEN, if the run computed every pair (a, b) and every k-point itself; otherwise UNKNOWN. With results from a log it prints the interval, but as UNKNOWN: it then rests on the log too.
 - **What it does not say:** It is not a total energy, not the energy of solid helium, and not to be compared with experiment.
 - **Program:** `experiments/rhfnband/check.py`; [how it was run](nband-zone.md#114-how-it-was-run), 4.4 CPU-hours
 - **Our files:** `experiments/rhfnband/check.py`, `experiments/rhfnband/load.py`, `experiments/rhfnband/crystal.py`, `experiments/rhfnband/strip.py`, `experiments/rhfnband/zone.py`, `experiments/rhfhcp/kpoint.py`, `experiments/rhfblock/kpoint.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
 - **Can be loaded, not trusted:** `experiments/rhflih/estimate.py`, `experiments/rhfscreen/estimate.py`; only the float solver uses them
 - **Search, not trusted:** `experiments/rhfnband/make.py`
 - **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
-- **What else:** the log of the run. **A log that was altered and given fresh checksums passes.** It is not in the repository.
+- **What else:** the log of the run, which is not in the repository. **A log that was altered and given fresh checksums is not found out**; since 31 December 2026 the program answers UNKNOWN if it used any result from a log. The published run is older. Its last call took 4 of 338 results (one pair, three k-points) from the log of two earlier calls and printed PROVEN, so given the assumptions it rests on that log too, and the repaired program would answer UNKNOWN for such a run. A full run in one go would take about 4.4 CPU-hours [estimate] and has not been made ([how it was run](nband-zone.md#114-how-it-was-run)).
 - **Proof:** nband-zone.md: [the strip](nband-zone.md#6-the-strip), [the sum](nband-zone.md#8-the-sum), [what a checker must enforce](nband-zone.md#9-what-a-checker-must-enforce).
 - **Read by:** a language model of another family, "sound with corrections"; for the strip and the list of tests it was only partly blind. Nobody else has read the corrections ([section 10](nband-zone.md#10-open-and-least-certain)). A language model of that family also tried to refute the result. It found no false bound, but recomputed only 4 of the 338 rows of the log ([the attack](nband-zone.md#116-the-attack)).
 - **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: the theorem (Z27) of the note, and that every logged result was computed by this program.

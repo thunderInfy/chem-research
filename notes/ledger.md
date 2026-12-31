@@ -156,7 +156,7 @@ False or too strong statements that stood in a note, a program or a draft. "Effe
 | 2.32 | Priority. We found no false claim of priority in the history. Two things were weaker than they should have been. The helium note stood for a time without a literature search (c214287). The helium atom had in fact been bounded more tightly before us: Shelley, Yang and Tartakovsky (2026) give an interval of 3.0e-7 Ha, about 120 times narrower than ours, by the same inequality with the same separator [literature; we checked the last step of their lemma 5.3 by hand, not their integrals, and did not run their code]. We claim nothing new for helium. And Wang and Yang (2026) had certified the basis limit and rounding for silicon in this model before us, so only the k-grid error is left as ours (7ffe802). | [`prior-art-certified-energies.md`](prior-art-certified-energies.md), "Answer", table C, §4, §5 |
 
 **Known and not repaired.** In the frozen helium checker, `--recompute` creates its new log before it locks it, duplicate names in JSON are accepted, and of two different rows for one task the first wins; each log we made has one row per task ([`rhf-local-psp.md`](rhf-local-psp.md) §8).
-A log altered together with its checksum passes as PROVEN: the log is trusted ([`nband-zone.md`](nband-zone.md) §11.6).
+A log altered together with its checksum is not found out. The crystal checker printed PROVEN from such a log; since 31 December 2026 it answers UNKNOWN whenever it used a result from a log ([`nband-zone.md`](nband-zone.md) §11.6).
 
 ## 3. Open mathematical questions
 
