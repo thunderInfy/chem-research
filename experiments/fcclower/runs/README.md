@@ -14,7 +14,7 @@ The logs are not in git, because each is larger than 20 MB. We keep them. They h
 | | `helium-26`, the first run | `helium-26-fresh` |
 |---|---|---|
 | `check.py`, sha256 | before the repairs: `59ec1422370014d556e32b485e6fb99167903ce52d30726437d9b9be56199c60` | repaired: `1e0e881ff8b7eacc213fc57ec320a4f373a1f0096e97946e7072af94f255c9a3` |
-| commit that made it | `074b2f4`, on the branch of the run; on main the same files, byte for byte, are at `862606e` | `fa0b5cfbaf5f207b43d7ebfdcdc99ce3216d9040`, on the branch of the run |
+| commit that made it | `074b2f4`, on the branch of the run; on main the same files, byte for byte, are at `862606e` | `fa0b5cfbaf5f207b43d7ebfdcdc99ce3216d9040`, on the branch of the run; on main the same files are at `1bab0aa` |
 | rows taken from an earlier log | **8**: 6 orbits and both pairs (a, b), from our pilot | **0** |
 | progress lines in `output.txt` | 505, for 511 orbits | 513: 511 orbits and 2 pairs |
 | log | 23,267,221 bytes, 513 lines, sha256 `d2b87f84efb430709f419e3c05de02f17f696479680ca63560c6725ce12cc671` | 23,267,243 bytes, 513 lines, sha256 `7435fe291f88642df1d332a4748c9c43eba210ab994f45323ffadbc4f7fb68f8` |
@@ -23,7 +23,7 @@ The logs are not in git, because each is larger than 20 MB. We keep them. They h
 | peak memory | 2.47 GB, in the pairs, which the pilot ran; the run itself stayed below 0.40 GB | 2.47 GB |
 
 All 511 rows of the two tables have the same l, Λ (15 decimals) and slacks (6 decimals).
-The first record stays as it was made: other programs name its files by their hashes. With today's checker its log would not be used, because the key is another, and a run with results from a log ends with UNKNOWN.
+The first record stays as it was made. The comparison of fcc with hcp (`experiments/fcchcp/decide.py`) uses the fresh one. With today's checker its log would not be used, because the key is another, and a run with results from a log ends with UNKNOWN.
 The `output.txt` of the first run leaves out only the report of `time` that followed it.
 
 Versions, both runs: Python 3.12.15, numpy 2.5.5, python-flint 0.9.0, FLINT 3.6.0, scipy 1.18.1 (only to find trial vectors). One process with `OMP_NUM_THREADS=1`, nice 10, on a shared machine.

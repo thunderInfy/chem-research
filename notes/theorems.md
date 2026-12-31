@@ -277,7 +277,7 @@ Record: `src/chemcert/crystals/helium-fcc.json:23` and `:24`, the exact fraction
 
 The end of (T7c) is the rounding of the proved bound −424879998805944591829687/302231454903657293676544, which Theorem 9 uses; that of (T7b) is exact as printed.
 
-Records: (T7b) `experiments/fcclower/runs/helium-26/output.txt:510` and `experiments/fcclower/runs/helium-26-fresh/output.txt:520`; (T7c) `experiments/explicit/runs/fcc-14/output.txt:129`.
+Records: (T7b) `experiments/fcclower/runs/helium-26-fresh/output.txt:520`, which Theorem 9 uses, and the same bound in the older `experiments/fcclower/runs/helium-26/output.txt:510`; (T7c) `experiments/explicit/runs/fcc-14/output.txt:129`.
 
 **Status of the ingredients.**
 
@@ -300,11 +300,11 @@ Records: (T7b) `experiments/fcclower/runs/helium-26/output.txt:510` and `experim
 
     (T8a)  −2.81189987 ≤ E(hcp) ≤ −2.81131410   Ry, electrons, per primitive cell of 2 atoms
 
-Record: `src/chemcert/crystals/helium-hcp.json:23` and `:24`, the exact fractions −106230573391085456874439/37778931862957161709568 and −1699335104069932351594533/604462909807314587353088, of which the decimals are the outward roundings; the same in `experiments/rhfnband/runs/hcp-21-21-13/output.txt:383`. A separate argument improves the upper end:
+Record: `src/chemcert/crystals/helium-hcp.json:23` and `:24`, the exact fractions −106230573391085456874439/37778931862957161709568 and −1699335104069932351594533/604462909807314587353088, of which the decimals are the outward roundings; the same fractions in `experiments/rhfnband/runs/hcp-21-21-13-one-run/output.txt:369`, which Theorem 9 uses, and in the older `experiments/rhfnband/runs/hcp-21-21-13/output.txt:384`. A separate argument improves the upper end:
 
     (T8b)  E(hcp) ≤ −2.81185459   Ry, electrons, per primitive cell of 2 atoms
 
-It is the rounding of the proved bound −849830904673636906664785/302231454903657293676544, which Theorem 9 uses. Record: `experiments/explicit/runs/hcp-21-21-13/output.txt:361`.
+It is the rounding of the proved bound −849830904673636906664785/302231454903657293676544, which Theorem 9 uses. Record: `experiments/explicit/runs/hcp-21-21-13/output.txt:361`, the fraction in line 362.
 
 **Status of the ingredients.**
 
@@ -401,7 +401,7 @@ Records: (T10a) `experiments/gaproute/results/fcc.json` and (T10b) `experiments/
 
 What was missing, or stated nowhere in our notes, when they were turned into theorems. "Closed here" means by an argument in this note that no person outside the team has read.
 
-- **G1. Larger periods in the crystals [closed here].** The notes say that no proof excludes a lower state with a larger period (`fcc-lower-strip.md` §8). For this model convexity excludes it: Lemma S. It matters for Theorem 9, where the fcc cell has one atom and the hcp cell two: without it one could object that hcp had more freedom.
+- **G1. Larger periods in the crystals [closed here].** `fcc-lower-strip.md` §8 left open whether a state with a larger period is lower. For this model convexity excludes it: Lemma S, which that section now cites. It matters for Theorem 9, where the fcc cell has one atom and the hcp cell two: without it one could object that hcp had more freedom.
 - **G2. The −1 in D_e [closed here].** D_e is defined with −1, and the notes do not say that E₀(R) → −1. Below: P7 gives E₀(R) ≥ −1 − 5/R − 9π²/(4R²). Above: take φ(r₁−A)φ(r₂−B) with φ the ground state of hydrogen. Its energy is −1 plus the Coulomb energy of two neutral spherical atoms at distance R, which by Newton's theorem is exponentially small. By the remark on spin in (M) antisymmetry changes nothing. So E₀(R) → −1.
 - **G3. Crystals: the infinite system [open].** All crystal theorems are about periodic states and an energy per cell defined by formulas. We do not prove that E(crystal), or e(crystal) with the ions, is the limit of the energy of large finite pieces. For the reduced Hartree-Fock model with true nuclei such theorems exist (Catto, Le Bris, Lions 2001; Cancès, Deleurence, Lewin 2008) [literature, known to us only through citations; not checked that they cover this pseudopotential and this constant].
 - **G4. Crystals: a minimiser [open, not needed].** The theorems are about an infimum. No note claims or proves that a state attains it. For this convex, periodic model a compactness argument should give one [conjecture; suggested by the model that read this note, not worked out].
@@ -413,4 +413,4 @@ What was missing, or stated nowhere in our notes, when they were turned into the
 - **G10. Hypotheses that only a program sees.** 0 < a < ν (Theorems 1, 2, 6), trial energies below the separators (4, 5), one common μ or (A2) (7, 8), the strip inequalities (7, 8), (H1) to (H3) and the symmetry of v and s (10). If one of them fails, the bound that rests on it has no proof; the upper ends by explicit states do not depend on them. For each the program is meant to refuse to answer, and that refusal is part of what is trusted. It failed once: the checker of Theorem 10 accepted a file without the symmetry, until it was repaired. There the upper end depends on (H2) and on the symmetry too.
 - **G11. The interval of H2 at R = 1.4 was not the narrowest one proved [closed, 2026-12-31].** (T1) was −1.174714099 ≤ E₀(7/5) ≤ −1.174473699, from the certificate with 78 functions. The certificate for the same distance in the table of Theorem 2, with s = 1 and so for the same operator, gives both ends of (T1) as it stands now, from one vector and with no new calculation. Theorem 2 still takes its upper bound at R = 7/5 from the old certificate. With the new one the lower end of D_e would rise by about 1.7e-6 Ha; the list that `h2_depth_check.py` reads was not changed, so (T2) and (T3) are as before.
 - **G12. Rounded ends in Theorem 9 [closed here].** (T9c) does not follow from the decimals of (T7c), (T8a) and (T8b), only from the fractions behind them. The fractions of (T7c) and (T8b) stood only in the outputs of the runs; they are now in sections 7 and 8.
-- **G13. One μ for all k [stated here].** The lower bounds for crystals need more than a gap at each k, see (C). The programs check the common μ, but the short descriptions of the results do not name it as a hypothesis.
+- **G13. One μ for all k [stated here].** The lower bounds for crystals need more than a gap at each k, see (C). The programs check the common μ. Where the difference of hcp and fcc is stated (`claims.md`, `ion-ion.md` §6.2, `fcc-hcp-helium.md`) it is now named as a hypothesis; the short descriptions of the single energies do not name it.

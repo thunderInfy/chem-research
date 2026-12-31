@@ -407,9 +407,9 @@ E_hcp/2 − E_fcc, in µRy per atom:
 | electrons only | −139.9 | −64.2 | −107.44 |
 | with the ion-ion energy | −41.8 | +34.0 | −9.25 |
 
-- **With the ion-ion energy the intervals do not separate hcp from fcc.** This is the comparison that says which crystal is lower in the model, and 0 lies inside the interval. The ion-ion energy is 98.191 µRy per atom higher in hcp ([tested] in that note, a float without a certificate).
+- **With the ion-ion energy the intervals of this table do not separate hcp from fcc; with the later lower end for fcc they do.** That end is −1.4058228752 ([fcc-lower-strip.md](fcc-lower-strip.md)), and the ion-ion energies are now enclosed. Together they put hcp below fcc by at least 6.230373 and at most 41.750602 µRy per atom in this model [certified] (T9c in [theorems.md](theorems.md), [ion-ion.md, section 6.2](ion-ion.md#62-the-decision)). The rest of this section is about the table. This is the comparison that says which crystal is lower in the model, and 0 lies inside the interval. The ion-ion energy is 98.191 µRy per atom higher in hcp ([tested] in that note, a float without a certificate).
   The constant left out at G → 0 is the same per atom in both crystals and cancels.
 - **For the electrons alone they do separate** [certified, given 10.3]: the electronic energy per atom is lower in hcp, by at least 64 µRy. The old upper end of hcp, −1.40565705 per atom, lay above the lower end of fcc and did not show this. By itself it does not say which crystal is lower.
-- *What would decide [estimate].* With the upper end of hcp from here, a certified lower end for fcc above −1.40582910 Ry would put hcp lower in the model, once the ion-ion difference is enclosed too. That is 34 µRy above the lower end we have and about 7 µRy below the float energy −1.4058217.
+- *What would decide [estimate, written before the later end for fcc, which meets it].* With the upper end of hcp from here, a certified lower end for fcc above −1.40582910 Ry would put hcp lower in the model, once the ion-ion difference is enclosed too. That is 34 µRy above the lower end we have and about 7 µRy below the float energy −1.4058217.
 
 Which structure real helium takes is another question, and these numbers do not answer it.

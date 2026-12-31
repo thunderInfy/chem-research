@@ -777,11 +777,11 @@ The width is 0.5858 mRy per cell, or 0.293 mRy = 4.0 meV per atom. The decimals 
 
     [ −106230573391085456874439/37778931862957161709568,  −1699335104069932351594533/604462909807314587353088 ] Ry.
 
-An attack on this result found no false bound, but it recomputed only 4 of the 338 rows of the log (details: 11.6).
+An attack on this result found no false bound, but it recomputed only 4 of the 338 rows of the log (details: 11.6). Since then we have computed all 338 again in one run, with the repaired checker and an empty log. The interval and the result of every task are the same (11.4).
 
 This is a statement about a model and not about the real crystal. It is not a total energy either: two constants are left out (11.2).
 
-Code: `experiments/rhfnband/check.py` at commit d435edb. Its output, the certificate and a table with one line per task are in [`experiments/rhfnband/runs/hcp-21-21-13`](../experiments/rhfnband/runs/hcp-21-21-13/).
+Code: `experiments/rhfnband/check.py`, the version with sha256 `de60105dfb6ab8e8f84eba96f718df0b9f569dd418a901eca857a8aa93229f10`. Its output and a table with one line per task are in [`experiments/rhfnband/runs/hcp-21-21-13-one-run`](../experiments/rhfnband/runs/hcp-21-21-13-one-run/). The older run, with the code of commit d435edb, and the certificate of both are in [`experiments/rhfnband/runs/hcp-21-21-13`](../experiments/rhfnband/runs/hcp-21-21-13/).
 
 ### 11.2 What it rests on
 
@@ -790,8 +790,8 @@ Code: `experiments/rhfnband/check.py` at commit d435edb. Its output, the certifi
 - the model: reduced Hartree–Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei, without the G = 0 terms;
 - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
 - the theorem (Z27) of this note, whose hypothesis (S) is proven in section 6. The proofs are on paper and not formally verified. Section 10 says who has read them;
-- numpy's integer arithmetic, python-flint and Python. The versions were Python 3.12.15, numpy 2.5.5 and python-flint 0.9.0. scipy 1.18.1 supplies trial vectors, which are not trusted. With these versions and the code of d435edb we get the key that the output shows;
-- every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery. This matters here: 4 of the 338 results were taken from the log (11.4).
+- numpy's integer arithmetic, python-flint and Python. The versions were Python 3.12.15, numpy 2.5.5 and python-flint 0.9.0. scipy 1.18.1 supplies trial vectors, which are not trusted. With these versions we get the key that each output shows, for the older run with the code of d435edb;
+- every result taken from a log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery. The run in one go took none, so for it this assumes nothing. The older run took 4 of its 338 results from its log (11.4).
 
 **What the program does not print.** The number also depends on:
 
@@ -817,13 +817,17 @@ everything with the mismatch |rho~ − rho| 0.0006. A narrower interval needs a 
 
 ### 11.4 How it was run
 
+It was run twice. The next four paragraphs are about the older run, of 29 December 2026; the last one is about the run in one go, whose record we use now.
+
 There were 338 tasks: 336 k-points, one from each orbit of the grid, and two pairs (a, b). Summed from the log, they took 15 724 CPU s = 4.37 CPU h, against the 4.6 estimated in section 10. From start to end it was 3 h 8 min on 29 December 2026, with at most 1.5 GB per process.
 
 **The run was resumed.** An earlier call of the same run computed the pair "low", a second one the k-points 288, 289 and 0, among them the two with the largest strips. The last call took these 4 results from the log and computed the other 334. All 338 rows carry the same key.
 
-So, given the assumptions, the interval rests on the log too, for these 4 results (192 of the 15 724 CPU s). They were later computed again with our code and came out identical (11.6) [tested]. The checker has been repaired since: it says PROVEN only if every pair and k-point was computed in the same run. For a run like this one it would give the interval as UNKNOWN, with exit code 1. The stored output is that of the version at d435edb. A full run in one go would take about 4.4 CPU h [estimate, the sum of the recorded times]; we have not made it.
+So, given the assumptions, the interval rests on the log too, for these 4 results (192 of the 15 724 CPU s). They were later computed again with our code and came out identical (11.6) [tested]. The checker has been repaired since: it says PROVEN only if every pair and k-point was computed in the same run. For a run like this one it would give the interval as UNKNOWN, with exit code 1. The stored output is that of the version at d435edb.
 
 The largest ubar − l is 2.10e-7 Ry, at k 318 = (6/21, 6/21, 3/13); our own limit for going on with the run was 5e-7, which is not a condition of the theorem. The largest strips are 0.97880 for the energy, at k 288 = (5/21, 5/21, 1/13), and 0.97810 for the density, at k 289 = (5/21, 5/21, 2/13). (C7) asks for less than 1.
+
+**The run in one go.** On 31 December 2026 we ran the repaired checker on the same certificate, with an empty log and one process. It computed all 338 results itself and printed PROVEN. It took 15 538 CPU s = 4.3 CPU h, about 7.0 h from start to end on a shared machine. Both ends are the same exact fractions as before, and so is the result of each of the 338 tasks, compared exactly in the two logs [tested]. So the interval does not rest on a log any more. The two runs share the certificate, the libraries and nearly all of the code, so the second is no independent check.
 
 ### 11.5 Comparison with DFTK [tested]
 
@@ -842,7 +846,7 @@ A language model of another family got copies of the code, the certificate, the 
 - *Recomputed with its own code:* the orbits and weights, every part of (Z27) from the logged rows, and both ends. They agree with ours to 5e-24 Ry, and ours lie outside.
 - *Recomputed with our code:* 4 of the 338 rows, the same four that were computed first. They came out identical.
 - *In floats [tested]:* the two lowest levels at five k-points, whose sums lie in [l, ubar]. At (5, 5, 1) and (5, 5, 2), 1928 complex shifts each, without a level on the line Re = mu. A self-consistent energy of its own, −2.811858 ± 0.000015 Ry; this is an estimate, and it started from our density.
-- *Not done:* 334 rows were not recomputed. The strip condition (S) was not proven independently. FLINT and Python were not examined. And no log can show which program wrote it.
+- *Not done:* 334 rows were not recomputed in the attack; we did that later, with our own code (11.4). The strip condition (S) was not proven independently. FLINT and Python were not examined. And no log can show which program wrote it.
 
 **What it found against the checker** (commit d435edb):
 
@@ -858,9 +862,11 @@ The first point does not touch this run. Our log has 338 rows, exactly one per t
     wanted = {("pair", "low"), ("pair", "high")} | {("k", i) for i in range(len(orbits))}
     need(len(rows) == 338 and set(count) == wanted and set(count.values()) == {1}, "not one row per task")
 
-and on our log it prints "338 rows, one per task, one key, all checksums right; 15724.055 CPU s". The second point stays for this result: whoever does not trust our log has to run the program again. In the checker it is repaired since 31 December 2026: a changed row with a new checksum is still not found, but an interval with rows from a log is given as UNKNOWN and no longer as PROVEN. The log is not in git; its sha256 and size are in the README of that folder. The first and fourth points are repaired in the checker since then. The third is repaired by a label: the scaled lines are still rounded to nearest, and the output now says that they are approximate and no bounds. The result belongs to d435edb.
+and on our log it prints "338 rows, one per task, one key, all checksums right; 15724.055 CPU s". The second point stays for the older run, which used its log. It does not touch the run in one go, which used none; whoever does not trust its output has to run the program again. In the checker it is repaired since 31 December 2026: a changed row with a new checksum is still not found, but an interval with rows from a log is given as UNKNOWN and no longer as PROVEN. The logs are not in git; their sha256 and sizes are in the README files of the two folders. The first and fourth points are repaired in the checker since then. The third is repaired by a label: the scaled lines are still rounded to nearest, and the output now says that they are approximate and no bounds. The attack was on the older run, at d435edb.
 
 ## Changes to this note
+
+**Added after the run in one go, 31 December 2026:** in 11.1, 11.2, 11.4 and 11.6, that all 338 results were computed again in one run, and that this is the record we use. No formula and no number of the result changed.
 
 **Added on 31 December 2026:** in 11.2, 11.4 and 11.6, what it means that the last call took 4 results from the log, and that the repaired checker would answer UNKNOWN for such a run. No formula and no number changed.
 

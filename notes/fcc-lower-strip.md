@@ -181,7 +181,7 @@ The interval certified before, −1.40586310 to −1.40535577, is 39 times wider
 **Limits**
 
 - *The model.* Reduced Hartree-Fock without exchange and correlation, a pseudopotential fitted for LDA, fixed nuclei, one density. The ion-ion energy and the G → 0 constant are left out. It is not the energy of solid helium.
-- *The states.* Those with the period of the lattice. We do not prove that no state with a larger period is lower. The head of `check.py` said "over all states of the infinite crystal", which was too strong; it is corrected.
+- *The states.* Those with the period of the lattice. This note does not prove that no state with a larger period is lower. Lemma S in [theorems.md](theorems.md), section "Crystals", does: in this model, by convexity, a larger period gives the same energy per primitive cell [proof on paper, read by nobody outside the team]. The head of `check.py` said "over all states of the infinite crystal", which was too strong; it is corrected.
 - *The record is not a proof.* The bound rests on a run that computed every result itself, and a reader of the repository sees only its output and a table. The log is larger than 20 MB and not in the repository; its checksums find damage, not forgery. Who does not trust the record runs the command in it, about 1.4 CPU h.
 - *The software.* Python, numpy's integers, python-flint and FLINT, and the machine.
 

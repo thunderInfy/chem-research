@@ -149,13 +149,15 @@ The published fcc and hcp constants alone give the difference to about 1e-5 µRy
 
 | per atom, Ry | end | record |
 |---|---|---|
-| fcc, electrons ≥ | −1.4058228752 | `experiments/fcclower/runs/helium-26` |
+| fcc, electrons ≥ | −1.4058228752 | `experiments/fcclower/runs/helium-26-fresh` |
 | hcp, electrons ≤ | −1.4059272965 | `experiments/explicit/runs/hcp-21-21-13` |
 | fcc, electrons ≤ | −1.4058099906 | `experiments/explicit/runs/fcc-14` |
-| hcp, electrons ≥ | −1.4059499324 | `experiments/rhfnband/runs/hcp-21-21-13` |
+| hcp, electrons ≥ | −1.4059499324 | `experiments/rhfnband/runs/hcp-21-21-13-one-run` |
 
 **D ≥ 6.230373 µRy per atom: VERIFIED. In our model hcp helium lies below fcc helium by at least 6.230373 and at most 41.750602 µRy per atom.**
 It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.
+
+The number of electrons is fixed only in the mean over k. So each of the two lower ends needs one number μ, the same for all k, with exactly N levels of H_k below it (N = 1 for fcc, 2 for hcp). That is a hypothesis, and a program checks it; the upper ends do not need it ([theorems.md](theorems.md), "One μ for all k").
 
 The first two rows give the lower number, the last two the upper one. The second is loose because the lower end for hcp is.
 
@@ -169,16 +171,17 @@ With the older upper end for hcp from `rhfnband` in place of the explicit one th
 
 **What it trusts.** That the runs were made by the committed checkers and printed these outputs. It does not repeat them; the two that carry the lower number took about 1.4 CPU h each.
 
-*Keys.* A key is a hash of the sources of a checker and of its input. The keys of the three records of `explicit` and `fcclower` are those of the sources at the commits of their runs, not of the sources today, which may be edited later.
-The commits in the files `provenance.txt` are on work branches. Commits `1470759` (`explicit`) and `d25b8b6` (`fcclower`) on main have the same bytes, and `tests/test_decide.py` computes the keys from them [tested].
-The key of the `rhfnband` record belongs to an older commit too, because its files were edited after the run. We did not recompute it; only the upper number, 41.75, uses this record.
+*Keys.* A key is a hash of the sources of a checker and of its input. The keys of the four records are those of the sources at the commits of their runs, not of the sources today, which may be edited later.
+The commits in the files `provenance.txt` are on work branches. Commits `1470759` (`explicit`), `1bab0aa` (`fcclower`) and `6329032` (`rhfnband`) on main have the same bytes, and `tests/test_decide.py` computes the keys from them [tested].
+Only the upper number, 41.750602, uses the record of `rhfnband`.
 
 *That the four bounds are about the same electronic problem.* This is an identification that we make from the descriptions, and if it were wrong, D would not bound the difference.
 The output of the fcc lower run gives the model, the lattice constant and the parameters of the potential, and says "G = 0 dropped". It does not itself say that the ion-ion energy is excluded, that the potential has the GTH form, or that C1 and C2 are in Ha.
 We take these from the note and the source of that checker. The outputs of `explicit` do say them. No mismatch is known.
 
-*Results made before.* The output of the fcc lower run has progress lines for 505 of its 511 orbits. The other six, (0,0,0), (12,6,4), (16,10,2), (20,4,2), (25,1,1) and (26,4,4), are the orbits of the pilot, which were already in the same log under the same key
-(`provenance.txt` there, and section 6 of [fcc-lower-strip.md](fcc-lower-strip.md)) [tested that the six are missing and in the certificate]. The output of `rhfnband` also rests on results from an earlier log; only the upper number uses it.
+*No result from a log.* All four outputs say that every result was computed in the run. For `fcclower` and `rhfnband` `decide.py` reads this and refuses a record with results from a log [tested]; the two outputs of `explicit` are only fixed by their SHA-256.
+Until 31 December 2026 it used two older records that had some: `fcclower/runs/helium-26` took six orbits and two pairs (a, b) from its pilot, and `rhfnband/runs/hcp-21-21-13` took 4 of its 338 results from two earlier calls. Both runs were made again in one go with the repaired checkers.
+Their ends came out the same, and so did D and the upper number. The new runs are by us, with nearly the same code, so they are no independent check.
 
 **Why not `chemcert.energy_claim`** ([energy-claims.md](energy-claims.md)). That program compares one stated number with one stored interval of one crystal. Here nobody states a number, and two crystals are compared whose ends come from
 three programs. Its interval for fcc is also too wide: 507 µRy. We do reuse its ion-ion energy, `chemcert.ewald`.
@@ -191,7 +194,7 @@ Second models (gpt-6.3-astra, effort high) have read three parts, in separate se
 - *What the last one did.* It derived the formulas again. It computed the ion-ion difference with its own program, by direct sums of Gaussians in real space, without Ewald's split and without (6): 98.191014941186329 µRy per atom, inside our ball. It shares the convention of section 1 with us. It redid D and M in exact fractions.
   It found no way to a false VERIFIED. The wording after UNKNOWN and the points on what is trusted in 6.2 are its findings.
 - *What it could not do.* It had no python-flint, so it did not run our programs as they are: it ran our code with its own interval arithmetic in place of FLINT. It took the four bounds on the electrons as given.
-- *What the other two found.* With `--resume`, a log whose rows were edited and sealed again could lead to a false PROVEN, in both checkers. This is about reused rows, not about the arithmetic of a fresh run. It is repaired in the explicit checker: a bound with results from a log is now given as UNKNOWN. In the fcc lower checker it is still being repaired, on another branch. Neither reader ran the whole checker it read, and the reader of the explicit checker did not have the files with the potential and the lattice, so its answer is conditional on them.
-- *Not part of these readings:* the checker of `rhfnband`, which only the upper number uses. A model attacked that result earlier ([nband-zone.md](nband-zone.md), section 11.6). It had the same defect with reused rows, repaired since; its stored run took 4 of 338 results from its log (section 11.4 there).
+- *What the other two found.* With `--resume`, a log whose rows were edited and sealed again could lead to a false PROVEN, in both checkers. This is about reused rows, not about the arithmetic of a fresh run. It is repaired in both: a bound with results from a log is now given as UNKNOWN. The fcc lower run was made again with the repaired checker and an empty log. Neither reader ran the whole checker it read, and the reader of the explicit checker did not have the files with the potential and the lattice, so its answer is conditional on them.
+- *Not part of these readings:* the checker of `rhfnband`, which only the upper number uses. A model attacked that result earlier ([nband-zone.md](nband-zone.md), section 11.6). It had the same defect with reused rows, repaired since. The run that was attacked took 4 of 338 results from its log; the record used here is a later run that took none (section 11.4 there).
 
 A reading is not an independent implementation of the whole. No second program has certified the four bounds.
