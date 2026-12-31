@@ -40,7 +40,9 @@ def delay(path, problem, rtol, atol, guess):
 
 
 def methane(case, reference):
-    """The cases of scaling.py. Only AR, which is absent, has its Tmid above 1500 K, so Cantera uses the same NASA range as we do.
+    """The cases of scaling.py. No species has its Tmid above 1478 K (HNCO), in thermo30.dat and in Cantera's own gri30.yaml, and every run
+    starts at 1500 K or more, so Cantera uses the same NASA range as we do. AR, which is absent in all cases, has 1000 K in both files. Its two
+    ranges have equal coefficients; ck2yaml joins them, and Cantera then reports 5000 K as its Tmid. So the line printed below leaves AR out.
     As in check.kept, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
     files, t0, pressure, moles, _ = CASES[case]
     with tempfile.TemporaryDirectory() as folder:
