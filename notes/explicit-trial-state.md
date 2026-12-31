@@ -4,7 +4,7 @@
 occupied states in their upper bound. They must then bound its density over the zone, and for fcc helium this is 84 % of the width. A referee of the [paper](../papers/helium-crystal-energy/main.tex) pointed
 out that one explicit state is enough. This note proves such a bound for N bands, says what it no longer needs, and estimates the width.
 
-**Since then:** step A has been run in ball arithmetic. The certified upper bounds are in section 10; sections 6, 7 and 9 are the estimates made before, left as they were.
+**Since then:** step A has been run in ball arithmetic. The certified upper bounds are −1.40580999 Ry per cell for fcc and −2.81185459 for hcp (section 10). With the older lower ends the widths are 53.1 and 45.3 µRy; sections 6, 7 and 9 are the estimates made before, left as they were.
 
 **Result of the float test [estimate]: go.** All numbers of this table are floats, in µRy = 1e-6 Ry per cell. The rule fixed before the test: a certified run follows if the estimated width for fcc helium is at most 100 µRy at no more than 4 CPU h.
 
@@ -324,6 +324,25 @@ The lower end is that of the helium note, from another run; this run gives the u
 
 A finer grid could remove at most the last 11.6. The rest needs a better lower end.
 
+### 10.2 hcp helium, 21×21×13, trial vectors to 700 Ry
+
+    −2.81189987  ≤  E_inf  ≤  −2.81185459  Ry per cell,   width 4.528e-5 Ry.
+
+The cell has two atoms. The lower end is that of the band note, from another run and rounded outward; this run gives the upper end alone. Before: −2.81131410, width 5.858e-4.
+
+| part of the width, µRy | value | label | expected in section 7 |
+|---|---|---|---|
+| kept lower end: 2Tr A + 2nd order − ½D(ρ\*, ρ\*) = −2.81185839 minus the lower end | **41.5, 92 %** | [estimate], a rounded float of the output | 41.5 (levels, grid and tail) |
+| 4th order | 3.204 | [certified] in the sum, printed rounded | 3.2 |
+| density, ½(893.2 + 7.9)²·u·1e-6, the two scaled norms times 1e6, u = 1.44187 Ry | 0.585 | the same | 0.8, from a float routine that makes it too large |
+| rounding of W, 2nδ | 0.0085 | the same | not there |
+| tail of V | 0.00001 | the same | not there |
+| **sum** | **45.3** | | about 46 |
+
+A finer grid could remove at most the last 3.8. The rest needs a better lower end.
+
+The check did all 336 orbits itself, in one run: it took no row from an earlier log (the output says 0), and all 336 rows of the log have the key that the output shows.
+
 ### 10.3 What it rests on, cost and limits
 
 **What must be trusted:**
@@ -335,3 +354,44 @@ A finer grid could remove at most the last 11.6. The rest needs a better lower e
 5. for the two intervals also the lower ends, which come from other runs with other checkers. What those rest on is in the helium note and the band note.
 
 The search for the vectors is *not* on this list: the checker takes any integers with 4N columns, and poor ones only raise the bound.
+
+**Cost.** One process, `OMP_NUM_THREADS=1`, Python 3.12.15, numpy 2.5.5, python-flint 0.9.0.
+
+| | orbits | search for the vectors, CPU s | checker, CPU s | per orbit in the checker, CPU s | together, CPU h | peak memory of the checker, MB |
+|---|---|---|---|---|---|---|
+| fcc, 14³, 600 Ry | 104 | 116 | 371 | 3.6 | 0.14 | 236 |
+| hcp, 21×21×13, 700 Ry | 336 | 1346 | 4929 | 14.7 | 1.74 | 483 |
+
+The search for the hcp vectors ran in two parts, because it was stopped and resumed: orbits 0 to 31 (105 CPU s, the sum of the times printed per orbit) and orbits 32 to 335 (1241 CPU s). The checker ran once over all 336 and reused no row of an earlier log.
+
+The machine was shared with other work, and the time per orbit varies by up to a factor of 1.7 within a run.
+
+**Limits.**
+
+- The numbers are energies of a model (above), without the ion-ion energy and the G → 0 constant.
+- Only the upper ends are from here. In both intervals most of the width (78 and 92 %) is the distance of the older lower end from the energy.
+- The parts of the width are rounded floats that the checker prints for information. Certified is the sum, that is, the upper end.
+- Neither the proof, nor the program, nor the two runs have been checked by anybody else, and the runs have not been repeated on another machine.
+
+### 10.4 Per atom: fcc against hcp
+
+Electronic energy per atom in Ry, rounded outward; for hcp it is half of the energy per cell:
+
+| | lower end | upper end |
+|---|---|---|
+| fcc | −1.40586310 | −1.40580999 |
+| hcp | −1.40594994 | −1.40592729 |
+
+E_hcp/2 − E_fcc, in µRy per atom:
+
+| | from | to | float estimate ([fcc-hcp-helium.md](fcc-hcp-helium.md)) |
+|---|---|---|---|
+| electrons only | −139.9 | −64.2 | −107.44 |
+| with the ion-ion energy | −41.8 | +34.0 | −9.25 |
+
+- **With the ion-ion energy the intervals do not separate hcp from fcc.** This is the comparison that says which crystal is lower in the model, and 0 lies inside the interval. The ion-ion energy is 98.191 µRy per atom higher in hcp ([tested] in that note, a float without a certificate).
+  The constant left out at G → 0 is the same per atom in both crystals and cancels.
+- **For the electrons alone they do separate** [certified, given 10.3]: the electronic energy per atom is lower in hcp, by at least 64 µRy. The old upper end of hcp, −1.40565705 per atom, lay above the lower end of fcc and did not show this. By itself it does not say which crystal is lower.
+- *What would decide [estimate].* With the upper end of hcp from here, a certified lower end for fcc above −1.40582910 Ry would put hcp lower in the model, once the ion-ion difference is enclosed too. That is 34 µRy above the lower end we have and about 7 µRy below the float energy −1.4058217.
+
+Which structure real helium takes is another question, and these numbers do not answer it.
