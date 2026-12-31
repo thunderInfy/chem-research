@@ -2,24 +2,15 @@
 No delay is computed here."""
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "experiments" / "vign1"
-before = set(sys.modules)
-hidden = {name: sys.modules.pop(name) for name in ("check", "reactor", "search", "growth", "scaling", "compare") if name in sys.modules}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import left_out as program
-finally:  # other experiments also have a module `check`
-    sys.path.remove(str(HERE))
-    for name in set(sys.modules) - before | set(hidden):
-        if str(HERE) in str(getattr(sys.modules.get(name), "__file__", "")):
-            del sys.modules[name]
-    sys.modules.update(hidden)
 
 RESULT = json.loads((HERE / "left_out.json").read_text())
 NOTE = (ROOT / "notes" / "reduction-error.md").read_text()

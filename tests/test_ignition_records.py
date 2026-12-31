@@ -7,12 +7,12 @@ run must be named in the README there."""
 import hashlib
 import json
 import re
-import sys
 from decimal import Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 from test_theorems import ROOT, outward, text
 
 FOLDER = "experiments/vign1/records"
@@ -31,8 +31,8 @@ CHAIN = [f"src/chemcert/{name}.py" for name in ("source", "reader", "mechanism",
 CASE_START = {"1": (1500, 101325, METHANE), "2": (1500, 1013250, METHANE), "3": (1800, 101325, METHANE)}
 TRUSTED = {"K4": ["check_frame.py", "check.py", "reactor.py"], "K5": ["check_family.py", "family.py", "check.py", "reactor.py"]}
 
-sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
-import reduction_error  # noqa: E402
+with PlainImports(ROOT / "experiments" / "vign1"):
+    import reduction_error
 
 
 def sha(content):

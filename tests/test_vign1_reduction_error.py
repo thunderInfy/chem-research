@@ -8,10 +8,11 @@ from pathlib import Path
 
 import pytest
 from made_up import with_forged_names
+from plain_imports import PlainImports
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "vign1"))
-import reduction_error as program  # noqa: E402
-import reduction_run  # noqa: E402
+with PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "vign1"):
+    import reduction_error as program
+    import reduction_run
 
 RULE = "  NOT THE WHOLE MECHANISM: 2 reactions are left out and 3 stay. Left out is each reaction that ...\n"
 

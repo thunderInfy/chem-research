@@ -17,7 +17,7 @@ import pytest
 from flint import arb
 
 ROOT = Path(__file__).resolve().parent.parent
-# Plain names, used by other experiments too (test_fcclower.py leaves the check.py of rhf3k in sys.modules): ours are imported here, then
+# Plain names, used by other experiments too (rhf3k, for one, has a check.py as well): ours are imported here, then
 # sys.modules and sys.path are put back. difference.py is among them, so that difference.check is the module `check` of this file.
 OURS = "check", "core", "evaluator", "difference", "ion_balls"
 theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}

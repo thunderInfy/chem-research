@@ -12,31 +12,24 @@ from types import SimpleNamespace
 
 import pytest
 from made_up import FORGED, mechanism_text, one_verdict, sources, thermo_text, with_forged_names
+from plain_imports import PlainImports
+
+from chemcert.check import Rejected
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import thermo_of
+from chemcert.source import Source
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
+VIGN1 = PlainImports(HERE)
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with VIGN1:
     import certify
     import check
     import check_frame
+    import collocation
+    import frames
     import scaling
     import search
-    ours = {name: sys.modules[name] for name in NAMES}
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
-
-from chemcert.check import Rejected  # noqa: E402
-from chemcert.mechanism import read_mechanism  # noqa: E402
-from chemcert.reader import thermo_of  # noqa: E402
-from chemcert.source import Source  # noqa: E402
 
 needs_gri = pytest.mark.skipif(not all(p.exists() for p in scaling.GRI30), reason="mechanism not downloaded")
 RULE = {"N": 1, "C": 3}
@@ -124,11 +117,9 @@ def toy(tmp_path_factory):
     files[0].write_text(mechanism_text("2A=>D2 1E10 0 0\n3A=>C 1E15 0 0"))
     files[1].write_text(thermo_text(D2=("H   2", -20000, 0), C=("H   3", -30000, 0)))
     certificates = {}
-    with pytest.MonkeyPatch.context() as patch:
-        for name, module in ours.items():  # for inspect.getsource and for the process pools
-            patch.setitem(sys.modules, name, module)
-        for name in ("collocation", "frames"):
-            patch.setattr(ours[name], "OUT", folder / "out")
+    with VIGN1, pytest.MonkeyPatch.context() as patch:  # VIGN1 again: for inspect.getsource and for the process pools
+        for module in collocation, frames:
+            patch.setattr(module, "OUT", folder / "out")
         for name, rule in (("full", None), ("reduced", {"H": 3})):
             patch.setitem(scaling.CASES, name, (files, 1100, 101325, {"A": "1"}, ["A", "D2"]))
             if rule:
