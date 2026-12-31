@@ -92,6 +92,8 @@ At t = 0 all members start in x(0), so 1 is unchanged. The conditions contain δ
 
 M bounds the same matrix as before, since A is again a mean of the Jacobian of the printed f. The comparison for z holds as before as long as x is in the tube. x is strictly inside at the start of each part, and a first time with |x_i − p_i| = ρ_i contradicts condition 6. ∎
 
+*A smaller g.* h = SUM_r (θ_r − 1) F_r Q_r, so |P⁻¹ S⁻¹ h| ≤ δ SUM_r |P⁻¹ S⁻¹ F_r Q_r|, and g ≥ |P⁻¹| S⁻¹ |d| + δ SUM_r |P⁻¹ S⁻¹ F_r Q_r| is enough. Here each column is turned into the frame before the absolute value is taken. It is never larger than the g above, and section 9 shows what it gains.
+
 **The event.** For every member T ≤ p_T + w_T < T0 + rise on [0, a] and T ≥ p_T − w_T > T0 + rise at b (in the frame with the bound S_T SUM_j |P_Tj| w_j in place of w_T). T is continuous, so the first time at T0 + rise is in (a, b). To first order
 
     b − a ≈ 2 w_T / T'        at the crossing,
@@ -116,7 +118,7 @@ functions of x, or continuous functions of t. We have not written that proof out
 
 | Place | Effect | A rate factor? |
 |---|---|---|
-| E cal/(R T) in k | factor 1 + ε E/(RT) on k; with E/(RT) in the tens this is several 1e-10 | yes, but it depends on T |
+| E cal/(R T) in k | factor 1 + ε E/(RT) on k; E/(RT) is at most 54.4 for hydrogen (T ≥ 1100 K) and 42.5 for GRI-Mech 3.0 (T ≥ 1500 K), so at most 1.0e-9 and 7.8e-10 | yes, but it depends on T |
 | (P0/(R T))^dn in Kc | factor 1 − ε dn on Kc, about 2e-11 for each change of the mole number by 1 | yes, constant |
 | c(0) = p/(R T0) | factor 1 − ε on all initial concentrations, inert ones too | no, but see below |
 
@@ -126,7 +128,7 @@ The equation for T is not in the table. It contains u_k/R and cv_k/R, which the 
 values, the equation for T does not change (its numerator and denominator both get λ), and dc̃_k/dt = SUM_r ν_kr Q_r(λ c̃)/λ. For a direction without falloff, Q_r is homogeneous in c of a degree m_r (the number of colliding molecules, M included), so this is the constant factor λ^(m_r − 1), at most
 2 · 1.8e-11 away from 1 for m_r ≤ 3 **[proven]**. T(t) is the same in both. For a falloff direction the factor depends on [M] and T, because k_f does. So a change of p or R in c(0) alone is covered for a mechanism without falloff, and not for ours, which have falloff reactions.
 
-So a change of R is not covered by the claim, at any δ. If the remark of section 4 were proven, δ of some 1e-9 would cover it.
+So a change of R is not covered by the claim, at any δ. If the remark of section 4 were proven, δ = 2e-9 would be more than the change of k in both files, but the change of c(0) in falloff directions would still need its own bound.
 
 **Not covered, and larger than any δ in this note:** these stay stated conventions.
 
@@ -141,3 +143,31 @@ And, as in validated-ignition.md: the uncertainty of measured rate coefficients 
 ## 6. The guess before any run
 
 **[guess]**, written down before the first number: hydrogen at 1100 K closes at δ = 1e-10 with a relative width of [a, b] of 1e-6 to 1e-5. Methane closes only near δ = 1e-14, because the growth of its bound rises steeply once the tube is wider than about 1e-8.
+
+## 7. Hydrogen at 1100 K
+
+**What the family really does [floats].** family_floats.py integrates the linear equation for the effect of each of the 42 directions on the delay. To first order the delays of the family fill τ (1 ± 1.27 δ), so no interval can have a relative width below 2.53 δ. One line decides most of it: the forward direction of line 20 has the share −0.85 of a relative change of the delay per relative change of its rate, line 22 forward −0.15 and line 40 forward +0.12.
+
+**What the bound gives.** search_family.py computes the polynomials and the bounds w with the steps of the certificate. Unlike in search.py, the box follows the bounds of each variable; a fixed box fails already at δ = 1e-9. Relative width is (b − a)/τ. The last column is the largest w_i/x_i over all concentrations and times.
+
+| δ | relative width of [a, b] | width / δ | largest relative bound |
+|---|---|---|---|
+| 0 | 1.5e-12 | | 3.8e-10 |
+| 1e-10 | 5.62e-9 | 56 | 5.1e-7 |
+| 1e-8 | 5.63e-7 | 56 | 5.1e-5 |
+| 1e-7 | 5.68e-6 | 57 | 5.2e-4 |
+| 1e-6 | 6.31e-5 | 63 | 6.4e-3 |
+| 2e-6 | 1.43e-4 | 72 | 1.7e-2 |
+| 4e-6 | 3.93e-4 | 98 | 6.6e-2 |
+| 5e-6 | 5.99e-4 | 120 | 0.13 |
+| 6e-6 | 9.21e-4 | 153 | 0.27 |
+| 8e-6 | 2.81e-3 | 351 | 3.5 |
+| 1.2e-5 | does not close | | |
+
+These are results of the search, computed with enclosures but not confirmed by the checker, except where section 8 says so. Settings: growth step 0.025, 2 K, order 8; 83 pieces, 1194 subintervals, 14 to 25 s for each δ.
+
+- The largest δ is between 8e-6 and 1.2e-5. There the bound of a concentration is larger than the concentration itself.
+- For small δ the width is 56 δ. The linear form of the same bound, without any step error, gives 30.8 δ, and the family itself 2.53 δ. So a factor of 12 is lost by taking absolute values and nearly another 2 by the steps.
+- The steps matter more than anything else. At δ = 1e-8 the growth step 0.4 gives 1.1e-4, 0.1 gives 1.6e-6 and 0.025 gives 5.6e-7.
+
+**Against the guess.** It closes at 1e-10, as guessed, and up to about 1e-5, which we did not expect. The guessed width of 1e-6 to 1e-5 holds for coarse steps only (2.8e-6 in a checked certificate with growth step 0.4); with fine steps it is 5.6e-9.
