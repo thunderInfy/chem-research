@@ -47,6 +47,7 @@ from scaling import CASES, case_reactor, equal_steps, trajectory  # noqa: E402
 
 GRID = 10080
 OUT = Path(__file__).resolve().parents[2] / "out"
+JOBS = int(os.environ.get("VIGN1_JOBS", 2))  # worker processes in closing.py and enclose.py
 START = {"h2": 1e-8}  # s, as in growth.py; otherwise the end of the first of 600 steps, as in the table of the note
 
 

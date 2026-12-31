@@ -252,9 +252,9 @@ def _measure(job):
 
 
 def measured(problem, name, jobs, parts):
-    """`measure` for each of the subintervals `jobs`, on 2 processes; stored in out/ as in frames.py."""
+    """`measure` for each of the subintervals `jobs`, on frames.JOBS processes; stored in out/ as in frames.py."""
     def run():
-        with multiprocessing.get_context("fork").Pool(2) as pool:
+        with multiprocessing.get_context("fork").Pool(frames.JOBS) as pool:
             rows = list(pool.imap(_measure, [(k, parts) for k in jobs]))
         return {key: np.array([row[key] for row in rows]) for key in rows[0]}
     code = [Path(__file__).parent / "check_frame.py", enclose, sampled, frame_polynomial, split, comparison, Problem]

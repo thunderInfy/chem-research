@@ -148,7 +148,7 @@ def _defect(job):
 
 def defects(problem, order, tolerance):
     def run():
-        with multiprocessing.get_context("fork").Pool(2) as pool:
+        with multiprocessing.get_context("fork").Pool(frames.JOBS) as pool:
             rows = pool.map(_defect, [(k, order, tolerance) for k in range(len(problem))], chunksize=4)
         return {key: np.array([row[key] for row in rows]) for key in rows[0]}
     sources = [*problem.sources, Path(__file__).parent / "check.py", order, tolerance, ENOUGH]
