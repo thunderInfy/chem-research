@@ -354,6 +354,7 @@ Records: (T9a), (T9b) `notes/ion-ion.md:126`, `:127`, from `experiments/fcchcp/i
 - The Ewald sum with explicit bounds for its tails. [paper: [`ion-ion.md`](ion-ion.md) §§2–4; program: `ion_balls.py`, ball arithmetic; the difference by two formulas]
 - That e is the right total energy is a convention: it is defined as the λ → 0 limit of the energy of the neutral whole with e^{−λr}/r for 1/r. [paper: `ion-ion.md` §1; that this is the thermodynamic limit of a finite crystal is not proved there, gap G3]
 - That the four bounds are for the same functional (C). [by comparing descriptions; tested on one explicit state in each crystal, gap G5]
+- Beside the proof, not part of it: a second derivation of d > 0, up to rounding, d = e(fcc) − e(hcp), by a model of another family from the statement of the model alone. It gives [9.2399, 9.2423] µRy per atom, inside (T9c). [its proofs on paper, not vouched for here; its numbers in floats, nothing enclosed: [`experiments/fcchcp_blind`](../experiments/fcchcp_blind/README.md)]
 
 **Constants.** Inputs: those of sections 7 and 8. Proof parameters: η and theirs. Proved: the ends.
 
