@@ -48,7 +48,7 @@ def planes(t):
 def tiles(cells, faces, name):
     """Proves that the simplices `cells` cover the convex body P = {x: f.x + g >= 0 for (f, g) in faces}, which must have inner points.
 
-    Checked: every cell has a volume and lies in P; every facet of a cell lies in the plane of a face of P, or is a facet of exactly two
+    Checked: no f is 0 (0.x + 0 >= 0 would call every facet a part of the boundary); every cell has a volume and lies in P; every facet of a cell lies in the plane of a face of P, or is a facet of exactly two
     cells, which lie on opposite sides of it.
     Proof that this is enough. Let U be the union, a closed set, and suppose that an inner point x of P is not in U; then a ball around x
     is not either. Join a point y inside a cell to a point of that ball by a segment that meets no edge of any cell (almost all choices do:
@@ -56,6 +56,7 @@ def tiles(cells, faces, name):
     that lies in U is on a cell's boundary, so inside a facet; that facet is not in a plane of P's boundary, since the point is an inner one;
     so it has a cell on both sides, and U contains a neighbourhood of the point. Contradiction. U is closed, so it contains all of P."""
     need(cells, f"{name}: no cells")
+    need(all(any(f) for f, _ in faces), f"{name}: a half-space without a normal")
     seen = {}
     for t in cells:
         need(len(t) == 4 and side(t[1:], t[0]) != 0, f"{name}: a cell without volume")
