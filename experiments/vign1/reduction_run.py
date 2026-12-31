@@ -3,7 +3,7 @@
     .venv/bin/python experiments/vign1/reduction_run.py [--not-before 2026-12-31T03:15]    from the root of the repository, UTC
 
 Order: the delays in floats (collocation.py, whose path certify.py uses again, and compare.py with Cantera), then for each certificate the
-search and the check, then the three verdicts. The output of step S goes to out/S.log.part, which becomes out/S.log when S has
+search and the check, then the three verdicts. The full delays at 1500 K are read from records/. The output of step S goes to out/S.log.part, which becomes out/S.log when S has
 ended with exit code 0 or 1. Exit code 1 is UNKNOWN: a result, so it is not tried again. Python also ends a crash with 1, so an output
 with a traceback is no result. A step with out/S.log is skipped, unless a traceback is in it. After
 an interruption or another exit code start the script again. A failed step does not stop the steps that do not need it."""
@@ -22,6 +22,7 @@ TRUSTED = [*(f"{HERE}/{n}.py" for n in ("check", "check_frame", "reactor")),
            *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward"))]
 PAIRS = {"gri30-c2": "gri30", "gri30-c2-10atm": "gri30-10atm", "gri30-c2-1800K": "gri30-1800K"}
 KNOWN = {"gri30": "1.10020155838986887224866e-03", "gri30-10atm": "1.72156346870215747409084e-04"}  # inside the intervals of the note
+RECORDS = {"gri30": "methane-1atm", "gri30-10atm": "methane-10atm"}  # their certificates are checked, and the outputs are in records/
 OPEN = [*PAIRS, "gri30-1800K"]  # to be certified, the cheapest first
 
 
@@ -92,7 +93,7 @@ def main():
             step(f"check-{case}", [f"{HERE}/check_frame.py", str(made), *GRI30])
             state()  # the same files as before the check?
     for reduced, full in PAIRS.items():
-        texts = [OUT / f"check-{reduced}.log", Path(f"{HERE}/delays/{full}.txt") if full in KNOWN else OUT / f"check-{full}.log"]
+        texts = [OUT / f"check-{reduced}.log", Path(f"{HERE}/records/{RECORDS[full]}.log") if full in RECORDS else OUT / f"check-{full}.log"]
         if all(t.exists() for t in texts):
             step(f"d-{reduced}", [f"{HERE}/reduction_error.py", *map(str, texts)])
     say("all steps done")

@@ -1,4 +1,5 @@
-"""The recorded outputs of the checkers in experiments/vign1/records/ against notes/theorems-kinetics.md (K4b, K4c, K5a to K5d).
+"""The recorded outputs of the checkers in experiments/vign1/records/ against notes/theorems-kinetics.md (K4b, K4c, K5a to K5d) and, for the
+runs that are named by a case, against notes/reduction-error.md.
 
 No checker runs here. The exact fractions of a log, rounded outward, have to give the decimals of the log and those of the note. The hashes
 in records.json have to be those of the log, of the notes and of the trusted files as they are now; a trusted file that has changed since the
@@ -6,15 +7,20 @@ run must be named in the README there."""
 import hashlib
 import json
 import re
+import sys
 from decimal import Decimal
 from fractions import Fraction as Fr
+from pathlib import Path
 
 import pytest
 from test_theorems import ROOT, outward, text
 
 FOLDER = "experiments/vign1/records"
-RECORDS = json.loads(text(f"{FOLDER}/records.json"))
-LOGS = {name: text(f"{FOLDER}/{name}.log") for name in RECORDS}
+ALL = json.loads(text(f"{FOLDER}/records.json"))
+LOGS = {name: text(f"{FOLDER}/{name}.log") for name in ALL}
+RECORDS = {name: run for name, run in ALL.items() if "theorem" in run}
+CASES = {name: run for name, run in ALL.items() if "case" in run and "certificate" in run}  # of notes/reduction-error.md
+CHANGES = {name: run for name, run in ALL.items() if name not in RECORDS | CASES}  # outputs of reduction_error.py
 README = text(f"{FOLDER}/README.md")
 NOTE, FAMILY, IGNITION = (text(f"notes/{name}.md") for name in ("theorems-kinetics", "ignition-family", "validated-ignition"))
 DECIMAL = r"\d\.\d+e-\d+"
@@ -22,7 +28,11 @@ HYDROGEN = {"h2": "2", "o2": "1", "n2": "3.76"}
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
 START = {"K4b": (1500, 101325, METHANE), "K4c": (1500, 1013250, METHANE)} | {f"K5{x}": (1100, 101325, HYDROGEN) for x in "abcd"}
 CHAIN = [f"src/chemcert/{name}.py" for name in ("source", "reader", "mechanism", "check", "balance_check", "outward")]
+CASE_START = {"1": (1500, 101325, METHANE), "2": (1500, 1013250, METHANE), "3": (1800, 101325, METHANE)}
 TRUSTED = {"K4": ["check_frame.py", "check.py", "reactor.py"], "K5": ["check_family.py", "family.py", "check.py", "reactor.py"]}
+
+sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
+import reduction_error  # noqa: E402
 
 
 def sha(content):
@@ -80,9 +90,11 @@ def changed_since(records):
 
 def test_the_records_are_complete():
     assert [run["theorem"] for run in RECORDS.values()] == list(START)
-    assert {path.name for path in (ROOT / FOLDER).iterdir()} == {"README.md", "records.json", *(f"{name}.log" for name in RECORDS)}
-    for name, run in RECORDS.items():
-        own = [f"experiments/vign1/{x}" for x in TRUSTED[run["theorem"][:2]]]
+    assert {path.name for path in (ROOT / FOLDER).iterdir()} == {"README.md", "records.json", *(f"{name}.log" for name in ALL)}
+    assert [run["case"] for run in CASES.values()] == ["1, reduced", "2, reduced", "3, reduced", "3, full"]  # the full ones of 1, 2: K4b, K4c
+    assert [run["case"] for run in CHANGES.values()] == ["1, d", "2, d", "3, d"]
+    for name, run in (RECORDS | CASES).items():
+        own = [f"experiments/vign1/{x}" for x in TRUSTED[run.get("theorem", "K4")[:2]]]
         *trusted, mechanism, thermo = run["files"]
         assert sorted(trusted) == sorted(own + CHAIN)
         assert f"{mechanism} {thermo}" in run["command"] and own[0] in run["command"]
@@ -124,6 +136,35 @@ def test_a_changed_digit_is_noticed(name):
     assert seen > 200
 
 
+@pytest.mark.parametrize("name", CASES)
+def test_the_runs_named_by_a_case(name):
+    run, log, said = CASES[name], LOGS[name], read(LOGS[name])
+    case, mechanism = run["case"].split(", ")
+    places = {-Decimal(x).as_tuple().exponent for x in said["decimals"]}
+    assert len(places) == 1 and outward(*said["ends"], *places) == tuple(map(Fr, said["decimals"]))
+    assert said["start"] == CASE_START[case] and said["delta"] is None
+    assert ("NOT THE WHOLE MECHANISM: 120 reactions are left out and 205 stay." in log) == (mechanism == "reduced")
+    *_, mechanism_file, thermo = run["files"].values()
+    digest, size = run["certificate"]["sha256"], run["certificate"]["bytes"]
+    assert said["hashes"] == {"Certificate": digest, "Mechanism": mechanism_file, "Thermo": thermo}
+    assert f" {run['cpu_s']} CPU s\n" in log
+    (row,) = [row for row in README.splitlines() if row.startswith(f"| case {run['case']} |")]
+    assert f"`{name}.log`" in row and f"| {size} | `{digest}` |" in row and run["start"][:16] in row and run["end"][11:16] in row
+
+
+@pytest.mark.parametrize("name", CHANGES)
+def test_the_outputs_of_reduction_error_come_out_again(name, monkeypatch, capsys):
+    run = CHANGES[name]
+    _, _, *logs = run["command"].split()
+    monkeypatch.chdir(ROOT)
+    assert reduction_error.main(logs) == run["exit"] == 0
+    assert capsys.readouterr().out == LOGS[name] and sha(LOGS[name].encode()) == run["log_sha256"]
+    case, names = run["case"][0], [Path(log).name for log in logs]
+    assert f"| {case} | `{name}.log` | `{names[0]}`, `{names[1]}` | {LOGS[name].partition(':')[0]} |" in README
+    reduced, full = (ALL[Path(log).stem] for log in logs)
+    assert reduced["case"] == f"{case}, reduced" and full.get("case", full.get("theorem")) == {"1": "K4b", "2": "K4c", "3": "3, full"}[case]
+
+
 def test_the_hashes_are_those_in_the_notes():
     for name, run in RECORDS.items():
         digest, size = run["certificate"]["sha256"], run["certificate"]["bytes"]
@@ -143,12 +184,12 @@ def test_a_trusted_file_that_changed_is_named():
     run the checker again and record that run."""
     (said,) = re.findall(r"^Trusted files changed since these runs: (.*)\.$", README, re.M)
     named = set(re.findall(r"`([^`]+)`", said))
-    assert named == changed_since(RECORDS)
+    assert named == changed_since(RECORDS | CASES)
     assert named or said == "none"
 
 
 def test_a_changed_trusted_file_would_be_noticed():
-    for name, run in RECORDS.items():
+    for name, run in (RECORDS | CASES).items():
         for path in run["files"]:
             if not path.startswith("cache/"):
                 other = {name: run | {"files": run["files"] | {path: "0" * 64}}}

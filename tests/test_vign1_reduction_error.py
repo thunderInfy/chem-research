@@ -76,16 +76,12 @@ def test_texts_that_do_not_fit(tmp_path, capsys, reduced, full, message):
     assert message in err and not out
 
 
-def test_the_quoted_delays_are_those_of_the_note():
+def test_the_run_script_reads_the_recorded_outputs():
     here = Path(program.__file__).parent
-    note = (here.parents[1] / "notes" / "validated-ignition.md").read_text()
-    for name in "gri30", "gri30-10atm":
-        text = (here / "delays" / f"{name}.txt").read_text()
-        delay = program.read(text)
-        assert not delay.left_out and delay.certificate in note
-        for line in text.splitlines()[1:3]:
-            if line.strip().startswith("["):
-                assert line.strip() in note
+    assert set(reduction_run.RECORDS) == set(reduction_run.KNOWN)
+    for full, name in reduction_run.RECORDS.items():
+        delay = program.read((here / "records" / f"{name}.log").read_text())
+        assert not delay.left_out and delay.low < Fraction(reduction_run.KNOWN[full]) < delay.high
 
 
 @pytest.mark.parametrize("body, stored", [("print('d')", True), ("print('UNKNOWN'); raise SystemExit(1)", True), ("raise SystemExit(3)", False), ("1 / 0", False)])

@@ -1,0 +1,18 @@
+VERIFIED: from 1800 K, 101325 Pa, {'CH4': '1', 'O2': '2', 'N2': '7.52'}, T first reaches T0 + 400 K in
+  [32691302540659797269444003/316912650057057350374175801344, 65382605081319594538899733/633825300114114700748351602688] s, that is
+  [1.03155562060315403067449e-04, 1.03155562060315403067469e-04] s, width 2.00e-26 s
+  102 pieces, 736 subintervals, 763 parts, 3635 s, 2832 CPU s
+  The tightest place of each kind of check. These are plain doubles, for information, and not certified:
+    jumps of p: largest part of w 1.00e+00, subinterval 0, part 0 (piece 0, t = 0.0000e+00 s)
+    w' - M w - g over |w'| + |M w + g|: smallest 5.34e-10, subinterval 194, part 0 (piece 56, t = 3.4367e-06 s)
+    steps of w on one part: most 8.00e+00, subinterval 0, part 0 (piece 0, t = 0.0000e+00 s)
+    bound of |x - p| over the tube: largest 3.99e-07, variable 30, subinterval 224, part 0 (piece 63, t = 9.2478e-06 s)
+    T0 + rise - T - its bound on [0, a], K: smallest 6.45e-19, subinterval 735, part 0 (piece 101, t = 1.0314e-04 s)
+    T - its bound - T0 - rise at b, K 6.45e-19, subinterval 735, part 0 (piece 101, t = 1.0314e-04 s)
+    bound of |T - p_T| at b, K 6.82e-20, subinterval 735, part 0 (piece 101, t = 1.0314e-04 s)
+  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.
+  Constants: R = 8.31446261815324 J/(mol K), 1 cal = 4.184 J, standard pressure 101325 Pa
+  Certificate gri30-1800K.json, SHA-256 953c798ae4e4c4b42000fa760a451cdcd72daa573f52fcd49453b08f1f8437fe
+  Mechanism grimech30.dat, SHA-256 a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763
+  Thermo thermo30.dat, SHA-256 8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc
+  Read from the mechanism: 53 species, 325 reactions (lines with '=')

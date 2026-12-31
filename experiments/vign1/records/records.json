@@ -158,5 +158,127 @@
    "cache/h2_v1a_therm.txt": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
   },
   "log_sha256": "7f2bbe3a43fad7936b5f645cb8542d464d9af380d1d3977196a850d2a1340992"
+ },
+ "methane-1atm-reduced": {
+  "case": "1, reduced",
+  "command": "python experiments/vign1/check_frame.py out/gri30-c2.json cache/grimech30.dat cache/thermo30.dat",
+  "start": "2026-12-31 06:09:39 UTC",
+  "end": "2026-12-31 07:05:20 UTC",
+  "exit": 0,
+  "cpu_s": 2376,
+  "certificate": {
+   "sha256": "a40365f501d2cdb6cfa37211e8b99a0bc2810740e5185efdb40cf43504734865",
+   "bytes": 10601754
+  },
+  "files": {
+   "experiments/vign1/check.py": "e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534",
+   "experiments/vign1/check_frame.py": "516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1",
+   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
+   "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
+   "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
+   "src/chemcert/check.py": "c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e",
+   "src/chemcert/balance_check.py": "388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724",
+   "src/chemcert/outward.py": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0",
+   "cache/grimech30.dat": "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763",
+   "cache/thermo30.dat": "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+  },
+  "log_sha256": "f62d630881ecd562ded00780c87626f83cbacdce82a025d7fe5afadaa0793f5a"
+ },
+ "methane-10atm-reduced": {
+  "case": "2, reduced",
+  "command": "python experiments/vign1/check_frame.py out/gri30-c2-10atm.json cache/grimech30.dat cache/thermo30.dat",
+  "start": "2026-12-31 07:59:19 UTC",
+  "end": "2026-12-31 08:35:49 UTC",
+  "exit": 0,
+  "cpu_s": 1845,
+  "certificate": {
+   "sha256": "21e10c83ddcc9f9168c3dc1ec03672a97e46f5fdcb6a5ec97dc68b3a135a5702",
+   "bytes": 9317047
+  },
+  "files": {
+   "experiments/vign1/check.py": "e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534",
+   "experiments/vign1/check_frame.py": "516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1",
+   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
+   "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
+   "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
+   "src/chemcert/check.py": "c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e",
+   "src/chemcert/balance_check.py": "388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724",
+   "src/chemcert/outward.py": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0",
+   "cache/grimech30.dat": "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763",
+   "cache/thermo30.dat": "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+  },
+  "log_sha256": "aa60941e54456bf03216fae4d2fa091a27a99c4e5b9b0b2e1f937365ec37ca2e"
+ },
+ "methane-1800K-reduced": {
+  "case": "3, reduced",
+  "command": "python experiments/vign1/check_frame.py out/gri30-c2-1800K.json cache/grimech30.dat cache/thermo30.dat",
+  "start": "2026-12-31 09:19:23 UTC",
+  "end": "2026-12-31 10:07:55 UTC",
+  "exit": 0,
+  "cpu_s": 1325,
+  "certificate": {
+   "sha256": "74495865ccb8f79958da1bcde1f67206bac748310af3d7a420eebb7ef6684009",
+   "bytes": 8903948
+  },
+  "files": {
+   "experiments/vign1/check.py": "e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534",
+   "experiments/vign1/check_frame.py": "516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1",
+   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
+   "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
+   "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
+   "src/chemcert/check.py": "c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e",
+   "src/chemcert/balance_check.py": "388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724",
+   "src/chemcert/outward.py": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0",
+   "cache/grimech30.dat": "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763",
+   "cache/thermo30.dat": "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+  },
+  "log_sha256": "830e6a480d5d7be8ab36ae95e69e419c9c722c731ab75180f6334a759203d91d"
+ },
+ "methane-1800K": {
+  "case": "3, full",
+  "command": "python experiments/vign1/check_frame.py out/gri30-1800K.json cache/grimech30.dat cache/thermo30.dat",
+  "start": "2026-12-31 12:40:49 UTC",
+  "end": "2026-12-31 13:41:26 UTC",
+  "exit": 0,
+  "cpu_s": 2832,
+  "certificate": {
+   "sha256": "953c798ae4e4c4b42000fa760a451cdcd72daa573f52fcd49453b08f1f8437fe",
+   "bytes": 20733973
+  },
+  "files": {
+   "experiments/vign1/check.py": "e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534",
+   "experiments/vign1/check_frame.py": "516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1",
+   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
+   "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
+   "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
+   "src/chemcert/check.py": "c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e",
+   "src/chemcert/balance_check.py": "388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724",
+   "src/chemcert/outward.py": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0",
+   "cache/grimech30.dat": "a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763",
+   "cache/thermo30.dat": "8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc"
+  },
+  "log_sha256": "8230898510d2b4d0a4813fb50725b123adfff091b78d01d698f01fca99b7ea09"
+ },
+ "reduction-1atm": {
+  "case": "1, d",
+  "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-1atm-reduced.log experiments/vign1/records/methane-1atm.log",
+  "exit": 0,
+  "log_sha256": "59d92b3fb1d7c3109f348a056d63cfcc3fc6e494c82d48b816ed9691e731bd11"
+ },
+ "reduction-10atm": {
+  "case": "2, d",
+  "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-10atm-reduced.log experiments/vign1/records/methane-10atm.log",
+  "exit": 0,
+  "log_sha256": "b0970782dd8498137768e2cf9a411496d747bd0f6bab32573591b29886513d67"
+ },
+ "reduction-1800K": {
+  "case": "3, d",
+  "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-1800K-reduced.log experiments/vign1/records/methane-1800K.log",
+  "exit": 0,
+  "log_sha256": "c698cab93851675556ab276f322ee706c789562afc37f7c034149c1ca0a7fd26"
  }
 }
