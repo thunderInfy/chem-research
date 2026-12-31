@@ -33,6 +33,7 @@ They differ between programs. An internal error is an exception that the program
 | `band1`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
 | `rhfpsp/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
 | `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
+| `explicit/check.py` | proven (with `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -78,6 +79,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Several levels of a helium model at one k-point](#several-levels-of-a-helium-model-at-one-k-point) | count and interval | `rhfblock` |
 | [Two levels of the hcp helium model at one k-point](#two-levels-of-the-hcp-helium-model-at-one-k-point) | count and interval | `rhfhcp` |
 | [Energy of the hcp helium model, full zone](#energy-of-the-hcp-helium-model-full-zone) | interval | `rhfnband` |
+| [Upper bound of the energy of a helium crystal model, full zone](#upper-bound-of-the-energy-of-a-helium-crystal-model-full-zone) | upper bound | `explicit` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
@@ -517,6 +519,22 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** a language model of another family, "sound with corrections"; for the strip and the list of tests it was only partly blind. Nobody else has read the corrections ([section 10](nband-zone.md#10-open-and-least-certain)). A language model of that family also tried to refute the result. It found no false bound, but recomputed only 4 of the 338 rows of the log ([the attack](nband-zone.md#116-the-attack)).
 - **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: the theorem (Z27) of the note, and that every logged result was computed by this program.
 - **Not printed:** nothing that we know of. The crystal, the potential and the two constants left out are printed since 29 December 2026; the output of the published run does not have them ([what it rests on](nband-zone.md#112-what-it-rests-on)).
+
+### Upper bound of the energy of a helium crystal model, full zone
+
+- **Names in the code:** `explicit-upper/1` (the format), with the models `fcc-helium` and `hcp-helium`
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the fcc or the hcp helium model, over states with the period of the lattice and in the limit of the full zone, is at most the number given. The Ewald energy and the G → 0 constant are left out.
+- **Answer:** an upper bound, with PROVEN or UNKNOWN.
+- **What it does not say:** There is no lower bound and nothing about a spectrum. It is not a total energy and not the energy of solid helium.
+- **Program:** `experiments/explicit/check.py`; [the runs](explicit-trial-state.md#10-step-a-done-the-certified-upper-bounds-certified)
+- **Our files:** `experiments/explicit/check.py`, `experiments/explicit/bound.py`, `experiments/rhfnband/load.py`, `experiments/rhfnband/crystal.py`, `experiments/rhfnband/zone.py`, `experiments/rhfhcp/kpoint.py`, `experiments/rhfblock/kpoint.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`
+- **Can be loaded, not trusted:** `experiments/rhflih/estimate.py`, `experiments/rhfscreen/estimate.py`; only the float solver uses them
+- **Search, not trusted:** `experiments/explicit/make.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **What else:** the log of the run, as for the block above.
+- **Proof:** explicit-trial-state.md, [sections 1 to 4](explicit-trial-state.md#1-setting).
+- **Read by:** nobody but its author, neither the proof nor the program ([what it rests on](explicit-trial-state.md#103-what-it-rests-on-cost-and-limits)).
+- **Assumptions:** the constant `ASSUMES`, printed by the program: the model, theorem 3 of the note, and that every logged result was computed by this program.
 
 ### Ignition delay, boxes
 

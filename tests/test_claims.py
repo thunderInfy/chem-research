@@ -138,6 +138,11 @@ def trace(program):
     elif (path.parent / "load.py").is_file():                            # rhfnband compiles its files itself
         loader = by_path(path.parent / "load.py").Loader(ROOT / "experiments")
         module = loader.get(path.stem)
+    elif 'raise ImportError("explicit/check.py is loaded by rhfnband/load.py")' in path.read_text():   # the same loader, its own list of files
+        load = by_path(ROOT / "experiments" / "rhfnband" / "load.py")
+        own = [f"{path.parent.name}/{x}.py" for x in ("bound", "check")]
+        loader = load.Loader(ROOT / "experiments", files=[x for x in load.FILES if x not in ("rhfnband/strip.py", "rhfnband/check.py")] + own)
+        module = loader.get(own[1])
     else:
         sys.path.insert(0, str(path.parent))
         module = by_path(path)

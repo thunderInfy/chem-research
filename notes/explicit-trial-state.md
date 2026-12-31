@@ -323,3 +323,15 @@ The lower end is that of the helium note, from another run; this run gives the u
 | **sum** | **53.1** | | 53 |
 
 A finer grid could remove at most the last 11.6. The rest needs a better lower end.
+
+### 10.3 What it rests on, cost and limits
+
+**What must be trusted:**
+
+1. the proofs of sections 1 to 4 (theorem 3), which no second reader has seen;
+2. the checker: [`check.py`](../experiments/explicit/check.py) and [`bound.py`](../experiments/explicit/bound.py), 691 lines, and the files of `rhfpsp` and `rhfnband` that they load. **Nobody else has read these two files yet.** Their tests ([`test_explicit_check.py`](../tests/test_explicit_check.py), [`test_explicit_bound.py`](../tests/test_explicit_bound.py)) are by the same author;
+3. python-flint and FLINT, numpy's integer arithmetic, and Python;
+4. the logs, from which the final sum is taken: key and checksums find damage and mixed runs, not a forgery;
+5. for the two intervals also the lower ends, which come from other runs with other checkers. What those rest on is in the helium note and the band note.
+
+The search for the vectors is *not* on this list: the checker takes any integers with 4N columns, and poor ones only raise the bound.
