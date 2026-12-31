@@ -1,6 +1,7 @@
 """One explicit state in the four crystal programs, term by term against evaluator.py. A test in floating point, not a proof.
 
     uv run python experiments/onestate/compare.py
+    uv run python experiments/onestate/compare.py real        the evaluator alone: Fourier sums against real space
 
 The programs are called, not copied, and not edited: the functions below are those of the certified runs. Exit code 0: all agree within TOLERANCE.
 """
@@ -66,9 +67,14 @@ def cartesian(crystal, triples):
     return x * (2 * np.pi / ev.A_FCC) if len(crystal.atoms) == 1 else x @ crystal.b
 
 
+def right(crystal):
+    """Labels and symmetry are read with the unchanged crystal, also when mutations.py puts a wrong length or atom into `crystal`."""
+    return getattr(ev, crystal.name)()
+
+
 def indices(crystal, triples):
     """Integer coordinates on our b."""
-    x = cartesian(crystal, triples) @ crystal.a.T / (2 * np.pi)
+    x = cartesian(right(crystal), triples) @ right(crystal).a.T / (2 * np.pi)
     out = np.rint(x).astype(int)
     assert abs(x - out).max(initial=0) < 1e-9
     return out
@@ -81,17 +87,18 @@ def integers(crystal, k, G):
 
 
 def block(crystal, weight, j, m, G, X):
-    return weight, cartesian(crystal, np.array(j) / m), indices(crystal, G), ev.orthonormal(X)
+    k = cartesian(right(crystal), np.array(j) / m) @ right(crystal).a.T / (2 * np.pi) @ crystal.b
+    return weight, k, indices(crystal, G), ev.orthonormal(X)
 
 
 def full(crystal, orbits, values, shape):
     """The function with one value per orbit, on all G, by OUR group."""
     rho = np.zeros(shape, complex)
     G = indices(crystal, np.array(orbits))
-    M = np.array([M for M, _ in ev.group(crystal)])
+    M = np.array([M for M, _ in ev.group(right(crystal))])
     for g, v in zip(G, values):
         rho[tuple(g)] = float(v) * len(np.unique(g @ M, axis=0))
-    return ev.symmetrised(crystal, rho)
+    return ev.symmetrised(right(crystal), rho)
 
 
 def pad(rho, shape):
@@ -244,7 +251,19 @@ def show(rows):
     return w.off
 
 
+def real(name, terms=("local", "Hartree")):
+    """{term: (Fourier, real space)} of evaluator.py for one state, Ry per atom."""
+    crystal = getattr(ev, name)()
+    e, rho = energy(crystal, (run_fcclower if name == "fcc" else run_nband)()[1])
+    return {x: (e[x] / crystal.N, {"local": ev.local_real, "Hartree": ev.hartree_real}[x](crystal, rho) / crystal.N) for x in terms}
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["real"]:
+        both = {(name, term): x for name in ("fcc", "hcp") for term, x in real(name).items()}
+        for name, (x, y) in both.items():
+            print(*name, f"{x:.12f} {y:.12f} {y - x:.1e}")
+        sys.exit(0 if max(abs(x - y) for x, y in both.values()) < TOLERANCE else 1)
     worst = show(everything())
     print("allowances of the bounds, Ry per atom, taken off above:", {name: float(f"{x:.2e}") for name, x in allowances().items()})
     sys.exit(0 if worst < TOLERANCE else 1)
