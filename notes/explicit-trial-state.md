@@ -326,7 +326,7 @@ A finer grid could remove at most the last 11.6. The rest needs a better lower e
 
 The check did all 104 orbits itself, in one run: it took no row from an earlier log (the output says 0).
 
-**Once more, with the repaired checker** (31 December 2026, commit `fccfe8d`, the same machine and the same vectors, an empty log). It computed all 104 orbits, 378 CPU s, and gives the same bound, not only in the digits above but as an exact fraction. The result of each orbit (level, second and fourth order, density) equals the old one exactly. The key is another one, because the source files are part of it. The stored output is still that of the first run.
+**Once more, with the repaired checker** (31 December 2026, `check.py` with sha256 `55c9b2fe26f6c5a6ce7fadf33bd51b6daba9637dfd5771b4b49b46028e89073e`, the same machine and the same vectors, an empty log). It computed all 104 orbits, 378 CPU s, and gives the same bound, not only in the digits above but as an exact fraction. The result of each orbit (level, second and fourth order, density) equals the old one exactly. The key is another one, because the source files are part of it. The stored output is still that of the first run.
 
 ### 10.2 hcp helium, 21×21×13, trial vectors to 700 Ry
 

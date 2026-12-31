@@ -21,7 +21,7 @@ The vectors and the logs are not in git, because of their size. We keep them. Th
 | rows taken from an earlier log | none: 104 of 104 computed in the run | none: 336 of 336 computed in the run |
 | commit that made it | `c3eb1ed02fa0afc40bdfcd7874ada9140bfeeae5` | `afb2e5acfeab02b654057b67d4d8a2c5b82d4004` |
 
-**These files belong to an older version of the checker.** The two commits are on the branches of the runs, not on main. On main the same `check.py` and `bound.py`, byte for byte, are at `dbd005d`. `check.py` was repaired after that, in `fccfe8d`: what it says about a bound changed, not how the bound is computed.
+**These files belong to an older version of the checker.** The two commits are on the branches of the runs, not on main. On main the same `check.py` and `bound.py`, byte for byte, are at `dbd005d`. `check.py` was repaired after that (sha256 of the repaired file `55c9b2fe26f6c5a6ce7fadf33bd51b6daba9637dfd5771b4b49b46028e89073e`): what it says about a bound changed, not how the bound is computed.
 The key covers the source files, so the present version prints another key and other wording, and does not take rows of the old logs. We ran it again on the fcc vectors, with an empty log: the same bound as an exact fraction, and the same result for each orbit. hcp was not run again.
 
 Versions: Python 3.12.15, numpy 2.5.5, scipy 1.18.1 (only to find the vectors), python-flint 0.9.0. One process with `OMP_NUM_THREADS=1`.

@@ -61,6 +61,13 @@ def test_no_orbit_came_from_a_log_and_the_readme_names_the_commit(run):
     assert f"`{re.search(r'^commit ([0-9a-f]{40})$', run.provenance, re.M)[1]}`" in readme
 
 
+def test_the_repaired_checker_is_named_by_its_hash():
+    """The README and the note say which version gave the fcc bound a second time. After another change of check.py this fails: then name the version of
+    that run as an older one, or run it again."""
+    digest = hashlib.sha256((ROOT / "experiments" / "explicit" / "check.py").read_bytes()).hexdigest()
+    assert f"`{digest}`" in (RUNS / "README.md").read_text() and f"`check.py` with sha256 `{digest}`" in NOTE
+
+
 def test_one_row_for_each_orbit(run):
     orbits = run.certificate["orbits"]
     assert [(int(r["orbit"]), r["k_0 (steps of the grid)"], int(r["size"])) for r in run.rows] == [
