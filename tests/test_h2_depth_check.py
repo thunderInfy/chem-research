@@ -26,7 +26,7 @@ FOLDER = PROGRAM.parent / "certificates"
 LIST = json.loads((FOLDER / "h2-depth.json").read_text())
 DEPTH = F("0.17447593")
 INTERVAL = "0.174473699", "0.174564753"
-PROVEN = {"he-2.json": ("-2.903759580", "-2.903686184"), "h2-R1.4.json": ("-1.174714099", "-1.174473699"), **{f"{name}.json": (bound, None) for name, bound in {
+PROVEN = {"he-2.json": ("-2.903759580", "-2.903724105"), "h2-R1.4.json": ("-1.174714099", "-1.174473699"), **{f"{name}.json": (bound, None) for name, bound in {
     "h2-depth-R0.9": "-1.083717588", "h2-depth-R1.2": "-1.164978765", "h2-depth-R1.3": "-1.172388271", "h2-depth-R1.35": "-1.174004669",
     "h2-depth-R1.375": "-1.174387352", "h2-depth-R1.4": "-1.174517191",
     "h2-depth-R1.425": "-1.174414983", "h2-depth-R1.45": "-1.174099870", "h2-depth-R1.5": "-1.172900100", "h2-depth-R1.6": "-1.168636230", "h2-depth-R2": "-1.138243476",
