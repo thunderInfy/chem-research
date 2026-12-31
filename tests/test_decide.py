@@ -131,7 +131,7 @@ def test_records_in_the_wrong_place(place, given, reason):
         decide.read(place, FILES[given])
 
 
-FCC, HCP = "fcc-lower", "hcp-upper"
+FCC, HCP, LOW = "fcc-lower", "hcp-upper", "hcp-lower"
 MODEL = '"kind": "rhf-3d", "lattice": "fcc", "pairs_per_cell": 1, "pseudopotential": {"C1": "-9.11202340", "C2": "1.69836797"'
 
 
@@ -156,8 +156,15 @@ MODEL = '"kind": "rhf-3d", "lattice": "fcc", "pairs_per_cell": 1, "pseudopotenti
     (HCP, 0, "C1 = -9.11202340", "C1 = -9.11202341", "another pseudopotential"),
     (FCC, 0, '"a_bohr": "7.4"', '"a_bohr": "7.5"', "models in the output and the certificate differ"),
     (FCC, 1, '"grid": 26', '"grid": 27', "another grid"),
-    ("hcp-lower", 2, '"27.38"', '"27.37"', "another lattice constant"),
-    ("hcp-lower", 2, '"1.69836797"', '"1.69836798"', "another pseudopotential"),
+    (LOW, 2, '"27.38"', '"27.37"', "the crystals in the output and in the file of the crystal differ"),
+    (LOW, 2, '"1.69836797"', '"1.69836798"', "the crystals in the output and in the file of the crystal differ"),
+    (LOW, 0, "a^2 = 27.38 bohr^2", "a^2 = 27.37 bohr^2", "the crystals in the output and in the file of the crystal differ"),
+    (LOW, 0, "(c/a)^2 = 8/3", "(c/a)^2 = 9/3", "the crystals in the output and in the file of the crystal differ"),
+    (LOW, 0, "C1 = -9.11202340", "C1 = -9.11202341", "the crystals in the output and in the file of the crystal differ"),
+    (LOW, 0, "2 atoms, 4 electrons", "2 atoms, 2 electrons", "the content of the cell"),
+    (LOW, 0, "of 2 atoms, in Ry", "of 2 atoms, in Ha", "the unit"),
+    (LOW, 0, "the ion-ion (Ewald) energy, and", "nothing but", "what is left out"),
+    (LOW, 0, "no exchange, no correlation", "LDA", "the model"),
     ("hcp-lower", 2, '"exchange_correlation": "none"', '"exchange_correlation": "LDA"', "another model"),
     ("hcp-lower", 2, '"psp_g0"', '"other"', "another unit, cell or energy"),
     (HCP, 0, "no exchange, no correlation", "LDA", "the model"),
@@ -168,7 +175,11 @@ MODEL = '"kind": "rhf-3d", "lattice": "fcc", "pairs_per_cell": 1, "pseudopotenti
     (HCP, 0, "orbit 1 n (0, 0, 1) size 2: 63186 waves", "orbit 1 n (0, 0, 1) size 1: 63186 waves", "are not those of the certificate"),
     (HCP, 0, "\norbit 1 n (0, 0, 1)", "\nno orbit 1 n (0, 0, 1)", "are not those of the certificate"),
     (FCC, 0, "511 orbits, eta", "510 orbits, eta", "510 orbits in the output, 511 in the certificate"),
-    ("hcp-lower", 0, "1 pairs, 333 k-points", "1 pairs, 332 k-points", "335 orbits in the output"),
+    (FCC, 0, "again: 0; computed in this run: 513", "again: 8; computed in this run: 505", "8 results are from an existing log"),
+    (FCC, 0, "computed in this run: 513", "computed in this run: 511", "511 results computed, need one for each orbit"),
+    (LOW, 0, "2 pairs, 336 k-points", "2 pairs, 335 k-points", "335 orbits in the output"),
+    (LOW, 0, "2 pairs, 336 k-points", "1 pairs, 336 k-points", "not all pairs"),
+    (LOW, 0, "0 pairs, 0 k-points", "0 pairs, 1 k-points", "1 results are from an existing log"),
     # an edited number
     (HCP, 0, "E <= -2.81185459", "E <= -2.81185559", "the exact bound and its decimal differ"),
     (HCP, 0, "exactly: -8498309", "exactly: -8498319", "the exact bound and its decimal differ"),
@@ -228,6 +239,22 @@ def test_files_that_do_not_belong_together(place, files, reason):
         decide.read(place, files)
 
 
+def test_no_record_has_results_from_a_log():
+    for output, *_ in FILES.values():
+        line, = re.findall(r"^.*from an existing log, not computed again: .*$", output.read_text(), re.M)
+        assert re.search(r"not computed again: (0|0 pairs, 0 k-points)(;|$)", line)
+
+
+def test_the_older_record_of_rhfnband_is_refused():
+    """Its last call took 4 of 338 results from the log of two earlier calls. The interval is the same."""
+    output, *rest = FILES[LOW]
+    older = ROOT / "experiments/rhfnband/runs/hcp-21-21-13/output.txt"
+    exact = re.compile(r"^  exactly: .*$", re.M)
+    assert exact.findall(older.read_text()) == exact.findall(output.read_text())
+    with pytest.raises(decide.InputError, match="4 results are from an existing log"):
+        decide.read(LOW, (older, *rest))
+
+
 def test_the_ion_ion_energy_is_that_of_the_same_crystals(monkeypatch):
     """The geometry and the charge that the records must have are the constants of ion_balls.py, not a second copy."""
     assert decide.SHAPE == {"fcc": (decide.ion_balls.FCC_A2, None), "hcp": (decide.ion_balls.HCP_A2, decide.ion_balls.HCP_C2)}
@@ -251,11 +278,14 @@ def test_the_known_hashes_are_those_of_the_four_records_and_of_their_provenance(
 
 # A record belongs to the sources that made it, not to those of today. The runs were made on work branches, whose commits (in provenance.txt)
 # are not on main. These are commits on main with the same bytes. If the bytes were others, the key would not be that of the record.
-EXPLICIT_AT, FCCLOWER_AT = "14707595ae2830a1adc5b9d3755ad0dac58a4cdf", "d25b8b6e661d04c22c83d62edc36c0201488f6bc"
+EXPLICIT_AT, FCCLOWER_AT = "14707595ae2830a1adc5b9d3755ad0dac58a4cdf", "1bab0aabf20c1adfcc2e64b78736a7ea530debda"
+RHFNBAND_AT = "632903247e86033e2de773651d7db50d6b40f269"
 EXPLICIT_SOURCES = ("rhfnband/load.py", "rhfnband/crystal.py", "rhfnband/zone.py", "rhfhcp/kpoint.py", "rhfblock/kpoint.py", "rhfpsp/kpoint.py",
                     "rhfpsp/estimate.py", "rhfscreen/estimate.py", "rhflih/estimate.py", "explicit/bound.py", "explicit/check.py")
+RHFNBAND_SOURCES = ("rhfnband/load.py", "rhfnband/crystal.py", "rhfnband/zone.py", "rhfnband/strip.py", "rhfnband/check.py", "rhfhcp/kpoint.py",
+                    "rhfblock/kpoint.py", "rhfpsp/kpoint.py", "rhfpsp/estimate.py", "rhfscreen/estimate.py", "rhflih/estimate.py")
 FCCLOWER_SOURCES = ("fcclower/check.py", "rhfpsp/check.py", "rhfpsp/kpoint.py", "rhfpsp/estimate.py", "rhf3k/check.py", "rhf3/check.py", "band1/check.py")
-RHO = {HCP: "rhfhcp/rho.json", "fcc-upper": "rhfpsp/certificates/helium-40.json"}
+RHO = {HCP: "rhfhcp/rho.json", LOW: "rhfhcp/rho.json", "fcc-upper": "rhfpsp/certificates/helium-40.json"}
 
 
 def committed(commit, names):
@@ -276,9 +306,9 @@ def hashed(data):
     return digest(json.dumps(data, sort_keys=True).encode())
 
 
-def explicit_key(place, sources, rho):
+def loader_key(place, sources, rho):
     """The formula of Loader.key in rhfnband/load.py, written out. The versions of the libraries are those that the output names."""
-    versions = dict(x.split(" ") for x in re.search(r"part of the key: (.*)", FILES[place][0].read_text())[1].split(", "))
+    versions = dict(x.split(" ") for x in re.search(r"part of the key: (.*?)\.?\n", FILES[place][0].read_text())[1].split(", "))
     return hashed([{name: digest(x) for name, x in sources.items()}, versions, {"certificate": sha(FILES[place][1]), "rho": digest(rho)}])
 
 
@@ -301,17 +331,17 @@ def one_bit_changed(sources):
         yield {**sources, name: data[:middle] + bytes([data[middle] ^ 1]) + data[middle + 1:]}
 
 
-@pytest.mark.parametrize("place", [HCP, "fcc-upper"])
-def test_the_key_of_an_explicit_record_is_that_of_the_sources_of_its_commit(place):
+@pytest.mark.parametrize("place, commit, names", [
+    (HCP, EXPLICIT_AT, EXPLICIT_SOURCES), ("fcc-upper", EXPLICIT_AT, EXPLICIT_SOURCES), (LOW, RHFNBAND_AT, RHFNBAND_SOURCES)])
+def test_the_key_of_a_record_is_that_of_the_sources_of_its_commit(place, commit, names):
     """A key is a hash of the sources of the checker, the certificate, rho and the versions of the libraries. This does not prove that a run
-    took place: anybody can compute a key. It finds a record of another version of the checker.
-    The key of the record of rhfnband is not computed here: its checker was edited after the run, and only the upper number uses it."""
-    sources, key = committed(EXPLICIT_AT, EXPLICIT_SOURCES), printed_key(FILES[place][0].read_text())
-    rho, = committed(EXPLICIT_AT, [RHO[place]]).values()
-    assert explicit_key(place, sources, rho) == key
+    took place: anybody can compute a key. It finds a record of another version of the checker."""
+    sources, key = committed(commit, names), printed_key(FILES[place][0].read_text())
+    rho, = committed(commit, [RHO[place]]).values()
+    assert loader_key(place, sources, rho) == key
     assert digest(rho) in (FILES[place][0].parent / "provenance.txt").read_text()
-    assert all(explicit_key(place, x, rho) != key for x in one_bit_changed(sources))
-    assert explicit_key(place, sources, rho + b" ") != key
+    assert all(loader_key(place, x, rho) != key for x in one_bit_changed(sources))
+    assert loader_key(place, sources, rho + b" ") != key
 
 
 def test_the_key_of_the_fcclower_record_is_that_of_the_sources_of_its_commit():
@@ -324,14 +354,27 @@ def test_the_key_of_the_fcclower_record_is_that_of_the_sources_of_its_commit():
     assert all(fcclower_key(x) != key for x in one_bit_changed(sources))
 
 
-def test_the_orbits_without_a_progress_line_are_those_of_the_pilot():
-    """The run of fcclower printed 505 lines for 511 orbits. The log already had the other six, those of the pilot in the table of section 6
-    of notes/fcc-lower-strip.md."""
-    printed = re.findall(r'^\{"j": \[(\d+, \d+, \d+)\]', FILES[FCC][0].read_text(), re.M)
+def test_the_fresh_run_of_fcclower_computed_every_orbit():
+    """One progress line for each of the 511 orbits and for both pairs (a, b)."""
+    text = FILES[FCC][0].read_text()
+    printed = re.findall(r"^\[(\d+, \d+, \d+)\]: ", text, re.M)
+    orbits = [", ".join(map(str, x["j"])) for x in json.loads(FILES[FCC][1].read_text())["proof"]["orbits"]]
+    assert sorted(printed) == sorted(orbits) and len(set(orbits)) == 511 and len(re.findall(r"^pair a = ", text, re.M)) == 2
+
+
+def test_the_older_record_of_fcclower_is_refused():
+    """Its run took 8 of 513 results from the log of the pilot: both pairs and the 6 orbits without a progress line, those of the table in
+    section 6 of notes/fcc-lower-strip.md. Its checker did not print how many, so the record is refused for not saying it."""
+    older = ROOT / "experiments/fcclower/runs/helium-26/output.txt"
+    text, bound = older.read_text(), re.compile(r"^PROVEN .*$", re.M)
+    assert bound.findall(text) == bound.findall(FILES[FCC][0].read_text()) != []
+    printed = re.findall(r'^\{"j": \[(\d+, \d+, \d+)\]', text, re.M)
     orbits = [", ".join(map(str, x["j"])) for x in json.loads(FILES[FCC][1].read_text())["proof"]["orbits"]]
     assert (len(printed), len(set(printed)), len(orbits)) == (505, 505, 511) and set(printed) < set(orbits)
     assert set(orbits) - set(printed) == {"0, 0, 0", "12, 6, 4", "16, 10, 2", "20, 4, 2", "25, 1, 1", "26, 4, 4"}
-    assert "8 rows of the pilot (2 kinetic tasks, 6 orbits)" in (FILES[FCC][0].parent / "provenance.txt").read_text()
+    assert "8 rows of the pilot (2 kinetic tasks, 6 orbits)" in (older.parent / "provenance.txt").read_text()
+    with pytest.raises(decide.InputError, match="the number of results from a log"):
+        decide.read(FCC, (older, FILES[FCC][1]))
 
 
 # --- the command --------------------------------------------------------------------------------------------------------------

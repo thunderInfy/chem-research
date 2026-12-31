@@ -7,7 +7,8 @@ D is rounded down, M up. Theory: notes/ion-ion.md. This program reads the record
 
 A record is OUTPUT CERTIFICATE, for the interval of rhfnband also the file of the crystal. It is refused (exit code 2) if its text does
 not state the crystal, density, potential, kind of bound, cell, model and complete list of orbits that its place needs, or if its bytes
-are not those of a record that we know.
+are not those of a record that we know. A record of rhfnband or fcclower is also refused if it does not state that its run took no result
+from an existing log.
 
     uv run experiments/fcchcp/decide.py
 """
@@ -28,21 +29,22 @@ with imports(__name__):
     from ion_balls import decimal
 
 RUNS = ROOT / "experiments"
-HCP_NBAND = RUNS / "rhfnband/runs/hcp-21-21-13"
+HCP_NBAND = RUNS / "rhfnband/runs"                             # the run in one go used the certificate in the folder of the older run
 PLACES = {  # name: (crystal, side, the files)
-    "fcc-lower": ("fcc", "lower", (RUNS / "fcclower/runs/helium-26/output.txt", RUNS / "fcclower/certificates/helium-26.json")),
+    "fcc-lower": ("fcc", "lower", (RUNS / "fcclower/runs/helium-26-fresh/output.txt", RUNS / "fcclower/certificates/helium-26.json")),
     "hcp-upper": ("hcp", "upper", tuple(RUNS / "explicit/runs/hcp-21-21-13" / x for x in ("output.txt", "certificate.json"))),
     "fcc-upper": ("fcc", "upper", tuple(RUNS / "explicit/runs/fcc-14" / x for x in ("output.txt", "certificate.json"))),
-    "hcp-lower": ("hcp", "lower", (HCP_NBAND / "output.txt", HCP_NBAND / "hcp.json", ROOT / "src/chemcert/crystals/helium-hcp.json")),
+    "hcp-lower": ("hcp", "lower", (HCP_NBAND / "hcp-21-21-13-one-run/output.txt", HCP_NBAND / "hcp-21-21-13/hcp.json",
+                                    ROOT / "src/chemcert/crystals/helium-hcp.json")),
 }
 KNOWN = {  # SHA-256 of the files of each record
-    ("977eccb494d281943d3bd0d7417a3f4c29e8bf3526126faa3768cd45b3b1062b",
+    ("1585f68d0e90f4fa40c9e2da8c6163c903ce7bbf24f30f3833b15b8ddfaa5e61",
      "0c2a8555e5d99399a9112b5a08ff18c19cd52b929daa91c935379ac88e41982f"),
     ("e11bcc993a2db4cff823f703cb06ca26566d94fadbc3732a0e355f43111c1a86",
      "dfc75306916a50d1811b22951e310b1ab5f18079261feadbdf973bd7108b890b"),
     ("3542bb358b5a32086c405ff015a0cf133a8d5cd29b80f63d79a97864648b2277",
      "66eb61f40e44164a0bd14e6364ff3d9c8c4379e110681e99e5c87ad81c3fbd3d"),
-    ("afd9315463451a551c79d14e8b3005c1683a2c5b98d786a2f5b7f080b285886a",
+    ("4af69ca0c80dd6594a0dac2064fdde903c2f67c9144a5b5dc4fb86b4ca4a2ee4",
      "028f3e66d66e46efdf4501839399f34f12a630cd1541be93908b642c542f18fa",
      "6c42012243ab488a8cd44c0fa5f2c4d969ac0517a9122063ed438142a34f7fd0"),
 }
@@ -127,29 +129,37 @@ def read_explicit(text, cert):
 
 
 def read_nband(text, cert, about):
-    """Output of experiments/rhfnband/check.py, both ends. It prints neither geometry nor potential: they are in the file of the crystal."""
+    """Output of experiments/rhfnband/check.py, both ends. The file of the crystal must say the same as the output."""
     need(cert["model"] == "hcp-helium" == about["name"].removeprefix("helium-") + "-helium" and cert["N"] == 2, "need hcp-helium with 2 bands")
     theory, shape, potential, interval = (*(about["model"][x] for x in ("theory", "geometry", "potential")), about["interval"])
     need((theory["method"], theory["exchange_correlation"], theory["nuclei"], about["model"]["zone"], potential["form"], potential["nonlocal"])
          == ("reduced Hartree-Fock", "none", "clamped", "full", "GTH local", "none"), "another model")
     need((interval["unit"], interval["per"], interval["omits"]) == ("Ry", "primitive cell", ["ewald", "psp_g0"]), "another unit, cell or energy")
-    last = text[text.rfind("\nWhat is assumed, not proven:"):]                             # the output of the last of its runs
+    reused, computed = [tuple(map(int, match(rf"{what}: (\d+) pairs, (\d+) k-points", text, "the number of k-points")))
+                        for what in ("from an existing log, not computed again", "computed in this run")]
+    need(reused == (0, 0), f"{sum(reused)} results are from an existing log")
     for line in MODEL:
-        match(re.escape(line), last, "the model")
-    counts = [match(rf"{what}: (\d+) pairs, (\d+) k-points", last, "the number of k-points")
-              for what in ("from an existing log, not computed again", "computed in this run")]
+        match(re.escape(line), text, "the model")
+    lattice = match(rf"  - crystal: hcp helium, a\^2 = {NUMBER} bohr\^2 \(a = .* bohr, rounded\), \(c/a\)\^2 = (\d+/\d+);", text, "the crystal")
+    match(r"    per primitive cell: 2 atoms, 4 electrons, 2 doubly occupied bands;", text, "the content of the cell")
+    match(r"  - E: the energy per primitive cell of 2 atoms, in Ry;", text, "the unit")
+    printed = match(rf"  - potential: GTH-PADE-q2 for He, local part only \(it has no other\), with Z = {NUMBER}, r_loc = {NUMBER} bohr, "
+                    rf"C1 = {NUMBER} Ha, C2 = {NUMBER} Ha;", text, "the potential")
+    match(r"  - left out of E: the ion-ion \(Ewald\) energy, and the finite rest of the local potential at G = 0\. .*", text, "what is left out")
+    shape = Fr(shape["a_squared_bohr2"]), Fr(shape["c2_over_a2"])
+    potential = tuple(Fr(potential[x]) for x in ("z", "r_loc_bohr", "c1_hartree", "c2_hartree"))
+    need((tuple(map(Fr, lattice)), tuple(map(Fr, printed))) == (shape, potential), "the crystals in the output and in the file of the crystal differ")
     points = 1
     for m in cert["grid"]["m"]:
         points *= m
-    need(sum(int(x[0]) for x in counts) == len(cert["pairs"]), "not all pairs")
-    complete([x for x, _ in cert["orbits"]], [size for _, size in cert["orbits"]], points, sum(int(x[1]) for x in counts))
+    need(computed[0] == len(cert["pairs"]), "not all pairs")
+    complete([x for x, _ in cert["orbits"]], [size for _, size in cert["orbits"]], points, computed[1])
     shown = proven(rf"PROVEN, given the assumptions above: {NUMBER} <= E <= {NUMBER} Ry per cell", text)
     lower, upper = map(Fr, match(r"  exactly: \[(-?\d+/\d+), (-?\d+/\d+)\]", text, "the exact ends"))
     need((decimal(lower, 8, False), decimal(upper, 8, True)) == shown, "the exact ends and their decimals differ")
     need((Fr(interval["lower"]), Fr(interval["upper"])) == (lower, upper), "the ends in the file of the crystal differ")
-    return Record("hcp", (Fr(shape["a_squared_bohr2"]), Fr(shape["c2_over_a2"])),
-                  tuple(Fr(potential[x]) for x in ("z", "r_loc_bohr", "c1_hartree", "c2_hartree")), cert["N"],
-                  {"lower": lower, "upper": upper}, len(cert["orbits"]), "theorem (Z27) of notes/nband-zone.md")
+    return Record("hcp", shape, potential, cert["N"], {"lower": lower, "upper": upper}, len(cert["orbits"]),
+                  "theorem (Z27) of notes/nband-zone.md")
 
 
 def read_fcclower(text, cert):
@@ -160,7 +170,11 @@ def read_fcclower(text, cert):
     match(re.escape(FCCLOWER_MODEL), text, "the assumptions")
     shown, grid, orbits, eta = proven(rf"PROVEN   E_inf >= {NUMBER} Ry per cell   \((\d+)\^3 k-grid, (\d+) orbits, eta (\d+/\d+)\)", text)
     need(int(grid) == proof["grid"] and Fr(eta) == Fr(proof["eta"]), "another grid or eta than the certificate")
+    reused, computed = map(int, match(r"results from an existing log, not computed again: (\d+); computed in this run: (\d+)", text,
+                                      "the number of results from a log"))
+    need(reused == 0, f"{reused} results are from an existing log")
     complete([x["j"] for x in proof["orbits"]], [x["size"] for x in proof["orbits"]], int(grid)**3, int(orbits))
+    need(computed == int(orbits) + len(proof["kinetic"]), f"{computed} results computed, need one for each orbit and each pair (a, b)")
     lower, terms = Fr(shown), match(rf"2<l> {NUMBER}; D/2 {NUMBER}; 2A_f (\S+); 2 tau (\S+); .*", text, "the terms")
     first, *rest = map(Fr, terms)
     need(abs(first - sum(rest) - lower) <= Fr("1.2e-7"), "the bound is not the sum of its printed terms")   # one unit in each last digit
