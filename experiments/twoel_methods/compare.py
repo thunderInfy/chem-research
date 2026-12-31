@@ -22,7 +22,7 @@ TWOEL = HERE.parents[1] / "src" / "chemcert" / "twoel"
 TOLERANCE = Fraction(16, 10000)
 HYDROGEN = Fraction(-1, 2)
 MARGIN = Fraction(1, 10**6)  # hartree, for the integrals and the convergence of PySCF: our choice, not a proven error bound
-CHECKERS = {"He": ("he_check.py", "he-2.json"), "Li+": ("he_check.py", "he-3.json"), "H2": ("h2_check.py", "h2-R1.4.json")}
+CHECKERS = {"He": ("he_check.py", "he-2.json"), "Li+": ("he_check.py", "he-3.json"), "H2": ("h2_check.py", "h2-depth-R1.4.json")}
 ENDS = re.compile(r"^  (?:ground state energy  )?(-\d+\.\d+) <= E0? <= (-\d+\.\d+)$", re.M)
 SYSTEMS = ("H", "He", "Li+", "H2")
 METHODS = ("HF", "MP2", "FCI", "SVWN5", "PBE", "BLYP", "B3LYP", "PBE0", "r2SCAN")

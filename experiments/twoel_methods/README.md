@@ -29,7 +29,11 @@ A first short run was too slow, so we made the grids smaller, (150, 770) to (120
 2. Held.
 3. HF held. MP2 is REFUTED everywhere, but for Li+ it is 30 mHa too high, more than "several".
 4. Held for He with PBE, PBE0 and BLYP. B3LYP is 11 mHa too low for He, more than "a few", and SVWN5 is 137 mHa too high for Li+. The accidental hits are r2SCAN (He, Li+) and BLYP (Li+).
-5. The signs held. B3LYP's D is 1.1 to 1.3 mHa too large in the largest basis, as expected; BLYP's error is at most 0.24 mHa, much smaller than expected.
+5. The signs held. B3LYP's D is about 1.3 mHa too large in the largest basis, as expected; BLYP's error is at most 0.043 mHa, much smaller than expected.
+
+## Changed after the comparison
+
+2026-12-31: the interval of H2 is now the narrower one from `h2-depth-R1.4.json` (138 functions). Before, it came from `h2-R1.4.json` (78 functions). `results.json` was not touched. Only the rows of H2 and D depend on this interval. One verdict changed: D from FCI/aug-cc-pVTZ, from UNKNOWN to VERIFIED. No row is UNKNOWN now. The numbers in the list above are those with the new interval.
 
 ## Files
 
@@ -48,4 +52,4 @@ PySCF is not a dependency of the project. The command, with pinned versions, is 
 
 The basis sets are those shipped with PySCF 2.15.1 (PyPI); nothing else was downloaded.
 
-Tried once: with BLYP/cc-pVQZ for Li+ changed from -7.278353242 to -7.278253242 in `results.json`, which turns VERIFIED into REFUTED, three tests fail.
+Tried once: with BLYP/cc-pVQZ for Li+ changed from -7.278353242 to -7.278253242 in `results.json`, which turns VERIFIED into REFUTED, four tests fail.

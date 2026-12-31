@@ -132,3 +132,25 @@ def test_tables_are_up_to_date():
 def test_note_has_the_summary():
     note = (ROOT / "notes" / "two-electron-methods.md").read_text(encoding="utf-8")
     assert "\n".join(compare.summary_table(ENERGIES, EXACT)) in note
+
+
+def test_note_has_the_counts_and_the_cancellations():
+    """The counts and the second table of the note, from the printed energies and intervals.json, without compare.py's verdicts."""
+    note = (ROOT / "notes" / "two-electron-methods.md").read_text(encoding="utf-8").replace("−", "-")
+    low, high = ENDS["H2"]
+    found = {system: [] for system in ("He", "Li+", "H2", "D")}
+    for (system, method, basis), text in ENERGIES.items():
+        if system == "H":
+            number = 2 * nano(text) - nano(ENERGIES["H2", method, basis])
+            found["D"].append(judged(number, -1_000_000_000 - high, -1_000_000_000 - low)[2])
+        else:
+            found[system].append("failed" if text is None else judged(nano(text), *ENDS[system])[2])
+    for system, verdicts in found.items():
+        counts = [verdicts.count(word) for word in ("VERIFIED", "REFUTED", "UNKNOWN", "failed")]
+        assert sum(counts) == 72 and f"| {system} | {' | '.join(map(str, counts))} |" in note
+    rows = {(row[0], row[1]): row for row in cells("D = 2 E(H) − E(H2)")}
+    quoted = re.findall(r"^\| (\w+)/(\S+) \| (.*?) \| (.*?) \| (.*?) \|$", note, re.M)
+    assert len(quoted) == 5
+    for method, basis, *numbers in quoted:
+        row = rows[method, basis]
+        assert numbers == [row[3], row[5], row[6]] and row[4] == "VERIFIED"

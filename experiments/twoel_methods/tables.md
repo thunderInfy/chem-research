@@ -27,24 +27,24 @@ V = VERIFIED, R = REFUTED, U = UNKNOWN, – = failed.
 | Li+ | B3LYP | R R R R | R R R – | [-5.605, -5.582] | -5.69 |
 | Li+ | PBE0 | R R R R | R R R – | [17.824, 17.847] | +17.81 |
 | Li+ | r2SCAN | V V V R | V V V – | [-1.403, -1.380] | -1.40 |
-| H2 | HF | R R R R | R R R R | [40.863, 41.104] | +40.92 |
-| H2 | MP2 | R R R R | R R R R | [7.122, 7.363] | +6.67 |
-| H2 | FCI | R R V V | R R V V | [0.221, 0.463] | +0.02 |
-| H2 | SVWN5 | R R R R | R R R R | [37.009, 37.251] | +37.08 |
-| H2 | PBE | R R R R | R R R R | [7.799, 8.040] | +7.86 |
-| H2 | BLYP | R R R R | R R R R | [4.182, 4.424] | +4.25 |
-| H2 | B3LYP | V R R R | V R R R | [-6.216, -5.974] | -6.15 |
-| H2 | PBE0 | R R R R | R R R R | [5.431, 5.672] | +5.49 |
-| H2 | r2SCAN | R R R R | R R R R | [2.577, 2.818] | +2.64 |
-| D | HF | R R R R | R R R R | [-41.094, -40.852] | -40.96 |
-| D | MP2 | R R R R | R R R R | [-7.353, -7.112] | -6.71 |
-| D | FCI | R R V V | R U V V | [-0.452, -0.211] | -0.06 |
-| D | SVWN5 | R R R R | V R R R | [5.419, 5.660] | +5.55 |
-| D | PBE | R R R R | R R R R | [-8.010, -7.769] | -7.90 |
-| D | BLYP | R V V V | R V V V | [-0.240, 0.002] | -0.11 |
-| D | B3LYP | R V V V | R V V V | [1.099, 1.340] | +1.23 |
-| D | PBE0 | R R R R | R R R R | [-8.307, -8.065] | -8.18 |
-| D | r2SCAN | R R R R | R R R R | [-3.153, -2.912] | -3.03 |
+| H2 | HF | R R R R | R R R R | [40.864, 40.907] | +40.82 |
+| H2 | MP2 | R R R R | R R R R | [7.124, 7.166] | +6.57 |
+| H2 | FCI | R R V V | R R V V | [0.223, 0.266] | -0.08 |
+| H2 | SVWN5 | R R R R | R R R R | [37.011, 37.054] | +36.98 |
+| H2 | PBE | R R R R | R R R R | [7.801, 7.844] | +7.76 |
+| H2 | BLYP | R R R R | R R R R | [4.184, 4.227] | +4.15 |
+| H2 | B3LYP | V R R R | V R R R | [-6.214, -6.171] | -6.25 |
+| H2 | PBE0 | R R R R | R R R R | [5.432, 5.475] | +5.39 |
+| H2 | r2SCAN | R R R R | R R R R | [2.579, 2.621] | +2.54 |
+| D | HF | R R R R | R R R R | [-40.897, -40.854] | -40.87 |
+| D | MP2 | R R R R | R R R R | [-7.156, -7.113] | -6.61 |
+| D | FCI | R R V V | R V V V | [-0.255, -0.213] | +0.03 |
+| D | SVWN5 | R R R R | V R R R | [5.616, 5.658] | +5.64 |
+| D | PBE | R R R R | R R R R | [-7.813, -7.770] | -7.80 |
+| D | BLYP | R V V V | R V V V | [-0.043, 0.000] | -0.01 |
+| D | B3LYP | R V V V | R V V V | [1.296, 1.339] | +1.33 |
+| D | PBE0 | R R R R | R R R R | [-8.110, -8.067] | -8.09 |
+| D | r2SCAN | R R R R | R R R R | [-2.956, -2.913] | -2.93 |
 
 ## H
 
@@ -281,155 +281,155 @@ V = VERIFIED, R = REFUTED, U = UNKNOWN, – = failed.
 
 | method | basis | printed energy (Ha) | error (mHa) | within 1.6 mHa | basis limit − middle of interval (mHa) [float] |
 |---|---|---|---|---|---|
-| HF | cc-pVDZ | -1.128709449 | [45.764, 46.005] | REFUTED |  |
-| HF | cc-pVTZ | -1.132960525 | [41.513, 41.754] | REFUTED |  |
-| HF | cc-pVQZ | -1.133459034 | [41.014, 41.256] | REFUTED |  |
-| HF | cc-pV5Z | -1.133608187 | [40.865, 41.106] | REFUTED | +40.92 |
-| HF | aug-cc-pVDZ | -1.128787753 | [45.685, 45.927] | REFUTED |  |
-| HF | aug-cc-pVTZ | -1.133026847 | [41.446, 41.688] | REFUTED |  |
-| HF | aug-cc-pVQZ | -1.133473021 | [41.000, 41.242] | REFUTED |  |
-| HF | aug-cc-pV5Z | -1.133610655 | [40.863, 41.104] | REFUTED | +40.92 |
-| MP2 | cc-pVDZ | -1.155088688 | [19.385, 19.626] | REFUTED |  |
-| MP2 | cc-pVTZ | -1.164639619 | [9.834, 10.075] | REFUTED |  |
-| MP2 | cc-pVQZ | -1.166573009 | [7.900, 8.142] | REFUTED |  |
-| MP2 | cc-pV5Z | -1.167263410 | [7.210, 7.451] | REFUTED | +6.70 |
-| MP2 | aug-cc-pVDZ | -1.156077901 | [18.395, 18.637] | REFUTED |  |
-| MP2 | aug-cc-pVTZ | -1.165015061 | [9.458, 9.700] | REFUTED |  |
-| MP2 | aug-cc-pVQZ | -1.166725568 | [7.748, 7.989] | REFUTED |  |
-| MP2 | aug-cc-pV5Z | -1.167351202 | [7.122, 7.363] | REFUTED | +6.67 |
-| FCI | cc-pVDZ | -1.163398732 | [11.074, 11.316] | REFUTED |  |
-| FCI | cc-pVTZ | -1.172334594 | [2.139, 2.380] | REFUTED |  |
-| FCI | cc-pVQZ | -1.173795792 | [0.677, 0.919] | VERIFIED |  |
-| FCI | cc-pV5Z | -1.174222670 | [0.251, 0.492] | VERIFIED | +0.02 |
-| FCI | aug-cc-pVDZ | -1.164607791 | [9.865, 10.107] | REFUTED |  |
-| FCI | aug-cc-pVTZ | -1.172632571 | [1.841, 2.082] | REFUTED |  |
-| FCI | aug-cc-pVQZ | -1.173866580 | [0.607, 0.848] | VERIFIED |  |
-| FCI | aug-cc-pV5Z | -1.174251828 | [0.221, 0.463] | VERIFIED | +0.02 |
-| SVWN5 | cc-pVDZ | -1.131458098 | [43.015, 43.257] | REFUTED |  |
-| SVWN5 | cc-pVTZ | -1.136855191 | [37.618, 37.859] | REFUTED |  |
-| SVWN5 | cc-pVQZ | -1.137326718 | [37.146, 37.388] | REFUTED |  |
-| SVWN5 | cc-pV5Z | -1.137462815 | [37.010, 37.252] | REFUTED | +37.08 |
-| SVWN5 | aug-cc-pVDZ | -1.131855589 | [42.618, 42.859] | REFUTED |  |
-| SVWN5 | aug-cc-pVTZ | -1.136882208 | [37.591, 37.832] | REFUTED |  |
-| SVWN5 | aug-cc-pVQZ | -1.137332702 | [37.140, 37.382] | REFUTED |  |
-| SVWN5 | aug-cc-pV5Z | -1.137464006 | [37.009, 37.251] | REFUTED | +37.08 |
-| PBE | cc-pVDZ | -1.159880345 | [14.593, 14.834] | REFUTED |  |
-| PBE | cc-pVTZ | -1.166083667 | [8.390, 8.631] | REFUTED |  |
-| PBE | cc-pVQZ | -1.166534891 | [7.938, 8.180] | REFUTED |  |
-| PBE | cc-pV5Z | -1.166673397 | [7.800, 8.041] | REFUTED | +7.86 |
-| PBE | aug-cc-pVDZ | -1.160428879 | [14.044, 14.286] | REFUTED |  |
-| PBE | aug-cc-pVTZ | -1.166098247 | [8.375, 8.616] | REFUTED |  |
-| PBE | aug-cc-pVQZ | -1.166540880 | [7.932, 8.174] | REFUTED |  |
-| PBE | aug-cc-pV5Z | -1.166674101 | [7.799, 8.040] | REFUTED | +7.86 |
-| BLYP | cc-pVDZ | -1.161718314 | [12.755, 12.996] | REFUTED |  |
-| BLYP | cc-pVTZ | -1.169564042 | [4.909, 5.151] | REFUTED |  |
-| BLYP | cc-pVQZ | -1.170132743 | [4.340, 4.582] | REFUTED |  |
-| BLYP | cc-pV5Z | -1.170290003 | [4.183, 4.425] | REFUTED | +4.24 |
-| BLYP | aug-cc-pVDZ | -1.162455202 | [12.018, 12.259] | REFUTED |  |
-| BLYP | aug-cc-pVTZ | -1.169585466 | [4.888, 5.129] | REFUTED |  |
-| BLYP | aug-cc-pVQZ | -1.170138751 | [4.334, 4.576] | REFUTED |  |
-| BLYP | aug-cc-pV5Z | -1.170290930 | [4.182, 4.424] | REFUTED | +4.25 |
-| B3LYP | cc-pVDZ | -1.173306226 | [1.167, 1.408] | VERIFIED |  |
-| B3LYP | cc-pVTZ | -1.179995959 | [-5.523, -5.281] | REFUTED |  |
-| B3LYP | cc-pVQZ | -1.180535446 | [-6.062, -5.821] | REFUTED |  |
-| B3LYP | cc-pV5Z | -1.180688041 | [-6.215, -5.973] | REFUTED | -6.15 |
-| B3LYP | aug-cc-pVDZ | -1.173756165 | [0.717, 0.958] | VERIFIED |  |
-| B3LYP | aug-cc-pVTZ | -1.180021161 | [-5.548, -5.307] | REFUTED |  |
-| B3LYP | aug-cc-pVQZ | -1.180540821 | [-6.068, -5.826] | REFUTED |  |
-| B3LYP | aug-cc-pV5Z | -1.180688949 | [-6.216, -5.974] | REFUTED | -6.15 |
-| PBE0 | cc-pVDZ | -1.163321749 | [11.151, 11.393] | REFUTED |  |
-| PBE0 | cc-pVTZ | -1.168468550 | [6.005, 6.246] | REFUTED |  |
-| PBE0 | cc-pVQZ | -1.168905552 | [5.568, 5.809] | REFUTED |  |
-| PBE0 | cc-pV5Z | -1.169041484 | [5.432, 5.673] | REFUTED | +5.49 |
-| PBE0 | aug-cc-pVDZ | -1.163613718 | [10.859, 11.101] | REFUTED |  |
-| PBE0 | aug-cc-pVTZ | -1.168484997 | [5.988, 6.230] | REFUTED |  |
-| PBE0 | aug-cc-pVQZ | -1.168910843 | [5.562, 5.804] | REFUTED |  |
-| PBE0 | aug-cc-pV5Z | -1.169042447 | [5.431, 5.672] | REFUTED | +5.49 |
-| r2SCAN | cc-pVDZ | -1.165883712 | [8.589, 8.831] | REFUTED |  |
-| r2SCAN | cc-pVTZ | -1.171281105 | [3.192, 3.433] | REFUTED |  |
-| r2SCAN | cc-pVQZ | -1.171754830 | [2.718, 2.960] | REFUTED |  |
-| r2SCAN | cc-pV5Z | -1.171895511 | [2.578, 2.819] | REFUTED | +2.64 |
-| r2SCAN | aug-cc-pVDZ | -1.166143492 | [8.330, 8.571] | REFUTED |  |
-| r2SCAN | aug-cc-pVTZ | -1.171307242 | [3.166, 3.407] | REFUTED |  |
-| r2SCAN | aug-cc-pVQZ | -1.171759303 | [2.714, 2.955] | REFUTED |  |
-| r2SCAN | aug-cc-pV5Z | -1.171896354 | [2.577, 2.818] | REFUTED | +2.64 |
+| HF | cc-pVDZ | -1.128709449 | [45.765, 45.808] | REFUTED |  |
+| HF | cc-pVTZ | -1.132960525 | [41.514, 41.557] | REFUTED |  |
+| HF | cc-pVQZ | -1.133459034 | [41.016, 41.059] | REFUTED |  |
+| HF | cc-pV5Z | -1.133608187 | [40.867, 40.910] | REFUTED | +40.82 |
+| HF | aug-cc-pVDZ | -1.128787753 | [45.687, 45.730] | REFUTED |  |
+| HF | aug-cc-pVTZ | -1.133026847 | [41.448, 41.491] | REFUTED |  |
+| HF | aug-cc-pVQZ | -1.133473021 | [41.002, 41.045] | REFUTED |  |
+| HF | aug-cc-pV5Z | -1.133610655 | [40.864, 40.907] | REFUTED | +40.82 |
+| MP2 | cc-pVDZ | -1.155088688 | [19.386, 19.429] | REFUTED |  |
+| MP2 | cc-pVTZ | -1.164639619 | [9.835, 9.878] | REFUTED |  |
+| MP2 | cc-pVQZ | -1.166573009 | [7.902, 7.945] | REFUTED |  |
+| MP2 | cc-pV5Z | -1.167263410 | [7.212, 7.254] | REFUTED | +6.60 |
+| MP2 | aug-cc-pVDZ | -1.156077901 | [18.397, 18.440] | REFUTED |  |
+| MP2 | aug-cc-pVTZ | -1.165015061 | [9.460, 9.503] | REFUTED |  |
+| MP2 | aug-cc-pVQZ | -1.166725568 | [7.749, 7.792] | REFUTED |  |
+| MP2 | aug-cc-pV5Z | -1.167351202 | [7.124, 7.166] | REFUTED | +6.57 |
+| FCI | cc-pVDZ | -1.163398732 | [11.076, 11.119] | REFUTED |  |
+| FCI | cc-pVTZ | -1.172334594 | [2.140, 2.183] | REFUTED |  |
+| FCI | cc-pVQZ | -1.173795792 | [0.679, 0.722] | VERIFIED |  |
+| FCI | cc-pV5Z | -1.174222670 | [0.252, 0.295] | VERIFIED | -0.08 |
+| FCI | aug-cc-pVDZ | -1.164607791 | [9.867, 9.910] | REFUTED |  |
+| FCI | aug-cc-pVTZ | -1.172632571 | [1.842, 1.885] | REFUTED |  |
+| FCI | aug-cc-pVQZ | -1.173866580 | [0.608, 0.651] | VERIFIED |  |
+| FCI | aug-cc-pV5Z | -1.174251828 | [0.223, 0.266] | VERIFIED | -0.08 |
+| SVWN5 | cc-pVDZ | -1.131458098 | [43.017, 43.060] | REFUTED |  |
+| SVWN5 | cc-pVTZ | -1.136855191 | [37.620, 37.662] | REFUTED |  |
+| SVWN5 | cc-pVQZ | -1.137326718 | [37.148, 37.191] | REFUTED |  |
+| SVWN5 | cc-pV5Z | -1.137462815 | [37.012, 37.055] | REFUTED | +36.98 |
+| SVWN5 | aug-cc-pVDZ | -1.131855589 | [42.619, 42.662] | REFUTED |  |
+| SVWN5 | aug-cc-pVTZ | -1.136882208 | [37.593, 37.635] | REFUTED |  |
+| SVWN5 | aug-cc-pVQZ | -1.137332702 | [37.142, 37.185] | REFUTED |  |
+| SVWN5 | aug-cc-pV5Z | -1.137464006 | [37.011, 37.054] | REFUTED | +36.98 |
+| PBE | cc-pVDZ | -1.159880345 | [14.595, 14.637] | REFUTED |  |
+| PBE | cc-pVTZ | -1.166083667 | [8.391, 8.434] | REFUTED |  |
+| PBE | cc-pVQZ | -1.166534891 | [7.940, 7.983] | REFUTED |  |
+| PBE | cc-pV5Z | -1.166673397 | [7.802, 7.844] | REFUTED | +7.76 |
+| PBE | aug-cc-pVDZ | -1.160428879 | [14.046, 14.089] | REFUTED |  |
+| PBE | aug-cc-pVTZ | -1.166098247 | [8.377, 8.419] | REFUTED |  |
+| PBE | aug-cc-pVQZ | -1.166540880 | [7.934, 7.977] | REFUTED |  |
+| PBE | aug-cc-pV5Z | -1.166674101 | [7.801, 7.844] | REFUTED | +7.76 |
+| BLYP | cc-pVDZ | -1.161718314 | [12.757, 12.799] | REFUTED |  |
+| BLYP | cc-pVTZ | -1.169564042 | [4.911, 4.954] | REFUTED |  |
+| BLYP | cc-pVQZ | -1.170132743 | [4.342, 4.385] | REFUTED |  |
+| BLYP | cc-pV5Z | -1.170290003 | [4.185, 4.228] | REFUTED | +4.15 |
+| BLYP | aug-cc-pVDZ | -1.162455202 | [12.020, 12.062] | REFUTED |  |
+| BLYP | aug-cc-pVTZ | -1.169585466 | [4.889, 4.932] | REFUTED |  |
+| BLYP | aug-cc-pVQZ | -1.170138751 | [4.336, 4.379] | REFUTED |  |
+| BLYP | aug-cc-pV5Z | -1.170290930 | [4.184, 4.227] | REFUTED | +4.15 |
+| B3LYP | cc-pVDZ | -1.173306226 | [1.169, 1.211] | VERIFIED |  |
+| B3LYP | cc-pVTZ | -1.179995959 | [-5.521, -5.478] | REFUTED |  |
+| B3LYP | cc-pVQZ | -1.180535446 | [-6.061, -6.018] | REFUTED |  |
+| B3LYP | cc-pV5Z | -1.180688041 | [-6.213, -6.170] | REFUTED | -6.25 |
+| B3LYP | aug-cc-pVDZ | -1.173756165 | [0.719, 0.762] | VERIFIED |  |
+| B3LYP | aug-cc-pVTZ | -1.180021161 | [-5.546, -5.503] | REFUTED |  |
+| B3LYP | aug-cc-pVQZ | -1.180540821 | [-6.066, -6.023] | REFUTED |  |
+| B3LYP | aug-cc-pV5Z | -1.180688949 | [-6.214, -6.171] | REFUTED | -6.25 |
+| PBE0 | cc-pVDZ | -1.163321749 | [11.153, 11.196] | REFUTED |  |
+| PBE0 | cc-pVTZ | -1.168468550 | [6.006, 6.049] | REFUTED |  |
+| PBE0 | cc-pVQZ | -1.168905552 | [5.569, 5.612] | REFUTED |  |
+| PBE0 | cc-pV5Z | -1.169041484 | [5.433, 5.476] | REFUTED | +5.39 |
+| PBE0 | aug-cc-pVDZ | -1.163613718 | [10.861, 10.904] | REFUTED |  |
+| PBE0 | aug-cc-pVTZ | -1.168484997 | [5.990, 6.033] | REFUTED |  |
+| PBE0 | aug-cc-pVQZ | -1.168910843 | [5.564, 5.607] | REFUTED |  |
+| PBE0 | aug-cc-pV5Z | -1.169042447 | [5.432, 5.475] | REFUTED | +5.39 |
+| r2SCAN | cc-pVDZ | -1.165883712 | [8.591, 8.634] | REFUTED |  |
+| r2SCAN | cc-pVTZ | -1.171281105 | [3.194, 3.237] | REFUTED |  |
+| r2SCAN | cc-pVQZ | -1.171754830 | [2.720, 2.763] | REFUTED |  |
+| r2SCAN | cc-pV5Z | -1.171895511 | [2.579, 2.622] | REFUTED | +2.54 |
+| r2SCAN | aug-cc-pVDZ | -1.166143492 | [8.331, 8.374] | REFUTED |  |
+| r2SCAN | aug-cc-pVTZ | -1.171307242 | [3.168, 3.210] | REFUTED |  |
+| r2SCAN | aug-cc-pVQZ | -1.171759303 | [2.716, 2.758] | REFUTED |  |
+| r2SCAN | aug-cc-pV5Z | -1.171896354 | [2.579, 2.621] | REFUTED | +2.54 |
 
 ## D = 2 E(H) − E(H2)
 
 | method | basis | D (Ha) | error of D (mHa) | D within 1.6 mHa | 2 × error of E(H) (mHa) | −error of E(H2) (mHa) | E(H2) within 1.6 mHa |
 |---|---|---|---|---|---|---|---|
-| HF | cc-pVDZ | 0.130152643 | [-44.562, -44.321] | REFUTED | 1.443 | [-46.005, -45.764] | REFUTED |
-| HF | cc-pVTZ | 0.133340903 | [-41.374, -41.132] | REFUTED | 0.380 | [-41.754, -41.513] | REFUTED |
-| HF | cc-pVQZ | 0.133567896 | [-41.147, -40.905] | REFUTED | 0.109 | [-41.256, -41.014] | REFUTED |
-| HF | cc-pV5Z | 0.133619117 | [-41.095, -40.854] | REFUTED | 0.011 | [-41.106, -40.865] | REFUTED |
-| HF | aug-cc-pVDZ | 0.130119123 | [-44.595, -44.354] | REFUTED | 1.331 | [-45.927, -45.685] | REFUTED |
-| HF | aug-cc-pVTZ | 0.133384495 | [-41.330, -41.089] | REFUTED | 0.358 | [-41.688, -41.446] | REFUTED |
-| HF | aug-cc-pVQZ | 0.133576379 | [-41.138, -40.897] | REFUTED | 0.103 | [-41.242, -41.000] | REFUTED |
-| HF | aug-cc-pV5Z | 0.133621085 | [-41.094, -40.852] | REFUTED | 0.010 | [-41.104, -40.863] | REFUTED |
-| MP2 | cc-pVDZ | 0.156531882 | [-18.183, -17.941] | REFUTED | 1.443 | [-19.626, -19.385] | REFUTED |
-| MP2 | cc-pVTZ | 0.165019997 | [-9.695, -9.453] | REFUTED | 0.380 | [-10.075, -9.834] | REFUTED |
-| MP2 | cc-pVQZ | 0.166681871 | [-8.033, -7.791] | REFUTED | 0.109 | [-8.142, -7.900] | REFUTED |
-| MP2 | cc-pV5Z | 0.167274340 | [-7.440, -7.199] | REFUTED | 0.011 | [-7.451, -7.210] | REFUTED |
-| MP2 | aug-cc-pVDZ | 0.157409271 | [-17.305, -17.064] | REFUTED | 1.331 | [-18.637, -18.395] | REFUTED |
-| MP2 | aug-cc-pVTZ | 0.165372709 | [-9.342, -9.100] | REFUTED | 0.358 | [-9.700, -9.458] | REFUTED |
-| MP2 | aug-cc-pVQZ | 0.166828926 | [-7.886, -7.644] | REFUTED | 0.103 | [-7.989, -7.748] | REFUTED |
-| MP2 | aug-cc-pV5Z | 0.167361632 | [-7.353, -7.112] | REFUTED | 0.010 | [-7.363, -7.122] | REFUTED |
-| FCI | cc-pVDZ | 0.164841926 | [-9.873, -9.631] | REFUTED | 1.443 | [-11.316, -11.074] | REFUTED |
-| FCI | cc-pVTZ | 0.172714972 | [-2.000, -1.758] | REFUTED | 0.380 | [-2.380, -2.139] | REFUTED |
-| FCI | cc-pVQZ | 0.173904654 | [-0.810, -0.569] | VERIFIED | 0.109 | [-0.919, -0.677] | VERIFIED |
-| FCI | cc-pV5Z | 0.174233600 | [-0.481, -0.240] | VERIFIED | 0.011 | [-0.492, -0.251] | VERIFIED |
-| FCI | aug-cc-pVDZ | 0.165939161 | [-8.775, -8.534] | REFUTED | 1.331 | [-10.107, -9.865] | REFUTED |
-| FCI | aug-cc-pVTZ | 0.172990219 | [-1.724, -1.483] | UNKNOWN | 0.358 | [-2.082, -1.841] | REFUTED |
-| FCI | aug-cc-pVQZ | 0.173969938 | [-0.745, -0.503] | VERIFIED | 0.103 | [-0.848, -0.607] | VERIFIED |
-| FCI | aug-cc-pV5Z | 0.174262258 | [-0.452, -0.211] | VERIFIED | 0.010 | [-0.463, -0.221] | VERIFIED |
-| SVWN5 | cc-pVDZ | 0.176524386 | [1.810, 2.051] | REFUTED | 45.066 | [-43.257, -43.015] | REFUTED |
-| SVWN5 | cc-pVTZ | 0.180160173 | [5.446, 5.687] | REFUTED | 43.305 | [-37.859, -37.618] | REFUTED |
-| SVWN5 | cc-pVQZ | 0.180221612 | [5.507, 5.748] | REFUTED | 42.895 | [-37.388, -37.146] | REFUTED |
-| SVWN5 | cc-pV5Z | 0.180166983 | [5.452, 5.694] | REFUTED | 42.704 | [-37.252, -37.010] | REFUTED |
-| SVWN5 | aug-cc-pVDZ | 0.175835613 | [1.121, 1.362] | VERIFIED | 43.980 | [-42.859, -42.618] | REFUTED |
-| SVWN5 | aug-cc-pVTZ | 0.179867146 | [5.153, 5.394] | REFUTED | 42.985 | [-37.832, -37.591] | REFUTED |
-| SVWN5 | aug-cc-pVQZ | 0.180085074 | [5.370, 5.612] | REFUTED | 42.752 | [-37.382, -37.140] | REFUTED |
-| SVWN5 | aug-cc-pV5Z | 0.180133236 | [5.419, 5.660] | REFUTED | 42.669 | [-37.251, -37.009] | REFUTED |
-| PBE | cc-pVDZ | 0.162624109 | [-12.090, -11.849] | REFUTED | 2.744 | [-14.834, -14.593] | REFUTED |
-| PBE | cc-pVTZ | 0.166844971 | [-7.870, -7.628] | REFUTED | 0.761 | [-8.631, -8.390] | REFUTED |
-| PBE | cc-pVQZ | 0.166825215 | [-7.889, -7.648] | REFUTED | 0.290 | [-8.180, -7.938] | REFUTED |
-| PBE | cc-pV5Z | 0.166730119 | [-7.984, -7.743] | REFUTED | 0.057 | [-8.041, -7.800] | REFUTED |
-| PBE | aug-cc-pVDZ | 0.161980037 | [-12.735, -12.493] | REFUTED | 1.551 | [-14.286, -14.044] | REFUTED |
-| PBE | aug-cc-pVTZ | 0.166489445 | [-8.225, -7.984] | REFUTED | 0.391 | [-8.616, -8.375] | REFUTED |
-| PBE | aug-cc-pVQZ | 0.166672654 | [-8.042, -7.801] | REFUTED | 0.132 | [-8.174, -7.932] | REFUTED |
-| PBE | aug-cc-pV5Z | 0.166704491 | [-8.010, -7.769] | REFUTED | 0.030 | [-8.040, -7.799] | REFUTED |
-| BLYP | cc-pVDZ | 0.168911804 | [-5.803, -5.561] | REFUTED | 7.193 | [-12.996, -12.755] | REFUTED |
-| BLYP | cc-pVTZ | 0.174453200 | [-0.261, -0.020] | VERIFIED | 4.889 | [-5.151, -4.909] | REFUTED |
-| BLYP | cc-pVQZ | 0.174571469 | [-0.143, 0.098] | VERIFIED | 4.439 | [-4.582, -4.340] | REFUTED |
-| BLYP | cc-pV5Z | 0.174512675 | [-0.202, 0.039] | VERIFIED | 4.223 | [-4.425, -4.183] | REFUTED |
-| BLYP | aug-cc-pVDZ | 0.168442076 | [-6.273, -6.031] | REFUTED | 5.987 | [-12.259, -12.018] | REFUTED |
-| BLYP | aug-cc-pVTZ | 0.174141874 | [-0.573, -0.331] | VERIFIED | 4.556 | [-5.129, -4.888] | REFUTED |
-| BLYP | aug-cc-pVQZ | 0.174418483 | [-0.296, -0.055] | VERIFIED | 4.280 | [-4.576, -4.334] | REFUTED |
-| BLYP | aug-cc-pV5Z | 0.174474898 | [-0.240, 0.002] | VERIFIED | 4.184 | [-4.424, -4.182] | REFUTED |
-| B3LYP | cc-pVDZ | 0.170790352 | [-3.924, -3.683] | REFUTED | -2.516 | [-1.408, -1.167] | VERIFIED |
-| B3LYP | cc-pVTZ | 0.175683281 | [0.969, 1.210] | VERIFIED | -4.313 | [5.281, 5.523] | REFUTED |
-| B3LYP | cc-pVQZ | 0.175843352 | [1.129, 1.370] | VERIFIED | -4.692 | [5.821, 6.062] | REFUTED |
-| B3LYP | cc-pV5Z | 0.175832211 | [1.118, 1.359] | VERIFIED | -4.856 | [5.973, 6.215] | REFUTED |
-| B3LYP | aug-cc-pVDZ | 0.170441583 | [-4.273, -4.032] | REFUTED | -3.315 | [-0.958, -0.717] | VERIFIED |
-| B3LYP | aug-cc-pVTZ | 0.175501809 | [0.787, 1.029] | VERIFIED | -4.519 | [5.307, 5.548] | REFUTED |
-| B3LYP | aug-cc-pVQZ | 0.175757733 | [1.043, 1.285] | VERIFIED | -4.783 | [5.826, 6.068] | REFUTED |
-| B3LYP | aug-cc-pV5Z | 0.175813625 | [1.099, 1.340] | VERIFIED | -4.875 | [5.974, 6.216] | REFUTED |
-| PBE0 | cc-pVDZ | 0.162742021 | [-11.973, -11.731] | REFUTED | -0.580 | [-11.393, -11.151] | REFUTED |
-| PBE0 | cc-pVTZ | 0.166391618 | [-8.323, -8.082] | REFUTED | -2.077 | [-6.246, -6.005] | REFUTED |
-| PBE0 | cc-pVQZ | 0.166450214 | [-8.264, -8.023] | REFUTED | -2.455 | [-5.809, -5.568] | REFUTED |
-| PBE0 | cc-pV5Z | 0.166418788 | [-8.296, -8.054] | REFUTED | -2.623 | [-5.673, -5.432] | REFUTED |
-| PBE0 | aug-cc-pVDZ | 0.162311326 | [-12.403, -12.162] | REFUTED | -1.302 | [-11.101, -10.859] | REFUTED |
-| PBE0 | aug-cc-pVTZ | 0.166192213 | [-8.522, -8.281] | REFUTED | -2.293 | [-6.230, -5.988] | REFUTED |
-| PBE0 | aug-cc-pVQZ | 0.166370421 | [-8.344, -8.103] | REFUTED | -2.540 | [-5.804, -5.562] | REFUTED |
-| PBE0 | aug-cc-pV5Z | 0.166408051 | [-8.307, -8.065] | REFUTED | -2.634 | [-5.672, -5.431] | REFUTED |
-| r2SCAN | cc-pVDZ | 0.167466790 | [-7.248, -7.006] | REFUTED | 1.583 | [-8.831, -8.589] | REFUTED |
-| r2SCAN | cc-pVTZ | 0.171425167 | [-3.289, -3.048] | REFUTED | 0.144 | [-3.433, -3.192] | REFUTED |
-| r2SCAN | cc-pVQZ | 0.171569384 | [-3.145, -2.904] | REFUTED | -0.185 | [-2.960, -2.718] | REFUTED |
-| r2SCAN | cc-pV5Z | 0.171575271 | [-3.139, -2.898] | REFUTED | -0.320 | [-2.819, -2.578] | REFUTED |
-| r2SCAN | aug-cc-pVDZ | 0.167202198 | [-7.512, -7.271] | REFUTED | 1.059 | [-8.571, -8.330] | REFUTED |
-| r2SCAN | aug-cc-pVTZ | 0.171311934 | [-3.403, -3.161] | REFUTED | 0.005 | [-3.407, -3.166] | REFUTED |
-| r2SCAN | aug-cc-pVQZ | 0.171515821 | [-3.199, -2.957] | REFUTED | -0.243 | [-2.955, -2.714] | REFUTED |
-| r2SCAN | aug-cc-pV5Z | 0.171561648 | [-3.153, -2.912] | REFUTED | -0.335 | [-2.818, -2.577] | REFUTED |
+| HF | cc-pVDZ | 0.130152643 | [-44.365, -44.322] | REFUTED | 1.443 | [-45.808, -45.765] | REFUTED |
+| HF | cc-pVTZ | 0.133340903 | [-41.177, -41.134] | REFUTED | 0.380 | [-41.557, -41.514] | REFUTED |
+| HF | cc-pVQZ | 0.133567896 | [-40.950, -40.907] | REFUTED | 0.109 | [-41.059, -41.016] | REFUTED |
+| HF | cc-pV5Z | 0.133619117 | [-40.899, -40.856] | REFUTED | 0.011 | [-40.910, -40.867] | REFUTED |
+| HF | aug-cc-pVDZ | 0.130119123 | [-44.399, -44.356] | REFUTED | 1.331 | [-45.730, -45.687] | REFUTED |
+| HF | aug-cc-pVTZ | 0.133384495 | [-41.133, -41.090] | REFUTED | 0.358 | [-41.491, -41.448] | REFUTED |
+| HF | aug-cc-pVQZ | 0.133576379 | [-40.941, -40.899] | REFUTED | 0.103 | [-41.045, -41.002] | REFUTED |
+| HF | aug-cc-pV5Z | 0.133621085 | [-40.897, -40.854] | REFUTED | 0.010 | [-40.907, -40.864] | REFUTED |
+| MP2 | cc-pVDZ | 0.156531882 | [-17.986, -17.943] | REFUTED | 1.443 | [-19.429, -19.386] | REFUTED |
+| MP2 | cc-pVTZ | 0.165019997 | [-9.498, -9.455] | REFUTED | 0.380 | [-9.878, -9.835] | REFUTED |
+| MP2 | cc-pVQZ | 0.166681871 | [-7.836, -7.793] | REFUTED | 0.109 | [-7.945, -7.902] | REFUTED |
+| MP2 | cc-pV5Z | 0.167274340 | [-7.243, -7.201] | REFUTED | 0.011 | [-7.254, -7.212] | REFUTED |
+| MP2 | aug-cc-pVDZ | 0.157409271 | [-17.108, -17.066] | REFUTED | 1.331 | [-18.440, -18.397] | REFUTED |
+| MP2 | aug-cc-pVTZ | 0.165372709 | [-9.145, -9.102] | REFUTED | 0.358 | [-9.503, -9.460] | REFUTED |
+| MP2 | aug-cc-pVQZ | 0.166828926 | [-7.689, -7.646] | REFUTED | 0.103 | [-7.792, -7.749] | REFUTED |
+| MP2 | aug-cc-pV5Z | 0.167361632 | [-7.156, -7.113] | REFUTED | 0.010 | [-7.166, -7.124] | REFUTED |
+| FCI | cc-pVDZ | 0.164841926 | [-9.676, -9.633] | REFUTED | 1.443 | [-11.119, -11.076] | REFUTED |
+| FCI | cc-pVTZ | 0.172714972 | [-1.803, -1.760] | REFUTED | 0.380 | [-2.183, -2.140] | REFUTED |
+| FCI | cc-pVQZ | 0.173904654 | [-0.613, -0.570] | VERIFIED | 0.109 | [-0.722, -0.679] | VERIFIED |
+| FCI | cc-pV5Z | 0.174233600 | [-0.284, -0.241] | VERIFIED | 0.011 | [-0.295, -0.252] | VERIFIED |
+| FCI | aug-cc-pVDZ | 0.165939161 | [-8.579, -8.536] | REFUTED | 1.331 | [-9.910, -9.867] | REFUTED |
+| FCI | aug-cc-pVTZ | 0.172990219 | [-1.527, -1.485] | VERIFIED | 0.358 | [-1.885, -1.842] | REFUTED |
+| FCI | aug-cc-pVQZ | 0.173969938 | [-0.548, -0.505] | VERIFIED | 0.103 | [-0.651, -0.608] | VERIFIED |
+| FCI | aug-cc-pV5Z | 0.174262258 | [-0.255, -0.213] | VERIFIED | 0.010 | [-0.266, -0.223] | VERIFIED |
+| SVWN5 | cc-pVDZ | 0.176524386 | [2.007, 2.049] | REFUTED | 45.066 | [-43.060, -43.017] | REFUTED |
+| SVWN5 | cc-pVTZ | 0.180160173 | [5.642, 5.685] | REFUTED | 43.305 | [-37.662, -37.620] | REFUTED |
+| SVWN5 | cc-pVQZ | 0.180221612 | [5.704, 5.747] | REFUTED | 42.895 | [-37.191, -37.148] | REFUTED |
+| SVWN5 | cc-pV5Z | 0.180166983 | [5.649, 5.692] | REFUTED | 42.704 | [-37.055, -37.012] | REFUTED |
+| SVWN5 | aug-cc-pVDZ | 0.175835613 | [1.318, 1.361] | VERIFIED | 43.980 | [-42.662, -42.619] | REFUTED |
+| SVWN5 | aug-cc-pVTZ | 0.179867146 | [5.349, 5.392] | REFUTED | 42.985 | [-37.635, -37.593] | REFUTED |
+| SVWN5 | aug-cc-pVQZ | 0.180085074 | [5.567, 5.610] | REFUTED | 42.752 | [-37.185, -37.142] | REFUTED |
+| SVWN5 | aug-cc-pV5Z | 0.180133236 | [5.616, 5.658] | REFUTED | 42.669 | [-37.054, -37.011] | REFUTED |
+| PBE | cc-pVDZ | 0.162624109 | [-11.894, -11.851] | REFUTED | 2.744 | [-14.637, -14.595] | REFUTED |
+| PBE | cc-pVTZ | 0.166844971 | [-7.673, -7.630] | REFUTED | 0.761 | [-8.434, -8.391] | REFUTED |
+| PBE | cc-pVQZ | 0.166825215 | [-7.692, -7.650] | REFUTED | 0.290 | [-7.983, -7.940] | REFUTED |
+| PBE | cc-pV5Z | 0.166730119 | [-7.788, -7.745] | REFUTED | 0.057 | [-7.844, -7.802] | REFUTED |
+| PBE | aug-cc-pVDZ | 0.161980037 | [-12.538, -12.495] | REFUTED | 1.551 | [-14.089, -14.046] | REFUTED |
+| PBE | aug-cc-pVTZ | 0.166489445 | [-8.028, -7.985] | REFUTED | 0.391 | [-8.419, -8.377] | REFUTED |
+| PBE | aug-cc-pVQZ | 0.166672654 | [-7.845, -7.802] | REFUTED | 0.132 | [-7.977, -7.934] | REFUTED |
+| PBE | aug-cc-pV5Z | 0.166704491 | [-7.813, -7.770] | REFUTED | 0.030 | [-7.844, -7.801] | REFUTED |
+| BLYP | cc-pVDZ | 0.168911804 | [-5.606, -5.563] | REFUTED | 7.193 | [-12.799, -12.757] | REFUTED |
+| BLYP | cc-pVTZ | 0.174453200 | [-0.064, -0.022] | VERIFIED | 4.889 | [-4.954, -4.911] | REFUTED |
+| BLYP | cc-pVQZ | 0.174571469 | [0.054, 0.097] | VERIFIED | 4.439 | [-4.385, -4.342] | REFUTED |
+| BLYP | cc-pV5Z | 0.174512675 | [-0.005, 0.038] | VERIFIED | 4.223 | [-4.228, -4.185] | REFUTED |
+| BLYP | aug-cc-pVDZ | 0.168442076 | [-6.076, -6.033] | REFUTED | 5.987 | [-12.062, -12.020] | REFUTED |
+| BLYP | aug-cc-pVTZ | 0.174141874 | [-0.376, -0.333] | VERIFIED | 4.556 | [-4.932, -4.889] | REFUTED |
+| BLYP | aug-cc-pVQZ | 0.174418483 | [-0.099, -0.056] | VERIFIED | 4.280 | [-4.379, -4.336] | REFUTED |
+| BLYP | aug-cc-pV5Z | 0.174474898 | [-0.043, 0.000] | VERIFIED | 4.184 | [-4.227, -4.184] | REFUTED |
+| B3LYP | cc-pVDZ | 0.170790352 | [-3.727, -3.685] | REFUTED | -2.516 | [-1.211, -1.169] | VERIFIED |
+| B3LYP | cc-pVTZ | 0.175683281 | [1.166, 1.208] | VERIFIED | -4.313 | [5.478, 5.521] | REFUTED |
+| B3LYP | cc-pVQZ | 0.175843352 | [1.326, 1.368] | VERIFIED | -4.692 | [6.018, 6.061] | REFUTED |
+| B3LYP | cc-pV5Z | 0.175832211 | [1.315, 1.357] | VERIFIED | -4.856 | [6.170, 6.213] | REFUTED |
+| B3LYP | aug-cc-pVDZ | 0.170441583 | [-4.076, -4.033] | REFUTED | -3.315 | [-0.762, -0.719] | VERIFIED |
+| B3LYP | aug-cc-pVTZ | 0.175501809 | [0.984, 1.027] | VERIFIED | -4.519 | [5.503, 5.546] | REFUTED |
+| B3LYP | aug-cc-pVQZ | 0.175757733 | [1.240, 1.283] | VERIFIED | -4.783 | [6.023, 6.066] | REFUTED |
+| B3LYP | aug-cc-pV5Z | 0.175813625 | [1.296, 1.339] | VERIFIED | -4.875 | [6.171, 6.214] | REFUTED |
+| PBE0 | cc-pVDZ | 0.162742021 | [-11.776, -11.733] | REFUTED | -0.580 | [-11.196, -11.153] | REFUTED |
+| PBE0 | cc-pVTZ | 0.166391618 | [-8.126, -8.083] | REFUTED | -2.077 | [-6.049, -6.006] | REFUTED |
+| PBE0 | cc-pVQZ | 0.166450214 | [-8.067, -8.025] | REFUTED | -2.455 | [-5.612, -5.569] | REFUTED |
+| PBE0 | cc-pV5Z | 0.166418788 | [-8.099, -8.056] | REFUTED | -2.623 | [-5.476, -5.433] | REFUTED |
+| PBE0 | aug-cc-pVDZ | 0.162311326 | [-12.206, -12.164] | REFUTED | -1.302 | [-10.904, -10.861] | REFUTED |
+| PBE0 | aug-cc-pVTZ | 0.166192213 | [-8.325, -8.283] | REFUTED | -2.293 | [-6.033, -5.990] | REFUTED |
+| PBE0 | aug-cc-pVQZ | 0.166370421 | [-8.147, -8.105] | REFUTED | -2.540 | [-5.607, -5.564] | REFUTED |
+| PBE0 | aug-cc-pV5Z | 0.166408051 | [-8.110, -8.067] | REFUTED | -2.634 | [-5.475, -5.432] | REFUTED |
+| r2SCAN | cc-pVDZ | 0.167466790 | [-7.051, -7.008] | REFUTED | 1.583 | [-8.634, -8.591] | REFUTED |
+| r2SCAN | cc-pVTZ | 0.171425167 | [-3.093, -3.050] | REFUTED | 0.144 | [-3.237, -3.194] | REFUTED |
+| r2SCAN | cc-pVQZ | 0.171569384 | [-2.948, -2.906] | REFUTED | -0.185 | [-2.763, -2.720] | REFUTED |
+| r2SCAN | cc-pV5Z | 0.171575271 | [-2.942, -2.900] | REFUTED | -0.320 | [-2.622, -2.579] | REFUTED |
+| r2SCAN | aug-cc-pVDZ | 0.167202198 | [-7.315, -7.273] | REFUTED | 1.059 | [-8.374, -8.331] | REFUTED |
+| r2SCAN | aug-cc-pVTZ | 0.171311934 | [-3.206, -3.163] | REFUTED | 0.005 | [-3.210, -3.168] | REFUTED |
+| r2SCAN | aug-cc-pVQZ | 0.171515821 | [-3.002, -2.959] | REFUTED | -0.243 | [-2.758, -2.716] | REFUTED |
+| r2SCAN | aug-cc-pV5Z | 0.171561648 | [-2.956, -2.913] | REFUTED | -0.335 | [-2.621, -2.579] | REFUTED |
 
 ## Finer grid minus usual grid, aug-cc-pVTZ
 
