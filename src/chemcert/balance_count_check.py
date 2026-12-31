@@ -82,8 +82,8 @@ def verify(cert, problem):
     require(not missed, f"could not certify that {len(missed)} entries outside the list are within the factor")
 
 
-def check_file(certificates_path, reactions_path, thermo_path):
-    """Return (accepted certificates, list of problems, Problem or None)."""
+def check_file(certificates_path, reactions_path, thermo_path, test=None):
+    """Return (accepted certificates, list of problems, Problem or None). test: used in place of verify()."""
     reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
     certificates, options, problem, complaint = open_files(certificates_path, reactions, thermo)
     if complaint:
@@ -100,7 +100,7 @@ def check_file(certificates_path, reactions_path, thermo_path):
             require_same_reading(cert, options)
             key = cert["claim"], temperature(cert["T"]), exact(cert["factor"], "the factor")
             require(key not in seen, "given twice")
-            verify(cert, problem)
+            (test or verify)(cert, problem)
         except Rejected as err:
             problems.append(f"{label}: {err}")
         except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
@@ -111,13 +111,14 @@ def check_file(certificates_path, reactions_path, thermo_path):
     return accepted, problems, problem
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Check count certificates against their input files.")
+def main(description="Check count certificates against their input files.", test=None, size=lambda cert: ""):
+    """The command. Another checker of the same claims gives its own test in place of verify(), and a text to print after each bound."""
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("certificates")
     parser.add_argument("reactions")
     parser.add_argument("thermo")
     args = parser.parse_args()
-    accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo)
+    accepted, problems, problem = check_file(args.certificates, args.reactions, args.thermo, test)
     for text in problems:
         say(f"REJECTED {text}")
     if problem is None:
@@ -126,7 +127,7 @@ def main():
     say(f"N(T, F): {FEWEST}; {len(problem.entries)} entries tested.")
     for cert in accepted:
         say(f"  T = {cert['T']} K, F = {cert['factor']}, "
-            f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}")
+            f"{COUNT_CLAIMS[cert['claim']]}: {cert['lower']} <= N <= {cert['upper']}{size(cert)}")
     claims = {cert["claim"] for cert in accepted}
     assumed = [(mode, count_assumptions(claim, problem.mechanism.energy_unit)) for claim, mode in COUNT_CLAIMS.items() if claim in claims]
     for line in input_lines(problem, assumed):

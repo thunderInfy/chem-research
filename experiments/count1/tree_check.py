@@ -1,5 +1,6 @@
 """Checker for count certificates with a branching tree. Never imports the search code. A prototype beside chemcert.balance_count_check, which
-does everything here except the tree: it reads the files, tests every cycle (`violates`) and tests the list behind the upper bound.
+does everything here except the tree: it reads the files, tests every cycle (`violates`), tests the list behind the upper bound and prints
+the result with what it rests on and what is left out.
 
 Usage: uv run python experiments/count1/tree_check.py CERTIFICATES.json REACTIONS THERMO
 
@@ -21,16 +22,16 @@ printed digits, and nothing else in the proof depends on L_r.
 
 A tree that is a single leaf is the packing bound of balance_count_check. If every entry of a cycle is in Kept, no such S exists; the leaf may then
 have any weight on this cycle, which needs no rule of its own."""
-import argparse
 import json
-import sys
 from fractions import Fraction
 from math import ceil
 
-from chemcert import balance_count_check as count_check
-from chemcert.balance_check import open_files, read_cycle, require_same_reading, temperature
-from chemcert.check import Rejected, exact, listed, require
-from chemcert.source import Source
+from chemcert.source import imports, run
+
+with imports(__name__):
+    from chemcert import balance_count_check as count_check
+    from chemcert.balance_check import read_cycle, temperature
+    from chemcert.check import exact, listed, require
 
 NODE, LEAF = {"entry", "out", "kept"}, {"weights"}
 
@@ -83,33 +84,13 @@ def verify(cert, problem):
             "the lower bound is not the one of the tree")
 
 
+def size(cert):
+    return f"; {len(cert['witness']['cycles'])} cycles, {json.dumps(cert['witness']['tree']).count('"weights"')} leaves"
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Check count certificates with a branching tree against their input files.")
-    parser.add_argument("certificates")
-    parser.add_argument("reactions")
-    parser.add_argument("thermo")
-    args = parser.parse_args()
-    reactions, thermo = Source.read(args.reactions), Source.read(args.thermo)
-    certificates, options, problem, complaint = open_files(args.certificates, reactions, thermo)
-    if complaint or not certificates:
-        print(f"FAILED: {complaint or 'there is no certificate'}")
-        return 1
-    bad = 0
-    for cert in certificates:
-        label = f"T = {cert.get('T')} K, F = {cert.get('factor')}, {count_check.COUNT_CLAIMS.get(cert.get('claim'))}"
-        try:
-            require(cert["reactions_sha256"] == reactions.sha256 and cert["input_sha256"] == thermo.sha256, "made for other files")
-            require_same_reading(cert, options)
-            verify(cert, problem)
-        except (Rejected, KeyError, TypeError, ValueError, ZeroDivisionError, IndexError, AttributeError) as err:
-            print(f"REJECTED {label}: {type(err).__name__}: {err}")
-            bad += 1
-        else:
-            print(f"{label}: {cert['lower']} <= N <= {cert['upper']}; {len(cert['witness']['cycles'])} cycles, "
-                  f"{json.dumps(cert['witness']['tree']).count('weights')} leaves")
-    print(f"FAILED: {bad} problems" if bad else "OK: every certificate checks")
-    return 1 if bad else 0
+    return count_check.main("Check count certificates with a branching tree against their input files.", verify, size)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run(main)

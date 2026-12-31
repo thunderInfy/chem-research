@@ -26,8 +26,7 @@ They differ between programs. An internal error is an exception that the program
 
 | Program | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
-| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` | every certificate accepted, whatever its verdicts | a certificate REJECTED | a file cannot be opened or read; wrong usage | internal error |
-| `count1/tree_check.py` | every certificate accepted | a certificate REJECTED; a missing file; crash | wrong usage | |
+| `chemcert.check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check`; `count1/tree_check.py` | every certificate accepted, whatever its verdicts | a certificate REJECTED | a file cannot be opened or read; wrong usage | internal error |
 | `chemcert.energy_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a record of ours that is missing or rejected |
 | `chemcert.molecule_claim` | a verdict was printed, whichever | | the claim cannot be used; wrong usage | internal error, also a certificate of ours that is missing, refused or about another system, or that proves no interval |
 | `rhf1/check.py`, `rhf1k/check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; missing file; no arguments | | internal error |
@@ -303,9 +302,9 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
 - **Proof:** the head of the checker, and [detailed-balance.md](detailed-balance.md#how-many-entries-are-off).
-- **Read by:** only the authors of the code, so far. The tests compare it with the count over all subsets for small networks and give it damaged certificates.
-- **Assumptions:** those of the block above. The program does not print them.
-- **Not printed:** the assumptions, and the one of the block above.
+- **Read by:** a language model (gpt-6.3-astra, high effort), once, on 30 December 2026, in a clean room. It read the proof and the code of the tree, and found both correct. It compared 65,536 generated trees with full enumeration and found no false bound. It did not run the program on real mechanism or thermo files, and it did not run the installed package or the interval library. It did not test sums with negative channels, or values near a boundary. It had two findings about the output: the program did not say which entries the count is over, so a bound for a part of a file could be taken for one of the whole file; and text of a rejected certificate could add a line that looks like a verdict. Both are repaired. The reader saw the version before this repair; the repair was read only by us. Our own tests compare the program with the count over all subsets for small networks and give it damaged certificates.
+- **Assumptions:** printed by the function `count_assumptions`: those of the block above.
+- **Not printed:** the one of the block above.
 
 ### One rate constant against the collision limit
 

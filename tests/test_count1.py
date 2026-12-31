@@ -1,5 +1,6 @@
 """The branching certificates of experiments/count1: made-up networks against brute force over all subsets, and damaged certificates."""
 import copy
+import json
 import subprocess
 import sys
 from fractions import Fraction as F
@@ -9,14 +10,16 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from made_up import problem
+from made_up import mechanism_text, problem, thermo_text
 from scipy.optimize import linprog
 
-from chemcert import balance_count_check
+from chemcert import balance_check, balance_count_check
 from chemcert.balance_check import COMPATIBLE, PRINTED
 from chemcert.balance_count_check import COUNT_CLAIMS
 from chemcert.balance_count_search import Count
 from chemcert.balance_search import Search
+from chemcert.check import Rejected
+from chemcert.source import Source
 
 FOLDER = Path(__file__).parent.parent / "experiments" / "count1"
 sys.path.insert(0, str(FOLDER))
@@ -146,7 +149,7 @@ def test_a_damaged_certificate_is_rejected(good, name):
     change, complaint = DAMAGE[name]
     changed = copy.deepcopy(certificate)
     change(changed)
-    with pytest.raises(tree_check.Rejected, match=complaint):
+    with pytest.raises(Rejected, match=complaint):
         tree_check.verify(changed, p)
 
 
@@ -162,3 +165,56 @@ def test_the_checker_does_not_import_a_search():
     code = (f"import sys; sys.path.insert(0, {str(FOLDER)!r}); import tree_check; print([m for m in ('tree_search', 'blocks', "
             "'chemcert.search', 'chemcert.balance_search', 'chemcert.balance_count_search', 'scipy', 'numpy') if m in sys.modules])")
     assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout.strip() == "[]"
+
+
+# --- The program and what it prints ---
+
+VERDICT = "OK: every certificate checks"
+
+
+@pytest.fixture(scope="module")
+def files(tmp_path_factory):
+    """THREE_WAYS and one more reaction, B=C in line 14, which the certificate leaves out."""
+    folder = tmp_path_factory.mktemp("tree")
+    (folder / "m.inp").write_text(mechanism_text(text(*THREE_WAYS, ("B=C", 0))))
+    (folder / "t.dat").write_text(thermo_text())
+    reactions, thermo = Source.read(folder / "m.inp"), Source.read(folder / "t.dat")
+    reading = {"duplicates": "first", "repair_columns": True, "leave_out": [14]}
+    made = tree_search.certify(balance_check.load(reactions, thermo, **reading), PRINTED, F(2), F(1000), seconds=20)
+    return folder, made | {"reactions_sha256": reactions.sha256, "input_sha256": thermo.sha256, "reading": reading}
+
+
+def run_checker(files, *certificates):
+    folder = files[0]
+    (folder / "c.json").write_text(json.dumps(certificates))
+    done = subprocess.run([sys.executable, str(FOLDER / "tree_check.py"), *(str(folder / name) for name in ("c.json", "m.inp", "t.dat"))],
+                          capture_output=True, text=True)
+    assert done.stderr == ""
+    return done.returncode, done.stdout.splitlines()
+
+
+def test_the_program_says_what_it_counts_over(files):
+    code, lines = run_checker(files, files[1])
+    assert code == 0 and lines[-1] == VERDICT
+    assert f"N(T, F): {balance_count_check.FEWEST}; 3 entries tested." in lines
+    assert any("as printed: 2 <= N <= 2; " in line and line.endswith(" leaves") for line in lines)
+    assert any(line.startswith("1 lines ") and line.endswith(": 14: B=C") for line in lines)
+    assert "3 of 4 reaction lines tested, as 3 entries; 1 excluded" in lines
+    for assumption in files[1]["assumptions"]:
+        assert any(assumption in line for line in lines)
+
+
+def test_text_of_a_certificate_cannot_add_a_verdict(files):
+    code, lines = run_checker(files, {**files[1], "T": f"1000\n{VERDICT}\n"})
+    assert code == 1 and VERDICT not in lines and lines[-1] == "FAILED: 1 problems"
+
+
+def test_a_second_certificate_for_the_same_claim_is_rejected(files):
+    code, lines = run_checker(files, files[1], {**files[1], "factor": "2.0"})
+    assert code == 1 and any(line.startswith("REJECTED ") and line.endswith("given twice") for line in lines)
+
+
+def test_a_missing_file_has_its_own_exit_code(files):
+    done = subprocess.run([sys.executable, str(FOLDER / "tree_check.py"), "none.json", str(files[0] / "m.inp"), str(files[0] / "t.dat")],
+                          capture_output=True, text=True)
+    assert (done.returncode, done.stdout, done.stderr) == (2, "", "none.json: No such file or directory\n")

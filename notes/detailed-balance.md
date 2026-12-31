@@ -353,6 +353,10 @@ The tree is checked by `experiments/count1/tree_check.py`, a prototype. It tests
 functions of `chemcert.balance_count_check` and adds only the tree, in exact fractions. A single leaf can also be
 exported (`--flat`) for `chemcert.balance_count_check` itself, which accepts [78, 80] for 1000 K and F = 10 as printed.
 For small made-up networks both ends agree with N from all subsets, also where the linear program gives 2.5 and N is 4.
+A language model of another family read the proof and the code of the tree and found both correct, with no false bound in
+65,536 generated trees. It did not run real files, the installed package or the interval library, and did not test sums
+with negative channels or values near a boundary. Its two findings about the printed output are repaired; it read the
+version before that ([claims.md](claims.md#how-many-rate-entries-are-off-with-a-tree)).
 
 | T/K | F | reading | before | now | linear program (float) | leaves |
 |---|---|---|---|---|---|---|
