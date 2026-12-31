@@ -249,20 +249,89 @@ def test_the_known_hashes_are_those_of_the_four_records_and_of_their_provenance(
         assert sha(certificate) in (output.parent / "provenance.txt").read_text()
 
 
-def test_the_keys_in_the_records_are_those_of_the_committed_checkers():
-    """A key is a hash of the sources of the checker, the certificate and, for explicit, rho and the versions of the libraries. This does
-    not prove that a run took place: anybody can compute a key. It finds a record of another version of the checker.
-    The key of the record of rhfnband is that of the older commit in its provenance.txt; the checker was edited afterwards."""
-    folder = ROOT / "experiments"
-    loader = load("fcchcp_loader", folder / "rhfnband/load.py")
-    names = [x for x in loader.FILES if x not in ("rhfnband/strip.py", "rhfnband/check.py")] + ["explicit/bound.py", "explicit/check.py"]
-    for place, rho in ((HCP, "rhfhcp/rho.json"), ("fcc-upper", "rhfpsp/certificates/helium-40.json")):
-        text, checker = FILES[place][0].read_text(), loader.Loader(folder, files=names)
-        checker.versions = dict(x.split(" ") for x in re.search(r"part of the key: (.*)", text)[1].split(", "))
-        assert f"\nkey {checker.key(certificate=sha(FILES[place][1]), rho=sha(folder / rho))}\n" in text
-    checker = load("fcchcp_fcclower", folder / "fcclower/check.py")
-    provenance = (FILES[FCC][0].parent / "provenance.txt").read_text()
-    assert f"\nkey {checker.key(json.loads(FILES[FCC][1].read_text()))}\n" in provenance
+# A record belongs to the sources that made it, not to those of today. The runs were made on work branches, whose commits (in provenance.txt)
+# are not on main. These are commits on main with the same bytes. If the bytes were others, the key would not be that of the record.
+EXPLICIT_AT, FCCLOWER_AT = "14707595ae2830a1adc5b9d3755ad0dac58a4cdf", "d25b8b6e661d04c22c83d62edc36c0201488f6bc"
+EXPLICIT_SOURCES = ("rhfnband/load.py", "rhfnband/crystal.py", "rhfnband/zone.py", "rhfhcp/kpoint.py", "rhfblock/kpoint.py", "rhfpsp/kpoint.py",
+                    "rhfpsp/estimate.py", "rhfscreen/estimate.py", "rhflih/estimate.py", "explicit/bound.py", "explicit/check.py")
+FCCLOWER_SOURCES = ("fcclower/check.py", "rhfpsp/check.py", "rhfpsp/kpoint.py", "rhfpsp/estimate.py", "rhf3k/check.py", "rhf3/check.py", "band1/check.py")
+RHO = {HCP: "rhfhcp/rho.json", "fcc-upper": "rhfpsp/certificates/helium-40.json"}
+
+
+def committed(commit, names):
+    """{name: bytes} of files in experiments/ at that commit. Without the history this fails, it does not skip: CI fetches all of it."""
+    found = {}
+    for name in names:
+        shown = subprocess.run(["git", "show", f"{commit}:experiments/{name}"], cwd=ROOT, capture_output=True)
+        assert shown.returncode == 0, f"{name} at {commit[:7]}: this test needs the git history (git fetch --unshallow). {shown.stderr.decode()}"
+        found[name] = shown.stdout
+    return found
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def hashed(data):
+    return digest(json.dumps(data, sort_keys=True).encode())
+
+
+def explicit_key(place, sources, rho):
+    """The formula of Loader.key in rhfnband/load.py, written out. The versions of the libraries are those that the output names."""
+    versions = dict(x.split(" ") for x in re.search(r"part of the key: (.*)", FILES[place][0].read_text())[1].split(", "))
+    return hashed([{name: digest(x) for name, x in sources.items()}, versions, {"certificate": sha(FILES[place][1]), "rho": digest(rho)}])
+
+
+def fcclower_key(sources):
+    """The formula of key() in fcclower/check.py, written out."""
+    cert = json.loads(FILES[FCC][1].read_text())
+    proof = {name: x for name, x in cert["proof"].items() if name != "orbits"}
+    return hashed({"model": cert["model"], "proof": proof, "sources": [digest(x) for x in sources.values()]})
+
+
+def printed_key(text):
+    key, = re.findall(r"^key ([0-9a-f]{64})$", text, re.M)
+    return key
+
+
+def one_bit_changed(sources):
+    """For each file, all the sources with one bit of that file flipped."""
+    for name, data in sources.items():
+        middle = len(data) // 2
+        yield {**sources, name: data[:middle] + bytes([data[middle] ^ 1]) + data[middle + 1:]}
+
+
+@pytest.mark.parametrize("place", [HCP, "fcc-upper"])
+def test_the_key_of_an_explicit_record_is_that_of_the_sources_of_its_commit(place):
+    """A key is a hash of the sources of the checker, the certificate, rho and the versions of the libraries. This does not prove that a run
+    took place: anybody can compute a key. It finds a record of another version of the checker.
+    The key of the record of rhfnband is not computed here: its checker was edited after the run, and only the upper number uses it."""
+    sources, key = committed(EXPLICIT_AT, EXPLICIT_SOURCES), printed_key(FILES[place][0].read_text())
+    rho, = committed(EXPLICIT_AT, [RHO[place]]).values()
+    assert explicit_key(place, sources, rho) == key
+    assert digest(rho) in (FILES[place][0].parent / "provenance.txt").read_text()
+    assert all(explicit_key(place, x, rho) != key for x in one_bit_changed(sources))
+    assert explicit_key(place, sources, rho + b" ") != key
+
+
+def test_the_key_of_the_fcclower_record_is_that_of_the_sources_of_its_commit():
+    """The output does not print this key; the provenance names it and the hash of each source."""
+    sources, provenance = committed(FCCLOWER_AT, FCCLOWER_SOURCES), (FILES[FCC][0].parent / "provenance.txt").read_text()
+    key = printed_key(provenance)
+    assert fcclower_key(sources) == key
+    for name, data in sources.items():
+        assert f"\n{digest(data)}  experiments/{name}\n" in provenance
+    assert all(fcclower_key(x) != key for x in one_bit_changed(sources))
+
+
+def test_the_orbits_without_a_progress_line_are_those_of_the_pilot():
+    """The run of fcclower printed 505 lines for 511 orbits. The log already had the other six, those of the pilot in the table of section 6
+    of notes/fcc-lower-strip.md."""
+    printed = re.findall(r'^\{"j": \[(\d+, \d+, \d+)\]', FILES[FCC][0].read_text(), re.M)
+    orbits = [", ".join(map(str, x["j"])) for x in json.loads(FILES[FCC][1].read_text())["proof"]["orbits"]]
+    assert (len(printed), len(set(printed)), len(orbits)) == (505, 505, 511) and set(printed) < set(orbits)
+    assert set(orbits) - set(printed) == {"0, 0, 0", "12, 6, 4", "16, 10, 2", "20, 4, 2", "25, 1, 1", "26, 4, 4"}
+    assert "8 rows of the pilot (2 kinetic tasks, 6 orbits)" in (FILES[FCC][0].parent / "provenance.txt").read_text()
 
 
 # --- the command --------------------------------------------------------------------------------------------------------------

@@ -6,7 +6,10 @@ jobs:
     env:
       TECTONIC_CACHE_DIR: /home/runner/.cache/tectonic-papers
     steps:
+      # All of the history, about 26 MB: tests compare the records of old runs with the sources of the commits that made them.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
       # tectonic builds papers/*/main.tex in tools/check.py. The version is the one named there.
       # The sha256 is the digest that GitHub shows for this file of the release (read on 28 December 2026).
