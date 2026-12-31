@@ -11,6 +11,7 @@
 //   set=rect2|pped2|intv2|triple|horect2|hotriple  the set type, C0Rect2Set by default; set=fixed2|norm2|hofixed2|honorm2  the same
 //   doubleton (or its higher-order form) with the columns of the frame in another order, see below       factor=20  of its reorganization
 //   log=1  every so many steps a line            widths=0  every so many steps the widths of all variables
+//   frame=0  every so many steps how the set is stored (doubletons only), see `frame` below
 //   until=  a time (2^-20 s) or steps=  a number of steps at which to stop; from=FILE  start at the state in its first line
 //   once=0  with 1 the Poincare map starts from the set of the logged run just before the crossing instead of from the start
 //
@@ -115,9 +116,37 @@ void line(const Vector& v, long steps, double time, double length, double second
             << r << " " << model::names[relative] << " absolute " << a << " " << model::names[absolute] << std::setprecision(digits) << std::endl;
 }
 
+// The set is x + C r0 + B r. Printed: identity 1 if B is the unit matrix (CAPD's policy falls back to it without a word when Gram-Schmidt
+// throws), the widest entry of B, how far B^-1 B is from the unit matrix, and for T and the widest species the widths of C r0 and of B r.
+template <class Set>
+auto frame(const Set& set, int) -> decltype(set.get_B(), set.get_C(), set.get_r0(), void()) {
+  const int n = model::dimension;
+  const auto B = set.get_B();
+  const auto unit = set.get_invB() * B;
+  bool identity = true;
+  double thick = 0, off = 0;
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j) {
+      const double low = toDouble(B[i][j].leftBound()), high = toDouble(B[i][j].rightBound()), one = i == j;
+      if (low != one || high != one) identity = false;
+      thick = std::max(thick, high - low);
+      off = std::max(off, std::max(std::fabs(toDouble(unit[i][j].leftBound()) - one), std::fabs(toDouble(unit[i][j].rightBound()) - one)));
+    }
+  const Vector first = set.get_C() * set.get_r0(), second = B * set.get_r();
+  int widest = 1;
+  for (int i = 1; i < n; ++i)
+    if (width(first[i]) + width(second[i]) > width(first[widest]) + width(second[widest])) widest = i;
+  std::cout << std::setprecision(3) << "frame identity " << identity << " thick " << thick << " off " << off << " T " << width(first[0]) << " + "
+            << width(second[0]) << " " << model::names[widest] << " " << width(first[widest]) << " + " << width(second[widest])
+            << std::setprecision(digits) << std::endl;
+}
+
+template <class Set>
+void frame(const Set&, long) {}
+
 template <class Set>
 int cross(Map& field, int order, const Options& options) {
-  const long budget = long(options.value("budget", 3600)), log = long(options.value("log", 1)), all = long(options.value("widths", 0));
+  const long budget = long(options.value("budget", 3600)), log = long(options.value("log", 1)), all = long(options.value("widths", 0)), stored = long(options.value("frame", 0));
   const double target = options.value("target", model::target), widest = options.value("widest", 10), until = options.value("until", 1e300);
   const double most = options.value("steps", 1e300), smallest = options.value("smallest", 1. / 1048576.);
   const bool once = options.value("once", 0) != 0;
@@ -167,6 +196,7 @@ int cross(Map& field, int order, const Options& options) {
           length = toDouble(solver.getStep().rightBound());
           if (steps % log == 0) line(now, steps, time, length, cpu() - began);
           if (all && steps % all == 0) widths(now);
+          if (stored && steps % stored == 0) frame(set, 0);
         }
         line(now, steps, time, length, cpu() - began);
         std::cout << (once ? "BEFORE" : "PASSED");

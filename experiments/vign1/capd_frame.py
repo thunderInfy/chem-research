@@ -3,8 +3,8 @@
     uv run python experiments/vign1/capd_frame.py gri30-c2 --start 0.75 --finer 0 5 10 [--h 0.005] [--order 8]
 
 A step multiplies the frame B by P = Taylor polynomial of exp(h J), takes the orthogonal factor of P B with the columns sorted by length times
-width as CAPD's policy does, and carries the widths by |Q^T P B| r, plus an equal error in every variable at each step. It leaves out the
-width of J, rounding and the reorganization. T is in K, a species in its largest amount over 2^finer. The step grows shorter with the
+width as CAPD's policy does, and carries the widths by |Q^T P B| r. The set in use is the intersection with |P| w, w the widths before, as
+in CAPD. The error of a step is --rounding times |P| |x|, x the state. It leaves out the width of J and the reorganization. T is in K, a species in its largest amount over 2^finer. The step grows shorter with the
 largest eigenvalue: h is its length at the start.
 """
 
@@ -33,6 +33,7 @@ def main():
     parser.add_argument("--order", type=int, default=8)
     parser.add_argument("--points", type=int, default=100, help="where J is computed")
     parser.add_argument("--lines", type=int, default=10)
+    parser.add_argument("--rounding", type=float, default=1e-15, help="error of one step, relative")
     args = parser.parse_args()
     reactor = case_reactor(args.case)
     path, at, unit = trajectory(reactor), reactor.at(float), float(TIME_UNIT)
@@ -42,29 +43,33 @@ def main():
     times = np.interp(np.linspace(args.start, 1, args.points + 1), clock, dense)
     middles = (times[1:] + times[:-1]) / 2
     jacobians = [np.array(at.f(path.sol(t), True)[1]) * unit for t in middles]
+    states = [np.array([path.sol(t)[0] - warm[0], *path.sol(t)[1:]]) for t in middles]
     fastest = [abs(np.linalg.eigvals(j)).max() for j in jacobians]
     for finer in args.finer:
         table = sizes_of(args.case, finer)
         s = np.array([1.0, *(table[n] for n in reactor.free)])
         n = len(s)
         b, r, steps, true = np.eye(n), np.zeros(n), 0, np.zeros((n, n))
+        widths = np.zeros(n)
         print(f"finer {finer}")
         for k, (j, length) in enumerate(zip(jacobians, np.diff(times) / unit)):
             count = math.ceil(length / (args.h * fastest[0] / fastest[k]))
             p = polynomial(j * s / s[:, None] * length / count, args.order)
+            error = args.rounding * (abs(p) @ abs(states[k] / s))
             for _ in range(count):
                 pb = p @ b
                 columns = np.argsort(-np.linalg.norm(pb, axis=0) * (r + 1e-300), kind="stable")
                 q = np.linalg.qr(pb[:, columns])[0]
-                r = abs(q.T @ pb) @ r + abs(q.T).sum(1)
+                r = abs(q.T @ pb) @ r + abs(q.T) @ error
                 b = q
-                true = p @ true @ p.T + np.eye(n)
+                widths = np.minimum(abs(p) @ widths + error, abs(b) @ r)
+                true = p @ true @ p.T + np.diag(error**2)
             steps += count
             if (k + 1) % (args.points // args.lines) == 0:
-                widths = abs(b) @ r
-                print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T, in errors of one step {widths[0]:.3e},"
-                      f" of {reactor.free[widths[1:].argmax()]} {widths[1:].max():.3e}"
-                      f"  random errors would give {math.sqrt(true[0, 0]):.3e}", flush=True)
+                share = widths[1:] / abs(states[k][1:] / s[1:])
+                print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T {widths[0]:.2e} (frame alone {abs(b[0]) @ r:.2e}),"
+                      f" {reactor.free[widths[1:].argmax()]} {widths[1:].max():.2e}, relative {reactor.free[share.argmax()]} {share.max():.1e};"
+                      f"  random errors: T {math.sqrt(true[0, 0]):.1e}", flush=True)
 
 
 if __name__ == "__main__":
