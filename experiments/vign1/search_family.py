@@ -78,7 +78,8 @@ class Search:
                     radii = [arb(r) for r in box]
                     a = np.array([[float(v) for v in row] for row in self.model.growth(values, radii)])
                     g = np.array([float(v) for v in self.model.gross(values, radii)]) if number else 0.0
-                    a = (a + 1e-9 * abs(a)) * size[None, :] / size[:, None]
+                    # The checker encloses J on the final bounds, inside this box. Its result may still be larger by some 1e-8.
+                    a = (a + 1e-7 * abs(a)) * size[None, :] / size[:, None]
                     left, right = euler(a, (defect + number * g) / size * (1 + 1e-6) + 1e-60, w / size * (1 + 1e-12), h / len(rows))
                     found = np.maximum(left, right) * size
                     where = f"at T = {float(values[0].mid()):.2f}, relative bound {(found / size)[1:].max():.2e}, {found[0]:.2e} K"
