@@ -1,9 +1,7 @@
 """The gap check of experiments/gaproute_bands (Lemma 7 with verified arithmetic): a family of small matrices whose levels are known, the gap
 check of helium, direct sums and integrals, and errors made on purpose."""
-import importlib
 import math
 import random
-import sys
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
@@ -12,6 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, arb_mat, ctx
+from plain_imports import PlainImports
 from scipy.integrate import quad
 from scipy.special import gamma, spherical_jn
 
@@ -19,23 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENTS = ROOT / "experiments"
 
 
-def load(first, names):
-    """Modules from a directory of plain names; sys.path and sys.modules are put back afterwards."""
-    before, theirs = list(sys.path), {name: sys.modules.pop(name) for name in names if name in sys.modules}
-    old = set(sys.modules)
-    sys.path.insert(0, str(first))
-    try:
-        return [importlib.import_module(name) for name in names]
-    finally:
-        sys.path[:] = before
-        for name in set(sys.modules) - old:
-            if name in names or name == "gaproute_projectors_bounds":
-                del sys.modules[name]
-        sys.modules.update(theirs)
-
-
-model, gf, lemma, cells, gap = load(EXPERIMENTS / "gaproute_bands", ["gap_model", "gap_floats", "gap_lemma7", "gap_cells", "gap"])
-core, check = load(EXPERIMENTS / "gaproute", ["core", "check"])
+with PlainImports(EXPERIMENTS / "gaproute_bands"):
+    import gap
+    import gap_cells as cells
+    import gap_floats as gf
+    import gap_lemma7 as lemma
+    import gap_model as model
+with PlainImports(EXPERIMENTS / "gaproute"):
+    import check
+    import core
 Bad, ball = model.Bad, model.ball
 
 
