@@ -19,14 +19,12 @@ import json
 import math
 import sys
 import time
-import warnings
 from itertools import permutations, product
 from pathlib import Path
 
 import numpy as np
 import scipy.fft as sf
 import scipy.linalg as sl
-from scipy.sparse.linalg import LinearOperator, lobpcg
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("rhfnonlocal_for_general", HERE.parent / "rhfnonlocal" / "estimate.py")
@@ -178,28 +176,34 @@ class Sphere:
         return self.c.beta(n, k @ self.c.A.T / (2 * np.pi))
 
     def solve(self, k, count, start=None, tol=1e-7):
+        """The lowest levels by block Davidson: the space grows by the preconditioned residuals and restarts from the lowest vectors."""
         T = ((self.G + k)**2).sum(1)
         beta, h = self.beta(self.n, k)
 
         def apply(X):
-            X = X.reshape(len(T), -1)
             return T[:, None] * X + beta @ (h @ (beta.T @ X)) + self.potential(X, "near")
 
-        size = count + 2
-        op = LinearOperator((len(T),) * 2, matvec=apply, matmat=apply, dtype=float)
-        pre = LinearOperator((len(T),) * 2, matvec=lambda x: x / (T.reshape(-1, *[1] * (x.ndim - 1)) + 3),
-                             matmat=lambda x: x / (T[:, None] + 3), dtype=float)
+        size = count + 2                                                        # the 2 guard vectors need not converge
         if start is None:
             start = np.random.default_rng(1).normal(size=(len(T), size)) / (1 + T[:, None])**2
             start[:size, :size] += np.eye(size)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")                                     # the 2 guard vectors need not converge
-            for _ in range(12):
-                e, start = lobpcg(op, start, M=pre, tol=tol / 2, maxiter=10, largest=False)
-                order = np.argsort(e)
-                e, start = e[order], start[:, order]
-                if np.linalg.norm(apply(start[:, :count]) - start[:, :count] * e[:count], axis=0).max() < tol:
-                    return e, start
+        V = np.linalg.qr(start)[0]
+        HV = apply(V)
+        for _ in range(150):
+            h_V = V.T @ HV
+            e, C = np.linalg.eigh((h_V + h_V.T) / 2)
+            e, C = e[:size], C[:, :size]
+            U, HU = V @ C, HV @ C
+            rest = HU - U * e
+            size_of_rest = np.linalg.norm(rest, axis=0)
+            if size_of_rest[:count].max() < tol:
+                return e, U
+            if V.shape[1] >= 10 * size:
+                V, HV = U, HU
+            new = rest[:, size_of_rest > tol / 2] / (T[:, None] + 3)
+            for _ in range(2):
+                new = np.linalg.qr(new - V @ (V.T @ new))[0]
+            V, HV = np.hstack([V, new]), np.hstack([HV, apply(new)])
         raise RuntimeError("the levels did not converge")
 
     def outside(self, k, U):
