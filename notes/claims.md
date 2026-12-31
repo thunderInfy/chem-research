@@ -586,7 +586,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model.
 - **Proof:** [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
 - **Read by:** "read by us" for the argument; a reader of this checker alone is not recorded.
-- **Assumptions:** the lines "Model:" and "Constants:", printed by the function `print_inputs`: adiabatic, constant volume, ideal gas, mass action, the files exactly as printed.
+- **Assumptions:** the lines "Model:" and "Constants:", printed by the function `describe_inputs`: adiabatic, constant volume, ideal gas, mass action, the files exactly as printed.
 - **Not printed:** a run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
 
 ### Ignition delay, moving frame
@@ -616,7 +616,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model and its gross rates.
 - **Proof:** [ignition-family.md, sections 2 to 4](ignition-family.md#2-elements-and-energy-stay-exact-proven), the component-wise certificate. It builds on [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
-- **Read by:** only us: the proof and the checker were read once inside the team. There has been no independent or blind reading. No person outside the team has read either.
+- **Read by:** us, and a language model of another family (gpt-6.3-astra, high effort), once, on 31 December 2026, in a clean room. It saw the three ignition notes, this program with `family.py`, `check.py`, `check_frame.py`, `reactor.py`, `outward.py` and `source.py`, and our certificate for δ = 1e-6. It found both proofs (component-wise and moving frame) and the code correct and no way to a false interval, and it had five remarks on wording and output. Four are corrected, and only we have read the corrections; the fifth is the open point below. It had no python-flint and no mechanism files and did not run the production checker, so it verified no certificate. It repeated some conditions on that certificate in fractions, and tested the code on small made-up systems with replacements for python-flint and the missing modules. `check_frame.py` does not check δ: a VERIFIED of that program is for δ = 0 only. A language model's reading is not a proof check by a person, and no person outside the team has read the proof or the checker ([the reading](../experiments/vign1/blind/README.md#a-reading-of-the-family-proof-and-its-checker)).
+- **Open:** the names of the input files are printed as they are (`describe_inputs` in `check.py`), so a file name with a line break can add an output line that starts with VERIFIED.
 - **Assumptions:** as in the block [boxes](#ignition-delay-boxes), but the files are as printed only up to the factors. The family and δ are printed with the verdict.
 - **Not printed:** what δ does not cover. A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
 
