@@ -1,7 +1,6 @@
 """The energy checker for n bands and projectors (experiments/gaproute_bands): against the helium checker of main, against a direct integration
 in floats, and with errors made on purpose. The cases are crude and their intervals useless; what is tested is that every number is the right one.
 Larger runs are commands in experiments/gaproute_bands/README.md."""
-import sys
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
@@ -9,24 +8,17 @@ from pathlib import Path
 import numpy as np
 import pytest
 from flint import arb, arb_mat, ctx
+from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parent.parent
-OURS = "check", "core", "energy", "taylor", "direct", "make_argon"                    # plain names: see test_gaproute.py
-theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
-before = list(sys.path)
-sys.path[:0] = [str(ROOT / "experiments" / "gaproute_bands"), str(ROOT / "experiments" / "gaproute")]
-try:
+OURS = PlainImports(ROOT / "experiments" / "gaproute_bands", ROOT / "experiments" / "gaproute")
+with OURS:
     import check as helium
     import core
     import direct
     import energy
     import make_argon as mk
     import taylor
-finally:
-    sys.path[:] = before
-    for name in OURS:
-        sys.modules.pop(name, None)
-    sys.modules.update(theirs)
 
 shared = pytest.mark.xdist_group("gaproute_bands")                                    # the tests that share run() and floats()
 D, REACH, NU, STEPS = 2, 9, Fr(3), 16
