@@ -62,13 +62,18 @@ def blind_program(change=("", "")):
 
 
 def core_program():
-    """Fresh copies of core.py and check.py (for reading certificates)."""
+    """Fresh copies of core.py and check.py (for reading certificates). Their import sets the precision of FLINT, which is put back."""
     with clean_imports():
         for name in ("check", "core"):
             sys.modules.pop(name, None)
         sys.path.insert(0, str(GAPROUTE))
-        import check
-        import core
+        from flint import ctx
+        old = ctx.prec
+        try:
+            import check
+            import core
+        finally:
+            ctx.prec = old
     assert Path(core.__file__).parent == GAPROUTE and check.core is core and Fr(1, 2**core.V_BITS) == UNIT
     return core, check
 
