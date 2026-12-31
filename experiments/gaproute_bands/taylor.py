@@ -98,6 +98,8 @@ def table(cr, d, reach):
     X^alpha times the Frobenius norm of the errors of the coefficients alpha, and |A h^(1/2)| <= |A|_F |h|^(1/2)."""
     keep, ctx.prec = ctx.prec, bounds.PREC
     need(cr.atoms == 1 and Fr(4) / cr.kappa_pi2 == bounds.A**2 and cr.omega == bounds.A**3 / 4, "the projectors are for one atom in the fcc cell of argon")
+    need([{tuple(cartesian(x)) for x in w} for w in cr.wedges] == [{tuple(map(Fr, x)) for x in w} for w in bounds.WEDGES.values()],
+         "the wedges are not those of the proved bound")
     labels, h = bounds.columns()
     need([(l, m, i) for l, m, i, _ in labels] == [(0, 0, 0), (0, 0, 1), (1, 0, 0), (1, 1, 0), (1, 2, 0)], "order of the projectors")
     most = len(bounds.shell_counts(reach)) - 1                  # |G|^2 = N (2 pi / a)^2 <= reach^2 exactly for N <= most

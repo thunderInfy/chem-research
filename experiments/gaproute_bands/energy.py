@@ -24,7 +24,7 @@ import check as helium  # noqa: E402
 import core  # noqa: E402
 import numpy as np  # noqa: E402
 import taylor  # noqa: E402
-from check import along, density_distance, ends, frobenius, guess, identity, log, root, squares, transform  # noqa: E402
+from check import along, ends, frobenius, guess, identity, log, root, squares, transform  # noqa: E402
 from core import Bad, ball, half_power, largest, need, upper  # noqa: E402
 from flint import arb, arb_mat, ctx, fmpq  # noqa: E402
 
@@ -385,6 +385,81 @@ def integrals(op, wedge, frame, coefficients, store, name, fewer=(0, 0, 0)):
     return energy, q, res, density
 
 
+# --- the density of the trial state ---------------------------------------------------------------------------------------------------------
+
+def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
+    """(a, c_K): a >= |sigma - s|_h, c_K^2 = sum of h_G over 0 < |G| <= 2K. Note, section 6, 'The density'.
+
+    Copied from ../gaproute/check.py with one change: the sum over the group is taken in two halves. For argon it may reach 48 * 4 * 2^56,
+    beyond 64 bits, and the copied test refused every argon file."""
+    r = len(u)
+    mid = np.array([float(x.mid()) for x in c.entries()]).reshape(r, r)
+    need(np.isfinite(mid).all(), "the density matrix is not finite")
+    e, z = guess(np.linalg.eigh, (mid + mid.T) / 2)
+    z = np.ldexp(np.rint(np.ldexp(z[:, e > 1e-22] * np.sqrt(e[e > 1e-22]), 62)), -62)
+    need(z.size and np.isfinite(z).all() and np.abs(z).max() < 2, "the root of the density matrix is out of range")
+    zz = arb_mat(r, z.shape[1], [arb(float(x)) for x in z.ravel()])
+    defect = frobenius(c - zz * zz.transpose())
+    # b is u Z rounded. The float product is a guess: err = |b - u Z| (Frobenius) is measured in integers
+    b = np.ldexp(np.ldexp(u.T.astype(np.float64), -core.U_BITS) @ z, bits)
+    need(np.isfinite(b).all() and np.abs(b).max() < 2.0**50, "the orbitals of the density are out of range")
+    b = np.rint(b).astype(np.int64)
+    err = arb(helium.residual_square(b, u, np.ldexp(z, 62).astype(np.int64), 62 + core.U_BITS - bits)).sqrt() * half_power(62 + core.U_BITS)
+    b_f = arb(sum(int(x)**2 for x in b.ravel())).sqrt() * half_power(bits)
+    eta = 2 * u_norm**2 * arb(r).sqrt() * defect + 2 * (2 * b_f * err + err**2)
+    box = core.Box.of(g)
+    big = core.Box(2 * box.reach)
+    nmax = int(n.max())
+    gd, nd = core.lattice(cr, 4 * nmax)
+    hit = np.all(np.abs(gd) <= big.reach, axis=1)          # elsewhere the products are exactly 0
+    place = big.index(gd[hit])
+    # The slots of 96 bits are wide enough: Convolver tests that with Cauchy-Schwarz.
+    # No sum below wraps. A coefficient of column j is at most sum_i b_ij^2 2^-32 by Cauchy-Schwarz, rounded: an integer <= most[j]. So
+    # |total| <= sum_j most[j] < 2^62. With total = 2^24 high + low, 0 <= low < 2^24 and |high| <= 2^38, the sums of at most 2^10 terms +-high
+    # and +-low stay below 2^48 and 2^34, and 2^24 (sum of high) + (sum of low) is formed in Python integers.
+    most = [(sum(x * x for x in col.tolist()) + (1 << 31)) >> 32 for col in b.T]
+    need(sum(most) < 1 << 62 and len(pot.chi) <= 1 << 10, "the density is too large for its integers")
+    total = np.zeros(len(gd), dtype=np.int64)
+    for j in range(b.shape[1]):
+        x = box.fill(g, b[:, j])
+        full = core.Convolver(x, x.shape).rounded(x[::-1, ::-1, ::-1])
+        need(np.count_nonzero(full) == np.count_nonzero(full[place]), "a density outside its sphere")
+        total[hit] += full[place]
+    scale = 2 * bits - 32
+    need(scale == core.V_BITS, "scales")
+    eta += 2 * b.shape[1] * half_power(scale + 1)
+    # sigma = 2 total 2^-scale, then the mean over the group with characters, as an integer over the order
+    lookup = core.Box.of(gd)
+    where = np.full(int(np.prod(lookup.shape)), -1, dtype=np.int64)
+    where[lookup.index(gd)] = np.arange(len(gd))
+    sign = 1 - 2 * (gd[:, 2] % 2)
+    high, low = np.zeros(len(gd), dtype=np.int64), np.zeros(len(gd), dtype=np.int64)
+    for t, chi in pot.chi:
+        x, factor = total[where[lookup.index(gd @ t)]], 1 if chi == 1 else sign
+        high += (x >> 24) * factor
+        low += (x & ((1 << 24) - 1)) * factor
+    mean = high.astype(object) * (1 << 24) + low.astype(object)
+    order = len(pot.chi)
+    near = nd <= int(pot.n.max())
+    m = near.sum()
+    need(np.array_equal(gd[1:m], pot.g[:m - 1]) and len(pot.g) >= m - 1, "order of the density")
+    diff = 2 * mean[1:]
+    diff[:m - 1] -= order * pot.s[:m - 1].astype(object)
+    sums = {}
+    for k, d in zip(nd[1:], diff, strict=True):
+        sums[int(k)] = sums.get(int(k), 0) + int(d)**2
+    counts = np.bincount(nd)
+    ck2 = sum((core.coulomb(cr, k) * int(counts[k]) for k in sums), arb(0))
+    a2 = sum((core.coulomb(cr, k) * x for k, x in sums.items()), arb(0)) * half_power(scale)**2 / order**2
+    # s beyond 2K
+    for k, x in zip(pot.n[m - 1:], pot.s[m - 1:], strict=True):
+        a2 += core.coulomb(cr, k) * (int(x) * half_power(core.V_BITS))**2
+    ck = ck2.sqrt()
+    charge = 2 * arb(int(total[0])) * half_power(scale)
+    log(f"|sigma - s|_h^2 = {a2.str(6)}, eta = {upper(eta).str(3)}, charge of sigma {charge.str(15)}")
+    return upper(root(a2) + ck * eta), upper(ck)
+
+
 # --- all together -----------------------------------------------------------------------------------------------------------------------
 
 FIELDS = {"crystal", "nk", "nq", "columns", "s", "shift", "u"}
@@ -520,12 +595,17 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
 
 
 def programs():
-    """sha256 of the programs that the interval rests on."""
+    """sha256 of the programs that the interval rests on, read once when this module is loaded."""
+    return dict(PROGRAMS)
+
+
+def _programs():
     files = [HERE / "energy.py", HERE / "taylor.py", HERE.parent / "gaproute" / "check.py", HERE.parent / "gaproute" / "core.py",
              HERE.parent / "gaproute_projectors" / "bounds.py"]
     return {f"{f.parent.name}/{f.name}": hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
 
+PROGRAMS = _programs()
 MODEL = "restricted Hartree-Fock energy functional without exchange and without correlation, GTH pseudopotential, one volume, all k of the zone"
 
 
