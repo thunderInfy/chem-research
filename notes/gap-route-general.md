@@ -1,15 +1,15 @@
 # The gap route beyond helium: more bands, nonlocal potentials
 
-*Status: the propositions and lemmas are paper proofs. They were read a second time by one of us and by a model of another family; both had these proofs in hand, so neither reading is an independent derivation. The points they raised are corrected here. Lemma 7 is new in this version and has not been read by a second reader. The numbers for new crystals are computed in floats or estimated; none is a bound.*
+*Status: the propositions and lemmas are paper proofs. They were read a second time by one of us and by a model of another family; both had these proofs in hand, so neither reading is an independent derivation. The points they raised are corrected here. Lemma 7 was added after that. A model of another family then read it, with Lemma 6', without help from us ([reading](../experiments/gaproute_general/reading.md)). It found the proof of Lemma 7 sound, some hypotheses missing and two sentences about C₂ wrong. These are corrected here; the corrected text has not been read again. The numbers for the crystals of section 4 are computed in floats or estimated, and none is a bound. For argon, C₂ and e are proved in [`gap-route-projectors.md`](gap-route-projectors.md).*
 
-**Answer.** More bands cost nothing in the proof. A nonlocal potential needs two repairs, and two bounds that are still missing (e_P and C₂, section 3). With them the route would reach fcc argon at an estimated 5 CPU h. It stops at crystals with no indirect gap in this model, silicon for one.
+**Answer.** More bands cost nothing in the proof. A nonlocal potential needs two repairs and two bounds, e and C₂ (section 3). For fcc argon both are proved in [`gap-route-projectors.md`](gap-route-projectors.md); for other crystals they are not. The route would reach fcc argon at an estimated 5 CPU h. It stops at crystals with no indirect gap in this model, silicon for one.
 
 | extension | what holds | what breaks | repair | cost |
 |---|---|---|---|---|
 | n bands, local V | Theorems A and B, all lemmas (proved) | level 0 as separator; programs that mix bands and atoms | one level ν for all k (Prop. 1, proved) | n·r² per Gauss point; H2 cell: 0.3 CPU h (estimated) |
 | small gap g | everything, if g > 0 is indirect | nothing in the proof | smaller residual term (Prop. 2, proved) | width ∝ 1/g, mesh ∝ g^(−3/2), degrees ∝ 1/d_g in a two-band model (estimated) |
-| separable V_nl | Theorems A and B, Lemmas 1 to 3, l = 1 too (proved) | exact quadrature | Taylor polynomials in k, shift 2ne (Prop. 3, proved); d = 8 to 10 (floats); the bound e_P is **not written** | about × 2.5 per Gauss point (estimated) |
-| | | W(k) affine plus \|k\|²; Lemma 6 has no coupling through V_nl | raised threshold α and split blocks (Lemmas 6' and 7, proved); the bound of C₂ over a cell is **not written** | mesh loss × (1 + C₂/2), about 2 (floats) |
+| separable V_nl | Theorems A and B, Lemmas 1 to 3, l = 1 too (proved) | exact quadrature | Taylor polynomials in k, shift 2ne (Prop. 3, proved); e ≤ 5.83·10⁻¹⁰ Ry for argon at d = 8, K_p = 27 ([proved](gap-route-projectors.md)); diamond: floats | about × 2.5 per Gauss point (estimated) |
+| | | W(k) affine plus \|k\|²; Lemma 6 has no coupling through V_nl | raised threshold α and split blocks (Lemmas 6' and 7, proved); C₂ = 1.9124496 for argon, every k ([proved](gap-route-projectors.md)); diamond: floats | mesh loss × (1 + C₂/2), about 2 |
 
 The model is definition (C) of [`theorems.md`](theorems.md), reduced Hartree-Fock without exchange and correlation, with projectors added where stated: nothing here is a statement about a real crystal. We read sections 0 to 6 of [`gap-route.md`](gap-route.md) again for this and found no error. Notation is from there.
 
@@ -49,6 +49,8 @@ Let g be the indirect gap and d_g the smallest direct gap of H. The scalings are
 
 Now H(k) = |G+k|² + v + V_nl(k), V_nl(k) = P(k)hP(k)\*, where P has one column per projector and atom, entries p_i(G+k) times e^{−iG·r_a} for the atom at r_a, and h is a real symmetric matrix that may be indefinite. (H4) now asks for the symmetry of V_nl as well.
 
+**Domain.** v is a bounded self-adjoint operator that does not depend on k; so is V_nl(k) at each k. Let 𝒟 = {f : Σ_G(1+|G|²)|f_G|² < ∞}. It is the same for all k, because |G+k|² ≤ 2|G|² + 2|k|² and conversely. The form ⟨f,H(k)f⟩ := Σ|G+k|²|f_G|² + ⟨f,vf⟩ + ⟨f,V_nl(k)f⟩ is closed on 𝒟 and bounded below, and H(k) has compact resolvent. Expectations of H below are values of this form at f ∈ 𝒟, and a number next to an operator stands for that multiple of the identity.
+
 **What survives (proved).** V_nl(k) is bounded, of finite rank, and its energy 2⟨Tr V_nlγ_k⟩ is linear in γ. So Lemma 1 (the square completes in ρ alone), Lemma 2, Proposition 1, Theorems A and B and the first bound of Proposition 2 hold with H the full operator, V_nl exact. What is lost is that the integrands are polynomials.
 
 **Symmetry (proved under these hypotheses).** Let h be diagonal in the site and in m and independent of m, and let T, |GT| = |G|, permute equal atoms up to one translation t: (GT)·r_a = G·(r_{π(a)} + t) modulo 2π for all G and a. For an orthogonal T, Σ_m Y_lm(qT)Y_lm(q'T) = Σ_m Y_lm(q)Y_lm(q'); for l = 1 this is qT·q'T = q·q'. The radial parts depend on |q| only. So
@@ -59,43 +61,43 @@ and Lemma 3 holds with this phase. χ is a sign for all G exactly if 2t is a lat
 
 **What breaks 1: exact quadrature.** p_i(G+k) is a Gaussian times a polynomial, so neither M nor HU is a polynomial in k.
 
-**Proposition 3 (proved).** Let Ṽ(k) be self-adjoint with ‖V_nl(k) − Ṽ(k)‖ ≤ e at every k, 𝓔̃ and Ẽ the functional and its infimum with Ṽ, and H̃ = H − V_nl + Ṽ. Then |E − Ẽ| ≤ 2ne, and λ_{n+1}(H̃) ≥ λ_{n+1}(H) − e.
+**Proposition 3 (proved).** Let Ṽ(k) be self-adjoint with ‖V_nl(k) − Ṽ(k)‖ ≤ e at every k (norms of operators on ℓ²), 𝓔̃ and Ẽ the functional and its infimum with Ṽ, and H̃ = H − V_nl + Ṽ. Then |E − Ẽ| ≤ 2ne, and λ_{n+1}(H̃) ≥ λ_{n+1}(H) − e.
 
 *Proof.* |Tr(V_nl − Ṽ)γ_k| ≤ e Tr γ_k, whose mean is ne; the spin factor is 2. Take infima. The second part is Weyl's inequality. ∎
 
-So (H1ν) for H̃ follows from λ_{n+1}(H) ≥ ν + β + e, which is what the mesh has to show.
+So (H1ν) for H̃ follows from λ_{n+1}(H) ≥ ν + β + e, which is what the mesh has to show with the exact H: β' = ν + β + e in Lemmas 6' and 7 is enough. The polynomial does not enter there.
 
 *The polynomial.* On each wedge take P̃ = the Taylor polynomial of total degree d of p_i(G+k) at one point of the wedge, for |G| ≤ K_p, and 0 beyond. Ṽ = P̃hP̃\*. On the other wedges it is defined by symmetry; that it jumps between wedges is harmless, as nothing asks for continuity in k. With B ≥ ‖P(k)‖ and e_P ≥ ‖P(k) − P̃(k)‖ for all k of the wedge, e := ‖h‖(2Be_P + e_P²) will do.
 
-*How e_P is to be found.* p_i is entire. On the complex line through the centre and k, Cauchy's estimate bounds the error of one entry by its largest modulus on a circle of radius R₀ times (r/R₀)^{d+1}/(1 − r/R₀), r < R₀ being the distance to k. The root of the sum of squares over rows |G| ≤ K_p and columns bounds the operator norm; the rows beyond K_p are summed by shells, as the tail of V is. The full bound and its numbers for argon are not in this note.
+*How e_P is to be found.* p_i is entire. On the complex line through the centre and k, Cauchy's estimate bounds the error of one entry by its largest modulus on a circle of radius R₀ times (r/R₀)^{d+1}/(1 − r/R₀), r < R₀ being the distance to k. The root of the sum of squares over rows |G| ≤ K_p and columns bounds the operator norm; the rows beyond K_p are summed by shells, as the tail of V is. This is one way, and we did not carry it out. The projector note bounds e for argon by another: Theorem 2 of [`gap-route-projectors.md`](gap-route-projectors.md) uses Taylor's remainder under the integral over x, and Poisson's formula for the sum over G.
 
 *Degrees.* These are for each cube coordinate, with d ≥ 1. HU has degree at most m + 2d, M has 2m + 2d (m + 2 and 2m + 2 without projectors), and M needs 2m+2d+1 Chebyshev points, more than the old 2m+3. Take X of degree at most 2m + 2 in R (Proposition 1 allows any X). Then the integrands of B₀, q and R have degree at most max(6m+4, 2m+4d). For d ≤ m + 1 this is the old 6m + 4 and the old Gauss points do; otherwise m+2d+2 points do. The integrand of Proposition 2 has higher degree: (2m+b) + 2m + 2max(b,x), with b = max(2,2d) and x the degree of X. For x = 2m + 2 and d ≤ m + 1 that is 8m+2d+4, which with the Jacobian takes 4m+d+4 points in place of 3m+4. The estimates of section 4 do not use Proposition 2.
 
 *Tail beyond Q.* Unchanged for v. For V_nl it is part of e.
 
-**What breaks 2: the step from mesh points to all k.** W(k) is no longer affine plus |k|². The polynomial is not needed here; curvature is enough.
+**What breaks 2: the step from mesh points to all k.** In general W(k) is no longer affine plus |k|². (If P does not depend on k it still is, and C₂ = 0.) The polynomial is not needed here; curvature is enough.
 
-**Lemma 6' (proved).** Let 𝒯 be a fixed subspace of codimension at most n, C₂ ≥ 0, and suppose d²/dt² ⟨f, V_nl(k+tξ)f⟩ ≤ C₂|f|² for all k and k+tξ in a cell, |ξ| = 1. Let the cell be the convex hull of k_1, …, k_p and L ≥ Σt_i|k_i−k|² for every k = Σt_ik_i in it. If ⟨f,H(k_i)f⟩ ≥ (β' + (1 + C₂/2)L)|f|² for f ∈ 𝒯 and every i, then λ_{n+1}(H(k)) ≥ β' on the cell.
+**Lemma 6' (proved).** Let 𝒯 be a fixed subspace of codimension at most n, C₂ ≥ 0, and suppose that for every f ∈ 𝒯 ∩ 𝒟 the function ⟨f,V_nl(·)f⟩ is continuous on the cell and d²/dt² ⟨f, V_nl(k+tξ)f⟩ ≤ C₂|f|², |ξ| = 1, inside every segment of it. Let the cell be the convex hull of k_1, …, k_p and L ≥ Σt_i|k_i−k|² for every k = Σt_ik_i in it. If ⟨f,H(k_i)f⟩ ≥ (β' + (1 + C₂/2)L)|f|² for f ∈ 𝒯 ∩ 𝒟 and every i, then λ_{n+1}(H(k)) ≥ β' on the cell.
 
-*Proof.* Let φ(k) = ⟨f,V_nl(k)f⟩. Taylor's formula at k gives φ(k_i) ≤ φ(k) + φ'(k)(k_i−k) + ½C₂|k_i−k|²|f|². In the mean with weights t_i the linear terms cancel: φ(k) ≥ Σt_iφ(k_i) − ½C₂L|f|². For the kinetic term Σt_i|G+k_i|² − |G+k|² = Σt_i|k_i−k|² exactly, and v does not depend on k. So ⟨f,H(k)f⟩ ≥ β'|f|² on 𝒯; min-max. ∎
+*Proof.* Let φ(k) = ⟨f,V_nl(k)f⟩ and ψ(k) = φ(k) − ½C₂|k|²|f|². ψ is concave inside every segment of the cell and, being continuous, up to its ends. So ψ(k) ≥ Σt_iψ(k_i), and since Σt_i|k_i|² − |k|² = Σt_i|k_i−k|² this is φ(k) ≥ Σt_iφ(k_i) − ½C₂L|f|². For the kinetic term Σt_i|G+k_i|² − |G+k|² = Σt_i|k_i−k|² exactly, and v does not depend on k. So ⟨f,H(k)f⟩ ≥ β'|f|² on 𝒯 ∩ 𝒟. If λ_{n+1}(H(k)) < β', the span of n + 1 lowest eigenvectors lies in 𝒟 and contains some f ≠ 0 of 𝒯, as 𝒯 has codimension at most n; for it the form is below β'|f|², a contradiction. ∎
 
-From P'' and P', C₂ ≤ ‖h‖(2‖P''‖‖P‖ + 2‖P'‖²); a certificate must bound these lattice sums for all k of a cell. That bound is not written here; C₂ below is in floats.
+*Which C₂.* The bound on the second derivative is needed for f ∈ 𝒯 ∩ 𝒟, with all components of f, also those on I and Q; a bound for f on J alone is not enough. One may take C₂ equal to a uniform upper bound on ‖h‖(2‖P''‖‖P‖ + 2‖P'‖²) over the cell. This is one choice. A certificate need not bound these lattice sums: any proved bound on the second derivative will do. For argon the formula gives 22.41, which is 11.7 times too weak. Use Theorem 1 of the [projector note](gap-route-projectors.md#2-the-curvature) instead: **C₂ = 1.9124496**, proved for every k, every direction and every f.
 
-**From blocks to the form.** Lemma 6' asks for a bound of the *form* on one subspace. Lemma 6 gives it from finite blocks, but without V_nl, which couples 𝒫 = J ∪ I to Q and enters the blocks of I. Notation of Lemma 6, with 𝒫 for its P; x_G ≤ |G+k_i|² at all vertices, x_G ≥ X_Q on Q, b ≥ ‖v_QQ‖. Write h = h₊ − h₋ with h₊, h₋ ≥ 0 and V± = P(k_i)h±P(k_i)\*. For numbers 0 < η < 1 and ζ > 0 put
+**From blocks to the form.** Lemma 6' asks for a bound of the *form* on one subspace. Lemma 6 gives it from finite blocks, but without V_nl, which couples 𝒫 = J ∪ I to Q and enters the blocks of I. Notation of Lemma 6, with 𝒫 for its P: J, I and Q are disjoint and together contain every G, and 𝒫 = J ∪ I is finite, so Q is infinite; x_G ≤ |G+k_i|² at all vertices, x_G ≥ X_Q on Q, b ≥ ‖v_QQ‖. Write h = h₊ − h₋ with h₊, h₋ ≥ 0 and V± = P(k_i)h±P(k_i)\*. For numbers 0 < η < 1 and ζ > 0 put
 
     Z = (1−η)(V₊)_𝒫𝒫 − (1+ζ)(V₋)_𝒫𝒫,      r = (1/η − 1)‖(V₊)_QQ‖ + (1 + 1/ζ)‖(V₋)_QQ‖.
 
-**Lemma 7 (proved).** Let α = β' + (1 + C₂/2)L, with L, C₂ as in Lemma 6'. For one cell fix J, I, Q and one real matrix T with n columns on J. At each vertex k_i let c = X_Q − b − α − r > 0, E = (v²)_𝒫𝒫 − v_𝒫𝒫², and
+**Lemma 7 (proved).** Let α = β' + (1 + C₂/2)L, with L and C₂ ≥ 0 as in Lemma 6', for 𝒯 = {f : T\*f_J = 0}. For one cell fix J, I, Q and one real matrix T with n columns on J; its rank may be smaller than n. At each vertex k_i let c = X_Q − b − α − r > 0, E = (v²)_𝒫𝒫 − v_𝒫𝒫², and
 
     A = diag(x_G − α)_I + v_II + Z_II − E_II/c ≥ a > 0,      B = v_IJ + Z_IJ − E_IJ/c,
     W = diag(|G+k_i|² − α)_J + v_JJ + Z_JJ − E_JJ/c + ½TT* − [X*B + B*X − X*AX] − ‖B − AX‖_F²/a
 
 for any matrix X. If W ≥ 0 at every vertex, then λ_{n+1}(H(k)) ≥ β' on the whole cell.
 
-*Proof.* Let T\*f_J = 0, a subspace of codimension at most n, the same at every vertex. Write f = u + w, u on 𝒫 and w on Q. (1) From |√η x + y/√η|² ≥ 0 with x = V₊^{1/2}u, y = V₊^{1/2}w: ⟨f,V₊f⟩ ≥ (1−η)⟨u,V₊u⟩ − (1/η−1)⟨w,V₊w⟩. From |√ζ x − y/√ζ|² ≥ 0 with V₋: ⟨f,V₋f⟩ ≤ (1+ζ)⟨u,V₋u⟩ + (1+1/ζ)⟨w,V₋w⟩. Together ⟨f,V_nl f⟩ ≥ ⟨u,Zu⟩ − r|w|². (2) So ⟨f,(H(k_i)−α)f⟩ ≥ ⟨u,(|G+k_i|² + v_𝒫𝒫 + Z − α)u⟩ + 2 Re⟨w,v_Q𝒫u⟩ + c|w|². The only coupling left is v. Minimising over w leaves −|v_Q𝒫u|²/c = −⟨u,Eu⟩/c. (3) On I replace |G+k_i|² by x_G and minimise over u_I as in Lemma 6: the form on J is at least W − ½TT\*, and ½TT\* vanishes on f_J. So ⟨f,H(k_i)f⟩ ≥ α|f|² for these f at every vertex, and Lemma 6' gives the claim. ∎
+*Proof.* Let f ∈ 𝒟 with T\*f_J = 0, a subspace of codimension at most n, the same at every vertex. Write f = u + w, u on 𝒫 and w on Q. (1) From |√η x + y/√η|² ≥ 0 with x = V₊^{1/2}u, y = V₊^{1/2}w: ⟨f,V₊f⟩ ≥ (1−η)⟨u,V₊u⟩ − (1/η−1)⟨w,V₊w⟩. From |√ζ x − y/√ζ|² ≥ 0 with V₋: ⟨f,V₋f⟩ ≤ (1+ζ)⟨u,V₋u⟩ + (1+1/ζ)⟨w,V₋w⟩. Together ⟨f,V_nl f⟩ ≥ ⟨u,Zu⟩ − r|w|². (2) So ⟨f,(H(k_i)−α)f⟩ ≥ ⟨u,(|G+k_i|² + v_𝒫𝒫 + Z − α)u⟩ + 2 Re⟨w,v_Q𝒫u⟩ + c|w|². The only coupling left is v. Completing the square, 2 Re⟨w,v_Q𝒫u⟩ + c|w|² = c|w + v_Q𝒫u/c|² − |v_Q𝒫u|²/c ≥ −⟨u,Eu⟩/c. This holds for every w, on the infinite Q too: v_Q𝒫u is in ℓ² as v is bounded, and it need not be in 𝒟, because no minimiser is used. (3) On I replace |G+k_i|² by x_G and minimise over u_I as in Lemma 6: the form on J is at least W − ½TT\*, and ½TT\* vanishes on f_J. So ⟨f,H(k_i)f⟩ ≥ α|f|² for these f at every vertex, and Lemma 6' gives the claim. ∎
 
-- *α stands everywhere,* in c too. "W(k_i) ≥ loss" with the unraised β', which was enough in Lemma 6 because there A and B did not depend on k, is not enough here. A margin of the Schur complement is not the same margin of the form: [[2,1],[1,1]] has Schur complement 2 − 1 = 1 and lowest eigenvalue 0.38.
-- *T, and so the subspace, may change from cell to cell,* a shared vertex being checked with each T, *but not between the vertices of one cell.* Example: free waves 0, ±1 on a line, n = 2, cell [−a, a] with 0 < a < ½, L = a². At each end the form is ≥ (1+a)² on the complement of the two lowest waves *of that end*, which would give β' = 1 + 2a. But λ₃(0) = 1.
+- *α stands everywhere,* in c too. "W(k_i) ≥ loss" with the unraised β', which was enough in Lemma 6 because there A and B did not depend on k, is not enough here. A margin of the Schur complement is not the same margin of the form: [[2,1],[1,1]] has Schur complement 2 − 1 = 1 and lowest eigenvalue 0.38. This example shows that the margins differ, not yet that a false β' would pass. The reading has a family of four waves that shows it. There λ₂(0) = 1/8, and the test with β' = 1/8 + 10⁻⁴ is refused, as it must be (W = −3.0·10⁻⁴). It is wrongly passed if β' replaces α in c alone, in the block of I alone or in that of J alone, or if E is left out (we repeated this in floats).
+- *T, and so the subspace, may change from cell to cell,* a shared vertex being checked with each T. Within a cell one T is sufficient, not necessary: what the proof uses is one subspace of codimension at most n on which T\*f_J = 0 at every vertex, and T and 2T give the same. *Without a common subspace the conclusion can fail.* Example: free waves 0, ±1 on a line, n = 2, cell [−a, a] with 0 < a < ½, L = a². At each end the form is ≥ (1+a)² on the complement of the two lowest waves *of that end*, which would give β' = 1 + 2a. But λ₃(0) = 1.
 - X, a, η, ζ may differ between vertices. The geometry of the old mesh stays; that its number of points is enough does not.
 
 ## 4. The crystals
@@ -126,7 +128,7 @@ The k-grid is 4³, for diamond 6³ (on 4³ its gap is 0.192, so the coarse grid 
 
 (Part of R on |G| ≤ K, in Ry², with X = M. H2 has r = 140 at 10-8-6 and 100, with too few snapshots, before it.) Argon behaves like helium. Diamond and LiH need higher degrees, which is consistent with the expectation of section 2.
 
-**Estimates for a full check.** Times are scaled, stage by stage (`costs.py`), from the 286 CPU s that the fcc check took when this was made. The same scaling predicts 817 s and 3.3 GB for hcp helium, which took 593 s and 2.56 GB. (Both were run again since, in 295 s and 604 s; the table is not rescaled for this.) The factor 2.5 per point for the projectors is an operation count, not a measurement. Mesh points are for the local proof, with C₂ in floats.
+**Estimates for a full check.** Times are scaled, stage by stage (`costs.py`), from the 286 CPU s that the fcc check took when this was made. The same scaling predicts 817 s and 3.3 GB for hcp helium, which took 593 s and 2.56 GB. (Both were run again since, in 295 s and 604 s; the table is not rescaled for this.) The factor 2.5 per point for the projectors is an operation count, not a measurement. Mesh points are for the local proof, with C₂ in floats; for argon the proved C₂ rounds to the same 1.9 and leaves 18 points. The e of argon in the table, 2.1·10⁻¹⁰ Ry, is the Taylor part alone, the largest value in samples and not a bound. The proved bound, tail included, is 5.83·10⁻¹⁰ Ry at d = 8 and K_p = 27. For the checker we recommend d = 9 and K_p = 28, where 4ne is below 3.8·10⁻¹⁰ Ry ([proved](gap-route-projectors.md#3-the-taylor-polynomials)). The table keeps the inputs of `costs.py`; with the proved e at d = 8, 4ne is 9.4·10⁻⁹ Ry and would be a visible part of the width of the fine run, with the recommended pair it is not.
 
 | crystal | K, waves | r | degrees | Taylor d, e | mesh points, C₂ | memory | CPU h | width per atom |
 |---|---|---|---|---|---|---|---|---|
@@ -146,13 +148,13 @@ For comparison, our older route was estimated at 40 CPU h for argon at a width o
 
 **Build it, for fcc argon.** About 5 CPU h and 1.2 GB for a width near 0.02 µRy per atom, or 1 to 2 CPU h for 2 µRy, both estimates that could be wrong by a factor of 3. Order of work:
 
-1. On paper: a bound of C₂ over a whole cell and of e_P over the wedge. Without them there is no proof for argon, whatever the run costs, and their size decides whether the rest is worth doing.
+1. On paper: a bound of C₂ over a whole cell and of e over the wedge. Done for argon in [`gap-route-projectors.md`](gap-route-projectors.md), and neither stands against going on.
 2. The checker: ν, n separate from the number of atoms, and Lemma 7. Test: it must give the hcp interval again.
 3. The coarse argon run, then the fine one.
 
 Diamond second: the smaller basis does not help, as it needs higher degrees. H2 at half volume is the cheapest, but it is not an observed crystal; it is worth a run only as a test of ν and n in step 2. LiH is the local crystal to do if one without projectors is wanted, once its degrees have been measured and not extrapolated.
 
-**What would change our mind.** A converged density that lowers argon's gap below about 0.15 Ry or raises r above 300. A proved C₂ more than ten times the float value, as the mesh grows with its power 3/2. A measured factor for the projectors above 10 in place of 2.5. Or an interest only in real argon: this model has no exchange and no correlation, so no width makes it an answer to that.
+**What would change our mind.** A converged density that lowers argon's gap below about 0.15 Ry or raises r above 300. A proved C₂ more than ten times the float value, as the mesh grows with its power 3/2; for argon this is settled, the ratio is 1.0000001. A measured factor for the projectors above 10 in place of 2.5. Or an interest only in real argon: this model has no exchange and no correlation, so no width makes it an answer to that.
 
 ## Sources
 
