@@ -154,7 +154,7 @@ The published fcc and hcp constants alone give the difference to about 1e-5 µRy
 | hcp, electrons ≥ | −1.4059499324 | `experiments/rhfnband/runs/hcp-21-21-13` |
 
 **D ≥ 6.230373 µRy per atom: VERIFIED. In our model hcp helium lies below fcc helium by at least 6.230373 and at most 41.750602 µRy per atom.**
-It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.
 
 The first two rows give the lower number, the last two the upper one. The second is loose because the lower end for hcp is.
 

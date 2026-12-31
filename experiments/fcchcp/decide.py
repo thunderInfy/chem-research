@@ -2,8 +2,8 @@
 
 With L <= E_fcc, E_hcp <= U (electrons, Ry per primitive cell of 1 and 2 atoms) and I in balls (ion_balls.py, Ry per atom):
     D = (L + I_fcc) - (U/2 + I_hcp)                         VERIFIED if D > 0, otherwise UNKNOWN
-From the other ends of the two crystals: hcp is lower by at most M = (U' + I_fcc) - (L'/2 + I_hcp). Fractions only; D is rounded down,
-M up. Theory: notes/ion-ion.md. This program reads the records of the runs. It does not repeat them.
+From the other ends of the two crystals: E_fcc - E_hcp per atom <= M = (U' + I_fcc) - (L'/2 + I_hcp), whatever its sign. Fractions only;
+D is rounded down, M up. Theory: notes/ion-ion.md. This program reads the records of the runs. It does not repeat them.
 
 A record is OUTPUT CERTIFICATE, for the interval of rhfnband also the file of the crystal. It is refused (exit code 2) if its text does
 not state the crystal, density, potential, kind of bound, cell, model and complete list of orbits that its place needs, or if its bytes
@@ -56,7 +56,7 @@ FCCLOWER_MODEL = ("assumes: the model above, its parameters read as exact number
                   "G = 0 dropped; states with the period of the lattice; a local pseudopotential. It is a model, not real helium")
 NUMBER = r"(-?\d+(?:\.\d+)?)"
 SCOPE = ("This is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. "
-         "Each of these can be far larger than the difference. It does not say which structure helium has.")
+         "Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.")
 
 
 @dataclass(frozen=True)
@@ -227,7 +227,12 @@ def report(records, ions):
         say(f"VERIFIED  hcp is lower than fcc in this model by at least {decimal(10**6 * least, 6, False)} micro-Ry per atom")
     else:
         say(f"UNKNOWN  these bounds do not put hcp below fcc: D >= {decimal(10**6 * least, 6, False)} micro-Ry per atom only")
-    say(f"  other side: hcp is lower by at most {decimal(10**6 * most, 6, True)} micro-Ry per atom", f"  {SCOPE}")
+    upper = f"{decimal(10**6 * most, 6, True)} micro-Ry per atom"
+    if verdict:
+        say(f"  other side: hcp is lower by at most {upper}")
+    else:                                                                  # "hcp is lower" is not known here
+        say(f"  other side: E_fcc - E_hcp <= {upper}{'; by these bounds either sign is possible' if least < 0 < most else ''}")
+    say(f"  {SCOPE}")
     return 0 if verdict else 1
 
 

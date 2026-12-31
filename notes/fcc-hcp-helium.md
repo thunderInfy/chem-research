@@ -1,7 +1,7 @@
 # fcc against hcp helium in our model, in floats
 
 > **Added 31 December 2026: what happened after the go. In our model hcp helium lies below fcc helium by at least 6.230373 µRy per atom [certified].**
-> It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+> It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.
 > "Certified" means accepted by our checkers, given their assumptions. A second model's reading of the fcc checker is still running, and nobody but its author has read the checker of the hcp end.
 >
 > - fcc, lower end, on 26³ as planned: E_fcc ≥ −1.4058228752 Ry ([fcc-lower-strip.md](fcc-lower-strip.md)).
@@ -16,7 +16,7 @@
 the ion-ion energy puts hcp 98.191 µRy higher, the electronic energy puts it 107.44 µRy lower.
 
 *What this is not.* It is a statement about reduced Hartree-Fock (no exchange, no correlation) with a local pseudopotential, fixed nuclei without zero-point motion, ideal c/a and one density
-(101.306 bohr³ per atom). Each of the effects left out can be far larger than 9 µRy. It says nothing about which structure real helium takes.
+(101.306 bohr³ per atom). Each of these may be far larger than the difference; we have no estimate for each here. It says nothing about which structure real helium takes.
 
 **Go for certified runs, by the rule fixed before the work.** Only U_hcp/2 − E_hcp/2 and E_fcc − L_fcc count. With hcp on 18×18×12 (upper end) and fcc on 26³ (lower end) their sum is about
 4.8 µRy against 9.2, for about 6.8 CPU h of the 12 allowed [estimate]. The certified ends we have cannot decide: the fcc lower end alone is 41 µRy below the energy.

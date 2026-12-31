@@ -24,6 +24,7 @@ def load(name, path):
 
 decide = load("fcchcp_decide", PROGRAM)
 FILES = {place: files for place, (_, _, files) in decide.PLACES.items()}
+CAUTION = "Each of these may be far larger than the difference; we have no estimate for each here."
 
 
 @pytest.fixture(scope="module")
@@ -72,6 +73,7 @@ def test_the_verdict_and_what_stands_next_to_it(records, ions, capsys):
     text = capsys.readouterr().out
     assert "\nVERIFIED  hcp is lower than fcc in this model by at least 6.230373 micro-Ry per atom\n" in text
     assert "lower by at most 41.750602 micro-Ry" in text and "does not say which structure helium has" in text
+    assert CAUTION in text
     for words in ("trusted, not checked here", "no exchange", "fcc-lower-strip", "explicit-trial-state", "nband-zone", "ion-ion.md"):
         assert words in text
 
@@ -82,15 +84,35 @@ def test_unknown_with_the_weaker_upper_end(records, ions, capsys):
     assert decide.report(weaker, ions) == 1
     text = capsys.readouterr().out
     assert "\nUNKNOWN  " in text and "VERIFIED" not in text
+    assert "\n  other side: E_fcc - E_hcp <= 41.750602 micro-Ry per atom; by these bounds either sign is possible\n" in text
+    assert "hcp is lower" not in text
 
 
-def test_no_verdict_at_equality_and_none_from_a_contradiction(records, ions):
+def test_the_other_side_names_no_sign_that_the_bounds_exclude(records, ions, capsys):
+    """hcp moved up until the upper end M is negative: E_fcc - E_hcp <= M still holds, and then only one sign is possible."""
+    _, most = decide.differences(records, ions)
+    moved = {**ions, "hcp": tuple(x + most + Fr(1, 10**6) for x in ions["hcp"])}
+    assert decide.report(records, moved) == 1
+    text = capsys.readouterr().out
+    assert "\n  other side: E_fcc - E_hcp <= -1.000000 micro-Ry per atom\n" in text
+    assert "either sign" not in text and "hcp is lower" not in text
+
+
+def test_no_verdict_at_equality_and_none_from_a_contradiction(records, ions, capsys):
     least, most = decide.differences(records, ions)
     moved = {**ions, "hcp": tuple(x + least for x in ions["hcp"])}
     assert decide.differences(records, moved)[0] == 0 and decide.report(records, moved) == 1
+    assert "hcp is lower" not in capsys.readouterr().out
     crossed = {**ions, "fcc": (ions["fcc"][0] + 1, ions["fcc"][1])}
     with pytest.raises(ArithmeticError):
         decide.report(records, crossed)
+
+
+@pytest.mark.parametrize("path", ["README.md", "notes/ion-ion.md", "notes/fcc-hcp-helium.md", "notes/claims.md"])
+def test_the_caution_is_the_same_sentence_everywhere(path):
+    """The effects left out are a caution without an estimate."""
+    text = (ROOT / path).read_text()
+    assert CAUTION in text and not re.search(r"can be far larger than", text)
 
 
 # --- what it refuses ----------------------------------------------------------------------------------------------------------

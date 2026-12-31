@@ -562,8 +562,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 - **Names in the code:** none; the program is the kind.
 - **Meaning:** With the ion-ion energy included, the energy per atom of the hcp helium model lies below that of the fcc helium model by at least D. Both are infima of the reduced Hartree–Fock energy over states with the period of the lattice, in the limit of the full zone.
-- **Answer:** VERIFIED with D rounded down, or UNKNOWN. It never says REFUTED. Next to it stands the other side: by how much hcp can be lower at most.
-- **What it does not say:** It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+- **Answer:** VERIFIED with D rounded down, or UNKNOWN. It never says REFUTED. Next to it stands the other side, an upper end M of E_fcc − E_hcp per atom: after VERIFIED, by how much hcp is lower at most; after UNKNOWN it holds with either sign.
+- **What it does not say:** It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.
 - **Program:** `experiments/fcchcp/decide.py`; [the result](ion-ion.md#62-the-decision)
 - **Our files:** `experiments/fcchcp/decide.py`, `experiments/fcchcp/ion_balls.py`, `src/chemcert/__init__.py`, `src/chemcert/ewald.py`, `src/chemcert/source.py`
 - **Outside packages:** `python-flint`
