@@ -10,16 +10,24 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @pytest.fixture(scope="module")
 def mutations():
+    """mutations.py with the compare.py and structure.py of its own folder. It puts that folder on sys.path only if it is not there yet, so
+    another folder with a compare.py may come first: here its folder is put first. sys.path and sys.modules are put back at once."""
+    folder, names = ROOT / "experiments/onestate", ("compare", "structure")
+    theirs = {name: sys.modules.pop(name) for name in names if name in sys.modules}
     before = list(sys.path)
-    spec = importlib.util.spec_from_file_location("onestate_mutations", ROOT / "experiments/onestate/mutations.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)                                           # puts its folder on sys.path, for compare.py
-    import structure
-    module.structure = structure
-    yield module
-    sys.path[:] = before
-    for name in "compare", "structure":                                       # common names: another test may have its own
-        sys.modules.pop(name, None)
+    sys.path.insert(0, str(folder))
+    try:
+        spec = importlib.util.spec_from_file_location("onestate_mutations", folder / "mutations.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        import structure
+        module.structure = structure
+    finally:
+        sys.path[:] = before
+        for name in names:
+            sys.modules.pop(name, None)
+        sys.modules.update(theirs)
+    return module
 
 
 def test_all_programs_give_the_energy_of_the_definition(mutations):

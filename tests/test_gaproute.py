@@ -10,13 +10,25 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from flint import arb
 
 ROOT = Path(__file__).resolve().parent.parent
+# Plain names, used by other experiments too (test_fcclower.py leaves the check.py of rhf3k in sys.modules): ours are imported here, then
+# sys.modules and sys.path are put back. difference.py is among them, so that difference.check is the module `check` of this file.
+OURS = "check", "core", "evaluator", "difference", "ion_balls"
+theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
+before = list(sys.path)
 sys.path[:0] = [str(ROOT / "experiments" / "gaproute"), str(ROOT / "experiments" / "onestate")]
-import check  # noqa: E402
-import core  # noqa: E402
-import evaluator  # noqa: E402
-from flint import arb  # noqa: E402
+try:
+    import check
+    import core
+    import difference
+    import evaluator
+finally:
+    sys.path[:] = before
+    for name in OURS:
+        sys.modules.pop(name, None)
+    sys.modules.update(theirs)
 
 pytestmark = pytest.mark.xdist_group("gaproute")
 SMALL = [c for c in ("fcc", "hcp") if (ROOT / f"tests/data/gaproute-{c}-small.xz").exists()]
@@ -480,7 +492,6 @@ RECORDS = [ROOT / f"experiments/gaproute/results/{c}.json" for c in ("fcc", "hcp
 def test_the_records_and_the_difference(capsys):
     """The records belong to the certificates and to the programs as they are now, and every interval meets the older ones. The proofs
     themselves are not repeated here: they take minutes (experiments/gaproute/difference.py --rerun)."""
-    import difference
     e = {c: difference.read(path, c) for c, path in zip(("fcc", "hcp"), RECORDS, strict=True)}
     assert difference.main(RECORDS) == 0
     text = capsys.readouterr().out
@@ -496,7 +507,6 @@ def test_the_records_and_the_difference(capsys):
     ("programs", "does not name the programs"), ("one program", "does not name the programs"), ("digest", "check.py has changed"),
     ("certificate", "another certificate"), ("crystal", "not of fcc"), ("order", "wrong order"), ("end", "decimals"), ("decimal", "decimals")])
 def test_an_edited_record_is_refused(case, message, tmp_path):
-    import difference
     r = json.loads(RECORDS[0].read_text())
     edits = {"programs": {"program_sha256": {}}, "one program": {"program_sha256": {"core.py": r["program_sha256"]["core.py"]}},
              "digest": {"program_sha256": {**r["program_sha256"], "check.py": "0" * 64}}, "certificate": {"certificate_sha256": "0" * 64},
@@ -510,7 +520,6 @@ def test_an_edited_record_is_refused(case, message, tmp_path):
 
 def test_the_rerun_is_compared_with_the_record(monkeypatch, capsys):
     """With the runs of the checker replaced: equal ends pass, an end that differs by 2^-200 does not."""
-    import difference
     e = {c: difference.read(path, c) for c, path in zip(("fcc", "hcp"), RECORDS, strict=True)}
     monkeypatch.setattr(difference, "rerun", e.get)
     assert difference.main(RECORDS, again=True) == 0
