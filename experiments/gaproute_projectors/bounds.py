@@ -6,7 +6,11 @@
 curvature()       C2 with d^2/dt^2 <f, V_nl(k + t xi) f> <= C2 |f|^2 for every k, every unit xi, every f        (Theorem 1)
 error(w, d, K)    e with |V_nl(k) - V~(k)| <= e for every k of the wedge w, Taylor degree d, waves |G| <= K      (Theorem 2)
 
-Units Ry and bohr. Every number that enters a bound is a fraction or a ball; the one float (the guess in `top_level`) is verified in balls.
+split(w, d, K)    another bound of the same kind: shells summed one by one, kept and omitted rows apart               (Theorem 2')
+lower(d)          a number that |V_nl(k) - V~(k)| exceeds at one k, whatever K is: why d = 0 to 7 are not enough       (Lemma 3)
+
+Units Ry and bohr. Every number that enters a bound is an integer, a fraction or a ball, and maxima are taken in balls. Two floats remain:
+the guess of an eigenvalue in `top_level`, which a Cholesky factorisation in balls then proves, and the CPU time.
 """
 import json
 import math
@@ -50,6 +54,14 @@ def ball(x):
 def upper(x):
     need(x.is_finite(), "not a number")
     return x.abs_upper()
+
+
+def most(values):
+    """The maximum, as a ball."""
+    out, *rest = values
+    for x in rest:
+        out = out.max(x)
+    return out
 
 
 def unit():
@@ -187,10 +199,27 @@ def norm2(power=0, factor=1, weighted=True):
     return upper(factor * factor * best)
 
 
+def farthest():
+    """The largest |k| in the wedges."""
+    return unit() * ball(max(sum(x * x for x in k) for w in WEDGES.values() for k in w)).sqrt()
+
+
+def density(l, r, y, b=0):
+    """Phi_l(y) exp(b y): the sum of |F(q)|^2 over the columns of channel l at |q|^2 = y."""
+    x = ball(r * r) * y
+    value = 32 * ball(r)**3 * (1 + 4 * (3 - x) * (3 - x) / 15) / (4 * arb.pi()) if l == 0 else 64 * ball(r)**5 / 3 * y * 3 / (4 * arb.pi())
+    return value * arb.pi()**2 * arb.pi().sqrt() * (b * y - x).exp()
+
+
+def size_of(h):
+    """>= the norm of the block h in Ry."""
+    n = len(h)
+    return largest([[arb(i == j) for j in range(n)] for i in range(n)], [[2 * ball(z) for z in row] for row in h])
+
+
 def tail(reach, weighted=True):
     """>= || the rows |G| > reach of P(k) h^(1/2) ||^2 for every k of the wedges."""
-    farthest = max(sum(x * x for x in k) for w in WEDGES.values() for k in w)
-    y = ball(reach) - unit() * ball(farthest).sqrt()
+    y = ball(reach) - farthest()
     need(y > 0, "the sphere does not contain the zone")
     y, total = y * y, arb(0)
     b = 3 / (2 * y)
@@ -199,13 +228,9 @@ def tail(reach, weighted=True):
         r2, x = ball(r * r), ball(r * r) * y
         if l == 0:
             need(x > 3 and 2 * r2 / (x - 3) < r2 - b, "the tail does not decrease yet")
-            value = 32 * ball(r)**3 * (1 + 4 * (3 - x) * (3 - x) / 15) / (4 * arb.pi())
-            size = largest([[arb(1), arb(0)], [arb(0), arb(1)]], [[2 * ball(z) for z in row] for row in h])
         else:
             need(1 / y < r2 - b, "the tail does not decrease yet")
-            value = 64 * ball(r)**5 / 3 * y * 3 / (4 * arb.pi())
-            size = 2 * ball(h[0][0])
-        total += value * arb.pi()**2 * arb.pi().sqrt() * (b * y - x).exp() * (size if weighted else 1)
+        total += density(l, r, y, b) * (size_of(h) if weighted else 1)
     # sum over G of exp(-b |G+k|^2) <= omega (pi / b)^(3/2) (1 + images) / (2 pi)^3; the omega cancels that of |P|^2
     return upper(total * (1 + images_of_b) / (8 * arb.pi() * arb.pi().sqrt() * b * b.sqrt()))
 
@@ -228,11 +253,81 @@ def error(w, d, reach):
 
 
 def worst(d, reach):
-    return max((error(w, d, reach)["e"] for w in WEDGES), key=float)
+    return most(error(w, d, reach)["e"] for w in WEDGES)
 
 
 def small_enough(d, reach, target=Fr(1, 10**8)):
     return bool(4 * BANDS * worst(d, reach) < ball(target))
+
+
+# --- Theorem 2': the shells near the sphere one by one, and kept and omitted rows apart -------------------------------------------------------
+
+def shell_counts(reach):
+    """[number of G with |G|^2 = n (2 pi / a)^2 for n = 0, 1, ... while |G| <= reach]: triples of integers of equal parity, n in integers."""
+    last = ((ball(reach) / unit())**2).floor().unique_fmpz()
+    need(last is not None, "a shell too close to the sphere")
+    last = int(last)
+    side = math.isqrt(last)
+    n = np.arange(-side, side + 1)
+    x, y, z = np.meshgrid(n, n, n, indexing="ij")
+    square = (x * x + y * y + z * z)[((x - y) % 2 == 0) & ((x - z) % 2 == 0)]
+    return [int(c) for c in np.bincount(square[square <= last], minlength=last + 1)]
+
+
+def waves(reach):
+    """Number of G with |G| <= reach."""
+    return sum(shell_counts(reach))
+
+
+def shell_tail(reach, far=32):
+    """As tail(reach): shell by shell up to `far`, and tail(far) beyond. With G and -G together, one of |G + k|, |G - k| is >= |G|."""
+    y = ball(reach) - farthest()
+    need(y > 0, "the sphere does not contain the zone")
+    for l, r, _ in CHANNELS:                                                # so density(l, r, .) decreases from there on
+        need(ball(r * r) * y * y > (5 if l == 0 else 1), "the tail does not decrease yet")
+    counts, total = shell_counts(far), arb(0)
+    for n in range(len(shell_counts(reach)), len(counts)):
+        if counts[n]:
+            G = unit() * arb(n).sqrt()
+            total += counts[n] * sum(size_of(h) * (density(l, r, (G - farthest())**2) + density(l, r, G * G)) for l, r, h in CHANNELS) / 2
+    return upper(total / omega() + tail(far))
+
+
+def split(w, d, reach):
+    """e from the norm of the 2 x 2 matrix of the block norms: kept rows a = near (2 |P| + near), between them |P| sqrt(T), omitted T."""
+    near = arb(upper(norm2(*remainder(d, unit() * ball(centre(w)[1]).sqrt())))).sqrt()
+    P2, T = arb(norm2()), arb(shell_tail(reach))
+    a = near * (2 * P2.sqrt() + near)
+    return upper((a + T + ((a - T)**2 + 4 * P2 * T).sqrt()) / 2)
+
+
+# --- Lemma 3: degrees that no sphere can save ---------------------------------------------------------------------------------------------------
+
+def lower(d):
+    """(x, y), balls: at k = 0, with the Taylor centre W / 2, |V_nl - V~| >= x if every |G| <= 8 (2 pi / a) is kept, and >= y if K_p is smaller."""
+    r, h = CHANNELS[1][1], 2 * ball(CHANNELS[1][2][0][0])
+    g = (ball(r) * unit())**2
+    C = 2 * g * h * (2 * arb.pi().sqrt() * ball(r))**3 / omega()            # the p_z part of V_nl(0) is C l l' exp(-g (N + N') / 2)
+    ff = vv = fv = arb(0)
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            for l in range(-8, 9):
+                N = i * i + j * j + l * l
+                if N > 64 or (i - j) % 2 or (i - l) % 2:
+                    continue
+                f = l * (-g * N / 2).exp()
+                # exp(-g |G + (1-t) W/2|^2 / 2) in powers of t up to d, at t = 1: q' = g (8i + 4j + 5 - 5t) q / 16
+                before, term = arb(0), l * (-g * (16 * N + 16 * i + 8 * j + 5) / 32).exp()
+                v = term
+                for t in range(d):
+                    before, term = term, g / (16 * (t + 1)) * ((8 * i + 4 * j + 5) * term - 5 * before)
+                    v += term
+                ff, vv, fv = ff + f * f, vv + v * v, fv + f * v
+    return C * (ff * vv - fv * fv).sqrt(), 64 * C * (-64 * g).exp()
+
+
+def excluded(d, target=Fr(1, 10**8)):
+    return all(bool(4 * BANDS * x > ball(target)) for x in lower(d))
 
 
 # --- the tables -------------------------------------------------------------------------------------------------------------------------------
@@ -255,39 +350,37 @@ def points(m):
     return len(seen)
 
 
-def waves(reach):
-    """Number of G with |G| <= reach."""
-    most = float((ball(reach) / unit())**2)                                  # a count for the tables, in floats
-    n = np.arange(-int(most**0.5) - 1, int(most**0.5) + 2)
-    x, y, z = np.meshgrid(n, n, n, indexing="ij")
-    return int(((x * x + y * y + z * z <= most) & ((x - y) % 2 == 0) & ((x - z) % 2 == 0)).sum())
-
-
-def digits(x, n=4):
-    """A decimal >= x, with n digits."""
-    x = Fr(int((q := arb(x).abs_upper().fmpq()).p), int(q.q))
-    if x == 0:
+def digits(x, n=4, down=False):
+    """A decimal >= |x| with n digits, or <= |x| if down: the exact ceiling or floor, written from the integer."""
+    q = (arb(x).abs_lower() if down else arb(x).abs_upper()).fmpq()
+    p, q = int(q.p), int(q.q)
+    if p == 0:
         return "0"
-    e = math.floor(math.log10(x)) - n + 1
-    return f"{float(math.ceil(x / Fr(10)**e) * Fr(10)**e):.{n - 1}e}"
+    e = len(str(p)) - len(str(q)) - n + 1                                    # or one less
+    if Fr(p, q) < Fr(10)**(e + n - 1):
+        e -= 1
+    x = Fr(p, q) / Fr(10)**e
+    m = math.floor(x) if down else math.ceil(x)
+    if m == 10**n:
+        m, e = m // 10, e + 1
+    return f"{str(m)[0]}.{str(m)[1:]}e{e + n - 1:+03d}"
 
 
 def tables():
     C2 = curvature()
     norm = [arb(norm2(j, 1, False)).sqrt() for j in range(3)]
-    size = max(largest([[arb(i == j) for j in range(len(h))] for i in range(len(h))], [[2 * ball(x) for x in row] for row in h])
-               for _, _, h in CHANNELS)
+    size = most(size_of(h) for _, _, h in CHANNELS)
     out = {"C2": digits(ball(C2), 8), "C2 by the formula with three norms": digits(size * (2 * norm[2] * norm[0] + 2 * norm[1] * norm[1])),
            "norm of h": digits(size), "norms of P, P', P''": [digits(x) for x in norm], "norm of P h^(1/2)": digits(arb(norm2()).sqrt()),
            "images (sigma)": digits(images()),
-           "mesh": [{"m": m, "cells": 3 * m**3, "points": points(m), "L": digits(max((chord(w, m) for w in WEDGES), key=float)),
-                     "loss (1 + C2/2) L": digits((1 + ball(C2) / 2) * max((chord(w, m) for w in WEDGES), key=float))} for m in range(1, 7)],
+           "mesh": [{"m": m, "cells": 3 * m**3, "points": points(m), "L": digits(most(chord(w, m) for w in WEDGES)),
+                     "loss (1 + C2/2) L": digits((1 + ball(C2) / 2) * most(chord(w, m) for w in WEDGES))} for m in range(1, 7)],
            "distance from the centre": {w: digits(unit() * ball(centre(w)[1]).sqrt()) for w in WEDGES}}
     rows = []
     for d in range(4, 13):
         e = {w: error(w, d, 32) for w in WEDGES}
-        big = max(e, key=lambda w: float(e[w]["e"]))
-        rows.append({"d": d, "e": {w: digits(e[w]["e"]) for w in WEDGES}, "e_P": digits(e[big]["e_P"]), "4 n e": digits(16 * e[big]["e"])})
+        rows.append({"d": d, "e": {w: digits(e[w]["e"]) for w in WEDGES}, "e_P": digits(most(x["e_P"] for x in e.values())),
+                     "4 n e": digits(16 * most(x["e"] for x in e.values()))})
     out["Taylor, |G| <= 32"] = rows
     out["tail of P h^(1/2)"] = {str(r): digits(arb(tail(r)).sqrt()) for r in (20, 22, 24, 26, 28, 32)}
     d = next(d for d in range(4, 20) if small_enough(d, 40))
@@ -296,6 +389,14 @@ def tables():
     for n in (d, d + 1, d + 2):
         r = next(r for r in range(18, 41) if small_enough(n, r))
         out["smallest whole sphere"].append({"d": n, "K_p": r, "waves": waves(r), "4 n e": digits(16 * worst(n, r))})
+    out["other spheres"] = [{"d": n, "K_p": str(r), "waves": waves(r), "4 n e": digits(16 * worst(n, r))} for n, r in ((8, Fr("23.6")), (9, 28))]
+    # below: added after the reading (reading.md)
+    out["Theorem 2', shells summed to 32"] = [{"d": n, "K_p": 25, "waves": waves(25), "4 n e": digits(16 * most(split(w, n, 25) for w in WEDGES))}
+                                             for n in (8, 9)]
+    low = [lower(n) for n in range(8)]
+    out["4 n |V_nl - V~| at k = 0 is at least"] = {"K_p >= 8 (2 pi / a)": {n: digits(16 * x[0], down=True) for n, x in enumerate(low)},
+                                                   "K_p smaller, every d": digits(16 * low[0][1], down=True)}
+    out["degrees excluded"] = [n for n in range(9) if excluded(n)]
     return out
 
 
