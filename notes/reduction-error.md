@@ -165,4 +165,100 @@ for each case. It does not make the two older certificates again: it reads their
 
 - It is about this rule, this mixture and these three starting points. Nothing is shown for a temperature or pressure between or beyond them.
 - A delay is the time to T0 + 400 K here. Another definition of the delay may give another d.
-- It does not say which of the 120 reactions cause the change.
+- The certificates do not say which of the 120 reactions cause the change. Section 5 looks for them in floats, without proof.
+
+## 5. Which reactions cause the change: floats, made after the certificates
+
+This section was made after sections 1 to 4, with the verdicts known. All its numbers are floats from Cantera 3.2.0. They prove nothing and give no verdict.
+They come from [left_out.py](../experiments/vign1/left_out.py) and are all in [left_out.json](../experiments/vign1/left_out.json), also those of the reactions not shown here.
+A reaction has its number in `grimech30.dat`, counted from 1, because some equations occur twice. The three columns of numbers are always cases 1, 2 and 3.
+Every shift is a change of the delay divided by the delay of the full mechanism.
+
+**In short.** One reaction causes almost all of d: number 312, `C2H5 + CH3 (+M) <=> C3H8 (+M)`. Leaving out this one alone gives d to within 0.5 %. With it put back, |d| is below 1e-3 in all three cases.
+
+**Noise.** At rtol 1e-14 and atol 1e-24 we get the six Cantera delays of section 3 again. The numbers below use rtol 1e-10 and atol 1e-18. We computed 53 shifts, the largest ones and
+a sample of the rest, also at rtol 1e-12 and atol 1e-20. They changed by at most 1.4e-10. Shifts below this are noise in all three cases for 43 of the 120 left out of the full
+mechanism and for 98 of the 120 put back into the reduced one. We do not rank those; their order in the results file means nothing.
+
+**Two groups.** d with only one group left out:
+
+| Left out | 1 | 2 | 3 |
+|---|---|---|---|
+| the 106 that change a species with N | -3.380e-06 | -9.069e-07 | -2.152e-06 |
+| the 14 that change C3H7 or C3H8 | -1.606e-03 | -3.646e-03 | -4.216e-04 |
+| sum of these two | -1.609e-03 | -3.647e-03 | -4.238e-04 |
+| all 120, d | -1.609e-03 | -3.647e-03 | -4.237e-04 |
+| d minus the sum | +1.365e-08 | -2.490e-08 | +1.337e-08 |
+
+The two groups add up to d. The N reactions contribute almost nothing.
+
+**One at a time.** Each of the 120 reactions was left out of the full mechanism alone, and put back into the reduced mechanism alone. The table has every
+reaction with a shift above 5e-6 in some case.
+
+| Number | Reaction | out of the full: 1 | 2 | 3 | put back: 1 | 2 | 3 |
+|---|---|---|---|---|---|---|---|
+| 312 | `C2H5 + CH3 (+M) <=> C3H8 (+M)` | -1.602e-03 | -3.640e-03 | -4.241e-04 | +1.439e-03 | +3.360e-03 | +3.428e-04 |
+| 321 | `C3H7 + H <=> C2H5 + CH3` | -3.367e-07 | -8.410e-07 | +7.533e-06 | +8.897e-06 | +9.322e-06 | +3.822e-05 |
+| 325 | `C3H7 + CH3 <=> 2 C2H5` | -2.355e-06 | -2.487e-06 | -3.495e-06 | +3.330e-06 | +5.758e-06 | +7.290e-06 |
+| 184 | `N2O + OH <=> HO2 + N2` | -2.661e-06 | -5.851e-06 | -2.453e-06 | +2.680e-06 | +5.879e-06 | +2.533e-06 |
+| 318 | `C2H4 + CH3 (+M) <=> C3H7 (+M)` | -5.838e-05 | -1.695e-04 | +1.526e-05 | +6.704e-08 | +3.503e-07 | +7.256e-08 |
+| 206 | `NNH + O2 <=> HO2 + N2` | -5.733e-07 | +6.831e-06 | -1.332e-06 | +1.131e-08 | +1.582e-08 | +2.053e-07 |
+| 313 | `C3H8 + O <=> C3H7 + OH` | -9.154e-06 | -1.357e-05 | -4.038e-06 | +0.000e+00 | +0.000e+00 | +0.000e+00 |
+| 314 | `C3H8 + H <=> C3H7 + H2` | -8.446e-05 | -1.469e-04 | -4.531e-05 | +0.000e+00 | +0.000e+00 | +0.000e+00 |
+| 315 | `C3H8 + OH <=> C3H7 + H2O` | -3.713e-05 | -6.053e-05 | -1.537e-05 | +0.000e+00 | +0.000e+00 | +0.000e+00 |
+| 317 | `C3H8 + CH3 <=> C3H7 + CH4` | -5.412e-06 | -5.225e-06 | -2.417e-06 | +0.000e+00 | +0.000e+00 | +0.000e+00 |
+
+The single shifts do not add up exactly. If they did, those of the first kind would give d, and those of the second kind -d:
+
+| Kind | sum: 1 | 2 | 3 | what is missing: 1 | 2 | 3 |
+|---|---|---|---|---|---|---|
+| left out of the full | -1.801e-03 | -4.030e-03 | -4.723e-04 | +1.922e-04 | +3.833e-04 | +4.861e-05 |
+| put back | +1.454e-03 | +3.383e-03 | +3.937e-04 | +1.548e-04 | +2.639e-04 | +3.002e-05 |
+
+So the first kind adds up to 10 to 12 % more than d. The second kind misses 7 to 10 % of -d.
+
+**Repair.** We put reactions back in the order of their largest shift when put back, until |d| <= 1e-3 in all three cases. One step is enough:
+
+| Put back | d: 1 | 2 | 3 |
+|---|---|---|---|
+| none | -1.609e-03 | -3.647e-03 | -4.237e-04 |
+| 312 | -1.701e-04 | -2.870e-04 | -8.097e-05 |
+
+This leaves 206 reactions. No other single reaction of the 120 is enough, and with none the limit fails. So one is the smallest number, as far as floats can show it.
+
+**Rules that the checker accepts.** `check.py` can leave out reactions only by a rule on the atoms of the species that change. `{"N": 1}` leaves out every reaction that changes a species
+with at least one N; with two entries, either is enough. We tried every such rule in N, C, H and O that leaves out only reactions among the 120. They give eight different sets:
+
+| Rule | Left out | d: 1 | 2 | 3 | Limit met in all three |
+|---|---|---|---|---|---|
+| `{"H": 8}` | 8 | -1.602e-03 | -3.640e-03 | -4.240e-04 | no |
+| `{"C": 3}` | 14 | -1.606e-03 | -3.646e-03 | -4.216e-04 | no |
+| `{"N": 2}` | 32 | -3.380e-06 | -9.069e-07 | -2.152e-06 | yes |
+| `{"N": 2, "H": 8}` | 40 | -1.605e-03 | -3.641e-03 | -4.262e-04 | no |
+| `{"N": 2, "C": 3}` | 46 | -1.609e-03 | -3.647e-03 | -4.237e-04 | no |
+| `{"N": 1}` | 106 | -3.380e-06 | -9.069e-07 | -2.152e-06 | yes |
+| `{"N": 1, "H": 8}` | 114 | -1.605e-03 | -3.641e-03 | -4.262e-04 | no |
+| `{"N": 1, "C": 3}` | 120 | -1.609e-03 | -3.647e-03 | -4.237e-04 | no |
+
+So the N rule alone, which keeps 219 reactions, meets the limit in all three cases, and `check.py` would accept it unchanged. We have made no certificate for it. No rule of this
+form puts back 312 alone. Rules that leave out reactions beyond the 120 were not tried.
+
+**Why 312.** Measured, up to half of the full delay, where the two runs still have the same temperature within 0.02 K. The amounts are net, in mol per mol of CH4 at the start.
+Reaction 74 is `C2H4 + H (+M) <=> C2H5 (+M)`, which runs backward here, and 175 is `C2H5 + O2 <=> C2H4 + HO2`. "Share" is the part of all C2H5 made that 312 consumes in the full
+mechanism, up to 0.5 and up to 0.9 of the full delay.
+
+| Case | consumed by 312, full | more by 74, reduced | more by 175, reduced | Share to 0.5 | Share to 0.9 | d |
+|---|---|---|---|---|---|---|
+| 1 | 1.42e-06 | 1.19e-06 | 6.93e-07 | 0.27 % | 0.55 % | -1.609e-03 |
+| 2 | 4.00e-06 | 2.35e-06 | 2.86e-06 | 0.66 % | 1.26 % | -3.647e-03 |
+| 3 | 1.14e-06 | 1.17e-06 | 2.71e-07 | 0.10 % | 0.20 % | -4.237e-04 |
+
+- Measured: 312 consumes C2H5 and CH3 in the full mechanism. Without it, more C2H5 goes through 74 and 175, by 26 to 33 % more than 312 took. Both make C2H4, 74 with an H atom and 175 with HO2.
+  The share is largest in case 2 and smallest in case 3, in the same order as |d|.
+- Interpretation: 312 joins two radicals into a stable molecule and so slows the ignition. Without it the C2H5 gives H and HO2, which keep the chain going, and the mixture ignites earlier.
+  We did not test whether the lost C2H5 or the lost CH3 matters more, nor what the extra H and HO2 do on their own.
+- Measured: reactions 313, 314, 315 and 317, which consume C3H8, shift the delay when left out of the full mechanism. Put back alone, they and 316 change nothing at all. The reason is simple: each of
+  them needs C3H7 or C3H8 to start, and in the reduced mechanism neither is ever made. So these shifts belong to what 312 starts, and this is a reason why the single shifts do not add up.
+- Not explained: the sign of 318 in case 3, the shifts of 321 and 325 when put back, and 206. The largest shift of any N reaction is at most 6.8e-06.
+
+**What was not done.** Only these three cases, one definition of the delay, and one integrator. No pairs of reactions were tried except through the groups and rules above.
