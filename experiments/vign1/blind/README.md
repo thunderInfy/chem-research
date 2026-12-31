@@ -23,3 +23,28 @@ Its copy of the text had other section numbers: what it calls 1.8 is section 1.9
 **What it is not.** It is no second checker. Its delays are floats with error estimates, not proofs. The mechanism files, the constants and the meaning of the model are the same as ours. Both sides were written by language models.
 
 `tests/test_vign1_blind.py` compares the file with the two notes. What the agreement shows and what it does not is in `notes/validated-ignition.md`, "A blind recomputation".
+
+# A reading of the family proof and its checker
+
+`family_reading.json` is the report of a language model that read the proof for a family of mechanisms and its checker. It is unchanged. It is not a blind recomputation: the reader had our proof, our code and one of our certificates in front of it.
+
+    sha256  9a4788e1fb292ac52ba37ec539a578cc7ae32d29a1ebe001844cb751af82451e
+
+**The task.** Read the proof in `notes/ignition-family.md`, for both kinds of certificate, and the program `check_family.py`, and look for errors and for a way to a false interval.
+
+**What it saw.** From commit 4206587: `notes/ignition-family.md`, `notes/validated-ignition.md`, `notes/ignition-model.md`; `check_family.py`, `family.py`, `check.py`, `check_frame.py` and `reactor.py` of `experiments/vign1`; `outward.py` and `source.py` of `src/chemcert`. The hydrogen certificate for δ = 1e-6, which is not in the repository; its digest is in section 8 of the first note. `family_reading.json.clean.json` lists all files with their SHA-256.
+
+**What it did not see.** python-flint, the other modules of `chemcert`, the mechanism and thermo files, the search, the tests, the other certificates. Web search was off. The machine itself was not cut off from the network.
+
+| | |
+|---|---|
+| Engine | Codex CLI, `codex-cli 0.177.3` |
+| Model | `gpt-6.3-astra` |
+| Reasoning effort | high |
+| Finished | 2026-12-31, 05:35 UTC |
+
+**In the file.** `proof_componentwise`, `proof_frame`, `code`: its verdict on each, "correct" for all three. `findings`: five remarks, all with the severity "wording". `cases_tried`: the steps of the proofs and the code it went through, and what it computed, namely conditions of the certificate in fractions, and small made-up systems with replacements for python-flint and the missing modules. `not_checked`: what it left out.
+
+**What came of it.** Findings 1 to 4 were right and are corrected, in the two notes and in the text that `check_family.py` prints. Following a remark under `not_checked`, `check_family.py` now decides whether δ > 0 on the exact fraction and not on a ball. Finding 5, a file name with a line break can add an output line that starts with VERIFIED, is right and still open. The reader has not seen these changes.
+
+**What it is not.** It verified no certificate: it did not run the production checker. `check_frame.py` does not check δ, so for the moving frame only the proof was read; there is no program for a family there. A language model's reading is not a proof check by a person.
