@@ -1,0 +1,163 @@
+{
+  "team": "founders",
+  "worker": "c0288",
+  "engine": "codex",
+  "staged_at": "2026-12-31T05:29:12Z",
+  "repo_main": "42065870e91d4fe374b2da1e46d2241a1bd20b42",
+  "files": [
+    {
+      "from": "main@42065870e91d:notes/ignition-family.md",
+      "path": "/work/notes/ignition-family.md",
+      "sha256": "29fd645083205ae4c9ae2b3542eca9e2a22cfb4e4c8b5d567a605672b94742e4"
+    },
+    {
+      "from": "main@42065870e91d:notes/validated-ignition.md",
+      "path": "/work/notes/validated-ignition.md",
+      "sha256": "bf43b45a1dc485f351e4c55891a43cb8d8e49c49ffcb0b6a5f26e71491c141f0"
+    },
+    {
+      "from": "main@42065870e91d:notes/ignition-model.md",
+      "path": "/work/notes/ignition-model.md",
+      "sha256": "3b4ade6e2116c27ca438e370bbaaead0b93bf4ab473beeba8f4f0c2419e9aaab"
+    },
+    {
+      "from": "main@42065870e91d:experiments/vign1/check_family.py",
+      "path": "/work/experiments/vign1/check_family.py",
+      "sha256": "3b3d0489198c647e2f5e18df2f154cf98a9fb4f9a62bb3eb78cf6b22e8b1d5ed"
+    },
+    {
+      "from": "main@42065870e91d:experiments/vign1/family.py",
+      "path": "/work/experiments/vign1/family.py",
+      "sha256": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a"
+    },
+    {
+      "from": "main@42065870e91d:experiments/vign1/check.py",
+      "path": "/work/experiments/vign1/check.py",
+      "sha256": "942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba"
+    },
+    {
+      "from": "main@42065870e91d:experiments/vign1/check_frame.py",
+      "path": "/work/experiments/vign1/check_frame.py",
+      "sha256": "516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1"
+    },
+    {
+      "from": "main@42065870e91d:experiments/vign1/reactor.py",
+      "path": "/work/experiments/vign1/reactor.py",
+      "sha256": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac"
+    },
+    {
+      "from": "main@42065870e91d:src/chemcert/outward.py",
+      "path": "/work/src/chemcert/outward.py",
+      "sha256": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0"
+    },
+    {
+      "from": "main@42065870e91d:src/chemcert/source.py",
+      "path": "/work/src/chemcert/source.py",
+      "sha256": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e"
+    },
+    {
+      "from": "local:c0276-h2-1e-6.json",
+      "path": "/work/c0276-h2-1e-6.json",
+      "sha256": "10f02c65c3267f397f0177ed03c570b0de22a6ec346a8eec3fbfe6536e0c1ca1"
+    }
+  ],
+  "output": "report.json",
+  "save_as": "experiments/vign1/blind/family_reading.json",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "cadfc946-36dd-485f-84a9-be2df2219ecc",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2026-12-31T05:29:14Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0288/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0288/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "cadfc946-36dd-485f-84a9-be2df2219ecc",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "235abdfae370825aefba660cf7c402c3d852d96f67c12b27a8a230e70a3fa001",
+  "prompt_sha256": "d18e8810cbc1cbb410306f156e6ba46d314cda1cdeaaa7e55608ab8f3c2c668f",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2026-12-31T05:35:45Z",
+  "session_ok": true,
+  "tool_calls": 23,
+  "tool_calls_naming_outside_paths": 1,
+  "session_log": "c0288.jsonl",
+  "output_sha256": "9a4788e1fb292ac52ba37ec539a578cc7ae32d29a1ebe001844cb751af82451e"
+}
