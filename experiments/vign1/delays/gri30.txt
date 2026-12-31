@@ -1,0 +1,7 @@
+VERIFIED: from 1500 K, 101325 Pa, {'CH4': '1', 'O2': '2', 'N2': '7.52'}, T first reaches T0 + 400 K in
+  [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s
+  Quoted from notes/validated-ignition.md, "One methane mixture with GRI-Mech 3.0", in the form that check_frame.py prints. This is not
+  the output of a run. The ends are the decimals of the note, which are rounded outward; the interval of the certificate lies inside.
+  Certificate gri30.json, SHA-256 c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205
+  Mechanism grimech30.dat, SHA-256 a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763
+  Thermo thermo30.dat, SHA-256 8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc

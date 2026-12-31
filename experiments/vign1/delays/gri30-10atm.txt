@@ -1,0 +1,8 @@
+VERIFIED: from 1500 K, 1013250 Pa, {'CH4': '1', 'O2': '2', 'N2': '7.52'}, T first reaches T0 + 400 K in
+  [109117048221564127171294819/633825300114114700748351602688, 109117048221564127171327639/633825300114114700748351602688] s, that is
+  [1.72156346870215747409058e-04, 1.72156346870215747409111e-04] s, width 5.30e-26 s
+  Quoted from notes/validated-ignition.md, "A second methane case, at 10 atm: the result", with the three files added in the form that
+  check_frame.py prints. This is not the whole output of the run.
+  Certificate gri30-10atm.json, SHA-256 392dfca3c0a79a334ac9c6edc24bf91af6added38955d7841043f35a753b2a48
+  Mechanism grimech30.dat, SHA-256 a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763
+  Thermo thermo30.dat, SHA-256 8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc
