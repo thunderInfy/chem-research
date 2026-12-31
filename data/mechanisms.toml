@@ -378,11 +378,11 @@ explicit_reverse = true
 n_rev_lines = 3726
 n_rev_zero = 658
 n_reverse_pairs = 0
-n_no_transport = 28
+n_no_transport = 27
 licence = "none stated"
 redistributable = "unclear"
 retrieved = 2026-12-27
-notes = "Of the REV lines, 658 have A = 0 (reverse switched off), leaving 3068 with an independent reverse rate. The species list names 4 species twice and 77 of its species have more than one thermo entry. 28 species have no entry in the transport file linked from the same page, so collision limits need a fallback for them."
+notes = "Of the REV lines, 658 have A = 0 (reverse switched off), leaving 3068 with an independent reverse rate. The species list names 4 species twice and 77 of its species have more than one thermo entry. 27 species have no entry in the transport file linked from the same page, and the only line for IC5H7O there (line 1713) is cut short and cannot be read, so collision limits need a fallback for these 28."
 
 [[mechanism.files]]
 url = "https://combustion.llnl.gov/sites/combustion/files/ic8_ver3_mech.txt"
