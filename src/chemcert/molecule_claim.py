@@ -5,7 +5,7 @@ the same run: VERIFIED, REFUTED or UNKNOWN.
 
 prints the report and exits with code 0. If there is no verdict, the reason goes to stderr, and the code is 2 if the claim cannot be used and
 3 if our side is broken. The claim is a JSON file; notes/molecule-claims.md describes its fields. The interval is computed here, by the checker
-in chemcert/twoel from the certificate beside it. That takes a second or two for an atom, 7 to 15 s for H2 and 33 to 39 s of
+in chemcert/twoel from the certificate beside it. That takes a second or two for an atom, about 20 s for H2 and 33 to 39 s of
 processor time for HeH+, which was about a minute on a shared machine. The reaction needs two certificates, for HeH+ and for He. All decisions
 use fractions.
 Trusted: this file, claim.py, outward.py (for the printed decimals), source.py, python-flint, and the checker of the system with its proof:
@@ -93,7 +93,7 @@ MODELS = {
     "He": System(he_check, "he-2.json", (("Z", Fraction(2)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 2"),
     "Li+": System(he_check, "he-3.json", (("Z", Fraction(3)),), {TOTAL: Quantity(ATOM)}, DISSOCIATION, "two electrons, one nucleus of charge 3"),
     "H2": System(
-        h2_check, "h2-R1.4.json", (("R", Fraction(7, 5)),),
+        h2_check, "h2-depth-R1.4.json", (("R", Fraction(7, 5)),),
         {TOTAL: Quantity(MOLECULE),
          BINDING: Quantity(MOLECULE, binding, notes=(
              "binding energy D = 2 E(H) - E, with E(H) = -1/2 Ha exactly in this model; positive if the molecule is bound at this R",
@@ -199,7 +199,7 @@ def prove(names):
     read, known = [read_certificate(name) for name in names], []
     for name, (certificate, sha256) in zip(names, read):
         interval = MODELS[name].checker.interval(certificate)
-        if interval is None:
+        if interval is None or None in interval:
             raise Broken(f"our certificate {MODELS[name].certificate} proves no interval")
         known.append(Known(interval, sha256))
     return tuple(known)

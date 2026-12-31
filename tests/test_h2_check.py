@@ -365,6 +365,21 @@ def test_certificate():
     assert (e0, rho) == ("-1.8542527705", "-1.0699835281")
 
 
+def test_certificate_of_the_headline():
+    """The same for the certificate of 138 functions. E, tau and the bound from experiments/h2_vectors_blind/reading.md, where a language model
+    computed them from the vector with its own programs."""
+    done = subprocess.run([sys.executable, str(DIR / "h2_check.py"), str(DIR / "certificates" / "h2-depth-R1.4.json")], capture_output=True, text=True)
+    assert done.returncode == 0 and done.stderr == ""
+    (lower, upper), (e0, rho), (_, norm, E, tau) = parse(done.stdout)
+    assert (lower, upper) == ("-1.174517191", "-1.174475425") and "from 138 functions" in done.stdout
+    assert Fraction("-1.174714099") < Fraction(lower) < LITERATURE < Fraction(upper) < Fraction("-1.174473699")
+    assert Fraction(E[0]) <= Fraction("-1.174475425614180793776493890618") <= Fraction(E[1])
+    assert Fraction(tau[0]) <= Fraction("0.00000556488045283067454") <= Fraction(tau[1])
+    assert Fraction(norm[0]) <= Fraction("10.149036488748157954859382027932") <= Fraction(norm[1])
+    assert 0 < Fraction("-1.174517190540799353") - Fraction(lower) < Fraction(1, 10**9)
+    assert (e0, rho) == ("-1.8542527954", "-1.0699835406")
+
+
 def nine(**changes):
     vector = json.loads((EXPERIMENTS / "vectors" / "h2-omega2.json").read_text())
     terms = {tuple(k): int(Fraction(c) * 10**12) for k, c in zip(vector["terms"], vector["coefficients"])}

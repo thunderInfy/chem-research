@@ -19,7 +19,7 @@ from chemcert import molecule_claim as mc
 from chemcert.source import Source
 
 ROOT = Path(__file__).resolve().parents[1]
-INTERVALS = {"He": ("-2.903759580", "-2.903724105"), "Li+": ("-7.279935371", "-7.279913170"), "H2": ("-1.174714099", "-1.174473699"),
+INTERVALS = {"He": ("-2.903759580", "-2.903724105"), "Li+": ("-7.279935371", "-7.279913170"), "H2": ("-1.174517191", "-1.174475425"),
              "HeH+": ("-2.979001498", "-2.978704196")}
 STATED_REACTION = "-0.075277393", "-0.074944616"
 DISTANCES = {"H2": "7/5", "HeH+": "73/50"}
@@ -100,7 +100,7 @@ def test_the_interval_in_each_unit(system, quantity, unit):
     lower, upper = map(Fraction, INTERVALS[system])
     if quantity == mc.BINDING:
         lower, upper = -1 - upper, -1 - lower
-        assert (lower, upper) == (Fraction("0.174473699"), Fraction("0.174714099"))
+        assert (lower, upper) == (Fraction("0.174475425"), Fraction("0.174517191"))
     if quantity == mc.REACTION:
         low, high = map(Fraction, INTERVALS["He"])
         lower, upper = lower - high, upper - low
@@ -112,7 +112,7 @@ def test_the_interval_in_each_unit(system, quantity, unit):
 def test_the_binding_energy_is_positive_and_its_ends_swap(stated):
     code, text = ask(claim("H2", mc.BINDING, "0.1746", "0.0002"))
     assert (code, verdict(text)) == (0, "VERIFIED")
-    assert "so D is in [0.174473699, 0.174714099] Ha" in text and "our interval for the claimed energy: [0.1744736990, 0.1747140990] Ha" in text
+    assert "so D is in [0.174475425, 0.174517191] Ha" in text and "our interval for the claimed energy: [0.1744754250, 0.1745171910] Ha" in text
     code, text = ask(claim("H2", mc.BINDING, "-0.1746", "0.0002"))
     assert (code, verdict(text)) == (0, "REFUTED")
 
@@ -163,6 +163,25 @@ def test_published_values(stated, system, energy, others):
         assert (code, verdict(text)) == (0, word)
     code, text = ask(claim(system, energy=exact(Fraction(energy) + Fraction("0.01")), tolerance="0.001", **others))
     assert (code, verdict(text)) == (0, "REFUTED")
+
+
+# The certificate of 78 functions, h2-R1.4.json, gives a wider interval, which this program used before. Its verdict comes first.
+@pytest.mark.parametrize("quantity, energy, tolerance, unit, before, now", [
+    (mc.TOTAL, "-1.1745", "0.0001", "Ha", "UNKNOWN", "VERIFIED"), (mc.BINDING, "0.1745", "0.0001", "Ha", "UNKNOWN", "VERIFIED"),
+    (mc.BINDING, "4.7477", "0.005", "eV", "UNKNOWN", "VERIFIED"),
+    (mc.TOTAL, "-1.1746", "0.00005", "Ha", "UNKNOWN", "REFUTED"), (mc.TOTAL, "-1.17447", "0.000005", "Ha", "UNKNOWN", "REFUTED"),
+    (mc.BINDING, "0.1746", "0.00005", "Ha", "UNKNOWN", "REFUTED"), (mc.BINDING, "4.751", "0.001", "eV", "UNKNOWN", "REFUTED"),
+    (mc.TOTAL, "-1.1744757142", "0.000001", "Ha", "UNKNOWN", "UNKNOWN"), (mc.BINDING, "4.7477", "0.01", "eV", "VERIFIED", "VERIFIED")])
+def test_the_narrower_interval_of_h2_decides_more(monkeypatch, quantity, energy, tolerance, unit, before, now):
+    asked = claim("H2", quantity, energy, tolerance, unit)
+    wide = mc.Known((Fraction("-1.174714099"), Fraction("-1.174473699")), "0" * 64)
+    assert wide.interval[0] < KNOWN["H2"].interval[0] < KNOWN["H2"].interval[1] < wide.interval[1]
+    for found, word in ((wide, before), (KNOWN["H2"], now)):
+        monkeypatch.setattr(mc, "prove", lambda systems, found=found: (found,))
+        assert verdict(ask(asked)[1]) == word
+    sims_hagstrom = Fraction("-1.174475714220")
+    exact_value = {mc.TOTAL: sims_hagstrom, mc.BINDING: -1 - sims_hagstrom}[quantity] * {"Ha": 1, "eV": Fraction("27.211386245981")}[unit]
+    assert (abs(exact_value - Fraction(energy)) <= Fraction(tolerance)) == (now != "REFUTED")     # a published value agrees with the verdict
 
 
 @EACH
@@ -441,7 +460,8 @@ def test_every_system_is_asked():
 
 
 @pytest.mark.parametrize("name, other, text", [("He", "he-3.json", "has Z = 3, and He needs 2"), ("Li+", "he-2.json", "has Z = 2, and Li+ needs 3"),
-                                               ("H2", "he-2.json", "is refused"), ("He", "h2-R1.4.json", "is refused"),
+                                               ("H2", "he-2.json", "is refused"), ("H2", "h2-depth-R1.2.json", "has R = 6/5, and H2 needs 7/5"),
+                                               ("He", "h2-R1.4.json", "is refused"),
                                                *(("HeH+", other, "certificate hehp-R1.46.json is refused") for other in ("he-2.json", "h2-R1.4.json", "heh2plus-R1.46.json")),
                                                ("He", "hehp-R1.46.json", "is refused"), ("H2", "hehp-R1.46.json", "is refused")])
 def test_the_certificate_of_another_system(folder, no_interval, name, other, text):
@@ -451,7 +471,7 @@ def test_the_certificate_of_another_system(folder, no_interval, name, other, tex
 
 
 def test_the_certificate_of_another_distance(monkeypatch):
-    """We have no H2 certificate for another R, so the reader changes it."""
+    """As above, but the reader changes the distance."""
     read = mc.h2_check.read
     monkeypatch.setattr(mc.h2_check, "read", lambda data: (Fraction(2), *read(data)[1:]))
     with pytest.raises(shared.Broken, match="has R = 2, and H2 needs 7/5"):
@@ -515,9 +535,10 @@ def test_a_missing_or_damaged_certificate(folder, no_interval, name):
 
 @pytest.mark.parametrize("name", MODELS)
 def test_no_interval_is_never_unknown(monkeypatch, name):
-    monkeypatch.setattr(mc.MODELS[name].checker, "interval", lambda certificate: None)
-    with pytest.raises(shared.Broken, match="proves no interval"):
-        ask(ASKED[name])
+    for nothing in (None, (Fraction(-3), None)):         # the second one: h2_check for a repulsion s/r12 with s < 1
+        monkeypatch.setattr(mc.MODELS[name].checker, "interval", lambda certificate, nothing=nothing: nothing)
+        with pytest.raises(shared.Broken, match="proves no interval"):
+            ask(ASKED[name])
 
 
 # The command

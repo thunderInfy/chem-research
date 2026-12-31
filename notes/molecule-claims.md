@@ -4,11 +4,14 @@
 answers VERIFIED, REFUTED or UNKNOWN. It runs our checker on the certificate in the package each time and uses the interval that this run proves, not a stored one. The proofs
 are in [two-electron-helium.md](two-electron-helium.md), [h2-exact.md](h2-exact.md) and [hehp-exact.md](hehp-exact.md). For crystals there is [another command](energy-claims.md).
 
+2026-12-31. For H2 the program now reads the certificate `h2-depth-R1.4.json` (138 functions). Before, it read `h2-R1.4.json` (78 functions), with the interval [−1.174714099, −1.174473699] Ha. The new interval lies
+inside the old one, so VERIFIED and REFUTED stay as they were. Some claims that got UNKNOWN are now decided. For example, a total energy of −1.1745 ± 0.0001 Ha is VERIFIED, and −1.1746 ± 0.00005 Ha is REFUTED.
+
 | system | total energy, Ha | half the width, mHa |
 |---|---|---|
 | He | [−2.903759580, −2.903724105] | 0.0177375 |
 | Li+ | [−7.279935371, −7.279913170] | 0.0111005 |
-| H2 at R = 7/5 bohr | [−1.174714099, −1.174473699] | 0.1202 |
+| H2 at R = 7/5 bohr | [−1.174517191, −1.174475425] | 0.020883 |
 | HeH+ at R = 73/50 bohr | [−2.979001498, −2.978704196] | 0.148651 |
 
 ## The claim file
@@ -25,7 +28,7 @@ JSON. Every field is required, except that `R_bohr` is for H2 and HeH+ only. A f
 | `model` | exactly `exact nonrelativistic energy, fixed point nuclei` |
 
 The binding energy at R is D = 2 E(H) − E, where E is the total energy of H2 at R and E(H) = −1/2 Ha exactly in this model. It is positive if the molecule lies below two separate atoms. From L ≤ E ≤ U follows
-−1 − U ≤ D ≤ −1 − L, so D is in [0.174473699, 0.174714099] Ha.
+−1 − U ≤ D ≤ −1 − L, so D is in [0.174475425, 0.174517191] Ha.
 
 The reaction energy at R is E(HeH+) − E(He), where E(HeH+) is the total energy at R. The bare proton has energy 0 in this model. It is negative if the molecule is lower than the helium atom and a
 distant proton. The run proves both energies, each from its own certificate. The lower end is that of HeH+ minus the upper end of He, and the upper end is that of HeH+ minus the lower end of He. This gives
@@ -57,11 +60,11 @@ claim file 'claim.json', sha256 985fcd3ef15aff858801146c1ec6ffa6bb9c6c40a9d52d5e
 claim: the binding energy at this R of H2 is 4.7477 +- 0.01 eV
 model: exact nonrelativistic energy, fixed point nuclei; two electrons, two protons at the distance R = 7/5 bohr
   the total energy includes the repulsion 1/R of the protons
-proven in this run: [-1.174714099, -1.174473699] Ha for the total energy
+proven in this run: [-1.174517191, -1.174475425] Ha for the total energy
   binding energy D = 2 E(H) - E, with E(H) = -1/2 Ha exactly in this model; positive if the molecule is bound at this R
-  so D is in [0.174473699, 0.174714099] Ha: its lower end comes from the upper end of E
+  so D is in [0.174475425, 0.174517191] Ha: its lower end comes from the upper end of E
   1 Ha = 27.211386245981 eV (CODATA 2022, NIST), taken as exact by convention
-our interval for the claimed energy: [4.7476712132, 4.7542128306] eV
+our interval for the claimed energy: [4.7477181801, 4.7488546909] eV
 the claimed range: [4.7377000000, 4.7577000000] eV
 
 VERIFIED
@@ -71,11 +74,11 @@ assumptions:
   - two electrons, two protons as fixed points, Coulomb forces, no relativity, no radiation
   - the proofs in notes/h2-exact.md and notes/h2plus-exact.md
   - src/chemcert/twoel/h2_check.py and h2plus_check.py, molecule_claim.py, claim.py, outward.py and source.py, Python and python-flint (FLINT) are correct
-certificate, read and checked in this run: src/chemcert/twoel/certificates/h2-R1.4.json
-  sha256 69523a7c92ec8d16b9c58c299682916509e6330d234f752cf88ecd3f10049f94
+certificate, read and checked in this run: src/chemcert/twoel/certificates/h2-depth-R1.4.json
+  sha256 a3510693bf8f2649eea5e2928a0b43703ed5066e162eda75d41f937d7cdecca9
 ```
 
-On one core of a shared machine this took 6.8 s. A claim about He or Li+ took 0.2 s.
+On one core of a shared machine this took 18 s. A claim about He or Li+ took 0.2 s.
 
 For the reaction, `claim.json`:
 
@@ -150,7 +153,7 @@ The four total energies lie near the upper end of our interval. The reaction ene
 
 ## Limits
 
-- An error smaller than our interval can pass. For H2 that is up to about 0.24 mHa, or 6.5 meV; for HeH+ 0.30 mHa, or 8.1 meV; for the reaction 0.33 mHa, or 9.1 meV.
+- An error smaller than our interval can pass. For H2 that is up to about 0.042 mHa, or 1.14 meV; for HeH+ 0.30 mHa, or 8.1 meV; for the reaction 0.33 mHa, or 9.1 meV.
 - The energies are those of a model. The measured energies differ, because nuclei move and because of relativity.
 - H2 and HeH+ at one distance each. So there is no equilibrium distance, no vibration, no proton affinity. The only reaction is He + H+ -> HeH+ at R = 73/50 bohr.
 - The verdict rests on the assumptions that the report prints. No proof assistant has checked the proofs, and no person outside the team has refereed them.
