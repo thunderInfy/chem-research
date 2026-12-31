@@ -38,7 +38,7 @@ They differ between programs. An internal error is an exception that the program
 | `fcchcp/decide.py` | VERIFIED | UNKNOWN | a record refused; missing file; wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
-| `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
+| `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
 | `chemcert.twoel.he_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
@@ -48,7 +48,7 @@ They differ between programs. An internal error is an exception that the program
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -86,6 +86,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [hcp against fcc helium in one model](#hcp-against-fcc-helium-in-one-model) | verdict | `fcchcp/decide.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
+| [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
 | [Two lowest levels of H2+](#two-lowest-levels-of-h2) | interval | `chemcert.twoel.h2plus_check` |
 | [Two lowest levels of HeH2+](#two-lowest-levels-of-heh2) | interval | `chemcert.twoel.heh2plus_check` |
@@ -602,6 +603,22 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** us, and a language model of the same family that attacked it. It found no error in the mathematics and one hole, a file that changes between two readings, since repaired. The repairs after the fifth attack have been attacked by nobody else ([the attack](attack-moving-frame.md)).
 - **Assumptions:** as in the block above, printed by the same function.
 - **Not printed:** NumPy's doubles are trusted: bounds are rounded up with `nextafter`, which needs gradual underflow (no flush to zero). A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
+
+### Ignition delay, a family of mechanisms
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** Take every mechanism whose directional rates are those of the printed one, each times a constant factor of its own in [1 − δ, 1 + δ]. Forward and backward are separate directions with separate factors, and the factors do not change in time. For each of these mechanisms, in the reactor and from the initial state of the block [boxes](#ignition-delay-boxes), the first time at which T reaches T0 + rise lies in [a, b], with the same a and b for all of them. δ is a number in the certificate, 0 ≤ δ < 1.
+- **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED. We have four certificates, all for hydrogen in air at 1100 K and 1 atm, with δ from 1e-10 to 4e-6 ([table](ignition-family.md#8-checked-certificates-for-hydrogen-enclosed)). For methane we have none ([why](ignition-family.md#9-methane-floats-no-certificate)).
+- **What it does not say:** It is about the model, not about the real gas. Not covered are factors that depend on T or on the concentrations (a changed activation energy, exponent n or third-body efficiency, or only one of k_inf and k_0), other thermo data, and a change of R, at any δ. The other stated conventions stay as they are: standard pressure 1 atm, R in E/(RT), 1 cal = 4.184 J. The uncertainty of measured rate coefficients is percents to factors, far more than any δ we reached ([what δ covers](ignition-family.md#5-what-δ-covers)).
+- **Program:** `experiments/vign1/check_family.py`; [commands](ignition-family.md#8-checked-certificates-for-hydrogen-enclosed)
+- **Our files:** `experiments/vign1/check_family.py`, `experiments/vign1/family.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/vign1/search_family.py`, `experiments/vign1/search.py`
+- **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
+- **Shared reader:** yes, see above. The search also uses the checker's own reactor model and its gross rates.
+- **Proof:** [ignition-family.md, sections 2 to 4](ignition-family.md#2-elements-and-energy-stay-exact-proven), the component-wise certificate. It builds on [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
+- **Read by:** only us: the proof and the checker were read once inside the team. There has been no independent or blind reading. No person outside the team has read either.
+- **Assumptions:** as in the block [boxes](#ignition-delay-boxes), but the files are as printed only up to the factors. The family and δ are printed with the verdict.
+- **Not printed:** what δ does not cover. A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
 
 ### Ground state of a two-electron atom
 
