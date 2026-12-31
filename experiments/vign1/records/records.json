@@ -53,20 +53,20 @@
  },
  "hydrogen-family-1e-10": {
   "theorem": "K5a",
-  "command": "python experiments/vign1/check_family.py c0276-h2-1e-10.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
-  "start": "2026-12-31 10:50:55 UTC",
-  "end": "2026-12-31 10:51:27 UTC",
+  "command": "python experiments/vign1/check_family.py h2-1e-10.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
+  "start": "2026-12-31 14:20:13 UTC",
+  "end": "2026-12-31 14:20:39 UTC",
   "exit": 0,
-  "cpu_s": 25.4,
+  "cpu_s": 24.7,
   "certificate": {
    "sha256": "8ea8580a29343f1e4d98cb0a565e4c817ac89b66ee99bcec7990bbfc3cee4c50",
    "bytes": 538273
   },
   "files": {
-   "experiments/vign1/check_family.py": "4a3e400724e971789d0b14a3c797713a5c2b1baf3b2b333d3bac60c59c1532ac",
+   "experiments/vign1/check_family.py": "09965e44f38ed96942448711ff4c338019e37a50d5a3e5f508d4a96339c71111",
    "experiments/vign1/family.py": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a",
-   "experiments/vign1/check.py": "942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba",
-   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "experiments/vign1/check.py": "a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab",
+   "experiments/vign1/reactor.py": "b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42",
    "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
    "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
    "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
@@ -76,24 +76,24 @@
    "cache/h2_v1b_mech.txt": "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b",
    "cache/h2_v1a_therm.txt": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
   },
-  "log_sha256": "95094c21742069cb6e756572ae683ad83b4c9468d547d4ec012e3041c1399925"
+  "log_sha256": "d4dd4227d4fdf321710bef73a15d382184a0b73eeaa6e682ca21f55e7fa938b1"
  },
  "hydrogen-family-1e-8": {
   "theorem": "K5b",
-  "command": "python experiments/vign1/check_family.py c0276-h2-1e-8.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
-  "start": "2026-12-31 10:51:27 UTC",
-  "end": "2026-12-31 10:52:01 UTC",
+  "command": "python experiments/vign1/check_family.py h2-1e-8.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
+  "start": "2026-12-31 14:20:39 UTC",
+  "end": "2026-12-31 14:21:25 UTC",
   "exit": 0,
-  "cpu_s": 25.2,
+  "cpu_s": 36.5,
   "certificate": {
    "sha256": "a6dd410716e5fa1558be60563d7304994f7a91fc77712b10a02a9961c7bc209a",
    "bytes": 567110
   },
   "files": {
-   "experiments/vign1/check_family.py": "4a3e400724e971789d0b14a3c797713a5c2b1baf3b2b333d3bac60c59c1532ac",
+   "experiments/vign1/check_family.py": "09965e44f38ed96942448711ff4c338019e37a50d5a3e5f508d4a96339c71111",
    "experiments/vign1/family.py": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a",
-   "experiments/vign1/check.py": "942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba",
-   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "experiments/vign1/check.py": "a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab",
+   "experiments/vign1/reactor.py": "b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42",
    "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
    "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
    "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
@@ -103,24 +103,24 @@
    "cache/h2_v1b_mech.txt": "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b",
    "cache/h2_v1a_therm.txt": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
   },
-  "log_sha256": "2f1336c3fd44ef4e1a9995e74162dc74a984517e2f60a4470ca1aae034aba1e5"
+  "log_sha256": "0de2f3d95fa9e1a5131426071320bb3461c90a9b619ac81c8e5c754bef1930dd"
  },
  "hydrogen-family-1e-6": {
   "theorem": "K5c",
-  "command": "python experiments/vign1/check_family.py c0276-h2-1e-6.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
-  "start": "2026-12-31 10:52:01 UTC",
-  "end": "2026-12-31 10:52:44 UTC",
+  "command": "python experiments/vign1/check_family.py h2-1e-6.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
+  "start": "2026-12-31 14:21:25 UTC",
+  "end": "2026-12-31 14:21:53 UTC",
   "exit": 0,
-  "cpu_s": 26.0,
+  "cpu_s": 25.5,
   "certificate": {
    "sha256": "10f02c65c3267f397f0177ed03c570b0de22a6ec346a8eec3fbfe6536e0c1ca1",
    "bytes": 596020
   },
   "files": {
-   "experiments/vign1/check_family.py": "4a3e400724e971789d0b14a3c797713a5c2b1baf3b2b333d3bac60c59c1532ac",
+   "experiments/vign1/check_family.py": "09965e44f38ed96942448711ff4c338019e37a50d5a3e5f508d4a96339c71111",
    "experiments/vign1/family.py": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a",
-   "experiments/vign1/check.py": "942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba",
-   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "experiments/vign1/check.py": "a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab",
+   "experiments/vign1/reactor.py": "b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42",
    "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
    "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
    "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
@@ -130,24 +130,24 @@
    "cache/h2_v1b_mech.txt": "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b",
    "cache/h2_v1a_therm.txt": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
   },
-  "log_sha256": "9f404d22b487b82709e8f6af61685757fbc293fb782fd4f5d47e7a94c4900923"
+  "log_sha256": "16147d3758c8f813b7b214c15c3b016d692d892e76f1208a4cd1baac191626b5"
  },
  "hydrogen-family-4e-6": {
   "theorem": "K5d",
-  "command": "python experiments/vign1/check_family.py c0276-h2-4e-6.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
-  "start": "2026-12-31 10:52:44 UTC",
-  "end": "2026-12-31 10:53:18 UTC",
+  "command": "python experiments/vign1/check_family.py h2-4e-6.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt",
+  "start": "2026-12-31 14:21:53 UTC",
+  "end": "2026-12-31 14:22:19 UTC",
   "exit": 0,
-  "cpu_s": 25.1,
+  "cpu_s": 25.4,
   "certificate": {
    "sha256": "dfc31405a2132181da938007bc53de71a3f8417338a7febae35cb50fb6222569",
    "bytes": 605611
   },
   "files": {
-   "experiments/vign1/check_family.py": "4a3e400724e971789d0b14a3c797713a5c2b1baf3b2b333d3bac60c59c1532ac",
+   "experiments/vign1/check_family.py": "09965e44f38ed96942448711ff4c338019e37a50d5a3e5f508d4a96339c71111",
    "experiments/vign1/family.py": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a",
-   "experiments/vign1/check.py": "942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba",
-   "experiments/vign1/reactor.py": "51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac",
+   "experiments/vign1/check.py": "a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab",
+   "experiments/vign1/reactor.py": "b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42",
    "src/chemcert/source.py": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e",
    "src/chemcert/reader.py": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8",
    "src/chemcert/mechanism.py": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960",
@@ -157,7 +157,7 @@
    "cache/h2_v1b_mech.txt": "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b",
    "cache/h2_v1a_therm.txt": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
   },
-  "log_sha256": "7f2bbe3a43fad7936b5f645cb8542d464d9af380d1d3977196a850d2a1340992"
+  "log_sha256": "ede71960080004f0c6ad6b2cee31844b3f4fa602ea13de14b3c821db16a0535b"
  },
  "methane-1atm-reduced": {
   "case": "1, reduced",
