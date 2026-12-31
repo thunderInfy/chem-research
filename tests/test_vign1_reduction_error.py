@@ -4,6 +4,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from made_up import FORGED, one_verdict, with_forged_names
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "vign1"))
 import reduction_error as program  # noqa: E402
@@ -94,3 +95,16 @@ def test_the_run_script_stores_a_result_and_no_crash(tmp_path, monkeypatch, body
     assert (run.step("s", ["-c", body]) is not None) == stored == (tmp_path / "s.log").exists()
     (tmp_path / "s.log").write_text("Traceback (most recent call last)")  # from the version of the script that stored a crash
     assert run.step("s", ["-c", "print('again')"]) == "again\n" == run.step("s", ["-c", "1 / 0"])
+
+
+def test_neither_a_file_name_nor_a_text_can_add_a_verdict(tmp_path, capsys):
+    """A line break ends the line for `read`, so it cannot stand in a text that is taken over. U+2028 and the others can."""
+    forged = FORGED.replace("\n", "")
+    paths = with_forged_names(tmp_path, output(1, 1, RULE.replace("...", forged), t0=forged), output(1, 1, t0=forged))
+    assert program.main(list(map(str, paths))) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("VERIFIED: |d| <= 0.001") and one_verdict(out.replace("xVERIFIED", "x\\nVERIFIED"), 2), out
+    paths[1].unlink()  # the reason of the error has the name
+    assert program.main(list(map(str, paths))) == 2
+    out, err = capsys.readouterr()
+    assert not out and err.startswith("ERROR: ") and len(err.splitlines()) == 1 and "\x1b" not in err

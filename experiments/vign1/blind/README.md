@@ -45,7 +45,7 @@ Its copy of the text had other section numbers: what it calls 1.8 is section 1.9
 
 **In the file.** `proof_componentwise`, `proof_frame`, `code`: its verdict on each, "correct" for all three. `findings`: five remarks, all with the severity "wording". `cases_tried`: the steps of the proofs and the code it went through, and what it computed, namely conditions of the certificate in fractions, and small made-up systems with replacements for python-flint and the missing modules. `not_checked`: what it left out.
 
-**What came of it.** Findings 1 to 4 were right and are corrected, in the two notes and in the text that `check_family.py` prints. Following a remark under `not_checked`, `check_family.py` now decides whether δ > 0 on the exact fraction and not on a ball. Finding 5, a file name with a line break can add an output line that starts with VERIFIED, is right and still open. The reader has not seen these changes.
+**What came of it.** Findings 1 to 4 were right and are corrected, in the two notes and in the text that `check_family.py` prints. Following a remark under `not_checked`, `check_family.py` now decides whether δ > 0 on the exact fraction and not on a ball. Finding 5, a file name with a line break can add an output line that starts with VERIFIED, was right and is repaired: `check.py`, `check_frame.py` and `check_family.py` print such characters as escapes, and a test for each uses such a name. The reader has not seen these changes.
 
 **What it is not.** It verified no certificate: it did not run the production checker. `check_frame.py` does not check δ, so for the moving frame only the proof was read; there is no program for a family there. A language model's reading is not a proof check by a person.
 

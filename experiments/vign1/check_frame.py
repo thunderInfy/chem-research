@@ -56,7 +56,7 @@ from multiprocessing.connection import wait
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-from chemcert.source import Source, imports, run  # noqa: E402
+from chemcert.source import Source, imports, one_line, run, say  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 with imports(__name__):
@@ -563,7 +563,7 @@ def main():
         certificate = json.loads(sources[0].text)
         a, b, margins = check(certificate, *sources[1:], args.jobs)
     except (Rejected, *FAILURES) as error:
-        print(f"UNKNOWN: rejected, {single.reason(error)}")
+        say(f"UNKNOWN: rejected, {single.reason(error)}")
         return 1
     problem, digits = certificate["problem"], 3
     while digits < 60 and Fraction(1, 10**digits) > (b - a) / b / 10:
@@ -573,9 +573,10 @@ def main():
     cuts = [cut for piece in certificate["pieces"] for cut in piece["cuts"]]
     spent = time.process_time(), sum(os.times()[2:4])
     tightest = "\n".join(f"    {name} {value:.2e}, {where}" for name, (value, where) in margins.items())
-    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
-    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
-          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
+    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout. The texts of the certificate and the
+    # names of the files go through one_line, so none of them can add a line that looks like a verdict.
+    first = one_line(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + {problem['rise']} K in")
+    print(f"{first}\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
           f"[{ends[0]}, {ends[1]}] s, width {decimal(width, 2, True)} s\n"
           f"  {len(certificate['pieces'])} pieces, {len(cuts)} subintervals, {sum(parts for _, parts in cuts)} parts, "
           f"{time.perf_counter() - begin:.0f} s, {sum(spent):.0f} CPU s\n"

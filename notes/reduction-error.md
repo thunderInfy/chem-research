@@ -136,7 +136,14 @@ the same. The files in this repository had the same SHA-256 when we evaluated th
 - `check.py` had SHA-256 `e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534` in the four new runs.
 - The two older runs used `check.py` from before it could leave reactions out, SHA-256 `942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba`. We compared the two
   versions line by line. The only difference is the rule `leave_out`. A certificate without this rule is checked as before.
-- The other eight trusted files are the same in all six runs. The hashes are in `records.json`.
+- The other eight trusted files are the same in all six runs. The hashes are in `records.json`. Two of them are named here because they changed later:
+  `check_frame.py` had `516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1` and
+  `reactor.py` had `51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac`.
+- After the comparison we changed three of these files, but no computation in them. `check.py` and `check_frame.py` now print a control character in a file name or in a text
+  of the certificate as an escape, so a file name with a line break cannot add a line with a verdict. `check.py` and `reactor.py` have new comments at their head. The new SHA-256:
+  `check.py` `a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab`,
+  `check_frame.py` `ad02dd2d7b0480e305b79194f7d9b11340048e67165640681ff0470fbb56abdb`,
+  `reactor.py` `b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42`. The methane checks were not run again.
 
 **How to run it again.**
 

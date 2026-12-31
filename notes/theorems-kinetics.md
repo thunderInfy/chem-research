@@ -519,7 +519,7 @@ We checked each finding ourselves. All 13 are right, with two remarks: for findi
 | 1 | K3: the Troe limit can equal k_inf | right: exactly where Fcent = 1 | sentence in K3, row in Second reading |
 | 2 | K3, G12: a line A + B + M alone does not give growth without bound | right: it needs a positive coefficient, a positive efficiency and no cancelling. We checked that this holds for the 16 pairs | K3 and G12 |
 | 3 | K5: a change of p₀ can be a constant factor on backward rates | right: the factor is α^(−Σν). The initial pressure is another matter | "Two pressures" in K5 |
-| 4 | model note: k_f/k_b = Kc at every pressure fails for Lindemann at [M] = 0 | right: both are 0. k_b Kc = k_f holds | §1.4 there. The comment at the head of `reactor.py` still says that falloff needs [M] > 0; only Troe does |
+| 4 | model note: k_f/k_b = Kc at every pressure fails for Lindemann at [M] = 0 | right: both are 0. k_b Kc = k_f holds | §1.4 there. The comment at the head of `reactor.py` said that falloff needs [M] ≠ 0; only Troe needs [M] > 0. It is corrected |
 | 5 | K4, K5: the programs prove H ≠ 0, and D asks for H > 0 | right, the most important one | D', the table of H(x(0)), both proofs, G13, a new test; §§1.6 and 2.3 of the model note |
 | 6 | K3: an upper bound of the total of a pair does not bound one direction if other channels can be negative | right in general. Here the total has one channel, so nothing can cancel | reason written in K3; the test checks that it is the only channel |
 | 7 | the chance of a miss does not apply to fixed seeds, and "Balls" assumed the identity | right | K4, G9, §1.10 and part 3 of the model note, the text of the test |

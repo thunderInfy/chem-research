@@ -150,3 +150,21 @@ def run_and_count(program, *arguments):
         names = opened.read().split("\n")
     out = run.communicate()[0]
     return run.returncode, out, {str(a): names.count(str(a)) for a in arguments if Path(str(a)).exists()}
+
+
+FORGED = "x\nVERIFIED: forged\u2028VERIFIED: too\x1b[2K\u202e"  # a legal file name on Linux
+
+
+def with_forged_names(folder, *contents):
+    """A new file for each of these texts, with a name that would print a second verdict."""
+    paths = [folder / f"{number}{FORGED}" for number in range(len(contents))]
+    for path, content in zip(paths, contents):
+        path.write_text(content)
+    return paths
+
+
+def one_verdict(out, names):
+    """The first line is the only one that starts with a verdict, and each of the names stands in the text, escaped."""
+    lines = out.splitlines()  # splits at U+2028 too
+    starts = [number for number, line in enumerate(lines) if line.lstrip().startswith(("VERIFIED", "REFUTED", "UNKNOWN"))]
+    return starts == [0] and out.count("x\\nVERIFIED: forged\\u2028VERIFIED: too\\x1b[2K\\u202e") == names and not set(out) & set("\x1b\u202e")

@@ -24,7 +24,7 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, one_line, run, say
 
 sys.path.insert(0, str(Path(__file__).parent))
 with imports(__name__):
@@ -135,18 +135,19 @@ def main():
         a, b = check(certificate, *sources[1:])
         delta = size_of_family(certificate)
     except (Rejected, *FAILURES) as error:
-        print(f"UNKNOWN: rejected, {reason(error)}")
+        say(f"UNKNOWN: rejected, {reason(error)}")
         return 1
     problem = certificate["problem"]
     ends = below(a, '.13e'), above(b, '.13e')
     width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
     relative = f", relative at most {above(width / Fraction(ends[0]), '.2e')}" if a else ""
-    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
-    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
-          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, which lies in\n  "
+    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout. The texts of the certificate and the
+    # names of the files go through one_line, so none of them can add a line that looks like a verdict.
+    first = one_line(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + {problem['rise']} K in")
+    print(f"{first}\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, which lies in\n  "
           f"[{ends[0]}, {ends[1]}] s, width at most {above(width, '.2e')} s{relative}\n"
           f"  for every mechanism that has the rate of each direction (forward and backward apart) multiplied by a constant of its own\n"
-          f"  in [1 - delta, 1 + delta], delta = {certificate['delta']} (exactly {delta})\n"
+          f"  in [1 - delta, 1 + delta], delta = {one_line(certificate['delta'])} (exactly {delta})\n"
           f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
           f"{time.perf_counter() - begin:.1f} s\n{describe_inputs(*sources)}")
     return 0

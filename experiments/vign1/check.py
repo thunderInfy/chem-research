@@ -8,7 +8,8 @@ If the problem has the entry leave_out, the claim is about the mechanism without
 program says so and prints them. Without the entry it is about all reactions of the file.
 
 The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w(t), one per
-variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
+variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval (J comes from formulas in reactor.py; how we know that they are
+the derivative of f is in notes/ignition-model.md, section 1.10):
 
   1. at t = 0 and at every joint, w after >= w before + |jump of p|;
   2. on the box |x - p| <= w the temperature stays in the NASA range and f and J are defined;
@@ -32,7 +33,7 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-from chemcert.source import Source, imports, run
+from chemcert.source import Source, imports, one_line, run, say
 
 sys.path.insert(0, str(Path(__file__).parent))
 with imports(__name__):
@@ -225,11 +226,12 @@ def reason(error):
 
 
 def describe_inputs(certificate, mechanism, thermo):
-    """The model, the names, hashes and reader remarks of the three files, each a Source, and how much was read from the mechanism."""
+    """The model, the names, hashes and reader remarks of the three files, each a Source, and how much was read from the mechanism.
+    Each of them stays on its line, also if a file name has a line break in it."""
     reactions, data, problem = read_mechanism(mechanism.columns), thermo_of(thermo), json.loads(certificate.text)["problem"]
     stay = {r.line for r in kept(problem, reactions, data)}
     out = [str(r.line) for r in reactions.reactions if r.line not in stay]
-    return "\n".join([
+    return "\n".join(map(one_line, [
         *([f"  NOT THE WHOLE MECHANISM: {len(out)} reactions are left out and {len(stay)} stay. Left out is each reaction that changes the amount "
            f"of a species with at least {' or '.join(f'{v} {e}' for e, v in problem['leave_out'].items())} atoms.",
            f"  Left out, by line of the mechanism: {' '.join(out)}"] if "leave_out" in problem else []),
@@ -239,7 +241,7 @@ def describe_inputs(certificate, mechanism, thermo):
         *(f"  {name} {source.name}, SHA-256 {source.sha256}"
           for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo))),
         f"  Read from the mechanism: {len(reactions.species)} species, {len(reactions.reactions)} reactions (lines with '=')",
-        *(f"  Reader: {remark}" for part in (reactions, data) for remark in part.remarks)])
+        *(f"  Reader: {remark}" for part in (reactions, data) for remark in part.remarks)]))
 
 
 def main():
@@ -253,15 +255,16 @@ def main():
         certificate = json.loads(sources[0].text)
         a, b = check(certificate, *sources[1:])
     except (Rejected, *FAILURES) as error:
-        print(f"UNKNOWN: rejected, {reason(error)}")
+        say(f"UNKNOWN: rejected, {reason(error)}")
         return 1
     problem = certificate["problem"]
     ends = below(a, '.13e'), above(b, '.13e')
     width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
     relative = f", relative {above(width / Fraction(ends[0]), '.2e')}" if a else ""
-    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
-    print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
-          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
+    # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout. The texts of the certificate and the
+    # names of the files go through one_line, so none of them can add a line that looks like a verdict.
+    first = one_line(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + {problem['rise']} K in")
+    print(f"{first}\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
           f"[{ends[0]}, {ends[1]}] s, width {above(width, '.2e')} s{relative}\n"
           f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
           f"{time.perf_counter() - begin:.1f} s\n{describe_inputs(*sources)}")

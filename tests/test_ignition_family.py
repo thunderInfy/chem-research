@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from flint import arb, arb_poly
-from made_up import mechanism_text, run_and_count, sources, thermo_text
+from made_up import FORGED, mechanism_text, one_verdict, run_and_count, sources, thermo_text, with_forged_names
 from scipy.integrate import solve_ivp
 
 from chemcert.check import Rejected
@@ -237,3 +237,17 @@ def test_program(small, tmp_path):
     path.write_text(json.dumps(other))
     code, text = run_and_count(ROOT / "experiments" / "vign1" / "check_family.py", path, *files)[:2]
     assert code == 1 and text.startswith("UNKNOWN") and "VERIFIED" not in text
+
+
+def test_a_file_name_cannot_add_a_verdict(small, tmp_path, monkeypatch, capsys):
+    (certificate, _), files = small[0].certificate(SMALL_DELTA), small[1]
+    paths = with_forged_names(tmp_path, json.dumps(certificate), *(path.read_text() for path in files))
+    monkeypatch.setattr(sys, "argv", ["check_family.py", *map(str, paths)])
+    assert new.main() == 0
+    out = capsys.readouterr().out
+    assert out.startswith("VERIFIED: from 1100 K") and one_verdict(out, 3), out
+    certificate = {**certificate, "problem": {**certificate["problem"], "moles": {FORGED: "none"}}}  # a text in the reason of a refusal
+    paths[0].write_text(json.dumps(certificate))
+    assert new.main() == 1
+    out = capsys.readouterr().out
+    assert out.startswith("UNKNOWN: rejected") and one_verdict(out, 1), out

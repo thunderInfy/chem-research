@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from chemcert.outward import above, below
+from chemcert.source import one_line
 
 THRESHOLD = Fraction(1, 1000)
 
@@ -74,7 +75,7 @@ def report(reduced, full):
     smallest, largest = size(low, high)
     result = verdict(low, high)
     margin = {"VERIFIED": THRESHOLD - largest, "REFUTED": smallest - THRESHOLD}.get(result)
-    return result, "\n".join([
+    return result, "\n".join(map(one_line, [  # no text from the two files can add a line
         f"{result}: |d| <= {float(THRESHOLD):g} for d = (tau_reduced - tau_full) / tau_full",
         f"  Problem: {full.problem}",
         *(f"  tau_{name} in [{below(x.low, '.14e')}, {above(x.high, '.14e')}] s, certificate {x.certificate}"
@@ -87,7 +88,7 @@ def report(reduced, full):
         f"  Thermo {full.files[1]}",
         "  Assumed: the two texts are what check_frame.py printed for these certificates; its model (adiabatic, constant volume, ideal gas,",
         "  mass action, one NASA range per species) and constants; the files as printed, all rate constants exact and the same in both",
-        "  models. The statement compares two models. It says nothing about real methane."])
+        "  models. The statement compares two models. It says nothing about real methane."]))
 
 
 def main(names):
@@ -97,7 +98,7 @@ def main(names):
     try:
         result, text = report(*(read(Path(name).read_text(encoding="utf-8")) for name in names))
     except (ValueError, ZeroDivisionError, OSError) as error:
-        print(f"ERROR: {error}", file=sys.stderr)
+        print(one_line(f"ERROR: {error}"), file=sys.stderr)
         return 2
     print(text)
     return 1 if result == "UNKNOWN" else 0

@@ -11,8 +11,12 @@ Elements and energy are conserved exactly, so the state is x = (T, c of the free
 that reacts, plus one) follow from the conserved amounts, which are linear in c at a given T:
   c_base = p + s N,  p = particular solution of the element balances with p = 0 for the last base species,
   N = the reaction among the base species,  s = (U0 - sum_k u_k(T) c_k with p for the base) / sum_base N_k u_k(T).
-Inert species keep their initial amounts. No concentration has to be positive for any of this; the denominators and the
-third-body concentrations of falloff reactions have to be nonzero (positive on the real line), which the balls show.
+Inert species keep their initial amounts. No concentration has to be positive for any of this. Every denominator has to be
+nonzero, which the balls show (`inverse`). A falloff reaction without TROE may have [M] = 0: its rate is 0 there. With TROE the
+logarithm of Pr is taken, so Pr has to be positive, and the balls show that too (`log`).
+
+`inverse` accepts either sign. The sum of c_k (cp_k - R) is positive on the way because it is positive at t = 0, continuous, and
+nonzero on every box (notes/theorems-kinetics.md, gap G13). This file does not check its sign.
 
 One NASA range is used: the high one for every species with Tmid <= T0, the low one for the others. `t_low` and `t_high` bound
 the temperatures where that is what the file says. The caller has to show that T stays there.

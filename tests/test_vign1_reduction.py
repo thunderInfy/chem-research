@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from made_up import mechanism_text, sources, thermo_text
+from made_up import FORGED, mechanism_text, one_verdict, sources, thermo_text, with_forged_names
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
 NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
@@ -170,3 +170,18 @@ def test_a_rule_that_leaves_out_nothing_changes_nothing(toy):
     mechanism, thermo = read_mechanism(Source.read(files[0]).columns), thermo_of(Source.read(files[1]))
     assert check.kept({"leave_out": {"H": 4}}, mechanism, thermo) == mechanism.reactions == check.kept({}, mechanism, thermo)
     assert dataclasses.replace(mechanism, reactions=mechanism.reactions) == mechanism
+
+
+def test_a_file_name_cannot_add_a_verdict(toy, tmp_path, monkeypatch, capsys):
+    files, certificates = toy
+    certificate = json.loads(certificates["reduced"].read_text())
+    paths = with_forged_names(tmp_path, json.dumps(certificate), *(path.read_text() for path in files))
+    monkeypatch.setattr(sys, "argv", ["check_frame.py", *map(str, paths)])
+    assert check_frame.main() == 0
+    out = capsys.readouterr().out
+    assert out.startswith("VERIFIED: from 1100 K") and one_verdict(out, 3), out
+    certificate = {**certificate, "problem": {**certificate["problem"], "moles": {FORGED: "none"}}}  # a text in the reason of a refusal
+    paths[0].write_text(json.dumps(certificate))
+    assert check_frame.main() == 1
+    out = capsys.readouterr().out
+    assert out.startswith("UNKNOWN: rejected") and one_verdict(out, 1), out

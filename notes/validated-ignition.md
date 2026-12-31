@@ -342,7 +342,7 @@ The files have changed since; the next part has the current list.
 
 ### The files today, and what was checked with them
 
-These are the trusted files on 2026-12-30, unchanged on 2026-12-31 (SHA-256):
+These are the trusted files of 2026-12-30, with which the runs of this part were made (SHA-256):
 
     942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba  experiments/vign1/check.py
     516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1  experiments/vign1/check_frame.py
@@ -354,11 +354,18 @@ These are the trusted files on 2026-12-30, unchanged on 2026-12-31 (SHA-256):
     388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724  src/chemcert/balance_check.py
     005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
 
-`check.py` has changed since, for [reduction-error.md](reduction-error.md): a certificate may state a rule for reactions to leave out. It is now
+`check.py` changed afterwards, for [reduction-error.md](reduction-error.md): a certificate may state a rule for reactions to leave out. The runs of that note used
 
     e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534  experiments/vign1/check.py
 
-The other files are the same. A certificate without such a rule is read as before: `tests/test_vign1_reduction.py` compares the reactors of the two methane problems below.
+with the other files as above. After those runs three files changed once more, on 2026-12-31. They are now
+
+    a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab  experiments/vign1/check.py
+    ad02dd2d7b0480e305b79194f7d9b11340048e67165640681ff0470fbb56abdb  experiments/vign1/check_frame.py
+    b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42  experiments/vign1/reactor.py
+
+No computation changed. `check.py` and `check_frame.py` now write a line break or another control character in a file name or in a text of the certificate as `\n` and so on, so that no such text can add a line that looks like a verdict. `check.py` and `reactor.py` have new comments at their head.
+The methane checks were not run again with these files. A certificate without a rule for reactions to leave out is read as before: `tests/test_vign1_reduction.py` compares the reactors of the two methane problems below.
 
 With the files of 2026-12-30 we ran both kinds of hydrogen check again on that day:
 

@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from cantera import ck2yaml
 from flint import arb
-from made_up import mechanism_text, run_and_count, sources, thermo_text
+from made_up import FORGED, mechanism_text, one_verdict, run_and_count, sources, thermo_text, with_forged_names
 from scipy.integrate import quad
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -438,3 +438,17 @@ def test_right_hand_side_and_jacobian(tmp_path):
             column = (np.array(ours.f(x + h)) - ours.f(x - h)) / (2 * h[j])
             size = np.abs(np.array(jacobian) * x).max(1) / x[j]
             assert np.all(abs(column - np.array(jacobian)[:, j]) <= 1e-7 * size)
+
+
+def test_a_file_name_cannot_add_a_verdict(small, tmp_path, monkeypatch, capsys):
+    certificate, files = small
+    paths = with_forged_names(tmp_path, json.dumps(certificate), *(path.read_text() for path in files))
+    monkeypatch.setattr(sys, "argv", ["check.py", *map(str, paths)])
+    assert main() == 0
+    out = capsys.readouterr().out
+    assert out.startswith("VERIFIED: from 1100 K") and one_verdict(out, 3), out
+    certificate = {**certificate, "problem": {**certificate["problem"], "moles": {FORGED: "none"}}}  # a text in the reason of a refusal
+    paths[0].write_text(json.dumps(certificate))
+    assert main() == 1
+    out = capsys.readouterr().out
+    assert out.startswith("UNKNOWN: rejected") and one_verdict(out, 1), out

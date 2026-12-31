@@ -546,7 +546,7 @@ A ball becomes a double only through `check_frame.py: up`: it takes the exact up
 For tiny values this needs subnormal doubles: with flush to zero a small bound could become 0. An infinite or undefined end is refused. A double becomes a ball again exactly, with radius 0. The largest of several doubles is exact.
 Other doubles only steer: whether to split a part or halve a step, the margins in the output, the times in messages. The printed interval is rounded outward from the exact fractions in integers (`check_frame.py: decimal`).
 
-**[run]** This command ends with VERIFIED, 101 pieces, 655 parts and [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s, in 72 CPU s. We did not run the methane certificates for this note. They were checked on 31 December 2026 with the same trusted files, and both were accepted ([result](validated-ignition.md#the-files-today-and-what-was-checked-with-them)).
+**[run]** This command ends with VERIFIED, 101 pieces, 655 parts and [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s, in 72 CPU s. We did not run the methane certificates for this note. They were checked on 31 December 2026 with the trusted files of that day, and both were accepted; what has changed in these files since is no computation ([result](validated-ignition.md#the-files-today-and-what-was-checked-with-them)).
 
     uv run python experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
 
