@@ -192,3 +192,49 @@ All four contain the interval of the merged certificate for the printed mechanis
 Members of the family (all factors up, all down, forward up and backward down, random), integrated in floats, stay inside the bounds w and reach the target inside [a, b]. For the small system the delays of members, certified one by one with check.py, are inside too and fill more than 0.3 of the interval.
 
 **Two errors of the search, found by the checker and the tests.** The search is not trusted, and here that mattered. A first version ended its polynomials just after the target, too early for b at larger δ. Later its margin of 1e-9 on the matrix was too small: the enclosure on the final bounds may be larger, by some 1e-8, than the one on the wider box used in the search. Both certificates were refused; both errors are repaired, and the table of section 7 was made after that.
+
+## 9. Methane **[floats]**, no certificate
+
+family_frame.py takes the path, the subintervals and the frame of the methane certificates named in [validated-ignition.md](validated-ignition.md) and computes how far condition g of section 4 lets the bound go. No certificate was made or changed.
+M and both g are sampled at 3 points of every subinterval. M with the tube is enclosed on every 64th subinterval only (every 96th for 10 atm), and what the tube adds is linear between them. So these are floats around some enclosed parts. They leave out the defect, and a checker, which has to bound g on the whole tube, will reach a little less.
+
+**The shape of the tube decides.** The certificates of check_frame.py have a tube of one relative width r for all variables and times. For a family that is a bad shape. At 1 atm (M enclosed on every 32nd subinterval):
+
+| relative width r of the tube | largest δ | relative width of [a, b] there | decided by |
+|---|---|---|---|
+| 1e-10 | 1.3e-23 | 1.8e-18 | HCCOH at 6.9e-5 s |
+| 1e-8 | 1.3e-21 | 2.1e-16 | the same |
+| 1e-7 | 1.3e-20 | 6.0e-15 | the same |
+| 3e-7 | 3.8e-20 | 1.4e-13 | the same |
+
+A trace species, far below every concentration that matters, uses up its tube, while T has used less than 1e-5 of its own. So we let the tube follow the bound: ρ_i = s max(b_i, 1e-3 of the largest b_i), with b_i the bound of |e_i| for δ = 1. This is allowed by the proof, but check_frame.py cannot read such a tube.
+
+1 atm, with the tube that follows:
+
+| s | largest δ | relative width of [a, b] there | width / δ | decided by |
+|---|---|---|---|---|
+| 1e-15 | 8.1e-16 | 1.1e-10 | 1.4e5 | all variables alike |
+| 1e-14 | 6.9e-15 | 9.9e-10 | 1.4e5 | C2H4 at the end |
+| 1e-13 | 2.2e-14 | 4.8e-9 | 2.2e5 | C2H4 at the end |
+| 3e-13 | 1.8e-14 | 9.0e-9 | 5.0e5 | C2H4 at the end |
+| 1e-12 | 4.4e-15 | 2.3e-8 | 5.2e6 | C2H4 at the end |
+
+10 atm, the same with g = |P⁻¹| S⁻¹ G and M enclosed on every 96th subinterval only, so coarser:
+
+| s | largest δ | relative width of [a, b] there | width / δ | decided by |
+|---|---|---|---|---|
+| 1e-15 | 2.0e-16 | 3.4e-11 | 1.7e5 | NO2 at 1.3e-4 s |
+| 1e-14 | 2.0e-15 | 3.5e-10 | 1.7e5 | NO2 at 1.3e-4 s |
+| 1e-13 | 2.0e-14 | 4.5e-9 | 2.3e5 | HO2 at the end |
+| 3e-13 | 2.3e-14 | 9.5e-9 | 4.2e5 | HO2 at the end |
+| 1e-12 | 8.8e-15 | 2.3e-8 | 2.6e6 | HO2 at the end |
+
+- The largest δ is about 2e-14 in both cases, with a relative width of 5e-9 to 1e-8. A larger s does not help: the wider tube raises the growth of the bound faster than it gives room.
+- The table for 1 atm is for the smaller g of section 4. With g = |P⁻¹| S⁻¹ G its numbers are the same within 2 %, so turning each column into the frame first gains almost nothing.
+- We have not tested how the result depends on the choice of every 64th or 96th subinterval, nor on the 1e-3.
+
+**Against the guess.** Near 1e-14, as guessed, but only with a tube that follows the bound. With the tube of the present certificates it is some 1e-20.
+
+**Limitation.** For methane this method covers no change that anybody would make on purpose: 2e-14 is far below the 1.8e-11 of the digits of R, and near the rounding of double precision. What it would give is a statement that does not hang on the last digit of the arithmetic. A useful δ needs a bound that does not take absolute values direction by direction over the whole ignition.
+
+**Cost of a certificate, estimated.** The old one took 89 CPU minutes to search and 73 to 78 to check at 1 atm. Enclosing M for five tubes takes about 68 CPU minutes for all subintervals (from the 16 enclosed here). A family needs G on every part as well, and a change of the format and of the checker for the tube. So we expect at least the old cost for each δ, and we did not start it.
