@@ -22,7 +22,7 @@ NOTE = (ROOT / "notes/theorems.md").read_text()
 CERTIFICATES = ROOT / "src/chemcert/twoel/certificates"
 NUMBER = r"([−-]?\d+\.\d+)"
 TAGS = ["T1", "T2", "T3", "T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d", "T5e", "T5f", "T6a", "T6b", "T7a", "T7b", "T7c", "T8a", "T8b",
-        "T9a", "T9b", "T9c"]
+        "T9a", "T9b", "T9c", "T10a", "T10b", "T10c"]
 
 
 def plain(number):
@@ -98,6 +98,13 @@ def recorded():
     assert done.returncode == 0, done.stdout + done.stderr
     ends["T9c"] = (one(rf"VERIFIED  hcp is lower than fcc in this model by at least {NUMBER} micro-Ry per atom", done.stdout),
                    one(rf"hcp is lower by at most {NUMBER} micro-Ry per atom", done.stdout))
+    for tag, name in ("T10a", "fcc"), ("T10b", "hcp"):
+        record = json.loads(text(f"experiments/gaproute/results/{name}.json"))
+        assert record["crystal"] == name
+        ends[tag] = record["lower_decimal"], record["upper_decimal"]
+    done = subprocess.run([sys.executable, ROOT / "experiments/gaproute/difference.py"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+    ends["T10c"] = one(rf"d = e\(fcc\) - e\(hcp\) in \[{NUMBER}, {NUMBER}\] micro-Ry per atom: hcp is lower", done.stdout)
     return {tag: tuple(None if x is None else Fr(x) for x in pair) for tag, pair in ends.items()}
 
 
@@ -108,7 +115,7 @@ def explicit():
 
 
 def unit(tag):
-    special = {"T3": "bohr", "T9c": "µRy per atom"}
+    special = {"T3": "bohr", "T9c": "µRy per atom", "T10a": "Ry", "T10b": "Ry", "T10c": "µRy per atom"}
     return special.get(tag, "Ry" if tag >= "T7" else "Ha")
 
 
@@ -150,6 +157,11 @@ def test_the_ends_fit_together():
     least = 10**6 * (end["T7b"][0] + end["T9a"][0] - hcp / 2 - end["T9b"][1])
     most = 10**6 * (fcc + end["T9a"][1] - lowest / 2 - end["T9b"][0])
     assert (outward(least, least, 6)[0], outward(most, most, 6)[1]) == end["T9c"]
+    fcc, hcp = end["T10a"], end["T10b"]
+    assert end["T7b"][0] < fcc[0] < fcc[1] < end["T7c"][1] and end["T8a"][0] < hcp[0] < hcp[1] < end["T8b"][1]
+    least = 10**6 * (fcc[0] + end["T9a"][0] - hcp[1] / 2 - end["T9b"][1])
+    most = 10**6 * (fcc[1] + end["T9a"][1] - hcp[0] / 2 - end["T9b"][0])
+    assert outward(least, most, 5) == end["T10c"] and end["T9c"][0] < end["T10c"][0] < end["T10c"][1] < end["T9c"][1]
 
 
 def test_the_other_long_decimals_occur_in_a_record():

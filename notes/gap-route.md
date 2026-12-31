@@ -1,6 +1,6 @@
 # The gap route: narrow intervals for the helium crystals
 
-*Status: sections 1 to 6 are paper proofs, to be read together with [`experiments/gaproute/`](../experiments/gaproute/), whose checker evaluates every number in them. Which intervals have been proved, and with what, is in [`experiments/gaproute/README.md`](../experiments/gaproute/README.md), not here.*
+*Status: sections 1 to 6 are paper proofs, to be read together with [`experiments/gaproute/`](../experiments/gaproute/), whose checker evaluates every number in them. The intervals are T10 of [`theorems.md`](theorems.md#10-the-gap-route-both-crystals-in-narrow-intervals); what they rest on, who read what, and what a hostile reading found is in [`experiments/gaproute/README.md`](../experiments/gaproute/README.md).*
 
 This is a second way to enclose E(fcc) and E(hcp) of definition (C) in [`theorems.md`](theorems.md). Our older route compares a k-grid with the integral over the zone by analyticity in k. This one has no k-grid error: the trial frame is a polynomial in k, the zone integral of a polynomial is exact by Gauss quadrature, and a gap that holds at every k turns the residual of the frame into a lower bound.
 
@@ -12,15 +12,17 @@ This is a second way to enclose E(fcc) and E(hcp) of definition (C) in [`theorem
 
 Data chosen by the certificate, all exact dyadic numbers:
 
-- *s*: real numbers s_G for 0 < |G| ≤ Q;
+- *s*: real numbers s_G for 0 < |G| ≤ Q, with s_{−G} = s_G;
 - 𝒰: r columns of real plane-wave coefficients on |G| ≤ K;
 - c: for each wedge of the zone (section 4), an r × n matrix c(k) whose entries are polynomials in three cube coordinates. U(k) = 𝒰 c(k).
 
-Chosen by the checker: real dyadic numbers v_G, 0 < |G| ≤ Q, near V_G + h_G s_G, and
+Chosen by the checker: real dyadic numbers v_G, 0 < |G| ≤ Q, with v_{−G} = v_G, near V_G + h_G s_G, and
 
     H(k) = |G+k|² δ_{GG'} + v_{G−G'}  on ℓ²(Λ*),        θ_G = V_G + h_G s_G − v_G  (all G ≠ 0),        τ ≥ Σ_{G≠0} |θ_G|.
 
-For |G| > Q, s_G = v_G = 0 and θ_G = V_G. τ is finite because V_G falls like a Gaussian.
+For |G| > Q, s_G = v_G = 0 and θ_G = V_G. τ is finite because V_G falls like a Gaussian. At G = 0 we set v₀ = θ₀ = 0, as (C) sets V₀ = 0; no value is given to s₀.
+
+**What is assumed of s and v.** Both are real and even in G. For V_G this holds because each crystal has an inversion centre at the origin. This is conjugate symmetry, x_{−G} = x̄_G, for real coefficients: it makes H(k) self-adjoint and s, v, θ real functions, and sections 1 to 3 use it. The symmetry of the crystal, v_{GT} = χ(G)v_G and s_{GT} = χ(G)s_G, is used in section 4 only. The checker tests both, for every G and every T, on s and on v, in integers that cannot wrap. **They are hypotheses of the theorems, not decoration:** with an s that breaks the second one, the numbers of section 3 need not bound E at all (the README has an example).
 
 ## 1. The energy identity
 
@@ -30,7 +32,7 @@ For |G| > Q, s_G = v_G = 0 and θ_G = V_G. τ is finite because V_G falls like a
 
 *Proof.* Complete the square: ½D(ρ,ρ) = D(s,ρ) − ½D(s,s) + ½D(ρ−s,ρ−s), where D(s,ρ) = ∫ W ρ with W the function with Fourier coefficients h_G s_G. The potential terms add up to ∫(V+W)ρ = ∫ vρ + ∫ θρ, and ∫vρ = 2⟨Tr v γ_k⟩. Last, |θ(x)| ≤ τ, ρ ≥ 0 and ∫ρ = 2n. ∎
 
-*The charge of s.* s_0 occurs nowhere: h and θ have no G = 0 term. So the lemma holds for any s, with any charge, or none. A poor s costs width through ½‖ρ−s‖_h², never truth.
+*The charge of s.* s_0 occurs nowhere: h has no G = 0 term, and θ₀ = 0. So the lemma holds for any s, with any charge, or none. A poor s costs width through ½‖ρ−s‖_h², never truth.
 
 ## 2. The block inequality
 
@@ -59,7 +61,7 @@ Write S = U\*U, F = S − 1, M = U\*HU, functions of k. Hypotheses, at **every**
 - **(H1)** λ_{n+1}(H(k)) ≥ β, with one number β > 0 for all k;
 - **(H2)** ‖F‖ ≤ ε < 1;
 - **(H3)** M ≤ −μ with μ > 0, and ‖M‖ ≤ m̄;
-- **(H4)** the wedges with their weights represent the zone, and v and s have the symmetry used for that (section 4).
+- **(H4)** the wedges with their weights represent the zone; v and s are real and even; and v_{GT} = χ(G)v_G, s_{GT} = χ(G)s_G for the matrices T and signs χ used for that (section 4).
 
 Put δ = β + μ/(1+ε) and
 
@@ -89,7 +91,7 @@ The upper end needs neither (H1) nor the sign in (H3).
 
 *Proof.* Let (Wf)_{GT} = χ(G) f_G, unitary. The matrix of H(kT) at (GT, G'T) is |(G+k)T|² δ + v_{(G−G')T} = |G+k|² δ + χ(G)χ(G')v_{G−G'}, because χ(G−G') = χ(G)χ(G')^{−1}. That is the matrix of W H(k) W\*. For the density, ρ_G = 2Σ_{G'} γ_{G'+G,G'}, and the factors χ(G'+G)χ(G') = χ(G) come out of the sum. ∎
 
-No property of the crystal is used beyond v_{GT} = χ(G)v_G, which the checker tests for the rounded integers v_G, every G and every T. For fcc χ = 1 for the 48 matrices of the cube group. For hcp the point group has 24 elements; 12 have χ = 1 and 12 have χ(G) = (−1)^{g₃}, the factor of a glide or screw by half the height c. Reason: T maps the pair ±(⅓,⅔,¼) to itself, or to itself moved by (0,0,½), modulo integers.
+No property of the crystal is used beyond v_{GT} = χ(G)v_G and s_{GT} = χ(G)s_G, which the checker tests for the integers v_G and s_G, every G and every T. For fcc χ = 1 for the 48 matrices of the cube group. For hcp the point group has 24 elements; 12 have χ = 1 and 12 have χ(G) = (−1)^{g₃}, the factor of a glide or screw by half the height c. Reason: T maps the pair ±(⅓,⅔,¼) to itself, or to itself moved by (0,0,½), modulo integers.
 
 For hcp there are stars, g₁−g₂ divisible by 3 and g₃ odd, where V_G = 0 because of the places of the atoms, but where no symmetry forbids a density: s_G and v_G are not 0 there. So the signs on a star are taken from χ, not from the structure factor. A star is set to 0 only if two operations with different signs map a vector to the same place.
 
@@ -103,7 +105,7 @@ By convexity nothing is lost, but we do not need that: the levels are equal by t
 
 *Proof.* The hexagon is the Voronoi cell of the reciprocal plane lattice, with (½,1/√12) half of a shortest vector and (⅔,0) a corner. The mirror lines of the hexagon cut it into 12 such triangles. ∎
 
-The checker recomputes the volumes: the sum over the wedges times the number of matrices T must equal one cell exactly, in rational numbers. That notices a wedge left out, though not every way of choosing wrong wedges; the lemmas above are the proof.
+The checker recomputes the volumes: the sum over the wedges times the number of matrices T must equal one cell exactly, in rational numbers. That notices a wedge left out. It does not notice a wedge in the wrong place with the right volume, nor two that overlap by what is missing elsewhere: that the wedges are the right ones is proved by the two lemmas, not by the program.
 
 **Cube coordinates.** Tetrahedron O A B C: k = u[(1−v)A + v((1−w)B + wC)], with Jacobian proportional to 6u²v. Prism: k = u[(1−v)A + vB] + w(0,0,π/c), Jacobian 2u. k is of degree one in each of u, v, w.
 
@@ -131,7 +133,7 @@ If W(k) ≥ 0 at a point k of the hull, then λ_{n+1}(H(k)) ≥ β.
 
 ## 6. What is evaluated, and where rounding enters
 
-All functions of k are polynomials in the cube coordinates. If c has degrees (m₁,m₂,m₃), then S has 2m, M has 2m+2, and the integrands of B₀, q and R at most 6m+4 in each variable. With the Jacobian this is at most 6m+6, and Gauss quadrature with 3m+4 points, exact to degree 6m+7, gives the integrals over the wedge, not approximations of them.
+On a wedge, U, S and M are polynomials in the cube coordinates, and so are the integrands of B₀, q and R and of the matrix ⟨c(1−F)c\*⟩ behind σ. Only these are integrated by quadrature. The projector YY\*, S⁻¹ and the levels of H are not polynomials in k; they are bounded in section 3 and never integrated. If c has degrees (m₁,m₂,m₃), then S has 2m, M has 2m+2, and the integrands of B₀, q and R at most 6m+4 in each variable. With the Jacobian this is at most 6m+6, and Gauss quadrature with 3m+4 points, exact to degree 6m+7, gives the integrals over the wedge, not approximations of them.
 
 **(H2), (H3).** The Chebyshev coefficients of S and M in the cube coordinates come from their values at 2m+3 Chebyshev points. ε = Σ‖F_j‖_F and m̄ = Σ‖M_j‖_F over the coefficients. For the sign of M, write each cube coordinate as (1+cos φ)/2 and take a grid of steps π/L in the three angles. For a fixed unit vector z, z\*M z is a trigonometric polynomial, whose second derivative in φ_i is at most L_i = Σ_j j_i²‖M_j‖_F. A function differs from its multilinear interpolant on a cell with sides h by at most (h²/8)ΣL_i, so M ≤ max over the grid + (π/L)²(ΣL_i)/8.
 
@@ -140,22 +142,24 @@ All functions of k are polynomials in the cube coordinates. If c has degrees (m�
 | step | how | rounding error |
 |---|---|---|
 | v_G from V_G + h_G s_G | balls; rounded to 2⁻⁵⁶; one value per star, copied with χ | in τ: number of G times 2⁻⁵⁷, about 1e−12, plus the tail of V beyond Q, about 2e−11 |
-| symmetry of v, s | integers | none |
-| v∗𝒰, v∗v, b∗b | product of two big integers (Kronecker substitution) | none |
+| symmetry of v, s | Python integers, each value against the one value of its star | none |
+| v∗𝒰, v∗v, b∗b | product of two packed integers (Kronecker substitution); the slots are wide enough by Cauchy-Schwarz, which is tested | none in the product. v∗v is kept exactly. Of v∗𝒰 and b∗b rounded values are kept: next row but one, and "The density" |
 | columns 𝒰 | integers times 2^{e_j}·2⁻³⁴, e_j ≥ 0 chosen for each column (fewer bits where the state uses it less) | none: these rounded numbers are 𝒰 |
 | v∗𝒰 rounded to 2⁻⁵⁸ | ball of radius ω = 2⁻⁵⁹√(number of G) in ℓ² for each column | about 2e−15 in each Gram entry with v∗𝒰, 1e−14 in R |
-| Gram matrices | integers | none |
+| Gram matrices | integers, in 21-bit pieces multiplied as binary64 matrices | none, by the bound below |
 | κ = \|G\|²/integer, π, square roots, cosines | balls, 128 bits or more | below 1e−30 |
 | Gauss nodes and weights, polynomials | balls | below 1e−25 |
 | R = Tr U\*H²U − Tr[(1−F)M²] | difference of terms of order 1 in balls | radius from ω only; must be far below R |
 | A ≥ a, W ≥ loss | approximate Cholesky factor L from any source, then A − a − LL\* in balls, whose norm must be below what is claimed | included |
 | X in Lemma 6 | any numbers | none: the lemma holds for every X |
-| σ | ⟨c(1−F)c\*⟩ ≈ ZZ\*, b = 𝒰Z rounded to integers | next paragraph |
+| σ | ⟨c(1−F)c\*⟩ ≈ ZZ\*, b ≈ 𝒰Z in integers, from any source | "The density" |
 
-**The density.** Let C = ⟨c(1−F)c\*⟩, Z a dyadic matrix with C ≈ ZZ\*, and b the rounding of 𝒰Z to multiples of 2⁻ᵖ, b = 𝒰Z + e. The coefficients of the density of 2bb\* are exact integers. They differ from those of σ by at most
+**The Gram matrices.** The entries are cut into signed pieces of size at most 2²⁰, and an inner product is summed in parts of at most 2¹³ terms. Every product of two pieces is an integer of size at most 2⁴⁰, and every partial sum of at most 2¹³ of them, in any order, is an integer of size at most 2⁴⁰·2¹³ = 2⁵³. Such integers are binary64 numbers, so no addition and no multiplication rounds, with fused operations or without. **This bound is the proof**, for a library that computes a matrix product by ordinary binary64 products and sums; one that uses another scheme (Strassen's, say) is not covered. The results are compared afterwards modulo 2⁶⁴ with a product by a random vector. That is a safeguard, not part of the proof: an error in an entry that is divisible by a high power of 2 is missed with a chance far above 2⁻⁶⁴ (one of 2⁶³ with chance ½).
+
+**The density.** Let C = ⟨c(1−F)c\*⟩, Z a dyadic matrix (multiples of 2⁻⁶²) with C ≈ ZZ\*, and b a matrix of multiples of 2⁻⁴⁴ near 𝒰Z, b = 𝒰Z + e. A floating-point product proposes b; ‖e‖_F² is then computed from the exact integers 𝒰Z, so nothing is assumed about how b was found. The coefficients of the density of 2bb\* are exact integers. They differ from those of σ by at most
 
     η = 2‖𝒰‖²·√r‖C − ZZ*‖_F + 2(2‖b‖_F‖e‖_F + ‖e‖_F²)
 
-each, because a shift has norm one and the trace norm of an r × r matrix is at most √r times its Frobenius norm. This changes ‖·‖_h by at most c_K η.
+each, because a shift has norm one and the trace norm of an r × r matrix is at most √r times its Frobenius norm. The products b∗b are kept rounded to 2⁻⁵⁶, one rounding for each column of b, so 2·(number of columns)·2⁻⁵⁷ is added to η. This changes ‖·‖_h by at most c_K η.
 
 **The tail.** For |G| > Q sums of |V_G| are taken over all lattice points up to a second radius, and beyond it by the number of lattice points in shells, at most the volume of the shell widened by the diameter of a cell, divided by the volume of a cell. The shells are r+j ≤ |G| < r+j+1, j = 0, 1, …, with r ≥ 45. The bound of a shell is (number of points with |G| < r+j+1) × (largest |V_G|), where the exponential is taken at the inner and the polynomial at the outer radius. From one shell to the next the exponential falls by e^{−(2r+1)·0.02} ≤ e^{−1.82} < 0.17 and the other factors grow by less than (47/46)³(47/46)² < 1.12 (the term 1/|G|² falls), so the ratio is below ½ and the sum over all shells is at most twice the first.

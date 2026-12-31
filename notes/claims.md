@@ -36,6 +36,7 @@ They differ between programs. An internal error is an exception that the program
 | `rhfnband/check.py` | proven, every pair and k-point computed in this run | no enclosure, also with `--only`; an enclosure with results from the log (UNKNOWN); malformed; missing file | wrong usage | internal error |
 | `explicit/check.py` | proven, every orbit computed in this run | no bound, also with `--only`; a bound with results from the log (UNKNOWN); malformed; missing file | wrong usage | internal error |
 | `fcchcp/decide.py` | VERIFIED | UNKNOWN | a record refused; missing file; wrong usage | internal error |
+| `gaproute/check.py` | proven | not proven, malformed; crash | wrong usage; missing file | |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -84,6 +85,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Energy of the hcp helium model, full zone](#energy-of-the-hcp-helium-model-full-zone) | interval | `rhfnband` |
 | [Upper bound of the energy of a helium crystal model, full zone](#upper-bound-of-the-energy-of-a-helium-crystal-model-full-zone) | upper bound | `explicit` |
 | [hcp against fcc helium in one model](#hcp-against-fcc-helium-in-one-model) | verdict | `fcchcp/decide.py` |
+| [Energy of a helium crystal model, narrow interval](#energy-of-a-helium-crystal-model-narrow-interval) | interval | `gaproute` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
@@ -572,6 +574,22 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** a second model, with only the files given: the note, the two programs and `ewald.py`. It found no way to a false VERIFIED. It had no python-flint, so it ran our code with its own interval arithmetic, and it took the four bounds on the electrons as given. Other second models read the fcc lower checker and the explicit upper checker, also with only the files given, and found no way to a false bound in a fresh run; both found defects in how old log rows are reused. They are repaired in the explicit upper checker; the repair of the fcc lower checker is on another branch and not finished here. A reading is not an independent implementation of the whole ([ion-ion.md, section 6.3](ion-ion.md#63-who-has-read-it)).
 - **Assumptions:** those of the three programs behind the ends and those of the ion-ion energy; all are printed.
 - **Not printed:** that the runs rest on logs that are not in the repository, some of whose rows were made before the run. That the four bounds are about the same electronic problem is our identification from the descriptions; the output of the fcc lower run does not itself say that the ion-ion energy is excluded, the form of the potential or the units of C1 and C2.
+
+### Energy of a helium crystal model, narrow interval
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The infimum of the reduced Hartree–Fock energy of the electrons per primitive cell, over states with the period of the lattice and in the limit of the full zone, lies in the printed interval, for fcc or for hcp helium. It is the same number that the blocks [fcc, full zone](#energy-of-the-fcc-helium-model-full-zone) and [hcp, full zone](#energy-of-the-hcp-helium-model-full-zone) enclose, by another proof.
+- **Answer:** PROVED with the interval in Ry, its decimals rounded outwards, or NOT PROVED with the reason. The record has the ends as exact fractions. It never says that a stated energy is wrong.
+- **What it does not say:** A statement about the model: a local pseudopotential, no exchange, no correlation, no zero-point motion, one density, ideal c/a for hcp. The ion-ion energy and the constant of the pseudopotential at G = 0 are left out. It says nothing about real helium.
+- **Program:** `experiments/gaproute/check.py`; [the result](theorems.md#10-the-gap-route-both-crystals-in-narrow-intervals)
+- **Our files:** `experiments/gaproute/check.py`, `experiments/gaproute/core.py`
+- **Search, not trusted:** `experiments/gaproute/make.py`
+- **Outside packages:** `python-flint`, `numpy`
+- **What else:** the two certificates are in the repository, and a run needs nothing else. The records in `experiments/gaproute/results` are trusted by whoever does not run the checker again: their hashes find an accident, not a forgery. `experiments/gaproute/difference.py` forms e(fcc) − e(hcp) from the records and the ion-ion energies; it decides nothing about the electrons unless it is called with `--rerun`, which runs both checks and compares the exact ends.
+- **Proof:** [gap-route.md](gap-route.md): [the identity](gap-route.md#1-the-energy-identity), [the inequality for the sum of levels](gap-route.md#2-the-block-inequality), [the two ends](gap-route.md#3-the-two-bounds), [the wedges](gap-route.md#4-wedges-and-symmetry), [the gap at every k](gap-route.md#5-the-gap-at-every-k) and [rounding](gap-route.md#6-what-is-evaluated-and-where-rounding-enters).
+- **Read by:** sections 1 to 5 of the note once by us and once by a second model in a clean room, which found the proof sound. The programs before their repair by us (`core.py` line by line, `check.py` once) and by that model, which could not run them. It found that the checker could accept a file that breaks the symmetry the proof needs, and so print a false interval; we ran its example and it did. The checker is repaired ([the attack](../experiments/gaproute/README.md#the-attack)). The repaired programs have been read by nobody but their author, and no person outside the team has read any of it.
+- **Assumptions:** none are printed. They are in the [README](../experiments/gaproute/README.md#what-is-still-trusted): the proof, the two programs, FLINT, numpy with exact binary64 products and sums of integers below 2^53.
+- **Not printed:** that the ion-ion energy is left out, the form and the constants of the potential, and that the wedges are the right ones, which is proved on paper and which the test of the volumes does not show.
 
 ### Ignition delay, boxes
 
