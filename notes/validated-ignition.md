@@ -257,7 +257,7 @@ The width is 3.1e-25 s, 2.8e-22 of the delay. This holds for this mixture, tempe
 The NASA range that the checker shows T to stay in is 1478 to 3000 K.
 
 The certificate has 132 pieces, 953 subintervals and 1285 parts, for 48 variables. It is 23.37 MB, so it is not committed; the first command in section 8 for it makes it again (89 CPU minutes; 129 in a second run, which gave [the same bytes](#the-files-today-and-what-was-checked-with-them)).
-Its SHA-256 is `c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205`. The check took 78 CPU minutes (50 minutes with 2 processes on a busy machine). The smallest margins:
+Its SHA-256 is `c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205`; the output of the checker is in the [records](../experiments/vign1/records/README.md). The check took 78 CPU minutes (50 minutes with 2 processes on a busy machine). The smallest margins:
 
 | Check | Smallest margin | Where |
 |---|---|---|
@@ -375,7 +375,7 @@ With the files of 2026-12-30 we ran both kinds of hydrogen check again on that d
 | Hydrogen, 1100 K, default settings, made again by `search.py` | `check.py` | VERIFIED, the interval of the table digit for digit, 59 pieces, 734 subintervals |
 
 **The methane certificates were made again and checked with these files** on 30 and 31 December 2026, in one run of four steps. The nine files had the SHA-256 above before each step and when we compared them again after the last one.
-The commands are those of section 8, the checks with `--jobs 2`. Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0), NumPy 2.5.5, SciPy 1.18.1. All four steps ended with exit code 0.
+The commands are those of section 8, the checks with `--jobs 2`. Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0), NumPy 2.5.5, SciPy 1.18.1. All four steps ended with exit code 0. The outputs of the two checks, the full hashes and the times are in the [records](../experiments/vign1/records/README.md).
 
 | | 1 atm | 10 atm |
 |---|---|---|
@@ -542,7 +542,7 @@ with the ends rounded outward (relative width 2.0e-18). SciPy's quadrature, aske
 Half the spacing of doubles there is 1.06e-22 s, so no double is closer to the interval.
 
 **Tests.** The checker rejects the certificates we tried with a changed coefficient (a small enough change is harmless and passes), a shrunken bound, a dropped piece, a rise of 0 or
-below, a negative pressure or amount, and others (`tampered` in the test file). For hydrogen f agrees with Cantera to 1e-11 and J with differences to 1e-7. For GRI-Mech 3.0 a test compares f with Cantera's own `gri30.yaml` at two states away from the path: dT/dt and all 53 species agree to 1.7e-14. Nine reactions are too small in these sums to be tested by them, so another test compares the forward and reverse rate of each of the 325 reactions, at three temperatures: they agree to 3.5e-14 ([ignition-model.md](ignition-model.md), section 1.9). On the path the difference is up to 2.6e-10 of f, by cancellation: see the table on f and J above. All of it takes 12 s.
+below, a negative pressure or amount, and others (`tampered` in the test file). For hydrogen f agrees with Cantera to 1e-11 and J with differences to 1e-7. A stronger test of J, for hydrogen and methane, compares it with the derivative of f in exact arithmetic modulo a large prime. It is evidence and no proof ([ignition-model.md, section 1.10](ignition-model.md#110-j-is-the-derivative-of-f)). For GRI-Mech 3.0 a test compares f with Cantera's own `gri30.yaml` at two states away from the path: dT/dt and all 53 species agree to 1.7e-14. Nine reactions are too small in these sums to be tested by them, so another test compares the forward and reverse rate of each of the 325 reactions, at three temperatures: they agree to 3.5e-14 ([ignition-model.md](ignition-model.md), section 1.9). On the path the difference is up to 2.6e-10 of f, by cancellation: see the table on f and J above. All of it takes 12 s.
 
 ## 5. Larger mechanisms
 
@@ -702,7 +702,7 @@ We found no published run of a validated integrator on a combustion mechanism, s
 | Methane with bound c), other cases | **Go**: the whole mechanism at 1800 K and 1 atm, and the mechanism without 120 reactions at 1500 K (1 and 10 atm) and at 1800 K (1 atm) | Certificates accepted by `check_frame.py` in 22 to 47 CPU minutes ([reduction-error.md](reduction-error.md#4-certificates-and-verdicts)) |
 
 - **Proved**, given the trusted code: the intervals of section 4, for hydrogen and for the two methane cases, checked again after the repair of the reader named at the top; and the four methane intervals of [reduction-error.md](reduction-error.md#4-certificates-and-verdicts). For methane the trusted code includes `check_frame.py`, which a second engine has attacked.
-- **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0 (on the path, f at two more states with every species, and each of the 325 reactions alone at three temperatures), the small system against quadrature, rejection of damaged certificates.
+- **Tested:** f and J against Cantera and differences, for hydrogen and for GRI-Mech 3.0 (on the path, f at two more states with every species, and each of the 325 reactions alone at three temperatures), J against the derivative of f modulo a large prime ([ignition-model.md, section 1.10](ignition-model.md#110-j-is-the-derivative-of-f)), the small system against quadrature, rejection of damaged certificates.
 - **Enclosed**, but not a proof: the matrices behind the second table on c) in section 5, those around the new x(t), and the defect of the new x(t).
 - **Measured without proof:** the longer decimals of the other delays in section 5, the comparison of bound and tube, all growth factors, the timings, exp(71 r), the Cantera errors.
 - **Estimated:** the costs in section 5 for the two methane mechanisms.

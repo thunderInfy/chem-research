@@ -604,7 +604,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Search, not trusted:** `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model.
-- **Proof:** [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
+- **Proof:** [validated-ignition.md, section 2](validated-ignition.md#2-the-argument). That the matrix J in the program is the derivative of f is tested, not proven: [ignition-model.md, section 1.10](ignition-model.md#110-j-is-the-derivative-of-f).
+- **Outputs:** the [records](../experiments/vign1/records/README.md) have none of this program alone. They have those of the two programs below, which use its reactor and its input lines.
 - **Read by:** "read by us" for the argument; a reader of this checker alone is not recorded.
 - **Assumptions:** the lines "Model:" and "Constants:", printed by the function `describe_inputs`: adiabatic, constant volume, ideal gas, mass action, the files exactly as printed.
 - **Not printed:** a run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
@@ -619,7 +620,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Search, not trusted:** `experiments/vign1/certify.py`, `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `numpy`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The hole in the reader was found by an attack on this checker: a forged methane file passed.
-- **Proof:** [validated-ignition.md, the same argument in a moving frame](validated-ignition.md#the-same-argument-in-a-moving-frame).
+- **Proof:** [validated-ignition.md, the same argument in a moving frame](validated-ignition.md#the-same-argument-in-a-moving-frame). That the matrix J in the program is the derivative of f is tested, not proven: [ignition-model.md, section 1.10](ignition-model.md#110-j-is-the-derivative-of-f).
+- **Outputs:** the six methane runs are in the [records](../experiments/vign1/records/README.md), with the hashes of the certificates and of the trusted files.
 - **Read by:** us, and a language model of the same family that attacked it. It found no error in the mathematics and one hole, a file that changes between two readings, since repaired. The repairs after the fifth attack have been attacked by nobody else ([the attack](attack-moving-frame.md)).
 - **Assumptions:** as in the block above, printed by the same function.
 - **Not printed:** NumPy's doubles are trusted: bounds are rounded up with `nextafter`, which needs gradual underflow (no flush to zero). A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
@@ -635,7 +637,8 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Search, not trusted:** `experiments/vign1/search_family.py`, `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model and its gross rates.
-- **Proof:** [ignition-family.md, sections 2 to 4](ignition-family.md#2-elements-and-energy-stay-exact-proven), the component-wise certificate. It builds on [validated-ignition.md, section 2](validated-ignition.md#2-the-argument).
+- **Proof:** [ignition-family.md, sections 2 to 4](ignition-family.md#2-elements-and-energy-stay-exact-proven), the component-wise certificate. It builds on [validated-ignition.md, section 2](validated-ignition.md#2-the-argument). That the matrix J in the program is the derivative of f is tested, not proven: [ignition-model.md, section 1.10](ignition-model.md#110-j-is-the-derivative-of-f).
+- **Outputs:** the four hydrogen runs are in the [records](../experiments/vign1/records/README.md), with the hashes of the certificates and of the trusted files.
 - **Read by:** us, and a language model of another family (gpt-6.3-astra, high effort), once, on 31 December 2026, in a clean room. It saw the three ignition notes, this program with `family.py`, `check.py`, `check_frame.py`, `reactor.py`, `outward.py` and `source.py`, and our certificate for δ = 1e-6. It found both proofs (component-wise and moving frame) and the code correct and no way to a false interval, and it had five remarks on wording and output. All five are corrected, and only we have read the corrections. It had no python-flint and no mechanism files and did not run the production checker, so it verified no certificate. It repeated some conditions on that certificate in fractions, and tested the code on small made-up systems with replacements for python-flint and the missing modules. `check_frame.py` does not check δ: a VERIFIED of that program is for δ = 0 only. A language model's reading is not a proof check by a person, and no person outside the team has read the proof or the checker ([the reading](../experiments/vign1/blind/README.md#a-reading-of-the-family-proof-and-its-checker)).
 - **Assumptions:** as in the block [boxes](#ignition-delay-boxes), but the files are as printed only up to the factors. The family and δ are printed with the verdict.
 - **Not printed:** what δ does not cover. A run that crosses a Tmid is refused ([section 1](validated-ignition.md#1-the-claim-and-what-it-assumes)).
