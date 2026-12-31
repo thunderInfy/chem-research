@@ -14,7 +14,7 @@ with PlainImports(HERE):
 
 RESULT = json.loads((HERE / "left_out.json").read_text())
 NOTE = (ROOT / "notes" / "reduction-error.md").read_text()
-SECTION = NOTE[NOTE.index("\n## 5. "):]
+SECTION = NOTE[NOTE.index("\n## 5. "):NOTE.index("\n## 6. ")]
 GROUPS = {e: set(g["left out"]) for e, g in RESULT["groups"].items()}
 REACTIONS = {int(k): v for k, v in RESULT["reactions"].items()}
 

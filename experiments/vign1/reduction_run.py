@@ -1,7 +1,10 @@
 """All runs for notes/reduction-error.md, one process at a time. Needs `python3 -I tools/fetch.py` first.
 
     .venv/bin/python experiments/vign1/reduction_run.py [--not-before 2026-12-31T03:15]    from the root of the repository, UTC
+    .venv/bin/python experiments/vign1/reduction_run.py --rule N [--floats]                section 6 of the note
 
+--rule N runs the three cases without nitrogen chemistry and nothing else: all three full delays are read from records/. --floats stops
+before the certificates.
 Order: the delays in floats (collocation.py, whose path certify.py uses again, and compare.py with Cantera), then for each certificate the
 search and the check, then the three verdicts. The full delays at 1500 K are read from records/. The output of step S goes to out/S.log.part, which becomes out/S.log when S has
 ended with exit code 0 or 1. Exit code 1 is UNKNOWN: a result, so it is not tried again. Python also ends a crash with 1, so an output
@@ -24,6 +27,7 @@ PAIRS = {"gri30-c2": "gri30", "gri30-c2-10atm": "gri30-10atm", "gri30-c2-1800K":
 KNOWN = {"gri30": "1.10020155838986887224866e-03", "gri30-10atm": "1.72156346870215747409084e-04"}  # inside the intervals of the note
 RECORDS = {"gri30": "methane-1atm", "gri30-10atm": "methane-10atm"}  # their certificates are checked, and the outputs are in records/
 OPEN = [*PAIRS, "gri30-1800K"]  # to be certified, the cheapest first
+NO_N = {"gri30-no-n": "methane-1atm", "gri30-no-n-10atm": "methane-10atm", "gri30-no-n-1800K": "methane-1800K"}  # the full delay in records/
 
 
 def sha(path):
@@ -67,24 +71,36 @@ def step(name, command, made=None):
     return text
 
 
-def main():
+def plan(rule):
+    """The delays known before, the cases to certify, and for each reduced case the output of the checker for its full delay."""
+    if rule == "N":
+        return {}, [*NO_N], {case: Path(f"{HERE}/records/{name}.log") for case, name in NO_N.items()}
+    return dict(KNOWN), OPEN, {reduced: Path(f"{HERE}/records/{RECORDS[full]}.log") if full in RECORDS else OUT / f"check-{full}.log"
+                               for reduced, full in PAIRS.items()}
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser()
+    parser.add_argument("--rule", choices=["N,C3", "N"], default="N,C3", help="which reactions the reduced mechanism leaves out")
+    parser.add_argument("--floats", action="store_true", help="only the delays in floats")
     parser.add_argument("--not-before", type=lambda t: datetime.fromisoformat(t).replace(tzinfo=timezone.utc), help="of the certificates")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     OUT.mkdir(exist_ok=True)
     state()
-    delays = dict(KNOWN)
-    for case in OPEN:
+    delays, cases, full_outputs = plan(args.rule)
+    for case in cases:
         text = step(f"float-{case}", [f"{HERE}/collocation.py", case, "--degree", "20", "--tolerance", "1e-26"])
         found = re.search(r"delay \(not proven\) (\S+) s", text or "")
         if found:
             delays[case] = found[1]
     for case, delay in delays.items():
         step(f"cantera-{case}", [f"{HERE}/compare.py", case, delay])
+    if args.floats:
+        return say("the floats are done")
     while args.not_before and (wait := (args.not_before - datetime.now(timezone.utc)).total_seconds()) > 0:
         say(f"wait {wait:.0f} s")
         time.sleep(min(wait, 600) + 1)
-    for case in OPEN:
+    for case in cases:
         made = OUT / f"{case}.json"
         state()
         step(f"certify-{case}", [f"{HERE}/certify.py", case, f"{made}.tmp"], made)
@@ -92,8 +108,8 @@ def main():
             state()
             step(f"check-{case}", [f"{HERE}/check_frame.py", str(made), *GRI30])
             state()  # the same files as before the check?
-    for reduced, full in PAIRS.items():
-        texts = [OUT / f"check-{reduced}.log", Path(f"{HERE}/records/{RECORDS[full]}.log") if full in RECORDS else OUT / f"check-{full}.log"]
+    for reduced, full_output in full_outputs.items():
+        texts = [OUT / f"check-{reduced}.log", full_output]
         if all(t.exists() for t in texts):
             step(f"d-{reduced}", [f"{HERE}/reduction_error.py", *map(str, texts)])
     say("all steps done")

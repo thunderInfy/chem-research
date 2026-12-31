@@ -42,9 +42,14 @@ CASES = {  # files, T0, pressure in Pa, moles, base species
     "gri30": (GRI30, 1500, ATM, METHANE, FULL),
     "gri30-10atm": (GRI30, 1500, 10 * ATM, METHANE, FULL),
     "gri30-1800K": (GRI30, 1800, ATM, METHANE, FULL),
+    "gri30-no-n": (GRI30, 1500, ATM, METHANE, SMALL),
+    "gri30-no-n-10atm": (GRI30, 1500, 10 * ATM, METHANE, SMALL),
+    "gri30-no-n-1800K": (GRI30, 1800, ATM, METHANE, SMALL),
 }
-# The cases with fewer reactions, and the rule of check.kept: no reaction that changes a species with N or with 3 or more C.
+# The cases with fewer reactions, and the rule of check.kept: no reaction that changes a species with N, and for gri30-c2 none that changes
+# one with 3 or more C either.
 LEAVE_OUT = {case: {"N": 1, "C": 3} for case in CASES if case.startswith("gri30-c2")}
+LEAVE_OUT |= {case: {"N": 1} for case in CASES if case.startswith("gri30-no-n")}
 
 
 def seconds(function, repeat):

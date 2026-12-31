@@ -45,6 +45,7 @@ def methane(case, reference):
     ranges have equal coefficients; ck2yaml joins them, and Cantera then reports 5000 K as its Tmid. So the line printed below leaves AR out.
     As in check.kept, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
     files, t0, pressure, moles, _ = CASES[case]
+    rule = LEAVE_OUT.get(case, {})
     with tempfile.TemporaryDirectory() as folder:
         name = str(Path(folder) / "gri30.yaml")
         ck2yaml.convert(*map(str, files), out_name=name, quiet=True, permissive=True)
@@ -52,8 +53,8 @@ def methane(case, reference):
 
     def small(species):
         atoms = whole.species(species).composition
-        return not atoms.get("N") and atoms.get("C", 0) < 3
-    kept = [r for r in whole.reactions() if case not in LEAVE_OUT or all(
+        return all(atoms.get(element, 0) < count for element, count in rule.items())
+    kept = [r for r in whole.reactions() if all(
         small(s) for s in {*r.reactants, *r.products} if r.reactants.get(s, 0) != r.products.get(s, 0))]
 
     def gas():

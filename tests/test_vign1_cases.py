@@ -28,6 +28,9 @@ STATED = {  # written out, not computed: what the certificates of the old cases 
     "gri30-1800K": dict(t0="1800", pressure="101325", moles=METHANE, base=FULL, rise="400"),
     "gri30": dict(t0="1500", pressure="101325", moles=METHANE, base=FULL, rise="400"),
     "gri30-10atm": dict(t0="1500", pressure="1013250", moles=METHANE, base=FULL, rise="400"),
+    "gri30-no-n": dict(t0="1500", pressure="101325", moles=METHANE, base=SMALL, rise="400", leave_out={"N": 1}),
+    "gri30-no-n-10atm": dict(t0="1500", pressure="1013250", moles=METHANE, base=SMALL, rise="400", leave_out={"N": 1}),
+    "gri30-no-n-1800K": dict(t0="1800", pressure="101325", moles=METHANE, base=SMALL, rise="400", leave_out={"N": 1}),
 }
 needs_gri = pytest.mark.skipif(not all(p.exists() for p in scaling.GRI30), reason="mechanism not downloaded")
 
@@ -96,8 +99,9 @@ def test_cantera_gets_the_pressure_and_all_reactions(monkeypatch, capsys):
     asked, counts = [], {}
     monkeypatch.setattr(compare, "TOLERANCES", compare.TOLERANCES[:1])
     monkeypatch.setattr(compare, "delay", lambda gas, problem, *_: asked.append(problem["pressure"]) or 1.0)
-    for case in ("gri30", "gri30-10atm", "gri30-1800K", "gri30-c2", "gri30-c2-10atm", "gri30-c2-1800K"):
+    for case in ("gri30", "gri30-10atm", "gri30-1800K", "gri30-c2", "gri30-c2-10atm", "gri30-c2-1800K",
+                 "gri30-no-n", "gri30-no-n-10atm", "gri30-no-n-1800K"):
         compare.methane(case, 1.0)
         counts[case] = int(capsys.readouterr().out.split(": ")[1].split()[0])
-    assert asked == [101325, 1013250, 101325] * 2
-    assert list(counts.values()) == [325] * 3 + [205] * 3
+    assert asked == [101325, 1013250, 101325] * 3
+    assert list(counts.values()) == [325] * 3 + [205] * 3 + [219] * 3
