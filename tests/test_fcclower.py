@@ -371,3 +371,38 @@ def test_helium_lemma_against_floats(helium):
     q.psp.complete([(o.j, o.size) for o in work.p.orbits], 26)
     for i in (0, len(work.p.orbits) // 2, len(work.p.orbits) - 1):
         compare(work, i, 0.05)
+
+
+TIGHT = 482                                                                    # the orbit with the smallest slack of (S) in the pilot
+
+
+def test_corrupted_helium_certificates_are_refused_at_the_tight_orbit(helium):
+    cert, work = helium
+    proof, mu = cert["proof"], Fr(cert["proof"]["orbits"][TIGHT]["strip"]["mu"])
+    x, top = prepared(work, TIGHT)[2:]                                         # the vector does not depend on what is changed below
+
+    def reason(value, *where):
+        other = q.Work(changed(changed(cert, make.COARSE, "trial"), value, *where))
+        try:
+            other.lemma(other.p.orbits[TIGHT], x, top)
+        except q.NotProven as e:
+            return str(e)
+        return "accepted"
+
+    assert reason(proof["eta"], "eta") == "accepted"                           # so each refusal below comes from the change alone
+    assert reason(str(Fr(proof["eta"]) * Fr(11, 10)), "eta").startswith("eta: ")
+    for wrong in (mu - Fr(1, 20), mu + Fr(1, 20)):
+        assert reason(str(wrong), "orbits", TIGHT, "strip", "mu").startswith("eta: ")
+    for wrong in ("-0.1", "0.6"):
+        assert reason(wrong, "mu").startswith("energy: ")
+
+
+@pytest.mark.parametrize("spoil", ["missing", "twice", "weight"])
+def test_an_incomplete_helium_grid_is_refused_before_any_work(helium, tmp_path, spoil):
+    rows = helium[0]["proof"]["orbits"]
+    row = rows[TIGHT]
+    bad = {"missing": rows[:TIGHT] + rows[TIGHT + 1:], "twice": rows + [row],
+           "weight": rows[:TIGHT] + [dict(row, size=row["size"] + 1)] + rows[TIGHT + 1:]}[spoil]
+    result, out = verdict(changed(helium[0], bad, "orbits"), tmp_path / "log")
+    assert result == "UNKNOWN", out
+    assert not (tmp_path / "log").exists() or not (tmp_path / "log").read_text()
