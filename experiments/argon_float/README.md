@@ -2,7 +2,8 @@
 
 What a checker of the gap route ([`notes/gap-route-general.md`](../../notes/gap-route-general.md)) needs for fcc argon at the cutoff it will
 use. The model is reduced Hartree-Fock: Hartree term and GTH-PADE pseudopotential, **no exchange, no correlation**; a = 10.04 bohr, 8
-electrons, 4 bands, two s projectors and one p projector. **Every number here is a float. Nothing is an enclosure and nothing is proved.**
+electrons, 4 bands, two s projectors and one p projector. **Every number computed here is a float. Nothing is an enclosure and nothing is
+proved.** Two constants are quoted from a proof, [`notes/gap-route-projectors.md`](../../notes/gap-route-projectors.md): C₂ = 1.9124496 and 4ne ≤ 3.8e-10 Ry.
 Energies in Ry per cell (one atom), |G| in 1/bohr.
 
 ## Answers
@@ -15,12 +16,18 @@ The estimate of the note survives, with one change: the degree on the first axis
 | columns r | 130 | 80 |
 | degrees | 12-8-6 | 8-6-4 |
 | R, all waves counted | 6.0e-10 | 6.9e-8 |
-| width: 4R/gap + 4·1.3·q + 16e | 0.013 µRy | 1.3 µRy |
+| width 4R/gap + 4·1.3·q + 4ne, with d = 9 and the proved 4ne ≤ 3.8e-10 Ry | 0.0100 µRy | 1.312 µRy |
+| the same with d = 8 and the sampled e = 2.1e-10, which is no bound | 0.0129 µRy | 1.315 µRy |
 | Lemma 7 | mesh m = 2, block 62 Ry (at most 2190 waves), η = 0.03 | the same |
-| CPU h | 2.6 | 0.8 |
+| Gauss points, Chebyshev points at d = 9 | 87 360, 139 965 | 52 416, 87 885 |
+| the same at d = 8 | 80 640, 117 711 | 44 352, 71 775 |
+| CPU h at d = 9 (at d = 8) | 2.9 (2.6) | 0.9 (0.8) |
 | memory (scaled) | 1.0 GB | 0.5 GB |
 
-e = 2.1e-10 (Taylor degree 8 of the projectors) and the factor 1.3 are taken from the note.
+d is the Taylor degree of the projectors, e their error, n = 4. The checker will use d = 9 with the waves |G| ≤ 28, where the projector note proves
+4ne ≤ 3.8e-10 Ry (Theorem 2). The value e = 2.1e-10 at d = 8 is a sample from the general note, on the sphere 23.6 and without the waves
+beyond it; Lemma 4 of the projector note proves that this sphere is too small for 4ne < 1e-8. The factor 1.3 is m̄, an input of the general note's
+cost estimate (`costs.json`); it was not computed again here. R and q do not depend on d.
 
 ### 1. Density and energy
 
@@ -37,14 +44,17 @@ Self-consistent with |G| ≤ K for the orbitals and |G| ≤ Q = 21 for the densi
 | 21 | 5³ Gauss points per wedge | −6.146603849 | 2.7e-11 |
 
 At fixed 4³ the density terms are 1.1e-11 (K = 15 against 21) and 2.8e-14 (18 against 21). So the k-grid matters and K hardly does. For the
-coarse target 4³ is enough (0.5 µRy against 2), for the fine one 6³ (0.0009 µRy against 0.02). The energy itself still moves by 0.4 µRy from 8³
+coarse target 4³ is enough (0.5 µRy against 2), for the fine one 6³ (0.0008 µRy against 0.02). The energy itself still moves by 0.4 µRy from 8³
 to 10³; that is an error of the k-sum, which the checker does not use, as it integrates its trial state over the zone. K matters through R, below. The density beyond
 |G| = 18 is worth 1.6e-11 Ry, beyond 21 8e-14.
 
 The Gauss points are the worse zone integral here: they give the second shell of lattice harmonics with an error of 3e-5 and later shells up to
 1e-2, where the 8³ grid is exact. For helium they give −1.4058088, 1.3e-5 Ry above the interval of T10, and 8³ lies inside it. We therefore compare with 8³.
 
-*Checks.* At 60 Ry, 4³, we get the general note's −6.137361 and gap 0.2626. Helium (K = 30, Q = 37): −1.4057999 on 4³, −1.4058218323 on 6³,
+*Checks.* At 60 Ry, 4³, `scf.py` gives −6.136918 and gap 0.2627. The program of the general note gives −6.137361 and 0.2626 (the note prints
+the gap, 0.263, but no energy). The two differ by 4.4e-4 Ry in the energy and use different waves: `scf.py` takes the waves |G| ≤ K at
+every k and the density up to |G| = 15, the other program |G+k|² ≤ 60 Ry and the density up to 240 Ry, |G| = 15.5. How much each of these does was not separated.
+Helium (K = 30, Q = 37): −1.4057999 on 4³, −1.4058218323 on 6³,
 −1.4058217867 on 8³, and −1.4058217875 on 8³ at K = 34. T10 has [−1.40582179996821, −1.40582178656702]; 4³ and 6³ fall outside it.
 
 ### 2. Gap
@@ -101,11 +111,16 @@ per axis), the other columns use 6.
 | m = 3 | 0.0399 | 81 | on all | 0.0685 Ry | 2168 waves | 8.9 | 17.9 |
 
 - **The choice of T decides it.** With T from the centre of the cell, m = 2 fails at Γ (margin −0.025). Taken at the vertex nearest to Γ, it holds.
+  The row m = 2 uses that vertex; m = 3 was run with T from the point 0.8 of the way from the centre to it.
+- The −0.025, and the 0.030 below, are from scans of one cell with vertex Γ on the 6³ density; at the vertex the same scan gives 0.0202, as on 8³.
 - The three cells that touch Γ have margins near 0.020; the others 0.16 to 0.23.
-- The block is slightly above the 1000 to 2000 waves asked for. Below about 50 Ry it cannot work: c ≤ 0, because b = 34.6 Ry and
-  r ≥ 17 Ry must fit below the first wave left out. A block of 80 Ry (3200 waves) with η = 0.01 gives 0.030 in the worst cell.
-- The loss uses C₂ = 1.9124496, a float. With margin 0.020 at m = 2 the loss may grow by about a fifth, so C₂ up to about 2.8 is allowed; beyond
-  that, m = 3.
+- The block is slightly above the 1000 to 2000 waves asked for. Smaller blocks failed in the cell at Γ
+  for each η tried (0.03, 0.06, 0.12): β' plus the loss, b = 34.6 Ry and r must fit below the first wave left out. At 45 Ry c is −38, −13 and −1.1; at 50 Ry it is
+  −22, −3.1 and +6.4, but there the margin is −0.035. A block of 80 Ry (3200 waves) with η = 0.01 gives 0.030 in the cell at Γ, with T at 0.8 of
+  the way; the other cells were not run.
+- The loss uses C₂ = 1.9124496, proved for all k, all directions and all vectors (Theorem 1 of the projector note). At m = 2 the
+  margin of the cell at Γ falls about as fast as the loss grows: it is 0.0136, 0.0067 and −0.0002 for a constant of 2.2, 2.5 and 2.8 in place
+  of C₂ (`one_cell` with another loss; these three are not in `results.json`).
 - 156 CPU s for m = 2 and 506 for m = 3, in double precision.
 
 ### 5. Cost
@@ -132,11 +147,11 @@ value was met.
 ## Not done or not converged
 
 - Snapshots at more than 5 points per axis were not tried. With 3 points R is 6 to 8 times larger at the same r (K = 19, r = 70 and 80).
-- d = 8 and e = 2.1e-10 are the note's; the times were measured at d = 9.
+- The times per point were measured at d = 9 and are used for both degrees; the d = 8 estimate is a little too high for that reason.
 - Not timed: enclosures of the Taylor coefficients of the projectors, the bound of the 4×4 matrices between Chebyshev points, and Lemma 7
   with verified arithmetic. The inner products of the projector coefficients need 1.5 to 2 GB if held at once; they can be split. The memory
   above does not contain them.
-- C₂ is a float, not a bound over a cell. The margin at m = 2 is thin against a much larger C₂.
+- C₂ is proved, but the margins of Lemma 7 are floats.
 - The machine was shared; CPU times can be off by some 10 %, more where memory bandwidth counts.
 - The estimates of CPU h could be wrong by a factor of 2.
 

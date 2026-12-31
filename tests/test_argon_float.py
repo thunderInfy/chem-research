@@ -139,3 +139,7 @@ def test_the_committed_numbers_are_those_of_the_readme():
     text = (HERE / "README.md").read_text()
     for x in ("ar-21-21-8", "ar-21-21-g5"):
         assert f"{data['scf'][x]['energy']:.9f}".replace("-", "−") in text
+    for x, width in (("fine", "0.0129"), ("coarse", "1.315"), ("fine, d = 9", "0.0100"), ("coarse, d = 9", "1.312")):
+        row = data["estimate"][x]
+        assert f"{row['width, uRy']:.{len(width) - 2}f}" == width and f"{width} µRy" in text
+        assert all(f"{row[y]:,}".replace(",", " ") in text for y in ("Gauss points", "Chebyshev points"))
