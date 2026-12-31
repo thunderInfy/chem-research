@@ -192,10 +192,27 @@ def test_the_counts_in_the_text():
     assert len(survey("gri30")["exceeding"]) == 3
     assert max(Fr(case["low"]) for case in survey("heptane")["exceeding"]) == recorded()["K3h"][0]
     assert all(survey(name)["PLOG"]["lines"] == 0 for name in FILES)
+    (left_out,) = [n for reason, n in survey("heptane")["not tested"].items() if "several transport entries that differ" in reason]
+    assert f"({left_out} in n-heptane)" in NOTE
+    (upper,) = re.findall(r'"direction": "C2H \+ H",\s*"high": "([\de-]+)"', json.dumps(survey("heptane"), default=str))
+    assert f"upper bound {Decimal(upper):f} of the total" in NOTE
+
+
+def test_which_entry_of_a_species_counts():
+    """Two thermo files have several entries for a species; the note says which one counts, and for how many species it matters."""
+    files = {name: record(f"experiments/survey1/results/{name}.json") for name in ("heptane", "isooctane", "gri30", "llnl-h2")}
+    repeated = {name: file["thermo"]["repeated"] for name, file in files.items()}
+    for name in "heptane", "isooctane":
+        assert files[name]["reading"] == {"duplicates": "first", "repair_columns": True}
+    for name in "gri30", "llnl-h2":
+        assert files[name]["reading"] == {} == repeated[name]
+    several, differ = ([count(repeated[name]) for name in ("heptane", "isooctane")] for count in (len, lambda found: sum(found.values())))
+    assert "({} and {} species)".format(*several) in NOTE and "differ for {} and {} species".format(*differ) in NOTE
 
 
 def test_the_constants_are_those_of_the_program():
     from chemcert import balance_check, collision_check
+    from chemcert.transport import ATOMIC_WEIGHTS
     assert f"R = {Decimal(balance_check.GAS_CONSTANT.numerator) / balance_check.GAS_CONSTANT.denominator} J/(mol K)" in NOTE
     assert balance_check.CALORIE == Fr("4.184") and "cal = 4.184 J" in NOTE
     assert balance_check.STANDARD_PRESSURE == 101325 and "p₀ = 101325 Pa" in NOTE
@@ -203,6 +220,8 @@ def test_the_constants_are_those_of_the_program():
     (c, d), (e, f) = terms
     printed = re.findall(r"Ω\(x\) = ([\d.]+) x\^\(−([\d.]+)\) \+ ([\d.]+) exp\(−([\d.]+) x\) \+ ([\d.]+) exp\(−([\d.]+) x\)", NOTE)
     assert [tuple(map(Fr, row)) for row in printed] == [(a, b, c, d, e, f)]
+    weights = dict(re.findall(r"\b(H|HE|C|N|O|AR) (\d+\.\d+)", NOTE[NOTE.index("the atomic weights of its atoms"):][:200]))
+    assert len(weights) == 6 and all(Fr(value) == ATOMIC_WEIGHTS[element] for element, value in weights.items())
     assert collision_check.AVOGADRO == Fr("6.02214076e23") and "N_A = 6.02214076·10²³" in NOTE
 
 

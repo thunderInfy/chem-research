@@ -33,6 +33,9 @@ with T in K, A in mol, cm³, s, K and E in cal/mol. A mechanism file whose heade
 
 **Numbers in a file.** A decimal in a file means the rational number that it denotes. It is not rounded to a binary number. This is part of the definition of every quantity below.
 
+**Defects of two thermo files.** The thermo files of LLNL n-heptane and iso-octane give some species of the mechanism two or more entries (80 and 77 species) and have cards with a shifted or missing mark. By convention the *first* entry of a species in the file counts, and the shifted cards are read as if the mark stood in its column. The format states no rule for either. The entries of one species differ for 7 and 9 species.
+K1 and K2 use only elements and phases, which are the same in all entries of a species used by these mechanisms; K3 uses the energies too, for backward directions without REV. The hydrogen and GRI-Mech 3.0 files are read without these two conventions.
+
 **Constants.** R above is the exact product of the SI values of N_A and k_B. One calorie is 4.184 J exactly. The *files* are fixed by SHA-256:
 
 | name here | reactions | thermo data |
@@ -202,7 +205,7 @@ Every cycle is a finite sum c = Σ_i cⁱ of elementary cycles whose entries hav
 
 with σ in Å, N_A = 6.02214076·10²³, R as in the common setting, η_AB = 1 for A ≠ B and η_AA = ½. This is N_A σ² (8π k_B T/m)^½ Ω with the reduced mass m of one pair: the number of collisions of hard spheres of diameter σ, times the correction Ω for a Lennard-Jones potential.
 The ½ belongs to the convention that A + A → products has the rate k[A]², not ½k[A]²: with n molecules per volume there are n²/2 pairs.
-Ω is a printed fit for the reduced collision integral (2,2)\* [literature: Neufeld, Janzen and Aziz 1972, for 0.3 ≤ x ≤ 100]. Here the formula is the *definition*; that it is close to an integral is not used. σ_A and ε_A are the numbers in the transport file of the mechanism, M_A is the sum of the atomic weights of its atoms: H 1.008, HE 4.0026, C 12.011, N 14.007, O 15.999, AR 39.95, exactly these decimals [literature: IUPAC 2021, abridged values; Prohaska et al. 2022]. The other elements in `transport.py` occur in none of the three files.
+Ω is a printed fit for the reduced collision integral (2,2)\* [literature: Neufeld, Janzen and Aziz 1972, for 0.3 ≤ x ≤ 100]. Here the formula is the *definition*; that it is close to an integral is not used. σ_A and ε_A are the numbers in the transport file of the mechanism, M_A is the sum of the atomic weights of its atoms: H 1.008, HE 4.0026, C 12.011, N 14.007, O 15.999, AR 39.95, exactly these decimals [literature: IUPAC 2021, abridged values; Prohaska et al. 2022]. These six elements are all that occur in the three files.
 
 *Directions.* Each line is read in both directions, unless it is irreversible. A direction is *tested* if it has two reactant molecules A + B and nothing else on that side, apart from a falloff sign (+M). Its rate constant k(T), in cm³/(mol s), is
 
@@ -222,7 +225,7 @@ For a compact interval I of temperatures let s_d(I) = sup over T ∈ I of k(T)/k
 
 with 𝓕 = 1 (Lindemann), or Troe: log₁₀𝓕 = L/(1 + y²), L = log₁₀ Fcent(T), y = X/(N − 0.14 X), X = log₁₀ Pr − 0.4 − 0.67 L, N = 0.75 − 1.27 L, with 𝓕 = 1 where N = 0.14 X. Where Pr = 0, that is [M] = 0 or k_0 = 0, we define k = 0.
 For Troe k_inf is not the limit of this formula: as Pr → ∞, 𝓕 → Fcent^(1/(1 + 1/0.14²)), about Fcent^0.019. We call k_inf the printed high-pressure rate constant for this reason.
- None of the three files below has a PLOG line, and the two for which part 3 is stated have no SRI line; both cases are in [`falloff-pressure.md`](falloff-pressure.md).
+None of the three files below has a PLOG line, and the two for which part 3 is stated have no SRI line; both cases are in [`falloff-pressure.md`](falloff-pressure.md).
 
 **Theorem K3.** Let F > 0 and 0 < T_a < T_b.
 
@@ -432,7 +435,7 @@ Therefore |x − p| ≤ w for every θ as long as the solution exists. The boxes
 - **G1. Other data at each T** [stated here]. "Some thermodynamic data at every T in the range" allows other data at each T. Theorem K1, part 3, shows that this is the same as one function of T, but a function without any condition: no NASA form, no positive heat capacity, no continuity. Whether one set of NASA polynomials would do is a different question, which the records of size do not answer.
 - **G2. Printed digits** [open here]. The programs also decide each claim with every rate parameter free within its last printed digit, chosen anew at each T. That is a third quantifier: rate parameters that depend on T are no Arrhenius rate. We state only the values as printed. The records within the digits are not theorems about one mechanism with rounded numbers.
 - **G3. "All files together" is two files** [stated here]. The number 304 of 3807 is for n-heptane and the part of iso-octane with other equations. DLR, CRECK and hydrogen are not in it. The record gives the lower sums only. The upper ends 367 and 144 are our sums of two recorded numbers and need separate thermo data for each file.
-- **G4. The collision limit is a definition** [open]. No theorem says that a rate cannot exceed k_LJ. That channels of one pair compete for the same collisions is a hypothesis of every physical reading of K3, part 2, and is checked nowhere. The paper of 1972 was not read: the coefficients come from a software package, which has one more sine term. Its size relative to Ω is at most 0.12 % for 0.3 ≤ x ≤ 100 [float: maximum over a grid] and grows beyond that range. And (2,2)\* is the integral for viscosity, not one for capture; it is used because other checkers use it.
+- **G4. The collision limit is a definition** [open]. No theorem says that a rate cannot exceed k_LJ. That channels of one pair compete for the same collisions is a hypothesis of every physical reading of K3, part 2, and is checked nowhere. The paper of 1972 was not read: the coefficients come from a software package, which has one more sine term. Its size relative to Ω is at most 0.12 % for 0.3 ≤ x ≤ 100 [float: maximum over a grid] and grows beyond that range, to 0.24 % at x up to 400. For this estimate we took the term as 6.435·10⁻⁴ x^0.14874 sin(18.0323 x^(−0.7683) − 7.27371), from memory of that package and not compared with the paper. And (2,2)\* is the integral for viscosity, not one for capture; it is used because other checkers use it.
 
 **In the records**
 
@@ -445,5 +448,40 @@ Therefore |x − p| ≤ w for every θ as long as the solution exists. The boxes
 
 - **G9. The derivative J** [open]. Lemma 2 needs a true enclosure of the Jacobian. The program uses formulas derived by hand. No step proves that they are the derivative of the f in the program; there is a test at one point per mechanism.
 - **G10. Factors that change in time** [open]. The proof of K5 seems to allow θ_r(t) or θ_r(x) with values in [1 − δ, 1 + δ]. That is not written out, and the theorem is for constants. The bound δG alone would not do: the factors must also be regular enough that a solution exists and is unique. Changes of E or n would need it.
-- **G11. Reading the file** [open]. In all five results the map from the text of a file to numbers is a program. The theorems hold for the numbers that it reads. The conventions are written in [`ignition-model.md`](ignition-model.md) and [`claims.md`](claims.md), but not as a grammar that one could check a file against.
+- **G11. Reading the file** [open]. In all five results the map from the text of a file to numbers is a program. The theorems hold for the numbers that it reads. The conventions are written in [`ignition-model.md`](ignition-model.md) and [`claims.md`](claims.md), but not as a grammar that one could check a file against. For n-heptane and iso-octane the choice among several entries of one species is part of the map. With the last entry instead of the first, some k_f/Kc in K3 are other numbers. The record of K3 is for the first entry; for the last one there are floats only, see [`survey.md`](survey.md).
 - **G12. Pairs without a bound at every pressure** [open]. For a pair with a line A + B + M no bound at every pressure exists, as its rate is not bounded. A limit for termolecular steps would need another yardstick.
+
+# Second reading
+
+*Reader.* OpenAI gpt-6.3-astra through the Codex CLI 0.177.3, reasoning effort high, on 31 December 2026, in an empty folder with a copy of an earlier version of this note and nothing else. It has not read the text as it stands now. It is a language model, so its agreement is no referee's report.
+
+*Prompt.* It was told that the note states five results as theorems with proofs, and to "try to refute it", as a mathematician who does not trust it, without looking for the programs or records. It was to look for: wrong or unclear quantifiers; wrong units, factors or signs in any formula; steps in the proofs that do not follow, with a counterexample; hypotheses used but not stated, and undefined objects; claims beyond what is proved, and contradictions, including the arithmetic between the numbers. For each point it had to give the place, the reason, how serious it is and a repair; and to list what it had followed and what it could not judge.
+
+*Answer.* It judged that parts of the text did not hold as written, and wrote that it had not refuted the numerical values. What we changed:
+
+| point | change |
+|---|---|
+| K5: p may jump at a joint, and the proof did not say what w must do there | condition at the joints stated |
+| Lemma 2: it accepted the proof, for a continuous p. The certificates may have jumps, which the lemma did not allow (found by us while we repaired K5) | condition (J) |
+| K3, part 1: if T_a is a Tmid, no interval J_i covers the low range at T_a | extra hypothesis |
+| K4: with an exponent ½ the right side is not analytic and solutions need not be unique; k_inf = 0 divides by 0 | integer coefficients and A > 0 required, as in the program |
+| K1, lower bound on a range: c was not scaled to Σ\|c_r\| ≤ 1 | division by Σ\|c_r\| |
+| K3: s_d and s_AB used without their range | written s_d(I), s_AB(I) |
+| K4, K5: existence up to b was claimed for the rounded decimal and not for the end in the certificate | a* and b* introduced |
+| Lemma 1: the way back from the reduced equations was not proved | regular B required, proof added |
+| K3: k_inf was called the limit of the Troe formula | it is not; now "printed high-pressure rate constant" |
+| falloff at Pr = 0 | k = 0 by definition |
+| K1: "tested entry" did not say what happens to reversed, irreversible and DUPLICATE lines | the rule of the program written out |
+| K1: units of Kc | mol/cm³ written into the formula |
+| K3: one symbol for two factors | η_AB for the factor ½ |
+| K5: analytic net rates do not give analytic one-way rates | stated for each Q_r |
+| K2h, K2i: read as a statement on one common γ | N_common, with lower ends only |
+| K1: size without any tested entry | 0 by definition |
+
+*What we answered otherwise.*
+
+- That (K3h) is the largest s_d of n-heptane does not follow from the note, it said. The record supports it: at F = 100 two directions are refuted, and for the other one the total of its pair is at most 178.2979. We added this reason and kept the claim.
+- It found "every interval is a theorem" and similar sentences too wide, and some status labels too generous. We changed the wording and marked estimates [float], but kept the status words, which are those of [`theorems.md`](theorems.md).
+
+*What it said it had followed and accepted:* Theorem K1; all seven parts of Theorem K2; part 3 of Theorem K3; k_LJ with its powers of ten and the factor ½; the thermo polynomials, Kc and the energy equation; Lemmas 2 and 3, given the condition at the joints; the bound δG in K5; the sums of the counts and the nesting of the intervals.
+*What it could not judge:* the certificates, the reading of the files, J, the centres in K5, the atomic weights, and the agreement with the literature. The convention for species with several entries, missing in the version it read, was found by us afterwards and not by it.
