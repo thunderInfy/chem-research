@@ -13,6 +13,7 @@ probability belongs to it.
 The same numbers check the directions of family.py: their sum against f, and each one alone against f of a mechanism with one line.
 
 The primes are drawn too, from the primes between 2^127 and 2^128, so that no number of the mechanism files can be made for them."""
+import re
 import sys
 import types
 from collections import Counter
@@ -441,6 +442,13 @@ MISS = {
     "methane, 10 atm": (776397, 4094611386, 2352, 53, 289948, -86),
     "made up": (16586, 6311467, 106, 23, 8360, -100),
 }
+# The same for the directions one by one: d, b and m of this comparison, and the bounds that section 1.10 quotes. d' and b' are those of MISS.
+SINGLE = {
+    "hydrogen": (415, 397210, 291, -95),
+    "methane, 1 atm": (645, 3572282, 3943, -84),
+    "methane, 10 atm": (645, 3572282, 3943, -84),
+    "made up": (259, 97148, 157, -99),
+}
 
 # --- Deliberate errors: each leaves f as it is and changes J only ---
 
@@ -608,8 +616,18 @@ def test_which_directions_are_noticed():
 @needs_files
 @pytest.mark.parametrize("name", MISS)
 def test_chance_of_a_miss_for_single_directions(name):
-    # One bit more than for the sum: the values of exp and log are counted again for every line.
-    assert direction_miss(FAMILY, case(name))["log2"] < MISS[name][-1] + 2
+    found = direction_miss(FAMILY, case(name))
+    *sizes_of, log2_miss = SINGLE[name]
+    assert [found[k] for k in ("degree", "bits", "calls")] == sizes_of
+    assert (found["pair_degree"], found["pair_bits"]) == MISS[name][3:5]
+    assert found["log2"] < log2_miss
+
+
+def test_the_note_quotes_these_bounds():
+    note = (HERE.parents[1] / "notes" / "ignition-model.md").read_text()
+    quoted = re.findall(r"in one run is below 2\^(-\d+) for hydrogen, 2\^(-\d+) for methane and 2\^(-\d+) for the made-up mechanism", note)
+    hydrogen, methane, other, made_up = (SINGLE[name][-1] for name in SINGLE)
+    assert methane == other and quoted == [(str(hydrogen), str(methane), str(made_up))]
 
 
 def main():

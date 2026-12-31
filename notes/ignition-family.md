@@ -117,19 +117,19 @@ functions of x, or continuous functions of t. We have not written that proof out
 - a third-body efficiency, or only one of k_inf and k_0 of a falloff reaction: the factor depends on the mixture;
 - the thermo data: they act on Kc, on the heat release and on cv. The last two are not rate factors at all.
 
-**The gas constant.** R = 8.314462618 instead of 8.31446261815324 is a relative change of ε = −1.8e-11. In our formulas it acts in three places:
+**The gas constant.** R = 8.314462618 instead of 8.31446261815324 is a relative change of ε = −1.8e-11. In our formulas it acts in three places. The factors in the first two rows are written to first order in ε:
 
 | Place | Effect | A rate factor? |
 |---|---|---|
-| E cal/(R T) in k | factor 1 + ε E/(RT) on k; E/(RT) is at most 54.4 for hydrogen (T ≥ 1100 K) and 42.5 for GRI-Mech 3.0 (T ≥ 1500 K), so at most 1.0e-9 and 7.8e-10 | yes, but it depends on T |
+| E cal/(R T) in k | factor 1 + ε E/(RT) on k; E/(RT) is at most 54.4 for hydrogen (T ≥ 1100 K) and 42.5 for GRI-Mech 3.0 (T ≥ 1500 K), so the change is at most 1.1e-9 and 7.9e-10 | yes, but it depends on T |
 | (P0/(R T))^dn in Kc | factor 1 − ε dn on Kc, about 2e-11 for each change of the mole number by 1 | yes, constant |
-| c(0) = p/(R T0) | factor 1 − ε on all initial concentrations, inert ones too | no, but see below |
+| c(0) = p/(R T0) | factor 1/(1 + ε), about 1 − ε, on all initial concentrations, inert ones too | no, but see below |
 
 The equation for T is not in the table. It contains u_k/R and cv_k/R, which the NASA coefficients give directly, so R cancels there. (Our plan for this work listed the energy equation as a fourth place. For this reactor that is wrong.)
 
-*The initial concentrations.* In the reduced variables this change is no addition to w(0): the free species start at 0 and T at T0, whatever R is. It changes amount_b, the inert amounts and U0, hence f itself. There is a cleaner way to see it. Put c = λ c̃ with λ = 1 − ε. Then c̃ has the old initial
+*The initial concentrations.* In the reduced variables this change is no addition to w(0): the free species start at 0 and T at T0, whatever R is. It changes amount_b, the inert amounts and U0, hence f itself. There is a cleaner way to see it. Put c = λ c̃ with λ = 1/(1 + ε), exactly. Then c̃ has the old initial
 values, the equation for T does not change (its numerator and denominator both get λ), and dc̃_k/dt = SUM_r ν_kr Q_r(λ c̃)/λ. For a direction without falloff, Q_r is homogeneous in c of a degree m_r (the number of colliding molecules, M included), so this is the constant factor λ^(m_r − 1), at most
-2 · 1.8e-11 away from 1 for m_r ≤ 3 **[proven]**. T(t) is the same in both. For a falloff direction the factor depends on [M] and T, because k_f does. So a change of p or R in c(0) alone is covered for a mechanism without falloff, and not for ours, which have falloff reactions.
+3.7e-11 away from 1 for 1 ≤ m_r ≤ 3 **[proven]**: ε = −1.84305…e-11 and λ² − 1 = 3.68610…e-11, in fractions (`tests/test_ignition_family.py`). T(t) is the same in both. For a falloff direction the factor depends on [M] and T, because k_f does. So a change of p or R in c(0) alone is covered for a mechanism without falloff, and not for ours, which have falloff reactions.
 
 So a change of R is not covered by the claim, at any δ. If the remark of section 4 were proven, δ = 2e-9 would be more than the change of k in both files, but the change of c(0) in falloff directions would still need its own bound.
 
@@ -151,9 +151,9 @@ And, as in validated-ignition.md: the uncertainty of measured rate coefficients 
 
 **What the family really does [floats].** family_floats.py integrates the linear equation for the effect of each of the 42 directions on the delay. To first order the delays of the family fill τ (1 ± 1.27 δ), so no interval can have a relative width below 2.53 δ. One line decides most of it: the forward direction of line 20 has the share −0.85 of a relative change of the delay per relative change of its rate, line 22 forward −0.15 and line 40 forward +0.12.
 
-**What the bound gives.** search_family.py computes the polynomials and the bounds w. Unlike in search.py, the box follows the bounds of each variable; a fixed box fails already at δ = 1e-9. Relative width is (b − a)/b. The fourth column is the largest w_i/x_i over all concentrations and times.
+**What the bound gives.** search_family.py computes the polynomials and the bounds w. Unlike in search.py, the box follows the bounds of each variable; a fixed box fails already at δ = 1e-9. Relative width is (b − a)/b. The fourth column is a diagnostic of the search, in floats, and no part of the proof: the largest w_i/s_i over the free concentrations and all subintervals. w_i is the larger of its values at the two ends of the subinterval. s_i is the larger of |p_i| at the begin and |p_i| at the end of the polynomial piece that contains the subinterval. It is not w_i/x_i, which is undefined at t = 0, where the free concentrations are 0. There is no floor under s_i.
 
-| δ | relative width of [a, b] | width / δ | largest relative bound | label |
+| δ | relative width of [a, b] | width / δ | largest w_i/s_i | label |
 |---|---|---|---|---|
 | 0 | 1.5e-12 | | 3.8e-10 | search only |
 | 1e-10 | 5.58e-9 | 56 | 5.1e-7 | **[enclosed]**, section 8 |

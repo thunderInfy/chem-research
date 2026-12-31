@@ -244,3 +244,16 @@ def test_a_file_name_cannot_add_a_verdict(small, tmp_path, monkeypatch, capsys):
     assert new.main() == 1
     out = capsys.readouterr().out
     assert out.startswith("UNKNOWN: rejected") and one_verdict(out, 1), out
+
+
+def test_the_change_of_r_in_section_5():
+    """R with ten digits: the bounds of section 5 of the note, in fractions. 2 * 1.8e-11 would be too small."""
+    eps = F("8.314462618") / F("8.31446261815324") - 1
+    factor = 1 / (1 + eps)  # of all initial concentrations
+    assert F("-1.84306e-11") < eps < F("-1.84305e-11")
+    assert F("3.6e-11") < F("3.68610e-11") < factor**2 - 1 < F("3.68611e-11") < F("3.7e-11")
+    assert max(abs(factor ** (order - 1) - 1) for order in (1, 2, 3)) == factor**2 - 1
+    for largest, bound in (("54.4", "1.1e-9"), ("42.5", "7.9e-10")):  # E/(RT); |exp(-x) - 1| < x for x = E/(RT) * |eps|/(1 + eps) > 0
+        assert F(largest) * abs(eps) * factor < F(bound)
+    note = (ROOT / "notes" / "ignition-family.md").read_text()
+    assert all(text in note for text in ("at most 1.1e-9 and 7.9e-10", "3.7e-11 away from 1", "λ² − 1 = 3.68610…e-11"))
