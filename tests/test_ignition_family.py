@@ -231,6 +231,7 @@ def test_program(small, tmp_path):
     path.write_text(json.dumps(certificate))
     code, text = run_and_count(ROOT / "experiments" / "vign1" / "check_family.py", path, *files)[:2]
     assert code == 0 and text.startswith("VERIFIED") and "delta = 1e-4 (exactly 1/10000)" in text
+    assert "] s, which lies in\n" in text and "s, width at most " in text and ", relative at most " in text
     other = copy.deepcopy(certificate)
     other["delta"] = "2e-4"
     path.write_text(json.dumps(other))

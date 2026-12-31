@@ -140,11 +140,11 @@ def main():
     problem = certificate["problem"]
     ends = below(a, '.13e'), above(b, '.13e')
     width = Fraction(ends[1]) - Fraction(ends[0])  # of the interval as printed, so not below that of [a, b]
-    relative = f", relative {above(width / Fraction(ends[0]), '.2e')}" if a else ""
+    relative = f", relative at most {above(width / Fraction(ends[0]), '.2e')}" if a else ""
     # One text, printed when all of it exists: an error on the way must not leave a verdict on stdout.
     print(f"VERIFIED: from {problem['t0']} K, {problem['pressure']} Pa, {problem['moles']}, T first reaches T0 + "
-          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, that is\n  "
-          f"[{ends[0]}, {ends[1]}] s, width {above(width, '.2e')} s{relative}\n"
+          f"{problem['rise']} K in\n  [{a.numerator}/{a.denominator}, {b.numerator}/{b.denominator}] s, which lies in\n  "
+          f"[{ends[0]}, {ends[1]}] s, width at most {above(width, '.2e')} s{relative}\n"
           f"  for every mechanism that has the rate of each direction (forward and backward apart) multiplied by a constant of its own\n"
           f"  in [1 - delta, 1 + delta], delta = {certificate['delta']} (exactly {delta})\n"
           f"  {len(certificate['pieces'])} pieces, {sum(len(p['w']) for p in certificate['pieces'])} subintervals, "
