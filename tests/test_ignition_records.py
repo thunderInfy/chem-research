@@ -22,7 +22,7 @@ RECORDS = {name: run for name, run in ALL.items() if "theorem" in run}
 CASES = {name: run for name, run in ALL.items() if "case" in run and "certificate" in run}  # of notes/reduction-error.md
 CHANGES = {name: run for name, run in ALL.items() if name not in RECORDS | CASES}  # outputs of reduction_error.py
 README = text(f"{FOLDER}/README.md")
-NOTE, FAMILY, IGNITION = (text(f"notes/{name}.md") for name in ("theorems-kinetics", "ignition-family", "validated-ignition"))
+NOTE, FAMILY, IGNITION, REDUCTION = (text(f"notes/{name}.md") for name in ("theorems-kinetics", "ignition-family", "validated-ignition", "reduction-error"))
 DECIMAL = r"\d\.\d+e-\d+"
 HYDROGEN = {"h2": "2", "o2": "1", "n2": "3.76"}
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
@@ -148,6 +148,7 @@ def test_the_runs_named_by_a_case(name):
     digest, size = run["certificate"]["sha256"], run["certificate"]["bytes"]
     assert said["hashes"] == {"Certificate": digest, "Mechanism": mechanism_file, "Thermo": thermo}
     assert f" {run['cpu_s']} CPU s\n" in log
+    assert f"| {size} | `{digest}` |" in REDUCTION and all(f"`{run['files'][path]}`" in REDUCTION for path in changed_since({name: run}))
     (row,) = [row for row in README.splitlines() if row.startswith(f"| case {run['case']} |")]
     assert f"`{name}.log`" in row and f"| {size} | `{digest}` |" in row and run["start"][:16] in row and run["end"][11:16] in row
 
@@ -161,6 +162,11 @@ def test_the_outputs_of_reduction_error_come_out_again(name, monkeypatch, capsys
     assert capsys.readouterr().out == LOGS[name] and sha(LOGS[name].encode()) == run["log_sha256"]
     case, names = run["case"][0], [Path(log).name for log in logs]
     assert f"| {case} | `{name}.log` | `{names[0]}`, `{names[1]}` | {LOGS[name].partition(':')[0]} |" in README
+    for mechanism, log in zip(("reduced", "full"), names):
+        assert f"| {case} | {mechanism} | {' | '.join(read(text(f'{FOLDER}/{log}'))['decimals'])} | `{log}` |" in REDUCTION
+    interval, distance = re.search(r"^  d in (\[.*\]),(?:.*\n)+?.*threshold: (at least \S+)$", LOGS[name], re.M).groups()
+    (row,) = [row for row in REDUCTION.splitlines() if row.startswith(f"| {case}: ") and "**" in row]
+    assert row.split(" | ")[1:] == [interval, f"**{LOGS[name].partition(':')[0]}**", f"{distance} |"]
     reduced, full = (ALL[Path(log).stem] for log in logs)
     assert reduced["case"] == f"{case}, reduced" and full.get("case", full.get("theorem")) == {"1": "K4b", "2": "K4c", "3": "3, full"}[case]
 

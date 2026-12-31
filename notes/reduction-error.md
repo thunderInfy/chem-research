@@ -53,7 +53,8 @@ independent, which can only make the interval wider. |d| lies between the smalle
   constants, one range of the NASA polynomials for each species, and the trusted programs.
 - That the four intervals belong to the problems named above. The checker prints for each certificate which files, which initial state and
   which rule it has checked.
-- For the full mechanism in cases 1 and 2 we use the intervals of [validated-ignition.md](validated-ignition.md) and do not check those certificates again.
+- For the full mechanism in cases 1 and 2 we use the outputs that the checker printed for [validated-ignition.md](validated-ignition.md), and do not check those
+  certificates again. They are `methane-1atm.log` and `methane-10atm.log` in [experiments/vign1/records/](../experiments/vign1/records/README.md).
 
 The rate constants are taken as exact numbers in both models. Their real uncertainty is far larger than the widths here. It
 does not enter d as defined, because both models use the same numbers.
@@ -86,10 +87,66 @@ The quotients of these floats are
 In all three cases the mechanism with fewer reactions ignites a little earlier. The distance of |d| from the threshold is at least 5.7e-4, and the two programs differ in d by at most 5e-11.
 So a certified interval for each delay with a relative width of 1e-4 would already decide every case.
 
-## 4. Certificates and verdicts: not finished
+## 4. Certificates and verdicts
 
-**No verdict is proved yet.** Four certificates are missing: the reduced mechanism in all three cases, and the full one at 1800 K. They come from
+All six delays have a checked certificate. For each case, `reduction_error.py` computed the interval of d from two outputs of `check_frame.py`.
+
+| Case | Interval of d | abs(d) <= 1e-3 | Distance of abs(d) from 1e-3 |
+|---|---|---|---|
+| 1: 1500 K, 1 atm | [-1.609127212043e-03, -1.609127212042e-03] | **REFUTED** | at least 6.091e-04 |
+| 2: 1500 K, 10 atm | [-3.646950706898e-03, -3.646950706897e-03] | **REFUTED** | at least 2.646e-03 |
+| 3: 1800 K, 1 atm | [-4.237416268462e-04, -4.237416268461e-04] | **VERIFIED** | at least 5.762e-04 |
+
+So the mechanism with fewer reactions ignites earlier in all three cases: by 0.16 %, 0.36 % and 0.042 %. The claim fails at 1500 K and holds at 1800 K and 1 atm. The
+exact intervals are at most 6.4e-22, 5.4e-22 and 3.7e-22 wide; the ends in the table are rounded outward to 12 decimals.
+
+**What was expected.** Case 1 was not blind: an earlier floating-point run gave d of about -1.6e-3 before the claim was written (section 1). In cases 2 and 3 the
+claim came first. The floats of section 3 came before the certificates, and they agree with all three verdicts.
+
+The delays in seconds, in the decimals that the checker prints:
+
+| Case | Mechanism | tau from | to | Output in `experiments/vign1/records/` |
+|---|---|---|---|---|
+| 1 | reduced | 1.09843119412353263692494e-03 | 1.09843119412353263692534e-03 | `methane-1atm-reduced.log` |
+| 1 | full | 1.10020155838986887224850e-03 | 1.10020155838986887224882e-03 | `methane-1atm.log` |
+| 2 | reduced | 1.71528501159300448194057e-04 | 1.71528501159300448194099e-04 | `methane-10atm-reduced.log` |
+| 2 | full | 1.72156346870215747409058e-04 | 1.72156346870215747409111e-04 | `methane-10atm.log` |
+| 3 | reduced | 1.03111850754629731503108e-04 | 1.03111850754629731503128e-04 | `methane-1800K-reduced.log` |
+| 3 | full | 1.03155562060315403067449e-04 | 1.03155562060315403067469e-04 | `methane-1800K.log` |
+
+The exact fractions are in those outputs. The outputs of `reduction_error.py` are there too: `reduction-1atm.log`, `reduction-10atm.log`, `reduction-1800K.log`.
+
+**A second computation.** We computed the three intervals of d again from the exact fractions, with a few lines that do not use `reduction_error.py`. The ends and the
+verdicts agree. This checks the last step only. There is no second checker for the certificates themselves.
+
+**Times and certificates.** The four new certificates, made and checked on 31 December 2026, one process at a time, on a shared machine:
+
+| Case | Search, CPU | wall | Check, CPU | wall | Bytes | SHA-256 |
+|---|---|---|---|---|---|---|
+| 1, reduced | 57.0 min | 111.9 min | 39.6 min | 55.7 min | 10601754 | `a40365f501d2cdb6cfa37211e8b99a0bc2810740e5185efdb40cf43504734865` |
+| 2, reduced | 43.9 min | 54.0 min | 30.8 min | 36.5 min | 9317047 | `21e10c83ddcc9f9168c3dc1ec03672a97e46f5fdcb6a5ec97dc68b3a135a5702` |
+| 3, reduced | 32.1 min | 43.6 min | 22.1 min | 48.5 min | 8903948 | `74495865ccb8f79958da1bcde1f67206bac748310af3d7a420eebb7ef6684009` |
+| 3, full | 67.8 min | 152.9 min | 47.2 min | 60.6 min | 20733973 | `953c798ae4e4c4b42000fa760a451cdcd72daa573f52fcd49453b08f1f8437fe` |
+
+The two older certificates, of the full mechanism in cases 1 and 2, are in the [README of the records](../experiments/vign1/records/README.md). The certificates are too large for this repository.
+
+**Which programs made the runs.** The run wrote down the SHA-256 of the nine trusted files and of the two input files before and after each of the four checks. All eight lists are
+the same. The files in this repository had the same SHA-256 when we evaluated the run.
+
+- `check.py` had SHA-256 `e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534` in the four new runs.
+- The two older runs used `check.py` from before it could leave reactions out, SHA-256 `942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba`. We compared the two
+  versions line by line. The only difference is the rule `leave_out`. A certificate without this rule is checked as before.
+- The other eight trusted files are the same in all six runs. The hashes are in `records.json`.
+
+**How to run it again.**
 
     .venv/bin/python experiments/vign1/reduction_run.py
 
-This script does every step in order, one process at a time, and skips the finished ones. It writes the search and the check of each certificate to `out/`, then calls `reduction_error.py` for each case.
+This script does every step in order, one process at a time, and skips the finished ones. It writes the search and the check of each certificate to `out/`, then calls `reduction_error.py`
+for each case. It does not make the two older certificates again: it reads their outputs from the records.
+
+**What this does not say.**
+
+- It is about this rule, this mixture and these three starting points. Nothing is shown for a temperature or pressure between or beyond them.
+- A delay is the time to T0 + 400 K here. Another definition of the delay may give another d.
+- It does not say which of the 120 reactions cause the change.
