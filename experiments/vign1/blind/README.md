@@ -73,3 +73,30 @@ Its copy of the text had other section numbers: what it calls 1.8 is section 1.9
 **What came of it.** We checked each finding and found all 13 right. The most important one is number 5: the proofs of K4 and K5 used a positive heat capacity, and the programs show only that it is not zero. This is repaired on paper and with a new test, without a change of a program, a certificate or a number. The answer to each finding is in `notes/theorems-kinetics.md`, "Third reading". The reader has not seen the repairs, so its "unclear" for K4 and K5 stands as its verdict on the version it read.
 
 **What it is not.** It verified no number that comes from a record, no certificate and no hash. A language model's reading is not a proof check by a person.
+
+# A reading of the repaired ignition theorems
+
+`repaired_theorems_reading.json` is the report of a language model that read the ignition part of `notes/theorems-kinetics.md` after the repairs of the reading above. It is unchanged. It is not a blind recomputation: the reader had our text and part of our code in front of it. The line numbers in it are those of the version that it read.
+
+    sha256  163957a6822ea265f1a7cd735b2cc8a863dbf0ff8c29e5a1412e26300b818d0f
+
+**The task.** Do the proofs of Lemmas 1 to 3 and of the theorems K4 and K5 again, step by step. For each inequality that the note leaves to a program, say whether the program tests it, for all pieces and variables. Try to build a counterexample to each lemma, with numbers. Say whether a gap is missing from the list of gaps, or is called closed and is open. K1 to K3 were not part of it.
+
+**What it saw.** Nine files, as they were at commit be0db64: `notes/theorems-kinetics.md`, `notes/ignition-model.md`, `notes/ignition-family.md`; `reactor.py`, `check.py`, `check_frame.py`, `check_family.py` and `family.py` of `experiments/vign1`; `tests/test_jacobian_identity.py`. From the first note we had cut the sections "Second reading" and "Third reading". `repaired_theorems_reading.json.clean.json` lists the files with their SHA-256.
+
+**Not fully blind.** The task said that the note had been read twice and repaired. The text itself still named earlier findings, for example in the gaps G13 and G14. We asked the reader to check the repairs and not to trust them.
+
+**What it did not see.** The mechanism and thermo files, the certificates, the logs and records, the readers of the files and the other modules of `chemcert`, python-flint, the other tests, `tests/test_start_in_domain.py` among them, and this repository. Web search was off. The log of its 18 tool calls names no path outside its work folder. This was judged from the log. The machine itself was not cut off from the network.
+
+| | |
+|---|---|
+| Engine | Codex CLI, `codex-cli 0.177.3` |
+| Model | `gpt-6.3-astra` |
+| Reasoning effort | high |
+| Finished | 2026-12-31, 21:21 UTC |
+
+**In the file.** `verdicts`: "correct" for Lemmas 1, 2 and 3, "unclear" for K4 and K5. For K4 it writes that the mathematical implication checks out and that it cannot establish the numerical premise from these files. For K5 it writes that the argument works, conditional on the four certificate checks and the model data. `findings`: 9, of which four are false statements, three places where a program differs from the text, and two wording. `cases_tried`: what it went through and computed, with small made-up systems. `not_checked`: what it left out.
+
+**What came of it.** We checked each finding and found all 9 right. No program, no certificate and no interval changed. The text is repaired in the three notes, one test is sharper and two are new. One of them, `tests/test_declared_ranges.py`, checks what no program checks: the temperature range of a species that the programs drop. The answer to each finding is in `notes/theorems-kinetics.md`, "Fourth reading". The reader has not seen the repairs, and nobody else outside the team has read them. "Unclear" stands as its verdict on K4 and K5.
+
+**What it is not.** It verified no certificate, no record and no input file, and it did not run our checkers or tests. It is by the same model as the readings above, so it is not independent of them in that sense. A language model's reading is not a proof check by a person.
