@@ -1,0 +1,136 @@
+{
+  "task_a": {
+    "proposition_a": "correct",
+    "proposition_b": "correct",
+    "test_matches_text": "yes",
+    "reasons": "(a) Use exact real arithmetic and a fixed reactor. Read the symbol key as (function, argument in K). The two tables make this distinction. Build the field in call order. At a first occurrence adjoin a fresh indeterminate. Its argument belongs to the earlier field. Assign its derivative by the stated rule and extend by the product and quotient rules. At a repeat, equality of arguments in the field implies equality of their derivatives. This also handles nesting. The construction presupposes a defined formal run, including nonzero log arguments for differentiation. A real point in the stated domain suffices for this.\n\nAt such a point all guards hold on a neighbourhood. Substitute the real functions in call order there. Clear only denominators of the computation, including arguments divided by in differentiating logs. They stay nonzero locally. Equal formal arguments therefore give equal real functions there. Distinct symbols may acquire equal or dependent values. That preserves polynomial identities. Evaluation is needed only on this ring of defined expressions. The whole field need not map to the reals. Induction by the chain rule now gives the real partials from D_j. Thus formal zero of each R gives the asserted equality. The converse is unnecessary.\n\n(b) This is an unconditional bound for one ideal trial. Use a uniform prime and independent uniform coordinates and symbol values given p. Couple a fresh table key to the independent value for its formal symbol. Until the first collision of distinct arguments to the same function, all preceding operations agree with this independent evaluation or refuse. A repeated formal argument must repeat its residue whenever both computations succeed. At a first collision both argument denominators are still valid. The nonzero cross product N_k M_l − N_l M_k vanishes. This prefix argument covers nested calls even if later computations diverge. Coincident outputs need no extra charge. Without a collision, acceptance forces the numerator of any one preselected nonzero R_ij to vanish. A zero denominator stops the run. There is no resampling until success. Use the fractions built by the operations. Even for another representation N/M, equality to A/B gives NB = AM, so A = 0 and B ≠ 0 force N = 0.\n\nFor one nonzero polynomial choose a nonzero integer coefficient. Its magnitude is at most 2^b. At most b/127 primes in the interval divide it, hence at most that many kill the whole polynomial. The stated prime estimate gives 3·256/(5·127 ln 2) ≈ 1.745 times 2^119. For all primes where the polynomial survives, Schwartz–Zippel gives at most d/p. Apply these bounds on the independent sample space, without conditioning on successful divisions or on no collisions. Add the bounds for one witness and at most m(m−1)/2 pairs. No matrix-size factor is needed. A false matrix passes only if the witness passes. This does not bound the probability that at least one of many separately tested false equalities happens to pass.\n\nCode. Rejection of composite candidates is uniform under ideal draws and a correct primality test. Fraction conversion uses modular inversion. Dual uses (uv)' = u'v + uv', (1/u)' = −u'/u², exp(u)u' and u'/u. Different tangents can share a table value. No inverse or addition law for exp and log is used. For example the code differentiates exp(−ln Kc) in its own form. D.v in reactor.py drops the inner named derivatives only. It still carries the outer Dual. q converts data and fixed numbers. int(order) uses checked integral data. The sign tests only continue or raise. The NASA choice, sparsity, efficiencies and rate branches use fixed data. The Jacobian block changes derivative dictionaries, not the rate values. The returned rows have the dimensions used by zip. I found no lost derivative or state-dependent skipped branch for these paths.\n\nI also traced the hand rules. In the code's R-scaled units u' = cv and g' = −(u+T)/T². With H = Σ c cv and B = Σ N u, energy gives s_T = −H/B and s_j = −(u_j − Σ share_bj u_b)/B. The base derivative is N ds plus the derivative of the particular solution. The Arrhenius logarithmic slope is n/T + (E cal/R)/T². The ln Kc slope is −Σν g' − Δn/T. D applies product and chain rules to falloff and both rate directions. Repeated factors count every power. The M derivative adds the efficiency term even for a species already present. The reduced rows apply dc, omitting constant inerts. For T' = −U/H with U = Σ u ω the last rule is −(dU + T' dH)/H. I found no wrong formula.\n\nSize. A product adds degrees and log bounds. A sum cross-multiplies, takes the larger numerator degree and adds one bit to the larger cross-term bit bound. This follows from submultiplicativity of the coefficient 1-norm and the triangle inequality. Inversion swaps the bounds. Each symbol has degree one and norm one. Identifying repeats cannot increase either bound. The dual seed bounds for 0 and 1 coincide and there is no zero pruning. One size pass thus covers every basis column. The pair maxima in bound cover both cross terms. Repeating the same primal calls for more columns adds no distinct collision event.\n\nFor rows, first apply the entry proof to one fixed witness. Unless it has failed to show up or a collision occurred, a residual row is nonzero modulo p. Fix all but one direction coordinate with nonzero coefficient. Exactly one value of that coordinate kills the row. The extra 1/2^127 is the +1 in degree. No coefficient bound on a cleared sum of the whole row is needed. Such a sum could have much larger degree and height.\n\nThe pytest entry loop omits methane at 10 atm as disclosed. main includes it. The three directional seeds are in the parametrized test. This assumes the imported CASES and fixtures are as described and the tests actually run with assertions enabled. The tables of branch counts agree with the source expectations. Other inputs can take other paths. Both sides can share a model or parser error. Fixed seeds, different arithmetic backends and skipped tests are outside the ideal probability calculation. For Balls the domain guards and inclusion arithmetic are additional premises. The identity itself must also hold."
+  },
+  "theorems": {
+    "K1": {
+      "verdict": "correct",
+      "reasons": "Use the stated positive sums on the temperatures in question and the first line's orientation. Changing concentration units shifts L by a vector in the stoichiometric image. The log Kc sign and 10⁶ conversion agree. The distance to that closed finite-dimensional image is attained. A separating functional annihilates it and normalization by its 1-norm gives the stated sign and value. Zero distance and no entries give zero. Distance is 1-Lipschitz in L. Compactness gives both extrema, and the least-norm minimizer gives a function of T. A single constant vector is not required. The factor conclusions follow from the printed bounds. The bounds themselves depend on programs."
+    },
+    "K2": {
+      "verdict": "correct",
+      "reasons": "Read ⊂ inclusively as the text does for S = E. On the retained entries K1 excludes exactly strict violations. Equality is feasible. A conformal split preserves the 1-norm, so at least one elementary summand still violates. One can obtain such a decomposition by taking a nonzero conformal kernel vector of minimal support. A smaller supported kernel vector would allow moving to a first zero without changing signs. Scale the elementary vector up to a first zero in the remainder and repeat. For the packing bound each hit costs capacity at most one per deleted entry. H contributes no deleted entry and the cycles avoid O, so the ceiling applies outside O and the minimum over cases is valid. Restriction proves parts 6 and 7 for unchanged entries. Separate data give the sum. The sums in K2h and K2i check. The relaxed search includes the printed choice, so a certified lower bound transfers in the stated direction. G7 and G8 still apply."
+    },
+    "K3": {
+      "verdict": "correct",
+      "reasons": "The three numbered implications hold where the stated logarithms are defined. Positive masses and transport data give k_LJ > 0. Å² contributes 10⁻¹⁶ in cm² and m/s contributes 10² in cm/s. The mass conversion is 10⁻³. The displayed identical-pair factor fits the rate convention. A finite closed cover supplies a left interval at every interior breakpoint and at a final breakpoint. The extra low value covers an initial breakpoint. Right limits cannot defeat the bound. One strict witness suffices for a strict supremum inequality. For part 3, Pr = 0 is defined separately. Otherwise the pressure fraction is below one and the Troe exponent lies between 0 and L in either order. The exceptional value 1 also obeys the bound. Division by positive Kc preserves it. Parts 1 and 2 use printed high-pressure constants. The count and range checks are program claims. Some additional statements about limits and ordering need qualifications below."
+    },
+    "K4": {
+      "verdict": "unclear",
+      "reasons": "The comparison proof works. For the prescribed initial invariants, u' = cv gives energy conservation. Regularity of B fixes the missing components of the tangent uniquely. In the moving frame the mean Jacobian obeys the same bounds. At contact only the diagonal keeps its sign. Positive w permits differentiation of the absolute value there. Continuity of P and (J) handle the right limit. Strict containment and compactness give continuation through b. The event follows by continuity without monotonicity. Strict bounds at the rational times imply the weak decimal bounds. The claimed domain check needs a heat capacity sign that the described checks do not establish. The numerical theorem also relies on the actual certificates, the implementation and the derivative. I found no counterexample to a printed delay."
+    },
+    "K5": {
+      "verdict": "unclear",
+      "reasons": "The paper argument works conditional on the domain, direction bounds and event checks. Each direction conserves atoms. Energy conservation and β are unchanged. Reverse stoichiometry carries the minus sign. At the same reduced state the difference is linear in θ−1, so δ times the sum of absolute contributions bounds it. Use the nominal J along the segment from p to x. Integrate (3δ) with y = y' on that segment and use the triangle inequality for the off-diagonal terms. This needs no independent maximization of each entry. At first contact the box still contains x. The strict right derivative inequality suffices. Jumps, continuation and the event then work as in K4 for every constant θ with the same endpoints for each δ. K4's domain issue carries over. The separate direction bounds and the family certificates cannot be verified here."
+    }
+  },
+  "findings": [
+    {
+      "where": "theorems-kinetics.md K3, lines 226–227",
+      "severity": "false statement",
+      "what": "The Troe limit can equal k_inf.",
+      "why": "The displayed limit multiplier is Fcent raised to a positive power. It equals 1 when Fcent = 1. For example take T₃ = T₁ = 2000 K, T₂ = 800 K and a = 1/2. Fcent is about 0.981 at 500 K and 1.056 at 1000 K. It equals 1 somewhere between. Take positive k₀ and k_inf.",
+      "repair": "Say that the limit differs from k_inf exactly where Fcent differs from 1."
+    },
+    {
+      "where": "theorems-kinetics.md K3 line 262 and G12 line 452",
+      "severity": "false statement",
+      "what": "A + B + M does not by itself imply unbounded growth.",
+      "why": "All efficiencies can be zero. Then [M] = 0 at every concentration, even with a positive rate constant. The made-up test at lines 309–310 actually has an all-zero efficiency list. Also the defined S_AB excludes +M directions.",
+      "repair": "Refer to the effective total including such channels. Require positive net growth along some concentration ray. A positive coefficient, a positive efficiency and no cancelling negative terms suffice."
+    },
+    {
+      "where": "theorems-kinetics.md K5 line 427, K4 lines 303–305",
+      "severity": "false statement",
+      "what": "The exclusion of all changes of p₀ from the constant-factor family is too broad.",
+      "why": "With the file coefficients and initial pressure fixed, replacing p₀ by αp₀ multiplies Kc by α^Δn. Each reverse direction computed from Kc gets the constant factor α^(−Δn). The other factors are 1. There are finitely many directions, so for each listed δ some α ≠ 1 sufficiently close to 1 fits the box.",
+      "repair": "Include changes of this kind when every factor is in range. Distinguish standard pressure from initial pressure."
+    },
+    {
+      "where": "ignition-model.md §1.4 line 110 and reactor.py lines 14–15, 398–409",
+      "severity": "false statement",
+      "what": "The rate ratio at every pressure and the stated need for positive [M] for all falloff lines both fail for Lindemann at zero collider concentration.",
+      "why": "At [M] = 0 the Lindemann denominator is k_inf > 0. The code returns zero without a log of Pr. Both forward and equilibrium-derived backward rates are zero. Their ratio is undefined. K4's domain allows this case.",
+      "repair": "Use k_b Kc = k_f everywhere and take the ratio only for nonzero rates. Require positive Pr for the Troe log."
+    },
+    {
+      "where": "theorems-kinetics.md K4 lines 316, 374–381 and K5 lines 411–421. ignition-model.md §§1.6, 2.3 point 10. reactor.py lines 55–60, 365",
+      "severity": "gap in proof",
+      "what": "D requires H = Σ cv_k c_k > 0. The documented division check proves only H ≠ 0. This sign issue is missing from G5–G11.",
+      "why": "For example use one atom type, base species A and B, u_A/R = −T, u_B/R = 1−T, unit total concentration, initially all A at T = 2, and A → B at unit rate. The elimination denominator in scaled units is 1 and H/R = −1. Evaluator.f returns T' = 1 and J = −1 at the start. The initial point is outside D. This tests the inference only. It says nothing about the signs in the named files. Analyticity on D gives a solution through the initial point only after membership is shown.",
+      "repair": "Check H > 0 on the boxes. Alternatively prove H(0) > 0 for each input and use nonvanishing and continuity along the solution. For tube membership also use connectedness of each tube and overlap at the joints. Record the sign check for K5 too."
+    },
+    {
+      "where": "theorems-kinetics.md K3 line 245 and Second reading line 483",
+      "severity": "gap in proof",
+      "what": "An upper bound for a pair total alone does not prove the claimed ranking of individual directions.",
+      "why": "The deduction needs the other channels of the C2H + H pair to have nonnegative sum at each T. K3 excludes A = 0 but does not impose this sign. For two different product channels take constant rates M and ε−M with 0 < ε < min k_LJ on the interval and M > 6000 k_LJ(500). The total ratio is below 1 and the first ratio exceeds 6000 at 500 K. This is a counterexample to the inference, not to the record.",
+      "repair": "Give the individual upper bound or certify the sign of the remaining channels. If logs were checked for all of them, state that fact."
+    },
+    {
+      "where": "ignition-model.md §1.10 lines 379, 403 and part 3 item 4. theorems-kinetics.md K4 line 381 and G9. test_jacobian_identity.py lines 9–12, 35–41, 461–469",
+      "severity": "gap in proof",
+      "what": "The ideal miss probability cannot certify these fixed trials or supply the premise of (a) in Balls.",
+      "why": "The note acknowledges fixed seeds. For known primes a constant error equal to their product vanishes in every such modular comparison. There is no random draw left for the actual fixed runs. Even ideal acceptance would be evidence for the identity. Part (a) assumes it. The domain guards are separate. log checks positivity and inverse checks either sign, including when a later multiplication by zero could hide a bad quotient. With sound comparisons, enclosing constants and valid ball operations, the returned enclosures cover the computed formulas. To cover the derivative one still needs J = df.",
+      "repair": "State Balls conditionally on the identity and sound inclusion arithmetic. Keep the finite-output checks. Describe G9 as deterministic regression evidence with an ideal randomized bound. A rule-by-rule proof can supply the identity. For a probabilistic guarantee use fresh independent draws after fixing code and inputs."
+    },
+    {
+      "where": "theorems-kinetics.md K5 lines 411–421, 429 and G9. ignition-model.md §1.10 line 405",
+      "severity": "gap in proof",
+      "what": "The sum check cannot validate the G needed for the family. This limitation deserves a separate entry in the gaps list.",
+      "why": "Two scalar contributions 1 and −1 give the same nominal sum as 0 and 0. Their absolute sum is 2. Opposite parameter changes produce 2δ in the first case and zero in the second. Section 1.10 recognizes this. K5 still relies on the individual formulas, their enclosures, the domain and the nominal derivative.",
+      "repair": "Specify the dependency on K4 and verify each signed direction against its definition, including the heat component and multiplicity. Keep the sum test as a separate check."
+    },
+    {
+      "where": "theorems-kinetics.md K4 Lemma 1 lines 343–348. ignition-model.md §§1.3, 1.6",
+      "severity": "missing hypothesis",
+      "what": "The forward projection needs the prescribed invariant values. The choice of atom rows also needs the active-species convention.",
+      "why": "If 'a solution' means any solution in U, take isomers A ⇌ B with both rates 1, u_A/R = T and u_B/R = T+1. The base matrix has determinant R. At T = 2 with unit total, all A gives T' = −1 and all B gives T' = 1. A reduction built from the first energy cannot describe the second state. For the actual reduction the hydrogen bases h2, o2, h2o have a zero nitrogen row. Methane has AR as a written collider with zero net change. Including all elements while using just the listed bases would not give the stated square regular matrix.",
+      "repair": "Say explicitly that the solution has the specified invariants, as it does for the given initial state. Fix all species with identically zero net changes, including colliders. Retain their heat and rate contributions. Use just the active atom rows and active nonbase concentrations as in §1.6."
+    },
+    {
+      "where": "ignition-model.md §1.10 lines 353, 355, 365 and 369–377. test_jacobian_identity.py lines 228–247, 388–393",
+      "severity": "wording",
+      "what": "The direction sentence is exact for a nonzero row. The size table rounds b and omits the pair bounds.",
+      "why": "A rank-r residual matrix kills a uniform direction with probability p^(−r), so the matrix bound is at most 1/p. The extra degree unit pays for that event. It need not bound a combined numerator. For example e₁/x + e₂/y has numerator e₁y + e₂x of degree two although each separate numerator has degree zero. The made-up b is 6311467 in MISS, above the table's 6.3e6. The printed d,b,m alone do not give the reported exponents.",
+      "repair": "Say 'at most' for the whole matrix. Explain the witness argument. Print exact b, d′ and b′. Define a symbol by both operation and formal argument. Use weak inequalities in the proof for d = 0 or b = 0."
+    },
+    {
+      "where": "theorems-kinetics.md K4 Lemma 3 and line 374. ignition-model.md §§2.1 steps 9–10, 2.2 steps 6–11, 2.3 point 6 and 2.6 line 593",
+      "severity": "wording",
+      "what": "The checker description does not need both event bounds at a joint a. It also says the checker constructs w.",
+      "why": "A part starting at a is skipped by the before-a test. Its right-side enclosure could be wider even though the left one proves the strict bound on T(a). Continuity gives one value of T(a). For a = 0 the initial temperature suffices. The frame file stores no proposals for w.",
+      "repair": "Require a valid upper enclosure from either side at a and a valid lower enclosure at b. Say the checker generates and verifies w."
+    },
+    {
+      "where": "theorems-kinetics.md K1 lines 101–106 and K2 lines 123–135",
+      "severity": "wording",
+      "what": "The range paragraph says 'any c'. The constraint is essential. The subset sign can also be read strictly.",
+      "why": "For one nonzero stoichiometric vector and L = 1, size is zero but c = 1 gives c·L = 1. The later normalized cycle formula is correct. Signed Arrhenius sums need only be positive on the interval under consideration. In K2 the text explicitly allows S = E and the case distinction may need O_j = S.",
+      "repair": "Say 'any feasible c', restrict continuity to the positive-sum range and use ⊆ for inclusive subsets."
+    },
+    {
+      "where": "theorems-kinetics.md K3 lines 204–207 and ignition-model.md §1.1 line 29",
+      "severity": "wording",
+      "what": "Two unit and counting shortcuts can mislead.",
+      "why": "The K3 restatement after the displayed formula drops η_AB. Exactly n molecules have n(n−1)/2 distinct unordered self-pairs. The n²/2 expression is the density-law convention. In k = A Tⁿ exp(…), if T carries kelvin units, A carries K^(−n) in addition to the stated concentration and time units.",
+      "repair": "Retain η_AB and specify the continuum convention. Give the temperature factor in A's units or explicitly use the numerical value of T in kelvin."
+    }
+  ],
+  "cases_tried": [
+    "Independently checked that the prime count needed in (b) is enough even without the citation. Let n = 2^127. The product of primes ≤ m is at most 4^m by induction. For m = 2k+1, primes above k+1 divide binom(2k+1,k) ≤ 2^(2k) in product. Even m > 2 adds no prime. Use binom(2n,n) ≥ 2^(2n)/(2n+1). In this coefficient each prime contributes a power at most 2n, since each floor difference is 0 or 1. Primes ≤ √(2n) cost at most 128·2^64 bits. Larger primes enter at most once and those in (2n/3,n] do not enter. Primes up to 2n/3 cost at most 4n/3 bits for the larger ones. Thus primes in (n,2n] must supply at least 2n/3 − 129 − 128·2^64 > 128·2^119 bits. Each supplies at most 128.",
+    "Counted calls from the listed branches. Per evaluator there are two calls per forward, LOW and nonzero REV rate, three common logs, one exp per thermal reverse and five or six extra calls per Troe line. Doubling gives 202, 2352 and 106. These are the two passes in miss, not the literal number of repeated calls over all basis columns.",
+    "Ran the supplied arithmetic and evaluator definitions in memory with prime 65537 in place of the prime generator. Used synthetic rational data for two active base species, one free species and a constant collider. Tried REV with M, a one-way line and Lindemann with no thermal reverse anywhere. Then added thermal reverse lines with three- and four-parameter Troe forms. Both entries and rows passed seeds 1 through 10 for both examples. Central differences at (3, 0.2) with step 10⁻⁵ agreed within 2·10⁻⁸ in absolute value. Changing the heat quotient derivative from plus to minus was detected in the T row at seed 1.",
+    "Checked log(exp(log x)) on a dual at 7 modulo 65537. Its tangent was 18725 = 1/7 even though its value differed from log 7. A rational denominator of 65537, an inverse of zero and the guarded log of zero all raised errors.",
+    "Ran the negative heat capacity example in the findings. The float evaluator returned H/R = −1, T' = 1 and J = −1. Its modular entry comparison also passed.",
+    "Checked the Tmid endpoints, the zero and singular Troe cases, and the two Fcent values in the limit example. Checked the displayed R product, ln 2 and 10 ln 10, the K2 counts and endpoint sums, and F versus strict violation. The exact printed K4 and K5 decimals have ordered endpoints. The hydrogen interval is strictly inside K5a, and K5a through K5d are nested."
+  ],
+  "not_checked": [
+    "The mechanism, thermo and transport files, parsers, published fixtures, logs, certificates and numerical records were not supplied. I did not verify any record-derived number, hash, file-specific sign, classifier result or rounding from certificate fractions. The verdicts on K1–K3 concern the numbered mathematical implications. The specific K4 and K5 delay claims remain conditional.",
+    "I did not run the full imported test suite, the published mechanisms, the 18 reported mutations or the family program. The extra modules and inputs are outside the four files. My small examples bypassed the readers and the prime generator. They do not establish the tabulated degrees, bit bounds or miss probabilities. The pair sizes needed to reproduce those probabilities are not tabulated.",
+    "I did not audit FLINT, Arb, series enclosures, the frame and family checkers, the generator or external literature. The cited prime estimate was used as printed and the weaker count was derived independently. No physical interpretation of the collision fit or experimental delay was tested."
+  ]
+}
