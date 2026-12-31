@@ -3,7 +3,7 @@
 **A hole in the reader, found and repaired on 2026-12-29.** Inside REACTIONS our reader took a line whose first word is SPEC or SPECIES for a species list. A reaction that starts
 with a species of that name was dropped without a remark, and the checker could then print VERIFIED for a mechanism without that reaction ([a forged methane certificate](attack-moving-frame.md#forged-methane-certificates) showed it).
 We repaired it the same day: the reader refuses what it does not understand exactly, and every line is accounted for ([the rule](attack-moving-frame.md#the-reader-after-the-repair)). Later attacks that day found more misreadings of unusual
-input, which are repaired too. Every verdict in this note was first made with a reader that had the hole. **The certificates, for hydrogen and for methane at 1 and at 10 atm, were then checked again with the repaired reader and accepted.**
+input, which are repaired too. Every verdict in this note was first made with a reader that had the hole. **The certificates, for hydrogen and for methane at 1 and at 10 atm, were then checked again with the repaired reader and accepted.** On 31 December 2026 both methane certificates were accepted again, with [today's files](#the-files-today-and-what-was-checked-with-them).
 
 **Yes, for a hydrogen mechanism, and for one methane mixture at two pressures with GRI-Mech 3.0.** For stoichiometric hydrogen/air at 1100 K and
 1 atm in an adiabatic constant-volume reactor, the LLNL hydrogen mechanism as printed first reaches T0 + 400 K at a time in
@@ -255,7 +255,7 @@ reactor of section 1, T first reaches T0 + 400 K at a time in
 The width is 3.1e-25 s, 2.8e-22 of the delay. This holds for this mixture, temperature and pressure, and for no other. It is a statement about the model, as for hydrogen.
 The NASA range that the checker shows T to stay in is 1478 to 3000 K.
 
-The certificate has 132 pieces, 953 subintervals and 1285 parts, for 48 variables. It is 23.37 MB, so it is not committed; the first command in section 8 for it makes it again (89 CPU minutes; we did not test that the bytes come out the same).
+The certificate has 132 pieces, 953 subintervals and 1285 parts, for 48 variables. It is 23.37 MB, so it is not committed; the first command in section 8 for it makes it again (89 CPU minutes; 129 in a second run, which gave [the same bytes](#the-files-today-and-what-was-checked-with-them)).
 Its SHA-256 is `c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205`. The check took 78 CPU minutes (50 minutes with 2 processes on a busy machine). The smallest margins:
 
 | Check | Smallest margin | Where |
@@ -341,7 +341,7 @@ The files have changed since; the next part has the current list.
 
 ### The files today, and what was checked with them
 
-These are the trusted files on 2026-12-30 (SHA-256):
+These are the trusted files on 2026-12-30, unchanged on 2026-12-31 (SHA-256):
 
     942b050700df8f0c505c42c2eec04548312549c32e2aa9ac8be4aa4954336dba  experiments/vign1/check.py
     516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1  experiments/vign1/check_frame.py
@@ -360,11 +360,34 @@ With these files we ran both kinds of hydrogen check again on 2026-12-30:
 | Hydrogen, 1100 K, committed (cdea52a5…3467f) | `check_frame.py` | VERIFIED, the interval above digit for digit, printed width 1.61e-26 s, the same margins, 79 CPU s |
 | Hydrogen, 1100 K, default settings, made again by `search.py` | `check.py` | VERIFIED, the interval of the table digit for digit, 59 pieces, 734 subintervals |
 
-**The methane certificates were not checked with these files.** Both, at 1 and at 10 atm, were last accepted on 2026-12-29. Commit c9c9f3b ("[Notes] The reader hole is repaired: …") records it. It does not say at which commit the check ran;
-the last change of a trusted file before it is 8e31877. After c9c9f3b, 24 commits changed trusted files. We read the differences for the two checkers: they are docstrings, imports, the handling of errors and the printing; no inequality changed. `reactor.py` and `outward.py` did not change.
-The readers and `source.py` did. So for methane the verdict belongs to the files of that day, and a check with the current files (over an hour each) is open.
+**The methane certificates were made again and checked with these files** on 30 and 31 December 2026, in one run of four steps. The nine files had the SHA-256 above before each step and when we compared them again after the last one.
+The commands are those of section 8, the checks with `--jobs 2`. Python 3.12.15, python-flint 0.9.0 (FLINT 3.6.0), NumPy 2.5.5, SciPy 1.18.1. All four steps ended with exit code 0.
 
-*No byte identity is recorded.* `certify.py` and `search.py` make a certificate again, but we have no record that the bytes come out the same, for any certificate. If they do not, the SHA-256 differs, and the new file needs its own check.
+| | 1 atm | 10 atm |
+|---|---|---|
+| SHA-256 of the certificate made again | `c98f37c1…40205`, the recorded one | `392dfca3…b2a48`, the recorded one |
+| Size, bytes | 23365319 | 21479720 |
+| Result of `check_frame.py` | VERIFIED | VERIFIED |
+| Interval, s (all printed digits as before) | [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] | [1.72156346870215747409058e-04, 1.72156346870215747409111e-04] |
+| Printed width, s | 3.20e-25 | 5.30e-26 |
+| Pieces, subintervals, parts | 132, 953, 1285 | 127, 827, 1001 |
+| Smallest margin of w' > M w + g | 5.00e-10, at 5.8e-5 s | 5.15e-10, at 7.4e-5 s |
+| Largest bound over tube | 1.15e-6, HCCOH at 6.9e-5 s | 3.99e-7, HOCN at 5.8e-6 s |
+| Event: smallest margin, at a and at b | 3.37e-18 K | 2.72e-18 K |
+| Event: error bound of T at b | 3.28e-19 K | 2.98e-19 K |
+| Search: CPU time, elapsed time | 129 minutes, 186 minutes | 105 minutes, 126 minutes |
+| Check: CPU time, elapsed time | 83 minutes, 103 minutes | 63 minutes, 49 minutes |
+
+The interval at 1 atm as exact fractions, in s:
+
+    [1394671165864950653024200517/1267650600228229401496703205376, 1394671165864950653024590459/1267650600228229401496703205376]
+
+The one at 10 atm is the pair of fractions printed below, digit for digit. The margins are plain doubles, for information. They agree with the ones recorded before. The times come from a machine shared with other long runs.
+Before this run both certificates were last accepted on 2026-12-29 (recorded in commit c9c9f3b), with older versions of the readers and of the two checkers.
+
+*Byte identity.* Both methane certificates came out the same byte for byte as the recorded ones: size and SHA-256 agree. (We compared the hashes, not the old files.) `certify.py` and `collocation.py` had been changed since the first run, in how they refuse NaN and report a failure, and this did not change the result.
+We know this for our machine and these versions only. The search uses floats, so another processor or another version can give other bytes. Then the SHA-256 differs, and the new file needs its own check.
+For `search.py` byte identity is recorded for one certificate only, the cheap hydrogen one (commit 72f6386), and not for the one with default settings.
 
 ### A second methane case, at 10 atm: the plan
 
@@ -402,7 +425,7 @@ We stop if search and check together pass 6 CPU hours.
 
 The statement is about the exact solution of the stated model, not about real methane. It holds for this mixture, temperature and pressure.
 
-The certificate is 21.48 MB (21479720 bytes) and is not committed; the command in section 8 makes one again (we did not test that the bytes come out the same). The checker does not print
+The certificate is 21.48 MB (21479720 bytes) and is not committed; the command in section 8 makes it again (a second run gave [the same bytes](#the-files-today-and-what-was-checked-with-them)). The checker does not print
 the SHA-256 of its own files, and the output above does not show them. What is recorded: in the commit of the plan and in the commit of this result, these files have the SHA-256 listed under "Reruns with the repaired checker" (compared later). The mechanism and thermo files are the same two as at 1 atm (SHA-256 `a7726208…` and `8d918b77…`).
 
 The two cases side by side. Same: files, mixture, T0, reactor, event, all settings, checker, 48 variables.
@@ -424,7 +447,7 @@ The two cases side by side. Same: files, mixture, T0, reactor, event, all settin
 | the same, 1e-12 | −1.1e-11 | −1.5e-11 | floats |
 | the same, 1e-14 | −1.6e-13 | −1.4e-13 | floats |
 
-The delay is 6.4 times shorter at ten times the pressure. The CPU times come from a machine shared with other jobs, so the differences between the two cases say little.
+The delay is 6.4 times shorter at ten times the pressure. The CPU times come from a machine shared with other jobs, so the differences between the two cases say little. The second run of both needed 129 and 105 minutes for the search and 83 and 63 minutes for the check.
 In the search, one subinterval (397) was refused in one part ("V is not close to the inverse of P") and accepted in two. That is the splitting `certify.py` always does, not a change of settings.
 
 *Cantera.* From tolerance 1e-9 to 1e-12 to 1e-14 its difference from the interval shrinks from 4.5e-9 to 1.5e-11 to 1.4e-13, so what is left follows Cantera's tolerance. This checks the
