@@ -24,6 +24,8 @@ The interval of d = (tau_reduced - tau_full) / tau_full comes from two of these 
 | 2 | `reduction-10atm.log` | `methane-10atm-reduced.log`, `methane-10atm.log` | REFUTED |
 | 3 | `reduction-1800K.log` | `methane-1800K-reduced.log`, `methane-1800K.log` | VERIFIED |
 
+These three outputs were made again on 31 December 2026, after `reduction_error.py` got a clearer wording for the width of d. Nothing else in them changed.
+
 These three take less than a second each, so the test runs them again and compares every byte. That is why `records.json` has no time and no file hashes for them.
 
 **Trusted files.** All methane runs used the same versions of the trusted files, except `check.py`. The four runs named by a case used a later version of it, which can leave reactions out of a mechanism. That is the only difference between these two versions. The family runs came last and used the files as they are now.

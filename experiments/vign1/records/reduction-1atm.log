@@ -2,7 +2,7 @@ REFUTED: |d| <= 0.001 for d = (tau_reduced - tau_full) / tau_full
   Problem: 1500 K, 101325 Pa, {'CH4': '1', 'O2': '2', 'N2': '7.52'}, rise 400 K
   tau_reduced in [1.09843119412353e-03, 1.09843119412354e-03] s, certificate a40365f501d2cdb6cfa37211e8b99a0bc2810740e5185efdb40cf43504734865
   tau_full in [1.10020155838986e-03, 1.10020155838987e-03] s, certificate c98f37c1e6a2cd36ef9d100f61e761cb9adb579148f4bc62bb56cf4f2aa40205
-  d in [-1.609127212043e-03, -1.609127212042e-03], width at most 6.4e-22
+  d in [-1.609127212043e-03, -1.609127212042e-03], width of the exact interval, before its ends are rounded, at most 6.4e-22
   |d| in [1.609127212042e-03, 1.609127212043e-03]
   Distance of |d| from the threshold: at least 6.091e-04
   Reduced mechanism: 120 reactions are left out and 205 stay. Left out is each reaction that changes the amount of a species with at least 1 N or 3 C atoms.

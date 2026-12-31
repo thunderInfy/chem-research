@@ -267,18 +267,18 @@
   "case": "1, d",
   "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-1atm-reduced.log experiments/vign1/records/methane-1atm.log",
   "exit": 0,
-  "log_sha256": "59d92b3fb1d7c3109f348a056d63cfcc3fc6e494c82d48b816ed9691e731bd11"
+  "log_sha256": "d7438a2705e5a3d41435aeccad753c4ac62fd3513670131d409296a661a38e93"
  },
  "reduction-10atm": {
   "case": "2, d",
   "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-10atm-reduced.log experiments/vign1/records/methane-10atm.log",
   "exit": 0,
-  "log_sha256": "b0970782dd8498137768e2cf9a411496d747bd0f6bab32573591b29886513d67"
+  "log_sha256": "440d9218b7596ddd599d740585f70b8d140676684296a7b3740d0bd529b3b8ed"
  },
  "reduction-1800K": {
   "case": "3, d",
   "command": "python experiments/vign1/reduction_error.py experiments/vign1/records/methane-1800K-reduced.log experiments/vign1/records/methane-1800K.log",
   "exit": 0,
-  "log_sha256": "c698cab93851675556ab276f322ee706c789562afc37f7c034149c1ca0a7fd26"
+  "log_sha256": "2f68ea80eb6d8389020dabe36b8517d83b063be3f0e455ce39c7fef460a83c18"
  }
 }

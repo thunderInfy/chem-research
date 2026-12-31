@@ -4,18 +4,26 @@ delays, and the verdict for |d| <= 1e-3. See notes/reduction-error.md.
     uv run python experiments/vign1/reduction_error.py REDUCED.txt FULL.txt
 
 Each file is what check_frame.py printed for one certificate. This program does not check a certificate: it believes the two texts.
-It only makes sure that they say VERIFIED, that both are about the same mixture, T0, pressure, rise and input files, and that
-reactions are left out in the first and not in the second. All arithmetic is with Fractions, and decimals are rounded outward.
+It only makes sure that they say VERIFIED, that both state mixture, T0, pressure and rise in the same words and name the same input
+files, and that reactions are left out in the first and not in the second. All arithmetic is with Fractions, and decimals are rounded
+outward.
 
-Exit codes: 0 VERIFIED or REFUTED, 1 UNKNOWN, 2 the texts do not fit together or cannot be read."""
+The rule for what is left out, T0, pressure, mixture and rise are printed, but not compared with the cases of the note. The reader has
+to compare them. A text with a character outside ASCII is refused, also if it is only in a file name: in two outputs with different
+encodings, two different names of species could look the same.
+
+Exit codes: 0 VERIFIED or REFUTED, 1 UNKNOWN, 2 wrong usage, or the texts do not fit together, cannot be read or give a number that is
+too small to print, 3 internal error, also if the answer cannot be written."""
 import re
 import sys
 from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from chemcert.outward import above, below
-from chemcert.source import one_line
+from chemcert.source import imports, one_line, run
+
+with imports(__name__):
+    from chemcert.outward import above, below
 
 THRESHOLD = Fraction(1, 1000)
 
@@ -31,6 +39,8 @@ class Delay(NamedTuple):
 
 def read(text):
     """The Delay that the output of check_frame.py states, or None if it does not start with VERIFIED. ValueError if it is something else."""
+    if not text.isascii():
+        raise ValueError("a text has a character outside ASCII")
     if text.startswith("UNKNOWN"):
         return None
     head = re.match(r"VERIFIED: from (.+), T first reaches T0 \+ (\S+) K in\n +\[(\S+), (\S+)\] s", text)
@@ -49,7 +59,7 @@ def read(text):
 def change(reduced, full):
     """The interval of tau_reduced / tau_full - 1."""
     if reduced.problem != full.problem:
-        raise ValueError(f"two different problems: {reduced.problem} and {full.problem}")
+        raise ValueError(f"the two outputs state the problem differently: {reduced.problem} and {full.problem}")
     if reduced.files != full.files:
         raise ValueError("the two delays belong to different mechanism or thermo files")
     if full.left_out or not reduced.left_out:
@@ -80,7 +90,7 @@ def report(reduced, full):
         f"  Problem: {full.problem}",
         *(f"  tau_{name} in [{below(x.low, '.14e')}, {above(x.high, '.14e')}] s, certificate {x.certificate}"
           for name, x in (("reduced", reduced), ("full", full))),
-        f"  d in [{below(low, '.12e')}, {above(high, '.12e')}], width at most {above(high - low, '.1e')}",
+        f"  d in [{below(low, '.12e')}, {above(high, '.12e')}], width of the exact interval, before its ends are rounded, at most {above(high - low, '.1e')}",
         f"  |d| in [{below(smallest, '.12e')}, {above(largest, '.12e')}]",
         *([f"  Distance of |d| from the threshold: at least {below(margin, '.3e')}"] if margin is not None else []),
         f"  Reduced mechanism: {reduced.left_out}",
@@ -105,4 +115,4 @@ def main(names):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    run(lambda: main(sys.argv[1:]))
