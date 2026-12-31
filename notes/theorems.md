@@ -11,7 +11,7 @@ What the programs print, and what to trust in them, is in [`claims.md`](claims.m
 - Status of an ingredient: **[paper]** proved on paper in the section named; **[program]** an inequality between explicit numbers, checked by the program named in exact or ball arithmetic; **[Lean]** a theorem of the project `lean/`, by name; **[literature]** used from a book or paper.
 - "Inputs" are numbers that define the model. "Proof parameters" are numbers that a reader may change without changing the statement, such as trial functions and k-grids: a bad choice gives a wide interval or none.
 - The trial functions are in the certificates named, not here. So the inequalities marked [program] cannot be recomputed from this note alone; what they say, and what follows from them, can be checked from it.
-- None of the paper proofs has been refereed by a person outside the team. A language model of another vendor (OpenAI, gpt-6.3-astra) was given an earlier version of this note alone and asked to refute it; statements were made sharper after its report, and no interval changed.
+- None of the paper proofs has been refereed by a person outside the team. A language model of another vendor (OpenAI, gpt-6.3-astra) was given an earlier version of this note alone and asked to refute it; statements were made sharper after its report, and no interval changed because of it. (T1) was replaced afterwards by a narrower interval (G11), which that reader did not see.
 
 | | result | tags |
 |---|---|---|
@@ -49,29 +49,29 @@ where ⟨φ,Hφ⟩ on H¹ means the quadratic form of H.
 
 **Theorem 1.** E₀(7/5) is a simple eigenvalue of H, isolated from the rest of the spectrum. Its eigenfunction can be chosen positive; it is symmetric under exchange of the electrons and even under inversion of both at the midpoint, so with a singlet spin function it is the ground state of two electrons as fermions. And
 
-    (T1)  −1.174714099 ≤ E₀(7/5) ≤ −1.174473699   Ha, for the molecule
+    (T1)  −1.174517191 ≤ E₀(7/5) ≤ −1.174475425   Ha, for the molecule
 
-Record: `tests/test_h2_check.py:361`, the output of `h2_check.py` on `src/chemcert/twoel/certificates/h2-R1.4.json`.
+Record: `tests/test_h2_check.py:374`, the output of `h2_check.py` on `src/chemcert/twoel/certificates/h2-depth-R1.4.json`.
 
 **Status of the ingredients.**
 
-- Upper end: E₀ ≤ E = ⟨u,Hu⟩/⟨u,u⟩ for one explicit u, a sum of 78 James-Coolidge functions with powers of r₁₂. [program: `h2_check.py`, ball arithmetic]
+- Upper end: E₀ ≤ E = ⟨u,Hu⟩/⟨u,u⟩ for one explicit u, a sum of 138 James-Coolidge functions with powers of r₁₂. [program: `h2_check.py`, ball arithmetic]
 - Lower end: let S be the functions invariant under exchange and under the joint inversion. The bottom of H on S is E₀, the bottom on the whole space: average |φ|² over the group of four that these two generate, as in the remark on spin. Let H₀ = H − 1/r₁₂, let e₀ be a lower bound of H₀, and let ρ be a lower bound for the second min-max value of H₀ in S. With a = E − e₀, ν = ρ − e₀ and τ = ∫ r₁₂|(H−E)u|² / ⟨u,u⟩,
 
       u ∈ S ∩ H², u ≠ 0, τ < ∞ and 0 < a < ν   ⟹   E₀ ≥ e₀ + a²(ν−a)/(a(ν−a) + ντ).
 
   [paper: [`two-electron-scoping.md`](two-electron-scoping.md) §2 and [`h2-exact.md`](h2-exact.md) §7]
-- The hypothesis 0 < a < ν and the values of E and τ (about 3.2040e-5) are **only** checked by a program. [program: `h2_check.py`; formulas for the integrals on paper, `h2-exact.md` §§3–6]
+- The hypothesis 0 < a < ν and the values of E and τ (about 5.5649e-6) are **only** checked by a program. [program: `h2_check.py`; formulas for the integrals on paper, `h2-exact.md` §§3–6]
 - e₀ = 2g + 1/R and ρ = 1/R + min(g − ½, 2o), with g and o lower bounds of the lowest even and odd level of H2⁺ (Theorem 5). [paper: [`h2plus-exact.md`](h2plus-exact.md) steps 1 and 7; program: `h2plus_check.py`]
 - Isolated, simple, positive: [paper: `h2-exact.md` §7, literature: Reed and Simon, *Methods of Modern Mathematical Physics* IV, XIII.1 and XIII.12].
 - Nothing of Theorem 1 is formalised in Lean.
-- *A stronger lower end exists.* The table behind Theorem 2 has a second certificate at this distance, `h2-depth-R1.4.json` with 138 functions, and it proves E₀(7/5) ≥ −1.174517191 by the same argument [program: `h2_depth_check.py`; `h2-well-depth.md` §2]. With the upper end of (T1) that is an interval about 4.4e-5 Ha wide. (T1) is true and is what `h2_check.py` prints; gap G11.
+- *A second certificate at this distance*, `h2-R1.4.json` with 78 functions, gives the weaker interval −1.174714099 ≤ E₀(7/5) ≤ −1.174473699 with the same program. Until 2026-12-31 it stood here as (T1). Theorems 2 and 3 still use its upper end (gap G11). The lower end of (T1) is also one of the bounds behind Theorem 2.
 
 **Constants.** Inputs: the charges and R = 7/5. Proof parameters: u and the trial functions of H2⁺. Proved: e₀, ρ, E, τ and the two ends.
 
-**What it does not say.** One distance, one state. It is not a statement about the molecule with moving nuclei, and the interval is about 2.4e-4 Ha wide while published calculations without a proven error bound give fourteen digits.
+**What it does not say.** One distance, one state. It is not a statement about the molecule with moving nuclei, and the interval is about 4.2e-5 Ha wide while published calculations without a proven error bound give fourteen digits.
 
-**Weakest link.** The integral τ. The lower end moves by about 2.4e-6 Ha when τ changes by 1%. The formulas for τ are long, and the test that shares none of them is sampling, good to about 1%; a sceptic should compute τ of this u by another method. An error below about 1e-8 in e₀ or ρ would also pass our tests.
+**Weakest link.** The integral τ. The lower end moves by about 4.2e-7 Ha when τ changes by 1%. The formulas for τ are long, and the test that shares none of them is sampling, good to about 1%. For this u a language model computed E and τ again with its own programs, without our values, and got ours ([`experiments/h2_vectors_blind`](../experiments/h2_vectors_blind/README.md)); it used one route for τ and, like us, FLINT. A sceptic should compute τ by a method that shares neither. An error below about 1e-8 in e₀ or ρ would also pass our tests.
 
 ## 2. Well depth of H2
 
@@ -89,7 +89,7 @@ Equivalently −1.174564753 ≤ inf_R E₀(R) ≤ −1.174473699. Record: `tests
 
 **Status of the ingredients** (P0 to P8 are the names in [`h2-well-depth.md`](h2-well-depth.md) §1).
 
-- Lower end of D_e: the upper end of Theorem 1. [program: `h2_check.py`]
+- Lower end of D_e: E₀(7/5) ≤ −1.174473699, from the certificate `h2-R1.4.json` with 78 functions, a slightly weaker bound than the upper end of (T1). [program: `h2_check.py`]
 - P1: R ↦ R²E₀(R) is concave on (0,∞), an infimum of affine functions after scaling. P2: so a bound at two distances gives one between them. [paper; Lean: `concaveOn_sq_mul_energy`, `chord_le`, `chordMin_isLeast`]
 - P3: E₀(R) ≥ E(He) + 1/R, for small R. [paper; Lean: `small_distance`, given the lower end of (T4a)]
 - P7: E₀(R) ≥ −1 − 5/R − 9π²/(4R²), so E₀(R) is greater than −1.1720 for all R ≥ 33. [paper; Lean: `large_distance`, `trial_from_33`]
@@ -119,7 +119,7 @@ Record: `tests/test_h2_depth_check.py:392`; the exact ends lie in (1.3867, 1.386
 - B1, existence: E₀ is continuous, and outside [23/50, 33] it is at least −1.1719…, which is above U = −1.174473699 ≥ inf E₀. [paper; the two inequalities: program, `h2_depth_check.py`]
 - B2: if L ≤ E₀(R₁), L ≤ 0, and E₀ is lowest at R\*, then (R\* − R₁)² ≥ R₁²(1 − L/U). It follows from the concavity of R²E₀. [paper]
 - B3: the open intervals that B2 excludes around the distances of the table cover all of [23/50, 33] except one closed interval inside (T3). For this all the rows left and right of it are needed. [paper; program: `h2_depth_check.py`]
-- The bounds L are those of Theorem 2, and U is the upper end of Theorem 1. The two inner ends are set by L = −1.174387352 at R₁ = 1.375 and L = −1.174414983 at R₁ = 1.425. [program]
+- The bounds L are those of Theorem 2, and U is the upper bound at R = 7/5 used in Theorem 2, slightly above the upper end of (T1). The two inner ends are set by L = −1.174387352 at R₁ = 1.375 and L = −1.174414983 at R₁ = 1.425. [program]
 - Of this theorem, Lean has the concavity.
 
 **Constants.** As in Theorem 2.
@@ -375,6 +375,6 @@ What was missing, or stated nowhere in our notes, when they were turned into the
 - **G8. Nuclear repulsion.** The levels of H2⁺ and HeH²⁺ leave out Z_A Z_B/R while E₀, e₀ and ρ of the molecules include it. Each statement is right; a reader who combines them must add it.
 - **G9. What Lean covers.** The abstract form of P5 is in Lean, but not its use for the operator with s/r₁₂, nor P4, P6 or the 19 numbers. The passage from the infimum over real functions in H¹ to the bottom of the spectrum with complex functions and spin is on paper. The lower end of D_e is not in Lean.
 - **G10. Hypotheses that only a program sees.** 0 < a < ν (Theorems 1, 2, 6), trial energies below the separators (4, 5), one common μ or (A2) (7, 8), the strip inequalities (7, 8). If one of them fails, the bound that rests on it has no proof; the upper ends by explicit states do not depend on them. For each the program is meant to refuse to answer, and that refusal is part of what is trusted.
-- **G11. The interval of H2 at R = 1.4 is not the narrowest one proved [open: a choice].** (T1), quoted as the headline, has the lower end −1.174714099. The certificate for the same distance in the table of Theorem 2 gives −1.174517191, with s = 1, so for the same operator. The interval in the headline could be −1.174517191 ≤ E₀(7/5) ≤ −1.174473699 with no new calculation.
+- **G11. The interval of H2 at R = 1.4 was not the narrowest one proved [closed, 2026-12-31].** (T1) was −1.174714099 ≤ E₀(7/5) ≤ −1.174473699, from the certificate with 78 functions. The certificate for the same distance in the table of Theorem 2, with s = 1 and so for the same operator, gives both ends of (T1) as it stands now, from one vector and with no new calculation. Theorem 2 still takes its upper bound at R = 7/5 from the old certificate. With the new one the lower end of D_e would rise by about 1.7e-6 Ha; the list that `h2_depth_check.py` reads was not changed, so (T2) and (T3) are as before.
 - **G12. Rounded ends in Theorem 9 [closed here].** (T9c) does not follow from the decimals of (T7c), (T8a) and (T8b), only from the fractions behind them. The fractions of (T7c) and (T8b) stood only in the outputs of the runs; they are now in sections 7 and 8.
 - **G13. One μ for all k [stated here].** The lower bounds for crystals need more than a gap at each k, see (C). The programs check the common μ, but the short descriptions of the results do not name it as a hypothesis.

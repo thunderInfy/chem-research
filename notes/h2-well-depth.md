@@ -146,7 +146,7 @@ More distances stop paying: the bound at 1.4 alone leaves 0.0435 mHa. Of the 0.0
 The tables, the sentence we may write, the unread list and the searches are in [prior-art-certified-energies.md](prior-art-certified-energies.md), table B. In short:
 
 - **Lower bounds for the curve of H2 at eight distances are from 1967.** P. Jennings, "Lower Bounds for Some Potential-Energy Curves of H2 and He2++", J. Chem. Phys. 46, 2442 (1967), doi 10.1063/1.1841057, read in full, by a method of W. H. Miller: −0.834, −1.175, −1.211, −1.214, −1.203, −1.167, −1.072 and −1.026 Ha at R = 0.6, 1.0, 1.2, 1.4, 1.6, 2.0, 3.0 and 4.0.
-  At R = 1.4 the gap to the upper bound given there is 39 mHa, ours is 0.24. Nothing is said about the points between, and rounding and quadrature are not bounded. Jennings names the step to a well depth, for an excited state of He2++, but does not take it: "We could obtain an upper bound to D_e for the excited state but the accuracy of the lower bound does not warrant it."
+  At R = 1.4 the gap to the upper bound given there is 39 mHa, ours is 0.042. Nothing is said about the points between, and rounding and quadrature are not bounded. Jennings names the step to a well depth, for an excited state of He2++, but does not take it: "We could obtain an upper bound to D_e for the excited state but the accuracy of the lower bound does not warrant it."
 - **The scaling argument is known.** For atoms, concavity of the scaled energy in the nuclear charge was proved by T. K. Rebane, Opt. Spektrosk. 34, 846 (1973), and by H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975); this is what E. H. Lieb and B. Simon, Adv. Math. 23, 22 (1977) say, and we have read neither of the two. W. Thirring, "Convexity Properties of Coulomb Systems", Acta Phys. Austriaca Suppl. XIV, 631–642 (1975), doi 10.1007/978-3-7091-8424-0_15, is also unread. P1 may be in any of them.
   D. Goel, Hexagon preprint 2612.07196 (25 December 2026; section 2 read up to its theorem 2.1; the abstract page says that the work was done overwhelmingly by AI models under the author's supervision), shows for electrons and moving nuclei in a volume V that at fixed entropy E V^(1/3) is concave in V^(−1/3), and that two known states bound what lies between, as P2 does. For fixed nuclei the same argument reads: R E₀ is concave in 1/R, which is equivalent to P1. We claim no priority for P1 or P2.
 - R. F. Borkman and R. G. Parr, J. Chem. Phys. 48, 1116 (1968), abstract read: a virial identity whose left side is (R²W)″. With it P1 says that R² times the kinetic energy grows with R; the abstract does not say so.
@@ -244,7 +244,7 @@ Its text, its programs, what it was given and our rerun are in [`experiments/h2_
 | 1.6 | −1.168862996837 | −1.168581076331 | −1.168636230 | −1.168583068 |
 | 16 (from H2+ alone) | −1.062572750934 |  | −1.062572751 |  |
 
-Our upper bound at 1.4 is −1.174473699, from another vector. Chords on the three pieces that both have:
+Our upper bound at 1.4 in this proof is −1.174473699, from the vector of `h2-R1.4.json`. Chords on the three pieces that both have:
 
 | piece | its chord | our chord |
 |---|---|---|
@@ -265,7 +265,7 @@ H2+, lowest even and lowest odd level. Its two ends agree in all digits printed 
 
 **What must be ordered.** At the same R every lower bound, from either side, must lie below every upper bound, from either side; the same for each level of H2+. Two lower bounds, or two upper bounds, need not be in any order. The two intervals for D_e must overlap.
 All of this holds, also for the sharper H2+ values at 1.4 in [`h2plus-exact.md`](h2plus-exact.md). `tests/test_h2_independent.py` checks it from the stored numbers. It would notice an error of 0.3 mHa in a value for H2, and of 10⁻⁶ in one for H2+; a smaller one can pass.
-*Where they differ.* Our lower bounds are better, 0.04 mHa below the energy against its 0.16 to 0.28. Its energy at 1.4 is 0.25 µHa below our upper bound, so its lower end of D_e is a little better than ours. Both are allowed.
+*Where they differ.* Our lower bounds are better, 0.04 mHa below the energy against its 0.16 to 0.28. Its energy at 1.4 is 0.25 µHa below the upper bound that we use for D_e, so its lower end of D_e is a little better than ours. Both are allowed.
 
 **What this shows.** Someone who did not see our proofs found proofs of all the statements, and no counterexample. Two bases, two ways to do the integrals and two programs give bounds that fit together at six distances. So a gross error in our values there is less likely.
 

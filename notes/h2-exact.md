@@ -2,19 +2,22 @@
 
 For two electrons and two fixed protons at the distance R = 7/5 bohr, Coulomb forces only, 1/R included, the lowest level E₀ satisfies
 
-    −1.174714099 ≤ E₀ ≤ −1.174473699 hartree      (width 0.2404 mHa).
+    −1.174517191 ≤ E₀ ≤ −1.174475425 hartree      (width 0.0418 mHa).
 
-`src/chemcert/twoel/h2_check.py` proves this from `certificates/h2-R1.4.json` beside it in 14 s of CPU time. The certificate holds 78 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
+`src/chemcert/twoel/h2_check.py` proves both ends from `certificates/h2-depth-R1.4.json` beside it in 17 s of CPU time. The certificate holds 138 James-Coolidge functions with rational coefficients and a certificate for H2+. The bounds and the quantities in the table are computed in that run; none of them is read from the file. The run time, the values from the literature, the test results and the numbers marked [estimate] do not come from it.
 
 | quantity | value | quantity | value |
 |---|---|---|---|
-| E = ⟨u,Hu⟩/⟨u,u⟩ | −1.1744736996219 | N = ⟨u,u⟩ | 4.6461924060415 |
-| τ = ∫r12 \|(H−E)u\|²/⟨u,u⟩ | 3.20402717152e-5 | J = N/(4π²h⁶), h = R/2 | 1.0003436366016 |
-| e₀, below H without 1/r12 | −1.8542527705 | ρ, below the second level | −1.0699835281 |
+| E = ⟨u,Hu⟩/⟨u,u⟩ | −1.1744754256142 | N = ⟨u,u⟩ | 10.1490364887482 |
+| τ = ∫r12 \|(H−E)u\|²/⟨u,u⟩ | 5.56488045283e-6 | J = N/(4π²h⁶), h = R/2 | 2.1851277738639 |
+| e₀, below H without 1/r12 | −1.8542527954 | ρ, below the second level | −1.0699835406 |
 
-    uv run python -m chemcert.twoel.h2_check src/chemcert/twoel/certificates/h2-R1.4.json
+    uv run python -m chemcert.twoel.h2_check src/chemcert/twoel/certificates/h2-depth-R1.4.json
 
-Far sharper energies exist, without a proven error: −1.174475714220(1) (Sims and Hagstrom, J. Chem. Phys. 124, 094101, 2006). It lies in the interval, 2 µHa below the upper end. Almost all of the width comes from the lower bound.
+**An earlier certificate**, `h2-R1.4.json` with 78 functions, gives the wider interval −1.174714099 ≤ E₀ ≤ −1.174473699 with the same program (E = −1.1744736996219, τ = 3.20402717152e-5). Until 2026-12-31 this was the interval stated here.
+Its upper end is still the one that the proofs for the [well depth](h2-well-depth.md) and the [bond length](h2-bond-length.md) use; these results are unchanged. The certificate of 138 functions was made for the lower bound in the well depth. It is in the format h2-2 with s = 1, so it is about the same H.
+
+Far sharper energies exist, without a proven error: −1.174475714220(1) (Sims and Hagstrom, J. Chem. Phys. 124, 094101, 2006). It lies in the interval, 0.29 µHa below the upper end. Almost all of the width comes from the lower bound.
 **The interval is for this model at this one R.** It is not a dissociation energy, not a reaction energy and not an error bar for an experiment.
 
 The proof follows the order of the code.
@@ -131,7 +134,7 @@ Not trusted: the certificate, `h2_find.py`, `h2_vectors.py`, `h2_neumann.py`.
 | B | two-level model in which the bound is attained; E outside (e₀, ρ) | 1e-12 |
 | R | printed bound against the formula; literature energy inside; e₀, ρ against stored H2+ levels | 1e-8 |
 
-Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full certificate; `acb.integral` stopped after one evaluation (finite, too wide, exact value inside); one coefficient of a 9-function vector changed by 1% (valid, wider); energy above ρ (UNKNOWN); 37 malformed certificates. For the 78 functions, E and τ also agree with `h2_neumann.py`, which shares our formulas and is no independent check of them.
+Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; both certificates, of 78 and of 138 functions; `acb.integral` stopped after one evaluation (finite, too wide, exact value inside); one coefficient of a 9-function vector changed by 1% (valid, wider); energy above ρ (UNKNOWN); 37 malformed certificates. For the 78 functions, E and τ also agree with `h2_neumann.py`, which shares our formulas and is no independent check of them. For the 138 functions, N, E and τ are compared with the numbers that a language model computed from the vector with its own programs (section 10).
 
 | error put into a copy | noticed by | error put into a copy | noticed by |
 |---|---|---|---|
@@ -149,5 +152,6 @@ Also: r12·e^(−x₁−x₂) has J = (38857/2250)e^(−4), by hand; the full ce
 
 - One R, one state. This interval is for R = 7/5 only; another R needs another certificate, with its own H2+ part. The proof does not change. For fourteen more distances there are certificates that serve the bound for all R: [`h2-well-depth.md`](h2-well-depth.md).
 - With ρ at the true second level the width would be about three times smaller [estimate]. A lower ρ is the price of an elementary proof.
-- The proof was written by the authors of the code. A language model that saw only the checker, the certificate and the notes has read them. It found the interval justified and several statements too broad or incomplete; these are corrected here (2026-12-30). What it did not check is in [`claims.md`](claims.md#ground-state-of-h2-at-one-distance).
+- The proof was written by the authors of the code. A language model that saw only the checker, the certificate of 78 functions and the notes has read them. It found the interval justified and several statements too broad or incomplete; these are corrected here (2026-12-30). What it did not check is in [`claims.md`](claims.md#ground-state-of-h2-at-one-distance).
+- For the certificate of 138 functions, the one behind the interval above, another language model computed N, E, τ and the two H2+ levels from the vector with its own programs, without our values, programs or notes ([`h2_vectors_blind`](../experiments/h2_vectors_blind/README.md)). Its numbers lie in our enclosures, and its lower bound, rounded down, is ours. It was given the formula of section 7 and did not check the proof or read the program. It also used FLINT, and it computed τ by one route only.
 - H2 is the easy case: the series stops and one integration remains because there are two centres and two electrons. This reduction of the integrals uses prolate coordinates, and we have none for a third centre. The weighted inequality of section 7 is more general: it holds wherever its hypotheses do.

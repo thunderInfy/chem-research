@@ -139,7 +139,9 @@ def test_a_changed_digit_is_noticed(tag):
 def test_the_ends_fit_together():
     """What the note derives from other lines of it; (T9c) from the exact ends, as the note says."""
     end = recorded()
-    assert end["T2"][0] == -1 - end["T1"][1]
+    old = [Fr(x) for x in depth.PROVEN["h2-R1.4.json"]]
+    assert end["T1"][0] == Fr(depth.PROVEN["h2-depth-R1.4.json"][0])
+    assert old[0] < end["T1"][0] < end["T1"][1] < old[1] == -1 - end["T2"][0]                    # Theorem 2 uses the certificate of 78 functions
     assert end["T6b"] == (end["T6a"][0] - end["T4a"][1], end["T6a"][1] - end["T4a"][0])
     assert end["T7a"][0] < end["T7b"][0] < end["T7c"][1] < end["T7a"][1] and end["T8a"][0] < end["T8b"][1] < end["T8a"][1]
     fcc, hcp = explicit()["T7c"], explicit()["T8b"]

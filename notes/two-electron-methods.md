@@ -4,6 +4,8 @@ We computed He, Li⁺ and H₂ (R = 1.4 bohr) with nine standard methods in eigh
 
 **What is proven**, given the assumptions of the checkers, is the error of each printed number. It is not the error of the method or functional: that would need the basis limit, which we only estimate (column [float]). The claim tested is "within 1.6 mHa": V = VERIFIED, R = REFUTED, U = UNKNOWN, – = the calculation failed. D = 2 E(H) − E(H₂), exact value in [0.174473699, 0.174714099] Ha.
 
+**The interval of H₂ used here is the one from the certificate with 78 functions**, `h2-R1.4.json`. Since 2026-12-31 we quote a narrower one, −1.174517191 ≤ E₀ ≤ −1.174475425 Ha ([H₂](h2-exact.md)). It lies inside the old one, so every V and R below stands. The one U, D from FCI/aug-cc-pVTZ, becomes V: its error is then in [−1.527, −1.485] mHa. The tables and the error intervals below were not recomputed.
+
 | | method | cc-pV D T Q 5 | aug-cc-pV D T Q 5 | error in the largest basis (mHa) | basis limit − middle (mHa) [float] |
 |---|---|---|---|---|---|
 | He | HF | R R R R | R R R R | [42.097, 42.133] | +42.07 |
