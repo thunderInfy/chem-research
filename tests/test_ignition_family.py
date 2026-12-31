@@ -112,11 +112,11 @@ def test_the_copy_of_the_old_loop():
     texts = [inspect.getsource(module._check).splitlines() for module in (old, new)]
     changes = [line for line in difflib.ndiff(*texts) if line[0] in "+-"]
     assert [" ".join(line.split()) for line in changes] == [
-        '+ delta = ball(size_of_family(certificate))',
+        '+ delta = size_of_family(certificate)',
         '- model = Model(reactor_of(problem, mechanism, thermo))',
         '+ model = FamilyModel(reactor_of(problem, mechanism, thermo))',
         '+ if delta > 0:',
-        '+ defect = [(d + delta * g).upper() for d, g in zip(defect, model.gross(values, widest))]']
+        '+ defect = [(d + ball(delta) * g).upper() for d, g in zip(defect, model.gross(values, widest))]']
 
 
 def test_members_have_certified_delays_inside(small, tmp_path):

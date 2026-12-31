@@ -66,7 +66,7 @@ def check(certificate, mechanism, thermo):
 
 def _check(certificate, mechanism, thermo):
     problem = certificate["problem"]
-    delta = ball(size_of_family(certificate))
+    delta = size_of_family(certificate)
     model = FamilyModel(reactor_of(problem, mechanism, thermo))
     n, tick, order = len(model.start), certificate["tick"], certificate["order"]
     check_tick(tick)
@@ -98,7 +98,7 @@ def _check(certificate, mechanism, thermo):
             matrix = model.growth(values, widest)
             defect = model.defect(polynomials, local, middle, half, width, order)
             if delta > 0:
-                defect = [(d + delta * g).upper() for d, g in zip(defect, model.gross(values, widest))]
+                defect = [(d + ball(delta) * g).upper() for d, g in zip(defect, model.gross(values, widest))]
             for i in range(n):
                 slope = (right[i] - left[i]) * parts / width
                 for w in (left, right):  # the right-hand side is linear in t, so its largest value is at an end
