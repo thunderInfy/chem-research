@@ -1,6 +1,6 @@
 # The ion-ion energy of fcc and hcp, and what cancels between them
 
-**Status: sections 1 to 5 were written and committed before the program and before any ball of this task.** Results are in section 6 once there are any.
+**Status: sections 1 to 5 were written and committed before the program and before any ball of this task.** The results are in section 6.
 The float value 98.19101 µRy per atom of [`fcc-hcp-helium.md`](fcc-hcp-helium.md) was known when this was written.
 
 This is about our model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, fixed nuclei without zero-point motion, ideal c/a, one density. It does not say which structure helium has.
@@ -114,3 +114,58 @@ With q = e^{−gD} the sum over n is geometric. Layers above and below give a fa
 - Mistakes put in on purpose must be caught: no self term, the background with the wrong sign, one atom moved, a tail left out.
 - **If the enclosure of the difference does not agree with 98.19101 µRy in its printed digits, we stop and report it.**
 - The difference enters the decision with the sign of (4): hcp is lower in the model if (E_fcc + I_fcc) − (E_hcp/2 + I_hcp/2) > 0, and a larger I_hcp counts against hcp.
+
+## 6. Results, 31 December 2026
+
+### 6.1 The two energies and their difference [certified by our program, on the proofs above]
+
+`experiments/fcchcp/ion_balls.py`, Ry per atom, a few seconds:
+
+| | lower end | upper end |
+|---|---|---|
+| I_fcc | −2.478303823845298571 | −2.478303823845298126 |
+| I_hcp/2 | −2.478205632830357442 | −2.478205632830356996 |
+| I_hcp/2 − I_fcc, by (5), µRy | 98.191014941186 | 98.191014941187 |
+| I_hcp/2 − I_fcc, by (6), µRy | 98.191014941186 | 98.191014941187 |
+
+The float 98.19101 µRy agrees in all its printed digits.
+
+What was compared, all of it in `tests/test_ion_balls.py`:
+
+- η = 0.3, 0.4 and 0.6 per bohr, fcc in the cells of 1 and of 3 atoms, and (6) against (5): all balls overlap.
+- Published constants, in units of Z²/r_s Ha, each within one unit of its last digit. Baiko, Potekhin and Yakovlev, Phys. Rev. E 64, 057402 (2001), Table I, read in arXiv physics/0109018 on 31 December 2026:
+  bcc −0.895929255682, fcc −0.895873615195, hcp −0.895838120459. Kozhberov, Contrib. Plasma Phys. (2020), doi 10.1002/ctpp.202000021, section 3, read the same day in the
+  [author's copy](https://www.ioffe.ru/astro/Stars/Paper/kozhberov20cpp.pdf): simple cubic −0.88005944211.
+- Mistakes put in, all caught: no self term, the background with the wrong sign, one atom moved, the layers of fcc in the order of hcp, a tail left out, another density.
+
+The published fcc and hcp constants alone give the difference to about 1e-5 µRy; they are the check that shares no code with us.
+
+### 6.2 The decision
+
+`experiments/fcchcp/decide.py` puts the certified ends together, in fractions, rounded against the claim:
+
+    D = (L_fcc + I_fcc) − (U_hcp/2 + I_hcp/2)
+
+| per atom, Ry | end | record |
+|---|---|---|
+| fcc, electrons ≥ | −1.4058228752 | `experiments/fcclower/runs/helium-26` |
+| hcp, electrons ≤ | −1.4059272965 | `experiments/explicit/runs/hcp-21-21-13` |
+| fcc, electrons ≤ | −1.4058099906 | `experiments/explicit/runs/fcc-14` |
+| hcp, electrons ≥ | −1.4059499324 | `experiments/rhfnband/runs/hcp-21-21-13` |
+
+**D ≥ 6.230373 µRy per atom: VERIFIED. In our model hcp helium lies below fcc helium by at least 6.230373 and at most 41.750602 µRy per atom.**
+It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+
+The first two rows give the lower number, the last two the upper one. The second is loose because the lower end for hcp is.
+
+Status: a second model's reading of the fcc checker is still running. Nobody but its author has read the checker of the hcp upper end, this note or the two programs here.
+
+**What `decide.py` checks.** Crystal, number of atoms, lattice, potential, direction of the bound, units, completeness of the orbits, that certificate and output belong together, and that the ion-ion energy is
+that of the same crystals. At the end it compares SHA-256 with the four records we accepted. Every mix-up we could think of has a test in `tests/test_decide.py` and is refused with exit code 2.
+With the older upper end for hcp from `rhfnband` in place of the explicit one the answer is UNKNOWN.
+
+**What it trusts.** That the runs were made by the committed checkers and printed these outputs. It does not repeat them; the two that carry the lower number took about 1.4 CPU h each. The keys in the three records of `explicit` and
+`fcclower` are those of the sources in the repository today. The key of the `rhfnband` record is not, because its files were edited after the run; only the upper number, 41.75, uses it. We did not recompute it at the old commit.
+
+**Why not `chemcert.energy_claim`** ([energy-claims.md](energy-claims.md)). That program compares one stated number with one stored interval of one crystal. Here nobody states a number, and two crystals are compared whose ends come from
+three programs. Its interval for fcc is also too wide: 507 µRy. We do reuse its ion-ion energy, `chemcert.ewald`.

@@ -1,5 +1,17 @@
 # fcc against hcp helium in our model, in floats
 
+> **Added 31 December 2026: what happened after the go. In our model hcp helium lies below fcc helium by at least 6.230373 µRy per atom [certified].**
+> It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+> "Certified" means accepted by our checkers, given their assumptions. A second model's reading of the fcc checker is still running, and nobody but its author has read the checker of the hcp end.
+>
+> - fcc, lower end, on 26³ as planned: E_fcc ≥ −1.4058228752 Ry ([fcc-lower-strip.md](fcc-lower-strip.md)).
+> - hcp, upper end: the run on 18×18×12 planned below is not needed. The bound we have on 21×21×13, E_hcp/2 ≤ −1.4059272965 Ry ([explicit-trial-state.md](explicit-trial-state.md)), already suffices.
+> - ion-ion: the 98.191 µRy below is now enclosed, 98.19101494 µRy ([ion-ion.md](ion-ion.md)).
+> - So the electrons put hcp at least 104.4213 µRy lower and the ions 98.1910 µRy higher. `experiments/fcchcp/decide.py` forms the difference and says VERIFIED.
+> - Other side: hcp is lower by at most 41.750602 µRy. The float value below, 9.25 ± 0.05, lies between the two.
+>
+> The rest of this note is as it was before those runs. Where it says that nothing is certified, that no checker exists or that the certified ends cannot decide, it is out of date.
+
 **Δ = E_hcp/2 − E_fcc = −9.25 ± 0.05 µRy per atom, so hcp is lower in this model [estimate].** Nothing here is certified. The sum of two larger parts of opposite sign decides:
 the ion-ion energy puts hcp 98.191 µRy higher, the electronic energy puts it 107.44 µRy lower.
 

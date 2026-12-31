@@ -35,6 +35,7 @@ They differ between programs. An internal error is an exception that the program
 | `fcclower/check.py` | proven (with `pilot`: the orbits asked for) | not proven; missing file; crash | malformed; wrong usage | |
 | `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
 | `explicit/check.py` | proven (with `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
+| `fcchcp/decide.py` | VERIFIED | UNKNOWN | a record refused; missing file; wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -51,9 +52,9 @@ So 0 from the first three rows does not mean VERIFIED: read the output. Where th
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
-- If `chemcert.source` itself cannot be imported, the programs that use it (those of `chemcert` and `vign1`) end with 1 and a traceback, without a verdict.
+- If `chemcert.source` itself cannot be imported, the programs that use it (those of `chemcert` and `vign1`, and `fcchcp/decide.py`) end with 1 and a traceback, without a verdict.
 - If a worker process of `rhfnband/check.py` dies at its start with code 1, the answer is UNKNOWN and 1: the program takes it for a worker that could not read the input files.
-- In the programs of `chemcert` and `vign1`, an `OSError` after the imports that names a file gives 2 with that name, also if the file is not an input. A missing record of ours in `energy_claim` and a missing certificate of ours in `molecule_claim` still give 3.
+- In the programs of `chemcert` and `vign1` and in `fcchcp/decide.py`, an `OSError` after the imports that names a file gives 2 with that name, also if the file is not an input. A missing record of ours in `energy_claim` and a missing certificate of ours in `molecule_claim` still give 3.
 
 ## Overview
 
@@ -82,6 +83,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Two levels of the hcp helium model at one k-point](#two-levels-of-the-hcp-helium-model-at-one-k-point) | count and interval | `rhfhcp` |
 | [Energy of the hcp helium model, full zone](#energy-of-the-hcp-helium-model-full-zone) | interval | `rhfnband` |
 | [Upper bound of the energy of a helium crystal model, full zone](#upper-bound-of-the-energy-of-a-helium-crystal-model-full-zone) | upper bound | `explicit` |
+| [hcp against fcc helium in one model](#hcp-against-fcc-helium-in-one-model) | verdict | `fcchcp/decide.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ground state of a two-electron atom](#ground-state-of-a-two-electron-atom) | interval | `chemcert.twoel.he_check` |
@@ -554,6 +556,21 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Proof:** explicit-trial-state.md, [sections 1 to 4](explicit-trial-state.md#1-setting).
 - **Read by:** nobody but its author, neither the proof nor the program ([what it rests on](explicit-trial-state.md#103-what-it-rests-on-cost-and-limits)).
 - **Assumptions:** the constant `ASSUMES`, printed by the program: the model, theorem 3 of the note, and that every logged result was computed by this program.
+
+### hcp against fcc helium in one model
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** With the ion-ion energy included, the energy per atom of the hcp helium model lies below that of the fcc helium model by at least D. Both are infima of the reduced Hartree–Fock energy over states with the period of the lattice, in the limit of the full zone.
+- **Answer:** VERIFIED with D rounded down, or UNKNOWN. It never says REFUTED. Next to it stands the other side: by how much hcp can be lower at most.
+- **What it does not say:** It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these can be far larger than 6 µRy. It does not say which structure helium has.
+- **Program:** `experiments/fcchcp/decide.py`; [the result](ion-ion.md#62-the-decision)
+- **Our files:** `experiments/fcchcp/decide.py`, `experiments/fcchcp/ion_balls.py`, `src/chemcert/__init__.py`, `src/chemcert/ewald.py`, `src/chemcert/source.py`
+- **Outside packages:** `python-flint`
+- **What else:** the records of four runs: a lower and an upper end for each crystal. That the committed checkers made them is trusted; their SHA-256 is compared with the values written in the program. The runs are not repeated.
+- **Proof:** [ion-ion.md](ion-ion.md), sections 1 to 4, for the ion-ion energy and what cancels. For the ends of the electrons, the proofs of the blocks [fcc, lower bound](#lower-bound-of-the-energy-of-the-fcc-helium-model), [upper bound](#upper-bound-of-the-energy-of-a-helium-crystal-model-full-zone) and, for the other side only, [hcp](#energy-of-the-hcp-helium-model-full-zone).
+- **Read by:** nobody but its author, neither the note nor the two programs. A second model's reading of the fcc checker is still running.
+- **Assumptions:** those of the three programs behind the ends and those of the ion-ion energy; all are printed.
+- **Not printed:** that a second model's reading of the fcc checker is still running, and that the runs rest on logs that are not in the repository.
 
 ### Ignition delay, boxes
 
