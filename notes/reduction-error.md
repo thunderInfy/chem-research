@@ -57,3 +57,39 @@ independent, which can only make the interval wider. |d| lies between the smalle
 
 The rate constants are taken as exact numbers in both models. Their real uncertainty is far larger than the widths here. It
 does not enter d as defined, because both models use the same numbers.
+
+## 3. Delays in floats: measured, not proven
+
+All numbers of this section come from floating-point runs. They prove nothing and give no verdict. They were computed after sections 1 and 2 were committed.
+
+"Ours" is `collocation.py`, degree 20, tolerance 1e-26. For the full mechanism in cases 1 and 2 it is a number inside the proved interval of
+[validated-ignition.md](validated-ignition.md). "Gap" is the relative distance of Cantera 3.2.0 (rtol 1e-14, atol 1e-24) from ours.
+
+| Case | Mechanism | Ours / s | Cantera / s | Gap | CPU of ours |
+|---|---|---|---|---|---|
+| 1: 1500 K, 1 atm | full | 1.10020155838986887e-3 | 1.100201558389697e-3 | -1.6e-13 | not run again |
+| | reduced | 1.09843119412353264e-3 | 1.098431194123417e-3 | -1.1e-13 | 9.0 min |
+| 2: 1500 K, 10 atm | full | 1.72156346870215747e-4 | 1.721563468701910e-4 | -1.4e-13 | not run again |
+| | reduced | 1.71528501159300448e-4 | 1.715285011592833e-4 | -1.0e-13 | 8.9 min |
+| 3: 1800 K, 1 atm | full | 1.03155562060315403e-4 | 1.031555620603111e-4 | -4.2e-14 | 11.9 min |
+| | reduced | 1.03111850754629732e-4 | 1.031118507546303e-4 | +5.4e-15 | 7.2 min |
+
+Ours and Cantera use the same reactions, but Cantera takes them from its own version of GRI-Mech 3.0. At looser tolerances Cantera is further away: up to 1.5e-11 at rtol 1e-12, up to 6.0e-9 at rtol 1e-9.
+The quotients of these floats are
+
+| Case | d, ours | d, Cantera | Expected verdict |
+|---|---|---|---|
+| 1 | -1.60912721204e-3 | -1.60912721199e-3 | REFUTED |
+| 2 | -3.64695070690e-3 | -3.64695070685e-3 | REFUTED |
+| 3 | -4.23741626846e-4 | -4.23741626799e-4 | VERIFIED |
+
+In all three cases the mechanism with fewer reactions ignites a little earlier. The distance of |d| from the threshold is at least 5.7e-4, and the two programs differ in d by at most 5e-11.
+So a certified interval for each delay with a relative width of 1e-4 would already decide every case.
+
+## 4. Certificates and verdicts: not finished
+
+**No verdict is proved yet.** Four certificates are missing: the reduced mechanism in all three cases, and the full one at 1800 K. They come from
+
+    .venv/bin/python experiments/vign1/reduction_run.py
+
+This script does every step in order, one process at a time, and skips the finished ones. It writes the search and the check of each certificate to `out/`, then calls `reduction_error.py` for each case.
