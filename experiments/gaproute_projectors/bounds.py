@@ -8,6 +8,8 @@ error(w, d, K)    e with |V_nl(k) - V~(k)| <= e for every k of the wedge w, Tayl
 
 split(w, d, K)    another bound of the same kind: shells summed one by one, kept and omitted rows apart               (Theorem 2')
 lower(d)          a number that |V_nl(k) - V~(k)| exceeds at one k, whatever K is: why d = 0 to 7 are not enough       (Lemma 3)
+omitted(K)        a number that |V_nl(W) - V~(W)| exceeds for every V~ without the rows |G| > K: why K = 23.6 is not enough     (Lemma 4)
+room(w, d, K)     how much rounding of the coefficients of P~ the two bounds e leave below the target (section "Rounding" of the note)
 
 Units Ry and bohr. Every number that enters a bound is an integer, a fraction or a ball, and maxima are taken in balls. Two floats remain:
 the guess of an eigenvalue in `top_level`, which a Cholesky factorisation in balls then proves, and the CPU time.
@@ -293,12 +295,35 @@ def shell_tail(reach, far=32):
     return upper(total / omega() + tail(far))
 
 
-def split(w, d, reach):
-    """e from the norm of the 2 x 2 matrix of the block norms: kept rows a = near (2 |P| + near), between them |P| sqrt(T), omitted T."""
-    near = arb(upper(norm2(*remainder(d, unit() * ball(centre(w)[1]).sqrt())))).sqrt()
+def near_part(w, d):
+    """sqrt(A): >= || D h^(1/2) || on the kept rows."""
+    return arb(upper(norm2(*remainder(d, unit() * ball(centre(w)[1]).sqrt())))).sqrt()
+
+
+def split(w, d, reach, rounding=0):
+    """e from the norm of the 2 x 2 matrix of the block norms: kept rows a = near (2 |P| + near), between them |P| sqrt(T), omitted T.
+    rounding: a bound of || (rounded P~ - P~) h^(1/2) || for all k, for a rounded P~ that is 0 on the omitted rows too."""
+    near = near_part(w, d) + ball(rounding)
     P2, T = arb(norm2()), arb(shell_tail(reach))
     a = near * (2 * P2.sqrt() + near)
     return upper((a + T + ((a - T)**2 + 4 * P2 * T).sqrt()) / 2)
+
+
+def scalar(w, d, reach, rounding=0, rows=tail):
+    """e of Theorem 2 with delta + rounding for delta; rows = shell_tail puts T of Theorem 2' for B."""
+    delta = arb(upper(near_part(w, d)**2 + rows(reach))).sqrt() + ball(rounding)
+    return upper(delta * (2 * arb(norm2()).sqrt() + delta))
+
+
+def room(w, d, reach, target=Fr(1, 10**8)):
+    """(x, y), balls: 4 n e < target for scalar(.., rounding) if rounding < x, for split(.., rounding) if rounding < y. Negative: no room."""
+    eps, P2 = ball(target / (4 * BANDS)), arb(norm2())
+    T, near = arb(shell_tail(reach)), near_part(w, d)
+    need(T < eps, "the omitted rows alone are too much")
+
+    def most_delta(z):                                                      # the root of delta (2 |P| + delta) = z
+        return z / ((P2 + z).sqrt() + P2.sqrt())
+    return most_delta(eps) - arb(upper(near**2 + tail(reach))).sqrt(), most_delta(eps - P2 * T / (eps - T)) - near
 
 
 # --- Lemma 3: degrees that no sphere can save ---------------------------------------------------------------------------------------------------
@@ -328,6 +353,28 @@ def lower(d):
 
 def excluded(d, target=Fr(1, 10**8)):
     return all(bool(4 * BANDS * x > ball(target)) for x in lower(d))
+
+
+# --- Lemma 4: a sphere that no polynomial can save --------------------------------------------------------------------------------------------
+
+def omitted(reach, upto=25):
+    """A ball x with |V_nl(W) - V~| >= x for every V~ whose rows reach < |G| <= upto are 0. From the s projectors alone."""
+    r, h = CHANNELS[0][1], [[2 * ball(x) for x in row] for row in CHANNELS[0][2]]
+    t, loss = ball(Fr(3, 5)).sqrt(), Fr(1, 10**16)                          # t = <p_1, p_2>, and 1 - t is the smallest eigenvalue of S
+    need(images() * sum(inner(c[3], c[3], ALPHA) for c in columns()[0]) < ball(loss) * (1 - t), "the images are too large")
+    b = [(2 * t - 1) / (5 - 4 * t).sqrt(), (2 - t) / (5 - 4 * t).sqrt()]    # S >= b b^T
+    c = [h[i][0] * b[0] + h[i][1] * b[1] for i in range(2)]
+    first, last = len(shell_counts(reach)), len(shell_counts(upto)) - 1
+    side = math.isqrt(last)
+    i, j, l = np.meshgrid(*[np.arange(-side, side + 1)] * 3, indexing="ij")
+    N = i * i + j * j + l * l
+    use = ((i - j) % 2 == 0) & ((i - l) % 2 == 0) & (N >= first) & (N <= last)
+    squares, times = np.unique((4 * N + 8 * i + 4 * j + 5)[use], return_counts=True)            # 4 |G + W|^2 in units of (2 pi / a)^2
+    total, scale = arb(0), (ball(r) * unit())**2 / 4
+    for n, count in zip(squares.tolist(), times.tolist()):
+        x = scale * n
+        total += count * (c[0] + 2 * (3 - x) / arb(15).sqrt() * c[1])**2 * (-x).exp()
+    return ((1 - ball(loss)) * (2 * arb.pi().sqrt() * ball(r))**3 / omega() * total).sqrt()
 
 
 # --- the tables -------------------------------------------------------------------------------------------------------------------------------
@@ -397,6 +444,14 @@ def tables():
     out["4 n |V_nl - V~| at k = 0 is at least"] = {"K_p >= 8 (2 pi / a)": {n: digits(16 * x[0], down=True) for n, x in enumerate(low)},
                                                    "K_p smaller, every d": digits(16 * low[0][1], down=True)}
     out["degrees excluded"] = [n for n in range(9) if excluded(n)]
+    # below: added after the second reading (reading2.md)
+    out["rounding of the coefficients"] = [
+        {"d": 8, "K_p": 25, "scalar rule, no rounding, 4 n e": digits(16 * most(scalar(w, 8, 25) for w in WEDGES)),
+         "the same with T for B": digits(16 * most(scalar(w, 8, 25, 0, shell_tail) for w in WEDGES)),
+         "room by the block rule": digits(-most(-room(w, 8, 25)[1] for w in WEDGES), down=True),
+         "block rule, rounding 2e-13, 4 n e": digits(16 * most(split(w, 8, 25, Fr(2, 10**13)) for w in WEDGES))},
+        {"d": 9, "K_p": 28, "room by the scalar rule": digits(-most(-room(w, 9, 28)[0] for w in WEDGES), down=True)}]
+    out["4 n |V_nl - V~| at k = W without the rows 23.6 < |G| <= 25 is at least"] = digits(16 * omitted(Fr("23.6")), down=True)
     return out
 
 

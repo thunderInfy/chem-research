@@ -230,5 +230,21 @@
   6,
   7
  ],
- "CPU s": 1.9
+ "rounding of the coefficients": [
+  {
+   "d": 8,
+   "K_p": 25,
+   "scalar rule, no rounding, 4 n e": "8.225e-08",
+   "the same with T for B": "1.065e-08",
+   "room by the block rule": "2.228e-13",
+   "block rule, rounding 2e-13, 4 n e": "9.997e-09"
+  },
+  {
+   "d": 9,
+   "K_p": 28,
+   "room by the scalar rule": "6.571e-11"
+  }
+ ],
+ "4 n |V_nl - V~| at k = W without the rows 23.6 < |G| <= 25 is at least": "1.304e-08",
+ "CPU s": 3.8
 }

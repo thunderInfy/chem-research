@@ -161,6 +161,68 @@ def test_a_sphere_too_small_for_the_proof_is_refused():
                 bound(reach)
 
 
+# --- rounding of the coefficients ---
+
+def under(x, target=Fr(1, 10**8)):
+    """16 x < target or 16 x > target, decided in balls."""
+    x, target = 16 * x, b.ball(target)
+    assert bool(x < target) != bool(x > target)
+    return bool(x < target)
+
+
+def test_the_scalar_rule_has_no_room_at_25_and_the_block_rule_has_some():
+    for w in b.WEDGES:
+        assert not under(b.scalar(w, 8, 25)) and not under(b.scalar(w, 8, 25, 0, b.shell_tail))
+        assert under(b.split(w, 8, 25, Fr(2, 10**13))) and not under(b.split(w, 8, 25, Fr(3, 10**13)))
+        assert under(b.scalar(w, 9, 28, Fr(6, 10**11))) and not under(b.scalar(w, 9, 28, Fr(7, 10**11)))
+        assert not b.scalar(w, 8, 25) < b.error(w, 8, 25)["e"]                    # without rounding it is Theorem 2
+
+
+def test_the_room_is_where_the_rules_begin_to_fail():
+    for d, K, which, rule, unit in ((8, 25, 1, b.split, Fr(1, 10**15)), (9, 28, 0, b.scalar, Fr(1, 10**13))):
+        room = b.room("OLKW", d, K)[which]
+        steps = int((room / b.ball(unit)).floor().unique_fmpz())
+        assert under(rule("OLKW", d, K, steps * unit)) and not under(rule("OLKW", d, K, (steps + 1) * unit))
+    assert b.room("OLKW", 8, 25)[0] < 0
+
+
+def test_rounded_coefficients_stay_below_the_block_rule():
+    """The column p_z of P~ made wrong by a factor 1 + x on the kept rows, x far larger than any rounding: the sample grows, the bound with it."""
+    G, k, middle = s.lattice(26.0), np.array([1, .5, 0], s.LD) * s.S, np.array([.5, .25, 0], s.LD) * s.S
+    P, T = s.projectors(G + k), s.polynomial(G, middle, k, 8, 25.0)
+    R = T * s.LD("1e-6")
+    eta = float(np.sqrt(np.linalg.eigvalsh((R.T @ R).astype(float))[-1] * np.linalg.eigvalsh(s.H.astype(float))[-1]))
+    X, small = np.concatenate([P, T + R], 1), np.zeros((5, 5))
+    M = np.block([[s.H.astype(float), small], [small, -s.H.astype(float)]])
+    size = np.abs(np.linalg.eigvals((X.T @ X).astype(float) @ M)).max()
+    assert float(b.split("OLKW", 8, 25)) < size <= float(b.split("OLKW", 8, 25, Fr(eta) * Fr(1001, 1000)))
+
+
+# --- the spheres ---
+
+def test_the_smallest_spheres_of_theorem_2(monkeypatch):
+    """B decreases where Lemma 2 applies, so a strict failure one step below settles all smaller spheres. Without `upper` the balls hold the values."""
+    values = [b.tail(K) for K in range(9, 33)]
+    assert all(y < x for x, y in zip(values, values[1:]))
+    with pytest.raises(b.Bad):
+        b.tail(8)
+    monkeypatch.setattr(b, "upper", lambda x: x)
+    for d, K in ((8, 27), (9, 26), (10, 26)):
+        assert under(b.worst(d, K)) and not under(b.worst(d, K - 1))
+
+
+def test_without_the_rows_beyond_23_6_the_error_is_too_large():
+    G, k, reach = s.lattice(25.0), np.array([1, .5, 0], s.LD) * s.S, Fr("23.6")
+    bound = b.omitted(reach)
+    assert not under(bound, Fr(13, 10**9))
+    P = s.projectors(G + k)
+    out = P[(G * G).sum(1) > s.LD("23.6")**2]
+    assert len(out) == 10690
+    direct = float(np.sqrt(np.linalg.eigvals((out.T @ out @ s.H @ (P.T @ P) @ s.H).astype(float)).real.max()))       # |Q V_nl(W)|
+    assert float(bound) <= direct <= 1.1 * float(bound)
+    assert float(bound) <= s.difference(s.lattice(28.0), np.array([.5, .25, 0], s.LD) * s.S, k, 8, 23.6)
+
+
 # --- the wedges and the mesh ---
 
 def test_wedges_fill_the_irreducible_part_and_their_corners_are_in_it():
@@ -251,9 +313,9 @@ def test_every_recorded_sample_is_below_its_bound():
         assert max(x["largest at a corner"], x["largest at random k"], x["largest at random k and f"]) <= x["bound"]
 
 
-def test_the_reading_is_the_file_that_the_manifest_describes():
-    for place in ("gaproute_projectors", "gaproute_general"):
-        path = HERE.parent / place / "reading.md"
-        manifest = json.loads(path.with_name("reading.md.clean.json").read_text())
+def test_the_readings_are_the_files_that_the_manifests_describe():
+    for place, name in (("gaproute_projectors", "reading.md"), ("gaproute_projectors", "reading2.md"), ("gaproute_general", "reading.md")):
+        path = HERE.parent / place / name
+        manifest = json.loads(path.with_name(name + ".clean.json").read_text())
         found = hashlib.sha256(path.read_bytes()).hexdigest()
         assert found == manifest["output_sha256"] and found in path.with_name("README.md").read_text()
