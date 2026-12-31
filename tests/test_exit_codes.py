@@ -7,8 +7,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -116,10 +118,17 @@ def planted(text, function, statement):
     return new
 
 
-def start(root, file, *arguments, path=(), stdout=subprocess.PIPE):
+def start(root, file, *arguments, path=(), stdout=subprocess.PIPE, limit=600):
+    """Run the program. At the time limit it is stopped with its worker processes, which are in the same process group."""
     environment = {**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (*path, root / "src"))), "OPENBLAS_NUM_THREADS": "1"}
-    return subprocess.run([sys.executable, str(root / file), *arguments], cwd=root / "in", env=environment, stdout=stdout, stderr=subprocess.PIPE,
-                          text=True, timeout=120)
+    with subprocess.Popen([sys.executable, str(root / file), *arguments], cwd=root / "in", env=environment, stdout=stdout, stderr=subprocess.PIPE,
+                          text=True, start_new_session=True) as process:
+        try:
+            output, errors = process.communicate(timeout=limit)
+        except BaseException:                                         # also Ctrl-C, which does not reach another session by itself
+            os.killpg(process.pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(process.args, process.returncode, output, errors)
 
 
 @pytest.fixture
@@ -303,6 +312,28 @@ def test_a_worker_of_the_depth_checker_dies(tree, plant):
     file, arguments, function, *_ = case("h2_depth_check")
     plant(file, function, "if job[0] == 'h2plus': os._exit(1)")
     is_internal(start(tree, file, *arguments), "terminated abruptly")
+
+
+def alive(pid):
+    state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return state != "" and state[0] != "Z"                            # Z: dead, only not yet collected
+
+
+def test_no_worker_survives_the_time_limit(tree, plant):
+    """The workers of the depth checker sleep. Each first leaves a file with its number."""
+    file, arguments, function, *_ = case("h2_depth_check")
+    plant(file, function, "import time; open(f'worker-{os.getpid()}', 'w').close(); time.sleep(3600)")
+    for limit in (5, 20, 80, 320):                                    # on a busy machine the workers may start late
+        with pytest.raises(subprocess.TimeoutExpired):
+            start(tree, file, *arguments, limit=limit)
+        workers = [int(path.name.split("-")[1]) for path in (tree / "in").glob("worker-*")]
+        if workers:
+            break
+    assert workers
+    end = time.monotonic() + 30
+    while any(map(alive, workers)) and time.monotonic() < end:
+        time.sleep(0.1)
+    assert not any(map(alive, workers))
 
 
 def test_a_worker_of_the_band_checker_dies(tree, plant):
