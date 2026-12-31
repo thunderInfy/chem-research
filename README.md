@@ -80,6 +80,7 @@ For the exact nonrelativistic energy of He, Li+, H2 at R = 7/5 bohr or HeH+ at R
 | HeH2+, HeH+ | HeH2+: two lowest levels at R = 73/50 bohr, about −2.7153832 and −1.38864053 Ha, to 1.8e-7 and 4.4e-8, for fixed point nuclei, without their repulsion and without relativity. HeH+: −2.979001498 ≤ E ≤ −2.978704196 Ha for the ground state at the same R, the repulsion of the nuclei included, and with the helium atom above −0.075277393 ≤ E(HeH+) − E(He) ≤ −0.074944616 Ha for He + H+ → HeH+. This is not the measured proton affinity: one distance, no zero-point energy, no motion of the nuclei | [heh2plus-exact](notes/heh2plus-exact.md), [hehp-exact](notes/hehp-exact.md), [hehp-scoping](notes/hehp-scoping.md) |
 
 Each headline result on molecules and crystals as one mathematical statement, with what it rests on: [theorems](notes/theorems.md).
+The same for detailed balance, collision limits and ignition delays: [theorems in kinetics](notes/theorems-kinetics.md).
 
 None of the crystal numbers is the energy of a real material. On a fixed k-grid nothing is said about the error of the grid.
 

@@ -1,0 +1,438 @@
+# The headline results in kinetics as theorems
+
+One mathematical statement for each headline result on reaction mechanisms, written to be attacked without opening our code. The results on molecules and crystals are in [`theorems.md`](theorems.md).
+What the programs print, and what to trust in them, is in [`claims.md`](claims.md). This note says what is mathematically true if the proofs and programs are right.
+
+**How to read it**
+
+- Every number that is claimed stands on a line that begins with a tag, such as (K1a). `tests/test_theorems_kinetics.py` compares each tagged line with the record named below it.
+- The decimals on tagged lines are exact rational numbers, the ends of a proved interval rounded outwards. Integers are exact. Values marked "about" or [float] are diagnostics and carry no claim.
+- Status of an ingredient: **[paper]** proved on paper, here or in the section named; **[program]** an inequality between explicit numbers, checked by the program named in exact or ball arithmetic; **[Lean]** a theorem of the project `lean/`; **[literature]** used from a book or paper. No result in this note has a [Lean] ingredient.
+- "Inputs" are numbers that define the statement. "Proof parameters" are numbers that a reader may change without changing the statement, such as multipliers, grids and polynomials: a bad choice gives a wide interval or none.
+- Certificates are named, not printed. So the inequalities marked [program] cannot be recomputed from this note alone; what they say, and what follows from them, can be checked from it.
+- None of the paper proofs has been refereed by a person outside the team.
+
+| | result | tags |
+|---|---|---|
+| K1 | [detailed balance in one mechanism](#k1-detailed-balance-in-one-mechanism) | K1a to K1e |
+| K2 | [how many entries violate it](#k2-how-many-entries-to-leave-out) | K2a to K2l |
+| K3 | [collision limit](#k3-collision-limit) | K3a to K3l |
+| K4 | [ignition delay](#k4-ignition-delay) | K4a to K4c |
+| K5 | [ignition delay of a family of mechanisms](#k5-ignition-delay-of-a-family-of-mechanisms) | K5a to K5d |
+| | [Gaps found](#gaps-found) | |
+
+Not covered: the error of a reduced mechanism.
+
+# Common setting
+
+**Mechanism.** A mechanism is a finite list of *lines*. A line r has rational numbers a_kr ≥ 0 and b_kr ≥ 0, integers in most lines, for the species k = 1, …, K, written Σ_k a_kr X_k ⇌ Σ_k b_kr X_k, and rate parameters. ν_kr = b_kr − a_kr is the net change of species k. An *Arrhenius rate* with parameters (A, n, E) is
+
+    k(T) = A Tⁿ exp(−E·cal/(R T)),      cal = 4.184 J,   R = 8.31446261815324 J/(mol K),
+
+with T in K, A in mol, cm³, s, K and E in cal/mol. A mechanism file whose header names another energy unit is read in that unit.
+
+**Numbers in a file.** A decimal in a file means the rational number that it denotes. It is not rounded to a binary number. This is part of the definition of every quantity below.
+
+**Constants.** R above is the exact product of the SI values of N_A and k_B. One calorie is 4.184 J exactly. The *files* are fixed by SHA-256:
+
+| name here | reactions | thermo data |
+|---|---|---|
+| LLNL hydrogen, version 1b | `d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b` | `f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58` |
+| LLNL n-heptane 3.1 | `ea0980fcb6415b0508dd31fbab2e3f765bc01b10783fb9455baf906e61c68089` | `8ca731f7b2768aa31a5cee0075205d3c54e477f03641e4015c6dd5a89020522a` |
+| GRI-Mech 3.0 | `a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763` | `8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc` |
+
+The other files (LLNL iso-octane 3, CRECK, DLR) are listed with their sources in [`count-survey.md`](count-survey.md).
+
+# Detailed balance
+
+## K1. Detailed balance in one mechanism
+
+**Setting.** *Entries.* Some lines print two Arrhenius rates, a forward one k_f and, after the word REV, a reverse one k_b. A *tested entry* is either one such line with both A > 0, or a set of lines marked DUPLICATE with the same equation, for which k_f and k_b are the sums over the set. Both must be > 0 at every T of the range, so that the logarithm below exists.
+Not tested, and not part of any statement here: lines whose rate depends on pressure (falloff, PLOG, Chebyshev), lines with REV and A = 0, reversible lines without REV, irreversible lines with no partner. A factor [M] with the same efficiencies in both directions cancels in k_f/k_b.
+For the tested entries r = 1, …, m let
+
+    L_r(T) = ln( k_f,r(T) / k_b,r(T) ),      ν_r = (ν_1r, …, ν_Kr) ∈ Q^K.
+
+*Thermodynamic data* at T are numbers g_k = G_k/(R T), one per species, with G_k the molar Gibbs energy at pressure p₀. They give the equilibrium constant in concentrations
+
+    ln Kc_r = −Σ_k ν_kr g_k + (Σ_k ν_kr) ln( p₀/(R T) ) = −Σ_k ν_kr γ_k,      γ_k = g_k + ln( R T/p₀ ).
+
+For fixed T the map g ↦ γ is a bijection of R^K. So "there are thermodynamic data" means "there is γ ∈ R^K", and p₀ and the unit of concentration do not matter: a change of either adds the same number to every γ_k. Define
+
+    size(T) = min over γ ∈ R^K of max_r | L_r(T) + Σ_k ν_kr γ_k |.
+
+A factor F ≥ 1 is a choice of the reader. "k_f/k_b is within a factor F of Kc" means |L_r + Σ_k ν_kr γ_k| ≤ ln F.
+
+**Theorem K1.** Let F ≥ 1 and 0 < T_a ≤ T_b.
+
+1. *(duality)* The minimum exists, and size(T) = max { Σ_r c_r L_r(T) : c ∈ R^m, Σ_r c_r ν_r = 0, Σ_r |c_r| ≤ 1 }.
+2. *(at one T)* There is γ ∈ R^K with every tested k_f/k_b within a factor F of Kc at T if and only if size(T) ≤ ln F.
+3. *(at every T)* The following are equivalent: (i) for every T in [T_a, T_b] there is γ, which may depend on T, with every tested k_f/k_b within F of Kc at T; (ii) there is one function γ: [T_a, T_b] → R^K with this property at every T; (iii) max over [T_a, T_b] of size(T) ≤ ln F.
+4. *(at some T)* There are T in [T_a, T_b] and γ with every tested k_f/k_b within F of Kc at T if and only if min over [T_a, T_b] of size(T) ≤ ln F.
+
+Nothing is said about the function in 3(ii) beyond its values: not that it is a polynomial of a given form, or that the heat capacities it implies are positive. *One vector γ for all T* is not what 3 says, and would be a different and stronger demand.
+
+For LLNL hydrogen (17 tested entries, from 19 of its 21 lines; 8 species), with size_H for its size:
+
+    (K1a)  0.0564445 ≤ size_H(300) ≤ 0.0564455
+    (K1b)  0.043155404011 ≤ max size_H(T) over 500 ≤ T ≤ 2000 ≤ 0.043155404012
+    (K1c)  0.030918529843 ≤ min size_H(T) over 500 ≤ T ≤ 2000 ≤ 0.030918530844
+
+As ln 2 > 0.69, the answer to 2 at T = 300 K, and to 3 and 4 on [500 K, 2000 K], is yes for F = 2.
+For LLNL n-heptane (2014 tested entries, from 2019 of its 2827 lines), with size_C7 for its size:
+
+    (K1d)  30.021310963996 ≤ max size_C7(T) over 500 ≤ T ≤ 2000 ≤ 30.021310963997
+    (K1e)  23.477573168357 ≤ min size_C7(T) over 500 ≤ T ≤ 2000 ≤ 23.477573169358
+
+As ln 10¹⁰ < 23.1, the answers to 3 and 4 are no for every F ≤ 10¹⁰: at no T in [500 K, 2000 K] do thermodynamic data exist with all 2014 entries within that factor.
+
+Records: K1a `tools/published.json`, group `balance-hydrogen`, "300 K, size, as printed", a value rounded to nearest; K1b to K1e `experiments/survey1/results/balance.json`, "whole range".
+
+**Proof.** *1.* Fix T. The function γ ↦ max_r |L_r + ν_r·γ| is the maximum of finitely many affine functions and is ≥ 0, so it has a minimum (a linear program that is feasible and bounded has a solution).
+Weak direction: if Σ c_r ν_r = 0 and Σ|c_r| ≤ 1, then for every γ, Σ c_r L_r = Σ c_r (L_r + ν_r·γ) ≤ Σ|c_r| · max_r |L_r + ν_r·γ| ≤ max_r |L_r + ν_r·γ|. So "max ≤ min".
+Equality: let V = { (ν_r·γ)_r : γ ∈ R^K } ⊂ R^m. size(T) is the distance s from −L to V in the maximum norm. If s = 0, then c = 0 reaches the value 0. If s > 0, the open ball of radius s around −L is convex and does not meet the subspace V, so there are c ≠ 0 and β with c·v ≥ β for v ∈ V and c·x < β for x in the ball. A linear function bounded below on a subspace is 0 there, so Σ c_r ν_r = 0 and β ≤ 0.
+The supremum of c·x over the ball is −c·L + s Σ|c_r|, hence −c·L + s Σ|c_r| ≤ 0. Divide by Σ|c_r|: a feasible c with Σ c_r L_r ≥ s.
+*2* is the definition of size(T), whose minimum exists.
+*3.* (ii) ⇒ (i) is trivial. (i) ⇒ (ii): choose for each T a minimiser, for instance the one of least Euclidean norm, which is unique as the minimisers form a closed convex set. (i) ⇔ (iii) by 2, once the maximum exists: each L_r is continuous in T > 0, and |size(T) − size(T')| ≤ max_r |L_r(T) − L_r(T')|, so size is continuous on a compact interval. *4* is the same with the minimum. ∎
+
+**From one T to a range.** Part 1 gives a lower bound of size(T) from any c and an upper bound from any γ. On a short interval J the checker does the following. [program: `balance_check.py`]
+
+- *Upper bound on J.* Take γ_k(T) = α_k + ε_k/T with rational α, ε. For an entry with one rate on each side, L_r + ν_r·γ has the form p + q ln T + r/T. Its derivative (qT − r)/T² vanishes at most at T = r/q (or everywhere), so its extreme values on J are at the two ends or there, and all are enclosed in ball arithmetic. For an entry with a sum of rates, an enclosure by the mean value theorem on J, halved as needed.
+- *Lower bound on J.* Take a fixed c with Σ c_r ν_r = 0. The function Σ c_r L_r is bounded below on J in the same way.
+- The intervals J cover [T_a, T_b]. The maximum over the J of the upper bounds is an upper bound of max size, and the minimum of the lower bounds one of min size. A lower bound of max size and an upper bound of min size need one T each.
+
+**Status of the ingredients.**
+
+- Theorem K1. [paper: above]
+- The bounds at the T and on the intervals J, for explicit c, α, ε. [program: `balance_check.py`, exact rationals and 256-bit balls]
+- That the entries in the program are those of the file. [program: `mechanism.py`; it reads the text, and no proof says that it reads it as every other program does]
+
+**Constants.** *Inputs:* the printed A, n, E of the tested lines, cal/R, and the range. The thermo file does not enter size(T). *Proof parameters:* c, α, ε, the intervals J.
+
+**What it does not say.** It does not say that a mechanism is wrong. The authors may have chosen measured rates for both directions on purpose. It does not say which entry, or which of its two rates, is at fault. F = 2 is our choice. Untested lines may be better or worse.
+
+**Weakest link.** The definition of a tested entry: the sums over DUPLICATE lines, and what is left out. After that the reading of the file: a misread exponent changes size(T) and no later step would notice.
+
+## K2. How many entries to leave out
+
+**Setting.** As in K1, at one fixed T, with E the finite set of tested entries of a file. Let λ = ln F ≥ 0. A set S ⊂ E is *admissible* if some γ ∈ R^K has |L_r(T) + Σ_k ν_kr γ_k| ≤ λ for all r ∈ E∖S. Define
+
+    N(T, F) = min { |S| : S ⊂ E admissible }.
+
+E is admissible, so N is defined. In words: whatever thermodynamic data one takes at T, at least N tested entries have k_f/k_b further than a factor F from Kc, and for some data exactly N have.
+
+A *cycle* is c ∈ R^E with Σ_r c_r ν_r = 0. It is *violating* if |Σ_r c_r L_r(T)| > λ Σ_r |c_r|. Its support is supp c = { r : c_r ≠ 0 }. A cycle c ≠ 0 is *elementary* if no cycle c' ≠ 0 has a support strictly inside supp c; up to a factor there are finitely many. Let 𝒞 be the finite set of supports of violating elementary cycles.
+
+**Theorem K2.**
+
+1. *(integer program)* S is admissible if and only if it meets every set in 𝒞. So N(T, F) = min { Σ_r x_r : x ∈ {0,1}^E, Σ_{r∈C} x_r ≥ 1 for every C ∈ 𝒞 }.
+2. *(lower bound)* Let C_1, …, C_p be supports of violating cycles and y_1, …, y_p ≥ 0 with Σ_{i: r∈C_i} y_i ≤ 1 for every r ∈ E. Then N(T, F) ≥ ⌈Σ_i y_i⌉.
+3. *(with a case distinction)* Let (O_j, H_j), j = 1, …, l, be pairs of disjoint subsets of E such that every S ⊂ E has O_j ⊂ S and H_j ∩ S = ∅ for at least one j. For each j let C_i and y_i be as in 2, but with every C_i disjoint from O_j and the condition on y only for r ∉ H_j. Then N(T, F) ≥ min_j ( |O_j| + ⌈Σ_i y_i⌉ ).
+4. *(upper bound)* An S and one γ with |L_r + ν_r·γ| ≤ λ for r ∉ S give N(T, F) ≤ |S|.
+5. *(no thermo file)* N(T, F) depends only on the ν_r and the printed rates of the tested entries, not on any thermo data.
+6. *(several files)* Let E be the disjoint union of E₁ and E₂. Then N_E(T, F) ≥ N_{E₁}(T, F) + N_{E₂}(T, F). The right side is the least number left out if E₁ and E₂ may each have their own γ.
+7. *(more entries)* If E ⊂ E', then N_E ≤ N_{E'}.
+
+*n-heptane at T = 1000 K*, N_C7 for the 2014 tested entries of LLNL n-heptane 3.1:
+
+    (K2a)  196 ≤ N_C7(1000, 2) ≤ 227   of 2014 entries
+    (K2b)  80 ≤ N_C7(1000, 10) ≤ 80   of 2014 entries
+    (K2c)  11 ≤ N_C7(1000, 1000) ≤ 11   of 2014 entries
+
+*iso-octane at T = 1000 K*, N_C8 for the 3063 tested entries of LLNL iso-octane 3:
+
+    (K2d)  255 ≤ N_C8(1000, 2) ≤ 336   of 3063 entries
+    (K2e)  99 ≤ N_C8(1000, 10) ≤ 156   of 3063 entries
+
+*Two files added up.* 1270 of the entries of iso-octane have the same equation as a tested entry of n-heptane. The files are related, so adding (K2a) and (K2d) would count the same reaction twice. Let E_rest be the other 1793 entries of iso-octane, and N_rest its number:
+
+    (K2f)  108 ≤ N_rest(1000, 2) ≤ 140   of 1793 entries
+    (K2g)  48 ≤ N_rest(1000, 10) ≤ 64   of 1793 entries
+
+By part 6, for the 2014 + 1793 = 3807 entries together, and whether or not the two files share their thermo data,
+
+    (K2h)  304 ≤ N_C7(1000, 2) + N_rest(1000, 2) ≤ 367   of 3807 entries
+    (K2i)  128 ≤ N_C7(1000, 10) + N_rest(1000, 10) ≤ 144   of 3807 entries
+
+With one common γ for all 3807 entries the lower ends hold as well, by part 6. The upper ends do not follow: they are for the case that each file has its own γ.
+
+*Three other files at T = 1000 K*, F = 2, with few tested entries:
+
+    (K2j)  14 ≤ N_CRECK(1000, 2) ≤ 14   of 528 entries
+    (K2k)  2 ≤ N_DLR(1000, 2) ≤ 2   of 25 entries
+    (K2l)  0 ≤ N_H2(1000, 2) ≤ 0   of 17 entries
+
+At F = 10 the record has 0, 2 and 0 for these three.
+
+Record: `experiments/count_all/results.json`, "as printed". The upper ends of K2h and K2i are the sums of the two upper ends there; the record states only the lower sums.
+
+**What is not tested.** Of the 2827 lines of n-heptane, 808 are in no entry: 35 depend on pressure, 412 have REV with A = 0, 185 are reversible without REV, 176 are irreversible without a line for the other direction. Of the 3796 lines of iso-octane, 728 are in no entry: 658 have REV with A = 0, 38 are reversible without REV, 32 are irreversible.
+In CRECK 13397 of 14462 lines and in DLR 455 of 505 lines are in no entry. By part 7 a further entry could only raise N, as long as it leaves the tested entries as they are.
+
+**Proof.** *1.* By Theorem K1, parts 1 and 2, for the entries E∖S: S is admissible iff |Σ c_r L_r| ≤ λ Σ|c_r| for every cycle c with supp c ∩ S = ∅. So an admissible S meets the support of every violating cycle, in particular every C ∈ 𝒞. Conversely let S be not admissible. Then some violating cycle c has supp c ∩ S = ∅.
+Every cycle is a finite sum c = Σ_i cⁱ of elementary cycles whose entries have the sign of those of c or are 0 [literature: conformal decomposition; Rockafellar 1969]. Hence Σ_r |c_r| = Σ_i Σ_r |cⁱ_r|. If no cⁱ were violating, |Σ_r c_r L_r| ≤ Σ_i |Σ_r cⁱ_r L_r| ≤ λ Σ_i Σ_r |cⁱ_r| = λ Σ_r |c_r|, a contradiction. So some cⁱ is violating, with support in supp c, and S misses it.
+*2.* Let S be admissible, x its indicator. By the first half of 1, Σ_{r∈C_i} x_r ≥ 1 for each i. So |S| = Σ_r x_r ≥ Σ_r x_r Σ_{i: r∈C_i} y_i = Σ_i y_i Σ_{r∈C_i} x_r ≥ Σ_i y_i, and |S| is an integer.
+*3.* Let S be admissible and j a pair with O_j ⊂ S, H_j ∩ S = ∅. Then |S| = |O_j| + Σ_{r∉O_j} x_r, and x_r = 0 on H_j. As the C_i avoid O_j, the computation of 2 over r ∉ O_j ∪ H_j gives Σ_{r∉O_j} x_r ≥ Σ_i y_i.
+*4* is the definition. *5:* γ is bound by the quantifier in the definition of admissible, and L_r and ν_r contain no thermo data.
+*6.* If S is admissible for E with γ, then S ∩ E_i is admissible for E_i with the same γ, so |S| = |S ∩ E₁| + |S ∩ E₂| ≥ N_{E₁} + N_{E₂}. With separate γ the two problems are independent, and the minimum of the sum is the sum of the minima. *7* is the same with S ∩ E. ∎
+
+**Status of the ingredients.**
+
+- Theorem K2. [paper: above]
+- That each cycle used is one (Σ c_r ν_r = 0) and is violating, the conditions on y, the case distinction, and the inequalities of 4. [program: `balance_count_check.py`; for the lower ends of K2a and K2b the checker with a case distinction, `experiments/count1/tree_check.py`]
+- K2a: the lower end 196 comes from a search in the harder problem in which every rate parameter may also move within its last printed digit. There N can only be smaller, so 196 holds for the printed values.
+
+**Constants.** *Inputs:* the printed rates of the tested entries, T and F. *Proof parameters:* the cycles, y, the case distinction, S and γ.
+
+**What it does not say.** It does not say that a mechanism is wrong, which entries are at fault, or that the N entries are the same for every thermo data. Explicit reverse rates may be deliberate. F = 2 is our choice, so F = 10 stands beside it. Numbers at different T must not be added.
+
+**Weakest link.** The set of tested entries, as in K1. Then the lower ends K2a and K2b (and with them K2h and K2i), which rest on the checker with a case distinction, a prototype outside `src/`.
+
+# Collision limit
+
+## K3. Collision limit
+
+**Setting.** *The model rate.* Each species A has two numbers σ_A > 0 (in Å = 10⁻⁸ cm) and ε_A > 0 (in K, the well depth divided by k_B), and a molar mass M_A in g/mol. For two reactants A, B put
+
+    σ = (σ_A + σ_B)/2,    ε = (ε_A ε_B)^½,    μ = M_A M_B/(M_A + M_B),    x = T/ε,
+    Ω(x) = 1.16145 x^(−0.14874) + 0.52487 exp(−0.7732 x) + 2.16178 exp(−2.43787 x),
+    k_LJ(T) = s_AB · 10⁻¹⁴ N_A σ² ( 8π R T/(10⁻³ μ) )^½ Ω(T/ε)      in cm³/(mol s),
+
+with σ in Å, N_A = 6.02214076·10²³, R as in the common setting, s_AB = 1 for A ≠ B and s_AA = ½. This is N_A σ² (8π k_B T/m)^½ Ω with the reduced mass m of one pair: the number of collisions of hard spheres of diameter σ, times the correction Ω for a Lennard-Jones potential.
+The ½ belongs to the convention that A + A → products has the rate k[A]², not ½k[A]²: with n molecules per volume there are n²/2 pairs.
+Ω is a printed fit for the reduced collision integral (2,2)\* [literature: Neufeld, Janzen and Aziz 1972, for 0.3 ≤ x ≤ 100]. Here the formula is the *definition*; that it is close to an integral is not used. σ_A and ε_A are the numbers in the transport file of the mechanism, M_A comes from a fixed table of atomic weights.
+
+*Directions.* Each line is read in both directions, unless it is irreversible. A direction is *tested* if it has two reactant molecules A + B and nothing else on that side, apart from a falloff sign (+M). Its rate constant k(T), in cm³/(mol s), is
+
+- the printed Arrhenius rate, forward, or the printed REV rate, backward;
+- without REV, backward: k_f/Kc, with ln Kc = −Σ_k ν_kr g_k(T) + (Σ_k ν_kr) ln( p₀/(R T·10⁶) ), p₀ = 101325 Pa (so p₀/(R T·10⁶) is in mol/cm³), and g_k the function (g) of section K4 with the coefficients of the thermo file: the low range up to Tmid, the high range above it;
+- for a falloff line (+M), the high-pressure limit k_inf(T), backward k_inf/Kc, and nothing else of the line (no falloff line of the files below has a REV rate);
+- for DUPLICATE lines, the sum.
+
+Not tested: directions with one reactant, with three or more, or with A + B + M. At a Tmid, k may jump. So let s_d = sup k/k_LJ over [500 K, 2000 K], where at each Tmid the limits from both sides count.
+
+*Pairs.* For a pair {A, B}, let S_AB(T) be the sum of k over all tested directions with these reactants, whatever the products, with k_inf for falloff lines; s_AB = sup S_AB/k_LJ on the same range.
+
+**Falloff.** With k_0, k_inf Arrhenius rates and [M] = Σ_k e_k c_k, e_k ≥ 0, a falloff line has
+
+    k(T, [M]) = k_inf · Pr/(1 + Pr) · 𝓕,      Pr = k_0 [M]/k_inf,
+
+with 𝓕 = 1 (Lindemann), or Troe: log₁₀𝓕 = L/(1 + y²), L = log₁₀ Fcent(T), y = X/(N − 0.14 X), X = log₁₀ Pr − 0.4 − 0.67 L, N = 0.75 − 1.27 L, with 𝓕 = 1 where N = 0.14 X, and k = 0 where [M] = 0. None of the three files below has a PLOG line, and the two for which part 3 is stated have no SRI line; both cases are in [`falloff-pressure.md`](falloff-pressure.md).
+
+**Theorem K3.** Let F > 0 and 0 < T_a < T_b.
+
+1. *(one direction on a range)* Let [T_a, T_b] be the union of closed intervals J_1, …, J_n such that no Tmid is inside one of them. If for each i a number u_i satisfies ln k(T) − ln k_LJ(T) ≤ u_i ≤ ln F for all T ∈ J_i, where at an end that is a Tmid the coefficients of that side of it are used, then k(T) ≤ F k_LJ(T) for all T in [T_a, T_b], and s ≤ F. If k(T*) > F k_LJ(T*) at one T* in the range, then s > F.
+2. *(total of a pair)* The same holds with S_AB in place of k.
+3. *(total at every pressure and in every mixture)* Let the directions with reactants A + B be: directions j with rate constants k_j(T) that do not depend on [M], and falloff lines i with k_inf,i > 0, k_0,i ≥ 0 and, for Troe, Fcent,i > 0 on the range. Let U_i(T) = k_inf,i(T) for Lindemann and k_inf,i(T)·max(1, Fcent,i(T)) for Troe, backward each divided by Kc,i(T). If Σ_j k_j(T) + Σ_i U_i(T) ≤ F k_LJ(T) for all T in the range, then for all T in the range and all concentrations c ≥ 0
+
+       Σ_j k_j(T) + Σ_i k_i(T, [M]_i) ≤ F k_LJ(T).
+
+*Numbers for [500 K, 2000 K].* LLNL hydrogen has 28 tested directions, GRI-Mech 3.0 has 558, LLNL n-heptane has 3814. #{…} is a number of directions or pairs.
+
+    (K3a)  28 ≤ #{ d : s_d ≤ 1 } ≤ 28   of 28 directions, LLNL hydrogen
+    (K3b)  555 ≤ #{ d : s_d ≤ 1 } ≤ 555   of 558 directions, GRI-Mech 3.0
+    (K3c)  558 ≤ #{ d : s_d ≤ 10 } ≤ 558   of 558 directions, GRI-Mech 3.0
+    (K3d)  3808 ≤ #{ d : s_d ≤ 10 } ≤ 3808   of 3814 directions, LLNL n-heptane
+
+The three directions of GRI-Mech 3.0 with s_d > 1, and the largest one of n-heptane:
+
+    (K3e)  4.0181463 ≤ s_d   for H2O2+OH=>H2O+HO2, GRI-Mech 3.0, at 2000 K
+    (K3f)  2.4775020 ≤ s_d   for C2H+OH=>C2H2+O, GRI-Mech 3.0, at 500 K
+    (K3g)  1.1023214 ≤ s_d   for CH2+H(+M)=>CH3(+M), GRI-Mech 3.0, at 500 K
+    (K3h)  5609.633 ≤ s_d   for CH3+NC3H7(+M)=>C4H10(+M), LLNL n-heptane, at 500 K
+
+(K3g) and (K3h) are about k_inf, a printed constant, and not about a rate at any pressure. (K3f) is a backward direction without REV: its cause may be the forward rate or the thermo data. Totals of pairs:
+
+    (K3i)  24 ≤ #{ {A,B} : s_AB ≤ 1 } ≤ 24   of 24 pairs, LLNL hydrogen
+    (K3j)  358 ≤ #{ {A,B} : s_AB ≤ 1 } ≤ 358   of 361 pairs, GRI-Mech 3.0
+    (K3k)  361 ≤ #{ {A,B} : s_AB ≤ 10 } ≤ 361   of 361 pairs, GRI-Mech 3.0
+
+Part 3 is of interest for pairs with a falloff line. GRI-Mech 3.0 has 28 such pairs to which it applies. All 28 satisfy its hypothesis with F = 2:
+
+    (K3l)  28 ≤ #{ {A,B} : total ≤ 2 k_LJ at every pressure and in every mixture } ≤ 28   of 28 pairs, GRI-Mech 3.0
+
+In LLNL hydrogen there are 2 such pairs, and both satisfy it with F = 1. Part 3 says nothing for pairs with a line A + B + M, whose rate grows with [M] without bound: 12 pairs in GRI-Mech 3.0, 4 in LLNL hydrogen.
+
+Records: `experiments/survey1/results/llnl-h2.json`, `experiments/survey1/results/gri30.json` and `experiments/survey1/results/heptane.json`, "collision", "500-2000".
+
+**Proof.** *1.* Every T in the range lies in some J_i, and the hypothesis there is k/k_LJ ≤ e^{u_i} ≤ F; the limits at a Tmid are covered by the interval on each side. The second statement is the definition of a supremum. *2* is the same.
+*3.* Fix T and c ≥ 0; then [M]_i ≥ 0 and Pr ≥ 0. If Pr = 0, k_i = 0 ≤ U_i. If Pr > 0, then 0 < Pr/(1+Pr) < 1. For Lindemann k_i < k_inf,i. For Troe log₁₀𝓕 = L/(1+y²) lies between 0 and L, so 𝓕 ≤ max(1, 10^L) = max(1, Fcent,i), also in the case 𝓕 = 1. A division by Kc,i(T) > 0 does not depend on [M]. Add the inequalities. ∎
+
+*How u_i is found.* On J_i, ln k − ln k_LJ is a sum of a constant, a multiple of ln T, a multiple of 1/T, the polynomial of the g_k, and −ln Ω(T/ε). Each is enclosed in ball arithmetic, with the mean value theorem where that is narrower; an interval that does not pass is divided. For sums the enclosures of the exponentials are added. [program: `collision_check.py`, `collision_total_check.py`]
+
+**Status of the ingredients.**
+
+- Theorem K3. [paper: above; Troe, Lindemann, SRI and PLOG: [`falloff-pressure.md`](falloff-pressure.md), Propositions 1 and 3]
+- The inequalities on each J_i, and the values at one T. [program: `collision_check.py`, `collision_total_check.py`]
+- Ω, and the combination rules for σ and ε. [definition; the literature is only the reason to choose it]
+
+**Constants.** *Inputs:* the rate parameters, NASA coefficients, σ_A, ε_A of the files, the atomic weights, N_A, R, p₀, the coefficients of Ω. *Proof parameters:* the intervals J_i. The transport files are fixed by SHA-256: hydrogen `cff4bd92fe559e507f6636fd20d2508e57e299eec683ee12a08b9524b199d081`, GRI-Mech 3.0 `e2ef4437568311ad0ba6c2311a564966c9accb2b43ea3157b764c1e8febc5825`, n-heptane `5af79e31c8b993ae9b0825cd930184de38a541fc9a14f8a02b55935a90b272e7`.
+
+**What it does not say.** k_LJ is a yardstick and not a physical upper bound: attraction between dipoles or ions, or quantum effects, can make a true rate larger. For a falloff line parts 1 and 2 are about k_inf and not about a rate at a pressure.
+A total can be compared with k_LJ in the physical sense only if its channels compete for the same collisions, which is not checked. A rate below k_LJ need not be right.
+
+**Weakest link.** The choice of k_LJ as a limit, which is a model and not mathematics. Inside the mathematics: the factor ½ for A = A, which rests on the convention r = k[A]², and the reading of σ and ε.
+
+# Ignition
+
+## K4. Ignition delay
+
+**Setting.** A closed vessel of constant volume without heat loss, filled with a uniform ideal gas. The state is x = (c_1, …, c_K, T), with c_k in mol/cm³ and T in K. Species that take part in no line (*inert*) are among the K.
+
+*Thermo data.* Each species has seven coefficients a_1, …, a_7 for a low and seven for a high range of T, which meet at Tmid. **One set per species is used, chosen at T₀: the high one if Tmid ≤ T₀, else the low one.** With them
+
+    cv_k(T)/R = a_1 − 1 + a_2 T + a_3 T² + a_4 T³ + a_5 T⁴
+    u_k(T)/R = (a_1 − 1) T + a_2 T²/2 + a_3 T³/3 + a_4 T⁴/4 + a_5 T⁵/5 + a_6
+    g_k(T) = a_1 (1 − ln T) − a_2 T/2 − a_3 T²/6 − a_4 T³/12 − a_5 T⁴/20 + a_6/T − a_7                    (g)
+
+Let (T_lo, T_hi) be the open interval on which all the chosen sets are valid.
+
+*Rates.* For line r let m_r = Σ_k e_kr c_k if it has a third body +M (e_kr = 1 unless the file prints another value ≥ 0; the sum is over all K species), else m_r = 1. The net rate is
+
+    q_r = m_r ( k_f,r Π_k c_k^{a_kr} − k_b,r Π_k c_k^{b_kr} )      in mol/(cm³ s).
+
+- k_f,r is the printed Arrhenius rate, or for a falloff line (+M) k_inf·Pr/(1+Pr)·𝓕 as in K3 with [M] = Σ_k e_kr c_k, and m_r = 1. The Troe parameters a, T₃, T₁ and, if printed, T₂ give Fcent = (1−a) exp(−T/T₃) + a exp(−T/T₁) + exp(−T₂/T), the last term absent if T₂ is not printed.
+- k_b,r is 0 for an irreversible line; the printed Arrhenius rate for a line with REV; else k_f,r/Kc,r, with k_f,r the full falloff rate and
+
+      Kc,r = exp( −Σ_k ν_kr g_k(T) ) · ( p₀/(R T·10⁶) )^{Σ_k ν_kr},      p₀ = 101325 Pa.
+
+- DUPLICATE lines are separate lines, whose rates add.
+
+*The differential equation.*
+
+    dc_k/dt = ω_k := Σ_r ν_kr q_r ,    k = 1, …, K,
+    dT/dt = − Σ_k u_k(T) ω_k / Σ_k cv_k(T) c_k ,                                          (ODE)
+
+both sums over all K species. *Initial state:* T(0) = T₀ and c_k(0) = (n_k/Σ_j n_j) · p/(R T₀·10⁶), with n_k = 0 for every species not named.
+
+*Domain.* D is the open set of all x ∈ R^{K+1} with T_lo < T < T_hi, Σ_k cv_k c_k > 0, and for each falloff line k_inf + k_0[M] ≠ 0 and, for Troe, k_0[M]/k_inf > 0, Fcent > 0 and N ≠ 0.14 X. The right side of (ODE) is real-analytic on D. Concentrations may be negative in D. So through the initial state there is exactly one maximal solution in D [literature: Picard-Lindelöf].
+
+*The delay.* For a rise ΔT > 0,
+
+    τ = min { t ≥ 0 : the solution exists on [0, t] and T(t) = T₀ + ΔT },
+
+defined if the set is not empty; it is closed in the interval of existence, so the minimum exists.
+
+**The three cases.** All have ΔT = 400 K. The numbers are exact.
+
+| | file | T₀ | p | n_k | species, lines | (T_lo, T_hi) |
+|---|---|---|---|---|---|---|
+| hydrogen | LLNL hydrogen 1b | 1100 K | 101325 Pa | H2 2, O2 1, N2 3.76 | 10 (9 kept), 21 | (1000, 1710) K |
+| methane, 1 atm | GRI-Mech 3.0 | 1500 K | 101325 Pa | CH4 1, O2 2, N2 7.52 | 53, 325 | (1478, 3000) K |
+| methane, 10 atm | GRI-Mech 3.0 | 1500 K | 1013250 Pa | CH4 1, O2 2, N2 7.52 | 53, 325 | (1478, 3000) K |
+
+**Theorem K4.** *Hypothesis:* the mechanism and thermo files are those with the SHA-256 in the common setting, each decimal in them is the rational number that it denotes, and R, cal, p₀, the unit factors and all formulas are exactly those written above.
+Then in each of the three cases the maximal solution in D exists at least on [0, b], T(t) < T₀ + 400 K on [0, a], T(b) > T₀ + 400 K, and so τ is defined and a < τ < b, with
+
+    (K4a)  7.82903318798869796546342e-05 ≤ τ ≤ 7.82903318798869796546503e-05   s, hydrogen, 1 atm
+    (K4b)  1.10020155838986887224850e-03 ≤ τ ≤ 1.10020155838986887224882e-03   s, methane, 1 atm
+    (K4c)  1.72156346870215747409058e-04 ≤ τ ≤ 1.72156346870215747409111e-04   s, methane, 10 atm
+
+Records: K4a `experiments/vign1/certificates/hydrogen-1100K.json`, fields `a`, `b`, `tick`: the ends are a/2¹⁰⁰ and b/2¹⁰⁰ s. K4b and K4c: `PROVED` in `tests/test_vign1_blind.py`, where they are compared with [`validated-ignition.md`](validated-ignition.md) and with a separate computation, `experiments/vign1/blind/result.json`. See gap G5.
+
+These digits depend on the hypothesis. With p₀ = 1 bar, with another calorie, with R cut to ten digits or with the file's numbers rounded to doubles the model is another one, and nothing here says that its delay lies in the same interval.
+
+**Lemma 1 (fewer variables).** Let n_ek be the number of atoms of element e in species k, and let every line conserve atoms: Σ_k n_ek ν_kr = 0. Then Σ_k n_ek c_k and Σ_k u_k(T) c_k are constant along (ODE).
+Let a set of base species be such that these equations determine their concentrations from T and the other ones (the *free* species). Then x solves (ODE) if and only if its free part solves the equation x' = f(x) obtained by inserting them.
+[paper: [`ignition-model.md`](ignition-model.md) §1.6. The conservation of energy is one line: d/dt Σ u_k c_k = Σ u_k ω_k + (Σ cv_k c_k) dT/dt = 0, as u_k' = cv_k. The conditions for the base to be determined, a regular matrix of atoms and one number that is not 0, are checked on the whole tube: [program]]
+Hydrogen has 6 free variables, methane 48.
+
+**Lemma 2 (moving frame).** Let f be continuously differentiable on an open set, J its Jacobian, x(0) given. Let 0 = t_0 < t_1 < … < t_n = b, let p be continuous and on each [t_{i−1}, t_i] a polynomial in t with values in R^N, S a fixed diagonal matrix with positive entries, and P(t) a continuous matrix function, on each [t_{i−1}, t_i] a polynomial and invertible.
+Let ρ_i > 0 be constants on each interval and w(t) ∈ R^N be positive, linear on each interval, and nowhere falling at a joint. Suppose, on each interval:
+
+- (i) f is defined on the tube B(t) = { y : |y_i − p_i(t)| ≤ ρ_i for all i };
+- (ii) for all y ∈ B(t) the matrix P⁻¹( S⁻¹ J(y) S P − P' ) has its diagonal entries ≤ M_ii and the absolute values of the other entries ≤ M_ij, and |P⁻¹| S⁻¹ |p' − f(p)| ≤ g, entry by entry;
+- (iii) w_i' > Σ_j M_ij w_j + g_i for every i;
+- (iv) S_i Σ_j |P_ij| w_j < ρ_i for every i;
+
+and |P(0)⁻¹ S⁻¹ (x(0) − p(0))| ≤ w(0). Then the solution of x' = f(x) from x(0) exists on [0, b], and |x_i − p_i| ≤ S_i Σ_j |P_ij| w_j < ρ_i there.
+
+*Proof.* Let z = P⁻¹S⁻¹(x − p). While x is in the tube, x' − p' = f(x) − f(p) − (p' − f(p)) = A(x − p) − (p' − f(p)), with A = ∫₀¹ J(p + θ(x − p)) dθ, because the segment from p to x is in the tube. So
+
+    z' = P⁻¹( S⁻¹ A S P − P' ) z − P⁻¹S⁻¹( p' − f(p) ).
+
+The matrix is the mean over θ of the matrices in (ii), so it obeys the same bounds. Suppose |z_i| ≤ w_i for all i does not hold as long as the solution exists. Let t* be the infimum of the times at which it fails. Then |z_i(t*)| ≤ w_i(t*) for all i: for t* > 0 from the left by continuity of z, and w does not fall at a joint. By (iv) x is inside the tube at t* and shortly after.
+For some i there are times t ↓ t* with |z_i(t)| > w_i(t), so |z_i(t*)| = w_i(t*) > 0 with w taken from the right, and the right derivative satisfies |z_i|'(t*) ≥ w_i'(t*). But at t*, |z_i|' ≤ M_ii w_i + Σ_{j≠i} M_ij w_j + g_i < w_i', a contradiction.
+So |z| ≤ w and by (iv) x stays in the tube, whose graph over [0, b] is compact and lies in the domain of f; hence the solution cannot end before b. ∎
+
+**Lemma 3 (the event).** Let W(t) = S_T Σ_j |P_Tj| w_j be the bound for T. If p_T + W < T₀ + ΔT on [0, a] and p_T(b) − W(b) > T₀ + ΔT, then τ is defined and a < τ < b. *Proof.* T < T₀ + ΔT on [0, a] and T(b) > T₀ + ΔT; T is continuous. ∎
+
+Theorem K4 follows: a certificate gives p, S, P, ρ and proposals for w; the checker proves the hypotheses of Lemmas 2 and 3 for f of Lemma 1, that the tube is in the domain D and that T stays in (T_lo, T_hi).
+
+**Status of the ingredients.**
+
+- Lemmas 2 and 3. [paper: above, and [`validated-ignition.md`](validated-ignition.md) §2 with jumps of p allowed]
+- Lemma 1. [paper: [`ignition-model.md`](ignition-model.md) §1.6]
+- Hypotheses (i) to (iv), Lemma 3's inequalities and the domain. [program: `check_frame.py`, with `reactor.py` for f and J, in ball arithmetic]
+- J is a hand-written derivative of f in the program, not one found by differentiation of the code for f. [program; formulas in [`ignition-model.md`](ignition-model.md); tested against differences at one point per mechanism, which is a test and no proof]
+- That f in the program is the f written here. [checked by reading; a separate program written from the formulas gives values inside the intervals, [float]]
+
+**Constants.** *Inputs:* the two files, T₀, p, n_k, ΔT, R, cal, p₀. *Proof parameters:* p, S, P, ρ, w, the subdivision, the choice of base species.
+
+**What it does not say.** It is about the stated model with these digits, not about an experiment. The small width of the intervals says nothing about how well the rates are known; those are uncertain by percents to factors. No sign of a concentration is claimed: the tubes contain negative values.
+
+**Weakest link.** That f and J in `reactor.py` are the ones written here. A wrong J would make Lemma 2 void, a wrong f would prove a true statement about another model. The reader is next: until 29 December 2026 it dropped reactions that begin with a species named SPEC or SPECIES. Neither file has one, and the certificates were checked again after the repair.
+
+## K5. Ignition delay of a family of mechanisms
+
+**Setting.** As in K4, hydrogen: LLNL hydrogen 1b, T₀ = 1100 K, p = 101325 Pa, H2 : O2 : N2 = 2 : 1 : 3.76, ΔT = 400 K. Each line has a forward direction and, unless it is irreversible, a backward one: 42 directions r. Let Q_r(x) be the rate of direction r alone, so q = Q_forward − Q_backward for a line, and let ν_kr be the net change of species k in direction r. For θ = (θ_r) ∈ R⁴² let (ODE_θ) be (ODE) with
+
+    ω_k = Σ_r θ_r ν_kr Q_r.
+
+Each Q_r is computed from the printed file, also where Q_backward comes from k_f/Kc. So θ is constant in t and x, and the two directions of a line have independent factors: most members of the family have equilibrium constants other than those of the thermo data. θ = (1, …, 1) is the case of K4.
+
+**Theorem K5.** *Hypothesis* as in Theorem K4. For each δ below and **every** θ ∈ [1 − δ, 1 + δ]⁴², the solution of (ODE_θ) in D exists on [0, b], its delay τ_θ is defined, and τ_θ ∈ (a, b), with the same a and b for all θ:
+
+    (K5a)  7.8290331661296e-05 ≤ τ_θ ≤ 7.8290332098478e-05   s, for δ = 1e-10
+    (K5b)  7.8290310002076e-05 ≤ τ_θ ≤ 7.8290353757450e-05   s, for δ = 1e-8
+    (K5c)  7.8287897025387e-05 ≤ τ_θ ≤ 7.8292784208576e-05   s, for δ = 1e-6
+    (K5d)  7.8275359131127e-05 ≤ τ_θ ≤ 7.8306048990768e-05   s, for δ = 4e-6
+
+Record: the table in [`ignition-family.md`](ignition-family.md) §8; K5c also in `experiments/vign1/blind/family_reading.json`. See gap G6.
+
+**Proof.** *Conservation.* Σ_k n_ek ω_k = Σ_r θ_r Q_r Σ_k n_ek ν_kr = 0 for every θ, and the energy argument of Lemma 1 holds for any ω. So the reduction to 6 free variables is the same for all θ, with the same base concentrations at a point x, and gives x' = f_θ(x) with
+
+    f_θ(x) − f(x) = Σ_r (θ_r − 1) F_r(x) Q_r(x),    (F_r)_k = ν_kr for a free species,    (F_r)_T = −Σ_k u_k ν_kr / Σ_k cv_k c_k.
+
+Hence |f_θ − f|_i ≤ δ G_i at every point of a set on which Σ_r |(F_r)_i| |Q_r| ≤ G_i. *Comparison.* Let p be a piecewise polynomial, w > 0 piecewise linear, not falling at joints, with |x(0) − p(0)| ≤ w(0), and suppose that on the box |y − p(t)| ≤ w(t) (closed) f is C¹, G is as above, and
+
+    w_i' > J_ii(y) w_i + Σ_{j≠i} |J_ij(y')| w_j + |p_i' − f_i(p)| + δ G_i      for all y, y' in the box,        (3δ)
+
+with J the Jacobian of the printed f. Let e = x − p for a solution of x' = f_θ(x). While x is in the box, e' = A e − (p' − f(p)) + h with A a mean of J over the box and |h_i| ≤ δ G_i. As in Lemma 2, at the infimum t* of the times at which |e| ≤ w fails, x is still in the box, some |e_i| = w_i > 0 with |e_i|' ≥ w_i', and (3δ) gives |e_i|' < w_i': a contradiction.
+Therefore |x − p| ≤ w for every θ, the solution exists on [0, b], and Lemma 3 with W = w_T gives the event. The hypotheses contain δ and G, not θ, so one certificate serves all members. ∎
+
+**Status of the ingredients.**
+
+- The proof. [paper: above, and [`ignition-family.md`](ignition-family.md) §§2 to 4]
+- (3δ), the bounds G, and the event. [program: `check_family.py`, with `family.py` and `reactor.py`]
+
+**Constants.** *Inputs:* those of K4 and δ. *Proof parameters:* p, w, the subdivision.
+
+**Methane: no theorem.** For GRI-Mech 3.0 there are floating-point estimates only: δ up to about 2e-14 might be reached [float]. There is no certificate.
+
+**What it does not say.** It covers constant factors on rates. It does not cover a changed activation energy or temperature exponent, a changed third-body efficiency, one of k_0 and k_inf alone, other thermo data, or another R, p₀ or calorie: these factors depend on T or on the mixture, or are no factors on rates. A δ of 4e-6 is far below the uncertainty of any measured rate.
+
+**Weakest link.** As in K4, f and J of `reactor.py`; and the bounds G, which must contain every direction, also those whose net rate nearly cancels.
+
+# Gaps found
+
+**In the statements**
+
+- **G1. Other data at each T** [stated here]. "Some thermodynamic data at every T in the range" allows other data at each T. Theorem K1, part 3, shows that this is the same as one function of T, but a function without any condition: no NASA form, no positive heat capacity, no continuity. Whether one set of NASA polynomials would do is a different question, which the records of size do not answer.
+- **G2. Printed digits** [open here]. The programs also decide each claim with every rate parameter free within its last printed digit, chosen anew at each T. That is a third quantifier: rate parameters that depend on T are no Arrhenius rate. We state only the values as printed. The records within the digits are not theorems about one mechanism with rounded numbers.
+- **G3. "All files together" is two files** [stated here]. The number 304 of 3807 is for n-heptane and the part of iso-octane with other equations. DLR, CRECK and hydrogen are not in it. The record gives the lower sums only. The upper ends 367 and 144 are our sums of two recorded numbers and need separate thermo data for each file.
+- **G4. The collision limit is a definition** [open]. No theorem says that a rate cannot exceed k_LJ. That channels of one pair compete for the same collisions is a hypothesis of every physical reading of K3, part 2, and is checked nowhere. The paper of 1972 was not read: the coefficients come from a software package, which has one more sine term, at most 0.12 % of Ω. And (2,2)\* is the integral for viscosity, not one for capture; it is used because other checkers use it.
+
+**In the records**
+
+- **G5. Methane intervals** [open]. No output of a checker run on methane is on main. K4b and K4c are pinned as text in a test and in a note. The certificates (23365319 and 21479720 bytes) are not in the repository, only their SHA-256. The exact fractions of the ends are printed for 10 atm and not for 1 atm.
+- **G6. Family intervals** [open]. The certificates of K5 are not in the repository, and no test compares the table in the note with a run. Only δ = 1e-6 has a second record, the text of a reading.
+- **G7. Certificates of K1 to K3** [open]. They are not in the repository. The records are summaries of runs; `tools/recheck.py` makes the certificates again and compares.
+- **G8. The lower end 196** [stated here]. It comes from the search within the digits and from a prototype checker. The search for the values as printed gave 191. The step from one to the other is right (a set that is admissible as printed is admissible within the digits), but the record shows only the result.
+
+**In the proofs**
+
+- **G9. The derivative J** [open]. Lemma 2 needs a true enclosure of the Jacobian. The program uses formulas derived by hand. No step proves that they are the derivative of the f in the program; there is a test at one point per mechanism.
+- **G10. Factors that change in time** [open]. The proof of K5 seems to allow θ_r(t) or θ_r(x) with values in [1 − δ, 1 + δ]. That is not written out, and the theorem is for constants. Changes of E or n would need it.
+- **G11. Reading the file** [open]. In all five results the map from the text of a file to numbers is a program. The theorems hold for the numbers that it reads. The conventions are written in [`ignition-model.md`](ignition-model.md) and [`claims.md`](claims.md), but not as a grammar that one could check a file against.
+- **G12. Pairs without a bound at every pressure** [open]. For a pair with a line A + B + M no bound at every pressure exists, as its rate is not bounded. A limit for termolecular steps would need another yardstick.

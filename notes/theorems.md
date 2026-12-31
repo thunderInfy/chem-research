@@ -26,7 +26,7 @@ What the programs print, and what to trust in them, is in [`claims.md`](claims.m
 | 9 | [hcp against fcc](#9-hcp-against-fcc) | T9a to T9c |
 | 10 | [Gaps found](#10-gaps-found) | |
 
-Not covered: chemical kinetics, and the model solids in one and three dimensions with few Fourier coefficients, which are tests of the method and not of a substance.
+Chemical kinetics has a note of its own: [theorems on reaction mechanisms](theorems-kinetics.md). Not covered: the model solids in one and three dimensions with few Fourier coefficients, which are tests of the method and not of a substance.
 
 # Molecules and atoms
 
