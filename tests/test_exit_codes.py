@@ -61,6 +61,7 @@ CASES = {
     "h2_depth_check": (TWOEL, ("depth.json", "2"), "bounds", ("empty.json",), 2, "REFUSED: "),
     "vign1": ("experiments/vign1/check.py", ("empty.json", *FILES[:2]), "_check", (), 1, "UNKNOWN: rejected"),
     "vign1 frame": ("experiments/vign1/check_frame.py", ("empty.json", *FILES[:2]), "check", (), 1, "UNKNOWN: rejected"),
+    "vign1 family": ("experiments/vign1/check_family.py", ("empty.json", *FILES[:2]), "_check", (), 1, "UNKNOWN: rejected"),
     "rhf1": ("experiments/rhf1/check.py", ("pinned.json",), "lower_bound", ("wrong.json",), 1, "NOT VERIFIED"),
     "rhf1k": ("experiments/rhf1k/check.py", ("insulator-8.json",), "bounds", ("wrong-k.json",), 1, "NOT VERIFIED"),
     "rhfnband": ("experiments/rhfnband/check.py", HCP, "do", REFUSAL, 1, "UNKNOWN: 2 of 2 failed"),
@@ -341,8 +342,8 @@ def test_a_worker_of_the_band_checker_dies(tree, plant):
     is_internal(start(tree, "experiments/rhfnband/check.py", *HCP), "the process ended")
 
 
-@pytest.mark.parametrize("name, code", [("vign1", 2), ("vign1 frame", 2), ("rhf1", 1), ("rhf1k", 1), ("rhfnband", 1), ("check", 2), ("energy_claim", 2),
-                                        ("molecule_claim", 2)])
+@pytest.mark.parametrize("name, code", [("vign1", 2), ("vign1 frame", 2), ("vign1 family", 2), ("rhf1", 1), ("rhf1k", 1), ("rhfnband", 1), ("check", 2),
+                                        ("energy_claim", 2), ("molecule_claim", 2)])
 def test_a_missing_file_is_not_an_internal_error(tree, name, code):
     file, arguments, *_ = case(name)
     run = start(tree, file, "absent.json", *arguments[1:])
@@ -350,8 +351,8 @@ def test_a_missing_file_is_not_an_internal_error(tree, name, code):
     assert not re.search(r"(?<!NOT )VERIFIED", run.stdout)
 
 
-@pytest.mark.parametrize("name, code", [("check", 1), ("balance_check", 1), ("collision_check", 1), ("energy_claim", 2), ("vign1", 1), ("rhf1", 1), ("rhf1k", 1),
-                                        ("rhfnband", 1), ("molecule_claim", 2)])
+@pytest.mark.parametrize("name, code", [("check", 1), ("balance_check", 1), ("collision_check", 1), ("energy_claim", 2), ("vign1", 1), ("vign1 family", 1), ("rhf1", 1),
+                                        ("rhf1k", 1), ("rhfnband", 1), ("molecule_claim", 2)])
 def test_a_file_nested_too_deeply_is_not_an_internal_error(tree, name, code):
     file, arguments, *_ = case(name)
     run = start(tree, file, "deep.json", *arguments[1:])
@@ -364,6 +365,14 @@ def test_wrong_usage(tree, name, arguments):
     run = start(tree, case(name)[0], *arguments)
     assert (run.returncode, run.stdout) == (2, "") and run.stderr.startswith("usage: ")
     assert name == "rhfblock" or run.stderr.count("\n") == 1
+
+
+@pytest.mark.parametrize("name", ["vign1", "vign1 frame", "vign1 family"])
+def test_wrong_usage_of_the_ignition_checkers(tree, name):
+    file, arguments, *_ = case(name)
+    for wrong in ((), arguments[:-1], (*arguments, "more")):
+        run = start(tree, file, *wrong)
+        assert (run.returncode, run.stdout) == (2, "") and run.stderr.startswith("usage: ")
 
 
 @pytest.mark.parametrize("name, file", [("energy_claim", DATA[1]), ("molecule_claim", DATA[4])])
