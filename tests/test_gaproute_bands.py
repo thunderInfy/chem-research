@@ -257,6 +257,43 @@ def test_the_copied_potential(name):
     assert float(b.tau.mid()) == pytest.approx(float(a.tau.mid()), rel=1e-6)
 
 
+def test_each_coefficient_of_v_is_within_one_unit(monkeypatch):
+    """As the gap check assumes. A ball of V_G that is two units wide would still give a bound tau of the sum, but it is refused."""
+    trial, radial = energy.read(argon()), energy.radial
+    args = energy.AR, energy.ARGON, trial.nq, trial.stars
+    with monkeypatch.context() as m:
+        m.setattr(energy, "radial", lambda *a: radial(*a) + arb(0, 2.0**-(core.V_BITS - 1)))
+        with pytest.raises(core.Bad, match="more than one unit from V"):
+            energy.potential(*args)
+        m.setattr(energy, "radial", lambda *a: radial(*a) + arb(0, 2.0**-(core.V_BITS + 2)))
+        assert float(energy.potential(*args).rounding.mid()) * 2**core.V_BITS < .75 + 1e-9
+    pot = energy.potential(*args)
+    assert .1 < float(pot.rounding.mid()) * 2**core.V_BITS < .5 + 1e-9
+    assert float(run()["largest_rounding_of_v"].split()[0].strip("[")) <= .5 + 1e-4
+
+
+def test_the_tail_refuses_other_ions():
+    """With Z = -1 and this C1 the two terms of V_G nearly cancel on the sphere where the shells begin and not outside it: the bound was 3e-14 Ry
+    and the wave (20, 2, 0) alone has more than 4e-9 Ry. With r_loc <= 0 V_G does not fall like a Gaussian."""
+    ion = energy.Ion(-1, Fr("0.4"), Fr("0.0795807055"), Fr(0))
+    assert 2 * abs(float(energy.radial(energy.AR, ion, 404).mid())) > 4e-9
+    for bad in (ion, energy.Ion(8, Fr(0), Fr("-7.1"), Fr(0)), energy.Ion(8, Fr("-0.4"), Fr("-7.1"), Fr(0))):
+        with pytest.raises(core.Bad, match="the tail of V needs"):
+            energy.tail(energy.AR, bad, 400, 400)
+
+
+def test_the_sum_of_squares_with_underflow():
+    """The float square of 2^-600 is 0, so no factor makes a bound from it. The additive term does."""
+    x = np.full(1000, 2.0**-600)
+    assert (x**2).sum() == 0
+    assert taylor.root_of_squares((x**2).sum(), 2000) > arb(2)**-600 * arb(1000).sqrt()
+    y = np.random.default_rng(3).normal(size=1000)
+    exact = sum(Fr(float(z))**2 for z in y)
+    assert core.ball(exact).sqrt() < taylor.root_of_squares((y**2).sum(), 2000) < core.ball(exact).sqrt() * arb("1.0051")
+    with pytest.raises(core.Bad, match="too many operations"):
+        taylor.root_of_squares(1., 10**13)
+
+
 def test_the_tail_against_a_sum_in_floats():
     """The bound for the ion of argon is above the sum of |V_G| over 21 < |G| <= 40, and not by more than a thousandth."""
     unit2 = float(4 * np.pi**2 / energy.A**2)
@@ -300,9 +337,64 @@ def test_stored_parts(tmp_path):
     first = go(state=tmp_path)
     files = set(tmp_path.rglob("*.json"))
     again = go(state=tmp_path)
-    assert files == set(tmp_path.rglob("*.json")) and len(files) == 3 * (7 + 7)
-    for k in ("lower", "upper"):
-        assert abs(Fr(first[k]) - Fr(again[k])) < Fr("1e-9") and abs(Fr(first[k]) - Fr(run()[k])) < Fr("1e-9")
+    assert files == set(tmp_path.rglob("*.json")) and len(files) == 3 * (7 + 1 + 7)
+    names = [f"wedge{w}-{part}" for w in range(3) for part in (*(f"grid{i}" for i in range(7)), "x", *(f"gauss{i}" for i in range(7)))]
+    assert first["parts_read_from_state"] == run()["parts_read_from_state"] == [] and again["parts_read_from_state"] == names
+    assert same(first, again) and same(first, run())
+
+
+def same(a, b):
+    """The same output to the last bit of the ends, but for the list of the parts that were read."""
+    return a | {"parts_read_from_state": 0} == b | {"parts_read_from_state": 0}
+
+
+@shared
+def test_an_interrupted_run_goes_on_with_the_same_x(tmp_path, monkeypatch):
+    """Stopped after six of seven integrals on the second wedge. The run goes on with the stored X, bit for bit, and gives the result of a run in
+    one piece. If the stored X is missing or has one other last bit, the integrals made with it are refused."""
+    def stop(*text):
+        if "wedge1: slice 6 of" in str(text[0]):
+            raise KeyboardInterrupt
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+        m.setattr(energy, "log", stop)
+        go(state=tmp_path)
+    assert len(list(tmp_path.rglob("wedge1-gauss*.json"))) == 6 and not list(tmp_path.rglob("wedge2*"))
+    chosen, choose = [], energy.choose_x
+    with monkeypatch.context() as m:
+        m.setattr(energy, "choose_x", lambda *a: chosen.append(choose(*a)) or chosen[-1])
+        file, = tmp_path.rglob("wedge1-x.json")
+        stored = file.read_text()
+        out = go(state=tmp_path)
+        assert len(chosen) == 1                                                        # for the third wedge only
+        assert file.read_text() == stored and same(out, run())
+        assert {"wedge1-x", "wedge1-gauss5"} <= set(out["parts_read_from_state"]) and "wedge1-gauss6" not in out["parts_read_from_state"]
+        go()
+    assert json.loads(stored) == [[*p, [x.hex() for x in row]] for p, row in chosen[2].items()]
+    other = json.loads(stored)
+    other[0][2][0] = float(np.nextafter(float.fromhex(other[0][2][0]), 9)).hex()
+    file.write_text(json.dumps(other))
+    with pytest.raises(core.Bad, match="wedge1-gauss0 was computed with another X"):
+        go(state=tmp_path)
+    file.unlink()
+    with pytest.raises(core.Bad, match="the stored X of wedge1 is missing"):
+        go(state=tmp_path)
+
+
+def test_the_directory_depends_on_shape_and_type(tmp_path, monkeypatch):
+    """Two frames with the same bytes and different shapes are different polynomials: two directories."""
+    def stop(*_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(energy, "frame_bounds", stop)
+    c = argon()["c0"]
+    other = argon() | {"c0": c.reshape(1, c.shape[0] * c.shape[1], *c.shape[2:])}
+    assert other["c0"].tobytes() == c.tobytes()
+    for data in (argon(), other):
+        with pytest.raises(KeyboardInterrupt):
+            go(data, state=tmp_path)
+    assert len(list(tmp_path.iterdir())) == 2
+    x = np.arange(4)
+    keys = [{"a": x}, {"a": x.view(np.uint64)}, {"a": x.view(np.float64)}, {"a": x.reshape(2, 2)}, {"b": x}]
+    assert len({energy.run_key(k) for k in keys}) == 5 and energy.run_key({"a": x}) == energy.run_key({"a": x.copy()})
 
 
 @pytest.mark.parametrize("name", ["hcp", "hcp-nu", "ar-coarse"])

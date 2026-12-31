@@ -5,6 +5,8 @@ WITHOUT exchange and without correlation, GTH pseudopotential, one volume, all k
 
 TRIAL is untrusted: a wrong file may cause a refusal, never a wrong interval. For argon --gap is beta', and lambda_5(H(k)) >= beta' is ASSUMED
 here. For fcc and hcp helium beta' is the beta of the file and the gap check of ../gaproute/check.py proves it. nu is a level in the gap.
+E is the electronic energy with the G = 0 coefficients of the Hartree and of the local ionic potential set to zero: LEFT_OUT below names the two
+constants that are not in it.
 Exit code 0: an interval. 1: UNKNOWN, with the hypothesis and the number that failed. 2: usage.
 
 Proposition 1 and Proposition 3 of notes/gap-route-general.md are used; README.md lists what the interval rests on.
@@ -61,6 +63,11 @@ SYSTEMS = {"fcc": System(core.FCC, HELIUM, 1, False), "hcp": System(core.HCP, HE
 
 # --- the potential: copied from core.py, with the ion as an argument ---------------------------------------------------------------------
 
+@dataclass
+class Potential(core.Potential):
+    rounding: arb            # >= |V_G + h_G s_G - v_G| for each 0 < |G|^2 <= kappa nq; it is <= 2^-V_BITS
+
+
 def radial(cr, ion, n):
     """V_G without the structure factor in Ry, for |G|^2 = kappa n."""
     x = cr.kappa * int(n)
@@ -78,7 +85,9 @@ def tail(cr, ion, inner, outer):
     of them, and |V_G| <= size(rho) = (2 atoms / Omega) exp(-rho^2 r_l^2 / 2) (4 pi Z / rho^2 + (2 pi)^(3/2) r_l^3 (|C1| + |C2| (3 + (rho+1)^2 r_l^2))).
     From rho to rho + 1 the count grows by the factor ((rho+2+D)/(rho+1+D))^3, the bracket by at most ((rho+2)/(rho+1))^2 (its first term
     falls, the second is constant, the third grows by this factor), and the exponential by exp(-(2 rho + 1) r_l^2 / 2). All three factors
-    fall with rho. If their product at rho = r is < 1/2 (tested), the sum over the shells is at most 2 count(r) size(r)."""
+    fall with rho. If their product at rho = r is < 1/2 (tested), the sum over the shells is at most 2 count(r) size(r).
+    With Z < 0 the bracket in |V_G| <= size(rho) would have the wrong sign, and with r_l <= 0 nothing falls: both are refused."""
+    need(ion.charge >= 0 and ion.radius > 0, "the tail of V needs a charge Z >= 0 and a radius r_loc > 0")
     g, n = core.lattice(cr, outer)
     far = n > inner
     values, counts = np.unique(np.stack((n[far], (g[far] @ np.array(cr.twelfths)) % 12)), axis=1, return_counts=True)
@@ -98,7 +107,10 @@ def tail(cr, ion, inner, outer):
 
 
 def potential(cr, ion, bound, stars, outer=None):
-    """core.potential with the ion as an argument. Every step and its reason are described there."""
+    """core.potential with the ion as an argument. Every step and its reason are described there.
+
+    One test is added: each rounded v_G is within one unit 2^-V_BITS of V_G + h_G s_G, upper end of the ball. tau alone bounds the sum of the
+    differences; the gap check (gap_model.py) assumes at most one unit for each coefficient, so that beta' holds for the operator with v."""
     g, n = core.lattice(cr, bound)
     g, n = g[1:], n[1:]
     need(len(g) > 0, "no nonzero vector of the potential: nq is too small")
@@ -119,7 +131,7 @@ def potential(cr, ion, bound, stars, outer=None):
     sign = plus.astype(np.int64) - minus
     s_rep, v_rep = np.zeros(len(g), dtype=np.int64), np.zeros(len(g), dtype=np.int64)
     counts = np.bincount(first, minlength=len(g))
-    tau, s2, unit = arb(0), arb(0), half_power(core.V_BITS)
+    tau, s2, unit, most = arb(0), arb(0), half_power(core.V_BITS), arb(0)
     for i, si in zip(reps, stars, strict=True):
         si = int(si)
         absent = sign[i] == 0
@@ -130,7 +142,10 @@ def potential(cr, ion, bound, stars, outer=None):
         exact = radial(cr, ion, n[i]) * sf[phases[i]] + h * s
         v = int(((exact.mid() / unit) + arb("0.5")).floor().unique_fmpz())
         need(abs(v) < 1 << 62, "v is too large")
-        tau += upper(exact - arb(v) * unit) * int(counts[i])
+        off = upper(exact - arb(v) * unit)
+        need(off <= unit, f"v is more than one unit from V + h s at |G|^2 = {int(n[i])} kappa: {(off / unit).str(5)} units")
+        most = most.max(off)
+        tau += off * int(counts[i])
         s2 += h * s * s * int(counts[i])
         s_rep[i], v_rep[i] = si, v
     s, v = s_rep[first] * sign, v_rep[first] * sign
@@ -142,7 +157,7 @@ def potential(cr, ion, bound, stars, outer=None):
     for a, b, e in {(int(a), int(b), int(e)) for a, b, e in zip(phases, phases[first], sign, strict=True)}:
         need(np.array_equal(pairs[a], e * pairs[b]), "the sign rule of the structure factor")
     tau += tail(cr, ion, bound, outer or int(Fr(56**2) / (cr.kappa_pi2 * 10)) + 1)
-    return core.Potential(g, n, s, v, chi, upper(tau), s2, arb(sum(abs(int(x)) for x in v)) * unit)
+    return Potential(g, n, s, v, chi, upper(tau), s2, arb(sum(abs(int(x)) for x in v)) * unit, upper(most))
 
 
 def nonlocal_symmetry(cr, h, chi):
@@ -198,25 +213,60 @@ def unpack(x):
     return out
 
 
+def run_key(data, *settings):
+    """The digest that names the directory of a run: name, type, shape and bytes of every array, the settings and the programs."""
+    arrays = [[k, x.dtype.str, list(x.shape), hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()] for k, x in sorted(data.items())]
+    return hashlib.sha256(json.dumps([arrays, *settings, programs()]).encode()).hexdigest()
+
+
 class Store:
-    """Finished parts, one file each, in a directory named by the digest of the trial data, the settings and the programs. The files are
-    written by this program and are part of the computation: they are trusted, unlike the trial data. Without a directory nothing is kept."""
+    """Finished parts, one file each, in a directory named by run_key(). The files are written by this program and are part of the
+    computation: they are trusted, unlike the trial data. Without a directory nothing is kept.
+
+    unpack(pack(x)) is a little wider than x. Every part takes this way, also when it was just computed, so that an interrupted run and one
+    in a single piece go on with the same balls. used: the names of the parts that were read and not computed."""
 
     def __init__(self, folder, key):
-        self.folder = None if folder is None else Path(folder) / key[:24]
+        self.folder, self.used = None if folder is None else Path(folder) / key[:24], []
         if self.folder:
             self.folder.mkdir(parents=True, exist_ok=True)
 
-    def get(self, name, make):
-        path = self.folder and self.folder / f"{name}.json"
-        if path and path.exists():
-            return [unpack(x) for x in json.loads(path.read_text())]
-        out = make()
-        if path:
-            part = path.with_suffix(".part")
-            part.write_text(json.dumps([pack(x) for x in out]))
-            part.replace(path)
-        return out
+    def path(self, name):
+        return self.folder / f"{name}.json"
+
+    def read(self, name):
+        """The content of a finished part, or None."""
+        if self.folder is None or not self.path(name).exists():
+            return None
+        self.used.append(name)
+        return json.loads(self.path(name).read_text())
+
+    def write(self, name, content):
+        if self.folder:
+            part = self.path(name).with_suffix(".part")
+            part.write_text(json.dumps(content))
+            part.replace(self.path(name))
+
+    def get(self, name, make, x_digest=None):
+        """The balls of a part. x_digest: that of the polynomial X with which the part is computed; a stored part made with another X is refused."""
+        got = self.read(name)
+        if got is None:
+            got = {"X": x_digest, "balls": [pack(x) for x in make()]}
+            self.write(name, got)
+        need(got["X"] == x_digest, f"the stored part {name} was computed with another X")
+        return [unpack(x) for x in got["balls"]]
+
+    def polynomial(self, name, make):
+        """(X, its digest). X is one polynomial on a wedge, so its floats are chosen once, stored exactly before any integral, and read again
+        when the run goes on. They are not chosen a second time: if they are missing and an integral of this wedge is there, refused."""
+        got = self.read(f"{name}-x")
+        if got is None:
+            need(self.folder is None or not any(self.folder.glob(f"{name}-gauss*.json")), f"the stored X of {name} is missing, but not its integrals")
+            got = [[*p, [x.hex() for x in row]] for p, row in make().items()]
+            self.write(f"{name}-x", got)
+        x = {(a, b): [float.fromhex(y) for y in row] for a, b, row in got}
+        need(all(np.isfinite(row).all() for row in x.values()), "X is not finite")
+        return x, hashlib.sha256(json.dumps(got).encode()).hexdigest()
 
 
 # --- S, M and H U at points ---------------------------------------------------------------------------------------------------------------------
@@ -324,16 +374,28 @@ def frame_bounds(op, wedge, frame, store, name, steps):
     return upper(eps), -arb(top.upper()), upper(mbar), (pairs, sizes, cm)
 
 
-def trial_x(coefficients, shape, axes):
-    """X at the points of a grid, by pairs. X is a polynomial with exact float coefficients: those of M_nu of degree <= 2 m + 2 in each
-    coordinate, rounded. Any X is allowed; this one makes |H U - U X| small."""
+def x_sizes(shape):
+    """The number of coefficients of X in each coordinate."""
+    return [degrees(size - 1, 0)["X"] + 1 for size in shape[:3]]
+
+
+def choose_x(coefficients, shape):
+    """The Chebyshev coefficients of X, floats, by pairs: those of M_nu of degree <= 2 m + 2 in each coordinate, rounded. Any X is allowed;
+    this one makes |H U - U X| small."""
     pairs, sizes, cm = coefficients
-    kept = [degrees(size - 1, 0)["X"] + 1 for size in shape[:3]]
+    kept = x_sizes(shape)
     pick = np.arange(int(np.prod(sizes))).reshape(sizes)[:kept[0], :kept[1], :kept[2]].ravel()
+    return {p: [float(cm[p][i].mid()) for i in pick] for p in pairs}
+
+
+def values_of_x(floats, shape, axes):
+    """X at the points of a grid, by pairs. The floats are exact data."""
+    kept = x_sizes(shape)
     tables = [arb_mat([core.chebyshev(x, k - 1) for x in ax]) for ax, k in zip(axes, kept, strict=True)]
     out = {}
-    for p in pairs:
-        a, now = [arb(float(cm[p][i].mid())) for i in pick], list(kept)
+    for p, row in floats.items():
+        need(len(row) == int(np.prod(kept)), "the number of coefficients of X")
+        a, now = [arb(x) for x in row], list(kept)
         for axis in range(3):
             a = along(a, tables[axis], now, axis)
             now[axis] = len(axes[axis])
@@ -350,7 +412,9 @@ def integrals(op, wedge, frame, coefficients, store, name, fewer=(0, 0, 0)):
     rules = [[arb.legendre_p_root(k, j, weight=True) for j in range(k)] for k in orders]
     axes = [[x for x, _ in rule] for rule in rules]
     n, r = frame.shape[3:]
-    x = trial_x(coefficients, frame.shape, axes)
+    floats, x_digest = store.polynomial(name, lambda: choose_x(coefficients, frame.shape))
+    need(sorted(floats) == sorted(coefficients[0]), "the entries of X")
+    x = values_of_x(floats, frame.shape, axes)
     points = orders[1] * orders[2]
     energy, q, res, mass, density = arb(0), arb(0), arb(0), arb(0), arb_mat(r, r)
 
@@ -377,7 +441,7 @@ def integrals(op, wedge, frame, coefficients, store, name, fewer=(0, 0, 0)):
         return [e1, q1, r1, sum(w, arb(0)), d1]
     for i, bands in enumerate(frame.slices(axes)):
         i_offset = i * points
-        got = store.get(f"{name}-gauss{i}", lambda i=i, bands=bands: part(i, bands))
+        got = store.get(f"{name}-gauss{i}", lambda i=i, bands=bands: part(i, bands), x_digest)
         energy, q, res, mass, density = energy + got[0], q + got[1], res + got[2], mass + got[3], density + got[4]
         if i % 5 == 0:
             log(f"{name}: slice {i + 1} of {orders[0]}")
@@ -523,12 +587,15 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
     pot = potential(cr, system.ion, trial.nq, trial.stars)
     digest = density_digest(trial.nq, trial.stars)
     log(f"{cr.name}: {n} bands, {len(pot.g)} coefficients of v, {len(trial.g)} plane waves, {r} columns; tau = {pot.tau.str(4)}, trial density {digest}")
-    out = {"crystal": cr.name, "bands": n, "columns": r, "plane_waves": len(trial.g), "nu": str(nu), "trial_density_sha256": digest}
+    log(f"largest rounding error of a coefficient of v: {(pot.rounding / half_power(core.V_BITS)).str(5)} units of 2^-{core.V_BITS}")
+    out = {"crystal": cr.name, "bands": n, "columns": r, "plane_waves": len(trial.g), "nu": str(nu), "trial_density_sha256": digest,
+           "largest_rounding_of_v": f"{(pot.rounding / half_power(core.V_BITS)).str(5)} units of 2^-{core.V_BITS}; at most 1 is tested"}
     need(isinstance(nu, Fr), "nu is not a fraction")
     if system.projectors:
+        # H(k) of the hypothesis: kinetic energy, the dyadic field v of potential() and the exact projectors, not their Taylor polynomial
         need(gap is not None, "beta' is missing")
         prime = Fr(gap)
-        out |= {"assumed": f"ASSUMED, not proved here: lambda_{n + 1}(H(k)) >= beta' = {prime}", "degree": degree, "reach": reach}
+        out |= {"assumed": f"ASSUMED, not proved here: lambda_{n + 1}(H(k)) >= beta' = {prime} for all k", "degree": degree, "reach": reach}
         tab = taylor.table(cr, degree, reach)
         if "h" in wrong:
             tab.h[0][1], tab.h[1][0] = -tab.h[0][1], -tab.h[1][0]
@@ -548,9 +615,7 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
     grams = core.grams(cr, pot, trial.g, trial.n, trial.u, False, log)
     op = Operator(system, grams, ov, ball(nu), d)
     log("inner products done")
-    key = hashlib.sha256(json.dumps([{k: hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest() for k, x in sorted(data.items())},
-                                     str(nu), degree, reach, steps, sorted(wrong), programs()]).encode()).hexdigest()
-    store = Store(state, key)
+    store = Store(state, run_key(data, str(nu), degree, reach, steps, sorted(wrong)))
     u_norm = upper(frobenius(grams.s - identity(r)) + 1).sqrt()
     eps, mu, mbar = arb(0), None, arb(0)
     energy, q, res, dens = arb(0), arb(0), arb(0), arb_mat(r, r)
@@ -587,9 +652,9 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
         out |= {"test_only": "nothing is proved", "test_low": float(lo), "test_high": float(hi)}
     else:
         out |= {"lower": str(lo), "upper": str(hi), "lower_decimal": helium.decimal(lo, 14, False), "upper_decimal": helium.decimal(hi, 14, True)}
-    out |= {"width": float(hi - lo), "terms": {k: x.str(5) for k, x in terms.items()}, "B0": b0.str(20), "R": res.str(8), "q": q.str(5), "eps": eps.str(4),
+    out |= {"width": float(hi - lo), "terms": {k: x.str(5) for k, x in terms.items()}, "B0": b0.str(20), "R": res.str(8), "q": q.str(12), "eps": eps.str(4),
             "mu": mu.str(6), "mbar": mbar.str(5), "delta": delta.str(6), "a": a.str(5), "c_K": ck.str(5),
-            "gauss_points": gauss_orders(cr, trial.frames[0].shape[:3], d)}
+            "gauss_points": gauss_orders(cr, trial.frames[0].shape[:3], d), "parts_read_from_state": store.used}
     return out
 
 
@@ -606,6 +671,8 @@ def _programs():
 
 PROGRAMS = _programs()
 MODEL = "restricted Hartree-Fock energy functional without exchange and without correlation, GTH pseudopotential, one volume, all k of the zone"
+LEFT_OUT = ("E is the electronic energy per primitive cell with the G = 0 coefficients of the Hartree potential and of the local ionic potential set to zero. "
+            "NOT in it: the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential")
 
 
 def main():
@@ -628,15 +695,18 @@ def main():
         log("UNKNOWN:", e)
         return 1
     use = resource.getrusage(resource.RUSAGE_SELF)
-    out |= {"model": MODEL, "trial_sha256": sha, "cpu_seconds_of_this_run": round(use.ru_utime + use.ru_stime),
+    out |= {"model": MODEL, "energy": LEFT_OUT, "trial_sha256": sha, "cpu_seconds_of_this_run": round(use.ru_utime + use.ru_stime),
             "peak_GB": round(use.ru_maxrss / 2**20, 2), "program_sha256": programs()}
-    print(f"Model: {MODEL}.")
+    print(f"Model: {MODEL}.\n{LEFT_OUT}.")
     print(f"{out['lower_decimal']} <= E({out['crystal']}) <= {out['upper_decimal']} Ry per primitive cell, rounding included; width {out['width']:.4g} Ry")
     if "assumed" in out:
         print(out["assumed"])
     for k, x in out["terms"].items():
         print(f"  {k:40s} {x}")
     print(f"B0 = {out['B0']}, delta = {out['delta']}, mu = {out['mu']}, eps = {out['eps']}, mbar = {out['mbar']}, R = {out['R']}, q = {out['q']}")
+    print(f"largest rounding error of v: {out['largest_rounding_of_v']}")
+    read_back = out["parts_read_from_state"]
+    print(f"parts read from the state directory and not computed in this run: {', '.join(read_back) if read_back else 'none'}")
     print(f"{out['cpu_seconds_of_this_run']} s CPU in this run, {out['peak_GB']} GB; trial density sha256 {out['trial_density_sha256']}")
     if args.record:
         Path(args.record).write_text(json.dumps(out, indent=1) + "\n")

@@ -71,6 +71,16 @@ def nearest(x):
     return a
 
 
+def root_of_squares(square, count):
+    """A bound of (sum of x^2)^(1/2) from square, the float sum of the float squares, made with at most count squares and additions.
+
+    With u = 2^-53 a float square is x^2 (1 + d) + z, |d| <= u, |z| <= 2^-1075 (underflow), and a sum of floats is exact or has relative error
+    <= u, also below the normal range. All terms are >= 0, so the exact sum is at most (1 - u)^-count (square + count 2^-1075). For
+    count <= 10^12 (tested) the factor is below 1.0002; 1.01 is used."""
+    need(0 < count <= 10**12, "too many operations in a sum of squares")
+    return ((arb(float(square)) + count * half_power(1075)) * arb("1.01")).sqrt()
+
+
 @dataclass
 class Table:
     d: int
@@ -142,8 +152,8 @@ def table(cr, d, reach):
     flat = (half_power(Q_BITS + 1) + half_power(140)) * arb(5 * len(g)).sqrt()
     total = arb(0)
     for (a, b, c), s in zip(alpha, square, strict=True):
-        # 1.01 covers the error of the float sum of at most 10^6 squares
-        total += ball(x_max[0]**a * x_max[1]**b * x_max[2]**c) * (flat + 16 * half_power(52) * (arb(float(s)) * arb("1.01")).sqrt())
+        # five columns of len(g) squares, and at most as many additions and five more
+        total += ball(x_max[0]**a * x_max[1]**b * x_max[2]**c) * (flat + 16 * half_power(52) * root_of_squares(s, 10 * len(g) + 5))
     size_h = bounds.most(bounds.size_of(block) for _, _, block in bounds.CHANNELS)
     eta = upper(total * arb(size_h).sqrt())
     ctx.prec = keep
