@@ -48,7 +48,7 @@ RECIPROCAL = ((-1, 1, 1), (1, -1, 1), (1, 1, -1))                             # 
 
 
 class Bad(Exception):
-    """A hypothesis that was not verified: its name and the number. Nothing is proved."""
+    """A hypothesis that was not verified, by name, and with its number where there is one. Nothing is proved."""
 
 
 def need(condition, text):
@@ -128,7 +128,10 @@ class Trial:
 
 def read_trial(path):
     """The density of a trial file of the energy checker (untrusted). The file is read once: `check.load` hashes and decodes the same bytes, and
-    refuses pickles and two entries of one name. Type, shape and range are tested before use."""
+    refuses pickles and two entries of one name. The names have to be those of FIELDS. Type, shape and range are tested for what the proof uses:
+    crystal, nq and s. Of the other seven fields nothing is tested but that they are there and can be decoded.
+    The byte planes of s are put together in the machine's order (`check.unshuffle`), so only a little-endian machine is allowed."""
+    need(sys.byteorder == "little", "trial file: it is read on little-endian machines only")
     try:
         data, sha = check.load(path)
         need(set(data) == FIELDS, "the fields are not those of a trial file of argon")
@@ -186,9 +189,11 @@ class Potential:
     trial density: w0_0 = 0, w0_G = V_G + h_G s_G for 0 < |G|^2 <= nq u^2 and w0_G = V_G (the local part) for all larger G.
     tau >= ||w - v||, as an operator at every k, for EVERY potential w with
 
-        w_0 = 0,   |w_G - w0_G| <= 2^-56 for 0 < |G|^2 <= nq u^2,   w_G = w0_G or w_G = 0 for each larger G.                          (W)
+        w_-G = conj(w_G) for all G,   w_0 = 0,   |w_G - w0_G| <= 2^-56 for 0 < |G|^2 <= nq u^2,   w_G = w0_G or w_G = 0 for each larger G.   (W)
 
-    Two of them matter: w0 itself, and the potential of the energy checker (w0 rounded to multiples of 2^-56 and cut at nq)."""
+    The first condition makes H self-adjoint; without it lambda_5 has no meaning. The bound of the norm does not need it.
+    Two of them matter: w0 itself, and the potential of the energy checker (w0 rounded to the nearest multiples of 2^-56 and cut at nq). Rounding
+    some approximation of w0 to that grid is not enough; an error of at most 2^-57 before the rounding is (GAP.md)."""
     m: np.ndarray
     v: np.ndarray
     tau: arb
@@ -198,7 +203,7 @@ class Potential:
 def potential(m, where, names, density):
     """v from one integer s_G 2^56 per star (`spread`), h_G = 8 pi / (Omega |G|^2).
 
-    tau: a convolution has norm at most the sum of the moduli of its coefficients. For |G|^2 <= nq u^2, |w_G - v_G| <= |w0_G - v_G| + 2^-56; for
+    tau: a convolution has norm at most the sum of the moduli of its coefficients. For |G|^2 <= nq u^2, |w_G - v_G| <= |w0_G - v_G| + 2^-56 by (W); for
     larger G, v_G = 0 and |w_G| <= |V_G|. So tau = sum |w0_G - v_G| + (their number) 2^-56 + `local_tail`. b = sum |v_G| >= ||v|| >= ||v_QQ||
     for every set Q, for the same reason."""
     need((names[where] == np.sort(np.abs(m), axis=1)[:, ::-1]).all(), "the table of the stars")
@@ -248,12 +253,13 @@ def squares(pot, names):
 # --- projectors -------------------------------------------------------------------------------------------------------------------------------
 
 def root_of_h():
-    """C (balls) with C C^T = h, by Cholesky. It exists only if h > 0, and then h_- = 0, V_- = 0 and V_+ = (P C)(P C)^T."""
+    """C (balls) with C C^T = h, by Cholesky. If every pivot is proved positive, then h > 0, h_- = 0, V_- = 0 and
+    V_+ = (P C)(P C)^T. If not, nothing follows about V_-."""
     _, h = bounds.columns()
     try:
         return bounds.cholesky(arb_mat(len(h), len(h), [ball(x) for row in h for x in row]))
     except bounds.Bad:
-        raise Bad("h is not positive definite: V_- is not zero") from None
+        raise Bad("h > 0 is not proved: a pivot is not positive, or not decided") from None
 
 
 def radial(l, i, r, q2):

@@ -192,6 +192,7 @@ def test_cells(m, count, points):
 
 
 def test_a_wrong_mesh_is_refused():
+    """Doubled: one cell of OLKW at m = 2. This is no general rule: a facet on the boundary is not counted."""
     def broken(change):
         mesh = cells.mesh(2)
         change(mesh)
@@ -310,7 +311,7 @@ def test_nonlocal_entries_against_integrals():
 
 @pytest.mark.parametrize("change", ["h11", "h12", "h22", "p"])
 def test_a_wrong_sign_of_h_is_caught(monkeypatch, change):
-    """A diagonal sign: h is not positive, refused. The sign off the diagonal: h stays positive, but the curvature is above C2."""
+    """A diagonal sign: h is not positive, and the proof of h > 0 fails. The sign off the diagonal: h stays positive, but the curvature is above C2."""
     (l0, r0, h), (l1, r1, p) = model.bounds.CHANNELS
     s = [[-x if change == f"h{min(i, j) + 1}{max(i, j) + 1}" else x for j, x in enumerate(row)] for i, row in enumerate(h)]
     monkeypatch.setattr(model.bounds, "CHANNELS", ((l0, r0, s), (l1, r1, [[-p[0][0]]] if change == "p" else p)))
@@ -318,7 +319,7 @@ def test_a_wrong_sign_of_h_is_caught(monkeypatch, change):
         model.root_of_h()
         assert model.bounds.curvature() > model.C2
     else:
-        with pytest.raises(Bad, match="h is not positive"):
+        with pytest.raises(Bad, match="h > 0 is not proved"):
             model.root_of_h()
 
 
@@ -558,7 +559,8 @@ def test_a_file_swapped_after_it_was_read(density, easy, tmp_path, monkeypatch):
 
 
 def test_malformed_trial_files(density, easy, tmp_path):
-    """UNKNOWN with the reason, never PROVED, although every cell would pass."""
+    """Faults in the archive, in its names and in the fields the proof uses (crystal, nq, s): UNKNOWN with the reason, never PROVED, although every
+    cell would pass. The contents of the other fields are not tested by the program."""
     nq, s, d = density.nq, density.s, np.zeros(1)
     large = s.copy()
     large[7] = 2**62
@@ -594,6 +596,12 @@ def test_malformed_trial_files(density, easy, tmp_path):
         assert quiet(tmp_path / "bad.xz")[0].startswith("UNKNOWN: trial file: the file cannot be decoded")
     assert quiet(tmp_path / "missing.xz")[0].startswith("UNKNOWN: trial file")
     assert easy.calls == 0
+
+
+def test_a_big_endian_machine_is_refused(density, easy, monkeypatch):
+    """The byte planes of s are read in the machine's order."""
+    monkeypatch.setattr(model.sys, "byteorder", "big")
+    assert quiet(density.path)[0] == "UNKNOWN: trial file: it is read on little-endian machines only" and easy.calls == 0
 
 
 def test_the_numbers_a_user_may_choose(density, easy):

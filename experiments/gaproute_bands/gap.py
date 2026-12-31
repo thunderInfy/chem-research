@@ -7,7 +7,7 @@ the cells of gap_cells.py. See GAP.md.
 
 TRIAL.xz: a trial file of the energy checker. --cells: only these cells; unless they are all of them, nothing is proved for the zone.
 --record FILE writes parameters, cells and verdict as JSON; no program reads it. Every run computes all its cells.
-The last line is PROVED, UNKNOWN with the hypothesis that failed and its number, or PART (some cells only). A run that ends with a verdict has
+The last line is PROVED, UNKNOWN with the reason, or PART (only some cells were asked for, and these passed). A run that ends with a verdict has
 exit code 0 for PROVED and 1 for the others. --help has exit code 0 too, and a crash has no verdict: read the last line.
 """
 import argparse
@@ -89,8 +89,8 @@ class Argon:
 
     def cell(self, corners, L, beta, eta, inner, outer):
         """The hypotheses of Lemma 7 at the four vertices of one cell, with one J, I, T. v is the dyadic potential of gap_model.py; H
-        with any potential w of (W) there differs from H with v by at most tau in norm, so (Weyl) lambda_5 >= beta' + tau for the second gives
-        lambda_5 >= beta' for the first."""
+        with any potential w of (W) there (Hermitian: w_-G = conj(w_G)) differs from H with v by at most tau in norm, so (Weyl)
+        lambda_5 >= beta' + tau for the second gives lambda_5 >= beta' for the first."""
         m, J, norms, x, den, XQ = self.block(corners, inner, outer)
         self.tables(2 * int(math.isqrt(int((m * m).sum(1).max())) + 1))
         n = len(m)
@@ -190,7 +190,7 @@ def run(path, m=2, beta=Fr("0.642345"), c2=gm.C2, eta=Fr("0.03"), inner=15.0, ou
     log(f"m = {m}: {len(cells)} cells, {len({x for _, t in cells for x in t})} points, cover checked; (1 + C2/2) L = {float(loss.mid()):.6f} Ry; "
         f"C2 = {float(c2):.7f} (proved: {float(argon.proved_c2):.8f}); eta = {eta}, J below {inner} Ry, block below {outer} Ry")
     log(f"b = {float(argon.pot.b.mid()):.4f} Ry, tau = {float(argon.pot.tau.mid()):.3e} Ry (local part beyond the density's sphere, rounding of v); "
-        f"beta' = {beta}, about {float(beta):.6f} Ry\nbelow, margin and c are rounded down, r up; all other decimals are rounded to nearest")
+        f"beta' = {beta}, about {float(beta):.6f} Ry\nbelow, margin and c are rounded down, r up; all other decimals are approximate; beta' is the fraction")
     rows = []
     for i, (name, t) in enumerate(cells):
         if only is not None and i not in only:
@@ -209,13 +209,13 @@ def run(path, m=2, beta=Fr("0.642345"), c2=gm.C2, eta=Fr("0.03"), inner=15.0, ou
             log(f"cell {i:3d} {name}: margin {decimal(row['margin'], 5)}, c {decimal(row['c'], 3)}, r {decimal(r, 3, True)}, "
                 f"waves {row['J']} of {row['waves']}, CPU {row['CPU s']} s   {' '.join(row['corners'])}")
     peak, spent = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20, time.process_time() - begin
-    log(f"CPU {spent:.0f} s; peak memory {peak:.2f} GB\n{ASSUMED}")
+    log(f"CPU {spent:.0f} s; peak memory {peak:.2f} GiB\n{ASSUMED}")
     last = verdict(rows, len(cells), beta, trial)
     if record:
         Path(record).write_text(json.dumps({
             "verdict": last, "trial density": trial.digest, "nq": trial.nq, "file sha256": trial.sha, "programs sha256": code, "m": m, "beta'": str(beta),
             "C2": str(c2), "eta": str(eta), "inner Ry": inner, "block Ry": outer, "b Ry": gf.above(argon.pot.b), "tau Ry": gf.above(argon.pot.tau),
-            "CPU s": round(spent, 1), "peak GB": round(peak, 2), "cells": rows}, indent=1) + "\n")
+            "CPU s": round(spent, 1), "peak GiB": round(peak, 2), "cells": rows}, indent=1) + "\n")
     return last, rows
 
 
