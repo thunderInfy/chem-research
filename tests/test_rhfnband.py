@@ -1208,7 +1208,7 @@ def run(root, *args):
 
 @pytest.fixture(scope="module")
 def toy(root, tmp_path_factory):
-    """The files of the toy, two parts proven in a first run, the rest in a second one with --resume."""
+    """The files of the toy; two results from a first run, the rest from a third one with --resume; and all of them from one run with its own log."""
     at = tmp_path_factory.mktemp("toy")
     energy, rho = self_consistent()
     rho = {tuple(int(x) for x in SC.symmetry(np.array([g]))[0][0]):
@@ -1229,22 +1229,25 @@ def toy(root, tmp_path_factory):
     second = run(root, *files)                                                # no --resume: refused
     untouched = (at / "log.jsonl").read_bytes() == early
     third = run(root, *files, "--resume")
+    whole = run(root, *files[:3], "--log", at / "whole.jsonl")
     job = code.Job(at / "cert.json", at / "rho.json")
     lines = [json.loads(x) for x in (at / "log.jsonl").read_text().splitlines()]
     rows = {json.dumps(x["task"]): x["out"] for x in lines}
     n = len(job.cert.orbits)
-    return SimpleNamespace(root=root, at=at, files=files, energy=1.5 * energy, code=code, job=job, first=first, second=second, untouched=untouched, third=third,
+    return SimpleNamespace(root=root, at=at, files=files, energy=1.5 * energy, code=code, job=job, first=first, second=second, untouched=untouched, third=third, whole=whole,
                            pairs=dict(p=rows['["pair", "p"]']), rows=[rows[f'["k", {i}]'] for i in range(n)], n=n)
 
 
 @SHARED
 def test_toy_end_to_end(toy):
     code, out, err = toy.first
-    assert code == 0 and "Only a part was asked for: no enclosure" in out and "<= E <=" not in out, out + err
+    assert code == 1 and "PROVEN" not in out and "<= E <=" not in out, out + err
+    assert out.splitlines()[-1] == (f"UNKNOWN: only 2 of {toy.n + 1} results (one for each pair (a, b) and each k-point) was asked for "
+                                    "(2 computed in this run, 0 taken from the log): no enclosure")
     code, out, err = toy.second
     assert code != 0 and "(log)" in err and "use --resume" in err and toy.untouched and "<= E <=" not in out
-    code, out, err = toy.third
-    assert code == 0 and f"2 of {toy.n + 1} results taken from the log" in out, out + err
+    code, out, err = toy.whole
+    assert code == 0, out + err
     for assumed in ("no exchange", "pseudopotential", "G = 0", "period"):
         assert assumed in out, assumed
     low, high = map(Fr, out.split("exactly: [")[1].split("]")[0].split(", "))
@@ -1253,23 +1256,160 @@ def test_toy_end_to_end(toy):
     assert (ends["low_ry"], ends["high_ry"]) == (low, high)
     printed = out.split("PROVEN, given the assumptions above: ")[1].splitlines()[0]
     assert printed == f"{check.decimal(low, up=False)} <= E <= {check.decimal(high, up=True)} Ry per cell"
+    code, out, err = toy.third                                                # the same numbers, and another verdict
+    assert code == 1 and "PROVEN" not in out and f"2 of {toy.n + 1} results taken from the log" in out, out + err
+    assert out.splitlines()[-2:] == [
+        f"the enclosure below exactly: [{low}, {high}]",
+        f"UNKNOWN: 2 of {toy.n + 1} results (one for each pair (a, b) and each k-point) were taken from the log, not computed in this run. Given the "
+        f"assumptions above {printed}, but this rests on the log too: a changed result with a new checksum is not found"]
 
 
 @SHARED
 def test_the_origin_of_the_results_is_printed(toy):
     """The log is trusted: the assumptions say so, and the lines before the verdict count what was taken from it."""
-    for out, old in ((toy.third[1], (1, 1)), (run(toy.root, *toy.files, "--resume")[1], (1, toy.n))):
+    for (code, out, _), old in ((toy.whole, (0, 0)), (toy.third, (1, 1)), (run(toy.root, *toy.files, "--resume"), (1, toy.n))):
         assert "every result taken from the log was computed by this program" in " ".join(out.split())
-        lines = out.splitlines()
-        at = next(i for i, x in enumerate(lines) if x.startswith("PROVEN"))
-        assert lines[at - 2:at] == [f"from an existing log, not computed again: {old[0]} pairs, {old[1]} k-points",
-                                    f"computed in this run: {1 - old[0]} pairs, {toy.n - old[1]} k-points"]
+        assert (code, "PROVEN" in out) == ((1, False) if any(old) else (0, True))
+        assert out.splitlines()[-4:-2] == [f"from an existing log, not computed again: {old[0]} pairs, {old[1]} k-points",
+                                           f"computed in this run: {1 - old[0]} pairs, {toy.n - old[1]} k-points"]
+
+
+def answer(toy, capsys, log, *more):
+    code = toy.code.main([*map(str, toy.files[:3]), "--log", str(log), *more])
+    return code, capsys.readouterr().out
+
+
+def forged_log(toy, path, change):
+    """The log of the whole run, each line as `change` leaves it, with the checksum that anybody can compute."""
+    lines = [json.loads(x) for x in (toy.at / "whole.jsonl").read_text().splitlines()]
+    path.write_bytes(b"".join(sealed(toy.code, change(x)) for x in lines))
+
+
+@SHARED
+def test_an_energy_from_a_log_is_not_called_proven(toy, tmp_path, capsys):
+    """Forged results pass the checksum and give a false interval. They cannot be told from true ones, so the verdict is UNKNOWN."""
+    U = str(toy.job.cert.U)
+    forged_log(toy, tmp_path / "log", lambda x: dict(x, out=dict(x["out"], l=U, ubar=U)) if x["task"][0] == "k" else x)
+    code, text = answer(toy, capsys, tmp_path / "log", "--resume")
+    low = Fr(text.split(" <= E <= ")[0].split()[-1])
+    assert low > Fr(toy.energy)                                               # false: the lower end is above the energy of a trial state
+    last = text.splitlines()[-1]
+    assert code == 1 and "PROVEN" not in text and last.startswith(f"UNKNOWN: {toy.n + 1} of {toy.n + 1} results") and "rests on the log" in last
+
+
+@SHARED
+def test_a_task_named_twice_is_one_task(toy, tmp_path, capsys):
+    """Also in two spellings. Each is computed and counted once."""
+    log = tmp_path / "log"
+    code, text = answer(toy, capsys, log, "--only", "k:3", "pair:p", "k:03", "k:+3", "k: 3", "pair:p", "k:3")
+    assert len(log.read_bytes().splitlines()) == 2 and code == 1
+    assert text.splitlines()[-1].startswith(f"UNKNOWN: only 2 of {toy.n + 1} results") and "(2 computed in this run, 0 taken from the log)" in text
+    code, text = answer(toy, capsys, log, "--resume", "--only", "k:3", "k:003")
+    assert code == 1 and "UNKNOWN: only 1 of " in text and "(0 computed in this run, 1 taken from the log)" in text
+    for wrong in ("k:-1", "k:x", "k", "pair:q", f"k:{toy.n}"):
+        assert answer(toy, capsys, log, "--resume", "--only", "k:3", wrong) == (1, "UNKNOWN: (cert) --only: no such task\n")
+
+
+@SHARED
+@pytest.mark.parametrize("change", [dict(task=["k", True]), dict(task=["k", "1"]), dict(task=["pair", 1]), dict(task=["k"]), dict(task="k1"), dict(task=["x", 1]),
+                                    dict(cpu_ms="1"), dict(cpu_ms=True), dict(memory_mb="1\nPROVEN"), dict(memory_mb=None), dict(out=["l"]), dict(out=None)],
+                         ids=json.dumps)
+def test_log_rows_of_other_types_are_not_used(toy, tmp_path, change):
+    forged_log(toy, tmp_path / "log", lambda x: dict(x, **change) if x["task"] == ["k", 1] else x)
+    log = toy.code.Log(tmp_path / "log", toy.job.key, resume=True)
+    log.file.close()
+    assert (len(log.done), log.unused, log.get(["k", 1])) == (toy.n, 1, None)
+
+
+@SHARED
+def test_an_empty_result_in_the_log(toy, tmp_path, capsys):
+    """It is there and wrong, not missing."""
+    forged_log(toy, tmp_path / "log", lambda x: dict(x, out={}) if x["task"] == ["k", 1] else x)
+    code, text = answer(toy, capsys, tmp_path / "log", "--resume")
+    assert code == 1 and text.splitlines()[-1].startswith("UNKNOWN: (cert) result: the fields must be exactly")
+
+
+FAKE = "x\nPROVEN, given the assumptions above: -9.00000000 <= E <= -8.99999999 Ry per cell\r\x1b[2K\u2028"
+
+
+def is_escaped(text):
+    assert r"x\nPROVEN" in text and "\nPROVEN" not in text and not set("\r\x1b\u2028") & set(text), text
+
+
+@SHARED
+def test_names_from_outside_are_escaped(toy, tmp_path, capsys):
+    """No file name and no argument can begin a line of the output."""
+    log = tmp_path / FAKE
+    log.write_text("not empty\n")
+    with pytest.raises(SystemExit) as e:
+        answer(toy, capsys, log)
+    is_escaped(str(e.value))
+    with open(log, "rb") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        with pytest.raises(SystemExit) as e:
+            answer(toy, capsys, log, "--resume")
+        is_escaped(str(e.value))
+    good, _, bad = contradiction(toy)
+    log.write_bytes(b"".join([*good, bad]))
+    capsys.readouterr()
+    code, text = answer(toy, capsys, log, "--resume")
+    assert code == 1 and text.splitlines()[-1].startswith("UNKNOWN: (log)")
+    is_escaped(text)
+
+
+@pytest.mark.parametrize("arguments", [("no " + FAKE, "--rho", "r", "--log", "l"), ("c", "--rho", "r", "--log", "l", FAKE)], ids=["file", "argument"])
+def test_arguments_are_escaped(tmp_path, monkeypatch, capsys, arguments):
+    monkeypatch.chdir(tmp_path)
+    try:
+        code = check.main(list(arguments))
+    except SystemExit as e:
+        code = e.code
+    seen = capsys.readouterr()
+    assert code in (1, 2)
+    is_escaped(seen.out + seen.err)
+
+
+@SHARED
+@pytest.mark.parametrize("case", ["fields", "a<1", "A1"])
+def test_names_in_the_certificate_are_escaped(toy, tmp_path, case):
+    """The name of a pair is any string of the certificate, also half of a surrogate pair, which cannot be written as UTF-8. The last case is
+    refused in the other process."""
+    name, cert = "\udc80" + FAKE, json.loads((toy.at / "cert.json").read_text())
+    pair = cert["pairs"].pop("p")
+    cert["pairs"][name] = {"fields": {}, "a<1": dict(pair, a="1"), "A1": dict(pair, b="15")}[case]
+    cert["energy"]["box"] = cert["density"]["box"] = cert["trial"]["pair"] = name
+    (tmp_path / "cert.json").write_text(json.dumps(cert))
+    code, out, err = run(toy.root, tmp_path / "cert.json", *toy.files[1:3], "--log", tmp_path / "log", "--only", "pair:" + name)
+    assert code == 1 and "UNKNOWN" in out and r"\udc80x" in out and "INTERNAL" not in err, out + err
+    is_escaped(out)
+
+
+@SHARED
+@pytest.mark.parametrize("kind", ["failed", "crashed"])
+def test_answers_of_a_worker_are_escaped(toy, tmp_path, monkeypatch, capsys, kind):
+    """The text of an error in the other process may hold a name from outside."""
+    (tmp_path / "rhfnband").mkdir()
+    (tmp_path / "rhfnband" / "check.py").write_text(f"""import json, sys
+print(json.dumps(dict(key={toy.job.key!r})), flush=True)
+for raw in sys.stdin:
+    print(json.dumps(dict({kind}={FAKE!r}, task=json.loads(raw))), flush=True)
+""")
+    monkeypatch.setattr(toy.code.LOADER, "root", tmp_path)
+    if kind == "failed":
+        code, text = answer(toy, capsys, tmp_path / "log", "--only", "k:3")
+        assert code == 1 and text.splitlines()[-1] == "UNKNOWN: 1 of 1 failed"
+        is_escaped(text)
+        return
+    with pytest.raises(toy.code.Crashed) as e:
+        answer(toy, capsys, tmp_path / "log", "--only", "k:3")
+    is_escaped(str(e.value))
+    is_escaped(capsys.readouterr().out)
 
 
 @SHARED
 def test_what_was_computed_is_printed(toy):
     """The description of this model, u and the versions of the key, before the assumptions; and the parts of the sum are no bounds."""
-    out = toy.third[1]
+    out = toy.whole[1]
     head, rest = out.split("What is assumed, not proven:")
     assert head.splitlines() == ["What is computed:", f"  - a toy crystal, simple cubic, kappa = {KAPPA};", "  - unit of the scaled numbers: u = 1.5 Ry (rounded);",
                                  "  - versions, part of the key: " + ", ".join(f"{name} {x}" for name, x in toy.code.LOADER.versions.items()) + "."]
@@ -1387,6 +1527,12 @@ def test_forged_results(toy):
         end(first(strip=dict(energy=strip["energy"])))
     with refused("C7-h"):
         end(first(strip=dict(strip, density=changed(strip["density"], far="1"))))
+    ones = next(i for i, x in enumerate(rows) if set(x["n"]) & {0, 1})
+    with refused("once"):                                                     # in Python [False, True] == [0, 1]
+        end([changed(x, n=[bool(y) if y in (0, 1) else y for y in x["n"]]) if i == ones else x for i, x in enumerate(rows)])
+    for wrong in (dict(pair="q"), dict(pair=0), dict(pair=["p"]), dict(sigma=1), dict(sigma=None), dict(omega="nan")):
+        with refused("cert"):
+            end(first(strip=dict(strip, energy=changed(strip["energy"], **wrong))))
     with refused("cert"):
         end(first(l=float(l)))
     with refused("cert"):
@@ -1555,7 +1701,7 @@ for raw in sys.stdin:
 @SHARED
 @pytest.mark.parametrize("case", ["same", "contradiction", "nonsense"])
 def test_contradiction_in_a_thread(toy, tmp_path, monkeypatch, capsys, case):
-    """k:4 is asked for twice. The processes are replaced by ones with given answers. What `log.add` refuses in the thread reaches the exit
+    """k:4 is twice in the list of tasks, which no certificate and no `--only` can do, so that there are two results for it. The processes are replaced by ones with given answers. What `log.add` refuses in the thread reaches the exit
     code, and the other process, which would sleep for a minute, is ended. So does any other exception in a thread."""
     good, at, bad = contradiction(toy)
     out, other = json.loads(good[at])["out"], json.loads(bad)["out"]
@@ -1565,15 +1711,16 @@ def test_contradiction_in_a_thread(toy, tmp_path, monkeypatch, capsys, case):
     (here / "given.json").write_text(json.dumps(dict(key=toy.job.key, sleep=0 if case == "same" else 60, first={"4": out, "5": toy.rows[5]},
                                                      second=dict(same=out, contradiction=other, nonsense=None)[case])))
     monkeypatch.setattr(toy.code.LOADER, "root", tmp_path)
-    start, args = time.monotonic(), [*map(str, toy.files[:3]), "--log", str(path), "--only", "k:5", "k:4", "k:4"]
+    monkeypatch.setattr(toy.code.Certificate, "tasks", lambda self: [["k", 5], ["k", 4], ["k", 4]])
+    start, args = time.monotonic(), [*map(str, toy.files[:3]), "--log", str(path), "--only", "k:5", "k:4"]
     if case == "nonsense":
         with pytest.raises(json.JSONDecodeError):
             toy.code.main(args)
     else:
-        assert toy.code.main(args) == (0 if case == "same" else 1)
+        assert toy.code.main(args) == 1
     text = capsys.readouterr().out
     assert time.monotonic() - start < 50
-    assert ("3 parts proven" in text) == (case == "same") and ("UNKNOWN: (log) " in text) == (case == "contradiction") and "PROVEN" not in text
+    assert ("UNKNOWN: only 3 of 3 results" in text) == (case == "same") and ("UNKNOWN: (log) " in text) == (case == "contradiction") and "PROVEN" not in text
     assert len(path.read_bytes().splitlines()) == (3 if case == "same" else 1)
     pids = [int(x.name[4:]) for x in here.glob("pid-*")]
     assert pids

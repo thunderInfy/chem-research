@@ -147,8 +147,9 @@ The directions and what belongs to them:
 |---|---|---|---|---|
 | D-side | lower end with D from above, upper end with D from below | `zone.enclosure` takes the interval of D | `test_enclosure`, `test_ends_of_the_enclosure_are_attained` | `test_sides`: the two ends of D exchanged |
 | out | (Z27) rounded outwards | by design: `zone.down`, `zone.up` | `test_enclosure` | row up |
-| once | **+** each orbit exactly once in the mean, none missing, the SAME weights in l, ubar, alpha, F, rho~ | `check.mean`: one loop over the orbits of `Grid`; `check.read_row` compares k | `test_weights_enter_every_mean` | `test_forged_results`: a result missing; one twice; two exchanged |
-| bound | **+** a result of another certificate, rho or code version is not used | `check.Log`: the key and a seal in every line; such lines are counted, reported and computed again | `test_log` | `test_log`: another key; one number changed. `test_key_binds_what_was_read` |
+| once | **+** each orbit exactly once in the mean, none missing, the SAME weights in l, ubar, alpha, F, rho~ | `check.mean`: one loop over the orbits of `Grid`; `check.read_row` compares k, with the types of the numbers | `test_weights_enter_every_mean` | `test_forged_results`: a result missing; one twice; two exchanged; k with `true` for 1 |
+| bound | **+** a result of another certificate, rho or code version is not used, nor a line whose task, result, time or memory has another type | `check.Log`: the key and a seal in every line; such lines are counted, reported and computed again | `test_log` | `test_log`: another key; one number changed. `test_key_binds_what_was_read`. `test_log_rows_of_other_types_are_not_used` |
+| fresh | **+** PROVEN only if this run computed every pair and every k-point. With results from a log the interval is given as UNKNOWN, with their number, and the exit code is 1. `--only` gives UNKNOWN and 1; a task named twice, or in two spellings, is one task | `check.main` | `test_toy_end_to_end`, `test_the_origin_of_the_results_is_printed` | `test_an_energy_from_a_log_is_not_called_proven`: every k-point changed and sealed again. `test_a_task_named_twice_is_one_task` |
 | log | **+** one result per task: two lines with the right key and seal and different results for one task give no enclosure, whatever their order. The file is not changed and the lock is released. The same result twice is accepted | `check.Log.keep`, called when a log is read and before a line is written; `check.work` passes a refusal in a thread on to `main` and ends the processes | `test_no_contradiction` | `test_contradicting_log`: the second line first, in the middle, next to the true one, last. `test_contradiction_in_add`. `test_contradiction_in_a_thread`. `test_contradicting_log_on_the_command_line` |
 | order | **+** N min(−b) ≤ l ≤ ubar ≤ N U, 0 ≤ F ≤ 100, \|rho~\| ≤ 2N, 0 at the forced zeros, for the numbers read back | `check.read_row` | `test_toy_end_to_end` | `test_forged_results`: l > ubar; l = −1000; ubar > N U; F < 0; F > 100; rho~ > 2N; rho~ ≠ 0 at a forced zero |
 
@@ -157,7 +158,8 @@ The directions and what belongs to them:
 | Tag | Condition | Function | Forgery |
 |---|---|---|---|
 | hash | the hash is that of the bytes compiled, for every module of ours that runs. `rhf1k/estimate3d.py`, which an untrusted estimate loads and the solver never calls, is replaced by an empty module | `load.Loader` | `test_loader`: a file changed after reading; a module not in the list. `test_key_binds_what_was_read` |
-| cert | unknown, missing, mistyped, doubled fields refused; numbers are exact strings | `check.Certificate` | `test_forged_certificate` |
+| cert | unknown, missing, mistyped, doubled fields refused; numbers are exact strings. Also in a result read back | `check.Certificate`, `check.read_row` | `test_forged_certificate`, `test_forged_results`, `test_an_empty_result_in_the_log` |
+| – | a name from outside (file, argument, pair, message of a worker) is printed with everything unprintable escaped, so it cannot begin a line | `check.shown` | `test_names_from_outside_are_escaped`, `test_arguments_are_escaped`, `test_names_in_the_certificate_are_escaped`, `test_answers_of_a_worker_are_escaped` |
 | – | the log: one writer, torn last line cut, not taken over without `--resume`, doubled names not accepted. The messages have no tag of a condition: "use --resume", "in use by another run" | `check.Log` | `test_log` |
 
 ## Not enforced
@@ -174,8 +176,8 @@ No code tests the following. Whoever uses a result has to accept them or check t
    hcp tail uses the covering radius √5/2, which is larger than that of the lattice, so the bound holds.
 4. **A forged log.** The seal finds damage and mixed runs. It does not stop someone who computes it again: numbers read back
    are tested for range and order, not proven a second time. A false line beside the true one is refused (row "log"), a false line
-   alone is not seen. A result is as good as the run that wrote its log. The checker
-   prints this assumption, and before the verdict how many pairs and k-points it took from an existing log.
+   alone is not seen. So an interval with results from a log is not called PROVEN: the checker prints it as UNKNOWN, with the number of
+   those results, and says that it rests on the log too (row "fresh"). It still does not find the forgery.
 5. **Python, numpy, python-flint and the machine.** Their version numbers are in the key, their code is not. Our int64 sums
    are tested against overflow, the arithmetic itself is trusted.
 6. **The claim for c_w, before the full run.** It is a guess until every orbit is done. One orbit above it makes the whole

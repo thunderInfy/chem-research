@@ -3,9 +3,11 @@
     uv run python experiments/rhfnband/check.py CERTIFICATE --rho RHO --log LOG [--resume] [--jobs 2] [--only k:0 pair:box ...]
 
 Everything in the certificate is in scaled units (energies in u, wave vectors in sqrt(u)), in exact numbers. The conditions and where
-each is enforced: conditions.md. A failed condition gives UNKNOWN with its tag. `--only` runs a part and never prints an energy.
+each is enforced: conditions.md. A failed condition gives UNKNOWN with its tag. `--only` runs a part, never prints an energy and ends with UNKNOWN.
+`--resume` takes over the results in the log. An enclosure for which one was used rests on the log too and is not called proven.
 
-Exit codes: 0 proven, 1 not, also for a file that is missing or malformed, 2 usage, 3 internal error, here or in a worker process: nothing proven.
+Exit codes: 0 proven: an enclosure, every pair (a, b) and every k-point computed in this run; 1 not: no enclosure, also with --only and for a file
+that is missing or malformed, or an enclosure with results from the log; 2 usage; 3 internal error, here or in a worker process: nothing proven.
 """
 import os
 import sys
@@ -63,8 +65,25 @@ ASSUMES = """What is assumed, not proven:
   - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
   - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
   - the theorem (Z27) of notes/nband-zone.md, numpy's integer arithmetic, python-flint, Python;
-  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+  - with --resume: every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs,
+    not a forgery; so an enclosure with such results is given as UNKNOWN.
 This is a model. It is not the energy of the real crystal."""
+
+
+def shown(text):
+    """Text that may hold something from outside (a file name, an argument, a name in the certificate), in one line: what cannot be printed is
+    escaped as in Python."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in str(text))
+
+
+def same(x, y):
+    """Equal as JSON, with the types: in Python True == 1."""
+    return json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True)
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        super().error(shown(message))
 
 
 # --- strict reading ----------------------------------------------------------------------------------------------------------------------
@@ -313,7 +332,7 @@ def one_k(model, cert, index, cutoff, clock):
 def read_row(row, cert, cutoff, index):
     """Every number that comes back from the log, in its range."""
     fields(row, "result", "n l ubar F rho c strip")
-    need(row["n"] == list(cert.orbits[index][0]), "once", f"the result number {index} is for another k")
+    need(same(row["n"], list(cert.orbits[index][0])), "once", f"the result number {index} is for another k")
     l, ubar, F = (number(row[x], x) for x in ("l", "ubar", "F"))
     floor = -max(p.b for p in cert.pairs.values())
     need(cert.N * floor <= l <= ubar <= cert.N * cert.U, "order", f"N min(-b) <= l <= ubar <= N U fails at k {index}")
@@ -327,6 +346,8 @@ def read_row(row, cert, cutoff, index):
     for name, s in row["strip"].items():
         fields(s, "strip", "near far pair sigma omega")
         need(0 <= number(s["near"], "near") < 1 and 0 <= number(s["far"], "far") < 1, "C7-h", f"the strip of {name} fails at k {index}")
+        need(type(s["pair"]) is str and s["pair"] in cert.pairs, "cert", f"the strip of {name} at k {index} names no pair of the certificate")
+        number(s["sigma"], "sigma"), number(s["omega"], "omega")
     return l, ubar, F, values
 
 
@@ -364,6 +385,10 @@ def result(model, cert, cutoff, pairs, rows):
 
 # --- the log --------------------------------------------------------------------------------------------------------------------------------------
 
+def is_task(x):
+    return type(x) is list and len(x) == 2 and (x[0] == "pair" and type(x[1]) is str or x[0] == "k" and type(x[1]) is int)
+
+
 def seal(line):
     return hashlib.sha256(json.dumps(line, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -378,17 +403,18 @@ class Log:
             fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             self.file.close()
-            raise SystemExit(f"{path} is in use by another run") from None
+            raise SystemExit(f"{shown(path)} is in use by another run") from None
         self.file.seek(0)
         data = self.file.read()
         if data and not resume:
             self.file.close()
-            raise SystemExit(f"(log) {path} is not empty: use --resume to take over its results, or give a new file")
+            raise SystemExit(f"(log) {shown(path)} is not empty: use --resume to take over its results, or give a new file")
         end = data.rfind(b"\n") + 1
         for raw in data[:end].splitlines():
             try:
                 line = read_json(raw)
                 good = line.pop("seal") == seal(line) and line["key"] == key and set(line) == {"key", "task", "out", "cpu_ms", "memory_mb"}
+                good = good and is_task(line["task"]) and type(line["out"]) is dict and type(line["cpu_ms"]) is type(line["memory_mb"]) is int
             except (NotProven, KeyError, TypeError, AttributeError):
                 good = False
             if good:
@@ -401,7 +427,7 @@ class Log:
         """One result per task. The same result again is accepted (time and memory may differ), another one is not."""
         task = json.dumps(line["task"])
         old = self.done.setdefault(task, line)
-        if json.dumps(old["out"], sort_keys=True) != json.dumps(line["out"], sort_keys=True):
+        if not same(old["out"], line["out"]):
             self.file.close()                                                 # nothing can be written after a refusal
             raise NotProven(f"(log) {self.path}: two different results for the task {task}, both with the right key and checksum. At least one "
                             "is wrong and nothing here tells which, so no result of this log is used. Start again with a new log")
@@ -415,7 +441,7 @@ class Log:
 
     def get(self, task):
         line = self.done.get(json.dumps(task))
-        return line and line["out"]
+        return None if line is None else line["out"]
 
 
 # --- running ---------------------------------------------------------------------------------------------------------------------------------------
@@ -489,8 +515,8 @@ def work(args, key, log, tasks, say):
 
     def serve(p):
         first = p.stdout.readline()
-        same = first == json.dumps({"key": key}) + "\n"
-        while same and not broken:
+        known = first == json.dumps({"key": key}) + "\n"
+        while known and not broken:
             try:
                 task = todo.get_nowait()
             except queue.Empty:
@@ -505,17 +531,17 @@ def work(args, key, log, tasks, say):
                 if broken:                                                    # nothing counts any more
                     break
                 if "crashed" in x:
-                    crashed.append(f"{task}: {x['crashed']}")
-                    say(f"{task}: internal error, {x['crashed']}")
+                    crashed.append(f"{task}: {shown(x['crashed'])}")
+                    say(f"{task}: internal error, {shown(x['crashed'])}")
                 elif "failed" in x:
                     failed.append((task, x["failed"]))
-                    say(f"{task}: UNKNOWN, {x['failed']}")
+                    say(f"{task}: UNKNOWN, {shown(x['failed'])}")
                 else:
                     log.add(task, x["out"], float(x["cpu"]), x["memory"])
                     say(f"{task}: proven, {x['cpu']} CPU s, {x['memory']} MB, {x['clock']}")
             if not raw:
                 break
-        if not same:
+        if not known:
             changed = first.startswith('{"key": ') or p.wait() == 1           # 1: it could not read the certificate or rho, which this process could
             with lock:
                 if changed:
@@ -544,13 +570,13 @@ def decimal(x, up):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = Parser(description=__doc__.splitlines()[0])
     parser.add_argument("certificate")
     parser.add_argument("--rho", required=True)
     parser.add_argument("--log")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
-    parser.add_argument("--only", nargs="+", help="k:INDEX or pair:NAME; no energy is printed")
+    parser.add_argument("--only", nargs="+", help="k:INDEX or pair:NAME; no energy is printed, the verdict is UNKNOWN")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     say = lambda text: print(text, flush=True)
@@ -560,14 +586,15 @@ def main(argv=None):
             return worker(job)
         if not args.log:
             parser.error("--log is required")
-        tasks = job.cert.tasks()
+        tasks, each = job.cert.tasks(), "(one for each pair (a, b) and each k-point)"
+        everything = len(tasks)
         if args.only:
             try:
                 chosen = [[a, int(b) if a == "k" else b] for a, b in (x.split(":", 1) for x in args.only)]
             except ValueError:
                 chosen = [None]
             need(all(x in tasks for x in chosen), "cert", "--only: no such task")
-            tasks = chosen
+            tasks = [x for x in tasks if x in chosen]                         # each once, however often and in whatever spelling it was named
         say(f"What is computed:\n{job.model.about}")
         say(f"  - unit of the scaled numbers: u = {float(job.model.unit.mid()):.10g} Ry (rounded);")
         say("  - versions, part of the key: " + ", ".join(f"{name} {x}" for name, x in LOADER.versions.items()) + ".")
@@ -578,20 +605,24 @@ def main(argv=None):
             say(f"{log.unused} lines of the log are of another certificate, rho or code, or damaged: not used")
         old = {kind: sum(x[0] == kind and log.get(x) is not None for x in tasks) for kind in ("pair", "k")}
         failed = work(args, job.key, log, tasks, say)
-        if failed or args.only:
-            say(f"UNKNOWN: {len(failed)} of {len(tasks)} failed" if failed else f"{len(tasks)} parts proven. Only a part was asked for: no enclosure")
-            return 1 if failed else 0
+        reused = old["pair"] + old["k"]
+        if failed:
+            say(f"UNKNOWN: {len(failed)} of {len(tasks)} failed")
+            return 1
+        if args.only:
+            say(f"UNKNOWN: only {len(tasks)} of {everything} results {each} was asked for ({len(tasks) - reused} computed in this run, {reused} taken from the log): no enclosure")
+            return 1
         rows = [log.get(["k", i]) for i in range(len(job.cert.orbits))]
-        need(all(rows), "once", "a result is missing in the log")
+        need(all(x is not None for x in rows), "once", "a result is missing in the log")
         done = {name: log.get(["pair", name]) for name in job.cert.pairs if log.get(["pair", name]) is not None}
         out = result(job.model, job.cert, job.cutoff, done, rows)
     except NotProven as e:
-        say(f"UNKNOWN: {e}")
+        say(f"UNKNOWN: {shown(e)}")
         return 1
     except OSError as e:
         if e.filename is None or Path(e.filename) not in map(Path, filter(None, (args.certificate, args.rho, args.log))):
             raise
-        print(f"{e.filename}: {e.strerror}", file=sys.stderr)
+        print(f"{shown(e.filename)}: {e.strerror}", file=sys.stderr)
         return 1
     say("Parts of the sum, for information only. These are approximate values, rounded to nearest: they are NOT bounds.")
     for name, x in out.items():
@@ -599,6 +630,12 @@ def main(argv=None):
             say(f"  {name:6s} {float(x):+.10e}  (scaled, approximate, NOT a bound)")
     say(f"from an existing log, not computed again: {old['pair']} pairs, {old['k']} k-points")
     say(f"computed in this run: {len(job.cert.pairs) - old['pair']} pairs, {len(rows) - old['k']} k-points")
-    say(f"PROVEN, given the assumptions above: {decimal(out['low_ry'], up=False)} <= E <= {decimal(out['high_ry'], up=True)} Ry per cell")
+    found = f"{decimal(out['low_ry'], up=False)} <= E <= {decimal(out['high_ry'], up=True)} Ry per cell"
+    if reused:
+        say(f"the enclosure below exactly: [{out['low_ry']}, {out['high_ry']}]")
+        say(f"UNKNOWN: {reused} of {everything} results {each} were taken from the log, not computed in this run. Given the assumptions above {found}, "
+            "but this rests on the log too: a changed result with a new checksum is not found")
+        return 1
+    say(f"PROVEN, given the assumptions above: {found}")
     say(f"  exactly: [{out['low_ry']}, {out['high_ry']}]")
     return 0
