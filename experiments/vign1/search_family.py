@@ -6,7 +6,9 @@
 search.py encloses J over a box of one relative size, the same for the whole run and with 1 K for T. The bounds of a family are much
 wider and grow by orders of magnitude on the way, so here the box follows them: on every subinterval it is made MARGIN times the
 bounds that came out of the last try, until the bounds stay inside. There the proof fails if delta is too large: a wider box gives
-wider bounds, and the tries do not end. The steps are much shorter than in search.py, since what a step loses multiplies the width."""
+wider bounds, and the tries do not end. The steps are much shorter than in search.py, since what a step loses multiplies the width.
+
+The polynomials go on for `beyond` K after T0 + rise: with a wide family b lies well after the delay of the printed mechanism."""
 import argparse
 import json
 import math
@@ -26,7 +28,7 @@ from check import GUARD, ball, dyadic, reactor_of, shifted, subinterval  # noqa:
 from check_frame import euler  # noqa: E402
 from check_family import FamilyModel, size_of_family  # noqa: E402
 
-SETTINGS = dict(tolerance=1e-12, degree=16, bits=70, order=8, growth_step=0.025, kelvin_step=2.0)
+SETTINGS = dict(tolerance=1e-12, degree=16, bits=70, order=8, growth_step=0.025, kelvin_step=2.0, beyond=30.0)
 MARGIN, TRIES = 1.05, 25
 
 
@@ -37,7 +39,8 @@ class Search:
         self.problem, self.settings = problem, {**SETTINGS, **settings}
         self.model = FamilyModel(reactor_of(problem, *files))
         self.target = ball(Fraction(problem["t0"]) + Fraction(problem["rise"]))
-        self.chain = chain or search.solution(self.model, self.target, *(self.settings[k] for k in ("tolerance", "degree", "bits")))
+        end = self.target + arb(self.settings["beyond"])
+        self.chain = chain or search.solution(self.model, end, *(self.settings[k] for k in ("tolerance", "degree", "bits")))
         self.parts = list(self._parts())
 
     def _parts(self):
@@ -66,6 +69,7 @@ class Search:
         """The certificate, and the largest bound of a concentration relative to it on the way. delta: a decimal string."""
         number = float(size_of_family(dict(delta=delta)))
         w, worst, pieces = np.zeros(len(self.model.start)), 0.0, []
+        now, low = 0, None
         for piece, (h, unit, jump, size, rows) in zip(self.chain, self.parts):
             w, out = w + jump, []
             for values, defect in rows:
@@ -88,8 +92,37 @@ class Search:
                 out.append([[math.ceil(v) + 1 for v in side * size / unit] for side in (left, right)])
                 w = np.array(out[-1][1], dtype=float) * unit
             pieces.append({**piece, "w": out})
-        a, b = search.interval(pieces, self.target)
-        return dict(problem=self.problem, tick=search.TICK, order=self.settings["order"], delta=delta, a=a, b=b, pieces=pieces), worst
+            low, high = self._ends(piece, out, now, low)
+            now += piece["length"]
+            if high is not None:
+                break
+        require(high is not None, "the polynomials end before b: more kelvin beyond are needed")
+        return dict(problem=self.problem, tick=search.TICK, order=self.settings["order"], delta=delta, a=low, b=high, pieces=pieces), worst
+
+    def _ends(self, piece, bounds, now, a):
+        """a, if it is known by now, and b, if this piece reaches it: where the checker can tell that T + w is still below the target,
+        and that T - w is above it."""
+        p, length = arb_poly([dyadic(c, piece["e"][0]) for c in piece["p"][0]]), piece["length"]
+        for j, pair in enumerate(bounds):
+            w = dyadic(max(pair[0][0], pair[1][0]), piece["e"][0] + GUARD) * (1 + arb(1e-9))
+            begin, end = j * length // len(bounds), (j + 1) * length // len(bounds)
+            if a is None and not at(p, end, length) + w < self.target:
+                a = now + first(lambda t: not at(p, t, length) + w < self.target, begin, end) - 1
+            if at(p, end, length) - w > self.target:
+                return a, now + first(lambda t: bool(at(p, t, length) - w > self.target), begin, end)
+        return a, None
+
+
+def at(p, tick, length):
+    return p(ball(Fraction(tick, length)))
+
+
+def first(holds, low, high):
+    """The smallest integer above low where it holds, if it holds from some point on and at high."""
+    while high - low > 1:
+        middle = (low + high) // 2
+        low, high = (low, middle) if holds(middle) else (middle, high)
+    return high
 
 
 def main():
