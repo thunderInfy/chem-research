@@ -440,7 +440,7 @@ Therefore |x − p| ≤ w for every θ as long as the solution exists. The boxes
 **In the records**
 
 - **G5. Methane intervals** [open]. No output of a checker run on methane is on main. K4b and K4c are pinned as text in a test and in a note. The certificates (23365319 and 21479720 bytes) are not in the repository, only their SHA-256. The exact fractions of the ends are printed for 10 atm and not for 1 atm.
-- **G6. Family intervals** [open]. The certificates of K5 are not in the repository, and no test compares the table in the note with a run. Only δ = 1e-6 has a second record, the text of a reading.
+- **G6. Family intervals** [open]. The certificates of K5 are not in the repository, and no test compares the table in the note with a run. Only δ = 1e-6 has a second record, the text of a reading. For this note we made the certificates for δ = 1e-10, 1e-8, 1e-6 and 4e-6 again on 31 December 2026 with the programs of that day: each was VERIFIED, with the SHA-256 that the table in `ignition-family.md` gives. That run is not pinned either.
 - **G7. Certificates of K1 to K3** [open]. They are not in the repository. The records are summaries of runs; `tools/recheck.py` makes the certificates again and compares.
 - **G8. The lower end 196** [stated here]. It comes from the search within the digits and from a prototype checker. The search for the values as printed gave 191. The step from one to the other is right (a set that is admissible as printed is admissible within the digits), but the record shows only the result.
 
