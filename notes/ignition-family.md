@@ -1,0 +1,143 @@
+# One ignition interval for a family of mechanisms
+
+[validated-ignition.md](validated-ignition.md) proves an interval for one mechanism, read digit by digit. For methane its relative width is 2.8e-22, and a change of all rates by 1e-20 moves the delay by many
+such widths. So that statement hangs on the last digit of every convention. Here we want one interval [a, b] that holds for every mechanism whose rates lie within a factor of 1 ± δ of the printed ones.
+
+Labels: **[proven]** by the argument written here, **[enclosed]** by a checker in ball arithmetic, **[floats]** measured in floating point and not a proof, **[guess]**.
+
+This note uses the words of section 2 of [validated-ignition.md](validated-ignition.md) and the formulas of part 1 of [ignition-model.md](ignition-model.md). There d is the defect of the polynomials. The size of the family is therefore called δ here, not d.
+
+## 1. The statement
+
+Number the *directions* r of the mechanism: each reaction line has a forward one and, unless it is irreversible, a backward one. A line marked DUPLICATE is a reaction of its own. Let Q_r(x) be the rate of direction r alone, in mol/(cm3 s),
+so that q = Q_forward − Q_backward for a line, and let ν_kr be the net change of species k in direction r (for a backward direction the negative of that of the line). For constants θ = (θ_r) let f_θ be the vector field of
+[ignition-model.md](ignition-model.md), section 1.6, with
+
+    omega_k = SUM_r θ_r ν_kr Q_r        in place of        omega_k = SUM_r ν_kr Q_r.
+
+In a direction without REV line, Q_backward is computed from the printed k_f, as k_f/Kc, and gets its own factor. So θ_forward ≠ θ_backward is allowed, and such a member has another equilibrium constant than the thermo data give.
+
+> **Claim.** Let 0 ≤ δ < 1. For every choice of constants θ_r in [1 − δ, 1 + δ], one per direction, the solution of x' = f_θ(x) with the initial state of the certificate exists up to b, has T < T0 + rise on [0, a] and T > T0 + rise at b.
+> So its first time at T0 + rise lies in [a, b], with the same a and b for all θ.
+
+It follows from conditions on a certificate (section 4) that contain δ. With δ = 0 they are the old ones.
+
+## 2. Elements and energy stay exact **[proven]**
+
+The reduced system takes the base species from the element sums and from U0. That has to stay right for every θ.
+
+*The full system.* All species and T, with dc_k/dt = SUM_r θ_r ν_kr Q_r =: omega_k and dT/dt = − SUM_k u_k omega_k / SUM_k cv_k c_k (u and cv over R).
+
+- *Elements.* The code checks SUM_k n_ek ν_kr = 0 for each line and each element e in rational numbers. A direction has ν of its line or its negative, so the same holds for each direction. Then SUM_k n_ek omega_k = SUM_r θ_r Q_r SUM_k n_ek ν_kr = 0
+  for any numbers θ_r.
+- *Energy.* d/dt SUM_k u_k(T) c_k = SUM_k u_k omega_k + (SUM_k cv_k c_k) dT/dt = 0 by the equation for T. This holds for any omega.
+- *Initial values.* c(0), T0 and so U0 and the element sums do not depend on θ.
+
+So a solution of the full system satisfies the same linear equations as for θ = 1, with the same numbers: amount_b, share_bj, N_b and U0 do not contain a rate. The base concentrations are the same functions of x, and the free part solves x' = f_θ(x).
+
+*Conversely*, let x solve x' = f_θ(x) and define the base concentrations by these equations. Differentiate them: SUM_k n_ek dc_k/dt = 0 and SUM_k u_k dc_k/dt + (SUM_k cv_k c_k) dT/dt = 0. By the two points above the omega_k satisfy the same equations, and
+dc_k/dt = omega_k for the free species. So the differences dc_b/dt − omega_b solve the homogeneous linear system of the base, which has only the solution 0 if the element matrix of b_1, …, b_(m−1) is regular and SUM_b N_b u_b(T) ≠ 0.
+Both are conditions on T and the thermo data, not on θ. They are checked already: the second on the whole tube. Every member is thus the reduced system in the same variables. ∎
+
+## 3. How far a member is from the printed mechanism **[proven]**
+
+The base concentrations at a point x do not depend on θ, so neither does Q_r(x). Hence, at every x at which f is defined,
+
+    f_θ(x) − f(x) = SUM_r (θ_r − 1) F_r(x) Q_r(x),
+
+    (F_r)_k = ν_kr   for a free species k,        (F_r)_T = − SUM_k u_k(T) ν_kr / SUM_k cv_k(T) c_k.
+
+In F_T the upper sum runs over all active species, base included. Let K be a set of points x, and let G_i be a number with
+
+    G_i ≥ SUM_r |(F_r)_i(x)| |Q_r(x)|        for all x in K.                                  (1)
+
+Then **|f_θ(x) − f(x)|_i ≤ δ G_i for all x in K and all θ in the family.** The sum has one term per direction. So these are gross rates: near partial equilibrium the forward and backward terms of a line nearly cancel in f, and they add in G. That is needed, since
+θ_forward = 1 + δ, θ_backward = 1 − δ is a member. For one x and one i the bound is reached, by θ_r − 1 = ± δ with the signs of the terms. One choice of θ does not in general reach it for all i and all times.
+
+Nothing here uses the sign of a concentration. The tube around a radical that starts at 0 contains negative values, where Q_r may be negative; therefore |Q_r|.
+
+## 4. The two certificates with δ **[proven]**
+
+**f_θ is as smooth as f.** The checkers show that every Q_r is defined and bounded on the tube: T > 0, falloff [M] > 0, Fcent > 0 and denominators that are not zero. There each Q_r, 1/SUM cv_k c_k and the base concentrations are analytic in x, so f_θ is too.
+x' = f_θ(x) is autonomous, with a unique solution as long as x is in the tube.
+
+**Component-wise certificate** (`check.py`). Conditions 1 and 2 stay as they are, with (1) on the box |x − p| ≤ w as an addition to 2. Condition 3 becomes
+
+    3_δ.   w_i' > J_ii w_i + SUM_(j≠i) |J_ij| w_j + |d_i| + δ G_i.
+
+J is the Jacobian of the printed f, not of f_θ, and d = p' − f(p) also belongs to the printed f.
+
+> **Then |x_i − p_i| ≤ w_i for the solution x of every member, up to the end of the last piece, and it exists that long.**
+
+*Proof.* Fix θ, let x solve x' = f_θ(x), x(0) as given, and e = x − p. While x is in the box,
+
+    e' = f_θ(x) − p' = [f(x) − f(p)] − d + [f_θ(x) − f(x)] = A e − d + h,        |h_i| ≤ δ G_i,
+
+where A is the mean of J over the segment from p to x. The segment is in the box, so the entries of A lie in the enclosures of J. The last bracket is taken at x, which is in the box, so section 3 applies. At a time with |e_i| = w_i for some i and |e_j| ≤ w_j for all j, w_i > 0 gives
+
+    |e_i|' ≤ J_ii |e_i| + SUM_(j≠i) |J_ij| |e_j| + |d_i| + |h_i| < w_i'.
+
+From here the proof of section 2 of [validated-ignition.md](validated-ignition.md) goes through word for word: just after a start with |e_i| = w_i the difference |e_i| − w_i is negative, it cannot return to 0 from below, joints are covered by 1, and on the compact boxes f_θ is smooth, so the solution continues.
+At t = 0 all members start in x(0), so 1 is unchanged. The conditions contain δ and G but not θ; therefore one certificate serves all members. ∎
+
+*Checked at the ends.* On a subinterval G is one number, so the right side of 3_δ is still linear in t.
+
+**Certificate in a moving frame** (`check_frame.py`). Everything stays, except that (1) is required on the tube |x_i − p_i| ≤ ρ_i of each part and that
+
+    g ≥ |P⁻¹| S⁻¹ (|d| + δ G)        in place of        g ≥ |P⁻¹| S⁻¹ |d|.
+
+*Proof.* With e = S P z and e' = A e − d + h as above,
+
+    z' = P⁻¹ (S⁻¹ A S P − P') z − P⁻¹ S⁻¹ (d − h),        |P⁻¹ S⁻¹ (d − h)| ≤ |P⁻¹| S⁻¹ (|d| + δ G) ≤ g.
+
+M bounds the same matrix as before, since A is again a mean of the Jacobian of the printed f. The comparison for z holds as before as long as x is in the tube. x is strictly inside at the start of each part, and a first time with |x_i − p_i| = ρ_i contradicts condition 6. ∎
+
+**The event.** For every member T ≤ p_T + w_T < T0 + rise on [0, a] and T ≥ p_T − w_T > T0 + rise at b (in the frame with the bound S_T SUM_j |P_Tj| w_j in place of w_T). T is continuous, so the first time at T0 + rise is in (a, b). To first order
+
+    b − a ≈ 2 w_T / T'        at the crossing,
+
+and w_T contains the part made by δ G, which is proportional to δ while δ is small. a and b are exact numbers in the certificate; the estimate is no part of the proof.
+
+**Remark, not proven and not claimed: factors that are not constant.** Of θ the proof uses only |θ_r − 1| ≤ δ at the current point, the conservation laws, which hold for any numbers θ_r, and existence and uniqueness of the solution. So we expect the same bound for factors that are smooth
+functions of x, or continuous functions of t. We have not written that proof out, and the claim is for constants. Section 5 shows why this matters.
+
+## 5. What δ covers
+
+**Covered.** A constant factor within 1 ± δ on a rate: a changed pre-exponential factor A of a line, or of its REV line, with any combination over the lines. For a reaction without REV line, a factor on A of the forward direction acts on both directions
+(k_b = k_f/Kc). It is the member θ_forward = θ_backward. For falloff a common factor on both k_inf and k_0 is such a factor, since Pr does not change.
+
+**Not covered: changes whose factor depends on T or on the concentrations.** These are not constants, so they fall under the unproven remark at most:
+
+- an activation energy or an exponent n: the factor is exp(−ΔE/(RT)), or T^Δn;
+- a third-body efficiency, or only one of k_inf and k_0 of a falloff reaction: the factor depends on the mixture;
+- the thermo data: they act on Kc, on the heat release and on cv. The last two are not rate factors at all.
+
+**The gas constant.** R = 8.314462618 instead of 8.31446261815324 is a relative change of ε = −1.8e-11. In our formulas it acts in three places:
+
+| Place | Effect | A rate factor? |
+|---|---|---|
+| E cal/(R T) in k | factor 1 + ε E/(RT) on k; with E/(RT) in the tens this is several 1e-10 | yes, but it depends on T |
+| (P0/(R T))^dn in Kc | factor 1 − ε dn on Kc, about 2e-11 for each change of the mole number by 1 | yes, constant |
+| c(0) = p/(R T0) | factor 1 − ε on all initial concentrations, inert ones too | no, but see below |
+
+The equation for T is not in the table. It contains u_k/R and cv_k/R, which the NASA coefficients give directly, so R cancels there. (Our plan for this work listed the energy equation as a fourth place. For this reactor that is wrong.)
+
+*The initial concentrations.* In the reduced variables this change is no addition to w(0): the free species start at 0 and T at T0, whatever R is. It changes amount_b, the inert amounts and U0, hence f itself. There is a cleaner way to see it. Put c = λ c̃ with λ = 1 − ε. Then c̃ has the old initial
+values, the equation for T does not change (its numerator and denominator both get λ), and dc̃_k/dt = SUM_r ν_kr Q_r(λ c̃)/λ. For a direction without falloff, Q_r is homogeneous in c of a degree m_r (the number of colliding molecules, M included), so this is the constant factor λ^(m_r − 1), at most
+2 · 1.8e-11 away from 1 for m_r ≤ 3 **[proven]**. T(t) is the same in both. For a falloff direction the factor depends on [M] and T, because k_f does. So a change of p or R in c(0) alone is covered for a mechanism without falloff, and not for ours, which have falloff reactions.
+
+So a change of R is not covered by the claim, at any δ. If the remark of section 4 were proven, δ of some 1e-9 would cover it.
+
+**Not covered, and larger than any δ in this note:** these stay stated conventions.
+
+| Convention | Relative change |
+|---|---|
+| standard pressure 1 bar instead of 1 atm | 1.3e-2 on Kc for each change of the mole number by 1 |
+| R = 1.987 cal/(mol K) in E/(RT), instead of 1.98720… | 1.0e-4 · E/(RT) on k, so some 1e-3 |
+| 1 cal = 4.1868 J instead of 4.184 J | 6.7e-4 · E/(RT) on k, so some 1e-2 |
+
+And, as in validated-ignition.md: the uncertainty of measured rate coefficients is a matter of percents to factors.
+
+## 6. The guess before any run
+
+**[guess]**, written down before the first number: hydrogen at 1100 K closes at δ = 1e-10 with a relative width of [a, b] of 1e-6 to 1e-5. Methane closes only near δ = 1e-14, because the growth of its bound rises steeply once the tube is wider than about 1e-8.

@@ -28,6 +28,7 @@ about 1.5e4 there.
 
 These are statements about a model: a mechanism, its thermo data and an ideal reactor. They say nothing about how long real
 hydrogen or methane takes to ignite. The uncertainty of the rate coefficients is many orders of magnitude larger than these widths.
+One interval for all mechanisms with rates within a small factor of the printed ones: [ignition-family.md](ignition-family.md).
 
 Code: [experiments/vign1](../experiments/vign1/). Tests: [tests/test_vign1.py](../tests/test_vign1.py) and
 [tests/test_vign1_enclose.py](../tests/test_vign1_enclose.py), [tests/test_vign1_collocation.py](../tests/test_vign1_collocation.py),
