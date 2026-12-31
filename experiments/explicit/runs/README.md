@@ -18,7 +18,11 @@ The vectors and the logs are not in git, because of their size. We keep them. Th
 | density ρ\* | `experiments/rhfpsp/certificates/helium-40.json` | `experiments/rhfhcp/rho.json` |
 | CPU time, vectors + checker | 116 s + 371 s | 1346 s + 4929 s (search in two parts: orbits 0 to 31, 105 s; 32 to 335, 1241 s) |
 | peak memory, vectors, checker | 137 MB, 236 MB | 213 MB (orbits 32 to 335), 483 MB |
-| rows taken from an earlier log | none | none |
+| rows taken from an earlier log | none: 104 of 104 computed in the run | none: 336 of 336 computed in the run |
+| commit that made it | `c3eb1ed02fa0afc40bdfcd7874ada9140bfeeae5` | `afb2e5acfeab02b654057b67d4d8a2c5b82d4004` |
+
+**These files belong to an older version of the checker.** The two commits are on the branches of the runs, not on main. On main the same `check.py` and `bound.py`, byte for byte, are at `dbd005d`. `check.py` was repaired after that, in `fccfe8d`: what it says about a bound changed, not how the bound is computed.
+The key covers the source files, so the present version prints another key and other wording, and does not take rows of the old logs. We ran it again on the fcc vectors, with an empty log: the same bound as an exact fraction, and the same result for each orbit. hcp was not run again.
 
 Versions: Python 3.12.15, numpy 2.5.5, scipy 1.18.1 (only to find the vectors), python-flint 0.9.0. One process with `OMP_NUM_THREADS=1`.
 The commands, from the top of the repository:
@@ -30,6 +34,8 @@ The commands, from the top of the repository:
     # hcp-21-21-13, the same two steps
     uv run --locked python experiments/explicit/make.py hcp-helium 21 21 13 485 3/4 experiments/rhfhcp/rho.json cache/explicit/hcp-21-21-13
     uv run --locked python experiments/explicit/check.py cache/explicit/hcp-21-21-13/certificate.json --rho experiments/rhfhcp/rho.json --log cache/explicit/hcp-21-21-13.log --resume
+
+With an empty log `--resume` changes nothing. If the run is stopped and resumed, the present version ends with UNKNOWN and code 1, because the bound then rests on the log too. For PROVEN all orbits must be computed in one run.
 
 **To run it again.** The vectors come from a search in floats. On another machine their last bits, and so the hashes, may differ. `make.py` then writes another certificate, which is as good: the checker takes any integers, and the bound may differ in the last digits.
 The key in `output.txt` is a hash of the source files, the versions, the certificate and the density; with the commit in `provenance.txt` and the same certificate the key is the same.

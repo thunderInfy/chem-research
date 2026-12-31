@@ -21,7 +21,7 @@ out that one explicit state is enough. This note proves such a bound for N bands
 - The hours are put together from timed parts and guesses; no checker had been timed then. B rests on float strips at 68 k-points. Section 9 has the parts.
 
 Labels: **[proven]** the proof is complete here; **[tested]** by [`tests/test_explicit_state.py`](../tests/test_explicit_state.py); **[estimate]** floats that nothing certifies;
-**[plausible]** an argument with a named gap. **[certified]**, only in section 10: a bound printed by the checker, given what 10.3 lists. No second reader has seen this note.
+**[plausible]** an argument with a named gap. **[certified]**, only in section 10: a bound printed by the checker, given what 10.3 lists. A second model has read the proof of (8) and the checker; 10.3 says what that covers.
 
 ## 1. Setting
 
@@ -48,8 +48,8 @@ They may be any such matrices: whether they are good decides how large the bound
 *Order 0* is Y = 0, so P(δ) = XX' for all δ in the cell. In *order 1* the Y_j are approximate first-order correctors, Y_jb ≈ −2(H(k_0) − ε_b)⁻¹(1 − XX')D_j x_b.
 
 **Admissible [proven].** By (2) U'U = 1 + Q, and Q(δ) = (sum δ_jY_j)'(sum δ_jY_j) ≥ 0. So 1 + Q is invertible for every δ, and P(δ) is an orthogonal projector of rank exactly N. It is a rational function of δ, so measurable, with values
-on finitely many plane waves, so the kinetic energy is finite. No smallness of the cell and no gap is used. ∎ Vectors that do not fulfil (2) can be repaired: X → XΓ^{−1/2}, Y_j → (1 − XX')Y_jΓ^{−1/2} with Γ = X'X (this changes the state to another
-explicit one). A checker with integer vectors keeps Γ and uses (1 + Q) → Γ + Q; all formulas below hold with X, Y replaced by XΓ^{−1/2}, YΓ^{−1/2}.
+on finitely many plane waves, so the kinetic energy is finite. No smallness of the cell and no gap is used. ∎ Vectors that do not fulfil (2) can be repaired, if Γ = X'X is invertible: X̂ = XΓ^{−1/2}, Ŷ_j = (1 − X̂X̂')Y_jΓ^{−1/2}, where X̂X̂' = XΓ^{−1}X'
+(this changes the state to another explicit one). With XX' of the raw X instead, X'Ŷ_j = (1 − Γ)X'Y_jΓ^{−1/2}, in general not 0. All formulas below are for X̂ and Ŷ. The checker takes R with R'ΓR = 1 from a Cholesky factor in place of Γ^{−1/2}; that turns the N columns by a unitary matrix and changes no projector.
 
 **Translation.** γ_{k+K} for K ∈ Λ\* is γ_k with the waves renumbered. This defines the state on the whole of k-space, and the choice of the representative of a cell plays no role.
 
@@ -324,6 +324,10 @@ The lower end is that of the helium note, from another run; this run gives the u
 
 A finer grid could remove at most the last 11.6. The rest needs a better lower end.
 
+The check did all 104 orbits itself, in one run: it took no row from an earlier log (the output says 0).
+
+**Once more, with the repaired checker** (31 December 2026, commit `fccfe8d`, the same machine and the same vectors, an empty log). It computed all 104 orbits, 378 CPU s, and gives the same bound, not only in the digits above but as an exact fraction. The result of each orbit (level, second and fourth order, density) equals the old one exactly. The key is another one, because the source files are part of it. The stored output is still that of the first run.
+
 ### 10.2 hcp helium, 21×21×13, trial vectors to 700 Ry
 
     −2.81189987  ≤  E_inf  ≤  −2.81185459  Ry per cell,   width 4.528e-5 Ry.
@@ -347,13 +351,27 @@ The check did all 336 orbits itself, in one run: it took no row from an earlier 
 
 **What must be trusted:**
 
-1. the proofs of sections 1 to 4 (theorem 3), which no second reader has seen;
-2. the checker: [`check.py`](../experiments/explicit/check.py) and [`bound.py`](../experiments/explicit/bound.py), 691 lines, and the files of `rhfpsp` and `rhfnband` that they load. **Nobody else has read these two files yet.** Their tests ([`test_explicit_check.py`](../tests/test_explicit_check.py), [`test_explicit_bound.py`](../tests/test_explicit_bound.py)) are by the same author;
+1. the proofs of sections 1 to 4 (theorem 3), which a second model has read, see below;
+2. the checker: [`check.py`](../experiments/explicit/check.py) and [`bound.py`](../experiments/explicit/bound.py), 717 lines, and the files of `rhfpsp`, `rhfnband`, `rhfhcp` and `rhfblock` that they load. The second model read the version of 691 lines that made the two runs. The repairs made since then (below) have not been read by anybody else. The tests ([`test_explicit_check.py`](../tests/test_explicit_check.py), [`test_explicit_bound.py`](../tests/test_explicit_bound.py)) are by the same author;
 3. python-flint and FLINT, numpy's integer arithmetic, and Python;
-4. the logs, from which the final sum is taken: key and checksums find damage and mixed runs, not a forgery;
+4. for these two bounds, no log of an earlier run: all 104 and all 336 orbits were computed in the run that printed the bound. Since the repairs the program says PROVEN only in that case. With rows from a log it ends with UNKNOWN, gives their number and says that the bound rests on the log too: key and checksums find damage and mixed runs, not a forgery;
 5. for the two intervals also the lower ends, which come from other runs with other checkers. What those rest on is in the helium note and the band note.
 
 The search for the vectors is *not* on this list: the checker takes any integers with 4N columns, and poor ones only raise the bound.
+
+**The reading.** On 30 December 2026 a language model of another family (OpenAI gpt-6.3-astra, effort high) read the proof of (8) and the checker, once, in a clean room without a web search. It had only the files it was given: this note, `check.py`, `bound.py`, `make.py`, `crystal.py`, `zone.py` and `load.py` of `rhfnband`, the two test files, and the output of the fcc run.
+
+- *What it did.* It derived (8) again, followed each term into the code, added up the printed parts of the fcc output and got the printed bound, and counted the 104 orbits and their sizes. It wrote its own program for a model with two plane waves in one dimension; there (8) was above the energy from diagonalisation on every grid it tried. That program used floats.
+- *What it found.* No missing term, and no way to a false bound in a run that computes every orbit itself. With `--resume` and a log changed by hand, the program could print PROVEN for a false bound. There were smaller faults too: exit code 0 with `--only`, a file name printed raw, `true` taken for 1 in the file of ρ\*, a direct test on a state that is not the one bounded, and two slips in this note. All are repaired, each fault of the program and of the test with a test that failed before. Neither slip touched a number: the code makes Ŷ as in section 1 above, and the table in 10.1 had the right product but did not name the factor u.
+- *What it could not do.* It did not have the files with the potential, the atoms and the symmetry, and no python-flint or numpy. So it did not check those files, did not run the checker or its tests, and computed no helium. Its result was conditional on the scaling of κ, W, δ and τ in these files.
+- **A reading is not an independent derivation or implementation.** The reader had our proof and our code in front of it, and can miss what we missed. Nobody has written a second checker for (8).
+
+**The scaling, checked by us** [by reading, and tested in floats with formulas typed in again]. `rhfpsp/kpoint.py` (fcc) and `rhfhcp/kpoint.py` (hcp), with u = (2π/a)² Ry and Ω the volume of the cell:
+
+- κ = 8π/(Ωu) in Ry in both, since |G|² = u|n|²; for fcc it is written 8/(πa). Values: 0.344119 and 0.086030. The checker divides by u once more, for energies in units of u.
+- W is stored as integers times 2^−44, *already divided by u*: (V_G S_G + κρ_G/|n|²)/u. We compared one G of each symmetry class, where |V_G| > 1e-6 Ry: 665 and 2193 values agree to 4e-8 of V_G. For hcp this fixes |S_G| only as one of 0, 1, √3 and 2, not which. δ, the sum of the rounding errors of W, is therefore in units of u too: 6.4e-10 and 1.5e-9.
+- τ, the sum of |V_G| outside the cut, is in Ry: 1.100e-5 and 1.250e-6. The checker divides it by u, once.
+- So the sum (8) is in units of u, and one factor u at the end gives Ry. This is what the checker does.
 
 **Cost.** One process, `OMP_NUM_THREADS=1`, Python 3.12.15, numpy 2.5.5, python-flint 0.9.0.
 
@@ -371,7 +389,7 @@ The machine was shared with other work, and the time per orbit varies by up to a
 - The numbers are energies of a model (above), without the ion-ion energy and the G → 0 constant.
 - Only the upper ends are from here. In both intervals most of the width (78 and 92 %) is the distance of the older lower end from the energy.
 - The parts of the width are rounded floats that the checker prints for information. Certified is the sum, that is, the upper end.
-- Neither the proof, nor the program, nor the two runs have been checked by anybody else, and the runs have not been repeated on another machine.
+- Nobody has derived the bound independently or programmed it a second time. The hcp run has not been repeated. The fcc run has been, by us, on the same machine and from the same vectors (10.1). Neither has been repeated on another machine.
 
 ### 10.4 Per atom: fcc against hcp
 

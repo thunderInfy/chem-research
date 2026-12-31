@@ -53,6 +53,14 @@ def test_certificate_and_density_are_those_of_the_run(run):
     assert f"rho {hashlib.sha256((ROOT / run.rho).read_bytes()).hexdigest()}" in run.provenance
 
 
+def test_no_orbit_came_from_a_log_and_the_readme_names_the_commit(run):
+    n = len(run.rows)
+    assert f"\norbits from an existing log, not computed again: 0; computed in this run: {n}\n" in run.output
+    readme = (RUNS / "README.md").read_text()
+    assert f"none: {n} of {n} computed in the run" in readme
+    assert f"`{re.search(r'^commit ([0-9a-f]{40})$', run.provenance, re.M)[1]}`" in readme
+
+
 def test_one_row_for_each_orbit(run):
     orbits = run.certificate["orbits"]
     assert [(int(r["orbit"]), r["k_0 (steps of the grid)"], int(r["size"])) for r in run.rows] == [
