@@ -1,0 +1,7 @@
+for c in f h; do
+if test $c = f; then r=46; else r=92; fi
+python3 integ.py $c 12 10 9 $r
+python3 integ.py $c 12 10 9
+python3 integ.py $c 16 12 10
+python3 density.py $c
+done

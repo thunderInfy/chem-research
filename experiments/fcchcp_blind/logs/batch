@@ -1,0 +1,4 @@
+python3 he.py f 30 60 34 8 0 0 f2 f1 5e-7
+python3 he.py h 30 60 34 8 5 0 h2 h1 5e-7
+python3 he.py f 38 72 40 6 0 0 f3 f2 5e-7
+python3 he.py h 38 72 40 6 4 0 h3 h2 5e-7

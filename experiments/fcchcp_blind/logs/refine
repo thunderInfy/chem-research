@@ -1,0 +1,11 @@
+for c in f h; do
+z=0
+if test "$c" = h; then z=5; fi
+python3 he.py "$c" 30 60 34 8 "$z" 0 "${c}fine" "${c}2" 2.e-8
+done
+python3 - <<'PY'
+from est import *
+for c in 'fh':
+ for m,z in [(8,5),(10,6)]:
+  frozen(c,34,64,37,m,0 if c=='f' else z,0)
+PY

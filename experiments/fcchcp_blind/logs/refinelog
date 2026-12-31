@@ -1,0 +1,46 @@
+f 30.0 (np.int64(60), np.int64(60), np.int64(60)) 67096 29
+ 0    -1.4058217798107    -1.4058217797905   6.35e-06   141 1.73s
+ 1    -1.4058217868048    -1.4058217867780   7.32e-06   122 3.24s
+ 2    -1.4058217867925    -1.4058217867878   3.08e-06    58 4.18s
+ 3    -1.4058217867908    -1.4058217867888   1.98e-06    58 5.11s
+ 4    -1.4058217867895    -1.4058217867895   3.66e-07    58 6.07s
+ 5    -1.4058217867895    -1.4058217867895   1.35e-09    58 7.03s
+band range -0.3306424441406598 -0.08325507098429698 I -1.239151911922649 total -3.884125610634798
+h 30.0 (np.int64(60), np.int64(60), np.int64(100)) 134372 30
+ 0    -2.8118584186198    -2.8118584185738    9.6e-06   149 7.46s
+ 1    -2.8118584346941    -2.8118584346286   1.14e-05   130 14.02s
+ 2    -2.8118584346642    -2.8118584346519   4.95e-06    60 19.65s
+ 3    -2.8118584346594    -2.8118584346549   3.01e-06    60 25.90s
+ 4    -2.8118584346583    -2.8118584346555   2.34e-06    47 31.39s
+ 5    -2.8118584346585    -2.8118584346554   2.52e-06    30 35.85s
+ 6    -2.8118584346585    -2.8118584346554   2.49e-06     0 39.93s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.8916304509017377e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+ 7    -2.8118584346566    -2.8118584346564   7.14e-07    60 47.98s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.953759136674368e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+ 8    -2.8118584346566    -2.8118584346564   7.12e-07    30 50.65s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 2.6912580570715236e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+ 9    -2.8118584346566    -2.8118584346564   7.13e-07     0 52.50s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.640535105374912e-18.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+10    -2.8118584346569    -2.8118584346561   1.29e-06    84 57.36s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.755057739960706e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+11    -2.8118584346574    -2.8118584346557   1.88e-06    82 61.98s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 6.96105378764563e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+12    -2.8118584346570    -2.8118584346561   1.34e-06    59 65.87s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 5.460482698899096e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+13    -2.8118584346571    -2.8118584346559   1.52e-06    30 68.63s
+/work/he.py:123: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 4.803699771476089e-17.
+  M=np.array(F)@np.array(F).T; a=la.solve(M+np.eye(len(M))*1e-27,np.ones(len(F)))
+14    -2.8118584346586    -2.8118584346546   2.85e-06    60 72.52s
+15    -2.8118584346565    -2.8118584346565   7.29e-09    60 76.17s
+band range -0.33067455133001067 -0.08382286800095666 I -2.478205632830357 total -3.8841348501586026
+f 34 64 37 8 0 0 29 198 E -1.4058217874934 [-0.33064233] [-0.08325488] 2.85
+f 34 64 37 10 0 0 47 327 E -1.4058217867407 [-0.33064233] [-0.08383721] 4.31
+h 34 64 37 8 5 0 30 218 E -2.8118584360638 [-0.33067455 -0.22104236] [-0.10521605 -0.08382287] 13.38
+h 34 64 37 10 6 0 56 409 E -2.8118584375794 [-0.33067455 -0.25057187] [-0.10084784 -0.08452212] 25.36
