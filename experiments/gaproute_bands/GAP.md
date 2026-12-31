@@ -10,7 +10,8 @@ checker (`energy.py`, a separate program). Energies in Ry, k in units of u = 2π
 
 This is the statement that the energy checker assumes for argon, and hypothesis (H1ν) of the [general note](../../notes/gap-route-general.md) when
 ν + β ≤ β'; the proof is Lemma 7 there. **Not proved here:** that λ₄ < β', where the lowest empty level is, that the crystal has a gap, and any
-energy. In floats the highest occupied level is 0.510385 Ry and the lowest empty one 0.774305 Ry, at Γ, so in floats β' lies between them.
+energy. In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
+higher; that is no proof that the extrema are at Γ.
 
 | file | what |
 |---|---|
@@ -20,7 +21,8 @@ energy. In floats the highest occupied level is 0.510385 Ry and the lowest empty
 | `gap_cells.py` | the cells, in exact fractions |
 | `gap_floats.py` | float matrices with an error radius |
 | `gap_sample.py` | λ₅ at random k in plain floats; proves nothing |
-| `reading-gap.md` | a blind reading of the version before this one; its findings are [answered below](#the-reading-and-what-was-done) |
+| `reading-gap.md` | a blind reading of an older version; its findings are [answered below](#the-reading-and-what-was-done) |
+| `reading-gap-2.md` | a second blind reading, of the version just before this one; [answered below](#the-second-reading-and-what-was-done) |
 | `results/gap-m*.json` | records of the four runs of the table |
 | `../../tests/test_gaproute_gap.py` | tests |
 
@@ -30,36 +32,46 @@ energy. In floats the highest occupied level is 0.510385 Ry and the lowest empty
     uv run python experiments/gaproute_bands/gap_sample.py TRIAL.xz 12 2
     uv run pytest -q tests/test_gaproute_gap.py
 
-Every run computes all its cells; nothing is resumed, and no program reads a record. The last line is `PROVED`, `UNKNOWN` with the hypothesis
-that failed and its number, or `PART` if some cells were not asked for. (`--cells` with all indices is a complete run, and may end with `PROVED`.)
+Every run computes all its cells; nothing is resumed, and no program reads a record. The last line is `PROVED`, `UNKNOWN` with the reason (a
+hypothesis that was not verified, with its number where there is one, or a fault of the file), or `PART` if only some cells were asked for and all
+of these passed; if one of them fails, the line is `UNKNOWN`. (`--cells` with all indices is a complete run, and may end with `PROVED`.)
 A run that reaches a verdict ends with exit code 0 for `PROVED` and 1 for the other two. `--help` ends with 0 as well, and a crash has no verdict:
-read the last line, not the exit code alone. The programs set the number of BLAS threads to 1 before numpy is loaded.
+read the last line, not the exit code alone. `gap.py` asks for one BLAS thread, by environment variables set before it loads numpy; a library may
+ignore them, and the proof does not need them. Do not give the trial file as `--record`: the run is not affected, but the file is overwritten.
 
 ## Result
 
 | mesh | β' | cells, points | (1 + C₂/2)L | smallest margin ≥ | smallest c ≥ | CPU | peak memory | verdict | record |
 |---|---|---|---|---|---|---|---|---|---|
-| m = 2 | 0.642345 | 24, 18 | 0.0898 | 0.02004 | 9.62 | 127 s | 0.59 GB | PROVED | `results/gap-m2-0.642345.json` |
-| m = 2 | 0.662 | 24, 18 | 0.0898 | 0.00050 | 9.60 | 180 s | 0.54 GB | PROVED | `results/gap-m2-0.662.json` |
-| m = 3 | 0.642345 | 81, 40 | 0.0399 | 0.06994 | 8.88 | 432 s | 0.56 GB | PROVED | `results/gap-m3-0.642345.json` |
-| m = 3 | 0.71 | 81, 40 | 0.0399 | 0.00266 | 8.81 | 382 s | 0.56 GB | PROVED | `results/gap-m3-0.71.json` |
+| m = 2 | 0.642345 | 24, 18 | 0.0898 | 0.02004 | 9.62 | 121 s | 0.56 GiB | PROVED | `results/gap-m2-0.642345.json` |
+| m = 2 | 0.662 | 24, 18 | 0.0898 | 0.00050 | 9.60 | 122 s | 0.56 GiB | PROVED | `results/gap-m2-0.662.json` |
+| m = 3 | 0.642345 | 81, 40 | 0.0399 | 0.06994 | 8.88 | 418 s | 0.58 GiB | PROVED | `results/gap-m3-0.642345.json` |
+| m = 3 | 0.71 | 81, 40 | 0.0399 | 0.00266 | 8.81 | 416 s | 0.58 GiB | PROVED | `results/gap-m3-0.71.json` |
 
 Trial density `6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8` in all four. The margin of a vertex is a proved lower bound of the
-lowest eigenvalue of the matrix W of Lemma 7; that of a cell is the smallest of its four. The program proposes 0.99 times a float eigenvalue
-(rounded to binary32; 0 if that fails) and then proves the proposal, so margins sit 1% below the float eigenvalues by choice. The radii have not
-been tabulated; that every proposal passed shows only that they are smaller than that 1%.
+lowest eigenvalue of the matrix W of Lemma 7; that of a cell is the smallest of its four. It is not the distance of λ₅ from β', nor a pivot. The
+program guesses the lowest eigenvalue in floats, proposes 0.99 times the guess (rounded to binary32; 0 if that fails) and then proves the proposal, so
+margins sit about 1% below the guesses by choice. A proposal that passed shows this about the radii: the last one, which bounds the residual of the
+Cholesky test with all errors before it, was smaller than the shift of that test, at most 2⁻²⁰ and a thousandth of the guess. It says nothing about each
+radius on the way, nor about the accuracy of the guess.
 
-Before the repairs, with v from the density file instead of the trial file, the smallest margins were printed as 0.02005, 0.00050, 0.06995 and
+In the version that the first reading saw, with v from the density file instead of the trial file, the smallest margins were printed as 0.02005, 0.00050, 0.06995 and
 0.00266. That file came from another run of the same float calculation. The coefficients of the two rounded potentials differ by at most 1.0e-8 Ry,
 and the moduli of the differences add up to 7.3e-7 Ry, a bound for the norm. A last digit that is lower by one now comes mainly from the printing:
 lower bounds are rounded down, before they were rounded to nearest.
 
-**Larger β'.** A check that fails proves no upper limit for β' or λ₅; it says that this mesh and block do not suffice. At m = 2 the check passes at
+The records were made again after the second reading, since the hash of the programs changed.
+Compared with the records before, every number of every vertex and cell is the same; only times, memory, the hash of the file and that of the programs differ.
+
+**Larger β'.** A check that fails proves no upper limit for β' or λ₅; it says that this run, with its mesh, block, T, η and shifts, did not prove
+the claim. Another choice on the same mesh and block might. At m = 2 the check passes at
 0.662 and fails at 0.663 in the three cells at Γ. At m = 3 it passes at 0.71; at 0.712 those three cells were run alone and pass, which says
-nothing about the zone; at 0.714 they fail. As a heuristic, against the float level 0.774305: at m = 2 the distance is 0.112, the loss of the mesh
+nothing about the zone; at 0.714 they fail. As a heuristic, against the float level 0.774305 at Γ: at m = 2 the distance is 0.112, the loss of the mesh
 0.090; at m = 3 it is 0.062 and 0.040. The remaining 0.022 would then be due to the block, η and c, but no theorem splits it so.
 
-m = 2, β' = 0.642345, cell by cell (c and r of the worst vertex; margin and c rounded down, r up):
+m = 2, β' = 0.642345, cell by cell. Margin and c are the smallest and r is the largest over the four vertices, each taken for itself: they need not belong to the same
+vertex. In cell 0 the smallest margin is at Γ, but c is smallest and r largest at (1/2, 1/4, 0); the records have the numbers of each vertex. Margin and c are rounded
+down, r up.
 
 | cell | wedge | margin ≥ | c ≥ | r ≤ | \|J\| | \|J\|+\|I\| | vertices |
 |---|---|---|---|---|---|---|---|
@@ -94,8 +106,8 @@ Theorem 1 of the [projector note](../../notes/gap-route-projectors.md): 1.912449
 
 ## Which density, and which H
 
-**The file.** The input is a trial file of the energy checker. This check uses `crystal` (must be `ar`), `nq` and `s`, and ignores the
-other fields after seeing that they are there. `s` has one integer for each star of reciprocal vectors with 0 < |G|² ≤ nq u²; the stars are ordered by
+**The file.** The input is a trial file of the energy checker. This check uses `crystal` (must be `ar`), `nq` and `s`; of the
+other seven fields it sees only that they are there and can be decoded. `s` has one integer for each star of reciprocal vectors with 0 < |G|² ≤ nq u²; the stars are ordered by
 |G|², then by their first member in the order of `core.lattice`. Here nq = 1126 (|G| ≤ 21 bohr⁻¹) and there are 1052 stars, 39 596 vectors.
 
 **What s_G is.** s_G = integer · 2⁻⁵⁶ is the Fourier coefficient of the trial electron density in **electrons per primitive cell**:
@@ -110,33 +122,55 @@ Matrix elements are ⟨G|w|G'⟩ = w_{G−G'}. The matrices of this check use v,
 
 **The operators bounded.** The statement holds for H(k) = |G+k|² + w + V_nl(k), with the exact V_nl, for **every** w with
 
-    w_0 = 0,    |w_G − w⁰_G| ≤ 2⁻⁵⁶  for 0 < |G|² ≤ nq u²,    w_G = w⁰_G or w_G = 0  for each larger G.                     (W)
+    w_−G = conj(w_G)  for all G,    w_0 = 0,    |w_G − w⁰_G| ≤ 2⁻⁵⁶  for 0 < |G|² ≤ nq u²,    w_G = w⁰_G or w_G = 0  for each larger G.    (W)
+
+The first condition says that w is a real function of x. It makes H(k) self-adjoint; without it "the fifth-lowest level" has no meaning. The symmetry of
+the cube is not asked of w. The bound of the norm that follows does not use the first condition; Weyl's inequality does.
 
 *Proof.* The matrix w_{G−G'} is a convolution, so ‖w − v‖ ≤ Σ_G |w_G − v_G|. For |G|² ≤ nq u² a term is at most |w⁰_G − v_G| + 2⁻⁵⁶; beyond, v_G = 0 and
 |w_G| ≤ |V_G|. So ‖w − v‖ ≤ τ with
 
     τ = Σ_{0<|G|²≤nq u²} |w⁰_G − v_G|  +  39 596 · 2⁻⁵⁶  +  Σ_{|G|²>nq u²} |V_G|  ≤  8.763e-9 Ry,
 
-in balls, the last sum by `local_tail` (at most 8.34e-12 Ry). The check proves λ₅ ≥ β' + τ for H with v, and by Weyl's inequality λ₅ ≥ β' for H with w. ∎
+in balls, the last sum by `local_tail` (at most 8.87e-12 Ry; the sum itself is about 4.60e-14). The program calls it with the largest |m|² that occurs, 1124; the shells 1125 and 1126 are empty. The check proves λ₅ ≥ β' + τ for H with v, and by Weyl's inequality λ₅ ≥ β' for H with w. ∎
 The rounding of s to integers needs no error: the integers **are** the density.
 
-**Its relation to the H of `energy.py`.** `energy.potential` rounds the same w⁰ to the nearest multiple of 2⁻⁵⁶ and cuts it at nq. It is a member of
-(W), so the bound holds for the H from which that program computes its energy, with the exact V_nl, and also for the exact w⁰. What that program charges itself is not
-charged here: its polynomial instead of V_nl (its number e, in β = β' − e − ν) and its own τ in the energy. A float comparison of the two potentials on
-the density of the runs, all 39 596 coefficients in integers: the largest difference is 32 723 · 2⁻⁵⁶, half a unit of 2⁻⁴⁰ as it should be, and the
+**Its relation to the H of `energy.py`.** That program is not in this tree; what follows was read in, and run with, the version 8898f4b. Its function
+`energy.potential` cuts w⁰ at nq and rounds it to multiples of 2⁻⁵⁶. That this is a member of (W) rests on three things.
+
+- *One value for each star.* It is computed for one member and copied to all, times a sign that is +1 for argon; `core.same_as_star` then compares each
+  coefficient with those of its images under the symmetries. −1 is one of them, so w_−G = w_G, and both are real.
+- *A good value before the rounding.* w⁰_G is a ball at 128 bits, and the integer nearest to its midpoint is taken. So the error is at most half a unit of 2⁻⁵⁶
+  plus the radius, and (W) allows a whole unit. The radii of our own balls for V_G at 128 bits are below 10⁻²⁰ units. Rounding a poor approximation to the
+  same grid would not be enough: w⁰ at (1,1,1) computed in binary32 is off by about 8e-9 Ry, some 10⁸ units. `energy.potential` adds the errors up in its own τ, but does not
+  test one by one that they are below a unit.
+- *The finished table, for the density of the runs.* We compared all 39 596 coefficients with w⁰ in balls at 256 bits: the largest difference is 0.4995 units, and
+  w_−G = w_G holds for all. This was done by hand, for this density and this version only.
+
+So the bound holds for the H from which that program computes its energy, with the exact V_nl, and also for the exact w⁰. What that program charges itself is not
+charged here: its polynomial instead of V_nl (its number e, in β = β' − e − ν) and its own τ in the energy. A comparison of the two rounded potentials on
+the density of the runs, all 39 596 coefficients, in integers: the largest difference is 32 723 · 2⁻⁵⁶, just under half a unit of 2⁻⁴⁰ (32 768), and the
 moduli add up to 8.7535e-9 Ry, below τ. The same test on a small density is `test_the_same_h_as_the_energy_checker`; pytest **skips it as
-long as `energy.py` is not in this tree**. We ran the function by hand on the version 6c16993 of `energy.py`, and it passes.
+long as `energy.py` is not in this tree**. We ran it by hand on the version 6c16993 of `energy.py`, and it passes; on 8898f4b we made
+its comparisons for the density of the runs instead (above).
 
 **The digest** is the sha256 of nq and the integers of s, as little-endian int64, in this order; `energy.density_digest` is the same function, and the two programs
-print the same string for the same density. **The two halves fit together only if the digests agree.** The sha256 of the file is printed for information: files with
-other columns have another one. The file is read once; the bytes that are hashed are the bytes that are decoded. Types, shapes, the number of stars and the range
-of the integers are tested before use, and pickles are refused. The density itself is not trusted and need not be: whatever the integers are, the
-statement is about them.
+print the same string for the same density. **The two halves fit together only if the densities are the same.** Equal digests show this as well as sha256
+identifies its input: that no two densities in use share a digest is an assumption, not a proof. The program that will join the two halves is to compare nq and the
+integers themselves. The sha256 of the file is printed for information; it depends on the columns too, which this check does not use.
+
+**What is tested in the file.** It is read once; the bytes that are hashed are the bytes that are decoded. It has to be an archive that can be decoded, without
+pickles, without two entries of one name, and with the ten names of a trial file of argon, no more and no fewer. `crystal` has to be the text `ar`; `nq` one int64 with
+0 < nq < 8000; `s` bytes in eight rows and at least one column, whose integers are below 2⁶² in modulus and as many as there are stars. If one of these fails, the
+answer is `UNKNOWN`. **The other seven fields** (`nk`, `columns`, `shift`, `u`, `c0`, `c1`, `c2`) are not tested further: with a wrong value or shape there the file is no
+trial file for the energy checker, but the density and the statement about it are the same. A file too large for the memory may end in a crash, which has no verdict. The byte
+planes of `s` are put together in the order of the machine, so the reader refuses a big-endian machine. The density itself is not trusted and need not
+be: whatever the integers are, the statement is about them.
 
 **Where the density of the runs comes from.** `../argon_float/scf.py`, `run ar 21 21 8` (|G| ≤ 21 bohr⁻¹, 8³ k-points), the file `ar-21-21-8.npz` made for
-the energy checker; the first member of each star, times 2⁵⁶, rounded. Our runs read a trial file with these integers and empty columns, sha256
-`c901cedc5e40c6e403ae341ac1eb2ca6fa48f8616055f6fbe5617fa4dc412b0b`. The trial file with columns that `make_argon.py` of the energy checker made from the same density, sha256
-`f940627a57450dce0c7d0d65557b9acdc06c03194c64c19e1b95d8a421940c3d`, has the **same digest**; cell 0 was run on it as well, with the same margin. No trial file is in the repository.
+the energy checker; the first member of each star, times 2⁵⁶, rounded. Our four runs read the trial file that `make_argon.py` of the energy checker made from this
+density, sha256 `f940627a57450dce0c7d0d65557b9acdc06c03194c64c19e1b95d8a421940c3d`, which is also the file of the second reading. The runs before it read a file with
+the same integers and empty columns, sha256 `c901cedc5e40c6e403ae341ac1eb2ca6fa48f8616055f6fbe5617fa4dc412b0b`, with the **same digest**. No trial file is in the repository.
 
 ## Assumptions
 
@@ -146,8 +180,10 @@ the energy checker; the first member of each star, times 2⁵⁶, rounded. Our r
   `math.fsum`; `math.nextafter`, exact conversion of floats to balls, comparisons of balls; numpy's integers inside int64. numpy's
   Cholesky and eigenvalue routines are not trusted.
 - python-flint (Arb), and Python's integers and fractions.
-- The bounds of the next section. The blind reading went through the 15 of the version before; what the repairs changed (5, 7, 12) has been read by nobody but us.
-- That the program was run as it is: a record is a report of a run, not a proof that can be checked without running it again.
+- The bounds of the next section. The second blind reading went through all 15 as they stand in the code; no formula was changed after it. The condition w_−G = conj(w_G)
+  in 7, which it asked for, and the other changes of text have been read by nobody but us.
+- That the program was run as it is: a record is a report of a run, not a proof that can be checked without running it again. Its hash of the programs is that of the
+  source files as they were on the disk when the run began, no evidence of the code that was executed.
 
 ## Bounds in the code that are in no note
 
@@ -164,7 +200,7 @@ Each has its proof in the docstring named.
 | 7 | τ ≥ ‖w − v‖ for every w of (W); β' + τ is checked (Weyl). τ ≤ 8.763e-9 Ry | `Potential`, `potential`, `Argon.cell` in `gap.py` |
 | 8 | Σ\|V_G\| of the local part beyond a radius: at most 2(2√n+1)² vectors with \|m\|² = n, then a geometric series | `local_tail` |
 | 9 | ‖(V₊)_QQ‖ for the infinite Q: the 5×5 Gram matrix of all rows minus that of the block's rows. No Gaussian tail is needed | `outer_norm`, `gram_of_all_rows` |
-| 10 | V₋ = 0, because the Cholesky factor of h exists in balls | `root_of_h` |
+| 10 | V₋ = 0, because every pivot of the Cholesky factorization of h is proved positive. If one is not, nothing follows about V₋, and the check refuses | `root_of_h` |
 | 11 | X_Q: exact minimum over the waves with \|m\| ≤ R left out, and (R − 5/4)² beyond | `Argon.block` in `gap.py` |
 | 12 | one integer for each star, in the order of the file, with complete stars | `spread`, `potential` |
 | 13 | the region x ≥ y ≥ z ≥ 0, x ≤ 1, x+y+z ≤ 3/2 has images that cover space | `gap_cells.py`, top, 1 |
@@ -177,8 +213,8 @@ and 9 with direct sums, and 13 and 15 at random points.
 ## Checks
 
 **λ₅ in floats at random k** (`gap_sample.py`: its own projectors and potential, but the cells and the reader of the trial file are those of the check; waves
-below K = 12, 2 points in each of the 24 cells, uniform). The lowest λ₅ of the 48 points is 0.79656, at k = (0.098, 0.098, 0.014); the highest λ₄ is
-0.51003. Near Γ:
+below K = 12, 2 points in each of the 24 cells, uniform). The lowest λ₅ found at the 48 points is 0.79656, at k = (0.098, 0.098, 0.014); the highest λ₄ found is
+0.51003. These are no extrema over the zone. Near Γ:
 
 | \|k\| | (1,0,0) | (1,1,0) | (1,1,1) |
 |---|---|---|---|
@@ -199,8 +235,9 @@ positive, but C₂ becomes 2.4715, above the 1.9124496 used, and the check refus
 
 **Errors made on purpose.** On the four-wave family of the general note, whose level is known, a claim 10⁻⁴ too high is refused. It is accepted
 if β' replaces α in c, in I or in J, if E or r is left out, or if the sign of h₋ is flipped; so the test sees each of these. A different T at
-each vertex accepts a false claim for free waves; with one T it is refused. A missing, moved, doubled or flat cell is refused, and so is a
-half-space without a normal.
+each vertex accepts a false claim for free waves; with one T it is refused. In the tests made, a missing, a moved, a doubled and a flat cell are refused, and
+so is a half-space without a normal. That a doubled cell is refused is no general rule: at m = 1, where a wedge is one cell, that cell twice passes. It leaves no hole, and
+covering is all that is needed.
 
 **What the version before accepted.** We ran it once more. A planted state file with margins −1 gave `PROVED` for β' = 1000 without computing a cell. A
 file replaced between the two reads gave the sha256 of one file and the potential of the other. An archive with a float32 density, or with entries of
@@ -208,9 +245,10 @@ other lengths, went through to the verdict (with mocked cells). Tests now forbid
 
 ## The reading, and what was done
 
-The [reading](reading-gap.md) is of the version before this one, which took the density from `ar-21-21-8.npz` with sha256 `3fb728e1…`. Its author confirmed the bound
+The [first reading](reading-gap.md) is of an older version, which took the density from `ar-21-21-8.npz` with sha256 `3fb728e1…`. Its author confirmed the bound
 with an independent program, for the density of that file. That density is not the one used now: the two rounded potentials differ by up to
-7.3e-7 Ry in norm (Result). So the independent confirmation is not about the digest above; that program should be run on it.
+7.3e-7 Ry in norm (Result). So that confirmation is not about the digest above; the one of the [second reading](#the-second-reading-and-what-was-done) is.
+The answers in this table are those given then, with the corrections of the second reading.
 
 | finding | verdict there | answer |
 |---|---|---|
@@ -221,7 +259,7 @@ with an independent program, for the density of that file. That density is not t
 | 5 matrix radii | GAP; `up` WRONG in general | **Repaired.** The false general statement is gone. `up` now has a condition (*), a proof, and a list of all its uses with the reason why (*) holds. The arithmetic is assumed explicitly, (A1) to (A5). Sizes a user may choose are tested (`limits`, `Argon.block`, `Trial`) |
 | 6 b | SOUND | unchanged |
 | 7 τ | SOUND | **Extended** to the class (W), so that it covers the potential of the energy checker |
-| 8 local tail | SOUND, loose by about 193 | unchanged: it is 8.34e-12 Ry at the present nq |
+| 8 local tail | SOUND, loose by about 193 | unchanged: the program charges at most 8.87e-12 Ry at the present nq |
 | 9 projector norm on Q | SOUND | unchanged |
 | 10 h > 0 | SOUND | unchanged. That the test cannot see the sign of h₁₂ is right: the refusal in that case comes from C₂, see Checks |
 | 11 X_Q | SOUND | unchanged; the squares are now tested to be below 2⁵³ |
@@ -234,22 +272,58 @@ with an independent program, for the density of that file. That density is not t
 | cell selection | SOUND; the docstring too broad | **Repaired:** the texts say "unless they are all of them" |
 | density: two reads, hash of the file | WRONG | **Repaired:** one read; the verdict names the digest of the integers |
 | density: raw array and symmetric density differ | WRONG | **Repaired:** the file holds one integer for each star, so there is no second density |
-| density: no strict schema | WRONG | **Repaired:** fields, types, shapes, number of stars and ranges are tested; a malformed file gives `UNKNOWN` |
+| density: no strict schema | WRONG | **Repaired:** fields, types, shapes, number of stars and ranges are tested for what the proof uses; see "What is tested in the file" |
 | GAP.md: spectral statements are floats | GAP | **Repaired** in the text: top, Larger β', Checks |
-| GAP.md: rounding of printed numbers | GAP | **Repaired:** margin and c are rounded down, r up; the program says that all other decimals are to nearest. β' is printed as a fraction, the decimal with "about" |
+| GAP.md: rounding of printed numbers | GAP | **Repaired:** margin and c are rounded down, r up; all other decimals are approximate. β' is printed as a fraction, which is what is proved; the decimal has "about", since it is rounded from a converted float and need not be the decimal nearest to the fraction |
 | GAP.md: tested s, "negligible radii", "below 15 / 62" | GAP | **Repaired** in the text: Result, Settings |
 | GAP.md: failures, 0.712, the split of 0.022 | GAP | **Repaired** in the text: Larger β'. The four full runs have records; the runs at 0.663, 0.712 and 0.714 were repeated but have none |
 | GAP.md: sign flips | GAP | **Repaired** in the text: one diagonal sign; the change is in the common table |
 | GAP.md: "no two runs give the same bytes" | GAP | **Removed**, with the section it was in |
 | GAP.md: exit codes, crashes | GAP | **Repaired** in the text of GAP.md and of `--help` |
-| GAP.md: number of threads | GAP | **Repaired:** set, not only defaulted, before numpy is loaded. If a caller has loaded numpy before, it has no effect; the proof does not need it |
+| GAP.md: number of threads | GAP | **Repaired:** one thread is asked for, not only by default, before numpy is loaded. That does not force every library, and has no effect if a caller has loaded numpy before; the proof does not need it |
 | GAP.md: timings, memory, provenance cannot be authenticated | GAP | **Not repaired:** they are reports, and the proof does not use them |
 | GAP.md: needs a fresh run | GAP | **Partly:** there is no other kind of run now. A record still does not replace one |
-| independent zone check | SOUND | stands for the older file; not repeated for the density used now |
+| independent zone check | SOUND | stands for the older file. For the density used now see the second reading, whose program confirms β' on all 24 cells |
+
+## The second reading, and what was done
+
+The [second reading](reading-gap-2.md) is of the version just before this one, by a model of another family in a clean room, and about the density of the digest above. The
+packages were missing there, so it could not run our driver; it ran a program of its own. We checked each finding ourselves. All of them are right.
+The code was changed in one place, the refusal of big-endian machines; the rest is text.
+
+| finding | verdict there | answer |
+|---|---|---|
+| density and model | SOUND | unchanged |
+| strict reader | WRONG: columns may be nonsense; the byte order is the machine's | **Repaired:** the text says what is tested, and that seven fields are not. A big-endian machine is refused, with a test |
+| digest as identification | GAP: equal digests are no proof | **Repaired** in the text: an assumption; the join is to compare the integers |
+| 1 to 6 | SOUND | unchanged |
+| 7 τ and (W) | GAP: w need not be Hermitian | **Repaired:** w_−G = conj(w_G) is in (W), here and in the docstrings. What the membership of `energy.potential` rests on is said above, and its table was compared with w⁰ |
+| 8 local tail | SOUND; the number stated is not that of the call | **Repaired:** 8.87e-12 for 8.34e-12, which belongs to 1126 instead of 1124. τ ≤ 8.763e-9 had the right one in it |
+| 9 | SOUND | unchanged |
+| 10 h > 0 | SOUND; the text of the refusal says too much | **Repaired:** "h > 0 is not proved" |
+| 11 to 13, 15 | SOUND | unchanged |
+| 14 tiling | SOUND; one cell doubled at m = 1 passes | **Repaired** in the text: Errors made on purpose. We ran the case, and it passes |
+| Lemmas 6' and 7 in the driver | SOUND | unchanged |
+| the verdict of the command line | SOUND | unchanged. The function `verdict` called with invented rows believes them; only the program that calls it knows where they come from |
+| GAP.md: "c and r of the worst vertex" | WRONG | **Repaired:** each is the extremum over the four vertices |
+| GAP.md: proposals and radii; "do not suffice" | GAP | **Repaired:** what a proposal that passed shows, and what a failure means |
+| GAP.md: rounding, GB, threads | SOUND with restrictions | **Repaired:** the fraction is what is proved; GiB; one thread is asked for, not forced |
+| GAP.md: `UNKNOWN` with a number, `PART` | GAP | **Repaired** here and in `--help` |
+| GAP.md: sampled levels are no extrema | GAP | **Repaired:** top, Larger β', Checks |
+| GAP.md: hash of the programs; hash of files with other columns | GAP | **Repaired** in the text: Assumptions, The digest |
+| GAP.md: runs, timings, origin of the density, tests, history cannot be authenticated | GAP | **Not repaired:** they are our reports, and the proof does not use them |
+| independent check on this file | SOUND: λ₅ ≥ 0.643117202 Ry on all 24 cells | stands for the density of the records |
+
+**The program of the reader** is at the end of the reading. We ran it on the same trial file, and the smallest pivot of each of the 24 cells agrees with the reader's
+table, rounded down to three places as there. This is a repetition by us, not one more check. The program takes nothing from our code, but it rests on the same paper: Theorem 1 with its C₂ and Lemma 1
+of the projector note, Lemmas 6' and 7 of the general note, and the three wedges with their 24 cells. An error there would be in both. Its own are the reading of the file, the
+matrices, the splitting into blocks, the inequality for the projectors outside the block and the bounds of rounding, which are for ordinary binary64 arithmetic and are proved in the reading, not computed.
 
 ## Not done
 
-- No reading of this version by another person or model, and no second program for the density used now.
+- No person outside the team has read any of this. The changes made after the second reading have been read by nobody but us.
+- The second reader could not run `gap.py`; the four runs are ours alone.
+- `energy.py` and `gap.py` have not been joined. The program that joins them has to compare nq and the integers, and is not written.
 - Block, η and T were taken from the float study and not tuned. The search for a larger β' changed β' only.
 - `gap.py` does not prove that λ₄ < β'.
 - The density of the energy checker for |G| ≤ 11 and other densities were not run with this version.
