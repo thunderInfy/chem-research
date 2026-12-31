@@ -1,7 +1,7 @@
-"""lambda_5 in plain floats at random k, to be compared with beta'. Nothing here is a proof, and nothing of gap.py is used except the cells:
-H is that of ../gaproute_general/floats.py (its own projectors, potential and lattice; iterative eigenvalues).
+"""lambda_5 in plain floats at random k, to be compared with beta'. Nothing here is a proof, and only the cells and the reader of the
+trial file are shared with gap.py: H is that of ../gaproute_general/floats.py (its own projectors, potential and lattice; iterative eigenvalues).
 
-    uv run python experiments/gaproute_bands/gap_sample.py DENSITY.npz [K = 12] [each = 2] [m = 2]
+    uv run python experiments/gaproute_bands/gap_sample.py TRIAL.xz [K = 12] [each = 2] [m = 2]
 
 K: waves |G + k| <= K; each: random points per cell (uniform in the cell). Then points near Gamma, along three directions.
 """
@@ -11,14 +11,15 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_name] = "1"
 
 import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gap_cells  # noqa: E402
+import gap_model  # noqa: E402
 
 
 def floats():
@@ -29,21 +30,27 @@ def floats():
     return fl
 
 
-def crystal(fl, density):
-    with np.load(density, allow_pickle=False) as z:
-        rho, Q = z["rho"], float(z["Q"])
+def crystal(fl, path):
+    """The crystal of floats.py with the density of the trial file in its array of Fourier coefficients (index n: G = n_1 b_1 + n_2 b_2 + n_3 b_3)."""
+    trial = gap_model.read_trial(path)
+    m, where, _, values = gap_model.spread(trial)
+    Q = 2 * np.pi / 10.04 * np.sqrt(trial.nq) * (1 + 1e-9)
     make, table = fl.nl.CRYSTALS["ar"]
     c = fl.Crystal(*make(), Q * Q / 4, Q * Q, table)
-    if c.rho.shape != rho.shape:
-        raise SystemExit("the array of the density has another shape")
-    c.rho = rho
+    c.rho = np.zeros(c.rho.shape)
+    n = np.stack([m[:, 1] + m[:, 2], m[:, 0] + m[:, 2], m[:, 0] + m[:, 1]]) // 2
+    if (2 * np.abs(n).max(1) >= c.rho.shape).any():
+        raise SystemExit("the array of the density is too small")
+    c.rho[tuple(n)] = np.ldexp(values[where].astype(float), -gap_model.RHO_BITS)                 # negative n count from the end
+    c.rho[0, 0, 0] = gap_model.ZION
+    print(f"trial density {trial.digest}")
     return c, Q
 
 
 def main(words):
-    density, K, each, m = words[0], *(f(x) for f, x in zip((float, int, int), [*words[1:], *("12", "2", "2")[len(words) - 1:]]))
+    path, K, each, m = words[0], *(f(x) for f, x in zip((float, int, int), [*words[1:], *("12", "2", "2")[len(words) - 1:]]))
     fl, start = floats(), time.process_time()
-    c, Q = crystal(fl, density)
+    c, Q = crystal(fl, path)
     s, rng, u = fl.Sphere(c, K, Q), np.random.default_rng(336), 2 * np.pi / 10.04
     lowest = []
     for name, cells in gap_cells.mesh(m).items():
