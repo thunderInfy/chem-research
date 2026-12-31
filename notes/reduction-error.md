@@ -51,13 +51,14 @@ independent, which can only make the interval wider. |d| lies between the smalle
 
 - Everything that [validated-ignition.md](validated-ignition.md), section 1, assumes for one delay: the files with the stated SHA-256 read as printed, the
   constants, one range of the NASA polynomials for each species, and the trusted programs.
-- That the four intervals belong to the problems named above. The checker prints for each certificate which files, which initial state and
+- That the six intervals belong to the problems named above. The checker prints for each certificate which files, which initial state and
   which rule it has checked.
 - For the full mechanism in cases 1 and 2 we use the outputs that the checker printed for [validated-ignition.md](validated-ignition.md), and do not check those
   certificates again. They are `methane-1atm.log` and `methane-10atm.log` in [experiments/vign1/records/](../experiments/vign1/records/README.md).
 
 The rate constants are taken as exact numbers in both models. Their real uncertainty is far larger than the widths here. It
-does not enter d as defined, because both models use the same numbers.
+does not enter d as defined, because both models use the same numbers. This does not mean that the uncertainty cancels in d.
+Our d belongs to the rate constants as printed; with other rate constants it is another number.
 
 ## 3. Delays in floats: measured, not proven
 
@@ -117,7 +118,15 @@ The delays in seconds, in the decimals that the checker prints:
 The exact fractions are in those outputs. The outputs of `reduction_error.py` are there too: `reduction-1atm.log`, `reduction-10atm.log`, `reduction-1800K.log`.
 
 **A second computation.** We computed the three intervals of d again from the exact fractions, with a few lines that do not use `reduction_error.py`. The ends and the
-verdicts agree. This checks the last step only. There is no second checker for the certificates themselves.
+verdicts agree. The first of the two readings below did the same with its own code. Both check the last step only. There is no second checker for the certificates themselves.
+
+**Two readings.** Two language models read this work on 31 December 2026, each once and on its own. Neither found a wrong verdict.
+
+- An OpenAI model (gpt-6.3-astra) read the argument of section 2 and found it correct. It computed the three d from the exact fractions before it opened our outputs of
+  `reduction_error.py`; the ends and the verdicts agree. It had read this note, with the table above, before that. With its own parser it got the same 205 reactions.
+- A Claude model (claude-opus-5-6) read how `reduction_error.py` handles its input, and ran it on many made-up pairs of outputs. It found no false verdict. It found that a crash
+  had the exit code of UNKNOWN, and that eight wrong changes of the program passed our tests. Both are corrected. Only this model read the input handling.
+- Neither reading covered the certificates, the reactor equations, or how `mechanism.py` builds the reaction orders and the stoichiometry. Only we have read the corrections.
 
 **Times and certificates.** The four new certificates, made and checked on 31 December 2026, one process at a time, on a shared machine:
 

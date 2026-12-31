@@ -40,7 +40,7 @@ They differ between programs. An internal error is an exception that the program
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
-| `vign1/reduction_error.py` | VERIFIED or REFUTED | UNKNOWN; crash | the two texts do not fit together or are not outputs of `check_frame.py`; a file cannot be read; wrong usage | |
+| `vign1/reduction_error.py` | VERIFIED or REFUTED | UNKNOWN | the two texts do not fit together, are not outputs of `check_frame.py` or are not plain ASCII; a file cannot be read; wrong usage | internal error |
 | `chemcert.twoel.he_check` | proven, if the report is complete | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.h2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
 | `chemcert.twoel.heh2plus_check` | proven | UNKNOWN | certificate REFUSED; missing file; wrong usage | internal error |
@@ -655,7 +655,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Outside packages:** `python-flint`
 - **Rests on:** two outputs of `check_frame.py`, which this program reads as text. It opens no certificate and no mechanism, and it cannot see whether a text was changed or made up. So the verdict also needs every file in the block [moving frame](#ignition-delay-moving-frame), and the two outputs have to be real. The program only checks that both say VERIFIED, that problem and input files are the same, and that reactions are left out in the first and not in the second. The six outputs that we used are in the [records](../experiments/vign1/records/README.md).
 - **Proof:** [reduction-error.md, section 2](reduction-error.md#2-from-two-delays-to-d).
-- **Read by:** us only. We computed the three intervals again from the exact fractions with a few lines of other code; the ends and the verdicts agree.
+- **Read by:** us, and two language models, once each, on 31 December 2026: an OpenAI model read the argument and computed the three intervals again with its own code, and a Claude model read the input handling of the program. Neither found a wrong verdict, and only we have read the corrections since then. Neither covered the certificates or the reactor equations ([what they covered](reduction-error.md#4-certificates-and-verdicts)). A language model's reading is not a proof check by a person.
 - **Assumptions:** those of the block [moving frame](#ignition-delay-moving-frame), and that the two texts are outputs of that checker. The last lines of the output name them.
 - **Not printed:** how the two texts were made. The threshold 1e-3 is fixed in the program; the three cases were fixed before the runs, and case 1 was not blind ([section 1](reduction-error.md#1-the-claim-fixed-before-the-run)).
 
