@@ -20,7 +20,7 @@ From the same bounds, every R at which E₀(R) is lowest lies between 1.3867 and
 
 The first three rows are about the first list, with 16 distances. It gave 0.174473699 ≤ D_e ≤ 0.174763064. The present list has these 16, unchanged, and the three new ones.
 
-**Who has read this.** Besides us, a language model of another family (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. Both readings were made with the first list. The three certificates added later, and the interval above, were in neither. Those three and the one at 1.4 were computed again later that day, by the same model in another clean room and without our values: section 6.
+**Who has read this.** Besides us, a language model of another family (gpt-6.3-astra, high effort), twice, on 30 December 2026, each time in a clean room. Both readings were made with the first list. The three certificates added later, and the interval above, were in neither. Those three and the one at 1.4 were computed again later that day, by the same model in another clean room and without our values, and then nine more of the first list in the same way: section 6.
 *The proofs in section 1.* The first reader had only an earlier version of this note with the same proofs, the three notes it relies on and `chords.py`. It found no error in P0 to P8, but conditions that were not stated; they are now. It did not see the checker or the certificates, and it did not check all the integrals of the other notes or prove the H2+ values at the new distances.
 *The program.* The second reader had the four checkers, the certificates, this note and three of the notes it relies on. It ran the whole check, got the interval of the first list and found no false bound. With its own code it recomputed two of the twelve P5 bounds of that list (section 6), the H2+ levels at four distances, all its 17 chords and both ends.
 It found one flaw: a file named for two kinds of bound was opened twice, so if it was exchanged in between, the report credited one name with bounds that no single file proves. That is repaired, and so are several sentences here and in the programs that said too much.
@@ -147,7 +147,7 @@ The tables, the sentence we may write, the unread list and the searches are in [
 
 - **Lower bounds for the curve of H2 at eight distances are from 1967.** P. Jennings, "Lower Bounds for Some Potential-Energy Curves of H2 and He2++", J. Chem. Phys. 46, 2442 (1967), doi 10.1063/1.1841057, read in full, by a method of W. H. Miller: −0.834, −1.175, −1.211, −1.214, −1.203, −1.167, −1.072 and −1.026 Ha at R = 0.6, 1.0, 1.2, 1.4, 1.6, 2.0, 3.0 and 4.0.
   At R = 1.4 the gap to the upper bound given there is 39 mHa, ours is 0.24. Nothing is said about the points between, and rounding and quadrature are not bounded. Jennings names the step to a well depth, for an excited state of He2++, but does not take it: "We could obtain an upper bound to D_e for the excited state but the accuracy of the lower bound does not warrant it."
-- **The scaling argument is known.** For atoms, concavity of the scaled energy in the nuclear charge was proved by T. K. Rebane, Opt. Spektrosk. 34, 846 (1973), and by H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975); this is what E. H. Lieb and B. Simon, Adv. Math. 23, 22 (1977) say, and we have read neither of the two. W. Thirring, Acta Phys. Austriaca Suppl. XIV, 631 (1975), is also unread. P1 may be in any of them.
+- **The scaling argument is known.** For atoms, concavity of the scaled energy in the nuclear charge was proved by T. K. Rebane, Opt. Spektrosk. 34, 846 (1973), and by H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975); this is what E. H. Lieb and B. Simon, Adv. Math. 23, 22 (1977) say, and we have read neither of the two. W. Thirring, "Convexity Properties of Coulomb Systems", Acta Phys. Austriaca Suppl. XIV, 631–642 (1975), doi 10.1007/978-3-7091-8424-0_15, is also unread. P1 may be in any of them.
   D. Goel, Hexagon preprint 2612.07196 (25 December 2026; section 2 read up to its theorem 2.1; the abstract page says that the work was done overwhelmingly by AI models under the author's supervision), shows for electrons and moving nuclei in a volume V that at fixed entropy E V^(1/3) is concave in V^(−1/3), and that two known states bound what lies between, as P2 does. For fixed nuclei the same argument reads: R E₀ is concave in 1/R, which is equivalent to P1. We claim no priority for P1 or P2.
 - R. F. Borkman and R. G. Parr, J. Chem. Phys. 48, 1116 (1968), abstract read: a virial identity whose left side is (R²W)″. With it P1 says that R² times the kinetic energy grows with R; the abstract does not say so.
 - E. H. Lieb and B. Simon, J. Phys. B 11, L537 (1978) (first pages read): e(R) of one electron and two nuclei does not decrease with R; and the energy is lowest with the nuclei together, by concavity in the charges, which is the idea of P3. Their monotonicity could replace P7: from b at some R₀, 2e(R) ≥ 2e(R₀) for R ≥ R₀. We do not need it.
@@ -170,7 +170,7 @@ For s = 1/2 and four functions, E_s is compared with E₁ − (1 − s)⟨1/r12�
 
 - The proofs: who has read them, and what was not read, is said at the top. P5 with s < 1 and P7 are not in `h2-exact.md`.
 - The fifteen P5 bounds and the lower end of D_e come from `h2_check.py`. An error there can depend on the input, so a right bound at one distance does not vouch for the others. P3 and P6 do not use this program, and P7 uses only its rounding of a ball.
-- We compared its integrals with other routes for small vectors, mostly at R = 7/5. The second reader compared E_s and τ for two of the vectors used here, with all terms and its own quadrature: R = 1.45 (s = 1) and R = 3 (s = 0.9). They agree to 2·10⁻¹³ in E_s and 2.4·10⁻¹² in τ, and give the same printed bounds. These are numerical estimates, not proofs. The vector at 1.4 and the three new ones are compared below. The other nine P5 vectors of the first list (0.9, 1.2, 1.3, 1.35, 1.6, 2, 4, 5 and 6) were not compared. The vector behind the lower end of D_e was recomputed by an earlier reader ([`claims.md`](claims.md#ground-state-of-h2-at-one-distance)).
+- We compared its integrals with other routes for small vectors, mostly at R = 7/5. The second reader compared E_s and τ for two of the vectors used here, with all terms and its own quadrature: R = 1.45 (s = 1) and R = 3 (s = 0.9). They agree to 2·10⁻¹³ in E_s and 2.4·10⁻¹² in τ, and give the same printed bounds. These are numerical estimates, not proofs. The vector at 1.4 and the three new ones are compared below, and after them the other nine P5 vectors of the first list (0.9, 1.2, 1.3, 1.35, 1.6, 2, 4, 5 and 6). The vector behind the lower end of D_e was recomputed by an earlier reader ([`claims.md`](claims.md#ground-state-of-h2-at-one-distance)).
 - The comparison with reference energies notices a bound that is too high only once it passes them. They are 0.04 to 0.11 mHa above the bounds with s = 1 (there is none in our table at 1.35, 1.375, 1.425, 1.45 and 1.5), but 37 mHa and more above those with s < 1.
 - What is trusted: the four checkers, `chemcert.source`, Python, python-flint, and the proofs named above ([`claims.md`](claims.md#well-depth-of-h2)).
 - The CPU times and the memory are from one machine. The list is not optimal.
@@ -190,7 +190,38 @@ Its programs, our rerun and the comparison are in [`experiments/h2_vectors_blind
 - It computed τ by one route only. ⟨u,u⟩ and E it computed by two, at R = 1.4 only.
 - Its enclosures rest on its own analytic estimates, which we did not check line by line, and on the same library as ours, FLINT.
 - While developing, it found and repaired a sign error of its own in τ, before it reported. It never saw our value.
-- The other distances, and all vectors with s < 1, are not covered.
+- The other distances, and all vectors with s < 1, are not covered by these four; the next nine cover them.
+
+**Nine more vectors, a second time without our values.** Later that day the same model (gpt-6.3-astra, high effort), in another clean room, got the certificates at the nine other distances of the first list named above, and the same definitions, now with s. Again it did not get our values, our programs or our notes. Its values, rounded; ⟨u,u⟩ is before normalisation:
+
+| R | s | ⟨u,u⟩ | E_s | 10⁶ τ | g | o | its L | our bound |
+|---|---|---|---|---|---|---|---|---|
+| 0.9 | 1 | 6.7333833947485469 | −1.0836425180153748 | 14.098228953545376 | −1.5013815992357867 | −0.55343515437575676 | −1.0837155194291179 | −1.083717588 |
+| 1.2 | 1 | 8.7826605289819099 | −1.1649348834088387 | 6.9191253545378536 | −1.3623078578336629 | −0.58860268543890924 | −1.1649787642558828 | −1.164978765 |
+| 1.3 | 1 | 9.4627194629539251 | −1.1723468361018247 | 6.0295297714105852 | −1.3219713911112564 | −0.60049607537671472 | −1.1723882704757220 | −1.172388271 |
+| 1.35 | 1 | 9.8052466173226270 | −1.1739634289306869 | 5.7485343420064258 | −1.3028045902622797 | −0.60633932624609857 | −1.1740046683555328 | −1.174004669 |
+| 1.6 | 1 | 11.520113167951194 | −1.1685830685418391 | 5.7660209418060467 | −1.2159372245053716 | −0.63361728920575892 | −1.1686362299861181 | −1.168636230 |
+| 2 | 1 | 9.7865201494379766 | −1.1381325700422917 | 6.5341701945829703 | −1.1026342144949465 | −0.66753439220238293 | −1.1382434750245351 | −1.138243476 |
+| 4 | 11/20 | 0.15257182652147424 | −1.1423267662803948 | 10.200438451200727 | −0.79608488371293829 | −0.69555063936049186 | −1.1453240529222348 | −1.145324053 |
+| 5 | 7/25 | 0.0082752640922965678 | −1.1612430747241373 | 43.256350364486116 | −0.72442029516760771 | −0.67729161322828175 | −1.1633762951048983 | −1.163376296 |
+| 6 | 7/50 | 0.00020898621820285395 | −1.1522097686130362 | 224.63680105242150 | −0.67863571513331894 | −0.65731055903505285 | −1.1635443035491358 | −1.163544306 |
+
+These are estimates with convergence tests, not enclosures. We ran its programs again and got the same table. The numbers that they print, with 60 digits and more, all lie inside our enclosures. Each L lies in the interval that our enclosures give for it, and none is below our bound.
+Its L is less than 10⁻⁹ above our bound, but for two:
+- *R = 6:* 2.45·10⁻⁹. Our g is 3.3·10⁻⁹ wide, which makes 1.79·10⁻⁹ of it; our o makes 0.22·10⁻⁹, and rounding 0.44·10⁻⁹.
+- *R = 0.9:* 2.07·10⁻⁶. **Our τ is loose there**: 1.36998·10⁻⁵ to 1.44967·10⁻⁵, while the others are known to 10⁻²⁰. The checker ends its quadrature at x₁ = 1 + exp(5) and bounds the rest. With the small exponent 18/25 of this vector that bound is 3.2·10⁻⁴ for the integral of r12 (Hu)²; at R = 1.2 it is 6·10⁻³⁶.
+  More bits change nothing. With exp(6) in place of exp(5) we get τ = 1.409822895354537·10⁻⁵ and L ≥ −1.083715520, which is its L rounded down. Our bound is true, but 2·10⁻⁶ hartree too low. We leave it: the chord at 0.9 is 7 mHa above the lowest one, so D_e does not feel it.
+
+Its programs, our rerun, the comparison and the two tests of the loose τ are in [`experiments/h2_vectors_blind_2/`](../experiments/h2_vectors_blind_2/README.md). What this does not cover:
+- **A small error in our τ at 0.9 would not be noticed.** Up to 3.9·10⁻⁷, about 3 % of τ, it would stay inside our enclosure.
+- The formula for L was given to it, not derived there.
+- It has a second route for the integrals only at R = 5, in floating point. By its own count that confirms 13 digits of E_s and 9 of τ. At the other eight distances there is one route. Both routes use the same formula for Hu.
+- It compared Hu with finite differences only at R = 4 and 1.2, at four points each.
+- It did not bound the errors of quadrature and truncation, and did not certify g and o.
+- It found and repaired two errors of its own before it reported, both in the H2+ levels: a square root at a link that does not exist, below l = 0, and the coupling of the wrong row in both eliminations. A negative pivot at R = 1.6 showed the second. It then computed all levels again.
+- It uses FLINT, as we do.
+
+With this, all fifteen P5 vectors have been compared with another computation at least once: four and nine here, and R = 1.45 and 3 by the second reader, E_s and τ only. These comparisons are numerical and do not prove the bounds.
 
 ## 7. An independent derivation
 
@@ -241,7 +272,7 @@ All of this holds, also for the sharper H2+ values at 1.4 in [`h2plus-exact.md`]
 **What it does not show.**
 - *The idea is not independent.* It was given the statements, with the formula of P5 and the choice of ρ. If we both overlooked the same thing in a statement, this would not show it.
 - Both use python-flint, in the same version. An error there could be in both.
-- At R = 3 to 6 it has no values with s < 1, so our four bounds there are not compared. The same holds for the vectors at 0.9, 1.2, 1.425, 1.5 and 2, and for helium: it uses −4 where we use −2.9037….
+- At R = 3 to 6 it has no values with s < 1, so our four bounds there are not compared with it (section 6 has another comparison). The same holds for the vectors at 0.9, 1.2, 1.425, 1.5 and 2, and for helium: it uses −4 where we use −2.9037….
 - Ordered bounds are no proof that either is right, and we did not check every step of its text.
 
 **Its programs were read.** On the same day a Claude model (claude-opus-5-6, medium effort), in a clean room, tried to refute its interval, and found no error in the programs, the proofs or the direction of any rounding.
@@ -284,4 +315,4 @@ It would save certificates with 186 functions each and the two-electron integral
 *What it loses.* It uses the repulsion only through one projection, so it does not converge to E₀(R) with a better φ, and it can never exceed ρ. Between 1.4 and 2.6 it is far too low (−1.318 at 1.4, −1.169 at 2.6). And r∗ is one more quantity that a checker would have to enclose.
 We have not built it in: the present certificates suffice, and the lowest chord is elsewhere.
 
-Files: `experiments/h2_depth/` (`find.py` the search; `chords.py`, `plan.py`, `ion.py`, `scan.py`, `scan_all.py`, `cost.py` the plan, in floats but for the first; `.txt` their output), `tests/test_h2_depth.py`. The plan itself is in the git history of this file. `experiments/h2_vectors_blind/`, `tests/test_h2_vectors_blind.py`: the four vectors of section 6. `experiments/h2_independent/`, `tests/test_h2_independent.py`: section 7.
+Files: `experiments/h2_depth/` (`find.py` the search; `chords.py`, `plan.py`, `ion.py`, `scan.py`, `scan_all.py`, `cost.py` the plan, in floats but for the first; `.txt` their output), `tests/test_h2_depth.py`. The plan itself is in the git history of this file. `experiments/h2_vectors_blind/`, `tests/test_h2_vectors_blind.py`: the first four vectors of section 6. `experiments/h2_vectors_blind_2/`, `tests/test_h2_vectors_blind_2.py`: the nine others. `experiments/h2_independent/`, `tests/test_h2_independent.py`: section 7.

@@ -1,0 +1,6 @@
+64 bits, D with relative half width 2.6e-06: the ball for the quotient reaches 5.2e-9 too low
+256 bits, D with relative half width 2.6e-06: the ball for the quotient reaches 5.2e-9 too low
+1024 bits, D with relative half width 2.6e-06: the ball for the quotient reaches 5.2e-9 too low
+256 bits, D with relative half width 1.3e-06: the ball for the quotient reaches 4.3e-9 too low
+256 bits, D with relative half width 6.4e-07: the ball for the quotient reaches 8.2e-12 too low
+256 bits, D with relative half width 3.2e-07: the ball for the quotient reaches 4.0e-12 too low

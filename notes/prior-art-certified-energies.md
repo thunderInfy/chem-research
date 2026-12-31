@@ -151,7 +151,7 @@ For A:
 
 For B:
 
-1. **T. K. Rebane, Opt. Spektrosk. 34, 846 (1973)** (English edition p. 488), **H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975)**, and **W. Thirring, Acta Phys. Austriaca Suppl. XIV, 631 (1975)**. Not obtained. Any of them may state the concavity for molecules too.
+1. **T. K. Rebane, Opt. Spektrosk. 34, 846 (1973)** (English edition p. 488), **H. Narnhofer and W. Thirring, Acta Phys. Austriaca 41, 281 (1975)**, and **W. Thirring, "Convexity Properties of Coulomb Systems", Acta Phys. Austriaca Suppl. XIV, 631–642 (1975)**, doi 10.1007/978-3-7091-8424-0_15. Not obtained, not read. Any of them may state the concavity for molecules too.
 2. W. H. Miller, J. Chem. Phys. 42, 4305 (1965), the method behind Jennings (1967), and papers citing Jennings. A later one may cover a whole range of R.
 3. P. G. Mezey, [doi 10.1002/qua.560220111](https://doi.org/10.1002/qua.560220111); J. D. Morgan and B. Simon (1980), [doi 10.1002/qua.560170609](https://doi.org/10.1002/qua.560170609); and [doi 10.1007/BF00533433](https://doi.org/10.1007/BF00533433): seen as search hits.
 4. R. F. Borkman and R. G. Parr, J. Chem. Phys. 48, 1116 (1968): abstract only. M. Seifert, diploma thesis, ETH Zürich (about 1993), on the stability of H₂: citation only.

@@ -1,7 +1,7 @@
 # Four H2 vectors, computed a second time without our values
 
 A language model of another family computed ⟨u,u⟩, E, τ, the two H2+ levels g and o, and the bound L for four of the certificates behind [`h2-well-depth.md`](../../notes/h2-well-depth.md): R = 1.375, 1.4, 1.425 and 1.5. It did not know our values. All 20 numbers lie inside the enclosures of our checkers, and its four L, rounded down to nine decimals, are our bounds.
-The table, and what this check does not cover, is in [section 6 of the note](../../notes/h2-well-depth.md#6-tests-and-limits).
+The table, and what this check does not cover, is in [section 6 of the note](../../notes/h2-well-depth.md#6-tests-and-limits). Nine more vectors are in [`h2_vectors_blind_2/`](../h2_vectors_blind_2/README.md).
 
     uv run python experiments/h2_vectors_blind/compare.py            # from stored numbers, 1 s; exit code 1 on a mismatch
     uv run python experiments/h2_vectors_blind/compare.py --ours     # runs our checkers on the four certificates first, minutes

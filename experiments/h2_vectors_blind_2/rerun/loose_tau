@@ -1,0 +1,8 @@
+R = 1.2, exponent 24/25, HIGH = 5, 256 bits: L >= -1.1649787650, 0.00000691912535453785 <= tau <= 0.00000691912535453786
+    bounds for the far end: uu 3.6e-98, uHu 6.3e-98, r uu 4.7e-96, r uHu 8.4e-96, r HuHu 6.3e-36
+R = 0.9, exponent 18/25, HIGH = 5, 256 bits: L >= -1.0837175880, 0.00001369979288703418 <= tau <= 0.00001449666501749378
+    bounds for the far end: uu 1.9e-68, uHu 2.5e-68, r uu 2.7e-66, r uHu 3.9e-66, r HuHu 3.2e-04
+R = 0.9, exponent 18/25, HIGH = 5, 384 bits: L >= -1.0837175880, 0.00001369979288703418 <= tau <= 0.00001449666501749378
+    bounds for the far end: uu 1.9e-68, uHu 2.5e-68, r uu 2.7e-66, r uHu 3.9e-66, r HuHu 3.2e-04
+R = 0.9, exponent 18/25, HIGH = 6, 256 bits: L >= -1.0837155200, 0.00001409822895354537 <= tau <= 0.00001409822895354538
+    bounds for the far end: uu 4.9e-221, uHu 6.2e-221, r uu 1.9e-218, r uHu 2.6e-218, r HuHu 3.4e-148
