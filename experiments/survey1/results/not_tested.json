@@ -285,9 +285,13 @@
     "directions": 489,
     "lines": 489
    },
+   "transport data of a reactant: a transport line of this name cannot be read": {
+    "directions": 2,
+    "lines": 2
+   },
    "transport data of a reactant: no transport data": {
-    "directions": 124,
-    "lines": 112
+    "directions": 122,
+    "lines": 110
    },
    "transport data of a reactant: several transport entries that differ": {
     "directions": 196,

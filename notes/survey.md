@@ -38,6 +38,8 @@ accounted for ([the rule and the later repairs](attack-moving-frame.md#the-reade
 tables were written again. Against the files before it, one bound changed: in CRECK on 300-2500 K, for 21865r, 2 C7H7 => C6H5C2H4C6H5, the
 lower bound within the digits is 4.758 k_lim where it was 4.766, for the direction and for its sum. It stays REFUTED at F = 1 and 2. The part "transport entries differ" is new in the files. Nothing
 else in them is different, and no number in the tables of this note is.
+A later repair of the checker (commit `c38c80d`, same day) changed the reason why two directions of iso-octane are not tested, 5296r and 5298r, on both ranges: from
+"no transport data" to "a transport line cannot be read". The file of iso-octane and the tables of the directions not tested are from after that repair. No verdict, bound or total changed.
 
 **Correction (2026-12-29).** For falloff lines this note and our certificates spoke about the limit P -> infinity. What was tested is the
 printed kinf(T). No verdict changes, but what the verdicts say does: [the correction](#correction-29-december-2026-falloff-lines).
@@ -178,21 +180,21 @@ that reaches 1.005 k_lim at 525 K and is below k_lim at every multiple of 50 K. 
 ## Not tested, by reason
 
 <!-- table not tested 500-2000 -->
-| Mechanism | one reactant | third body | 3 or more reactants | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | all |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
-| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22 |
-| Galway syngas/NOx 2017 (Zhang et al.) | 24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 63 |
-| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
-| FFCM-1 | 33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
-| GRI-Mech 3.0 | 30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
-| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
-| JetSurF 2.0 | 911 | 21 | 82 | 76 | 0 | 86 | 0 | 0 | 3 | 0 | 1179 |
-| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
-| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 0 | 48 | 0 | 0 | 0 | 0 | 1598 |
-| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
-| CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777 |
+| Mechanism | one reactant | third body | 3 or more reactants | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | a transport line cannot be read | all |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 22 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 63 |
+| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
+| FFCM-1 | 33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
+| GRI-Mech 3.0 | 30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
+| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
+| JetSurF 2.0 | 911 | 21 | 82 | 76 | 0 | 86 | 0 | 0 | 3 | 0 | 0 | 1179 |
+| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 0 | 1830 |
+| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 0 | 48 | 0 | 0 | 0 | 0 | 0 | 1598 |
+| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 122 | 179 | 0 | 0 | 2 | 2398 |
+| CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 0 | 16777 |
 <!-- end -->
 
 These are directions. The next table gives for each reason also the number of reaction lines, in brackets. A line with two reasons, one for each
@@ -200,21 +202,21 @@ direction, counts under both and once in "lines they belong to". The lines come 
 (`experiments/survey1/not_tested.py`); the directions are the same as above, by reason and in total.
 
 <!-- table lines not tested 500-2000 -->
-| Mechanism | reaction lines in the file | directions not compared | lines they belong to | of these, neither direction compared | one reactant | third body | 3 or more reactants | no reverse (=>) | transport entries differ | no transport data | A = 0 | no thermo data | other rate form |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LLNL hydrogen (Ó Conaire et al.) | 21 | 10 | 6 | 4 | 2 (2) | 8 (4) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 48 | 22 | 15 | 7 | 6 (6) | 12 (6) | 0 | 2 (2) | 0 | 0 | 0 | 0 | 2 (1) |
-| Galway syngas/NOx 2017 (Zhang et al.) | 251 | 63 | 46 | 17 | 24 (22) | 30 (15) | 0 | 9 (9) | 0 | 0 | 0 | 0 | 0 |
-| San Diego mechanism | 271 | 93 | 75 | 18 | 41 (41) | 30 (15) | 22 (22) | 0 | 0 | 0 | 0 | 0 | 0 |
-| FFCM-1 | 291 | 68 | 58 | 10 | 33 (32) | 11 (6) | 11 (11) | 13 (13) | 0 | 0 | 0 | 0 | 0 |
-| GRI-Mech 3.0 | 325 | 86 | 74 | 12 | 30 (30) | 24 (12) | 16 (16) | 16 (16) | 0 | 0 | 0 | 0 | 0 |
-| LLNL ethanol (Marinov) | 383 | 122 | 102 | 20 | 51 (49) | 32 (16) | 39 (39) | 0 | 0 | 0 | 0 | 0 | 0 |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 178 | 150 | 28 | 73 (68) | 36 (18) | 6 (6) | 63 (63) | 0 | 0 | 0 | 0 | 0 |
-| JetSurF 2.0 | 2163 | 1179 | 938 | 241 | 911 (734) | 21 (11) | 82 (82) | 76 (76) | 86 (76) | 0 | 0 | 3 (2) | 0 |
-| LLNL n-heptane 3.1 | 2827 | 1830 | 1450 | 380 | 1112 (1001) | 22 (11) | 343 (343) | 176 (176) | 100 (97) | 0 | 77 (77) | 0 | 0 |
-| AramcoMech 3.0 | 3037 | 1598 | 1341 | 257 | 1181 (1030) | 20 (10) | 15 (15) | 334 (334) | 48 (48) | 0 | 0 | 0 | 0 |
-| LLNL iso-octane 3 | 3796 | 2398 | 1947 | 451 | 1388 (1252) | 22 (11) | 489 (489) | 0 | 196 (182) | 124 (112) | 179 (179) | 0 | 0 |
-| CRECK C1-C16 high temperature | 14462 | 16777 | 14000 | 2777 | 959 (922) | 23 (12) | 5 (5) | 13007 (13007) | 2783 (2675) | 0 | 0 | 0 | 0 |
+| Mechanism | reaction lines in the file | directions not compared | lines they belong to | of these, neither direction compared | one reactant | third body | 3 or more reactants | no reverse (=>) | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | a transport line cannot be read |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 21 | 10 | 6 | 4 | 2 (2) | 8 (4) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 48 | 22 | 15 | 7 | 6 (6) | 12 (6) | 0 | 2 (2) | 0 | 0 | 0 | 0 | 2 (1) | 0 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 251 | 63 | 46 | 17 | 24 (22) | 30 (15) | 0 | 9 (9) | 0 | 0 | 0 | 0 | 0 | 0 |
+| San Diego mechanism | 271 | 93 | 75 | 18 | 41 (41) | 30 (15) | 22 (22) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| FFCM-1 | 291 | 68 | 58 | 10 | 33 (32) | 11 (6) | 11 (11) | 13 (13) | 0 | 0 | 0 | 0 | 0 | 0 |
+| GRI-Mech 3.0 | 325 | 86 | 74 | 12 | 30 (30) | 24 (12) | 16 (16) | 16 (16) | 0 | 0 | 0 | 0 | 0 | 0 |
+| LLNL ethanol (Marinov) | 383 | 122 | 102 | 20 | 51 (49) | 32 (16) | 39 (39) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 505 | 178 | 150 | 28 | 73 (68) | 36 (18) | 6 (6) | 63 (63) | 0 | 0 | 0 | 0 | 0 | 0 |
+| JetSurF 2.0 | 2163 | 1179 | 938 | 241 | 911 (734) | 21 (11) | 82 (82) | 76 (76) | 86 (76) | 0 | 0 | 3 (2) | 0 | 0 |
+| LLNL n-heptane 3.1 | 2827 | 1830 | 1450 | 380 | 1112 (1001) | 22 (11) | 343 (343) | 176 (176) | 100 (97) | 0 | 77 (77) | 0 | 0 | 0 |
+| AramcoMech 3.0 | 3037 | 1598 | 1341 | 257 | 1181 (1030) | 20 (10) | 15 (15) | 334 (334) | 48 (48) | 0 | 0 | 0 | 0 | 0 |
+| LLNL iso-octane 3 | 3796 | 2398 | 1947 | 451 | 1388 (1252) | 22 (11) | 489 (489) | 0 | 196 (182) | 122 (110) | 179 (179) | 0 | 0 | 2 (2) |
+| CRECK C1-C16 high temperature | 14462 | 16777 | 14000 | 2777 | 959 (922) | 23 (12) | 5 (5) | 13007 (13007) | 2783 (2675) | 0 | 0 | 0 | 0 | 0 |
 <!-- end -->
 
 - **One reactant, 3 or more reactants, third body.** The limit is for two molecules that collide. A reaction with a third body
@@ -227,6 +229,8 @@ direction, counts under both and once in "lines they belong to". The lines come 
   rests on extrapolated thermo data. For this reason no direction is left out on 500-2000 K, and 164 are on
   300-2500 K (table below). The other reasons in this list leave out directions on both ranges, and there too a rate above the limit can be missed.
 - **A = 0.** The LLNL files switch a printed reverse rate off this way.
+- **No transport data.** 27 species of iso-octane have no entry in its transport file. **A transport line cannot be read.** IC5H7O in iso-octane:
+  its only line, 1713, is cut short. It is a reactant of 5296r and 5298r.
 - **No thermo data.** HCCOH in JetSurF 2.0, see below. **Other rate form.** The line with a photon (`HV`) in Galway 2013.
 - **Transport entries that differ.** A direction with such a species is not in these tables, since nothing in the file says
   which one holds. For thermo data we use the first entry. That is our choice: Cantera's converter does the same when it is told to be
@@ -620,7 +624,8 @@ the limit at 500 K, for example line 247 with `REV/ 3.856E+08 1.532 -6.372E+03 /
 **LLNL iso-octane 3.** Its four largest ratios are the lines it shares with n-heptane (1631, 807, 990, 1627 here; 1589, 765,
 948, 1585 there). The printed reverse rates above the limit are again mostly OH + alkoxy => hydroperoxide, up to 21.6 times at
 500 K: line 7394, BC8H17O2H, `REV/ 1.462E+07 1.969 -7.862E+03 /`. Lines 6793 and 6795 are 10.01 times the limit; F = 10 is
-not shown to hold for every set of numbers within the printed digits. 124 directions could not be tested because 28 species have no usable transport entry.
+not shown to hold for every set of numbers within the printed digits. 124 directions could not be tested because 28 species have no usable transport entry:
+122 because 27 species have none, and 2 because the line of IC5H7O cannot be read.
 
 **CRECK C1-C16.** Most of it cannot be tested in both directions: 13007 lines are one-way, many of them lumped steps.
 - Line 7410, `CHOCH2CHO=HCO+CH2CHO 1.0000e+16 0.000 78000.00` (cal/mol), has dH = 91.1 kcal/mol; the reverse is 397 times the
@@ -669,21 +674,21 @@ of the PLOG lines named below.
 Not tested, by reason:
 
 <!-- table not tested 300-2500 -->
-| Mechanism | one reactant | third body | 3 or more reactants | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | all |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
-| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 22 |
-| Galway syngas/NOx 2017 (Zhang et al.) | 24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 63 |
-| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
-| FFCM-1 | 33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
-| GRI-Mech 3.0 | 30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
-| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
-| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
-| JetSurF 2.0 | 911 | 21 | 82 | 76 | 19 | 86 | 0 | 0 | 3 | 0 | 1198 |
-| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 1830 |
-| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 145 | 48 | 0 | 0 | 0 | 0 | 1743 |
-| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 124 | 179 | 0 | 0 | 2398 |
-| CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 16777 |
+| Mechanism | one reactant | third body | 3 or more reactants | no reverse (=>) | thermo range | transport entries differ | no transport data | A = 0 | no thermo data | other rate form | a transport line cannot be read | all |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LLNL hydrogen (Ó Conaire et al.) | 2 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
+| Galway hydrogen/syngas 2013 (Kéromnès et al.) | 6 | 12 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 22 |
+| Galway syngas/NOx 2017 (Zhang et al.) | 24 | 30 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 63 |
+| San Diego mechanism | 41 | 30 | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 93 |
+| FFCM-1 | 33 | 11 | 11 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 68 |
+| GRI-Mech 3.0 | 30 | 24 | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 86 |
+| LLNL ethanol (Marinov) | 51 | 32 | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 122 |
+| DLR C1-C4 with chemiluminescence (Kathrotia et al.) | 73 | 36 | 6 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 178 |
+| JetSurF 2.0 | 911 | 21 | 82 | 76 | 19 | 86 | 0 | 0 | 3 | 0 | 0 | 1198 |
+| LLNL n-heptane 3.1 | 1112 | 22 | 343 | 176 | 0 | 100 | 0 | 77 | 0 | 0 | 0 | 1830 |
+| AramcoMech 3.0 | 1181 | 20 | 15 | 334 | 145 | 48 | 0 | 0 | 0 | 0 | 0 | 1743 |
+| LLNL iso-octane 3 | 1388 | 22 | 489 | 0 | 0 | 196 | 122 | 179 | 0 | 0 | 2 | 2398 |
+| CRECK C1-C16 high temperature | 959 | 23 | 5 | 13007 | 0 | 2783 | 0 | 0 | 0 | 0 | 0 | 16777 |
 <!-- end -->
 
 Sums over a pair:
@@ -909,7 +914,7 @@ the counts all have a known cause:
   763f, C2H2+OH=>HCCOH+H, which needs no thermo data. That is why k was compared for 3146 directions of JetSurF and we test 3147.
 - **Transport.** For species with several different entries (4 in AramcoMech, 6 in n-heptane, 24 in CRECK) our reader uses none, so
   there is nothing to compare. JetSurF 2.0 has two such
-  species. ck2yaml refuses the transport file of iso-octane: line 1713 (IC5H7O) is cut short and 28 species
+  species. ck2yaml refuses the transport file of iso-octane: line 1713 (IC5H7O) is cut short and 27 other species
   have no entry. We converted it without transport data, so sigma and epsilon were **not** compared for iso-octane.
 
 Repairs of the copies, needed by ck2yaml and not by our reader unless stated:

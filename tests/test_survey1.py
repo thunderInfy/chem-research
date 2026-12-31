@@ -170,4 +170,4 @@ def test_the_tables_of_a_plog_line_that_is_not_tested(tmp_path, extra, heading):
     assert done.returncode == 0, done.stderr
     plog, tested = (block.splitlines() for block in done.stdout.strip().split("| Mechanism")[1:])
     assert plog[2].startswith("| made up | 900-1100 | 1 | 2 | 0 | 0 |") and plog[2].endswith(f"| {heading} 2 |")
-    assert tested[0].endswith(f"| other rate form | {heading} | all |") and tested[2].endswith("| 0 | 2 | 3 |")  # and D2 alone, one reactant
+    assert tested[0].endswith(f"| a transport line cannot be read | {heading} | all |") and tested[2].endswith("| 0 | 2 | 3 |")  # and D2 alone, one reactant

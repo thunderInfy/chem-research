@@ -263,7 +263,8 @@ What was built: a witness at one pressure for single directions, and an upper bo
 | third body | all 13 | no such limit at a finite pressure |
 | no reverse in the file | 13 007 of the 16 777 in CRECK | there is nothing to test |
 | transport entries differ | CRECK 2783, iso-octane 196, n-heptane 100, JetSurF 86, AramcoMech 48 | K1.8; since 30 December 2026 these can be refuted |
-| no transport data | iso-octane 124 | no σ and ε; for 2 of them the line of IC5H7O is cut short, and the checker now gives that as the reason (K2.43) |
+| no transport data | iso-octane 122 | no σ and ε |
+| a transport line cannot be read | iso-octane 2 | the only line of IC5H7O is cut short; we do not guess (K2.43) |
 | printed A = 0 | iso-octane 179, n-heptane 77 | the files switch a reverse rate off this way |
 | no thermo data | JetSurF 3 | the card of HCCOH cannot be read; we do not guess |
 | thermo range | none here; on 300 to 2500 K for example AramcoMech 145, JetSurF 19 | we do not extrapolate thermo data |

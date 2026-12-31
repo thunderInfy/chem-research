@@ -254,7 +254,8 @@
     "three or more reactant molecules": 489,
     "A = 0": 179,
     "transport data of a reactant: several transport entries that differ": 196,
-    "transport data of a reactant: no transport data": 124
+    "transport data of a reactant: no transport data": 122,
+    "transport data of a reactant: a transport line of this name cannot be read": 2
    },
    "thermo range": [],
    "exceeding": [
@@ -2279,7 +2280,8 @@
     "three or more reactant molecules": 489,
     "A = 0": 179,
     "transport data of a reactant: several transport entries that differ": 196,
-    "transport data of a reactant: no transport data": 124
+    "transport data of a reactant: no transport data": 122,
+    "transport data of a reactant: a transport line of this name cannot be read": 2
    },
    "thermo range": [],
    "exceeding": [

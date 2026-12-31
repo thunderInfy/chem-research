@@ -28,6 +28,7 @@ REASONS = {
     "transport data of a reactant: several transport entries that differ": "transport entries differ",
     "transport data of a reactant: no transport data": "no transport data", "A = 0": "A = 0",
     "a species has no thermo data": "no thermo data", "rate form other than Arrhenius": "other rate form",
+    "transport data of a reactant: a transport line of this name cannot be read": "a transport line cannot be read",
 }
 # the other reasons it can give. No surveyed mechanism has them; a table gets a column for one that occurs
 RARE = {
@@ -45,7 +46,6 @@ RARE = {
     "the mass of a reactant is not positive": "mass not positive",
     "transport data of a reactant: eps or sigma is not positive": "eps or sigma not positive",
     "transport data of a reactant: several names fit": "several transport names fit",
-    "transport data of a reactant: a transport line of this name cannot be read": "a transport line cannot be read",
     "elements or charge do not balance exactly": "not balanced",
 }
 HEADINGS = REASONS | RARE
