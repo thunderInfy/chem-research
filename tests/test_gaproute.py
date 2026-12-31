@@ -2,6 +2,7 @@
 
 The small certificates have too few plane waves for a useful lower bound; what is tested is that every number is the right one.
 experiments/onestate/evaluator.py was written from the definition of the functional and shares no code with the checker."""
+import json
 import sys
 from fractions import Fraction as Fr
 from functools import lru_cache
@@ -30,6 +31,7 @@ def small(name):
 
 @lru_cache
 def good(name):
+    """A test run without the gap: its output has test_low and test_high, no proved end."""
     return check.check(small(name), skip_gap=True)
 
 
@@ -66,7 +68,7 @@ def test_energy_against_the_evaluator(name):
     out = good(name)
     inside = number(out["B0"]) + number(out["a"])**2 / 2
     assert abs(energy - inside) < 2e-5                                                 # frame not orthonormal, 5 Gauss points
-    assert energy < float(Fr(out["upper"]))
+    assert energy < out["test_high"]
     with pytest.raises(core.Bad, match="H3"):
         check.check(data, skip_gap=True, hartree=2)
     wrong = check.check(data, skip_gap=True, hartree=arb("0.5"))
@@ -76,7 +78,7 @@ def test_energy_against_the_evaluator(name):
 @pytest.mark.parametrize("name", SMALL)
 def test_residual_against_a_direct_product(name):
     """Tr U*H^2 U at single k, with H applied in the program below. The part of v*u outside the sphere is most of it: without it (inside=True)
-    the checker itself notices nothing and prints an interval that is too narrow; this comparison sees it."""
+    the checker itself notices nothing and gives an interval that is too narrow; this comparison sees it."""
     data = small(name)
     cr, nq, stars, g, n, u, _, frames = check.read(data)
     crystal = getattr(evaluator, name)()
@@ -117,12 +119,12 @@ def test_a_changed_certificate_stays_valid(name):
     data["c0"] = data["c0"].copy()
     data["c0"][1, 0, 0, 0, 2] += 0.03
     out = check.check(data, skip_gap=True)
-    assert KNOWN[name][0] < float(Fr(out["upper"]))
+    assert KNOWN[name][0] < out["test_high"]
     assert number(out["q"]) > number(good(name)["q"])
-    assert Fr(out["upper"]) != Fr(good(name)["upper"])
+    assert out["test_high"] != good(name)["test_high"]
     scaled = {**small(name), "s": check.shuffle(np.rint(stars * 1.01).astype(np.int64))}
     out = check.check(scaled, skip_gap=True)
-    assert KNOWN[name][0] < float(Fr(out["upper"]))
+    assert KNOWN[name][0] < out["test_high"]
     assert number(out["a"]) > number(good(name)["a"])
 
 
@@ -136,11 +138,23 @@ def test_gap(name):
         check.gap(cr, pot, Fr(1))
 
 
-def test_a_wedge_left_out():
-    with pytest.raises(core.Bad, match="do not fill"):
-        core.shares(core.FCC, core.FCC.wedges[:2])
-    with pytest.raises(core.Bad, match="do not fill"):
-        check.check(small("fcc"), wedges=[0, 2])
+def test_the_volume_test_of_the_wedges():
+    """A wedge left out, or all of them, is noticed. A wedge in the wrong place with the right volume is not: Lemmas 4 and 5 are the proof."""
+    for wedges in (core.FCC.wedges[:2], []):
+        with pytest.raises(core.Bad, match="do not fill"):
+            core.shares(core.FCC, wedges)
+    a, b, c = core.FCC.wedges
+    volumes = [abs(core.det3(w[1:])) for w in (a, b, c)]
+    double = [(a, b, c)[i] for i in ((0, 0, 2) if volumes[0] == volumes[1] else (0, 1, 1) if volumes[1] == volumes[2] else (0, 1, 0))]
+    core.shares(core.FCC, double)
+
+
+@pytest.mark.parametrize("switch", [{"skip_gap": True}, {"skip_gap": True, "inside": True}, {"skip_gap": True, "hartree": arb(1)}])
+def test_a_test_run_gives_nothing_that_reads_like_a_result(switch, capsys):
+    out = check.check(small("fcc"), **switch)
+    assert out["test_only"] == "nothing is proved" and not [k for k in out if "lower" in k or "upper" in k]
+    text = capsys.readouterr().out
+    assert "TEST RUN" in text and "PROVED" not in text
 
 
 @pytest.mark.parametrize("name", ["fcc", "hcp"])
@@ -159,6 +173,203 @@ def test_symmetry_is_tested(name):
     v[np.flatnonzero(v)[5]] += 1
     with pytest.raises(core.Bad, match="symmetry"):
         core.characters(cr, g, v)
+
+
+def odd_star(cr, bound):
+    """The lattice without 0, the first g of each star, the sign of each g on its star (0 where s must be 0), and a star with both signs."""
+    g = core.lattice(cr, bound)[0][1:]
+    box = core.Box.of(g)
+    place = box.fill(g, np.arange(len(g))).ravel()
+    first = np.min([place[box.index(g @ t)] for t in core.group(cr)], axis=0)
+    signs = np.zeros(len(g), dtype=np.int64)
+    for t in core.group(cr):
+        hit = place[box.index(g @ t)] == first
+        signs[hit] += np.where(core.glide(cr, t) & (g[hit, 2] % 2 == 1), -1, 1)
+    order = len(core.group(cr)) // np.bincount(first, minlength=len(g))[first]
+    size = np.array([abs(float(x.mid())) for x in core.structure(cr)])[(g @ np.array(cr.twelfths)) % 12]
+    signs = np.where((abs(signs) == order) & (size > .5), np.sign(signs), 0)
+    star = next(i for i in np.unique(first) if set(signs[first == i]) == {-1, 1})
+    return g, first, signs, star
+
+
+def test_the_star_of_the_smallest_integer():
+    """-(-2^63) = -2^63 in int64, so a star with this value kept one sign everywhere, and a test that repeats the product saw nothing. The old
+    checker accepted a certificate made this way and printed an upper end below the energy (experiments/gaproute/attack.md)."""
+    cr, low = core.HCP, -(1 << 63)
+    g, first, signs, star = odd_star(cr, 1000)
+    reps = np.unique(first)
+    stars = np.where(reps == star, low, abs(signs[reps]) << 50)
+    with pytest.raises(core.Bad, match="s is too large"):
+        core.potential(cr, 1000, stars)
+    v = np.where(first == star, low, 0)                                                # one sign on the whole star: not the symmetry of hcp
+    with pytest.raises(core.Bad, match="too large"):
+        core.characters(cr, g, v)
+    rep = np.where(np.arange(len(g)) == star, low, 0)
+    with pytest.raises(core.Bad, match="not its star"):
+        core.same_as_star(g, first, signs, rep, rep[first] * signs, "s")
+    core.potential(cr, 1000, abs(signs[reps]) << 50)                                    # an ordinary value on every star passes
+
+
+def test_a_sign_or_a_zero_that_is_wrong_on_a_star():
+    """An ordinary value with one wrong sign (together with -g), one missing zero, or a coefficient that differs at -g."""
+    g, first, signs, star = odd_star(core.HCP, 1000)
+    rep = np.where(first == np.arange(len(g)), 3 * 2**40 + np.arange(len(g)), 0)
+    x = rep[first] * signs
+    core.same_as_star(g, first, signs, rep, x, "v")
+    core.characters(core.HCP, g, x)
+    member = np.flatnonzero(first == star)[1]
+    pair = (g == g[member]).all(1) | (g == -g[member]).all(1)
+    assert pair.sum() == 2
+    zero = g == g[np.flatnonzero(signs == 0)[0]]
+    for wrong in (np.where(pair, -x, x), np.where(zero.all(1), 1, x), np.where(np.arange(len(g)) == member, -x, x)):
+        with pytest.raises(core.Bad, match="not its star"):
+            core.same_as_star(g, first, signs, rep, wrong, "v")
+        with pytest.raises(core.Bad, match="symmetry"):
+            core.characters(core.HCP, g, wrong)
+    lone = np.arange(len(g))                                                           # every g its own star: only the test of -g is left
+    with pytest.raises(core.Bad, match="not even"):
+        core.same_as_star(g, lone, np.ones(len(g), dtype=np.int64), lone, lone, "v")
+
+
+def test_the_table_of_the_structure_factor():
+    """The integer pairs a + b sqrt 3 are the balls 2 cos(pi j / 6), and different pairs are different numbers."""
+    for cr in core.CRYSTALS.values():
+        table = [int(a) + int(b) * arb(3).sqrt() for a, b in core.exact_structure(cr)]
+        assert all(x.overlaps(y) for x, y in zip(table, core.structure(cr), strict=True))
+        assert max(float(core.upper(x - y)) for x, y in zip(table, core.structure(cr), strict=True)) < 1e-30
+
+
+@lru_cache
+def tiny():
+    """A certificate of fcc with the right form and a few plane waves. It proves nothing; read() takes it."""
+    g = core.lattice(core.FCC, 30)[0]
+    u = np.random.default_rng(1).integers(-2**20, 2**20, (2, len(g)))
+    frame = np.zeros((2, 2, 2, 1, 2))
+    return {"crystal": np.array("fcc"), "nk": np.array(30), "nq": np.array(40), "columns": np.array(2), "beta1024": np.array(51),
+            "s": check.shuffle(np.arange(5)), "shift": np.array([0, 5]), "u": check.shuffle(u), "c0": frame, "c1": frame, "c2": frame}
+
+
+def replaced(key, value):
+    data = dict(tiny())
+    if value is None:
+        del data[key]
+    else:
+        data[key] = value(data[key]) if callable(value) else value
+    return data
+
+
+def with_entry(x, index, value):
+    x = x.copy()
+    x[index] = value
+    return x
+
+
+def first_u(value):
+    """The bytes of u with this integer at the first place."""
+    return lambda b: check.shuffle(with_entry(check.unshuffle(b, (2, -1)), (0, 0), value))
+
+
+MALFORMED = {
+    "s from -2^63 is left to potential()": ("s", check.shuffle(np.array([-2**63])), None),
+    "u = -2^63": ("u", first_u(-2**63), "column is too large"),
+    "u = 2^62, gone after the shift": ("u", lambda b: check.shuffle(with_entry(check.unshuffle(b, (2, -1)), (1, 0), 2**62)), "column is too large"),
+    "u just above the range": ("u", first_u(2**35 + 1), "column is too large"),
+    "u at the end of the range": ("u", first_u(-2**35), None),
+    "u of another length": ("u", lambda b: b[:, :-1], "u: shape"),
+    "u of another type": ("u", lambda b: b.astype(np.int64), "u: type"),
+    "s with 7 planes": ("s", np.zeros((7, 5), dtype=np.uint8), "s: shape"),
+    "s empty": ("s", np.zeros((8, 0), dtype=np.uint8), "s: shape"),
+    "shift negative": ("shift", np.array([0, -1]), "shift"),
+    "shift of 64": ("shift", np.array([0, 64]), "shift"),
+    "shift that wraps to 0": ("shift", np.array([0, 2**64 - 2**32], dtype=np.uint64), "shift: type"),
+    "shift in floats": ("shift", np.array([0.0, 5.5]), "shift: type"),
+    "one shift": ("shift", np.array([0]), "shift: shape"),
+    "nk in floats": ("nk", np.array(30.7), "nk: type"),
+    "nk a list": ("nk", np.array([30]), "nk: type"),
+    "nk negative": ("nk", np.array(-1), "sizes"),
+    "no columns": ("columns", np.array(0), "sizes"),
+    "beta 0": ("beta1024", np.array(0), "beta"),
+    "beta huge": ("beta1024", np.array(2**40), "beta"),
+    "another crystal": ("crystal", np.array("bcc"), "crystal"),
+    "crystal a number": ("crystal", np.array(1), "crystal"),
+    "frame with an empty axis": ("c1", np.zeros((0, 2, 2, 1, 2)), "c1: shape"),
+    "frame of a huge degree": ("c1", np.zeros((65, 1, 1, 1, 2)), "c1: shape"),
+    "frame for two atoms": ("c1", np.zeros((2, 2, 2, 2, 2)), "c1: shape"),
+    "frame in single precision": ("c1", np.zeros((2, 2, 2, 1, 2), dtype=np.float32), "c1: type"),
+    "frame with a nan": ("c1", with_entry(np.zeros((2, 2, 2, 1, 2)), (0, 0, 0, 0, 0), np.nan), "not finite"),
+    "no frame": ("c2", None, "not those of a certificate"),
+    "no nk": ("nk", None, "missing"),
+    "a field too many": ("weights", np.zeros(3), "not those of a certificate"),
+}
+
+
+@pytest.mark.parametrize("case", MALFORMED)
+def test_malformed_fields(case):
+    key, value, message = MALFORMED[case]
+    data = replaced(key, value)
+    if message is None:
+        check.read(data)
+    else:
+        with pytest.raises(core.Bad, match=message):
+            check.read(data)
+
+
+def test_files_that_are_not_certificates(tmp_path, monkeypatch, capsys):
+    """Exit code 1 and NOT PROVED for a file that cannot be read or does not pass, 2 for no file, and a program error stays a traceback."""
+    import io
+    import lzma
+
+    def run(path):
+        monkeypatch.setattr(sys, "argv", ["check.py", str(path)])
+        return check.main()
+    buffer = io.BytesIO()
+    np.save(buffer, np.arange(3))
+    whole = (ROOT / "tests/data/gaproute-fcc-small.xz").read_bytes()
+    packed = lzma.compress(lzma.decompress(whole)[:5000])
+    for i, raw in enumerate([b"", b"text", whole[:1000], packed, lzma.compress(b"text"), lzma.compress(b""), lzma.compress(buffer.getvalue())]):
+        path = tmp_path / f"{i}.xz"
+        path.write_bytes(raw)
+        assert run(path) == 1
+        assert "NOT PROVED" in capsys.readouterr().out
+    check.save(tmp_path / "field.xz", replaced("c0", None))
+    assert run(tmp_path / "field.xz") == 1
+    with pytest.raises(SystemExit) as end:
+        run(tmp_path / "nothing.xz")
+    assert end.value.code == 2
+
+    def broken(data):
+        raise ValueError("an error of the program")
+    monkeypatch.setattr(check, "read", broken)
+    with pytest.raises(ValueError, match="an error of the program"):
+        run(ROOT / "tests/data/gaproute-fcc-small.xz")
+
+
+def test_the_measured_error_of_the_density_product():
+    """residual_square against Python integers, at the ends of the ranges too, and it sees one unit in one entry."""
+    rng = np.random.default_rng(5)
+    u, z = rng.integers(-2**35, 2**35, (6, 40), endpoint=True), rng.integers(-2**63 + 1, 2**63 - 1, (6, 5))
+    u[:, 0], z[:, 0] = -2**35, -2**63 + 1
+    exact = u.astype(object).T @ z.astype(object)
+    b = np.array([[int(x) >> 52 for x in row] for row in exact], dtype=np.int64)
+    for shift in (0, 1):
+        c = b + shift * (np.arange(b.size).reshape(b.shape) == 7)
+        want = sum((int(x) * 2**52 - int(y))**2 for x, y in zip(c.ravel(), exact.ravel(), strict=True))
+        assert check.residual_square(c, u, z, 52, rows=7) == want
+
+
+def heavy_density(columns=4):
+    """Arguments of density_distance for orbitals so large that the sum over columns and operations passes 2^63, though each product fits."""
+    cr = core.HCP
+    pot = core.potential(cr, 200, np.zeros(len(np.unique(odd_star(cr, 200)[1])), dtype=np.int64))
+    g, n = core.lattice(cr, 50)
+    u = np.zeros((columns, len(g)), dtype=np.int64)
+    u[:, 1:3] = 2**35
+    return cr, pot, g, n, u, 3.6 * check.identity(columns), arb(2 * columns)
+
+
+def test_sums_of_the_density_that_would_wrap():
+    with pytest.raises(core.Bad, match="too large for its integers"):
+        check.density_distance(*heavy_density())
 
 
 def test_products_are_exact():
@@ -183,15 +394,46 @@ def test_shuffle_and_ends():
     assert check.ends(arb(1, 2**-20)) != (1, 1)
 
 
+RECORDS = [ROOT / f"experiments/gaproute/results/{c}.json" for c in ("fcc", "hcp")]
+
+
 def test_the_records_and_the_difference(capsys):
     """The records belong to the certificates and to the programs as they are now, and every interval meets the older ones. The proofs
-    themselves are not repeated here: they take minutes (experiments/gaproute/README.md has the commands)."""
+    themselves are not repeated here: they take minutes (experiments/gaproute/difference.py --rerun)."""
     import difference
-    e = dict(difference.read(ROOT / f"experiments/gaproute/results/{c}.json") for c in ("fcc", "hcp"))
-    assert difference.main([ROOT / f"experiments/gaproute/results/{c}.json" for c in ("fcc", "hcp")]) == 0
-    assert "hcp is lower" in capsys.readouterr().out
+    e = {c: difference.read(path, c) for c, path in zip(("fcc", "hcp"), RECORDS, strict=True)}
+    assert difference.main(RECORDS) == 0
+    text = capsys.readouterr().out
+    assert "hcp is lower" in text and "trusted, not proved" in text
     for name, (lo, hi) in e.items():
         assert KNOWN[name][0] <= lo <= hi <= KNOWN[name][1]
         assert (hi - lo) / difference.ATOMS[name] < Fr("1e-7")
     lo, hi = difference.difference(e, difference.ion_balls.enclose())
     assert 0 < lo < hi and hi - lo < Fr("1e-7")
+
+
+@pytest.mark.parametrize("case,message", [
+    ("programs", "does not name the programs"), ("one program", "does not name the programs"), ("digest", "check.py has changed"),
+    ("certificate", "another certificate"), ("crystal", "not of fcc"), ("order", "wrong order"), ("end", "decimals"), ("decimal", "decimals")])
+def test_an_edited_record_is_refused(case, message, tmp_path):
+    import difference
+    r = json.loads(RECORDS[0].read_text())
+    edits = {"programs": {"program_sha256": {}}, "one program": {"program_sha256": {"core.py": r["program_sha256"]["core.py"]}},
+             "digest": {"program_sha256": {**r["program_sha256"], "check.py": "0" * 64}}, "certificate": {"certificate_sha256": "0" * 64},
+             "crystal": json.loads(RECORDS[1].read_text()), "order": {"lower": r["upper"], "upper": r["lower"]},
+             "end": {"lower": str(Fr(r["lower"]) + Fr("1e-9"))}, "decimal": {"upper_decimal": r["lower_decimal"]}}
+    path = tmp_path / "fcc.json"
+    path.write_text(json.dumps(r | edits[case]))
+    with pytest.raises(ValueError, match=message):
+        difference.read(path, "fcc")
+
+
+def test_the_rerun_is_compared_with_the_record(monkeypatch, capsys):
+    """With the runs of the checker replaced: equal ends pass, an end that differs by 2^-200 does not."""
+    import difference
+    e = {c: difference.read(path, c) for c, path in zip(("fcc", "hcp"), RECORDS, strict=True)}
+    monkeypatch.setattr(difference, "rerun", e.get)
+    assert difference.main(RECORDS, again=True) == 0
+    monkeypatch.setattr(difference, "rerun", lambda c: (e[c][0] - Fr(1, 2**200), e[c][1]))
+    assert difference.main(RECORDS, again=True) == 1
+    assert "OTHER ENDS" in capsys.readouterr().out

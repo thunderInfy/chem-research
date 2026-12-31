@@ -1,10 +1,14 @@
 """The trusted arithmetic of the gap route: integers (numpy int64, Python, FLINT) and balls (python-flint). Theory: notes/gap-route.md.
 
 Nothing here is shared with experiments/rhf*/ or experiments/onestate/. Numbers of numpy's floating-point linear algebra are used in two
-ways only: matrix products of integers so small that every partial sum is an exact float64 (gram), which are tested again modulo 2^64; and
-guesses that are then verified in balls (check.positive).
+ways only: matrix products of integers so small that every partial sum is an exact float64 (gram: this bound is the proof, for ordinary
+binary64 dot products; the test modulo 2^64 after it is a safeguard only); and guesses that are then verified in balls (check.positive).
+
+Fixed-width integers: numpy's int64 wraps without a word, and -(-2^63) = -2^63 = abs(-2^63). So sizes are taken with largest(), never
+with np.abs, and every array that is negated, shifted or summed has a bound tested before.
 """
 import itertools
+import math
 import os
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -29,6 +33,11 @@ class Bad(Exception):
 def need(condition, text):
     if not bool(condition):
         raise Bad(text)
+
+
+def largest(x):
+    """max |x| of an integer array as a Python integer; 0 if empty. Right for -2^63 too, where np.abs is not."""
+    return max(int(x.max()), -int(x.min())) if x.size else 0
 
 
 def ball(x):
@@ -106,9 +115,10 @@ def group(cr):
 
 
 def shares(cr, wedges=None):
-    """The volume of each wedge times the order of the group, in cells. They must add up to 1: this notices a wedge left out."""
+    """The volume of each wedge times the order of the group, in cells. They must add up to 1: this notices a wedge left out, not a
+    misplaced wedge of the right volume. That the wedges of FCC and HCP above are the right ones is Lemmas 4 and 5 of the note."""
     out = []
-    for w in wedges or cr.wedges:
+    for w in cr.wedges if wedges is None else wedges:
         body = Fr(1, 6) if cr.top is None else Fr(1, 2)
         out.append(abs(det3(w[1:] if cr.top is None else (*w[1:], cr.top))) * body * len(group(cr)))
     need(sum(out) == 1, f"the wedges do not fill the zone: {sum(out)}")
@@ -158,7 +168,8 @@ class Box:
 
 def characters(cr, g, v):
     """For each T of the group: 1 or 2 for the character chi(g) = 1 or (-1)^g3 with v_{gT} = chi(g) v_g for every g of the list. Exact.
-    Bad if neither fits. This is the hypothesis of Lemma 3."""
+    Bad if neither fits. This is the hypothesis of Lemma 3. |v| < 2^62 is tested first, so sign * v below is the true product."""
+    need(largest(v) < 1 << 62, "v or s is too large")
     box = Box.of(g)
     a = box.fill(g, v).ravel()
     sign = 1 - 2 * (g[:, 2] % 2)
@@ -174,6 +185,15 @@ def characters(cr, g, v):
     return out
 
 
+def same_as_star(g, first, sign, rep, x, name):
+    """The array x as it is stored against what it should be, in Python integers: x_g = sign(g) rep(first of the star of g) for every g,
+    which is 0 where the sign is 0, and x_{-g} = x_g (x real and even, so v(r) is a real function: a hypothesis of the note)."""
+    values = x.tolist()
+    need(values == [e * r for e, r in zip(sign.tolist(), rep[first].tolist(), strict=True)], f"{name} is not its star with signs")
+    box = Box.of(g)
+    need(values == box.fill(g, x).ravel()[box.index(-g)].tolist(), f"{name} is not even")
+
+
 # --- the potential ----------------------------------------------------------------------------------------------------------------------
 
 def structure(cr):
@@ -181,11 +201,20 @@ def structure(cr):
     return [arb(1)] * 12 if cr.atoms == 1 else [2 * arb.cos_pi_fmpq(fmpq(j, 6)) for j in range(12)]
 
 
-def glide(cr, sf, t):
+# 2 cos(2 pi j / 12) = a + b sqrt 3 for the pair (a, b), j = 0 ... 11. Equal numbers have equal pairs, as sqrt 3 is irrational.
+COSINES = np.array([(2, 0), (0, 1), (1, 0), (0, 0), (-1, 0), (0, -1), (-2, 0), (0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)])
+
+
+def exact_structure(cr):
+    """structure(cr) as integer pairs (a, b), the number a + b sqrt 3."""
+    return np.array([(1, 0)] * 12) if cr.atoms == 1 else COSINES
+
+
+def glide(cr, t):
     """True if sf(g T) = (-1)^g3 sf(g), False if sf(g T) = sf(g), found on small g. A guess: potential() tests signs and symmetry on all g."""
     g = np.array(list(itertools.product(range(-2, 3), repeat=3)))
-    size, d = np.array([float(x.mid()) for x in sf]), np.array(cr.twelfths)
-    return not np.allclose(size[(g @ t @ d) % 12], size[(g @ d) % 12])
+    size, d = exact_structure(cr), np.array(cr.twelfths)
+    return not np.array_equal(size[(g @ t @ d) % 12], size[(g @ d) % 12])
 
 
 def radial(cr, n):
@@ -237,7 +266,7 @@ class Potential:
 
 def potential(cr, bound, stars, factor=1, outer=None):
     """v = V + h s for one g of each star, rounded, copied to the star with the signs of the symmetry operations; then the symmetry of v and s
-    is tested on all g. stars: the integers s_G 2^V_BITS for the first g of each star in the order of lattice(). factor is for tests."""
+    is tested on all g. stars: int64 array, s_G 2^V_BITS for the first g of each star in the order of lattice(). factor is for tests."""
     g, n = lattice(cr, bound)
     g, n = g[1:], n[1:]
     box = Box.of(g)
@@ -246,13 +275,14 @@ def potential(cr, bound, stars, factor=1, outer=None):
     first = np.min([place[box.index(g @ t)] for t in ops], axis=0)
     reps = np.flatnonzero(first == np.arange(len(g)))
     need(len(stars) == len(reps), "the number of stars is wrong")
+    need(largest(stars) < 1 << 62, "s is too large")
     # v and s at g are sign(g) times their value at the first g of the star: sign(g) = chi_T(g) for a T with g T = first. If two such T
     # disagree, v and s are 0 on the star (sign 0). V alone can be 0 on other stars too (hcp: g1 - g2 divisible by 3, g3 odd), s not.
     sf = structure(cr)
     plus, minus, odd = np.zeros(len(g), dtype=bool), np.zeros(len(g), dtype=bool), g[:, 2] % 2 == 1
     for t in ops:
         hits = place[box.index(g @ t)] == first
-        flips = odd if glide(cr, sf, t) else np.zeros(len(g), dtype=bool)
+        flips = odd if glide(cr, t) else np.zeros(len(g), dtype=bool)
         plus |= hits & ~flips
         minus |= hits & flips
     sign = plus.astype(np.int64) - minus
@@ -268,16 +298,20 @@ def potential(cr, bound, stars, factor=1, outer=None):
         h, s = coulomb(cr, n[i]), arb(si) * unit
         exact = radial(cr, n[i]) * sf[phases[i]] + factor * h * s
         v = int(((exact.mid() / unit) + arb("0.5")).floor().unique_fmpz())
+        need(abs(v) < 1 << 62, "v is too large")
         # the balls below hold for the whole star: h and the radial part depend on n only, and the sign is the same for s and v
         tau += upper(exact - arb(v) * unit) * int(counts[i])
         s2 += h * s * s * int(counts[i])
         s_rep[i], v_rep[i] = si, v
-    s, v = s_rep[first] * sign, v_rep[first] * sign
+    s, v = s_rep[first] * sign, v_rep[first] * sign        # no wrap: both are below 2^62
+    same_as_star(g, first, sign, s_rep, s, "s")
+    same_as_star(g, first, sign, v_rep, v, "v")
     chi = characters(cr, g, v)
     need([c for _, c in characters(cr, g, s)] == [c for _, c in chi] or not s.any(), "s and v differ in symmetry")
-    # The sign must be right for the structure factor, sf(g) = sign(g) sf(first), 0 for sign 0: tested in balls for all pairs that occur.
+    # The sign must be right for the structure factor, sf(g) = sign(g) sf(first), 0 for sign 0: tested exactly for all pairs that occur.
+    pairs = exact_structure(cr)
     for a, b, e in {(int(a), int(b), int(e)) for a, b, e in zip(phases, phases[first], sign, strict=True)}:
-        need(upper(sf[a] - e * sf[b]) < half_power(100), "the sign rule of the structure factor")
+        need(np.array_equal(pairs[a], e * pairs[b]), "the sign rule of the structure factor")
     tau += tail(cr, bound, outer or int(Fr(56**2) / (cr.kappa_pi2 * 10)) + 1)
     return Potential(g, n, s, v, chi, upper(tau), s2, arb(sum(abs(int(x)) for x in v)) * unit)
 
@@ -344,25 +378,30 @@ def _limbs(x, count):
         d = ((x + half) & ((1 << LIMB) - 1)) - half
         out.append(d.astype(np.float64))
         x = (x - d) >> LIMB
-    need(np.abs(x).max(initial=0) <= half, "a limb is too large")
+    need(largest(x) <= half, "a limb is too large")
     out.append(x.astype(np.float64))
     return out
 
 
 def gram(columns, rng):
     """columns: function of a slice of G that gives an integer array (families, G), with |entries| < 2^62; count: number of G.
-    Returns the matrix of inner products in Python integers. Float products of limbs are exact; each one is tested modulo 2^64."""
+    Returns the matrix of inner products in Python integers.
+
+    Proof that the float products are exact: the limbs are integers of size <= 2^(LIMB-1) = 2^20, so a product is <= 2^40 and any partial
+    sum of at most CHUNK = 2^13 of them is an integer <= 2^53, which binary64 holds exactly, in every order of summation, with or without
+    fused multiply-add. This assumes that the BLAS forms ordinary dot products (no Strassen-like differences of sums) and is not broken.
+    The test modulo 2^64 is a safeguard against a broken one, not a proof: a wrong entry that is off by a multiple of a high power of 2
+    passes it with a noticeable chance."""
     take, count = columns
     total = None
     need(count <= CHUNK * 256, "too many vectors for the accumulators")
     for start in range(0, count, CHUNK):
         x = take(slice(start, min(start + CHUNK, count)))
-        most = int(np.abs(x).max(initial=0))
-        need(most < 1 << 62, "an entry is too large")
+        need(largest(x) < 1 << 62, "an entry is too large")
         lim = np.concatenate(_limbs(x, 3))
         p = (lim @ lim.T)
         q = p.astype(np.int64)
-        # Freivalds: q r = lim (lim^T r) modulo 2^64, with integer arithmetic that does not go through BLAS
+        # the safeguard (Freivalds): q r = lim (lim^T r) modulo 2^64, with integer arithmetic that does not go through BLAS
         r = rng.integers(0, 1 << 63, size=(len(q), 1), dtype=np.uint64)
         li = lim.astype(np.int64).view(np.uint64)
         need(np.array_equal(q.view(np.uint64) @ r, li @ (li.T @ r)), "a matrix product is wrong")
@@ -402,13 +441,13 @@ class Grams:
 def grams(cr, pot, g, n, u, inside=False, log=lambda *_: None):
     """Exact inner products. u: integers (columns, g) times 2^-U_BITS. inside=True drops v*u beyond the sphere of u: wrong, for tests."""
     r, nk = u.shape
-    need(np.abs(u).max() <= 1 << (U_BITS + 1), "a column is too large")
+    need(largest(u) <= 1 << (U_BITS + 1), "a column is too large")
     box_u, box_v = Box.of(g), Box.of(pot.g)
     conv = Convolver(box_v.fill(pot.g, pot.v), box_u.shape)
     big = Box(box_u.reach + box_v.reach)
     # sqrt(N) of a sum is at most the sum: N <= n1 + n2 + 2 sqrt(n1 n2)
     n1, n2 = int(n.max()), int(pot.n.max())
-    reach = n1 + n2 + 2 * int(np.ceil(np.sqrt(float(n1) * n2)) + 1)
+    reach = n1 + n2 + 2 * (math.isqrt(n1 * n2) + 1)        # isqrt(x) + 1 > sqrt(x), in integers
     gw, _ = lattice(cr, reach)
     need(np.array_equal(gw[:nk], g), "order of the plane waves")
     keep = np.all(np.abs(gw) <= big.reach, axis=1)

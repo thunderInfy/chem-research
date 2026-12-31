@@ -3,7 +3,8 @@
     uv run experiments/gaproute/check.py experiments/gaproute/certificates/fcc.xz [--record out.json]
 
 The theorem is in notes/gap-route.md: Theorem A (lower end), Theorem B (upper end), Lemma 6 (gap). The certificate holds numbers only;
-its maker (make.py) is not trusted. Exit code 0: an interval was proved. 1: the certificate does not pass.
+its maker (make.py) is not trusted. Exit code 0: an interval was proved. 1: the certificate does not pass or is not one. 2: usage, for
+example no such file. A traceback is an error of the program and says nothing about the certificate.
 """
 import argparse
 import hashlib
@@ -13,13 +14,15 @@ import lzma
 import resource
 import sys
 import time
+import zipfile
+import zlib
 from fractions import Fraction as Fr
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core  # noqa: E402
 import numpy as np  # noqa: E402
-from core import Bad, ball, half_power, need, norm, upper  # noqa: E402
+from core import Bad, ball, half_power, largest, need, norm, upper  # noqa: E402
 from flint import arb, arb_mat, ctx, fmpq  # noqa: E402
 
 START = time.time()
@@ -40,9 +43,15 @@ def ends(x):
 
 
 def load(path):
+    """The arrays of a certificate and the digest of the file. Bad if it cannot be decoded: the try holds library calls for decoding only."""
     raw = Path(path).read_bytes()
-    data = np.load(io.BytesIO(lzma.decompress(raw)), allow_pickle=False)
-    return {k: data[k] for k in data.files}, hashlib.sha256(raw).hexdigest()
+    try:
+        data = np.load(io.BytesIO(lzma.decompress(raw)), allow_pickle=False)
+        data = {k: data[k] for k in data.files} if isinstance(data, np.lib.npyio.NpzFile) else None
+    except (lzma.LZMAError, zipfile.BadZipFile, zlib.error, EOFError, ValueError, KeyError, OverflowError, MemoryError, RuntimeError) as e:
+        raise Bad(f"the file cannot be decoded: {type(e).__name__}: {e}") from e
+    need(data is not None, "the file is not an npz archive")
+    return data, hashlib.sha256(raw).hexdigest()
 
 
 def save(path, data):
@@ -203,15 +212,17 @@ def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
     """(a, c_K): a >= |sigma - s|_h, c_K^2 = sum of h_G over 0 < |G| <= 2K. Note, section 6, 'The density'."""
     r = len(u)
     mid = np.array([float(x.mid()) for x in c.entries()]).reshape(r, r)
-    e, z = np.linalg.eigh((mid + mid.T) / 2)
+    need(np.isfinite(mid).all(), "the density matrix is not finite")
+    e, z = guess(np.linalg.eigh, (mid + mid.T) / 2)
     z = np.ldexp(np.rint(np.ldexp(z[:, e > 1e-22] * np.sqrt(e[e > 1e-22]), 62)), -62)
+    need(z.size and np.isfinite(z).all() and np.abs(z).max() < 2, "the root of the density matrix is out of range")
     zz = arb_mat(r, z.shape[1], [arb(float(x)) for x in z.ravel()])
     defect = frobenius(c - zz * zz.transpose())
-    # b = u Z rounded; a float product of r terms has an error of at most 2 r 2^-53 |u||Z| in each entry
-    uf = np.ldexp(u.T.astype(np.float64), -core.U_BITS)
-    b = np.rint(np.ldexp(uf @ z, bits)).astype(np.int64)
-    u_f, z_f = arb(r) * u_norm, frobenius(zz)
-    err = 4 * r * half_power(53) * u_f * z_f + half_power(bits + 1) * arb(b.size).sqrt() * arb("1.001")
+    # b is u Z rounded. The float product is a guess: err = |b - u Z| (Frobenius) is measured in integers
+    b = np.ldexp(np.ldexp(u.T.astype(np.float64), -core.U_BITS) @ z, bits)
+    need(np.isfinite(b).all() and np.abs(b).max() < 2.0**50, "the orbitals of the density are out of range")
+    b = np.rint(b).astype(np.int64)
+    err = arb(residual_square(b, u, np.ldexp(z, 62).astype(np.int64), 62 + core.U_BITS - bits)).sqrt() * half_power(62 + core.U_BITS)
     b_f = arb(sum(int(x)**2 for x in b.ravel())).sqrt() * half_power(bits)
     eta = 2 * u_norm**2 * arb(r).sqrt() * defect + 2 * (2 * b_f * err + err**2)
     box = core.Box.of(g)
@@ -220,7 +231,11 @@ def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
     gd, nd = core.lattice(cr, 4 * nmax)
     hit = np.all(np.abs(gd) <= big.reach, axis=1)          # elsewhere the products are exactly 0
     place = big.index(gd[hit])
-    # 96 bits for one column: |b|_1 max|b| is tested in Convolver
+    # The slots of 96 bits are wide enough: Convolver tests that with Cauchy-Schwarz.
+    # No sum below wraps. A coefficient of column j is at most sum_i b_ij^2 2^-32 by Cauchy-Schwarz, rounded: an integer <= most[j]. So
+    # |total| <= sum_j most[j], and |mean| <= order * that, being a sum of order terms +-total; the partial sums too.
+    most = [(sum(x * x for x in col.tolist()) + (1 << 31)) >> 32 for col in b.T]
+    need(len(pot.chi) * sum(most) < 1 << 63, "the density is too large for its integers")
     total = np.zeros(len(gd), dtype=np.int64)
     for j in range(b.shape[1]):
         x = box.fill(g, b[:, j])
@@ -257,6 +272,29 @@ def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
     charge = 2 * arb(int(total[0])) * half_power(scale)
     log(f"|sigma - s|_h^2 = {a2.str(6)}, eta = {upper(eta).str(3)}, charge of sigma {charge.str(15)}")
     return upper(root(a2) + ck * eta), upper(ck)
+
+
+def guess(f, *x):
+    """A result of numpy's linear algebra, which is verified afterwards. Bad if LAPACK gives up."""
+    try:
+        return f(*x)
+    except np.linalg.LinAlgError as e:
+        raise Bad(f"no guess from {f.__name__}: {e}") from e
+
+
+def residual_square(b, u, z, shift, rows=4096):
+    """The sum of the squares of the entries of 2^shift b - u^T z, a Python integer. b, u, z: int64 arrays, |u| <= 2^35, |z| < 2^63.
+    u = 2^18 u1 + u0 and z = 2^31 z1 + z0 with 0 <= u0 < 2^18, |u1| <= 2^17, 0 <= z0 < 2^31, |z1| <= 2^32, so that each of the four
+    products of matrices is a sum of r < 2^10 terms below 2^50: int64 is enough. numpy multiplies integer matrices without BLAS."""
+    need(largest(u) <= 1 << 35 and len(u) < 1 << 10, "columns too large for the residual")
+    z1, z0, total = z >> 31, z & ((1 << 31) - 1), 0
+    for start in range(0, len(b), rows):
+        part = np.ascontiguousarray(u[:, start:start + rows].T)
+        u1, u0 = part >> 18, part & ((1 << 18) - 1)
+        x = (b[start:start + rows].astype(object) << shift) - ((u1 @ z1).astype(object) << 49) - ((u0 @ z1).astype(object) << 31)
+        x -= ((u1 @ z0).astype(object) << 18) + (u0 @ z0).astype(object)
+        total += sum(y * y for y in x.ravel().tolist())
+    return total
 
 
 def frobenius(m):
@@ -301,9 +339,11 @@ def mesh(cr, wedge, m, mz):
 
 def gap(cr, pot, beta, far=None, near=None, floor=3.0, m=5, mz=3, slack=1e-3, sizes=None):
     """Proves lambda_{n+1}(H(k)) >= beta for every k (Lemma 6), or raises Bad. x_G >= kappa far outside P, x_G < kappa near on J.
-    far, near, floor (= a), m, mz, slack are free choices: they cannot make a false statement pass."""
+    far, near, floor (= a), m, mz, slack are free choices in the ranges tested here: they cannot make a false statement pass."""
     kappa = cr.kappa
-    far, near = far or int(64 / float(kappa.mid())), near or int(6.25 / float(kappa.mid()))
+    far = int(64 / float(kappa.mid())) if far is None else far
+    near = int(6.25 / float(kappa.mid())) if near is None else near
+    need(all(type(x) is int and x > 0 for x in (far, near, m, mz)) and 0 < floor < np.inf and 0 < slack < np.inf, "options of the gap")
     corners = {p for w in cr.wedges for p in w}
     if cr.top is not None:
         corners |= {tuple(x + y for x, y in zip(p, cr.top, strict=True)) for p in corners}
@@ -321,6 +361,7 @@ def gap(cr, pot, beta, far=None, near=None, floor=3.0, m=5, mz=3, slack=1e-3, si
     g, n, x = g[order], n[order], x[order]
     nj = int((x < near * den).sum())
     np_ = len(g)
+    need(0 < nj < np_, "the sets P and J of the gap")
     cq = kappa * far - pot.b - ball(beta)
     need(cq > 0, "c_Q is not positive")
     log(f"gap: |P| = {np_}, |J| = {nj}, b = {pot.b.str(8)}, c_Q = {cq.str(6)}")
@@ -359,7 +400,8 @@ def gap(cr, pot, beta, far=None, near=None, floor=3.0, m=5, mz=3, slack=1e-3, si
     del shifted
     af = np.array([float(y.mid()) for y in aii.entries()]).reshape(len(ii), -1)
     bf = np.array([float(y.mid()) for y in b.entries()]).reshape(len(ii), -1)
-    xf = np.linalg.solve(af, bf)
+    xf = guess(np.linalg.solve, af, bf)
+    need(np.isfinite(xf).all(), "the guess for the Schur complement is not finite")
     del af
     xx = arb_mat(len(ii), nj, [arb(float(y)) for y in xf.ravel()])
     ax = aii * xx
@@ -378,7 +420,7 @@ def gap(cr, pot, beta, far=None, near=None, floor=3.0, m=5, mz=3, slack=1e-3, si
             for i in range(nj):
                 gm = sum(Fr(int(g[i, r])) * sum(cr.metric[r][q] * p[q] for q in range(3)) for r in range(3))
                 w[i, i] += kappa * ball(Fr(int(n[i])) + 2 * gm + norm(cr, p))
-            low = float(np.linalg.eigvalsh(np.array([float(y.mid()) for y in w.entries()]).reshape(nj, nj))[0])
+            low = float(guess(np.linalg.eigvalsh, np.array([float(y.mid()) for y in w.entries()]).reshape(nj, nj))[0])
             worst = low if worst is None else min(worst, low)
             need(low > 0 and positive(w, min(slack, low / 4)), f"no gap above beta: matrix not positive at a mesh point (lowest eigenvalue about {low:.4f})")
             points += 1
@@ -396,38 +438,52 @@ def identity(n):
 
 # --- all together -----------------------------------------------------------------------------------------------------------------------
 
+def field(data, key, dtype, *shape):
+    """data[key] if it is an array of this type and shape. A shape is a list of sizes or ranges."""
+    x = data[key]
+    need(isinstance(x, np.ndarray) and x.dtype == dtype and x.ndim == len(shape), f"{key}: type or number of dimensions")
+    need(all(size in want if isinstance(want, range) else size == want for size, want in zip(x.shape, shape, strict=True)), f"{key}: shape {x.shape}")
+    return x
+
+
 def read(data):
-    """The certificate as (crystal, bound of v, stars of s, plane waves, their N, columns, beta, coefficients per wedge)."""
+    """The certificate as (crystal, bound of v, stars of s, plane waves, their N, columns, beta, coefficients per wedge). Every field is
+    tested for type, shape and range before it is used; |s| < 2^62 is tested in core.potential."""
+    need({"crystal", "nk", "nq", "columns", "beta1024", "s", "shift", "u"} <= set(data), "a field is missing")
+    need(isinstance(data["crystal"], np.ndarray) and data["crystal"].dtype.kind == "U" and data["crystal"].shape == (), "crystal")
     name = str(data["crystal"])
     need(name in core.CRYSTALS, "crystal")
     cr = core.CRYSTALS[name]
-    nk, nq, r = int(data["nk"]), int(data["nq"]), int(data["columns"])
+    names = [f"c{i}" for i in range(len(cr.wedges))]
+    need(set(data) == {"crystal", "nk", "nq", "columns", "beta1024", "s", "shift", "u", *names}, "the fields are not those of a certificate")
+    nk, nq, r, beta = (int(field(data, k, np.int64)) for k in ("nk", "nq", "columns", "beta1024"))
     need(0 < nk < 100000 and 0 < nq < 100000 and 0 < r < 1000, "sizes")        # N times a column stays below 2^53
+    need(0 < beta <= 1 << 20, "beta")
     g, n = core.lattice(cr, nk)
-    # each column has its own number of bits: the integers of the file times 2^shift, in units of 2^-U_BITS
-    shift = data["shift"].astype(np.int64)
-    need(shift.shape == (r,) and shift.min() >= 0 and shift.max() <= core.U_BITS, "shift")
-    u = unshuffle(data["u"], (r, len(g))) << shift[:, None]
-    beta = Fr(int(data["beta1024"]), 1024)
-    need(beta > 0, "beta")
-    frames = [data[f"c{i}"] for i in range(len(cr.wedges))]
-    for c in frames:
-        need(c.dtype == np.float64 and c.ndim == 5 and c.shape[3:] == (cr.atoms, r) and np.isfinite(c).all(), "frame")
-    return cr, nq, unshuffle(data["s"], (-1,)), g, n, u, beta, frames
+    # each column has its own number of bits: the integers of the file times 2^shift, in units of 2^-U_BITS. The size after the shift is
+    # tested before the shift, in Python integers
+    shift = field(data, "shift", np.int64, r)
+    need(shift.min() >= 0 and shift.max() <= core.U_BITS, "shift")
+    u = unshuffle(field(data, "u", np.uint8, 8, r * len(g)), (r, len(g)))
+    need(all(largest(row) << int(k) <= 1 << (core.U_BITS + 1) for row, k in zip(u, shift, strict=True)), "a column is too large")
+    frames = [field(data, k, np.float64, *[range(1, 65)] * 3, cr.atoms, r) for k in names]
+    need(all(np.isfinite(c).all() for c in frames), "a frame is not finite")
+    s = unshuffle(field(data, "s", np.uint8, 8, range(1, 1 << 30)), (-1,))
+    return cr, nq, s, g, n, u << shift[:, None], Fr(beta, 1024), frames
 
 
-def check(data, *, hartree=1, inside=False, skip_gap=False, wedges=None, gap_options=None):
-    """The interval, a dictionary with exact ends. The keyword arguments break the checker on purpose; they are for the tests."""
+def check(data, *, hartree=1, inside=False, skip_gap=False):
+    """The interval, a dictionary with exact ends "lower" and "upper". The keyword arguments break the checker on purpose, for the tests: then
+    nothing is proved, the dictionary says so and has "test_low" and "test_high" instead."""
+    default = type(hartree) is int and hartree == 1 and inside is False and skip_gap is False
     ctx.prec = 128
     cr, nq, stars, g, n, u, beta, frames = read(data)
-    if wedges is not None:
-        shares = core.shares(cr, [cr.wedges[i] for i in wedges])
     shares = core.shares(cr)
     pot = core.potential(cr, nq, stars, hartree)
     log(f"{cr.name}: {len(pot.g)} coefficients of v, {len(g)} plane waves, {len(u)} columns; tau = {pot.tau.str(6)}, |s|_h^2/2 = {(pot.s_norm2 / 2).str(20)}")
     out = {"crystal": cr.name, "columns": len(u), "plane_waves": len(g), "beta": str(beta), "tau": float(pot.tau)}
     if not skip_gap:
-        gap(cr, pot, beta, sizes=out, **(gap_options or {}))
+        gap(cr, pot, beta, sizes=out)
     gr = core.grams(cr, pot, g, n, u, inside, log)
     log("inner products done")
     u_norm = upper(frobenius(gr.s - identity(len(u))) + 1).sqrt()       # |u|^2 = |S| <= 1 + |S - 1|
@@ -451,11 +507,18 @@ def check(data, *, hartree=1, inside=False, skip_gap=False, wedges=None, gap_opt
     theta = 2 * cr.atoms * pot.tau
     low = b0 - frame_loss - residual - theta
     high = b0 + frame_loss + (a + 2 * ck * upper(q))**2 / 2 + theta
+    need(low.is_finite() and high.is_finite(), "the ends are not finite")
     lo, hi = ends(low)[0], ends(high)[1]
     need(lo <= hi, "an empty interval: the program is wrong")
-    out |= {"lower": str(lo) if not skip_gap else None, "upper": str(hi), "B0": b0.str(20), "R": res.str(8), "q": q.str(5), "eps": eps.str(4), "mu": mu.str(6),
-            "mbar": mbar.str(5), "delta": delta.str(6), "a": a.str(5), "c_K": ck.str(5), "lower_decimal": decimal(lo, 14, False), "upper_decimal": decimal(hi, 14, True)}
+    if default:
+        out |= {"lower": str(lo), "upper": str(hi), "lower_decimal": decimal(lo, 14, False), "upper_decimal": decimal(hi, 14, True)}
+    else:
+        out |= {"test_only": "nothing is proved", "test_low": float(lo), "test_high": float(hi)}
+    out |= {"B0": b0.str(20), "R": res.str(8), "q": q.str(5), "eps": eps.str(4), "mu": mu.str(6), "mbar": mbar.str(5), "delta": delta.str(6),
+            "a": a.str(5), "c_K": ck.str(5)}
     log(f"B0 = {b0.str(20)}; losses: residual {residual.str(4)}, frame {frame_loss.str(3)}, tail {theta.str(3)}, density {(a**2 / 2).str(4)}")
+    if not default:
+        log("TEST RUN with a switch that breaks the checker: nothing is proved")
     return out
 
 
@@ -472,8 +535,10 @@ def main():
     p.add_argument("certificate")
     p.add_argument("--record")
     args = p.parse_args()
-    data, sha = load(args.certificate)
+    if not Path(args.certificate).is_file():
+        p.error(f"no such file: {args.certificate}")
     try:
+        data, sha = load(args.certificate)
         out = check(data)
     except Bad as e:
         log("NOT PROVED:", e)
