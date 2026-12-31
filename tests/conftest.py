@@ -7,8 +7,14 @@ test_rhfpsp_check.py that takes 16 s alone took more than 300 s in the full suit
 
 The longest test starts first and the groups that share a process soon after, each in a process of its own. pytest-xdist deals
 out the work in this order: one piece to every process, then a second one to those with at most two tests waiting. With 2
-processes the third piece therefore waits behind the longest test, so it is a single test and not a group."""
+processes the third piece therefore waits behind the longest test, so it is a single test and not a group.
+
+A test file must leave sys.path and sys.modules without our folders and plain-named modules, when it is imported and after its tests:
+plain_imports.py says why and how. Otherwise it fails here. What it left is removed, so that the next file is not blamed for it."""
 import os
+
+import pytest
+from plain_imports import left_since, restore, state
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -26,3 +32,29 @@ def pytest_collection_modifyitems(items):
             single.append(item)
     first, *others = groups.values() or [[]]
     items[:] = longest + first + single[:1] + sum(others, []) + single[1:]
+
+
+def leaves(name, when, left):
+    return "\n  ".join([f"{name} leaves behind, {when} (use PlainImports of tests/plain_imports.py):", *left])
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector):
+    if not isinstance(collector, pytest.Module):
+        return (yield)
+    before = state()
+    report = yield
+    if left := left_since(before):
+        restore(before)
+        if report.passed:
+            report.outcome, report.longrepr = "failed", leaves(collector.path.name, "when it is imported", left)
+    return report
+
+
+@pytest.fixture(scope="module", autouse=True)
+def nothing_left_behind(request):
+    before = state()
+    yield
+    if left := left_since(before):
+        restore(before)
+        pytest.fail(leaves(request.path.name, "after its tests", left), pytrace=False)
