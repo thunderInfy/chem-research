@@ -7,8 +7,8 @@
     uv run experiments/fcclower/check.py run CERTIFICATE LOG             # everything; can be killed and started again
     uv run experiments/fcclower/check.py pilot CERTIFICATE LOG 0 17 ...  # only these orbits (positions in the certificate), timed; no energy
 
-E_inf is the infimum of the energy per cell over all states of the infinite crystal. The chain of inequalities, and where each hypothesis
-is verified, are in notes/fcc-lower-strip.md:
+E_inf is the infimum of the energy per cell over the states of the infinite crystal that have the period of the lattice, one pair per cell. The
+chain of inequalities, and where each hypothesis is verified, are in notes/fcc-lower-strip.md:
 
     L = 2<l> - 2 A_f - D(rho, rho)/2 - 2 tau.
 
@@ -22,8 +22,12 @@ checker refuse or makes L worse. It holds no trial vectors. A float eigensolver 
      and at v = 0 with the parameters of the orbit, and at v = 0 with the common mu;
   4. the box of Lemma 2, A_f, D(rho, rho), tau and the sum. |rho~ - rho| is reported; no step of the lower bound needs it.
 
-Anything that is not decided is a refusal. The LOG is part of the trust base, as in ../rhfpsp/check.py: hash and seal find accidents, not
-forgery. Trust base: that of ../rhfpsp/check.py. One process. Exit status 0 only for PROVEN, and only if a claimed E_low is VERIFIED.
+Anything that is not decided is a refusal. `run` takes over the results in the LOG. Its hash and checksums find accidents, not a forgery: a bound for
+which one result was taken over rests on the log too and is not called proven. Trust base: that of ../rhfpsp/check.py. One process.
+The slack that is printed is a float diagnostic, relative and not in Ry; it is not certified.
+
+Exit codes: 0 proven: a bound, every result computed in this run, the pairs (a, b) included, and a claimed E_low is VERIFIED; 1 not: no bound, also with
+`pilot`, or a bound with results from the log, or a claimed E_low above the bound; 2 malformed certificate, usage.
 """
 import argparse
 import hashlib
@@ -251,8 +255,8 @@ class Work:
                 "slack": [f"{slack(lemma[name], v):.6f}" for name, v in (("eta", self.v), ("zero", arb(0)), ("energy", arb(0)))]}
 
 
-def result(pot, what, out):
-    """The numbers of one result, read exactly."""
+def result(pot, what, out, U):
+    """The numbers of one result, read exactly. U: no Rayleigh quotient may be above it."""
     try:
         fields(out, ["margin"] if what == "kinetic" else ["l", "top", "margin", "far", "density", "slack"])
         x = {name: exact(out[name]) for name in out if name not in ("density", "slack")}
@@ -263,11 +267,16 @@ def result(pot, what, out):
     except (ValueError, TypeError, ZeroDivisionError) as e:
         raise NotProven(f"a result in the log cannot be read: {e}") from None
     need(good, "a result in the log is out of range")
+    need(what == "kinetic" or x["top"] <= U, "a result in the log has its Rayleigh quotient above U")
     return x
 
 
 class Log(psp.Log):
-    """That of ../rhfpsp/check.py; two results for one task are a refusal."""
+    """That of ../rhfpsp/check.py; two results for one task are a refusal, also if the names inside the task have another order."""
+
+    @staticmethod
+    def name(task):
+        return json.dumps(task, sort_keys=True)
 
     def __init__(self, path, key):
         super().__init__(path, key)
@@ -292,7 +301,7 @@ def lower_end(p, pot, results):
     """L and its terms. `results`: for each orbit of the certificate, in its order, what `one_k` proved."""
     need(len(results) == len(p.orbits), "need a result for every orbit")
     psp.complete([(o.j, o.size) for o in p.orbits], p.m)
-    results = [result(pot, "k", r) for r in results]
+    results = [result(pot, "k", r, p.U) for r in results]
     weights = [Fr(o.size, p.m**3) for o in p.orbits]
     h, eta = covering_radius(pot.unit, p.m), ball(p.eta)
     half = box(p.pairs, h, eta, ball(max(p.mu, *(o.strip["mu"] for o in p.orbits))))
@@ -315,7 +324,8 @@ def lower_end(p, pot, results):
 # --- command line ---------------------------------------------------------------------------------------------------------------
 
 def check(cert, path, only=None, out=print, make=Work):
-    """Returns ("PROVEN" | "VERIFIED" | "REFUTED" | "UNKNOWN" | "PILOT", L or None). `only`: positions of orbits, for a pilot, which never gives an energy."""
+    """Returns ("PROVEN" | "VERIFIED" | "UNKNOWN", L or None). `only`: positions of orbits, for a pilot, which never gives an energy.
+    L with UNKNOWN: results came from the log, so L is not proven; or L is proven and the claim in the certificate is above it."""
     log = None
     try:
         work = make(cert)
@@ -328,17 +338,19 @@ def check(cert, path, only=None, out=print, make=Work):
             out(f"{log.unused} lines of the log do not belong to this certificate and checker, or are damaged: not used")
         pairs, ks = work.tasks()
         chosen = range(len(ks)) if only is None else only
-        failed, start = [], time.time()
-        for task, do in [*((t, lambda a=a: work.kinetic(a)) for t, a in zip(pairs, p.pairs)),
-                         *((ks[i], lambda i=i: work.one_k(p.orbits[i])) for i in chosen)]:
+        tasks = [*((t, lambda a=a: work.kinetic(a)) for t, a in zip(pairs, p.pairs)), *((ks[i], lambda i=i: work.one_k(p.orbits[i])) for i in chosen)]
+        out("slack: 1 minus the left side of (S) over P_0. A float diagnostic: relative, not in Ry, not certified")
+        failed, start, old = [], time.time(), {"kinetic": 0, "k": 0}
+        for task, do in tasks:
             if log.get(*task):
+                old[task[0]] += 1
                 continue
             begin = time.process_time()
             try:
                 data = do()
                 need(key(cert) == stamp, "the source files of the checker changed during the run")
                 log.add(task, data, round(time.process_time() - begin, 2), round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20, 2))
-                out(f"{json.dumps(task[1])[:60]}: {time.process_time() - begin:.1f} CPU s, {time.time() - start:.0f} s"
+                out(f"{'pair a = ' + task[1] if task[0] == 'kinetic' else task[1]['j']}: {time.process_time() - begin:.1f} CPU s, {time.time() - start:.0f} s"
                     + (f", slack {data['slack']}" if "slack" in data else ""))
             except (NotProven, Undecided, ZeroDivisionError) as e:
                 failed.append(f"{task[0]} {task[1]}: {e}")
@@ -346,28 +358,42 @@ def check(cert, path, only=None, out=print, make=Work):
         lines = [log.get(*ks[i]) for i in chosen if log.get(*ks[i])]
         if lines:
             cpu = [x["cpu_s"] for x in lines]
-            out(f"{len(lines)} orbits, {sum(cpu):.0f} CPU s, mean {np.mean(cpu):.2f}, largest {max(cpu):.2f}; peak memory {max(x['memory_gb'] for x in lines)} GB; "
-                f"smallest slack in (S) " + ", ".join(f"{min(float(x['out']['slack'][i]) for x in lines):.4f}" for i in range(3)))
+            out(f"{len(lines)} orbits, {sum(cpu):.0f} CPU s, mean {np.mean(cpu):.2f}, largest {max(cpu):.2f}; "
+                f"peak memory {max(x['memory_gb'] for x in lines)} GB; smallest slack in (S) " + ", ".join(f"{min(float(x['out']['slack'][i]) for x in lines):.4f}" for i in range(3))
+                + " (float, relative, not certified)")
             for versions in sorted({x["versions"] for x in lines}):
                 out(f"computed with {versions}")
         need(not failed, f"{len(failed)} results are not proven, the first: {(failed or [''])[0]}")
         for task in pairs:
-            result(pot, "kinetic", log.get(*task)["out"])
+            result(pot, "kinetic", log.get(*task)["out"], p.U)
         if only is not None:
-            return "PILOT", None
+            out(f"UNKNOWN: only {len(chosen)} of {len(ks)} orbits was asked for ({len(chosen) - old['k']} computed in this run, "
+                f"{old['k']} taken from the log): no bound")
+            return "UNKNOWN", None
         L, terms = lower_end(p, pot, [log.get(*t)["out"] for t in ks])
     except (NotProven, Undecided, ZeroDivisionError) as e:
-        out(f"UNKNOWN  {e}")
+        out(f"UNKNOWN: {e}")
         return "UNKNOWN", None
     finally:
         if log:
             log.file.close()
-    out(f"PROVEN   E_inf >= {psp.decimal(L, 10)} Ry per cell   ({p.m}^3 k-grid, {len(p.orbits)} orbits, eta {p.eta})")
-    out("; ".join(f"{name} {show(x, 8 if name in ('2<l>', 'D/2') else 5, up=name != '2<l>')}" for name, x in terms.items()))
+    low, reused, n = psp.decimal(L, 10), sum(old.values()), len(tasks)
+    parts = "; ".join(f"{name} {show(x, 8 if name in ('2<l>', 'D/2') else 5, up=name != '2<l>')}" for name, x in terms.items())
+    out(f"results from an existing log, not computed again: {reused}; computed in this run: {n - reused}")
+    if reused:
+        out(parts)
+        if p.claim is not None:
+            out(f"nothing is said about the claim in the certificate, E_inf >= {cert['E_low']} Ry per cell")
+        out(f"UNKNOWN: {reused} of {n} results (one for each orbit and each pair (a, b)) were taken from the log, not computed in this run. "
+            f"Given the assumptions above E_inf >= {low} Ry per cell, but this rests on the log too: "
+            "a changed result with a new checksum is not found")
+        return "UNKNOWN", L
+    out(f"PROVEN   E_inf >= {low} Ry per cell   ({p.m}^3 k-grid, {len(p.orbits)} orbits, eta {p.eta})")
+    out(parts)
     if p.claim is None:
         return "PROVEN", L
-    verdict = "VERIFIED" if p.claim <= L else "UNKNOWN"                        # a lower bound alone refutes nothing
-    out(f"{verdict} E_inf >= {cert['E_low']} Ry per cell")
+    verdict, why = ("VERIFIED", "it is not above") if p.claim <= L else ("UNKNOWN", "a lower bound refutes nothing, and it is above")
+    out(f"{verdict}: the claim in the certificate, E_inf >= {cert['E_low']} Ry per cell; {why} the number proven above, {low} (rounded down)")
     return verdict, L
 
 
@@ -389,7 +415,7 @@ def main():
         print(f"MALFORMED  {e}")
         sys.exit(2)
     verdict, _ = check(cert, args.log, args.orbits or None, out=lambda s: print(s, flush=True))
-    sys.exit(0 if verdict in ("PROVEN", "VERIFIED", "PILOT") else 1)
+    sys.exit(0 if verdict in ("PROVEN", "VERIFIED") else 1)
 
 
 if __name__ == "__main__":

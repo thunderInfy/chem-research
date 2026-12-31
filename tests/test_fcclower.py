@@ -8,6 +8,8 @@ import importlib.util
 import itertools
 import json
 import shutil
+import subprocess
+import sys
 import types
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -63,9 +65,9 @@ def work(draft):
     return q.Work(draft)
 
 
-def verdict(cert, path, only=None):
+def verdict(cert, path, only=None, **more):
     out = []
-    return q.check(cert, path, only, out=out.append)[0], "\n".join(map(str, out))
+    return q.check(cert, path, only, out=out.append, **more)[0], "\n".join(map(str, out))
 
 
 def changed(cert, value, *path):
@@ -99,29 +101,146 @@ def test_a_complete_run_gives_a_lower_bound_close_to_the_float_energy(floats, fu
     assert 0 < floats.energy - float(L) < 0.02
 
 
-def test_claims(draft, full, log, floats):
+@pytest.fixture
+def replay(full, draft):
+    """Work whose results are those of the complete run: to the checker they are computed in this run, and it takes no time."""
+    log = q.Log(full[0], q.key(draft))
+    log.file.close()
+
+    class Replay(q.Work):
+        def kinetic(self, a):
+            return log.get("kinetic", str(a))["out"]
+
+        def one_k(self, orbit):
+            i = next(i for i, o in enumerate(self.p.orbits) if o is orbit)
+            return log.get(*self.tasks()[1][i])["out"]
+
+    return Replay
+
+
+def test_claims(draft, full, replay, tmp_path):
+    """The verdict on a claim names the claim; PROVEN is about the number that was computed."""
     L = full[2]
-    assert verdict({**draft, "E_low": q.psp.decimal(L, 10)}, log)[0] == "VERIFIED"
-    assert verdict({**draft, "E_low": str(L + Fr(1, 10**6))}, log)[0] == "UNKNOWN"
+    low = q.psp.decimal(L, 10)
+    for claim, expected in ((low, "VERIFIED"), (str(L + Fr(1, 10**6)), "UNKNOWN"), ("1e3", "UNKNOWN")):
+        result, out = verdict({**draft, "E_low": claim}, tmp_path / claim.replace("/", "_"), make=replay)
+        assert result == expected
+        lines = [line for line in out.splitlines() if line.startswith(("PROVEN", "VERIFIED", "UNKNOWN"))]
+        assert len(lines) == 2 and lines[0].startswith(f"PROVEN   E_inf >= {low} Ry per cell")
+        assert lines[1].startswith(f"{expected}: the claim in the certificate, E_inf >= {claim} Ry per cell") and f"the number proven above, {low}" in lines[1]
 
 
-def test_a_pilot_gives_no_energy(draft, tmp_path):
-    assert q.check(draft, tmp_path / "log", [0], out=lambda s: None) == ("PILOT", None)
+def test_a_pilot_gives_no_energy(draft, full, log, tmp_path):
+    n = len(draft["proof"]["orbits"])
+    for path, computed in ((tmp_path / "new", 1), (log, 0)):
+        result, out = verdict(draft, path, [0])
+        assert result == "UNKNOWN" and "E_inf >=" not in out and "PROVEN" not in out
+        assert out.splitlines()[-1] == (f"UNKNOWN: only 1 of {n} orbits was asked for ({computed} computed in this run, {1 - computed} taken from the log): "
+                                        "no bound")
 
+
+def command(*args):
+    return subprocess.run([sys.executable, HERE / "check.py", *map(str, args)], capture_output=True, text=True)
+
+
+def test_exit_codes(draft, full, log, tmp_path):
+    """0 only for a bound that this run computed; 1 for a pilot and for a bound with results from the log; 2 for what cannot be used."""
+    cert = tmp_path / "cert.json"
+    cert.write_text(json.dumps(draft))
+    for args, code, last in ((("pilot", cert, log, 0), 1, "UNKNOWN: only 1 of "), (("run", cert, log), 1, "UNKNOWN: ")):
+        done = command(*args)
+        assert done.returncode == code and done.stdout.splitlines()[-1].startswith(last) and "PROVEN" not in done.stdout, done.stdout + done.stderr
+    assert command("pilot", cert, log).returncode == 2
+    cert.write_text("{}")
+    assert command("run", cert, log).returncode == 2
+
+
+@pytest.mark.parametrize("verdict_, code", [("PROVEN", 0), ("VERIFIED", 0), ("UNKNOWN", 1)])
+def test_exit_code_of_each_verdict(draft, tmp_path, monkeypatch, verdict_, code):
+    (tmp_path / "cert.json").write_text(json.dumps(draft))
+    monkeypatch.setattr(sys, "argv", ["check.py", "run", str(tmp_path / "cert.json"), "log"])
+    monkeypatch.setattr(q, "check", lambda *args, **more: (verdict_, None))
+    with pytest.raises(SystemExit) as end:
+        q.main()
+    assert end.value.code == code
+
+
+# --- the log ------------------------------------------------------------------------------------------------------------------------
 
 def test_a_log_is_used_again_but_not_for_other_parameters(draft, full, log, monkeypatch):
     calls, real = [], q.Work.one_k
     monkeypatch.setattr(q.Work, "one_k", lambda self, orbit: calls.append(orbit.j) or real(self, orbit))
-    assert verdict(draft, log)[0] == "PROVEN" and not calls
-    row = draft["proof"]["orbits"][1]
-    assert verdict(changed(draft, row["strip"]["u"] + "1", "orbits", 1, "strip", "u"), log)[0] == "PROVEN"
-    assert calls == [tuple(row["j"])]                                          # one orbit has new parameters: only that one is computed
+    n = len(draft["proof"]["orbits"]) + len(draft["proof"]["kinetic"])
+    for old, cert in ((n, draft), (n - 1, changed(draft, draft["proof"]["orbits"][1]["strip"]["u"] + "1", "orbits", 1, "strip", "u"))):
+        result, out = verdict(cert, log)
+        assert result == "UNKNOWN" and "PROVEN" not in out
+        assert f"results from an existing log, not computed again: {old}; computed in this run: {n - old}" in out
+        assert out.splitlines()[-1].startswith(f"UNKNOWN: {old} of {n} results (one for each orbit and each pair (a, b)) were taken from the log")
+    assert calls == [tuple(draft["proof"]["orbits"][1]["j"])]                  # one orbit has new parameters: only that one is computed
+
+
+def rewritten(path, change):
+    """The rows of a log changed, each with its public checksum computed again."""
+    lines = []
+    for raw in Path(path).read_text().splitlines():
+        line = json.loads(raw)
+        line.pop("seal")
+        change(line)
+        lines.append(json.dumps({**line, "seal": q.psp.seal(line)}))
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
+def test_one_result_from_the_log_is_enough_to_lose_the_verdict(draft, full, log, replay):
+    """Also if it is the one of a pair (a, b), and also if the claim would hold."""
+    rows = Path(log).read_text().splitlines()
+    for kind in ("kinetic", "k"):
+        Path(log).write_text(next(r for r in rows if json.loads(r)["task"][0] == kind) + "\n")
+        result, out = verdict({**draft, "E_low": "-1e3"}, log, make=replay)
+        assert result == "UNKNOWN" and "PROVEN" not in out and "VERIFIED" not in out
+        assert out.splitlines()[-1].startswith("UNKNOWN: 1 of ") and "this rests on the log too" in out.splitlines()[-1]
+
+
+def test_a_forged_result_with_a_new_checksum_is_never_proven(draft, full, log):
+    """The example of the second reader, l = Lambda = 100000 Ry at one orbit, gave PROVEN and a false bound. Now it is above U and refused.
+    A forged level below U is not found: this is why nothing with results from the log is proven."""
+    def forge(value):
+        def change(line):
+            if line["task"][0] == "k" and line["task"][1]["j"] == [0, 0, 0]:
+                line["out"].update(l=value, top=value)
+        return change
+
+    rewritten(log, forge("100000"))
+    result, out = verdict(draft, log)
+    assert result == "UNKNOWN" and "E_inf >=" not in out and "above U" in out.splitlines()[-1]
+    rewritten(log, forge(draft["proof"]["U"]))
+    result, out = verdict(draft, log)
+    assert result == "UNKNOWN" and "PROVEN" not in out and "a changed result with a new checksum is not found" in out.splitlines()[-1]
 
 
 def test_two_results_for_one_task_are_refused(draft, log):
-    lines = Path(log).read_text().splitlines()
-    Path(log).write_text("\n".join(lines + [lines[-1]]) + "\n")
-    assert verdict(draft, log)[0] == "UNKNOWN"
+    """Also if the second one has the names inside its task in another order: the checksum does not see that."""
+    text = Path(log).read_text()
+    last = json.loads(text.splitlines()[-1])
+    turned = json.loads(json.dumps(last))
+    turned["task"][1]["strip"] = dict(reversed(turned["task"][1]["strip"].items()))
+    assert json.dumps(turned) != json.dumps(last)
+    for line in (last, turned):
+        Path(log).write_text(text + json.dumps(line) + "\n")
+        result, out = verdict(draft, log)
+        assert result == "UNKNOWN" and "two results for one task" in out
+
+
+def test_a_result_with_its_names_in_another_order_is_used(draft, full, log, monkeypatch):
+    monkeypatch.setattr(q.Work, "one_k", lambda self, orbit: pytest.fail("computed again"))
+    rewritten(log, lambda line: line["task"][0] == "k" and line["task"][1].update(strip=dict(reversed(line["task"][1]["strip"].items()))))
+    assert "computed in this run: 0" in verdict(draft, log)[1]
+
+
+def test_the_output_says_what_the_slack_is(full):
+    out = "\n".join(map(str, full[3]))
+    assert "slack: 1 minus the left side of (S) over P_0. A float diagnostic: relative, not in Ry, not certified\n" in out
+    line, = (x for x in out.splitlines() if "smallest slack in (S)" in x)
+    assert line.endswith("(float, relative, not certified)")
 
 
 # --- corrupted certificates -------------------------------------------------------------------------------------------------------
