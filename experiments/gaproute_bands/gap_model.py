@@ -8,6 +8,7 @@ https://raw.githubusercontent.com/cp2k/cp2k/master/data/GTH_POTENTIALS :  2 6 | 
 The projector part and the lattice constant are imported from ../gaproute_projectors/bounds.py. The form of the local part is that of
 ../gaproute/core.py (`radial`), with other numbers.
 """
+import hashlib
 import importlib.util
 import os
 import sys
@@ -15,7 +16,8 @@ from dataclasses import dataclass
 from fractions import Fraction as Fr
 from pathlib import Path
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+for _name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):     # read when numpy is loaded; no effect if it is loaded already
+    os.environ[_name] = "1"
 
 import numpy as np  # noqa: E402
 from flint import arb, arb_mat, ctx  # noqa: E402
@@ -32,6 +34,8 @@ def program(name, path):
 
 HERE = Path(__file__).resolve().parent
 bounds = program("gaproute_projectors_bounds", HERE.parent / "gaproute_projectors" / "bounds.py")
+check = program("gaproute_check", HERE.parent / "gaproute" / "check.py")       # the reader of the files, and the lattice of the certificates
+core = check.core
 ball, upper = bounds.ball, bounds.upper
 PREC = 128
 ctx.prec = PREC
@@ -39,7 +43,8 @@ ctx.prec = PREC
 ZION, RLOC, CLOC = 8, Fr("0.4"), Fr("-7.1")                                  # valence charge, r_loc (bohr), C1 (Hartree); C2 = C3 = C4 = 0
 BANDS = bounds.BANDS
 C2 = Fr("1.9124496")                                                        # Theorem 1 of the projector note; bounds.curvature() proves it
-V_BITS, RHO_BITS = 40, 50                                                   # v_G and rho_G are integers times 2^-bits
+V_BITS, RHO_BITS = 40, core.V_BITS                                          # v_G and the s_G of a trial file (56) are integers times 2^-bits
+RECIPROCAL = ((-1, 1, 1), (1, -1, 1), (1, 1, -1))                             # m = g RECIPROCAL for the reduced coordinates g of core.lattice
 
 
 class Bad(Exception):
@@ -96,31 +101,61 @@ class Box:
 
 # --- density and local potential ------------------------------------------------------------------------------------------------------------
 
-def read_density(path):
-    """rho_G of an npz of ../argon_float/scf.py (untrusted), as {m: float}: arrays of vectors and values on |G| <= Q.
-
-    The array is indexed by n with G = sum n_i B_i, B the dual basis of a/2 (0,1,1), a/2 (1,0,1), a/2 (1,1,0), so n_1 = (m_2 + m_3)/2 etc.
-    A wrong reading of the file could only make the check fail or prove the statement for the density that was read, which is printed."""
-    with np.load(path, allow_pickle=False) as z:
-        rho, Q = np.array(z["rho"], float), Fr(float(z["Q"]))
-    need(rho.ndim == 3 and np.isfinite(rho).all(), "the density is not an array of numbers")
-    bound = (ball(Q) / bounds.unit())**2
-    m = lattice(int(bound.floor().unique_fmpz()))
-    n = np.stack([(m[:, 1] + m[:, 2]) // 2, (m[:, 0] + m[:, 2]) // 2, (m[:, 0] + m[:, 1]) // 2], 1)
-    need(2 * np.abs(n).max(0).max() < min(rho.shape), "the sphere of the density does not fit its array")
-    return m, rho[tuple((n % np.array(rho.shape)).T)]
+FIELDS = {"crystal", "nk", "nq", "columns", "s", "shift", "u", "c0", "c1", "c2"}                 # of a trial file; used here: crystal, nq, s
+NQ = 8000                                                                   # nq has to be below it: `local_tail` sums up to there
 
 
-def symmetric_density(m, rho):
-    """The exact rule: every star gets the value of its member with x >= y >= z >= 0, rounded to a multiple of 2^-50; rho_0 = 8 exactly.
-    Integers, one per star, and the largest change of an entry (a float, printed only)."""
+@dataclass
+class Trial:
+    """The trial density as it is used: nq, one integer s_G 2^56 for each star in the order of the file, and the sha256 of these integers.
+    `sha` is the sha256 of the bytes they were read from, for information."""
+    nq: int
+    s: np.ndarray
+    sha: str = ""
+
+    def __post_init__(self):
+        need(type(self.nq) is int and 0 < self.nq < NQ, f"0 < nq < {NQ}")
+        need(isinstance(self.s, np.ndarray) and self.s.dtype == np.int64 and self.s.ndim == 1 and self.s.size, "s: one int64 for each star")
+        need(core.largest(self.s) < 1 << 62, "s: a value of 2^62 or more")
+        self.s = self.s.copy()
+        self.s.flags.writeable = False
+
+    @property
+    def digest(self):
+        """sha256 of nq and the integers of s as little-endian int64: the density_digest of the energy checker."""
+        return hashlib.sha256(np.concatenate(([self.nq], self.s)).astype("<i8").tobytes()).hexdigest()
+
+
+def read_trial(path):
+    """The density of a trial file of the energy checker (untrusted). The file is read once: `check.load` hashes and decodes the same bytes, and
+    refuses pickles and two entries of one name. Type, shape and range are tested before use."""
+    try:
+        data, sha = check.load(path)
+        need(set(data) == FIELDS, "the fields are not those of a trial file of argon")
+        name = data["crystal"]
+        need(isinstance(name, np.ndarray) and name.dtype.kind == "U" and name.shape == () and str(name) == "ar", "crystal: not ar")
+        nq = int(check.field(data, "nq", np.int64))
+        s = check.unshuffle(check.field(data, "s", np.uint8, 8, range(1, 1 << 30)), (-1,))
+    except (core.Bad, OSError) as x:
+        raise Bad(f"trial file: {x}") from x
+    return Trial(nq, s, sha)
+
+
+def spread(trial):
+    """The vectors with |m|^2 <= nq, the star of each, the names of the stars, and the integer s_G 2^56 of each star.
+
+    The file has one integer for each star but G = 0, in the order in which the stars begin in core.lattice (by |G|^2, then lexicographically in
+    reduced coordinates g; m = g RECIPROCAL). The stars there are the orbits of the integer matrices that keep the metric; for this lattice they
+    are the 48 signed permutations of m."""
+    g, n = core.lattice(core.FCC, trial.nq)
+    m = g @ np.array(RECIPROCAL)
+    need(((m * m).sum(1) == n).all() and not n[0], "the two forms of the lattice")
     where, names = stars(m)
-    first = np.lexsort((np.arange(len(m)), (m != names[where]).any(1), where))
-    first = first[np.r_[True, np.diff(where[first]) > 0]]                    # in each star the member equal to its representative
-    need((m[first] == names).all(), "a star without its representative: the set of vectors is not symmetric")
-    values = np.array([round(Fr(float(x)) * 2**RHO_BITS) for x in rho[first]], dtype=np.int64)
-    values[(names == 0).all(1)] = ZION << RHO_BITS
-    return where, names, values, float(np.abs(rho - values[where] / 2.0**RHO_BITS).max())
+    begin = np.unique(where, return_index=True)[1]                           # the first member of each star
+    place = np.empty(len(names), np.int64)
+    place[np.argsort(begin)] = np.arange(len(names))                         # G = 0 has place 0 and no integer
+    need(len(trial.s) == len(names) - 1, f"s: {len(trial.s)} integers for {len(names) - 1} stars")
+    return m, where, names, np.concatenate(([0], trial.s))[place]
 
 
 def local(n):
@@ -147,8 +182,13 @@ def local_tail(n0, far=8000):
 
 @dataclass
 class Potential:
-    """v on the vectors m: integers times 2^-V_BITS, with v_0 = 0, v_G = v_-G and the symmetry of the cube. tau >= the norm of (the exact
-    local part of all G + the Hartree potential of the symmetrised density) - v, as an operator, at every k."""
+    """v on the vectors m: integers times 2^-V_BITS, with v_0 = 0, v_G = v_-G and the symmetry of the cube. Let w0 be the potential of the
+    trial density: w0_0 = 0, w0_G = V_G + h_G s_G for 0 < |G|^2 <= nq u^2 and w0_G = V_G (the local part) for all larger G.
+    tau >= ||w - v||, as an operator at every k, for EVERY potential w with
+
+        w_0 = 0,   |w_G - w0_G| <= 2^-56 for 0 < |G|^2 <= nq u^2,   w_G = w0_G or w_G = 0 for each larger G.                          (W)
+
+    Two of them matter: w0 itself, and the potential of the energy checker (w0 rounded to multiples of 2^-56 and cut at nq)."""
     m: np.ndarray
     v: np.ndarray
     tau: arb
@@ -156,8 +196,11 @@ class Potential:
 
 
 def potential(m, where, names, density):
-    """v from one integer per star. tau: a convolution has norm at most the sum of the moduli of its coefficients, so the rounding errors
-    of all vectors plus `local_tail` bound the difference; b = sum |v_G| >= ||v|| >= ||v_QQ|| for every set Q, for the same reason."""
+    """v from one integer s_G 2^56 per star (`spread`), h_G = 8 pi / (Omega |G|^2).
+
+    tau: a convolution has norm at most the sum of the moduli of its coefficients. For |G|^2 <= nq u^2, |w_G - v_G| <= |w0_G - v_G| + 2^-56; for
+    larger G, v_G = 0 and |w_G| <= |V_G|. So tau = sum |w0_G - v_G| + (their number) 2^-56 + `local_tail`. b = sum |v_G| >= ||v|| >= ||v_QQ||
+    for every set Q, for the same reason."""
     need((names[where] == np.sort(np.abs(m), axis=1)[:, ::-1]).all(), "the table of the stars")
     size = np.bincount(where)
     norm = (names * names).sum(1)
@@ -169,14 +212,14 @@ def potential(m, where, names, density):
         full = (1 if (x, y, z) == (0, 0, 0) else 2**sum(t > 0 for t in (x, y, z)) * {1: 1, 2: 3, 3: 6}[len({x, y, z})])
         need(size[i] == full, "an incomplete star")
         if n == 0:
-            need(density[i] == ZION << RHO_BITS, "the charge of the density")
             continue
         if n not in known:
             known[n] = local(n), 8 * arb.pi() / (bounds.omega() * bounds.unit()**2 * n)
         exact = known[n][0] + known[n][1] * arb(int(density[i])) * arb(2)**(-RHO_BITS)
-        out[i] = floor_ball(exact * 2**V_BITS)
-        tau += full * upper(exact - arb(int(out[i])) * arb(2)**(-V_BITS))
-    need(np.abs(out).max() < 2**52, "a coefficient of the potential too large for a float")
+        near = floor_ball(exact * 2**V_BITS)
+        need(abs(near) < 2**52, "a coefficient of the potential too large for a float")
+        out[i] = near
+        tau += full * (upper(exact - arb(near) * arb(2)**(-V_BITS)) + arb(2)**(-RHO_BITS))
     # every star with |m|^2 <= last is in m, so local_tail(last) has all the rest
     last = int(norm.max())
     need(len(m) == len(lattice(last)), "vectors are missing below the largest one")
