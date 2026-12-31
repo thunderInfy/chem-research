@@ -6,13 +6,17 @@
 returns a random residue that belongs to the value of its argument, and nothing else is known about it. In particular exp(a + b) =
 exp(a) exp(b) and exp(log a) = a are NOT available. Dual numbers over these residues, v + d eps with eps^2 = 0, carry the derivative
 through the program's own f, called without its Jacobian; f(x, True) on plain residues gives J. Both have to agree in every entry.
-What this shows, with which probability, and what it leaves open: notes/ignition-model.md, section 1.10. It is a randomised check over
-fixed seeds and no formal proof.
+What this shows and what it leaves open: notes/ignition-model.md, section 1.10. It is no formal proof. The bounds for the chance of a
+miss hold for ideal random draws. The seeds here are fixed, so a run is the same each time: it is deterministic evidence, and no
+probability belongs to it.
+
+The same numbers check the directions of family.py: their sum against f, and each one alone against f of a mechanism with one line.
 
 The primes are drawn too, from the primes between 2^127 and 2^128, so that no number of the mechanism files can be made for them."""
 import sys
 import types
 from collections import Counter
+from copy import copy
 from fractions import Fraction
 from functools import cache
 from math import log2
@@ -214,8 +218,9 @@ def entries(module, reactor, seed):
 
 
 def rows(module, reactor, seed):
-    """All entries at once: J e against the derivative of f in one random direction e. If an entry of a row is wrong at x, the row
-    still agrees with probability 1/p. Returns the wrong rows, and the values of f."""
+    """All entries at once: J e against the derivative of f in one random direction e. For an ideal draw of e, a row with a wrong
+    entry at x still agrees with probability 1/p exactly; that all wrong rows agree has probability at most 1/p. Returns the wrong
+    rows, and the values of f."""
     kind = field(seed)
     x, e = ([kind.random() for _ in reactor.variables] for _ in range(2))
     value, jacobian = module.Evaluator(reactor, kind.of).f(x, True)
@@ -229,13 +234,15 @@ def bound(differences, calls):
     """The size of the largest difference, and log2 of a bound for the probability that one run finds 0 for a difference that is not 0;
     the proposition of section 1.10. calls: the sizes of all arguments of exp and log."""
     pairs = len(calls) * (len(calls) - 1) // 2
-    degree, bits = max(a.n for a in differences) + 1, max(a.bn for a in differences)  # + 1: a random direction, see `rows`
+    # + 1 for the random direction, see `rows`: fix one wrong entry as witness. Its difference has degree at most d and must not
+    # vanish at x; then its row must not vanish at e, which has degree 1 in e. Together d + 1, for any number of wrong entries.
+    degree, bits = max(a.n for a in differences) + 1, max(a.bn for a in differences)
     pair_degree = max(a.n for a in calls) + max(a.m for a in calls)
     pair_bits = max(a.bn for a in calls) + max(a.bm for a in calls) + 1
     # The point: degree/p. The prime: at most bits/127 primes above 2^127 divide a number that is at most 2^bits, and there are more
     # than 2^119 primes to draw from.
     chance = Fraction(degree + pairs * pair_degree, LOW) + Fraction(bits + pairs * pair_bits, 127 * 2**119)
-    return dict(degree=degree, bits=bits, calls=len(calls), log2=log2(chance))
+    return dict(degree=degree, bits=bits, calls=len(calls), pair_degree=pair_degree, pair_bits=pair_bits, log2=log2(chance))
 
 
 def miss(module, reactor):
@@ -248,7 +255,8 @@ def miss(module, reactor):
 
 
 def family_difference(module, reactor, kind, x):
-    """The sum over all directions of what family.py says each adds to f, minus f."""
+    """The sum over all directions of what family.py says each adds to f, minus f. Errors that cancel in the sum stay unseen here:
+    see `direction_differences`."""
     at = PRINTED.Evaluator(reactor, kind.of)
     total = [sum(column, kind.of(Fraction(0))) for column in zip(*module.columns(at, x))]
     value = at.f(x)
@@ -265,6 +273,43 @@ def family_rows(module, reactor, seed):
 def family_miss(module, reactor):
     kind = sizes()
     return bound(family_difference(module, reactor, kind, [kind.variable() for _ in reactor.variables]), kind.arguments)
+
+
+def one_line(at, y):
+    """A copy of the Evaluator `at` whose mechanism has the line y only. Species, thermo data and what is inert stay as they are."""
+    alone = copy(at)
+    alone.rates = [y]
+    return alone
+
+
+def direction_differences(module, reactor, kind, x):
+    """For each direction of family.py its label (line, backward) and its column minus what f of reactor.py gives for it: f of the
+    line alone, made one-way, for the forward direction; f of the line alone minus that for the backward one."""
+    at = PRINTED.Evaluator(reactor, kind.of)
+    expected = []
+    for y in at.rates:
+        forward = one_line(at, dict(y, thermal=False, reverse=None)).f(x)
+        expected.append(((y["line"], False), forward))
+        if y["thermal"] or y["reverse"]:
+            expected.append(((y["line"], True), [a - b for a, b in zip(one_line(at, y).f(x), forward)]))
+    found = [((line, backward), column) for (line, backward, *_), column in zip(module.directions(at, x), module.columns(at, x))]
+    assert [label for label, _ in found] == [label for label, _ in expected]
+    assert all(len(a) == len(b) == len(x) for (_, a), (_, b) in zip(found, expected))
+    return [(label, [v - w for v, w in zip(a, b)]) for (label, a), (_, b) in zip(found, expected)]
+
+
+def wrong_directions(module, reactor, seed):
+    """The number of directions, and those whose column is wrong: {(line, backward): the wrong variables}."""
+    kind = field(seed)
+    found = direction_differences(module, reactor, kind, [kind.random() for _ in reactor.variables])
+    wrong = [(label, [n for n, d in zip(reactor.variables, difference) if d.v]) for label, difference in found]
+    return len(found), {label: names for label, names in wrong if names}
+
+
+def direction_miss(module, reactor):
+    kind = sizes()
+    found = direction_differences(module, reactor, kind, [kind.variable() for _ in reactor.variables])
+    return bound([d for _, difference in found for d in difference], kind.arguments)
 
 
 # --- Modules and mechanisms ---
@@ -384,12 +429,12 @@ BRANCHES = {
     "order 2 in one species": (7, 24, 6),
     "order 3 in one species": (0, 0, 1),
 }
-# Degree, log2 of the coefficient sum, calls of exp and log, and a bound for log2 of the chance that one run misses a wrong entry.
+# d, b, m, d' and b' of section 1.10 of the note, and a bound for log2 of the chance that one ideal random run misses a wrong entry.
 MISS = {
-    "hydrogen": (33829, 32835613, 202, -96),
-    "methane, 1 atm": (776397, 4094611386, 2352, -86),
-    "methane, 10 atm": (776397, 4094611386, 2352, -86),
-    "made up": (16586, 6311467, 106, -100),
+    "hydrogen": (33829, 32835613, 202, 33, 31024, -96),
+    "methane, 1 atm": (776397, 4094611386, 2352, 53, 289948, -86),
+    "methane, 10 atm": (776397, 4094611386, 2352, 53, 289948, -86),
+    "made up": (16586, 6311467, 106, 23, 8360, -100),
 }
 
 # --- Deliberate errors: each leaves f as it is and changes J only ---
@@ -429,6 +474,21 @@ FAMILY_ERRORS = {
     "no (p0/RT)^dn in Kc": [('ln_kc = ln_kc + q(y["kc"]) * (at.ln_c0 - ln_t)', "pass")],
     "net change of a base species left out of the heat": [("for n, v in nu.items()), zero)\n        out", "for n, v in nu.items() if n in at.r.free), zero)\n        out")],
 }
+
+# Errors in single directions. The last one moves the same amount from the backward to the forward direction of every reversible
+# line, so the sum over the directions stays f.
+SIGN = "{n: -v if backward else v for n, v in y[\"nu\"].items()}"
+APPEND = f'            out.append((y["line"], backward, {SIGN}, rate))\n'
+DIRECTION_ERRORS = {
+    "the wrong sign of a backward direction": [(SIGN, 'dict(y["nu"])')],
+    "one factor only for A + A": [("for _ in range(int(order)):", "for _ in range(1):")],
+    "two opposite errors that cancel in the sum": [(APPEND, APPEND + """        if len(rates) == 2:
+            *head, forward = out[-2]
+            *tail, back = out[-1]
+            out[-2:] = [(*head, forward + back), (*tail, back + back)]
+""")],
+}
+DIRECTIONS = {"hydrogen": 42, "methane, 1 atm": 634, "methane, 10 atm": 634, "made up": 20}
 
 
 # --- The tests ---
@@ -473,8 +533,9 @@ def test_j_is_the_derivative_of_f_in_a_random_direction(name):
 @pytest.mark.parametrize("name", MISS)
 def test_chance_of_a_miss(name):
     found = miss(PRINTED, case(name))
-    assert (found["degree"], found["bits"], found["calls"]) == MISS[name][:3] and found["log2"] < MISS[name][3]
-    assert family_miss(FAMILY, case(name))["log2"] < MISS[name][3]
+    *sizes_of, log2_miss = MISS[name]
+    assert [found[k] for k in ("degree", "bits", "calls", "pair_degree", "pair_bits")] == sizes_of and found["log2"] < log2_miss
+    assert family_miss(FAMILY, case(name))["log2"] < log2_miss
 
 
 @needs_files
@@ -510,6 +571,42 @@ def test_a_wrong_direction_is_noticed():
         assert all(family_rows(module, case(name), 7) for name in THREE), error
 
 
+@needs_files
+@pytest.mark.parametrize("name", DIRECTIONS)
+def test_each_direction_of_the_family_alone(name):
+    for seed in (1, 2, 3):
+        assert wrong_directions(FAMILY, case(name), seed) == (DIRECTIONS[name], {})
+
+
+@needs_files
+def test_a_wrong_single_direction_is_noticed():
+    for error, changes in {**FAMILY_ERRORS, **DIRECTION_ERRORS}.items():
+        module = load_family(*changes)
+        for name in THREE:
+            assert wrong_directions(module, case(name), 7)[1], (error, name)
+            assert bool(family_rows(module, case(name), 7)) == ("cancel" not in error), (error, name)
+
+
+@needs_files
+def test_which_directions_are_noticed():
+    """The errors hit the directions they should, T included, and no other."""
+    reactor = case("hydrogen")
+    rates = PRINTED.Evaluator(reactor, float).rates
+    both = {(y["line"], b) for y in rates if y["thermal"] or y["reverse"] for b in (False, True)}
+    sign, once, cancel = (wrong_directions(load_family(*c), reactor, 7)[1] for c in DIRECTION_ERRORS.values())
+    assert set(sign) == {label for label in both if label[1]} and set(cancel) == both
+    assert set(once) == {(y["line"], b) for y in rates for b, side in ((False, "left"), (True, "right"))
+                         if (y["line"], b) in both and max(y[side].values()) > 1}
+    assert all("T" in names for wrong in (sign, once, cancel) for names in wrong.values())
+
+
+@needs_files
+@pytest.mark.parametrize("name", MISS)
+def test_chance_of_a_miss_for_single_directions(name):
+    # One bit more than for the sum: the values of exp and log are counted again for every line.
+    assert direction_miss(FAMILY, case(name))["log2"] < MISS[name][-1] + 2
+
+
 def main():
     print("every entry of J at one point: the wrong ones; chance of a miss for J, and for the sum over the directions of family.py")
     for name in (*CASES, "made up"):
@@ -520,6 +617,13 @@ def main():
     print("\nnumber of wrong sums with a deliberate error in family.py")
     for error, changes in FAMILY_ERRORS.items():
         print(f"{error}: {[len(family_rows(load_family(*changes), case(name), 7)) for name in THREE]}")
+    print("\ndirections of family.py one by one: number, wrong ones, chance of a miss")
+    for name in (*CASES, "made up"):
+        print(f"{name}: {wrong_directions(FAMILY, case(name), 1)}\n    {direction_miss(FAMILY, case(name))}")
+    print("\nnumber of wrong directions, and of wrong sums, with a deliberate error:", "; ".join(THREE))
+    for error, changes in {**FAMILY_ERRORS, **DIRECTION_ERRORS}.items():
+        module = load_family(*changes)
+        print(f"{error}: {[(len(wrong_directions(module, case(n), 7)[1]), len(family_rows(module, case(n), 7))) for n in THREE]}")
 
 
 if __name__ == "__main__":
