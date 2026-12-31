@@ -4,6 +4,8 @@
 
 Claim: for the mechanism and thermo files with the given SHA-256, read as printed, the reactor model of reactor.py and the
 initial state in the certificate, the temperature reaches T0 + rise (rise > 0), and does so for the first time in [a, b].
+If the problem has the entry leave_out, the claim is about the mechanism without the reactions which that rule names (`kept`), and the
+program says so and prints them. Without the entry it is about all reactions of the file.
 
 The certificate is a chain of polynomials p(t), piece after piece from t = 0, and positive piecewise linear bounds w(t), one per
 variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval:
@@ -23,6 +25,7 @@ helpers and constants of chemcert.check and chemcert.balance_check, Python, pyth
 
 Exit codes: 0 VERIFIED, 1 UNKNOWN, 2 wrong usage or a file that cannot be opened, 3 internal error."""
 import argparse
+import dataclasses
 import json
 import sys
 import time
@@ -68,6 +71,18 @@ def check_tick(tick):
     require(type(tick) is int and 0 <= tick <= LARGEST_TICK, "tick")
 
 
+def kept(problem, reactions, thermo):
+    """The reactions that the problem is about: all, or with leave_out = {element: count, ...} those without a species of net change
+    (so not a mere collider) that has at least `count` atoms of such an element."""
+    if "leave_out" not in problem:
+        return reactions.reactions
+    rule = problem["leave_out"]
+    require(type(rule) is dict and rule and all(type(v) is int and v > 0 for v in rule.values()), "leave_out is not {element: count > 0, ...}")
+    atoms = {n: thermo.species[n].composition for r in reactions.reactions for n in r.nu}
+    require(all(any(e in a for a in atoms.values()) for e in rule), "leave_out has an element that no reacting species has")
+    return tuple(r for r in reactions.reactions if not any(atoms[n].get(e, 0) >= v for n in r.nu for e, v in rule.items()))
+
+
 def reactor_of(problem, mechanism, thermo):
     """mechanism, thermo: each a Source."""
     require(problem["mechanism"] == mechanism.sha256 and problem["thermo"] == thermo.sha256, "not the files of the certificate")
@@ -81,7 +96,8 @@ def reactor_of(problem, mechanism, thermo):
             f"in THERMO): {', '.join(str(line) for line, _ in reactions.unread[:5])}{' ...' * (len(reactions.unread) > 5)}")
     require(not reactions.thermo_lines or mechanism.sha256 == thermo.sha256, "the mechanism file has data in its THERMO section, which may be meant "
             "to replace those of the thermo file, and we do not use them: take them out, or give this file as the thermo file too")
-    return Reactor(reactions, thermo_of(thermo), t0, pressure, moles, base)
+    data = thermo_of(thermo)
+    return Reactor(dataclasses.replace(reactions, reactions=kept(problem, reactions, data)), data, t0, pressure, moles, base)
 
 
 class Model:
@@ -210,15 +226,20 @@ def reason(error):
 
 def describe_inputs(certificate, mechanism, thermo):
     """The model, the names, hashes and reader remarks of the three files, each a Source, and how much was read from the mechanism."""
-    reactions = read_mechanism(mechanism.columns)
+    reactions, data, problem = read_mechanism(mechanism.columns), thermo_of(thermo), json.loads(certificate.text)["problem"]
+    stay = {r.line for r in kept(problem, reactions, data)}
+    out = [str(r.line) for r in reactions.reactions if r.line not in stay]
     return "\n".join([
+        *([f"  NOT THE WHOLE MECHANISM: {len(out)} reactions are left out and {len(stay)} stay. Left out is each reaction that changes the amount "
+           f"of a species with at least {' or '.join(f'{v} {e}' for e, v in problem['leave_out'].items())} atoms.",
+           f"  Left out, by line of the mechanism: {' '.join(out)}"] if "leave_out" in problem else []),
         "  Model: adiabatic, constant volume, ideal gas, mass-action kinetics; the files exactly as printed.",
         f"  Constants: R = {float(GAS_CONSTANT):.15g} J/(mol K), 1 cal = {float(CALORIE):.15g} J, "
         f"standard pressure {float(STANDARD_PRESSURE):.15g} Pa",
         *(f"  {name} {source.name}, SHA-256 {source.sha256}"
           for name, source in (("Certificate", certificate), ("Mechanism", mechanism), ("Thermo", thermo))),
         f"  Read from the mechanism: {len(reactions.species)} species, {len(reactions.reactions)} reactions (lines with '=')",
-        *(f"  Reader: {remark}" for part in (reactions, thermo_of(thermo)) for remark in part.remarks)])
+        *(f"  Reader: {remark}" for part in (reactions, data) for remark in part.remarks)])
 
 
 def main():

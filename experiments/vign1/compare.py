@@ -14,7 +14,7 @@ import cantera as ct
 from cantera import ck2yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
-from scaling import CASES  # noqa: E402
+from scaling import CASES, LEAVE_OUT  # noqa: E402
 from search import H2_FILES  # noqa: E402
 
 TOLERANCES = [(1e-9, 1e-15, "default"), (1e-12, 1e-20, "tight"), (1e-14, 1e-24, "tightest")]
@@ -41,7 +41,7 @@ def delay(path, problem, rtol, atol, guess):
 
 def methane(case, reference):
     """The cases of scaling.py. Only AR, which is absent, has its Tmid above 1500 K, so Cantera uses the same NASA range as we do.
-    As in case_reactor, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
+    As in check.kept, a species on both sides (N2 in H + O2 + N2 = HO2 + N2) does not count as taking part."""
     files, t0, pressure, moles, _ = CASES[case]
     with tempfile.TemporaryDirectory() as folder:
         name = str(Path(folder) / "gri30.yaml")
@@ -51,7 +51,7 @@ def methane(case, reference):
     def small(species):
         atoms = whole.species(species).composition
         return not atoms.get("N") and atoms.get("C", 0) < 3
-    kept = [r for r in whole.reactions() if case != "gri30-c2" or all(
+    kept = [r for r in whole.reactions() if case not in LEAVE_OUT or all(
         small(s) for s in {*r.reactants, *r.products} if r.reactants.get(s, 0) != r.products.get(s, 0))]
 
     def gas():

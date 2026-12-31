@@ -40,10 +40,10 @@ def verdict(run):
     return 0
 
 
-def problem_of(files, t0, pressure, moles, base, rise="400"):
-    """files: mechanism and thermo, each a Source."""
+def problem_of(files, t0, pressure, moles, base, rise="400", leave_out=None):
+    """files: mechanism and thermo, each a Source. leave_out: the rule of check.kept; without one the entry is absent."""
     return dict(mechanism=files[0].sha256, thermo=files[1].sha256, t0=str(t0), pressure=str(pressure), moles=moles,
-                base=base, rise=rise)
+                base=base, rise=rise, **({"leave_out": leave_out} if leave_out else {}))
 
 
 def hydrogen(files, t0="1100", atm="1"):

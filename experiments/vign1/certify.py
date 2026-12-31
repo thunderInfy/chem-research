@@ -20,7 +20,7 @@ from check_frame import DEGREE, pack  # noqa: E402
 from collocation import Setting  # noqa: E402
 from chemcert.check import Rejected  # noqa: E402
 from chemcert.source import Source  # noqa: E402
-from scaling import CASES  # noqa: E402
+from scaling import CASES, LEAVE_OUT  # noqa: E402
 from search import TICK, nearest, problem_of, verdict  # noqa: E402
 
 WIDTH = 1  # the tube: enclose.WIDTHS[1] = 1e-10
@@ -42,7 +42,7 @@ def certificate(problem, parts, interval, bits, tolerance, order=20):
     pieces = [dict(length=piece["length"], p=piece["p"], cuts=cut)
               for piece, cut in zip(path.pieces, cuts(zip(problem.where, parts), len(path)))]
     nodes = np.rint(problem.data.frames["fixed"][keep] * 2.0**bits).astype(np.int64)
-    stated = problem_of([Source.read(file) for file in files], t0, pressure, moles, base)
+    stated = problem_of([Source.read(file) for file in files], t0, pressure, moles, base, leave_out=LEAVE_OUT.get(setting.case))
     return dict(problem=stated, tick=TICK, order=order, a=interval[0], b=interval[1], e=path.e,
                 size=[float(v) for v in problem.size], floor=[float(v) for v in problem.floor], tube=enclose.WIDTHS[WIDTH],
                 aim=closing.ENOUGH * tolerance, pieces=pieces, frames=dict(bits=bits, data=pack(nodes)))
