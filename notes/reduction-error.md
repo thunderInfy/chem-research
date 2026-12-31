@@ -240,8 +240,8 @@ with at least one N; with two entries, either is enough. We tried every such rul
 | `{"N": 1, "H": 8}` | 114 | -1.605e-03 | -3.641e-03 | -4.262e-04 | no |
 | `{"N": 1, "C": 3}` | 120 | -1.609e-03 | -3.647e-03 | -4.237e-04 | no |
 
-So the N rule alone, which keeps 219 reactions, meets the limit in all three cases, and `check.py` would accept it unchanged. We have made no certificate for it. No rule of this
-form puts back 312 alone. Rules that leave out reactions beyond the 120 were not tried.
+So the N rule alone, which keeps 219 reactions, meets the limit in all three cases, and `check.py` would accept it unchanged. We had made no certificate for it when this section was
+written; [section 6](#6-the-n-rule-alone-the-claim-fixed-before-the-run) states the claim for one. No rule of this form puts back 312 alone. Rules that leave out reactions beyond the 120 were not tried.
 
 **Why 312.** Measured, up to half of the full delay, where the two runs still have the same temperature within 0.02 K. The amounts are net, in mol per mol of CH4 at the start.
 Reaction 74 is `C2H4 + H (+M) <=> C2H5 (+M)`, which runs backward here, and 175 is `C2H5 + O2 <=> C2H4 + HO2`. "Share" is the part of all C2H5 made that 312 consumes in the full
@@ -262,3 +262,24 @@ mechanism, up to 0.5 and up to 0.9 of the full delay.
 - Not explained: the sign of 318 in case 3, the shifts of 321 and 325 when put back, and 206. The largest shift of any N reaction is at most 6.8e-06.
 
 **What was not done.** Only these three cases, one definition of the delay, and one integrator. No pairs of reactions were tried except through the groups and rules above.
+
+## 6. The N rule alone: the claim, fixed before the run
+
+This section up to the next heading was written and committed before any new run for it.
+
+> For the rule `{"N": 1}` alone, d = (tau_reduced - tau_full) / tau_full satisfies |d| <= 1e-3.
+
+- **Reduced mechanism.** The same two files, without every reaction whose net change involves a species that contains N. The reactions that change C3H7 or C3H8 stay.
+  By section 5 this leaves out 106 of the 325 reactions and keeps 219. N2 stays as a collider, as a third body and in the heat capacity, as in section 1.
+- **Everything else is as in section 1:** the same three cases, mixture, reactor, delay and full mechanism, and the same meaning of VERIFIED, REFUTED and UNKNOWN.
+- All three cases are reported, whatever comes out.
+
+**This claim is not blind.** The floats of section 5 were known when it was written: -3.380e-06, -9.069e-07 and -2.152e-06 in cases 1, 2 and 3. They are far below the
+limit, so we expect VERIFIED three times. What a certificate adds is a proved interval in place of a float, not a prediction that could easily have failed.
+
+**What the result will not mean.**
+
+- It is about this mixture, these three starting points and one definition of the delay. Nothing is shown between or beyond them, or for another delay.
+- It says nothing about NO or any other nitrogen species. The reduced mechanism makes none of them, so it cannot be used to compute them.
+- It is no surprise in the physics. That nitrogen chemistry hardly moves the ignition delay of this mixture is what one expects, and section 5 already showed it in floats.
+- As before, it compares two models and says nothing about real methane.
