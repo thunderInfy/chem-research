@@ -19,7 +19,7 @@ from scipy.special import gamma, spherical_jn
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENTS = ROOT / "experiments"
-ENERGY = EXPERIMENTS / "gaproute_bands" / "energy.py"                        # the energy checker; not on main yet when this was written
+ENERGY = EXPERIMENTS / "gaproute_bands" / "energy.py"                        # the energy checker
 
 
 with PlainImports(EXPERIMENTS / "gaproute_bands"):
@@ -490,10 +490,9 @@ def test_the_verdict_names_the_digest_of_the_integers(density, easy, tmp_path):
     assert model.read_trial(write(tmp_path / "x.xz", density.nq, s)).digest == sha(density.nq, s) != want
 
 
-@pytest.mark.skipif(not ENERGY.exists(), reason="the energy checker (experiments/gaproute_bands/energy.py) is not in this tree yet")
 def test_the_same_h_as_the_energy_checker(density, argon):
     """The digest of energy.density_digest, and tau covers the potential of the energy checker: the sum of |its v_G - ours| and of the local
-    part beyond its sphere. Skipped only while the file is missing."""
+    part beyond its sphere."""
     with PlainImports(ENERGY.parent, EXPERIMENTS / "gaproute"):
         import energy
         assert energy.density_digest(density.nq, density.s) == model.read_trial(density.path).digest

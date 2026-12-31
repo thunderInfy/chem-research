@@ -10,7 +10,8 @@ What is not compared, because no program can: whether the sentences are true, wh
 false claim pass, and who read a proof.
 
 What the search for checkers misses: a program that has no "check" in its name, whose first line does not begin with "Check" or "Prove",
-and that prints its answer in other words than those in WORDS or takes the word from a variable. It also leaves out files named test_*.py. What the search for names misses:
+and that prints or returns its answer in other words than those in WORDS or takes the word from a variable. A word that a function only
+compares with something in its `return` does not count. It also leaves out files named test_*.py. What the search for names misses:
 a claim whose name is neither in a constant called ...CLAIM, ...CLAIMS, MODELS, KINDS, FORMAT or FIXED, nor compared with a variable
 `claim` or with the field "format" of a certificate. What the tracer misses: a file loaded inside a function through a path that is not
 written there as `folder / "file.py"`, a load inside a lambda, and a file that is started as another program."""
@@ -26,7 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CLAIMS = ROOT / "notes" / "claims.md"
-WORDS = re.compile(r"\b(VERIFIED|PROVEN|REJECTED|REFUSED)\b")
+WORDS = re.compile(r"\b(VERIFIED|PROVEN|PROVED|REJECTED|REFUSED)\b")
 PACKAGES = {"flint": "python-flint", "numpy": "numpy", "scipy": "scipy", "ruamel": "ruamel.yaml"}  # import name: name in claims.md
 
 # Runs in a fresh process: python -c TRACER ROOT PROGRAM..., one line of JSON per program. Each program is loaded in its own fork, so
@@ -234,8 +235,11 @@ def looks_like_a_checker(path):
     if not WORDS.search(text):
         return False
     tree = ast.parse(text)
-    printed = [x for x in ast.walk(tree) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in ("print", "out")]
-    return any(isinstance(x, ast.Constant) and type(x.value) is str and WORDS.search(x.value) for call in printed for x in ast.walk(call))
+    printed = [x for x in ast.walk(tree) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in ("print", "out", "log")]
+    returned = [x.value for x in ast.walk(tree) if isinstance(x, ast.Return) and x.value]
+    compared = {id(y) for r in returned for x in ast.walk(r) if isinstance(x, ast.Compare) for y in ast.walk(x)}
+    said = [x for call in printed for x in ast.walk(call)] + [x for r in returned for x in ast.walk(r) if id(x) not in compared]
+    return any(isinstance(x, ast.Constant) and type(x.value) is str and WORDS.search(x.value) for x in said)
 
 
 @functools.cache
@@ -286,13 +290,28 @@ def test_every_name_of_a_claim_has_a_block_and_every_block_names_a_claim_that_ex
         assert not (gone := set(named) - set(found["names"])), f"{program}: in claims.md, not in the code: {gone}"
 
 
+def rows_and_others(text):
+    """The programs that have a block, and those on the list of programs that are no checkers."""
+    others = section(text, "Programs that look like a checker and are not one").splitlines()
+    return {program_of(b) for b in blocks(text)}, {ticked(line)[0] for line in others if line.startswith("- ")}
+
+
 def test_every_checker_has_a_block():
-    rows = {program_of(b) for b in documented()}
-    others = {ticked(line)[0] for line in section(CLAIMS.read_text(), "Programs that look like a checker and are not one").splitlines() if line.startswith("- ")}
+    rows, others = rows_and_others(CLAIMS.read_text())
     assert not rows & others
     assert not (missing := candidates() - rows - others), f"no block in claims.md: {missing}"
     assert not (gone := {x for x in rows | others if not (ROOT / x).is_file()}), f"in claims.md, but no such file: {gone}"
     assert not (idle := others - candidates()), f"does not look like a checker any more, take it off the list: {idle}"
+
+
+@pytest.mark.parametrize("name", ["gap.py", "energy.py"])
+def test_a_missing_block_is_noticed(name):
+    """gap.py returns its verdict from a function and says PROVED; an older search for checkers passed without its block."""
+    program = f"experiments/gaproute_bands/{name}"
+    text = CLAIMS.read_text()
+    block = next(part for part in re.split(r"^(?=### |## )", text, flags=re.M) if f"- **Program:** `{program}`" in part)
+    rows, others = rows_and_others(text.replace(block, ""))
+    assert candidates() - rows - others == {program}
 
 
 def test_the_trusted_files_are_those_that_the_checker_runs():

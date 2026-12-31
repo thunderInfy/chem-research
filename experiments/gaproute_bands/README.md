@@ -2,12 +2,21 @@
 
 `energy.py` takes trial data and prints an interval for the energy per primitive cell of a crystal in one stated model: **the restricted
 Hartree-Fock energy functional without exchange and without correlation, GTH pseudopotential, one volume, all k of the zone.** Every
-interval below is for this model and no other. For fcc argon (a = 10.04 bohr, one atom, 8 electrons, 4 bands, two s projectors and one p
-projector) the interval rests on one thing that is **ASSUMED, not proved here: λ₅(H(k)) ≥ β' for all k**. Proving it is the business of the
-gap check (Lemma 7), a separate program. For helium the gap is proved by `../gaproute/check.py`, which is called.
+interval below is for this model and no other, and says nothing about real argon or helium.
 
-The mathematics is Propositions 1 and 3 of [`notes/gap-route-general.md`](../../notes/gap-route-general.md) and Theorems 1 and 2 of
-[`notes/gap-route-projectors.md`](../../notes/gap-route-projectors.md). Energies in Ry per cell. "Proved" means proved by the program under the
+**What E is.** The electronic energy per primitive cell with the G = 0 coefficients of the Hartree potential and of the local ionic potential set to zero
+([formula](PROOFS.md#1-the-energy)). It leaves out the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential. For our argon lattice these are
+−29.2262124246 and +0.0560197542 Ry per cell, together −29.1701926704 Ry. The three numbers are floats, not enclosures, and are not in the intervals.
+
+For fcc argon (a = 10.04 bohr, one atom, 8 electrons, 4 bands, two s projectors and one p projector) the interval rests on a hypothesis about the spectrum that
+is **ASSUMED, not proved here: λ₅(H(k)) ≥ β' for all k**. Here H(k) = |k+G|² + v + V_nl(k) with the *exact* projectors, not their Taylor polynomial, and v is the potential of
+the trial density of the file, cut at its last shell and rounded to multiples of 2⁻⁵⁶. The program tests that no coefficient of v is off by more than one such unit, which is what
+the [gap check](GAP.md) allows. That is a separate program (`gap.py`, Lemma 7), and nothing joins the two yet. For helium the gap is proved by `../gaproute/check.py`,
+which is called. The proofs and the arithmetic that all intervals need are listed [below](#what-an-interval-rests-on).
+
+The mathematics is Propositions 1 and 3 of [`notes/gap-route-general.md`](../../notes/gap-route-general.md) and Theorem 2 of
+[`notes/gap-route-projectors.md`](../../notes/gap-route-projectors.md); what stands in neither is in [PROOFS.md](PROOFS.md). A [review](reading-energy.md) by a model of another
+family is of the version before the last repairs. Energies in Ry per cell. "Proved" means proved by the program under the
 [assumptions](#what-an-interval-rests-on); every other number is marked as a float.
 
 ## Results
@@ -35,8 +44,9 @@ jobs, 2.81 GB, one thread.
 The float study expected R = 6.9e-8, q = 5.2e-8 and a width of 1.31e-6. The width is larger mainly because that estimate took 1.3 for m̄ and the program proves
 1.97; this makes the frame term 1.3e-7 larger.
 
-**The float energies.** The 8³ mesh of the float study gives −6.146604890, which is 1.7e-7 *above* the interval. This is the error of that mesh and not of the
-checker, which integrates over the whole zone. With the same waves (floats, sphere 21):
+**The float energies.** The 8³ mesh of the float study gives −6.146604890, which is 1.68e-7 *above* the interval. If the
+interval holds, this float differs from E by at least that much. The comparison does not say why: the mesh, the finite basis, the self-consistency and the rounding of the float runs are not
+bounded. The next table suggests that most of it is the mesh. With the same waves (floats, sphere 21):
 
 | mesh | 6³ | 8³ | 10³ | 12³ |
 |---|---|---|---|---|
@@ -71,7 +81,8 @@ integers v and the matrix h, so an error in those would not be seen here.
 | q | 0.040698 ± 3e-7 | 0.04069829792367 |
 | \|σ − s\|² | 11.0611 ± 2.4e-5 | 11.0610759446 |
 
-At this degree e is 31 Ry, so the interval itself says nothing.
+The direct B₀ is 1.9e-14 from the middle of the ball and so outside the radius shown; it is a float without an error bound, and the test allows for that.
+At this degree e is 31 Ry, and the case is run with β' = 63 Ry only to get through the formulas. No level is proved to lie there, and the interval says nothing.
 
 ### What the fine run will cost
 
@@ -92,7 +103,7 @@ The float study had 2.9 h and 1.0 GB; the memory is larger because of the Taylor
 
 The slices are independent of each other, but the Gauss slices of a wedge need all its Chebyshev slices. So the run can be split by wedge, at a cost of about 6
 minutes of inner products and 4 GB for each process, or 35 to 40 minutes for each wedge. The program has no option for one wedge yet. Without one, a run that
-is cut off continues from `--state` and loses at most a slice and the inner products.
+is cut off continues from `--state`. It repeats the slice it was in, the inner products, the search over the angles and the transforms of a wedge that was not finished, and the final density.
 
 The width to be expected, from the floats R = 6.0e-10 and q ≈ 1e-10 of the float study and the m̄ and e proved here: 9.2e-9 + 0.8e-9 + 0.4e-9, about 1.04e-8 Ry.
 This is an estimate.
@@ -121,10 +132,12 @@ the energy lies in
 
     [ B₀ − 2m̄q/(1−ε) − 2R/(δ(1−ε)) − 2nτ − 2ne ,  B₀ + 2m̄q/(1−ε) + ½(a + 2c_K q)² + 2nτ + 2ne ].
 
-|S − 1| ≤ ε, |M_ν| ≤ m̄, τ ≥ Σ|θ_G| (rounding of v and its tail), a ≥ |σ − s|_h, e as below. n is the number of bands; the number of atoms enters only in
+[PROOFS.md](PROOFS.md#2-the-residual-term) has a direct proof. |S − 1| ≤ ε, |M_ν| ≤ m̄, τ ≥ Σ|θ_G| (rounding of v and its tail), a ≥ |σ − s|_h, e as below. In the products H has
+the polynomial projectors P^; e pays for the difference, in the energy and in β. n is the number of bands; the number of atoms enters only in
 the structure factor.
 
-**ν hardly matters.** Moving ν up by t lowers β by t and raises μ by t(1 ± ε), so δ = β + μ/(1+ε) moves by O(εt).
+**ν.** For fixed U and H, moving ν up by t ≥ 0 lowers β by t and raises the best possible μ by between t(1−ε) and t(1+ε), so the best δ changes by between −2εt/(1+ε)
+and 0. The program computes μ, m̄ and X again for each ν, and these may change more. Also β has to stay positive: for the coarse argon run ν + 0.07 Ry is already refused.
 
 ### The rule for e
 
@@ -139,18 +152,20 @@ Then |⟨Tr (V_nl − P^hP^\*)γ⟩| ≤ ne for every γ with 0 ≤ γ ≤ 1 and
 (Proposition 3), and this is charged at each end. h^{1/2} is never formed: η uses |Ah^{1/2}| ≤ |A|_F |h|^{1/2}, and h enters the products as an enclosure of
 its exact entries. δ_P and |Ph^{1/2}| are computed by calling `../gaproute_projectors/bounds.py`; no number of the note is typed in.
 
-At d = 9, K_p = 28: δ_P = 2.5517e-12, η = 2.442e-13, |Ph^{1/2}| ≤ 4.5778, e = 2.5598e-11 Ry, so 4ne = 4.10e-10 Ry for the two ends together. The projector
+At d = 9, K_p = 28, rounded for display and so not safe upper bounds: δ_P ≈ 2.5517e-12, η ≈ 2.4422e-13, |Ph^{1/2}| ≈ 4.5778, e ≈ 2.5598e-11 Ry, so 4ne ≈ 4.10e-10 Ry for the two ends together. The projector
 note has 4ne ≤ 3.8e-10; it does not count η, which is the difference.
 e is a crude bound: in the small cases of the tests it is 32 to 75 times the largest sampled |V_nl − P^hP^\*| (a float).
 
 ### Degrees
 
-Let U have degree m in one of the coordinates u, v, w of the cube (for argon 8, 6, 4).
+All degrees here are upper bounds: a leading coefficient may be zero. Let U have degree at most m in one of the coordinates u, v, w of the cube (for argon 8, 6, 4).
 
 - The map to a wedge is k = u((1−v)a + v((1−w)b + wc)): degree 1 in each of u, v, w separately. So a polynomial of total degree d in k has degree ≤ d in
   each. The hcp prism map has degree 1 in each too.
 - H(k) = |k+G|² + v + P^hP^\* has degree b = max(2, 2d), with d = 0 for helium. S has 2m, **M has 2m + b**, and 2m + b + 1 Chebyshev points determine it.
-- X is taken of degree ≤ 2m + 2: the Chebyshev coefficients of M_ν up to there, rounded to floats, which are then exact data. Any X is allowed.
+- X is taken of degree ≤ 2m + 2: the Chebyshev coefficients of M_ν up to there, rounded to floats, which are then exact data. Any X is allowed,
+  but it has to be ONE polynomial for the whole wedge, or the count of Gauss points is wrong. So its floats are stored with the wedge in `--state`, and a run that continues
+  uses those; if they are missing or do not belong to the grid values, it refuses.
 - HU has m + b and UX has 3m + 2, so ‖H_νU − UX‖² has degree **max(6m + 4, 2m + 2b)**. The others are lower: Tr(2−S)M_ν has 4m + b, which is at most the
   mean of 6m and 2m + 2b; |S−1|² and the density have 4m.
 - The Jacobian adds 2, 1, 0 in u, v, w (6u²v for a tetrahedron) and 1, 0, 0 (2u) for the hcp prism.
@@ -159,12 +174,13 @@ Let U have degree m in one of the coordinates u, v, w of the cube (for argon 8, 
 At 8-6-4 and d = 9: 28 × 25 × 23 Gauss points and 35 × 31 × 27 Chebyshev points on each wedge. The rule of the note, 3m + 4 or m + 2d + 2, is the same
 with the Jacobian's 2 in every coordinate: 28 × 26 × 24. For helium this program takes 3m + 3 where the note has 3m + 4, in the coordinates without Jacobian or
 with one power of it; the interval is the same to 3e-16.
-The tests take a random frame, and find that one point more gives an overlapping ball and one point fewer in any coordinate a disjoint one; the same for the
-degree of M.
+The tests take a random frame, and find that one point more gives overlapping balls, and that one point fewer in any coordinate gives a disjoint ball for at least one of the three
+scalars; they do not look at the density matrix. For the degree of M they compare one entry at one point.
 
 ### Symmetry
 
-The zone integral over the wedges stands for the whole zone if H(kT) is H(k) up to a permutation of the rows. For hcp the characters χ of s and v
+The frame, X and the polynomial projectors on the images of a wedge are *defined* as the rotated ones ([PROOFS.md, section 7](PROOFS.md#7-rotated-pieces)). Nobody needs the rounded Taylor
+polynomial to have the symmetry. The integral over the wedges then stands for the whole zone if H(kT) is H(k) up to a permutation of the rows with signs. For hcp the characters χ of s and v
 are computed and compared as in `core.py`. For argon `nonlocal_symmetry` tests the hypotheses of the general note: one atom, at the origin; χ = 1 for v
 and s under each operation; the inversion among the operations; h symmetric, zero between s and p, and a multiple of 1 on the three p columns.
 
@@ -177,53 +193,57 @@ Nothing in `../gaproute/` was changed.
 - **Imported from `../gaproute/check.py`:** `gap` (helium only), `squares`, `transform`, `along`, `residual_square`, `frobenius`, `identity`, `root`, `ends`,
   `decimal`, `guess`, `field`, `load`, `save`, `shuffle`, `unshuffle`.
 - **Imported from `../gaproute_projectors/bounds.py`:** the wedges, channels and h, `near_part`, `tail`, `norm2`.
-- **Copied and changed:** `radial`, `tail`, `potential` (from `core.py`: the ion is an argument); `density_distance` (from `check.py`: the sum over the group in two
+- **Copied and changed:** `radial`, `tail`, `potential` (from `core.py`: the ion is an argument, and the rounding of each coefficient is tested); `density_distance` (from `check.py`: the sum over the group in two
   halves, see [below](#remarks-on-the-older-programs)); `read` and `check` (bands for atoms, ν, e, β').
-- **Written:** `nonlocal_symmetry`, `degrees`, `gauss_orders`, `Store`, `at_points`, `top_level`, `frame_bounds`, `trial_x`, `integrals`; all of `taylor.py`,
+- **Written:** `nonlocal_symmetry`, `degrees`, `gauss_orders`, `Potential`, `run_key`, `Store`, `at_points`, `top_level`, `frame_bounds`, `x_sizes`, `choose_x`, `values_of_x`, `integrals`; all of `taylor.py`,
   `direct.py`, `make_argon.py`. `frame_bounds` and `integrals` follow the functions of the same purpose in `check.py`, for n × n matrices.
 
 ## What an interval rests on
 
 1. **Argon: λ₅(H(k)) ≥ β' for all k, assumed.** The program prints this with each argon interval, together with the sha256 of the trial density from which H is
    built, so that the gap check can be compared.
-2. Theorems A and B with Lemmas 1 to 5, Propositions 1 and 3, and Theorem 2 with Lemma 4 of the projector note: paper proofs.
-3. The bounds of the next section, which are in no note.
+2. Theorems A and B with Lemmas 1 to 5, Propositions 1 and 3, and Theorem 2 with Lemmas 1 and 2 of the projector note: paper proofs. (Theorem 1 of that note is for the gap check, and
+   its Lemma 4 only says that a smaller cutoff is not enough.)
+3. The bounds of the next section.
 4. python-flint/Arb encloses; Python integers are exact; int64 and float64 operations of the machine are as specified (IEEE 754, rounding to nearest, no
-   flush to zero); the FFT is a guess which `core.py` checks.
-5. The files in the directory `--state` were written by this program. They are parts of the computation and are not checked again.
+   flush to zero). The convolutions are products of long Python integers, without an FFT of ours. The Gram products are matrix products in numpy; they are exact if each entry is computed
+   as a sum of products of the entries, in any order and with or without fused multiply-add. A fast multiplication that first adds up blocks (Strassen) is excluded.
+5. Only for a run that continues: the files in the directory `--state` were written by this program, for the same data. Their name has a hash of the programs and of the name, shape, type and
+   bytes of each array, but their contents are taken as they are, with the stored X. The record lists each part that was read. In the records of `results/` no part was.
 
 The trial file (columns, frames, density) is not in this list.
 
 ## Bounds that are in the code and in no note
 
-None of them has been read by a second person yet. The interval is not called a certificate before that.
+The [review](reading-energy.md) read these rows as they were before the repairs. It found two of them false as general statements (the sum of squares, the tail for Z < 0) and asked for longer
+proofs of others, which are now in [PROOFS.md](PROOFS.md). The repairs have been read by nobody but the team. The first row has its rule in the projector note as well.
 
 | bound | where the proof is |
 |---|---|
 | \|V_nl − P^hP^\*\| ≤ e | above; `taylor.operator_error` |
-| η: error of the Taylor coefficients from float products and from the rounding to 2⁻⁵⁶, and its sum over the monomials | `taylor.table`, `taylor.nearest` |
-| float operations in η itself: a float sum of at most 10⁶ squares is within the factor 1.01 | `taylor.table`: the factor is stated in a comment; (1 + 2⁻⁵³)^(10⁶) − 1 < 2e-10 |
+| η: error of the Taylor coefficients from float products and from the rounding to 2⁻⁵⁶, and its sum over the monomials | [PROOFS.md, 3](PROOFS.md#3-products-of-floats-in-the-taylor-coefficients-η); `taylor.table`, `taylor.nearest` |
+| float operations in η itself: a float sum z of N ≤ 10¹² squares (tested) is at least the exact sum divided by 1.01, less N · 2⁻¹⁰⁷⁵ | [PROOFS.md, 4](PROOFS.md#4-a-float-sum-of-squares); `taylor.root_of_squares` |
 | the recursion for the Taylor coefficients of y^j exp(−y²/2), evaluated in balls | `taylor.taylor_1d` |
 | ⟨P^ column, v\*u⟩ moves by at most ω\|P^ column\| when v\*u is rounded to 2⁻ᵂ, ω = 2^(−W−1)√rows | `taylor.overlaps` |
 | Tr U\*H²U and M with the projectors: 2 Tr(P^\*H_loc U)ᵀh y + Tr yᵀh(P^\*P^)h y, y = P^\*U | `taylor.forms`: algebra |
 | Tr U\*(H−ν)²U = Tr U\*H²U − 2ν Tr M + ν² Tr S | `energy.at_points`: algebra |
 | largest eigenvalue of an n × n ball matrix: x − A positive definite because all pivots of the elimination are positive balls | `energy.top_level` |
-| the largest eigenvalue between the points of the grid of angles: (h²/8) Σ\|j\|²\|C_q\| | `energy.frame_bounds` |
-| Σ\|V_G\| beyond the trial density for any r_loc, Z, C₁, C₂, with a tested ratio of the shells | `energy.tail` |
-| the integer sums over the group in two halves do not wrap | `energy.density_distance` |
+| the largest eigenvalue between the points of the grid of angles: (h²/8) Σ\|j\|²\|C_q\| | [PROOFS.md, 5](PROOFS.md#5-the-top-eigenvalue-between-the-points-of-the-grid); `energy.frame_bounds` |
+| Σ\|V_G\| beyond the trial density for r_loc > 0, Z ≥ 0 (both tested) and any C₁, C₂, with a tested ratio of the shells | `energy.tail` |
+| the distance of the densities; the integer sums over the group in two halves do not wrap | [PROOFS.md, 6](PROOFS.md#6-the-distance-of-the-densities); `energy.density_distance` |
 | the counts of Gauss and Chebyshev points | [Degrees](#degrees) |
 | a stored ball that is read back contains the ball that was stored | `energy.unpack` |
 
 ## Remarks on the older programs
 
-- `density_distance` of `../gaproute/check.py` refuses every argon file with "the density is too large for its integers": its guard asks for (order of the group) ·
-  (number of electrons / 2) · 2⁵⁶ < 2⁶³, and 48 · 4 · 2⁵⁶ is larger. The guard is right, and helium is not affected (48 · 1 and 24 · 2 fit). It is a
-  limit of that program, not an error in it.
+- `density_distance` of `../gaproute/check.py` refuses every argon file with "the density is too large for its integers": its guard asks that the order of the group times the
+  sum of the rounded bounds of the columns' norms is below 2⁶³. For a nearly orthonormal argon frame that sum is close to 4 · 2⁵⁶, and 48 · 4 · 2⁵⁶ is too large. The guard is right, and
+  helium is not affected (48 · 1 and 24 · 2 fit). It is a limit of that program, not an error in it.
 - `../gaproute/check.py` mixes bands and atoms in the places named in the general note; for both helium crystals the two numbers agree, so its results stand.
 
 ## Commands
 
-    uv run pytest -q tests/test_gaproute_bands.py -n 2 --dist loadgroup        # 31 tests, about 3 minutes on a loaded machine
+    uv run pytest -q tests/test_gaproute_bands.py -n 2 --dist loadgroup        # 36 tests, about 5 minutes on a loaded machine
 
     # hcp helium, all of main's trial data: 10 to 12 minutes, 2.6 GB
     uv run python -u experiments/gaproute_bands/energy.py experiments/gaproute/certificates/hcp.xz --state DIR --record OUT.json
@@ -237,4 +257,5 @@ None of them has been read by a second person yet. The interval is not called a 
     uv run python -u experiments/gaproute_bands/energy.py scratch-argon/ar-19-80-864.xz --gap 0.642345 --nu 0.576 \
         --state scratch-argon/state --record experiments/gaproute_bands/results/ar-coarse.json
 
-An interrupted run continues from `--state`: one file for each value of u of the Chebyshev and Gauss grids of each wedge.
+An interrupted run continues from `--state`: one file for each value of u of the Chebyshev and Gauss grids of each wedge, and one with X. For a record DIR has to be new or empty. The record
+says which parts were read from there; for a record that should be `[]`.

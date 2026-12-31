@@ -135,24 +135,23 @@ the cube is not asked of w. The bound of the norm that follows does not use the 
 in balls, the last sum by `local_tail` (at most 8.87e-12 Ry; the sum itself is about 4.60e-14). The program calls it with the largest |m|² that occurs, 1124; the shells 1125 and 1126 are empty. The check proves λ₅ ≥ β' + τ for H with v, and by Weyl's inequality λ₅ ≥ β' for H with w. ∎
 The rounding of s to integers needs no error: the integers **are** the density.
 
-**Its relation to the H of `energy.py`.** That program is not in this tree; what follows was read in, and run with, the version 8898f4b. Its function
+**Its relation to the H of `energy.py`.** What follows was read in, and run with, the version 8898f4b of that program. The version now in this tree computes v in the same way. Its function
 `energy.potential` cuts w⁰ at nq and rounds it to multiples of 2⁻⁵⁶. That this is a member of (W) rests on three things.
 
 - *One value for each star.* It is computed for one member and copied to all, times a sign that is +1 for argon; `core.same_as_star` then compares each
   coefficient with those of its images under the symmetries. −1 is one of them, so w_−G = w_G, and both are real.
 - *A good value before the rounding.* w⁰_G is a ball at 128 bits, and the integer nearest to its midpoint is taken. So the error is at most half a unit of 2⁻⁵⁶
   plus the radius, and (W) allows a whole unit. The radii of our own balls for V_G at 128 bits are below 10⁻²⁰ units. Rounding a poor approximation to the
-  same grid would not be enough: w⁰ at (1,1,1) computed in binary32 is off by about 8e-9 Ry, some 10⁸ units. `energy.potential` adds the errors up in its own τ, but does not
-  test one by one that they are below a unit.
+  same grid would not be enough: w⁰ at (1,1,1) computed in binary32 is off by about 8e-9 Ry, some 10⁸ units. `energy.potential` adds the errors up in its own τ. Since
+  the review of that program it also tests one by one that they are at most a unit, and refuses otherwise.
 - *The finished table, for the density of the runs.* We compared all 39 596 coefficients with w⁰ in balls at 256 bits: the largest difference is 0.4995 units, and
-  w_−G = w_G holds for all. This was done by hand, for this density and this version only.
+  w_−G = w_G holds for all. This was done by hand, for this density and that version only. The record of the energy checker now has the largest difference as well, 0.49943 units, with balls at 128 bits.
 
 So the bound holds for the H from which that program computes its energy, with the exact V_nl, and also for the exact w⁰. What that program charges itself is not
 charged here: its polynomial instead of V_nl (its number e, in β = β' − e − ν) and its own τ in the energy. A comparison of the two rounded potentials on
 the density of the runs, all 39 596 coefficients, in integers: the largest difference is 32 723 · 2⁻⁵⁶, just under half a unit of 2⁻⁴⁰ (32 768), and the
-moduli add up to 8.7535e-9 Ry, below τ. The same test on a small density is `test_the_same_h_as_the_energy_checker`; pytest **skips it as
-long as `energy.py` is not in this tree**. We ran it by hand on the version 6c16993 of `energy.py`, and it passes; on 8898f4b we made
-its comparisons for the density of the runs instead (above).
+moduli add up to 8.7535e-9 Ry, below τ. The same test on a small density is `test_the_same_h_as_the_energy_checker`; it runs with the
+version of `energy.py` in this tree. On 8898f4b we made its comparisons for the density of the runs (above).
 
 **The digest** is the sha256 of nq and the integers of s, as little-endian int64, in this order; `energy.density_digest` is the same function, and the two programs
 print the same string for the same density. **The two halves fit together only if the densities are the same.** Equal digests show this as well as sha256
