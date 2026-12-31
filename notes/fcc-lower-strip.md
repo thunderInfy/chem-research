@@ -1,8 +1,8 @@
 # A certified lower end for fcc helium with the direct strip bound
 
-**Result [certified]: E_inf ≥ −1.40582288 Ry per cell, 1.08 µRy below the float reference.** The target, fixed before any code, was 2 µRy. The bound is for the model described next, not for solid helium. Details are in section 7, limits in section 8.
+**Result [certified]: E_inf ≥ −1.40582288 Ry per cell, 1.08 µRy below the float reference.** The target, fixed before any code, was 2 µRy. The bound is for the model described next, not for solid helium. Details are in section 7, limits in section 8, a reading by a second model in section 9.
 
-*Order of the text.* Sections 1 to 3 were written and committed before any code and before any number of this task, sections 4 and 5 before the result was read. Later we only narrowed the first sentence of section 2 to states with the period of the lattice, which is what the proof covers.
+*Order of the text.* Sections 1 to 3 were written and committed before any code and before any number of this task, sections 4 and 5 before the result was read. Later we only narrowed the first sentence of section 2 to states with the period of the lattice, which is what the proof covers. Section 9 and the repairs it names came last.
 
 The model is that of [`rhf-local-psp.md`](rhf-local-psp.md): fcc helium, a = 7.4 bohr, GTH-PADE local pseudopotential, reduced Hartree-Fock (no exchange, no correlation), one electron pair per cell. It says
 nothing about real helium. Ry and bohr. [proven] has a complete proof in our notes, [certified] was accepted by a checker, [tested] is a float comparison, [estimate] a float number that nothing certifies.
@@ -98,6 +98,8 @@ Its η is 0.99 times the smallest one the search found, 0.14145 at orbit 482, k 
 - **A changed coefficient of rho** is not an error, since L is a lower bound for any rho. It lowers L, and the log of the old certificate is not used for the new one. On the small model only.
 - **Wrong formulas.** Two waves with one coupling give a case in which (S) is attained: the largest η the checker accepts is where the conclusion of the lemma starts to fail. With the sign of η² flipped in α₀, with half of M, or
   with 2η² in P₀, the checker accepts an η at which the conclusion is false. The same without the shift h|⟨2D⟩| in (S), and without h√u in α₀. The right source refuses each of these cases.
+- **The log and the verdicts**, added after the reading (section 9): one result from a log is enough to lose PROVEN, a forged result with a new checksum is never PROVEN, a level above U in the log is refused, two results for one task are refused
+  in any order of the names, and the exit code of each verdict. Each failed on the checker before its repair, where the repair changed something.
 
 ## 6. The pilot
 
@@ -163,21 +165,47 @@ The tightest orbit of the search was 482, with slack 0.0348 here. The search com
 
 ## 8. What it gives, what is missing, and the limits
 
-**The interval for fcc.** With the certified upper end from an explicit trial state (14³; section 10.1 of `explicit-trial-state.md` on another branch, not merged when this was written)
+**The interval for fcc.** With the certified upper end from an explicit trial state (14³; [section 10.1 of `explicit-trial-state.md`](explicit-trial-state.md#10-step-a-done-the-certified-upper-bounds-certified))
 
     −1.40582288  ≤  E_inf  ≤  −1.40580999  Ry per cell,   width 1.29e-5 Ry.
 
 The interval certified before, −1.40586310 to −1.40535577, is 39 times wider. Now the upper end makes most of the width: it is 11.8 µRy above the reference, the lower end 1.08 below.
 
-**fcc against hcp is still open.** Nothing certifies which one is lower. By floats it is hcp, by 9.25 ± 0.05 µRy per atom [estimate]. The claim to certify is U_hcp/2 + I_hcp < L + I_fcc, with I the ion-ion energy per atom. With this L three things are missing:
-
-- *An upper end for hcp.* U_hcp has to be at most −2.81184214 Ry per cell, that is −1.40592107 per atom. This leaves 8.0 µRy per atom above the float energy, and on 18×18×12 we expect to need 3.6 [estimate]. The hcp upper end certified so far, −2.81131410, is far too high.
-- *The ion-ion difference in balls.* The 98.191 µRy used here is a float number, on which several methods agree to 1e-4 µRy.
-- *A reading of this checker by somebody else.* Only its author has read it and the chain in sections 2 and 3. The lemma (S) has had two readers.
+**fcc against hcp is decided, in this model:** [section 6 of `ion-ion.md`](ion-ion.md#6-results-31-december-2026) puts this lower end together with an upper end for hcp and the ion-ion energies in balls. hcp is lower. When this note was first written that was open, and the plan here asked for the same three things: an upper end for hcp, the ion-ion difference in balls, and a reading of this checker. The reading is in section 9.
 
 **Limits**
 
 - *The model.* Reduced Hartree-Fock without exchange and correlation, a pseudopotential fitted for LDA, fixed nuclei, one density. The ion-ion energy and the G → 0 constant are left out. It is not the energy of solid helium.
-- *The states.* Those with the period of the lattice. We do not prove that no state with a larger period is lower. The head of `check.py` says "over all states of the infinite crystal", which is too strong. We left it, since the changed file would no longer have the hash of the run.
+- *The states.* Those with the period of the lattice. We do not prove that no state with a larger period is lower. The head of `check.py` said "over all states of the infinite crystal", which was too strong; it is corrected.
 - *The log is trusted.* The final sum takes the levels from the log, and that the conditions were accepted. Its checksums find damage, not forgery. It is larger than 20 MB and not in the repository; the command in the record makes it again in about 1.4 CPU h.
 - *The software.* Python, numpy's integers, python-flint and FLINT, and the machine.
+
+## 9. A reading by a second model, and the repairs
+
+On 31 December 2026 a language model of another family (OpenAI gpt-6.3-astra, effort high) read the chain of sections 2 and 3 and the checker, once, in a clean room. It had only the files it was given: this note, `direct-strip.md`, `rhf-local-psp.md`, `rhf-kgrid-3d.md`, `check.py` and `make.py` of `fcclower`, the three files of `rhfpsp`, the certificate, and the output and the log of the first run.
+
+**What it recomputed**
+
+- L from the exact energy, again by hand: the cut of the potential, the step to a fixed density, the condition on the occupation, the strip, the grid, the symmetry, and every sign in the sum.
+- Every printed term of L from the log, with its own code in fractions and decimals. Its sum rounds down to the printed −1.4058228752.
+- The log: 513 checksums right, one key, and each of the 511 orbits and 2 pairs (a, b) of the certificate exactly once.
+- The 511 orbits and their sizes, against its own list of all 17,576 points of the 26³ grid.
+- The orbit with the smallest slack, (26, 2, 0), with its own program in floats and 25,118 waves: level −0.0889140 Ry, slack 0.03024. The log has 0.030240.
+- The lemma (S) on models in one dimension, in floats: no case in which (S) holds and the conclusion fails.
+
+**What it found.** No missing term, and no way to a false bound in a run that computes everything itself. Around the bound it found defects. We reproduced each fault of the program and repaired it, with a test that failed before; the last row is a correction of the text:
+
+| defect | now |
+|---|---|
+| A result in the log, changed by hand and given a new checksum, was used, and the checker said PROVEN. Its example, a false level at k = 0, makes the "lower bound" +9.97 Ry | PROVEN only if this run computed every result, the two pairs (a, b) included. With results from the log the last line says UNKNOWN, how many there are, and that the bound rests on the log too. A Rayleigh quotient above U in the log is refused |
+| Two results for one task passed as different, if the names inside the task had another order. Nothing was counted twice | names are sorted; two results are refused |
+| `pilot` ended with exit code 0, though it gives no energy | UNKNOWN and 1 |
+| With a refused claim in the certificate, PROVEN for the computed number was followed by UNKNOWN without saying for what | the line of the claim names both numbers |
+| The slack was printed without saying what it is | the output says: a float diagnostic, relative, not in Ry, not certified |
+| "All states of the infinite crystal" was too strong | states with the period of the lattice, also in the head of `check.py` |
+
+The repairs change what is said about a bound and which results are accepted, not how the bound is computed.
+
+**What it could not check.** It had no python-flint and no numpy, so it did not run the checker. It did not have `rhf-block-kpoint.md`, nor `rhf3k/check.py`, `rhf3/check.py` and `band1/check.py`, from which the checker takes its exact arithmetic on input; it assumed that they do what their names say. The log does not hold the trial vectors or the factorisations, so it could not check from the log that a level is right; it solved one orbit of 511 itself, in floats. It did not check where the pseudopotential comes from, nor the reference energy.
+
+**A reading is not an independent implementation of the whole.** The reader had our proof and our code in front of it and can miss what we missed. Nobody has written a second checker, no person outside the team has read this, and nobody else has read the repairs.
