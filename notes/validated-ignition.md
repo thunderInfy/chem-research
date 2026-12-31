@@ -77,8 +77,9 @@ hydrogen intervals of section 4 (four from `check.py`, one in the moving frame) 
 **Conservation.** The elements and the energy are eliminated exactly, not approximated. At a given T they are linear in the
 concentrations, so H2, O2 and H2O follow from T and the others. The state is x = (T, H, O, OH, HO2, H2O2); N2 is constant.
 
-**Positivity** of the concentrations is not used. What the argument needs is a positive temperature, falloff
-third-body concentration and falloff centre (their logarithms are taken), and a heat capacity and other denominators that are not zero. The checker shows each on the whole tube.
+**Positivity** of the concentrations is not used. What the argument needs is a positive temperature; for Troe
+reactions a positive third-body concentration and falloff centre (logarithms are taken); for every falloff reaction, Lindemann too, k_inf + k_0 [M] not zero; and a heat capacity and other denominators that are not zero
+([ignition-model.md](ignition-model.md#23-ten-points), section 2.3, point 10). The checker shows each on the whole tube.
 
 ## 2. The argument
 
@@ -122,7 +123,7 @@ J with 64 bits.
 intermediate value theorem. For a = 0 the first part is only T0 < T0 + rise, which is the check that the rise is above 0.
 
 **The start.** With all radicals at zero, relative errors make no sense, but the bounds here are absolute. f is analytic at zero
-concentration of the radicals wherever T, the third-body concentration of falloff and the falloff centre are positive and the denominators are not zero (see Positivity in section 1). The checker shows this on the first box as on every other, so the first subinterval needs no special treatment.
+concentration of the radicals wherever the conditions under Positivity in section 1 hold. The checker shows this on the first box as on every other, so the first subinterval needs no special treatment.
 
 ### The same argument in a moving frame
 

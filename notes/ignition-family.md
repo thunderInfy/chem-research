@@ -52,13 +52,14 @@ In F_T the upper sum runs over all active species, base included. Let K be a set
     G_i ≥ SUM_r |(F_r)_i(x)| |Q_r(x)|        for all x in K.                                  (1)
 
 Then **|f_θ(x) − f(x)|_i ≤ δ G_i for all x in K and all θ in the family.** The sum has one term per direction. So these are gross rates: near partial equilibrium the forward and backward terms of a line nearly cancel in f, and they add in G. That is needed, since
-θ_forward = 1 + δ, θ_backward = 1 − δ is a member. For one x and one i the bound is reached, by θ_r − 1 = ± δ with the signs of the terms. One choice of θ does not in general reach it for all i and all times.
+θ_forward = 1 + δ, θ_backward = 1 − δ is a member. For one x and one i the change δ SUM_r |(F_r)_i(x)| |Q_r(x)| is reached, by θ_r − 1 = ± δ with the signs of the terms. That is δ times the sum at this point, not δ G_i: G_i is any upper bound and may be larger. One choice of θ does not in general reach it for all i and all times.
 
 Nothing here uses the sign of a concentration. The tube around a radical that starts at 0 contains negative values, where Q_r may be negative; therefore |Q_r|.
 
 ## 4. The two certificates with δ **[proven]**
 
-**f_θ is as smooth as f.** The checkers show that every Q_r is defined and bounded on the tube: T > 0, falloff [M] > 0, Fcent > 0 and denominators that are not zero. There each Q_r, 1/SUM cv_k c_k and the base concentrations are analytic in x, so f_θ is too.
+**f_θ is as smooth as f.** The checkers show that every Q_r is defined and bounded on the tube: T > 0; for Troe reactions [M] > 0 and Fcent > 0, since logarithms are taken; for every falloff reaction k_inf + k_0 [M] not zero; and no other denominator zero
+([ignition-model.md](ignition-model.md#23-ten-points), section 2.3, point 10). There each Q_r, 1/SUM cv_k c_k and the base concentrations are analytic in x, so f_θ is too.
 x' = f_θ(x) is autonomous, with a unique solution as long as x is in the tube.
 
 **Component-wise certificate** (`check.py`). Conditions 1 and 2 stay as they are, with (1) on the box |x − p| ≤ w as an addition to 2. Condition 3 becomes
@@ -94,7 +95,9 @@ M bounds the same matrix as before, since A is again a mean of the Jacobian of t
 
 *A smaller g.* h = SUM_r (θ_r − 1) F_r Q_r, so |P⁻¹ S⁻¹ h| ≤ δ SUM_r |P⁻¹ S⁻¹ F_r Q_r|, and g ≥ |P⁻¹| S⁻¹ |d| + δ SUM_r |P⁻¹ S⁻¹ F_r Q_r| is enough. Here each column is turned into the frame before the absolute value is taken. It is never larger than the g above, and section 9 shows what it gains.
 
-**The event.** For every member T ≤ p_T + w_T < T0 + rise on [0, a] and T ≥ p_T − w_T > T0 + rise at b (in the frame with the bound S_T SUM_j |P_Tj| w_j in place of w_T). T is continuous, so the first time at T0 + rise is in (a, b). To first order
+**The event.** For every member T < T0 + rise on [0, a] and T > T0 + rise at b. The first is checked as T ≤ p_T + w_T < T0 + rise on every part that begins before a, up to a; if a is a joint, the bound at a is that of the part on its left.
+For a = 0 no part begins before a. Then only T(0) = T0 < T0 + rise is needed, that is rise > 0, and p_T + w_T at 0 may be above the target (as in [validated-ignition.md](validated-ignition.md#2-the-argument), section 2). The second is checked as T ≥ p_T − w_T > T0 + rise at b.
+In the frame the bound S_T SUM_j |P_Tj| w_j takes the place of w_T. T is continuous, so the first time at T0 + rise is in (a, b). To first order
 
     b − a ≈ 2 w_T / T'        at the crossing,
 
