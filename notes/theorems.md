@@ -1,0 +1,367 @@
+# The headline results as theorems
+
+One mathematical statement for each headline result on molecules and crystals, written to be attacked without opening our code.
+What the programs print, and what to trust in them, is in [`claims.md`](claims.md). This note says what is mathematically true if the proofs and programs are right.
+
+**How to read it**
+
+- Every interval stands on a line that begins with a tag, such as (T1). `tests/test_theorems.py` compares each tagged line with the record named below it. The line numbers in the citations are those of the day of writing (31 December 2026); the test looks for the number in the file, not at the line.
+- Decimals are exact rational numbers. They are the ends of the proved interval, rounded outwards.
+- Ha is the hartree, Ry the rydberg, 1 Ha = 2 Ry exactly, lengths are in bohr. Nuclei are fixed points everywhere, and there is no relativity.
+- Status of an ingredient: **[paper]** proved on paper in the section named; **[program]** an inequality between explicit numbers, checked by the program named in exact or ball arithmetic; **[Lean]** a theorem of the project `lean/`, by name; **[literature]** used from a book or paper.
+- "Inputs" are numbers that define the model. "Proof parameters" are numbers that a reader may change without changing the statement, such as trial functions and k-grids: a bad choice gives a wide interval or none.
+- None of the paper proofs has been refereed by a person outside the team.
+
+| | result | tags |
+|---|---|---|
+| 1 | [H2 at R = 1.4](#1-ground-state-of-h2-at-one-distance) | T1 |
+| 2 | [well depth of H2](#2-well-depth-of-h2) | T2 |
+| 3 | [bond length of H2](#3-where-the-energy-of-h2-is-lowest) | T3 |
+| 4 | [He and Li⁺](#4-two-electron-atoms) | T4a to T4d |
+| 5 | [levels of H2⁺ and HeH²⁺](#5-one-electron-and-two-nuclei) | T5a to T5f |
+| 6 | [HeH⁺, and He + H⁺ → HeH⁺](#6-heh-and-he--h--heh) | T6a, T6b |
+| 7 | [fcc helium](#7-fcc-helium) | T7a to T7c |
+| 8 | [hcp helium](#8-hcp-helium) | T8a, T8b |
+| 9 | [hcp against fcc](#9-hcp-against-fcc) | T9a to T9c |
+| 10 | [Gaps found](#10-gaps-found) | |
+
+Not covered: chemical kinetics, and the model solids in one and three dimensions with few Fourier coefficients, which are tests of the method and not of a substance.
+
+# Molecules and atoms
+
+**Common setting (M).** Two electrons at r₁, r₂ ∈ R³, N nuclei with charges Z_A > 0 at distinct points A ∈ R³:
+
+    H = −½Δ₁ − ½Δ₂ − Σ_A Z_A/|r₁−A| − Σ_A Z_A/|r₂−A| + 1/|r₁−r₂| + Σ_{A<B} Z_A Z_B/|A−B|      in Ha, on L²(R⁶).
+
+H is self-adjoint on H²(R⁶) and bounded below, with form domain H¹(R⁶) [literature: Kato; Hardy's inequality]. So
+
+    E₀ := inf spec H = inf { ⟨φ,Hφ⟩ : φ ∈ H¹(R⁶), ‖φ‖ = 1 }.
+
+*Spin.* H does not act on spin. The infimum over functions antisymmetric in (position, spin) is the same number E₀: a function with spin has at least this energy, and functions symmetric under r₁ ↔ r₂, which go with the singlet, come arbitrarily close to it, because φ̄ = (½|φ|² + ½|φ∘swap|²)^½ has the norm and the potential energy of φ and at most its kinetic energy
+[paper: [`h2-well-depth.md`](h2-well-depth.md) §1, P4, there for H2 with inversion added; the same lines hold for (M)].
+
+## 1. Ground state of H2 at one distance
+
+**Setting.** (M) with two nuclei of charge 1 at distance R = 7/5 bohr. The nuclear repulsion 1/R = 5/7 Ha is included.
+
+**Theorem 1.** E₀(7/5) is a simple eigenvalue of H, isolated from the rest of the spectrum. Its eigenfunction can be chosen positive; it is symmetric under exchange of the electrons and even under inversion of both at the midpoint, so with a singlet spin function it is the ground state of two electrons as fermions. And
+
+    (T1)  −1.174714099 ≤ E₀(7/5) ≤ −1.174473699   Ha, for the molecule
+
+Record: `tests/test_h2_check.py:361`, the output of `h2_check.py` on `src/chemcert/twoel/certificates/h2-R1.4.json`.
+
+**Status of the ingredients.**
+
+- Upper end: E₀ ≤ E = ⟨u,Hu⟩/⟨u,u⟩ for one explicit u, a sum of 78 James-Coolidge functions with powers of r₁₂. [program: `h2_check.py`, ball arithmetic]
+- Lower end: let S be the functions invariant under exchange and under the joint inversion, H₀ = H − 1/r₁₂, H₀ ≥ e₀, and let ρ be a lower bound for the second min-max value of H₀ in S. With a = E − e₀, ν = ρ − e₀ and τ = ∫ r₁₂|(H−E)u|² / ⟨u,u⟩,
+
+      0 < a < ν and u ∈ S ∩ H²   ⟹   E₀ ≥ e₀ + a²(ν−a)/(a(ν−a) + ντ).
+
+  [paper: [`two-electron-scoping.md`](two-electron-scoping.md) §2 and [`h2-exact.md`](h2-exact.md) §7]
+- The hypothesis 0 < a < ν and the values of E and τ (about 3.2040e-5) are **only** checked by a program. [program: `h2_check.py`; formulas for the integrals on paper, `h2-exact.md` §§3–6]
+- e₀ = 2g + 1/R and ρ = 1/R + min(g − ½, 2o), with g and o lower bounds of the lowest even and odd level of H2⁺ (Theorem 5). [paper: [`h2plus-exact.md`](h2plus-exact.md) steps 1 and 7; program: `h2plus_check.py`]
+- Isolated, simple, positive: [paper: `h2-exact.md` §7, literature: Reed and Simon, *Methods of Modern Mathematical Physics* IV, XIII.1 and XIII.12].
+- Nothing of Theorem 1 is formalised in Lean.
+
+**Constants.** Inputs: the charges and R = 7/5. Proof parameters: u and the trial functions of H2⁺. Proved: e₀, ρ, E, τ and the two ends.
+
+**What it does not say.** One distance, one state. It is not a statement about the molecule with moving nuclei, and the interval is about 2.4e-4 Ha wide while published calculations without a proven error bound give fourteen digits.
+
+**Weakest link.** The integral τ. The lower end moves by about 2.4e-6 Ha when τ changes by 1%. The formulas for τ are long, and the test that shares none of them is sampling, good to about 1%; a sceptic should compute τ of this u by another method. An error below about 1e-8 in e₀ or ρ would also pass our tests.
+
+## 2. Well depth of H2
+
+**Setting.** (M) with two nuclei of charge 1 at distance R, for every R > 0; E₀(R) includes 1/R. Define
+
+    D_e := −1 − inf_{R>0} E₀(R)      in Ha, per molecule.
+
+The −1 is twice the energy −½ of a hydrogen atom. It is also the limit of E₀(R) for R → ∞ (gap G2 has the short argument), so D_e is the depth of the curve below its limit.
+
+**Theorem 2.** inf_{R>0} E₀(R) is finite, and
+
+    (T2)  0.174473699 ≤ D_e ≤ 0.174564753   Ha, for the molecule
+
+Equivalently −1.174564753 ≤ inf_R E₀(R) ≤ −1.174473699. Record: `tests/test_h2_depth_check.py:28`, the output of `h2_depth_check.py` on `src/chemcert/twoel/certificates/h2-depth.json`.
+
+**Status of the ingredients** (P0 to P8 are the names in [`h2-well-depth.md`](h2-well-depth.md) §1).
+
+- Lower end of D_e: the upper end of Theorem 1. [program: `h2_check.py`]
+- P1: R ↦ R²E₀(R) is concave on (0,∞), an infimum of affine functions after scaling. P2: so a bound at two distances gives one between them. [paper; Lean: `concaveOn_sq_mul_energy`, `chord_le`, `chordMin_isLeast`]
+- P3: E₀(R) ≥ E(He) + 1/R, for small R. [paper; Lean: `small_distance`, given the lower end of (T4a)]
+- P7: E₀(R) ≥ −1 − 5/R − 9π²/(4R²), so E₀(R) > −1.1720 for all R ≥ 33. [paper; Lean: `large_distance`, `trial_from_33`]
+- Lower bounds of E₀(R) at 19 distances between 23/50 and 33. For 15 of them P5, the bound of Theorem 1 with 1/r₁₂ replaced by s/r₁₂, 0 < s ≤ 1, and τ by τ/s; for R = 7, 10, 16, 24 P6: E₀(R) ≥ 2e(R) + 1/R, e(R) the lowest level of H2⁺. [paper: P4 to P6; program: `h2_check.py`, `h2plus_check.py`; the numbers of P5 and P6 are hypotheses in Lean]
+- P8, the assembly over the half line. [paper; program: `h2_depth_check.py`; Lean: `lower_bound_of_table`, `ground_state_lower_bound_of_points`]
+
+In Lean this implication is proved: *if* E(He) ≥ −2.903759580 *and* the 19 bounds hold, *then* E₀(R) ≥ −1.174564753 for every R > 0, where E₀(R) is the infimum of the energy over real functions in H¹(R⁶) with norm 1. The premises come from the programs. The lower end of D_e, and the identity between that infimum and the bottom of the spectrum of the complex operator with spin, are not in Lean. See [`lean.md`](lean.md).
+
+**Constants.** Inputs: the charges. Proof parameters: the 19 distances, the numbers s and the trial functions. Proved: everything else.
+
+**What it does not say.** D_e is not the dissociation energy D₀ that is measured: the zero-point energy of the nuclei is left out. Theorem 2 alone does not say that the infimum is attained (Theorem 3 does), nor that the bottom of the spectrum is an eigenvalue at every R.
+
+**Weakest link.** The 15 P5 bounds. They all pass through the same code for τ as Theorem 1, so one error there would touch them all, and Lean takes them as premises. The upper end is set by one chord, between R = 1.4 and R = 1.425; those two bounds deserve the attack.
+
+## 3. Where the energy of H2 is lowest
+
+**Setting.** E₀(R), R > 0, as in Theorem 2.
+
+**Theorem 3.** The function E₀ attains its infimum on (0, ∞), and every R\* > 0 at which it does satisfies
+
+    (T3)  1.3867 ≤ R* ≤ 1.4150   bohr
+
+Record: `tests/test_h2_depth_check.py:392`; the exact ends lie in (1.3867, 1.3868) and (1.4149, 1.4150). Same program and certificate as Theorem 2.
+
+**Status of the ingredients** ([`h2-bond-length.md`](h2-bond-length.md) §1).
+
+- B1, existence: E₀ is continuous, and outside [23/50, 33] it is at least −1.1719…, which is above U = −1.174473699 ≥ inf E₀. [paper; the two inequalities: program, `h2_depth_check.py`]
+- B2: if L ≤ E₀(R₁), L ≤ 0, and E₀ is lowest at R\*, then (R\* − R₁)² ≥ R₁²(1 − L/U). It follows from the concavity of R²E₀. [paper]
+- B3: the open intervals that B2 excludes are removed from both ends. [paper; program: `h2_depth_check.py`]
+- The bounds L are those of Theorem 2, and U is the upper end of Theorem 1. The interval is set by L = −1.174387352 at R₁ = 1.375 and L = −1.174414983 at R₁ = 1.425. [program]
+- Of this theorem, Lean has the concavity.
+
+**Constants.** As in Theorem 2.
+
+**What it does not say.** It does not say that R\* is unique, nor that E₀ has no other local minimum with a value above U. R\* is not the mean distance of the nuclei in the molecule.
+
+**Weakest link.** B2 is a few lines and easy to test by hand; the attack belongs on the two bounds at 1.375 and 1.425. An error of δ in L moves an end by about R₁δ/(2|U|(1−L/U)^½): 1e-6 Ha moves the lower end by 7e-5 bohr and the upper end by 9e-5 bohr.
+
+## 4. Two-electron atoms
+
+**Setting.** (M) with one nucleus of charge Z at the origin, so without a nuclear repulsion: H_Z = −½Δ₁ − ½Δ₂ − Z/r₁ − Z/r₂ + 1/r₁₂ on L²(R⁶), E(Z) = inf spec H_Z. Its ionisation energy is I(Z) := −Z²/2 − E(Z), where −Z²/2 is the lowest energy of one electron with this nucleus.
+
+**Theorem 4.** For Z = 2 (He) and Z = 3 (Li⁺), E(Z) is a simple eigenvalue and it is the whole spectrum of H_Z below −5Z²/8. Its eigenfunction is symmetric under exchange, so it belongs to the singlet. And
+
+    (T4a)  −2.903759580 ≤ E(2) ≤ −2.903724105   Ha, per atom
+    (T4b)  −7.279935371 ≤ E(3) ≤ −7.279913170   Ha, per ion
+    (T4c)  0.903724105 ≤ I(2) ≤ 0.903759580   Ha, per atom
+    (T4d)  2.779913170 ≤ I(3) ≤ 2.779935371   Ha, per ion
+
+Record: `tests/test_he_check.py:282`, the output of `he_check.py` on `src/chemcert/twoel/certificates/he-2.json` and `he-3.json`. (T4c) and (T4d) are −Z²/2 minus the ends of (T4a) and (T4b).
+
+**Status of the ingredients** ([`two-electron-helium.md`](two-electron-helium.md)).
+
+- Separator: with ρ = −5Z²/8, at most one level of H_Z lies below ρ, on the whole space. [paper: §4, from the levels −Z²/(2n²) of one electron and 1/r₁₂ ≥ 0]
+- Upper end: ⟨f,Hf⟩/⟨f,f⟩ for an explicit f, an exact rational. Lower end (Temple): ρ − ‖(H−ρ)g‖²/⟨g,(ρ−H)g⟩ for an explicit g with ⟨g,Hg⟩ < ρ⟨g,g⟩. [paper: §5]
+- The integrals, and the hypothesis that g has an energy below ρ. [program: `he_check.py`; exact fractions up to a last evaluation of c₀ + c₁ log 2 + c₂π² in ball arithmetic]
+- Not in Lean.
+
+**Constants.** Inputs: Z. Proof parameters: f and g, 70 terms each. Proved: the ends.
+
+**What it does not say.** Nothing about finite nuclear mass or relativity, which lower the ionisation energy of helium by about 1.5e-4 Ha [comparison with the measured value], more than the width of (T4c). The method does not reach H⁻, whose energy is above −5/8.
+
+**Weakest link.** The formula for the integral ‖(H−ρ)g‖²: the one long calculation that both the proof and the program rest on. The separator is short enough to be checked by hand.
+
+## 5. One electron and two nuclei
+
+**Setting.** One electron, nuclei of charge Z_A and Z_B at points A, B with |A−B| = R:
+
+    h = −½Δ − Z_A/|r−A| − Z_B/|r−B|      in Ha, on L²(R³), form domain H¹(R³), self-adjoint on H²(R³).
+
+**The nuclear repulsion Z_A Z_B/R is not in h.** For the energy of the ion, add it: 1/R for H2⁺, 2/R for HeH²⁺.
+
+**Theorem 5a (H2⁺).** Let Z_A = Z_B = 1. For R = 7/5 and R = 2, h has exactly two levels below −½, both simple. One, g(R), has an eigenfunction even under inversion at the midpoint, and one, o(R), an odd one. And
+
+    (T5a)  −1.28426924234301 ≤ g(7/5) ≤ −1.28426924234249   Ha, electron only, without 1/R
+    (T5b)  −0.61207997728267 ≤ o(7/5) ≤ −0.61207997642716   Ha, electron only, without 1/R
+    (T5c)  −1.10263421449575 ≤ g(2) ≤ −1.10263421449494   Ha, electron only, without 1/R
+    (T5d)  −0.66753439221130 ≤ o(2) ≤ −0.66753439220238   Ha, electron only, without 1/R
+
+**Theorem 5b (HeH²⁺).** Let Z_A = 2, Z_B = 1, R = 73/50. Then h has exactly two levels g < g₂ below −9/8, both simple, and
+
+    (T5e)  −2.7153832801 ≤ g ≤ −2.7153830995   Ha, electron only, without 2/R
+    (T5f)  −1.3886405521 ≤ g₂ ≤ −1.3886405081   Ha, electron only, without 2/R
+
+Record: no file states these numbers in full (gap G7). They are the output of `h2plus_check.py` on `src/chemcert/twoel/certificates/h2plus-R1.4.json` and `h2plus-R2.0.json`, and of `heh2plus_check.py` on `heh2plus-R1.46.json`. `tests/test_theorems.py` runs the three.
+
+**Status of the ingredients.**
+
+- Separator for H2⁺: for every R > 0, each parity has at most one level below −½. [paper: [`h2plus-exact.md`](h2plus-exact.md) step 1; the lemma is also Lemma 6 of Liu, arXiv:2608.25760v2, literature]
+- Separator for two charges: for all Z_A, Z_B, R > 0, h has at most two levels below −(Z_A+Z_B)²/8. [paper: [`heh2plus-exact.md`](heh2plus-exact.md) step 1]
+- From trial functions to bounds: Temple in each parity (`h2plus-exact.md`, steps 2–6), Lehmann-Maehly with two functions (`heh2plus-exact.md`, steps 2–8). [paper]
+- The integrals, and the hypothesis that the trial energies lie below the separators. [program: `h2plus_check.py`, `heh2plus_check.py`, in exact fractions]
+- Not in Lean.
+
+*Why "exactly two" and "simple":* the trial energies show that a level exists, once in each parity or twice, and the separators exclude more. The essential spectrum of h is [0,∞).
+
+**Constants.** Inputs: the charges and R. Proof parameters: the trial functions. Proved: the separators and the ends.
+
+**What it does not say.** Three pairs (ion, R), and no level above the separators. For H2⁺ the parity is under inversion, not a statement about rotation about the axis.
+
+**Weakest link.** The separators. If one more level could lie below −½ in a parity, or below −9/8, the lower ends would have no proof, and with them the lower ends in Theorems 1, 2 and 6. Each is five lines: split h into two hydrogen problems and count the conditions of orthogonality.
+
+## 6. HeH⁺, and He + H⁺ → HeH⁺
+
+**Setting.** (M) with a nucleus of charge 2 and one of charge 1 at distance R = 73/50 bohr. The nuclear repulsion 2/R = 100/73 Ha is included. E₀ = inf spec H on all of L²(R⁶), and E(2) is the energy of helium in Theorem 4. A bare proton has energy 0. Define
+
+    ΔE := E₀ − E(2) − 0.
+
+**Theorem 6.** E₀ is a simple isolated eigenvalue; its eigenfunction can be chosen positive and is symmetric under exchange, so it belongs to the singlet. And
+
+    (T6a)  −2.979001498 ≤ E₀ ≤ −2.978704196   Ha, for the ion
+    (T6b)  −0.075277393 ≤ ΔE ≤ −0.074944616   Ha, per reaction
+
+Record: `tests/test_hehp_check.py:383` and `:385`, the output of `hehp_check.py` on `src/chemcert/twoel/certificates/hehp-R1.46.json`.
+
+**Status of the ingredients** ([`hehp-exact.md`](hehp-exact.md)).
+
+- The bounds are those of Theorem 1 with S replaced by the whole space. Here e₀ = 2g + 2/R and ρ = g + g₂ + 2/R, with lower bounds for g and g₂ from Theorem 5b, hold for all functions. [paper: `hehp-exact.md` §§4, 5; `heh2plus-exact.md` step 9; `two-electron-scoping.md` §2]
+- E and τ (about 5.4813e-5) of one explicit u of 416 terms, and the hypothesis e₀ < E < ρ. [program: `hehp_check.py`, ball arithmetic]
+- (T6b) from (T4a) and (T6a): x ∈ [l,u], y ∈ [l′,u′] give x − y ∈ [l−u′, u−l′]. [program: `hehp_check.py`]
+- Isolated, simple, positive: [paper: `hehp-exact.md` §4; literature as in Theorem 1].
+- Not in Lean.
+
+**Constants.** Inputs: the charges and R = 73/50. Proof parameters: u and the trial functions of He and HeH²⁺. Proved: e₀, ρ, E, τ and the ends.
+
+**What it does not say.** R = 73/50 is a choice. It is not shown to be the distance of lowest energy, so (T6b) is not an enclosure of the well depth. ΔE is a difference of electronic energies with the nuclei held fixed. It is not the proton affinity of helium.
+
+**Weakest link.** The integral τ, as in Theorem 1, and more so: this u has terms odd in the elliptic coordinate together with odd powers of r₁₂, whose highest powers have no test of their own against an independent formula.
+
+# Crystals
+
+**Common setting (C).** Λ ⊂ R³ is a lattice with cell volume Ω, Λ\* its reciprocal lattice (G·x ∈ 2πZ), B its Brillouin zone, and ⨍ the mean over k ∈ B. The cell has n helium atoms at the points t₁, …, t_n, and N = n pairs of electrons. Energies are **electronic energies in Ry, per primitive cell** unless a line says otherwise.
+
+*Potential.* V(x) = Σ_{G ∈ Λ*, G ≠ 0} V_G e^{iG·x}, where with q = |G| r
+
+    V_G = (2/Ω) e^{−q²/2} [ −4πZ/|G|² + (2π)^{3/2} r³ (C₁ + C₂(3 − q²)) ] · Σ_j e^{−iG·t_j}      Ry,
+    Z = 2,  r = 0.2 bohr,  C₁ = −9.11202340,  C₂ = 1.69836797   (C₁, C₂ in Ha; the factor 2 converts).
+
+V is real, smooth and periodic. It is the local part, with the G = 0 coefficient dropped, of the pseudopotential GTH-PADE for helium, which has no nonlocal part [literature: Hartwigsen, Goedecker, Hutter, Phys. Rev. B 58, 3641 (1998)].
+
+*States.* A state is a measurable family γ = (γ_k), k ∈ B, of self-adjoint operators on L²(R³/Λ) with 0 ≤ γ_k ≤ 1 and ⨍ Tr γ_k dk = N. Its density is ρ_γ(x) = 2 ⨍ γ_k(x,x) dk, with ∫_cell ρ_γ = 2N; the 2 is for spin.
+
+*Energy.* For a periodic f put f_G = ∫_cell f e^{−iG·x} dx and
+
+    D(f,f) = (8π/Ω) Σ_{G ≠ 0} |f_G|²/|G|²,
+    𝓔(γ) = 2 ⨍ Tr[(−i∇ + k)² γ_k] dk + ∫_cell V ρ_γ + ½ D(ρ_γ, ρ_γ),      E(crystal) := inf_γ 𝓔(γ),
+
+with 𝓔 = +∞ if the kinetic energy is infinite. This is the *reduced Hartree-Fock model*: the Coulomb energy of the density with itself is there, and there is **no exchange and no correlation**.
+
+*Left out of E(crystal):* the ion-ion (Ewald) energy, and the constant that comes from the G → 0 limit of the pseudopotential, which depends on the volume per atom and on nothing else in the structure. Theorem 9 deals with both.
+
+*Spin.* Nothing is lost by the same γ for both spins: for a density matrix with spin, replace γ by half its partial trace over spin; density and energy stay the same.
+
+*Larger periods.* The definition admits states with the period of Λ. It would give the same energy per primitive cell with states of any period Λ′ ⊂ Λ of finite index m:
+
+> **Lemma S.** Let E(Λ′) be the infimum of the same energy per cell of Λ′, over states with period Λ′ and mN pairs in that cell, in the same potential V. Then E(Λ′) = m E(Λ).
+>
+> *Proof.* A Λ-periodic state is Λ′-periodic, with m times the energy per cell, so ≤ holds. (For the Coulomb term: the cell integrals f_G grow by m for G ∈ Λ\* and vanish for the other G ∈ Λ′\*, and m²/(mΩ) = m/Ω.) For ≥, regard a state γ of period Λ′ as an operator on L²(R³) that commutes with the translations of Λ′. The kinetic and potential terms are linear in γ, and D is a nonnegative quadratic form of a density linear in γ, so 𝓔 is convex. V has period Λ, so the m translates of γ by representatives of Λ/Λ′ have the energy of γ. Their mean has at most this energy, satisfies 0 ≤ · ≤ 1, has the same number of electrons and commutes with the translations of Λ. So it is a Λ-periodic state, and 𝓔(γ) ≥ m E(Λ). ∎
+
+Lemma S is [paper: here]; see gap G1. The proof needs convexity, which models with exchange lack.
+
+*Two facts used by all bounds.* For a real periodic trial density σ with charge 2N, let W_σ be the periodic function with coefficients (8π/Ω) σ_G/|G|², G ≠ 0, and 0 for G = 0, and let H_k = (−i∇+k)² + V + W_σ on L²(R³/Λ). Then for each state γ
+
+    𝓔(γ) = 2 ⨍ Tr[H_k γ_k] dk − ½ D(σ,σ) + ½ D(ρ_γ−σ, ρ_γ−σ).                                  (1)
+
+It is an identity. Dropping the last term, which is ≥ 0, gives a lower bound by the levels of H_k; and any explicit γ gives an upper bound.
+
+**Common inputs.** Z, r, C₁, C₂, the lattices and the atoms. **Common proof parameters:** the density σ, the k-grid, plane-wave cutoffs, the shift of the contour in the k-grid argument. The k-grid is not an input: all statements are about the integral over B.
+
+## 7. fcc helium
+
+**Setting.** (C) with Λ the face-centred cubic lattice with cubic edge 7.4 bohr, that is, the basis 3.7·(0,1,1), 3.7·(1,0,1), 3.7·(1,1,0); Ω = 101.306 bohr³; one atom, at 0; N = 1.
+
+**Theorem 7.** E(fcc) satisfies
+
+    (T7a)  −1.40586310 ≤ E(fcc) ≤ −1.40535577   Ry, electrons, per primitive cell = per atom
+
+Record: `src/chemcert/crystals/helium-fcc.json:23` and `:24`, the exact fractions −14058631/10000000 and −140535577/100000000. Two separate arguments improve the two ends:
+
+    (T7b)  E(fcc) ≥ −1.4058228752   Ry, electrons, per primitive cell = per atom
+    (T7c)  E(fcc) ≤ −1.40580999   Ry, electrons, per primitive cell = per atom
+
+Records: (T7b) `experiments/fcclower/runs/helium-26/output.txt:510` and `experiments/fcclower/runs/helium-26-fresh/output.txt:520`; (T7c) `experiments/explicit/runs/fcc-14/output.txt:129`.
+
+**Status of the ingredients.**
+
+- *(T7a)*, 40³ k-grid. An error bound for the k-grid, from the analyticity of k ↦ H_k and one number μ that has exactly one level of H_k below it at **every** real k; a bound for the finite plane-wave basis; the mismatch ½D(ρ−σ, ρ−σ) of a density that is not exactly self-consistent. [paper: [`rhf-kgrid-3d.md`](rhf-kgrid-3d.md) §3, [`rhf-local-psp.md`](rhf-local-psp.md) §§2, 4, 8] That there is such a μ, and the bounds of the levels on the grid: [program: `experiments/rhfpsp/check.py`, ball arithmetic].
+- *(T7b)*, 26³ k-grid. (1) without its last term; the potential cut off at finite G; the zone integral of the lowest level λ₁(k) compared with its grid mean by analyticity in a complex strip; lower bounds of λ₁ on the grid, with the 48 symmetries of the cube. [paper: [`fcc-lower-strip.md`](fcc-lower-strip.md) §2, with the lemma in [`direct-strip.md`](direct-strip.md) §§1–2] The hypothesis of the strip lemma, a strict inequality for each class of grid points that keeps λ₁ apart from the other levels in the strip, is **only** checked by a program. [program: `experiments/fcclower/check.py`]
+- *(T7c)*. The energy of one explicit state, a projector for every real k made from a trigonometric polynomial in k. No gap and no count of levels is needed. [paper: [`explicit-trial-state.md`](explicit-trial-state.md) §§2–4; program: `experiments/explicit/check.py`]
+- Nothing on crystals is in Lean.
+
+**Constants.** Inputs: the edge 7.4 bohr and the potential. Proof parameters: the grids 40³, 26³ and 14³, σ, the cutoffs, and in (T7b) the strip parameter η = 70017/500000. Proved: the ends.
+
+**What it does not say.** It is not the energy of solid helium: the interaction that binds it is correlation, which the model lacks, and the ion-ion energy is not in the number. No minimiser is claimed to exist (gap G4), and nothing is said about states that are not periodic (gap G3).
+
+**Weakest link.** For (T7b) the strip inequality: the least slack over the classes of grid points is 0.0302 of the allowed amount [float], and if it fails at one of them, λ₁ need not be analytic in the strip and the k-grid bound has no proof. For (T7a) it is the claim that μ has exactly one level below it at every real k, not just on the grid. (T7c) needs neither; attack there the bound for the terms of the infinite sums that are cut off.
+
+## 8. hcp helium
+
+**Setting.** (C) with Λ the hexagonal lattice spanned by a₁, a₂ of length a at 120° and a₃ of length c perpendicular to both, a² = 27.38 bohr², c²/a² = 8/3; Ω = 202.612 bohr³; two atoms, at ±(⅓a₁ + ⅔a₂ + ¼a₃); N = 2. As 27.38 = 7.4²/2, the volume per atom and the distance between neighbours are exactly those of section 7.
+
+**Theorem 8.** E(hcp) satisfies
+
+    (T8a)  −2.81189987 ≤ E(hcp) ≤ −2.81131410   Ry, electrons, per primitive cell of 2 atoms
+
+Record: `src/chemcert/crystals/helium-hcp.json:23` and `:24`, the exact fractions −106230573391085456874439/37778931862957161709568 and −1699335104069932351594533/604462909807314587353088, of which the decimals are the outward roundings; the same in `experiments/rhfnband/runs/hcp-21-21-13/output.txt:383`. A separate argument improves the upper end:
+
+    (T8b)  E(hcp) ≤ −2.81185459   Ry, electrons, per primitive cell of 2 atoms
+
+Record: `experiments/explicit/runs/hcp-21-21-13/output.txt:361`.
+
+**Status of the ingredients.**
+
+- *(T8a)*, 21×21×13 k-grid. The argument of (T7a) for N levels: the sum of the N lowest levels is analytic where the N-th and the next stay apart, although levels may cross among the N. Its hypotheses (A0) to (A4) are listed in [`nband-zone.md`](nband-zone.md) §1.3; the statement is in §11.1. [paper: `nband-zone.md` §§1–8]
+- Of these, (A2) says: at every grid point exactly N levels lie at or below one number U, and all others at or above another, ν > U, both common to the grid. (A2), and the conditions (C1) to (C7) from which §6 derives the strip hypothesis (A4), are **only** checked by a program. [program: `experiments/rhfnband/check.py`, ball arithmetic]
+- *(T8b)*. One explicit state, as for (T7c). [paper: `explicit-trial-state.md` §§2–4; program: `experiments/explicit/check.py`]
+
+**Constants.** Inputs: a², c²/a², the positions and the potential. Proof parameters: the grids, σ, the cutoffs and the contour. Proved: U, ν and the ends.
+
+**What it does not say.** The ratio c/a is the ideal one, given and not optimised. Otherwise as for fcc.
+
+**Weakest link.** For (T8a) the step from the grid to all k: that N levels stay apart from the rest in the whole complex strip, which rests on `nband-zone.md` §6, the longest paper proof in this list. For (T8b) the bound for the terms that are cut off.
+
+## 9. hcp against fcc
+
+**Setting.** Theorems 7 and 8, and the ion-ion energy. For a crystal with n nuclei of charge Z = 2 at t₁, …, t_n in a cell, in a uniform compensating background, put for any η > 0
+
+    I = ½ Z² Σ_{i,j} Σ'_{R∈Λ} erfc(η|R+t_i−t_j|)/|R+t_i−t_j| + (2πZ²/Ω) Σ_{G≠0} |Σ_j e^{−iG·t_j}|² e^{−|G|²/4η²}/|G|²
+        − nZ²η/√π − π(nZ)²/(2Ωη²)      in Ha per cell; Σ' omits the term with R + t_i − t_j = 0.
+
+I does not depend on η. Define the total energy per atom, in Ry, as
+
+    e(crystal) := ( E(crystal) + 2I )/n + c₀,
+
+where c₀ is the G → 0 constant of the pseudopotential, Zα/Ω_a in (3) of [`ion-ion.md`](ion-ion.md), with Ω_a the volume per atom and α an integral of the pseudopotential of one atom. It is the same number for both crystals, because the volume per atom is the same, and cancels in the difference.
+
+**Theorem 9.** The ion-ion energies per atom satisfy
+
+    (T9a)  −2.478303823845298571 ≤ 2 I(fcc) ≤ −2.478303823845298126   Ry per atom, ions only
+    (T9b)  −2.478205632830357442 ≤ I(hcp) ≤ −2.478205632830356996   Ry per atom, ions only (2 I/n with n = 2)
+
+and the difference of the total energies satisfies
+
+    (T9c)  6.230373 ≤ 10⁶ · (e(fcc) − e(hcp)) ≤ 41.750602   µRy per atom
+
+In words: in this model hcp lies below fcc by at least 6.230373 and at most 41.750602 µRy per atom.
+
+Records: (T9a), (T9b) `notes/ion-ion.md:126`, `:127`, from `experiments/fcchcp/ion_balls.py`; (T9c) `tests/test_decide.py:59`, from `experiments/fcchcp/decide.py`.
+
+> **Caveat.** No exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be larger than the difference, and we have no estimate for them. The theorem does not say which structure helium has.
+
+**Status of the ingredients.**
+
+- e(fcc) − e(hcp) ≥ (T7b) + 2I(fcc) − ½(T8b) − I(hcp), and ≤ (T7c) + 2I(fcc) − ½·(lower end of T8a) − I(hcp). [arithmetic; program: `experiments/fcchcp/decide.py`, exact fractions]
+- So the **sign** rests on two of the four crystal bounds, (T7b) and (T8b). (T7a) is not used at all, and (T8a) enters in the upper end 41.750602.
+- The Ewald sum with explicit bounds for its tails. [paper: [`ion-ion.md`](ion-ion.md) §§2–4; program: `ion_balls.py`, ball arithmetic; the difference by two formulas]
+- That e is the right total energy: it is the λ → 0 limit of the energy with a screened Coulomb interaction. [paper: `ion-ion.md` §1; that this is the thermodynamic limit of a finite crystal is not proved there, gap G3]
+- That the four bounds are for the same functional (C). [by comparing descriptions, gap G5]
+
+**Constants.** Inputs: those of sections 7 and 8. Proof parameters: η and theirs. Proved: the ends.
+
+**What it does not say.** See the caveat. By how little: the electrons alone favour hcp by more than 104.4 µRy per atom, and the ions alone favour fcc by 98.19 µRy per atom. The result is what is left.
+
+**Weakest link.** (T7b). If its true value were 6.24 µRy per atom lower than printed, the sign would be undecided, and it rests on the strip inequality of section 7. Second, a term that one crystal has and the other lacks, of 6 µRy per atom, would decide the sign wrongly; so check that the omitted constant c₀ depends on the volume per atom and on nothing else.
+
+# 10. Gaps found
+
+What was missing, or stated nowhere, when the notes were turned into theorems. "Closed here" means by an argument in this note that no person outside the team has read.
+
+- **G1. Larger periods in the crystals [closed here].** The notes say that no proof excludes a lower state with a larger period (`fcc-lower-strip.md` §8). For this model convexity excludes it: Lemma S. It matters for Theorem 9, where the fcc cell has one atom and the hcp cell two: without it one could object that hcp had more freedom.
+- **G2. The −1 in D_e [closed here].** D_e is defined with −1, and the notes do not say that E₀(R) → −1. Below: P7 gives E₀(R) ≥ −1 − 5/R − 9π²/(4R²). Above: take φ(r₁−A)φ(r₂−B) with φ the ground state of hydrogen. Its energy is −1 plus the Coulomb energy of two neutral spherical atoms at distance R, which by Newton's theorem is exponentially small. By the remark on spin in (M) antisymmetry changes nothing. So E₀(R) → −1.
+- **G3. Crystals: the infinite system [open].** All crystal theorems are about periodic states and an energy per cell defined by formulas. We do not prove that E(crystal), or e(crystal) with the ions, is the limit of the energy of large finite pieces. For the reduced Hartree-Fock model with true nuclei such theorems exist (Catto, Le Bris, Lions 2001; Cancès, Deleurence, Lewin 2008) [literature, known to us only through citations; not checked that they cover this pseudopotential and this constant].
+- **G4. Crystals: a minimiser [open, not needed].** The theorems are about an infimum. No note claims or proves that a state attains it.
+- **G5. Theorem 9: one functional, four programs [open].** (T7b), (T7c), (T8a) and (T8b) come from different programs with their own scaled units. That all four bound the functional (C) with the same V is read from their descriptions and their input constants. No proof or test evaluates one explicit state in all of them.
+- **G6. Bottom of the spectrum against eigenvalue [stated here].** For H2 at the distances where s < 1, P5 bounds inf spec H from below through another operator, and does not show that the bottom of H is an eigenvalue. Theorems 2 and 3 are therefore about inf spec. No conclusion in them needs more.
+- **G7. Records without numbers.** The certificates of the molecules hold trial functions, not intervals. The intervals of He, Li⁺, H2 and HeH⁺ are pinned in tests. Those of H2⁺ were pinned nowhere, and those of HeH²⁺ to six decimals; the test of this note now runs both programs.
+- **G8. Nuclear repulsion.** The levels of H2⁺ and HeH²⁺ leave out Z_A Z_B/R while E₀, e₀ and ρ of the molecules include it. Each statement is right; a reader who combines them must add it.
+- **G9. What Lean covers.** The abstract form of P5 is in Lean, but not its use for the operator with s/r₁₂, nor P4, P6 or the 19 numbers. The passage from the infimum over real functions in H¹ to the bottom of the spectrum with complex functions and spin is on paper. The lower end of D_e is not in Lean.
+- **G10. Hypotheses that only a program sees.** 0 < a < ν (Theorems 1, 2, 6), trial energies below the separators (4, 5), one common μ or (A2) (7, 8), the strip inequalities (7, 8). If one of them fails, no bound follows. For each the program is meant to refuse to answer, and that refusal is part of what is trusted.
