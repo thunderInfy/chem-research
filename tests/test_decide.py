@@ -1,0 +1,260 @@
+"""experiments/fcchcp/decide.py: the numbers it forms, and every mix-up of the records that it must refuse."""
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+from fractions import Fraction as Fr
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+PROGRAM = ROOT / "experiments/fcchcp/decide.py"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+decide = load("fcchcp_decide", PROGRAM)
+FILES = {place: files for place, (_, _, files) in decide.PLACES.items()}
+
+
+@pytest.fixture(scope="module")
+def ions():
+    return decide.ion_balls.enclose()
+
+
+@pytest.fixture(scope="module")
+def records():
+    return {place: decide.read(place, files) for place, files in FILES.items()}
+
+
+def altered(tmp_path, place, number, old, new):
+    """The files of a record, one of them with the only `old` replaced."""
+    files = list(FILES[place])
+    text = files[number].read_text()
+    assert text.count(old) == 1, (old, text.count(old))
+    files[number] = tmp_path / files[number].name
+    files[number].write_text(text.replace(old, new))
+    return files
+
+
+# --- the numbers --------------------------------------------------------------------------------------------------------------
+
+def test_the_numbers_from_the_printed_decimals(records, ions):
+    """By hand from what the outputs print, in micro-Ry: the hcp upper end is a decimal per cell, rounded up, so D is a little larger."""
+    least, most = (10**6 * x for x in decide.differences(records, ions))
+    by_hand = (Fr("-1.4058228752") - Fr("-2.81185459") / 2) * 10**6 - Fr("98.191014941187")
+    assert 0 <= least - by_hand < Fr("0.005") + Fr("1e-9")
+    other = (Fr("-1.40580999") - Fr("-2.81189987") / 2) * 10**6 - Fr("98.191014941186")
+    assert 0 <= other - most < Fr("0.015")
+    assert decide.decimal(least, 6, False) == "6.230373" and decide.decimal(most, 6, True) == "41.750602"
+
+
+def test_each_end_is_taken_on_its_safe_side(records):
+    """With wide ion-ion intervals D takes the low end of fcc and the high end of hcp, M the others."""
+    wide = {"fcc": (Fr(-3), Fr(-2)), "hcp": (Fr(-5), Fr(-1))}
+    least, most = decide.differences(records, wide)
+    ends = {place: next(x for side, x in r.ends.items() if side in place) / r.atoms for place, r in records.items()}
+    assert least == ends["fcc-lower"] - 3 - ends["hcp-upper"] + 1
+    assert most == ends["fcc-upper"] - 2 - ends["hcp-lower"] + 5
+
+
+def test_the_verdict_and_what_stands_next_to_it(records, ions, capsys):
+    assert decide.report(records, ions) == 0
+    text = capsys.readouterr().out
+    assert "\nVERIFIED  hcp is lower than fcc in this model by at least 6.230373 micro-Ry per atom\n" in text
+    assert "lower by at most 41.750602 micro-Ry" in text and "does not say which structure helium has" in text
+    for words in ("trusted, not checked here", "no exchange", "fcc-lower-strip", "explicit-trial-state", "nband-zone", "ion-ion.md"):
+        assert words in text
+
+
+def test_unknown_with_the_weaker_upper_end(records, ions, capsys):
+    """The record of rhfnband has an upper end of hcp too, a true one, but it does not decide."""
+    weaker = {**records, "hcp-upper": decide.read("hcp-upper", FILES["hcp-lower"])}
+    assert decide.report(weaker, ions) == 1
+    text = capsys.readouterr().out
+    assert "\nUNKNOWN  " in text and "VERIFIED" not in text
+
+
+def test_no_verdict_at_equality_and_none_from_a_contradiction(records, ions):
+    least, most = decide.differences(records, ions)
+    moved = {**ions, "hcp": tuple(x + least for x in ions["hcp"])}
+    assert decide.differences(records, moved)[0] == 0 and decide.report(records, moved) == 1
+    crossed = {**ions, "fcc": (ions["fcc"][0] + 1, ions["fcc"][1])}
+    with pytest.raises(ArithmeticError):
+        decide.report(records, crossed)
+
+
+# --- what it refuses ----------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("place, given, reason", [
+    ("hcp-upper", "fcc-upper", "needs hcp, this is fcc"),
+    ("fcc-upper", "hcp-upper", "needs fcc, this is hcp"),
+    ("fcc-lower", "hcp-lower", "needs fcc, this is hcp"),
+    ("hcp-lower", "fcc-lower", "needs hcp, this is fcc"),
+    ("fcc-lower", "fcc-upper", "needs a bound from below"),
+    ("fcc-upper", "fcc-lower", "needs a bound from above"),
+    ("hcp-lower", "hcp-upper", "needs a bound from below"),
+])
+def test_records_in_the_wrong_place(place, given, reason):
+    with pytest.raises(decide.InputError, match=reason):
+        decide.read(place, FILES[given])
+
+
+FCC, HCP = "fcc-lower", "hcp-upper"
+MODEL = '"kind": "rhf-3d", "lattice": "fcc", "pairs_per_cell": 1, "pseudopotential": {"C1": "-9.11202340", "C2": "1.69836797"'
+
+
+@pytest.mark.parametrize("place, number, old, new, reason", [
+    # per cell and per atom
+    (HCP, 0, "E <= -2.81185459 Ry per cell", "E <= -2.81185459 Ry per atom", "a bound per cell"),
+    (HCP, 0, "the energy per primitive cell, in Ry", "the energy per atom, in Ry", "the unit and the potential"),
+    (HCP, 0, "the energy per primitive cell, in Ry", "the energy per primitive cell, in Ha", "the unit and the potential"),
+    (HCP, 0, "per primitive cell 2 atoms, 4 electrons, 2 doubly", "per primitive cell 1 atom, 2 electrons, 1 doubly", "1 atoms per cell"),
+    (HCP, 0, "2 atoms, 4 electrons", "2 atoms, 2 electrons", "2 electrons and one band"),
+    (FCC, 0, "-1.4058228752 Ry per cell", "-1.4058228752 Ry per atom", "a bound per cell"),
+    # the kind of bound
+    (HCP, 0, "E <= -2.81185459", "E >= -2.81185459", "a bound per cell"),
+    (FCC, 0, "E_inf >= -1.4058228752", "E_inf <= -1.4058228752", "a bound per cell"),
+    (HCP, 0, "PROVEN, given", "NOT PROVEN, given", "0 lines with PROVEN"),
+    (HCP, 0, "\nPROVEN, given", "\nPROVEN, given the assumptions above: E <= -2.9 Ry per cell\nPROVEN, given", "2 lines with PROVEN"),
+    # density, shape, potential, model
+    (HCP, 0, "a^2 = 27.38 bohr^2", "a^2 = 27.37 bohr^2", "another lattice constant"),
+    (HCP, 0, "(c/a)^2 = 8/3", "(c/a)^2 = 9/3", "another lattice constant"),
+    ("fcc-upper", 0, "a = 7.4 bohr", "a = 7.5 bohr", "another lattice constant"),
+    (HCP, 0, "r_loc = 0.2 bohr", "r_loc = 0.3 bohr", "another pseudopotential"),
+    (HCP, 0, "C1 = -9.11202340", "C1 = -9.11202341", "another pseudopotential"),
+    (FCC, 0, '"a_bohr": "7.4"', '"a_bohr": "7.5"', "models in the output and the certificate differ"),
+    (FCC, 1, '"grid": 26', '"grid": 27', "another grid"),
+    ("hcp-lower", 2, '"27.38"', '"27.37"', "another lattice constant"),
+    ("hcp-lower", 2, '"1.69836797"', '"1.69836798"', "another pseudopotential"),
+    ("hcp-lower", 2, '"exchange_correlation": "none"', '"exchange_correlation": "LDA"', "another model"),
+    ("hcp-lower", 2, '"psp_g0"', '"other"', "another unit, cell or energy"),
+    (HCP, 0, "no exchange, no correlation", "LDA", "the model"),
+    (HCP, 0, "in the limit of the full zone", "on this grid", "the model"),
+    (FCC, 0, "so no exchange or correlation", "with exchange", "the assumptions"),
+    # orbits
+    (HCP, 0, "336 of 336 orbits", "335 of 336 orbits", "not all orbits"),
+    (HCP, 0, "orbit 1 n (0, 0, 1) size 2: 63186 waves", "orbit 1 n (0, 0, 1) size 1: 63186 waves", "are not those of the certificate"),
+    (HCP, 0, "\norbit 1 n (0, 0, 1)", "\nno orbit 1 n (0, 0, 1)", "are not those of the certificate"),
+    (FCC, 0, "511 orbits, eta", "510 orbits, eta", "510 orbits in the output, 511 in the certificate"),
+    ("hcp-lower", 0, "1 pairs, 333 k-points", "1 pairs, 332 k-points", "335 orbits in the output"),
+    # an edited number
+    (HCP, 0, "E <= -2.81185459", "E <= -2.81185559", "the exact bound and its decimal differ"),
+    (HCP, 0, "exactly: -8498309", "exactly: -8498319", "the exact bound and its decimal differ"),
+    (FCC, 0, ">= -1.4058228752", ">= -1.4058218752", "not the sum of its printed terms"),
+    (FCC, 0, ">= -1.4058228752", ">= -1.4058228751", "SHA-256"),
+    (HCP, 0, "CPU time of all orbits 4929 s", "CPU time of all orbits 4928 s", "SHA-256"),
+    (HCP, 1, '"trial"', '"trial" ', "SHA-256"),
+    ("hcp-lower", 0, "-2.81189987 <= E", "-2.81189887 <= E", "the exact ends and their decimals differ"),
+    ("hcp-lower", 2, '"-106230573391085456874439/', '"-106230573391085456874438/', "the ends in the file of the crystal differ"),
+])
+def test_altered_records(tmp_path, place, number, old, new, reason):
+    with pytest.raises(decide.InputError, match=re.escape(reason)):
+        decide.read(place, altered(tmp_path, place, number, old, new))
+
+
+def test_another_model_in_both_files_of_fcc(tmp_path):
+    """The output and the certificate agree with each other, but not with the other crystal."""
+    for old, new, reason in (('"7.4"', '"7.5"', "another lattice constant"), ('"1.69836797"', '"1.7"', "another pseudopotential"),
+                             ('"pairs_per_cell": 1', '"pairs_per_cell": 2', "2 atoms per cell"), ('"lattice": "fcc"', '"lattice": "hcp"', "this is hcp")):
+        files = [altered(tmp_path, FCC, i, old, new)[i] for i in (0, 1)]
+        with pytest.raises(decide.InputError, match=reason):
+            decide.read(FCC, files)
+
+
+def test_a_consistent_forgery_of_the_bound_is_stopped_by_the_hash(tmp_path):
+    """The exact bound and its decimal are lowered together: nothing in the text shows it."""
+    upper = Fr("-2.812")
+    text = FILES[HCP][0].read_text().replace("E <= -2.81185459", "E <= -2.81200000")
+    text = re.sub(r"exactly: \S+", f"exactly: {upper}", text)
+    (tmp_path / "output.txt").write_text(text)
+    with pytest.raises(decide.InputError, match="SHA-256"):
+        decide.read(HCP, (tmp_path / "output.txt", FILES[HCP][1]))
+
+
+def test_missing_orbits_in_both_files(tmp_path):
+    """The last orbit is taken out of the certificate and the output, and the counts are changed."""
+    cert = json.loads(FILES[HCP][1].read_text())
+    cert["orbits"].pop()
+    text = FILES[HCP][0].read_text().replace("336 of 336 orbits", "335 of 335 orbits")
+    text = re.sub(r"\norbit 335 .*", "", text)
+    (tmp_path / "output.txt").write_text(text)
+    (tmp_path / "certificate.json").write_text(json.dumps(cert))
+    with pytest.raises(decide.InputError, match="points, the grid has 5733"):
+        decide.read(HCP, (tmp_path / "output.txt", tmp_path / "certificate.json"))
+
+
+@pytest.mark.parametrize("place, files, reason", [
+    (HCP, (FILES[HCP][0], FILES["fcc-upper"][1]), "the names of the crystal differ"),
+    (HCP, (FILES[HCP][0], FILES[FCC][1]), "not a readable record|need one"),
+    (HCP, (FILES[HCP][0],), "not a record"),
+    (HCP, (*FILES[HCP], FILES["hcp-lower"][2]), "not a record"),
+    ("hcp-lower", FILES["hcp-lower"][:2], "not a record"),
+    (HCP, (FILES[HCP][0], FILES[HCP][0]), "not a readable record"),
+])
+def test_files_that_do_not_belong_together(place, files, reason):
+    with pytest.raises(decide.InputError, match=reason):
+        decide.read(place, files)
+
+
+def test_the_ion_ion_energy_is_that_of_the_same_crystals(monkeypatch):
+    """The geometry and the charge that the records must have are the constants of ion_balls.py, not a second copy."""
+    assert decide.SHAPE == {"fcc": (decide.ion_balls.FCC_A2, None), "hcp": (decide.ion_balls.HCP_A2, decide.ion_balls.HCP_C2)}
+    assert decide.POTENTIAL[0] == decide.ion_balls.Z
+    monkeypatch.setitem(decide.SHAPE, "hcp", (Fr("27.39"), Fr(8, 3)))
+    with pytest.raises(decide.InputError, match="another lattice constant"):
+        decide.read(HCP, FILES[HCP])
+
+
+# --- the records --------------------------------------------------------------------------------------------------------------
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def test_the_known_hashes_are_those_of_the_four_records_and_of_their_provenance():
+    assert decide.KNOWN == {tuple(map(sha, files)) for files in FILES.values()}
+    for output, certificate, *_ in FILES.values():
+        assert sha(certificate) in (output.parent / "provenance.txt").read_text()
+
+
+def test_the_keys_in_the_records_are_those_of_the_committed_checkers():
+    """A key is a hash of the sources of the checker, the certificate and, for explicit, rho and the versions of the libraries. This does
+    not prove that a run took place: anybody can compute a key. It finds a record of another version of the checker.
+    The key of the record of rhfnband is that of the older commit in its provenance.txt; the checker was edited afterwards."""
+    folder = ROOT / "experiments"
+    loader = load("fcchcp_loader", folder / "rhfnband/load.py")
+    names = [x for x in loader.FILES if x not in ("rhfnband/strip.py", "rhfnband/check.py")] + ["explicit/bound.py", "explicit/check.py"]
+    for place, rho in ((HCP, "rhfhcp/rho.json"), ("fcc-upper", "rhfpsp/certificates/helium-40.json")):
+        text, checker = FILES[place][0].read_text(), loader.Loader(folder, files=names)
+        checker.versions = dict(x.split(" ") for x in re.search(r"part of the key: (.*)", text)[1].split(", "))
+        assert f"\nkey {checker.key(certificate=sha(FILES[place][1]), rho=sha(folder / rho))}\n" in text
+    checker = load("fcchcp_fcclower", folder / "fcclower/check.py")
+    provenance = (FILES[FCC][0].parent / "provenance.txt").read_text()
+    assert f"\nkey {checker.key(json.loads(FILES[FCC][1].read_text()))}\n" in provenance
+
+
+# --- the command --------------------------------------------------------------------------------------------------------------
+
+def command(*args):
+    return subprocess.run([sys.executable, PROGRAM, *map(str, args)], capture_output=True, text=True, cwd="/")
+
+
+def test_the_command():
+    done = command()
+    assert done.returncode == 0 and "\nVERIFIED  hcp is lower than fcc in this model by at least 6.230373 " in done.stdout and not done.stderr
+    done = command("--hcp-upper", *FILES["hcp-lower"])
+    assert done.returncode == 1 and "\nUNKNOWN  " in done.stdout
+    done = command("--fcc-lower", *FILES["hcp-lower"], "--hcp-upper", *FILES["fcc-upper"])
+    assert done.returncode == 2 and not done.stdout and "fcc-lower needs fcc, this is hcp" in done.stderr
+    done = command("--hcp-upper", "/no/such/file", FILES[HCP][1])
+    assert done.returncode == 2 and not done.stdout and "/no/such/file" in done.stderr
