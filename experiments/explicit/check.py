@@ -5,8 +5,10 @@
 The certificate names a model, a grid, one k_0 per orbit, and for each k_0 a file with 4N integer columns, X and then Y_1, Y_2, Y_3 (int32,
 little endian, one column after the other, on the plane waves in the order of the wave list). The files INDEX.i4 lie next to it. The columns may
 be anything: a poor choice gives a poor bound. There is no lower bound here and nothing about a spectrum. `--only` prints no energy.
+`--resume` takes over the results in the log. A bound for which one was used rests on the log too and is not called proven.
 
-Exit codes: 0 proven, 1 not, also for a file that is missing or malformed, 2 usage, 3 internal error: nothing proven.
+Exit codes: 0 proven: a bound, every orbit computed in this run; 1 not: no bound, also with --only and for a file that is missing or malformed, or a
+bound with results from the log; 2 usage; 3 internal error: nothing proven.
 """
 import os
 import sys
@@ -73,8 +75,14 @@ ASSUMES = """What is assumed, not proven:
   - the model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, clamped nuclei; the G = 0 terms are dropped;
   - the energy is that of states with the period of the lattice, per cell, in the limit of the full zone;
   - theorem 3 of notes/explicit-trial-state.md, numpy's integer arithmetic, python-flint, Python;
-  - every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a forgery.
+  - with --resume: every result taken from the log was computed by this program. The key and the checksums find damage and mixed runs, not a
+    forgery; so a bound with such results is given as UNKNOWN.
 This is a model. It is not the energy of the real crystal."""
+
+
+def shown(text):
+    """Text that may hold something from outside (a file name, an argument), in one line: what cannot be printed is escaped as in Python."""
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in str(text))
 
 
 # --- strict reading, as in ../rhfnband/check.py ---------------------------------------------------------------------------------------------
@@ -147,10 +155,16 @@ class Model:
     tau = property(lambda self: up(ball(self.pot.tau) / self.pot.unit))       # >= sum over |G|^2 > g2 of |V_G|/u
 
 
-def helium(psp, cell, atoms):
+def same(x, y):
+    """Equal as JSON, with the types: in Python True == 1."""
+    return json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True)
+
+
+def helium(psp, cell, atoms, used):
     return f"""  - {cell}; per primitive cell {atoms} atom{"s" * (atoms > 1)}, {2 * atoms} electrons, {atoms} doubly occupied band{"s" * (atoms > 1)};
   - E: the energy per primitive cell, in Ry; potential: GTH-PADE-q2 for He, local part, Z = {psp["Z"]}, r_loc = {psp["r"]} bohr, C1 = {psp["C1"]} Ha, C2 = {psp["C2"]} Ha;
-  - left out of E: the ion-ion (Ewald) energy, and the finite rest of the local potential at G = 0. E cannot be compared with a total energy."""
+  - left out of E: the ion-ion (Ewald) energy, and the finite rest of the local potential at G = 0. E cannot be compared with a total energy;
+  - rho*, only a reference density, any one gives an upper bound: {used}; nothing else in that file is looked at."""
 
 
 def helium_fcc(data):
@@ -158,18 +172,20 @@ def helium_fcc(data):
     q, raw = LOADER.get("rhfpsp/kpoint.py"), read_json(data)
     need(type(raw) is dict and type(raw.get("proof")) is dict and type(raw["proof"].get("rho")) is dict, "cert", "rho: not a certificate of rhfpsp")
     wanted = {"kind": "rhf-3d", "lattice": "fcc", "k": "full zone", "a_bohr": q.A_HE, "pairs_per_cell": 1, "pseudopotential": q.HELIUM}
-    need(raw.get("model") == wanted, "model", "rho: a certificate of another model")
-    need(raw["proof"].get("g2") == q.G2, "model", "rho: a certificate with another cutoff of W")
+    need(same(raw.get("model"), wanted), "model", "rho: a certificate of another model")
+    need(same(raw["proof"].get("g2"), q.G2), "model", "rho: a certificate with another cutoff of W")
     table = fields(raw["proof"]["rho"], "rho", "bits coefficients")
     rho = coefficients(table["bits"], table["coefficients"])
-    return Model("fcc-helium", 1, crystals.fcc(), q.Potential(rho), rho, helium(q.HELIUM, f"fcc helium, a = {q.A_HE} bohr", 1))
+    return Model("fcc-helium", 1, crystals.fcc(), q.Potential(rho), rho, helium(q.HELIUM, f"fcc helium, a = {q.A_HE} bohr", 1,
+                 "the coefficients in the file of --rho, whose `model` and `g2` agree with the above"))
 
 
 def helium_hcp(data):
     kp, raw = LOADER.get("rhfhcp/kpoint.py"), fields(read_json(data), "rho", "bits description rho")
     rho, crystal = coefficients(raw["bits"], raw["rho"]), crystals.hcp()
     return Model("hcp-helium", 2, crystal, kp.Potential(rho, g2=kp.G2, far=kp.G2_FAR), rho,
-                 helium(kp.q.HELIUM, f"hcp helium, a^2 = {float(kp.A2)} bohr^2, (c/a)^2 = {1 / crystal.A[2][2]}", 2))
+                 helium(kp.q.HELIUM, f"hcp helium, a^2 = {float(kp.A2)} bohr^2, (c/a)^2 = {1 / crystal.A[2][2]}", 2,
+                        "the coefficients in the file of --rho. It names no model, only a `description`, which is not checked"))
 
 
 MODELS = {"fcc-helium": helium_fcc, "hcp-helium": helium_hcp}
@@ -404,6 +420,7 @@ class Log:
             try:
                 line = read_json(raw)
                 good = line.pop("seal") == seal(line) and line["key"] == key and set(line) == {"key", "task", "out", "cpu_ms", "memory_mb"}
+                good = good and type(line["out"]) is dict and all(type(line[x]) is int for x in ("task", "cpu_ms", "memory_mb"))
             except (crystals.NotProven, KeyError, TypeError, AttributeError):
                 good = False
             if good:
@@ -434,7 +451,7 @@ def decimal(x):
 
 def run(args, say):
     job = Job(args.certificate, args.rho)
-    tasks = list(range(len(job.orbits))) if args.only is None else args.only
+    tasks = list(range(len(job.orbits))) if args.only is None else sorted(set(args.only))
     need(all(0 <= i < len(job.orbits) for i in tasks), "cert", "--only: no such orbit")
     say(f"What is computed: {job.model.name}, an upper bound; grid {job.grid.m}, {len(tasks)} of {len(job.orbits)} orbits, trial cutoff |K|^2 <= {job.trial} u, "
         f"W cut at |G|^2 <= {job.model.pot.g2} u, u = {float(job.model.unit.mid()):.10g} Ry (rounded)\n{job.model.about}")
@@ -451,20 +468,29 @@ def run(args, say):
             log.add(i, out, time.process_time() - clock, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
             say(f"orbit {i} n {job.orbits[i][0]} size {job.orbits[i][1]}: {out['waves']} waves, {log.done[i]['cpu_ms'] / 1000:.1f} CPU s")
     if args.only is not None:
-        say(f"{len(tasks)} orbits computed. Only a part was asked for: no bound")
-        return 0
+        say(f"UNKNOWN: only {len(tasks)} of {len(job.orbits)} orbits was asked for ({len(tasks) - old} computed in this run, {old} taken from the log): no bound")
+        return 1
     high, parts, norms = combine(job.model, job.grid, job.cutoff, job.orbits, [log.done[i]["out"] for i in tasks])
     say("Parts of the bound in Ry, for information only: rounded to nearest, NOT bounds.")
     for name, x in (*parts.items(), *norms.items()):
         say(f"  {name:18s} {float(x):+.10e}" + (" (scaled)" if name in norms else ""))
     say(f"orbits from an existing log, not computed again: {old}; computed in this run: {len(tasks) - old}")
     say(f"CPU time of all orbits {sum(log.done[i]['cpu_ms'] for i in tasks) / 1000:.0f} s, peak memory {max(log.done[i]['memory_mb'] for i in tasks)} MB")
+    if old:
+        say(f"the bound below exactly: {high}\nUNKNOWN: {old} of {len(tasks)} orbits were taken from the log, not computed in this run. Given the assumptions above "
+            f"E <= {decimal(high)} Ry per cell, but this rests on the log too: a changed result with a new checksum is not found")
+        return 1
     say(f"PROVEN, given the assumptions above: E <= {decimal(high)} Ry per cell\n  exactly: {high}")
     return 0
 
 
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        super().error(shown(message))
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = Parser(description=__doc__.splitlines()[0])
     parser.add_argument("certificate")
     parser.add_argument("--rho", required=True)
     parser.add_argument("--log", required=True)
@@ -476,9 +502,9 @@ def main(argv=None):
         return run(args, say)
     except Exception as e:
         if isinstance(e, NotProven) or type(e).__name__ == "NotProven":       # each module of a potential has its own class of this name
-            say(f"UNKNOWN: {e}")
+            say(f"UNKNOWN: {shown(e)}")
             return 1
         if isinstance(e, OSError) and e.filename is not None and Path(e.filename) in map(Path, (args.certificate, args.rho, args.log)):
-            print(f"{e.filename}: {e.strerror}", file=sys.stderr)
+            print(f"{shown(e.filename)}: {e.strerror}", file=sys.stderr)
             return 1
         raise

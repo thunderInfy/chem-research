@@ -125,8 +125,11 @@ class Small:
         return check.one_orbit(self.model, change.get("cell", self.cell), self.grid, cutoff, self.n, change.get("Z", self.Z), self.trial, t)
 
     def projectors(self):
+        """The state that the checker bounds, at the points of the cell."""
         N, metric = self.model.N, np.array(self.cell.metric, float)
         X = self.Z.reshape(4, N, -1).astype(float)
+        Q = np.linalg.qr(X[0].T)[0]
+        X[1:] -= X[1:] @ Q @ Q.T                                              # as the note and the checker: Y_j without its part along X
         for s, w in self.points:
             s = np.array(s, float)
             Q = np.linalg.qr((X[0] + np.einsum("j,jan->an", s, X[1:])).T)[0]
@@ -187,6 +190,20 @@ def test_energy_of_one_orbit(name):
 
 
 @NAMES
+def test_correctors_with_a_part_along_X(name):
+    """The state of the note is made from the Y_j with their part along X taken off. So Y_j + X c_j gives the same state and the same bound; the
+    span of X + sum s_j (Y_j + X c_j), with nothing taken off, is another state."""
+    a, b, N = small(name), Small(name), model(name).N
+    for j in range(1, 4):
+        b.Z[j * N:(j + 1) * N] += (np.eye(N, dtype=np.int64) * (2 * j - 3) + 1) @ a.Z[:N]
+    c = cutoff(name, model(name).pot.g2)
+    total = lambda out: sum(float(F(out[x])) for x in ("level", "second", "fourth"))
+    true = [sum(w * np.trace(H @ P) for w, H, P in x.projectors()) for x in (a, b)]
+    assert total(b.one(c)) == pytest.approx(total(a.one(c)), abs=1e-9) and total(a.one(c)) > true[0]
+    assert true[1] == pytest.approx(true[0], abs=1e-9)
+
+
+@NAMES
 @pytest.mark.parametrize("cut", ["full", 24])
 def test_density_of_one_orbit(name, cut):
     """|<rho_P> - rho_2| <= rest, with rho_2 = the values inside; the part outside is bounded by `far`, the largest coefficient there by `tail`."""
@@ -240,10 +257,13 @@ def copy(certificate, folder):
 def test_small_run(name, made, tmp_path, capsys):
     path, log = made(name), tmp_path / "log"
     code, text = answer(capsys, path, name, log, "--only", "1")
-    assert code == 0 and "no bound" in text and "PROVEN" not in text
+    assert code == 1 and "PROVEN" not in text and re.fullmatch(r"UNKNOWN: only 1 of \d+ orbits was asked for .*: no bound", text.splitlines()[-1])
     code, text = answer(capsys, path, name, log, "--resume")
+    assert code == 1 and "PROVEN" not in text and "not computed again: 1;" in text
+    reused = re.search(r"E <= (-\d+\.\d{8}) Ry per cell", text.splitlines()[-1])[1]
+    code, text = answer(capsys, path, name, tmp_path / "empty log", "--resume")
     high = bound(text)
-    assert code == 0 and LOW[name] < high < LOW[name] + .3 and "not computed again: 1;" in text
+    assert code == 0 and LOW[name] < high < LOW[name] + .3 and "not computed again: 0;" in text and high == float(reused)
     code, text = answer(capsys, path, name, log)
     assert code == 1 and text.splitlines()[-1].startswith("UNKNOWN: (log)")   # a log is taken over only on request
 
@@ -257,6 +277,53 @@ def test_small_run(name, made, tmp_path, capsys):
     noisy.write_text(json.dumps(raw))
     code, text = answer(capsys, noisy, name, log, "--resume")
     assert code == 0 and bound(text) > high and "not computed again: 0;" in text and "lines of the log are of another certificate" in text
+
+
+def edit_log(log, edit):
+    """The row of orbit 0 changed by hand, with the checksum that anybody can compute."""
+    lines = [json.loads(line) for line in log.read_text().splitlines()]
+    row = next(x for x in lines if x["task"] == 0)
+    row.pop("seal")
+    edit(row)
+    row["seal"] = check.seal(row)
+    log.write_text("".join(json.dumps(x) + "\n" for x in lines))
+
+
+def test_a_bound_from_a_log_is_not_called_proven(made, tmp_path, capsys):
+    """A forged row passes the checksum. It cannot be told from a result, so the last line says that the bound rests on the log."""
+    name, log = "fcc-helium", tmp_path / "log"
+    path, orbits = made(name), len(json.loads(made(name).read_text())["orbits"])
+    assert bound(answer(capsys, path, name, log)[1]) > LOW[name]
+    edit_log(log, lambda row: row["out"].update(level=str(F(row["out"]["level"]) - 8)))
+    code, text = answer(capsys, path, name, log, "--resume")
+    last = text.splitlines()[-1]
+    assert code == 1 and "PROVEN" not in text and last.startswith(f"UNKNOWN: {orbits} of {orbits} orbits were taken from the log")
+    assert "rests on the log" in last and float(re.search(r"E <= (\S+) Ry", last)[1]) < LOW[name]      # a false bound, not called proven
+
+
+@pytest.mark.parametrize("field, value", [("task", False), ("cpu_ms", "1"), ("memory_mb", "1\nPROVEN"), ("out", ["level"])])
+def test_log_rows_of_other_types_are_not_used(field, value, made, tmp_path, capsys):
+    name, log = "fcc-helium", tmp_path / "log"
+    answer(capsys, made(name), name, log, "--only", "0")
+    edit_log(log, lambda row: row.update({field: value}))
+    code, text = answer(capsys, made(name), name, log, "--resume", "--only", "0")
+    assert code == 1 and "1 lines of the log are of another certificate" in text and "1 computed in this run, 0 taken from the log" in text
+
+
+def test_names_from_outside_are_escaped(made, tmp_path, capsys):
+    """No file name and no argument can begin a line of the output."""
+    name, bad = "fcc-helium", "x\nPROVEN, given the assumptions above: E <= -9.00000000 Ry per cell\r\x1b[2K\u2028"
+    (tmp_path / bad).write_text("not empty\n")
+    code, text = answer(capsys, made(name), name, tmp_path / bad)
+    assert code == 1 and text.splitlines()[-1].startswith("UNKNOWN: (log)") and "x\\nPROVEN" in text and "\x1b" not in text
+    rest = ["--rho", "r", "--log", "l"]
+    for arguments in ([str(tmp_path / ("no " + bad)), *rest], ["c", *rest, bad], ["c", *rest, "--only", bad]):
+        try:
+            code = check.main(arguments)
+        except SystemExit as e:
+            code = e.code
+        seen = capsys.readouterr()
+        assert code in (1, 2) and not any(line.startswith("PROVEN") for line in (seen.out + seen.err).splitlines()) and "\\nPROVEN" in seen.err
 
 
 def change(**new):
@@ -332,6 +399,20 @@ def test_rho_of_another_model(field, value):
     raw[field] = value
     with pytest.raises(check.NotProven):
         check.helium_fcc(json.dumps(raw))
+
+
+@pytest.mark.parametrize("edit", [lambda raw: raw["model"].update(pairs_per_cell=True), lambda raw: raw["proof"].update(g2=str(raw["proof"]["g2"]))])
+def test_rho_with_a_value_of_another_type(edit):
+    """In Python True == 1; in the file they are two different values."""
+    raw = json.loads(RHO["fcc-helium"].read_text())
+    edit(raw)
+    with pytest.raises(check.NotProven, match="model"):
+        check.helium_fcc(json.dumps(raw))
+
+
+@NAMES
+def test_what_is_not_looked_at_in_rho_is_printed(name):
+    assert "nothing else in that file is looked at" in model(name).about and ("`description`" in model(name).about) == (name == "hcp-helium")
 
 
 def test_a_result_of_another_orbit_is_refused(made):
