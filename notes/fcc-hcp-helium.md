@@ -2,7 +2,7 @@
 
 > **Added 31 December 2026: what happened after the go. In our model hcp helium lies below fcc helium by at least 6.230373 µRy per atom [certified].**
 > It is a statement about this model: no exchange, no correlation, no zero-point motion, ideal c/a, one density. Each of these may be far larger than the difference; we have no estimate for each here. It does not say which structure helium has.
-> "Certified" means accepted by our checkers, given their assumptions. A second model's reading of the fcc checker is still running, and nobody but its author has read the checker of the hcp end.
+> "Certified" means accepted by our checkers, given their assumptions. Second models have read the fcc lower checker, the explicit upper checker, and [ion-ion.md](ion-ion.md) with its two programs, each with only the files given. None found a way to a false bound in a fresh run; two found defects in how old log rows are reused, which are being repaired. A reading is not an independent implementation ([ion-ion.md, section 6.3](ion-ion.md#63-who-has-read-it)).
 >
 > - fcc, lower end, on 26³ as planned: E_fcc ≥ −1.4058228752 Ry ([fcc-lower-strip.md](fcc-lower-strip.md)).
 > - hcp, upper end: the run on 18×18×12 planned below is not needed. The bound we have on 21×21×13, E_hcp/2 ≤ −1.4059272965 Ry ([explicit-trial-state.md](explicit-trial-state.md)), already suffices.

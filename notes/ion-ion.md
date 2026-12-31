@@ -5,7 +5,7 @@ The float value 98.19101 µRy per atom of [`fcc-hcp-helium.md`](fcc-hcp-helium.m
 
 This is about our model: reduced Hartree-Fock (no exchange, no correlation), a local pseudopotential, fixed nuclei without zero-point motion, ideal c/a, one density. It does not say which structure helium has.
 
-Formulas are in Hartree until the end of a section and are then doubled for Ry. Lengths in bohr. [proven] means a complete proof here or in the note cited, on paper, read by nobody else yet.
+Formulas are in Hartree until the end of a section and are then doubled for Ry. Lengths in bohr. [proven] means a complete proof here or in the note cited, on paper; who has read it is in section 6.3.
 
 ## 1. The total energy per atom [proven]
 
@@ -128,11 +128,12 @@ With q = e^{−gD} the sum over n is geometric. Layers above and below give a fa
 | I_hcp/2 − I_fcc, by (5), µRy | 98.191014941186 | 98.191014941187 |
 | I_hcp/2 − I_fcc, by (6), µRy | 98.191014941186 | 98.191014941187 |
 
-The float 98.19101 µRy agrees in all its printed digits.
+The float 98.19101 µRy agrees in its printed digits. Here and in section 5 that means within one unit of the last digit, so 98.19102 would pass too.
 
 What was compared, all of it in `tests/test_ion_balls.py`:
 
 - η = 0.3, 0.4 and 0.6 per bohr, fcc in the cells of 1 and of 3 atoms, and (6) against (5): all balls overlap.
+  Agreement at three η is a consistency check: a wrong overall factor would pass it. The published constants below, and (6), test the factor.
 - Published constants, in units of Z²/r_s Ha, each within one unit of its last digit. Baiko, Potekhin and Yakovlev, Phys. Rev. E 64, 057402 (2001), Table I, read in arXiv physics/0109018 on 31 December 2026:
   bcc −0.895929255682, fcc −0.895873615195, hcp −0.895838120459. Kozhberov, Contrib. Plasma Phys. (2020), doi 10.1002/ctpp.202000021, section 3, read the same day in the
   [author's copy](https://www.ioffe.ru/astro/Stars/Paper/kozhberov20cpp.pdf): simple cubic −0.88005944211.
@@ -158,14 +159,39 @@ It is a statement about this model: no exchange, no correlation, no zero-point m
 
 The first two rows give the lower number, the last two the upper one. The second is loose because the lower end for hcp is.
 
-Status: a second model's reading of the fcc checker is still running. Nobody but its author has read the checker of the hcp upper end, this note or the two programs here.
+The program takes the ends of the balls at 53 bits, rounded outward. That widens the result by about 5e-10 µRy on each side and changes no printed digit.
+
+After UNKNOWN the program prints E_fcc − E_hcp ≤ M per atom, which holds with either sign. Until 31 December 2026 it printed "hcp is lower by at most" there too, which these bounds do not give. The verdict above is not affected.
 
 **What `decide.py` checks.** Crystal, number of atoms, lattice, potential, direction of the bound, units, completeness of the orbits, that certificate and output belong together, and that the ion-ion energy is
 that of the same crystals. At the end it compares SHA-256 with the four records we accepted. Every mix-up we could think of has a test in `tests/test_decide.py` and is refused with exit code 2.
 With the older upper end for hcp from `rhfnband` in place of the explicit one the answer is UNKNOWN.
 
-**What it trusts.** That the runs were made by the committed checkers and printed these outputs. It does not repeat them; the two that carry the lower number took about 1.4 CPU h each. The keys in the three records of `explicit` and
-`fcclower` are those of the sources in the repository today. The key of the `rhfnband` record is not, because its files were edited after the run; only the upper number, 41.75, uses it. We did not recompute it at the old commit.
+**What it trusts.** That the runs were made by the committed checkers and printed these outputs. It does not repeat them; the two that carry the lower number took about 1.4 CPU h each.
+
+*Keys.* A key is a hash of the sources of a checker and of its input. The keys of the three records of `explicit` and `fcclower` are those of the sources at the commits of their runs, not of the sources today, which may be edited later.
+The commits in the files `provenance.txt` are on work branches. Commits `1470759` (`explicit`) and `d25b8b6` (`fcclower`) on main have the same bytes, and `tests/test_decide.py` computes the keys from them [tested].
+The key of the `rhfnband` record belongs to an older commit too, because its files were edited after the run. We did not recompute it; only the upper number, 41.75, uses this record.
+
+*That the four bounds are about the same electronic problem.* This is an identification that we make from the descriptions, and if it were wrong, D would not bound the difference.
+The output of the fcc lower run gives the model, the lattice constant and the parameters of the potential, and says "G = 0 dropped". It does not itself say that the ion-ion energy is excluded, that the potential has the GTH form, or that C1 and C2 are in Ha.
+We take these from the note and the source of that checker. The outputs of `explicit` do say them. No mismatch is known.
+
+*Results made before.* The output of the fcc lower run has progress lines for 505 of its 511 orbits. The other six, (0,0,0), (12,6,4), (16,10,2), (20,4,2), (25,1,1) and (26,4,4), are the orbits of the pilot, which were already in the same log under the same key
+(`provenance.txt` there, and section 6 of [fcc-lower-strip.md](fcc-lower-strip.md)) [tested that the six are missing and in the certificate]. The output of `rhfnband` also rests on results from an earlier log; only the upper number uses it.
 
 **Why not `chemcert.energy_claim`** ([energy-claims.md](energy-claims.md)). That program compares one stated number with one stored interval of one crystal. Here nobody states a number, and two crystals are compared whose ends come from
 three programs. Its interval for fcc is also too wide: 507 µRy. We do reuse its ion-ion energy, `chemcert.ewald`.
+
+### 6.3 Who has read it
+
+Second models (gpt-6.3-astra, effort high) have read three parts, in separate sessions on 30 and 31 December 2026, each with only the files it was given: the checker of the fcc lower end, the checker of the explicit upper ends, and this note with
+`ion_balls.py`, `decide.py` and `chemcert/ewald.py`. None of them found a way to a false bound in a fresh run.
+
+- *What the last one did.* It derived the formulas again. It computed the ion-ion difference with its own program, by direct sums of Gaussians in real space, without Ewald's split and without (6): 98.191014941186329 µRy per atom, inside our ball. It shares the convention of section 1 with us. It redid D and M in exact fractions.
+  It found no way to a false VERIFIED. The wording after UNKNOWN and the points on what is trusted in 6.2 are its findings.
+- *What it could not do.* It had no python-flint, so it did not run our programs as they are: it ran our code with its own interval arithmetic in place of FLINT. It took the four bounds on the electrons as given.
+- *What the other two found.* With `--resume`, a log whose rows were edited and sealed again can lead to a false PROVEN, in both checkers. This is about reused rows, not about the arithmetic of a fresh run. It is being repaired. Neither reader ran the whole checker it read, and the reader of the explicit checker did not have the files with the potential and the lattice, so its answer is conditional on them.
+- *Not part of these readings:* the checker of `rhfnband`, which only the upper number uses. A model attacked that result earlier ([nband-zone.md](nband-zone.md), section 11.6).
+
+A reading is not an independent implementation of the whole. No second program has certified the four bounds.
