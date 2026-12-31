@@ -10,7 +10,105 @@ The mathematics is Propositions 1 and 3 of [`notes/gap-route-general.md`](../../
 [`notes/gap-route-projectors.md`](../../notes/gap-route-projectors.md). Energies in Ry per cell. "Proved" means proved by the program under the
 [assumptions](#what-an-interval-rests-on); every other number is marked as a float.
 
-<!-- RESULTS -->
+## Results
+
+### Coarse argon, β' assumed
+
+    -6.14660647043455 <= E(ar) <= -6.14660505768312 Ry per primitive cell (one atom); width 1.413e-6 Ry
+    ASSUMED, not proved here: lambda_5(H(k)) >= beta' = 0.642345
+
+in the model stated above and in no other. Record: `results/ar-coarse.json`. Trial data: 80 columns on the 29 363 waves |G| ≤ 19, frames of degrees 8-6-4
+on the three wedges, density on |G| ≤ 21, ν = 0.576, d = 9, K_p = 28.
+
+| term | Ry | charged |
+|---|---|---|
+| residual, 2R/(δ(1−ε)) | 1.0222e-6 | below |
+| frame, 2m̄q/(1−ε) | 1.9504e-7 | each end |
+| projectors, 2ne | 2.0479e-10 | each end |
+| density, ½(a + 2c_K q)² | 1.7025e-11 | above |
+| potential, 2nτ | 1.4757e-12 | each end |
+| rounding (radius of B₀) | 2.8e-14 | each end |
+
+B₀ = −6.1466052529438, R = 6.6486e-8 Ry², q = 4.9404e-8, ε = 0.001804, μ = 0.06408, m̄ = 1.9704, δ = 0.13031. 2356 s of CPU, 2798 s on a machine shared with other
+jobs, 2.81 GB, one thread.
+
+The float study expected R = 6.9e-8, q = 5.2e-8 and a width of 1.31e-6. The width is larger mainly because that estimate took 1.3 for m̄ and the program proves
+1.97; this makes the frame term 1.3e-7 larger.
+
+**The float energies.** The 8³ mesh of the float study gives −6.146604890, which is 1.7e-7 *above* the interval. This is the error of that mesh and not of the
+checker, which integrates over the whole zone. With the same waves (floats, sphere 21):
+
+| mesh | 6³ | 8³ | 10³ | 12³ |
+|---|---|---|---|---|
+| energy | −6.146595285 | −6.146604890 | −6.146605272 | −6.146605293 |
+
+The steps are 9.6e-6, 3.8e-7 and 2.1e-8. The values at 10³ and 12³ are inside the interval, 2.1e-7 and 2.4e-7 below its upper end. The 12³ run started from the 8³
+density and was read after two steps, with a density term of 1.5e-11; it is not in `../argon_float/results.json`. No setting was changed after the interval was seen.
+
+### hcp helium
+
+The trial data of `../gaproute/certificates/hcp.xz`, n = 2, no projectors, the gap proved by `../gaproute/check.py`. Records: `results/hcp.json`, `results/hcp-nu.json`.
+
+| | lower | upper | width |
+|---|---|---|---|
+| main (`../gaproute/results/hcp.json`) | −2.81185848654409 | −2.81185843609208 | 5.0452e-8 |
+| this program, ν = 0 | main − 2.8e-16 | main − 4e-19 | 5.0452e-8 |
+| this program, ν = 1/40 | −2.81185848663319 | −2.81185843602331 | 5.0610e-8 |
+
+The differences at ν = 0 come from rounding: other Gauss points and another bound of the top eigenvalue. At ν = 1/40 the interval overlaps main's and
+contains it. It is 1.6e-10 wider, since m̄ is 0.590 and not 0.556, and R is 3.260e-9 and not 3.255e-9. About 590 s of CPU and 2.56 GB each.
+
+### A small case with projectors
+
+`direct.CASE`: few waves, Taylor degree 2, K_p = 9. `direct.py` builds H(k) as a dense matrix in floats, takes the projectors from `../rhfnonlocal/estimate.py`,
+gets their Taylor polynomial from values on a circle, and integrates with two more Gauss points on each axis. It shares with the checker the reader of the trial data, the
+integers v and the matrix h, so an error in those would not be seen here.
+
+| | checker | direct (float) |
+|---|---|---|
+| B₀ | −8.47324518312021 ± 5.7e-15 | −8.473245183120191 |
+| R | 14.185673 ± 2.7e-8 | 14.18567297301464 |
+| q | 0.040698 ± 3e-7 | 0.04069829792367 |
+| \|σ − s\|² | 11.0611 ± 2.4e-5 | 11.0610759446 |
+
+At this degree e is 31 Ry, so the interval itself says nothing.
+
+### What the fine run will cost
+
+Measured with a trial file of the fine shape (r = 130, degrees 12-8-6) but on the waves of K = 19, in CPU seconds on this machine under load:
+
+| part | r = 80, 8-6-4 | r = 130, 12-8-6 | times in a run |
+|---|---|---|---|
+| Taylor table | 10 | 18 | 1 |
+| inner products with the Taylor coefficients | 150 | 202 | 1 |
+| the other inner products | 44 | 70 | 1 |
+| one slice of the Chebyshev grid | 7.9 | 17.6 | 3 × 35, fine 3 × 43 |
+| one slice of the Gauss grid | 14.6 | 29.0 | 3 × 28, fine 3 × 40 |
+| sum | 2260 | 6040 | |
+
+The sum for the coarse shape is 2260 s and the whole coarse run took 2356 s; the rest is the search for the top eigenvalue and the density. For K = 21 the inner
+products grow by about 39 597/29 363. So the estimate for the fine run is **1.8 CPU hours (say 1.7 to 2.3) and 3.4 GB measured at K = 19, about 4 GB at K = 21**.
+The float study had 2.9 h and 1.0 GB; the memory is larger because of the Taylor coefficients.
+
+The slices are independent of each other, but the Gauss slices of a wedge need all its Chebyshev slices. So the run can be split by wedge, at a cost of about 6
+minutes of inner products and 4 GB for each process, or 35 to 40 minutes for each wedge. The program has no option for one wedge yet. Without one, a run that
+is cut off continues from `--state` and loses at most a slice and the inner products.
+
+The width to be expected, from the floats R = 6.0e-10 and q ≈ 1e-10 of the float study and the m̄ and e proved here: 9.2e-9 + 0.8e-9 + 0.4e-9, about 1.04e-8 Ry.
+This is an estimate.
+
+### Trial files
+
+They are not in git; `scratch-argon/` is ignored. The density and the columns were computed again with the committed programs of `../argon_float/`, because copying the
+files of the float study was refused in this session. A rerun gives the same numbers but not the same bytes (the energy is −6.146604890223841 against −6.146604890223843),
+so **the sha256 differ from those of the float study** (640ed37b… and fdf51706…).
+
+| file | sha256 |
+|---|---|
+| `ar-21-21-8.npz` | ac01c3a18821827c26448975dc16ebf564637f56f165d8a57733c40bcf7276c8 |
+| `columns-ar-21-21-8-19-160-4.npz` | 9b1cbab5efc9759502f3a6bc7fb3a358d6c846d79e4b26b3cce40e446d848093 |
+| `ar-19-80-864.xz`, the file the interval is computed from | f940627a57450dce0c7d0d65557b9acdc06c03194c64c19e1b95d8a421940c3d |
+| the trial density in it, as printed by the checker: **the gap check must use this one** | 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8 |
 
 ## What is computed
 
@@ -125,7 +223,7 @@ None of them has been read by a second person yet. The interval is not called a 
 
 ## Commands
 
-    uv run pytest -q tests/test_gaproute_bands.py -n 2 --dist loadgroup        # 28 tests, about 3 minutes on a loaded machine
+    uv run pytest -q tests/test_gaproute_bands.py -n 2 --dist loadgroup        # 31 tests, about 3 minutes on a loaded machine
 
     # hcp helium, all of main's trial data: 10 to 12 minutes, 2.6 GB
     uv run python -u experiments/gaproute_bands/energy.py experiments/gaproute/certificates/hcp.xz --state DIR --record OUT.json

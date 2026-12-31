@@ -1,6 +1,7 @@
 """The energy checker for n bands and projectors (experiments/gaproute_bands): against the helium checker of main, against a direct integration
 in floats, and with errors made on purpose. The cases are crude and their intervals useless; what is tested is that every number is the right one.
 Larger runs are commands in experiments/gaproute_bands/README.md."""
+import json
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
@@ -302,3 +303,19 @@ def test_stored_parts(tmp_path):
     assert files == set(tmp_path.rglob("*.json")) and len(files) == 3 * (7 + 7)
     for k in ("lower", "upper"):
         assert abs(Fr(first[k]) - Fr(again[k])) < Fr("1e-9") and abs(Fr(first[k]) - Fr(run()[k])) < Fr("1e-9")
+
+
+@pytest.mark.parametrize("name", ["hcp", "hcp-nu", "ar-coarse"])
+def test_the_records(name):
+    """Each record comes from the programs as they are now. The two of helium meet the interval of main, and at nu = 0 the ends are main's."""
+    new = json.loads((ROOT / f"experiments/gaproute_bands/results/{name}.json").read_text())
+    assert new["program_sha256"] == energy.programs()
+    low, high = Fr(new["lower"]), Fr(new["upper"])
+    assert low < high
+    if name == "ar-coarse":
+        assert "ASSUMED, not proved here" in new["assumed"]
+        return
+    old = json.loads((ROOT / "experiments/gaproute/results/hcp.json").read_text())
+    assert low < Fr(old["upper"]) and Fr(old["lower"]) < high
+    if name == "hcp":
+        assert abs(low - Fr(old["lower"])) < Fr("1e-13") and abs(high - Fr(old["upper"])) < Fr("1e-13")
