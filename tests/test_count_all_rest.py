@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 ROOT = Path(__file__).parents[1]
 CODE = """
@@ -54,12 +55,9 @@ assert not {direction(e.nu) for e in small.entries} & {direction(e.nu) for e in 
 
 def test_what_is_left_is_the_full_file_without_the_shared_equations():
     needed = "heptane", "isooctane"
-    sys.path.insert(0, str(ROOT / "experiments" / "survey1"))
-    try:
+    with PlainImports(ROOT / "experiments" / "survey1"):
         from mechanisms import paths
         missing = [path.name for key in needed for path in paths(key)[:2] if not path.is_file()]
-    finally:
-        sys.path.pop(0)
     if missing:
         pytest.skip(f"cache/ lacks {', '.join(missing)}")
     done = subprocess.run([sys.executable, "-c", CODE], cwd=ROOT, capture_output=True, text=True, timeout=600)

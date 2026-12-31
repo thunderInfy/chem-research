@@ -15,22 +15,17 @@ import pytest
 from cantera import ck2yaml
 from flint import arb
 from made_up import FORGED, mechanism_text, one_verdict, run_and_count, sources, thermo_text, with_forged_names
+from plain_imports import PlainImports
 from scipy.integrate import quad
 
-ROOT = Path(__file__).resolve().parents[1]
-# other experiments have a check.py too, and other tests may have imported theirs: ours is used here and theirs put back
-OURS = "check", "search", "reactor"
-theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
-sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
-from check import GUARD, ball, check, main, reactor_of  # noqa: E402
-from search import H2_FILES, hydrogen, problem_of, search  # noqa: E402
-from search import main as search_main  # noqa: E402
-sys.path.remove(str(ROOT / "experiments" / "vign1"))
-for name in OURS:
-    del sys.modules[name]
-sys.modules.update(theirs)
+from chemcert.check import Rejected
 
-from chemcert.check import Rejected  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
+with PlainImports(ROOT / "experiments" / "vign1"):
+    from check import GUARD, ball, check, main, reactor_of
+    from search import H2_FILES, hydrogen, problem_of, search
+    from search import main as search_main
+
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 

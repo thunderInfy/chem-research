@@ -1,7 +1,6 @@
 """Tests on third-party files from tools/fetch.py. Skipped, and reported as skipped, when they are not in cache/."""
 import hashlib
 import re
-import sys
 import tomllib
 from collections import Counter
 from fractions import Fraction as F
@@ -13,6 +12,7 @@ import pytest
 from cantera import ck2yaml
 from flint import fmpq, fmpq_mat
 from made_up import compare_rates, ln_kc_differences
+from plain_imports import PlainImports
 
 from chemcert import (balance_check, balance_count_check, check, collision_check, collision_total,
                       collision_total_check, search)
@@ -28,7 +28,6 @@ from test_cantera import GRI30, compare_stoichiometry, compare_thermo
 
 ROOT = Path(__file__).parent.parent
 PINNED = {e["name"]: e["sha256"] for e in tomllib.loads((ROOT / "data" / "inputs.toml").read_text())["file"]}
-sys.path.insert(0, str(ROOT / "tools"))
 
 
 def cached(name):
@@ -42,7 +41,8 @@ def cached(name):
 
 
 def test_gri30_equals_the_yaml_shipped_with_cantera():
-    from compare_yaml import differences
+    with PlainImports(ROOT / "tools"):
+        from compare_yaml import differences
     thermo = read_thermo(cached("thermo30.dat"))
     assert differences(thermo, read_thermo(GRI30)) == []
     compare_thermo(thermo, ct.Solution(str(GRI30)))

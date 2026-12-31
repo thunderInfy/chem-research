@@ -1,25 +1,15 @@
 """Growth of bounds in moving coordinates, on linear problems where the answer is known."""
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 from scipy.linalg import expm
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import frames
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 VECTORS = np.array([[1.0, 1.0, 0.5], [0.5, -1.0, 1.0], [0.2, 0.3, -1.0]])
 CONSTANT = VECTORS @ np.diag([1.0, -3.0, -40.0]) @ np.linalg.inv(VECTORS)

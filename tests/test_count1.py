@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from made_up import mechanism_text, problem, thermo_text
+from plain_imports import PlainImports
 from scipy.optimize import linprog
 
 from chemcert import balance_check, balance_count_check
@@ -22,10 +23,10 @@ from chemcert.check import Rejected
 from chemcert.source import Source
 
 FOLDER = Path(__file__).parent.parent / "experiments" / "count1"
-sys.path.insert(0, str(FOLDER))
-import tree_check  # noqa: E402
-import tree_search  # noqa: E402
-from blocks import blocks  # noqa: E402
+with PlainImports(FOLDER):
+    import tree_check
+    import tree_search
+    from blocks import blocks
 
 
 def text(*items):

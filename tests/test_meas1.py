@@ -1,16 +1,14 @@
 """The float delays of experiments/meas1: the tangent on a known curve, and Cantera against a second model code and integrator."""
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "meas1"
-sys.path.insert(0, str(HERE))
-import delay  # noqa: E402
-
-sys.path.remove(str(HERE))
+with PlainImports(HERE):
+    import delay
 
 
 def test_tangent_of_a_known_curve():

@@ -1,18 +1,17 @@
 """The float estimate of k(T, P) in experiments/survey1/falloff.py: values worked out by hand, and the bounds of
 notes/falloff-pressure.md against random Pr."""
-import sys
 from fractions import Fraction as F
 from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 from test_collision import k_lim, problem
 
-SURVEY = str(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
-sys.path.insert(0, SURVEY)
-import falloff  # noqa: E402
+SURVEY = PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
+with SURVEY:
+    import falloff
 
-sys.path.remove(SURVEY)
 
 GRID = [F(t) for t in range(700, 901, 50)]
 LINE = "A+B(+M)=>D2(+M) {:.12E} 0E0 0E0\nLOW/{:.12E} 0E0 0E0/"

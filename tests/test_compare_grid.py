@@ -2,16 +2,17 @@
 pressures of a PLOG line, and the committed comparison."""
 import json
 import math
-import sys
 from fractions import Fraction as F
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 from test_collision import FLAT, items, problem
 
 ROOT = Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT / "experiments" / "survey1"))
-import compare_grid as grids  # noqa: E402
+SURVEY = PlainImports(ROOT / "experiments" / "survey1")
+with SURVEY:
+    import compare_grid as grids
 
 THREE, FIFTY = (ranges["500-2000"] for ranges in grids.GRIDS.values())
 JUMP = "H   1", [2.5, 0, 0, 0, 0, 0, 2.5], FLAT  # g/RT of this species changes by 2.5 at 1000 K

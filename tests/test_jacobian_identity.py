@@ -25,6 +25,7 @@ from random import Random
 import pytest
 from flint import fmpz
 from made_up import mechanism_text, thermo_text
+from plain_imports import PlainImports
 from test_ignition_model import CASES, HERE, needs_files
 from test_ignition_model import reactor as published
 
@@ -314,6 +315,9 @@ def direction_miss(module, reactor):
 
 # --- Modules and mechanisms ---
 
+VIGN1 = PlainImports(HERE)
+
+
 def load(name="reactor", *changes):
     """A module of experiments/vign1 from its text, each change (old, new) made at the one place where old stands."""
     text = (HERE / f"{name}.py").read_text()
@@ -322,7 +326,8 @@ def load(name="reactor", *changes):
         text = text.replace(old, new)
     module = types.ModuleType(f"copy_of_{name}")
     module.__file__ = str(HERE / f"{name}.py")
-    exec(compile(text, module.__file__, "exec"), module.__dict__)
+    with VIGN1:
+        exec(compile(text, module.__file__, "exec"), module.__dict__)
     return module
 
 

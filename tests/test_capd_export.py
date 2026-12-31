@@ -1,29 +1,23 @@
 """The C++ vector field that experiments/vign1/capd_export.py writes for CAPD: its text, evaluated here in ball arithmetic, against
 reactor.py. CAPD is not needed."""
 import re
-import sys
 from fractions import Fraction as F
 from pathlib import Path
 
 import pytest
 from flint import arb, ctx
 from made_up import sources, thermo_text
+from plain_imports import PlainImports
+
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import thermo_of
 
 ROOT = Path(__file__).resolve().parents[1]
-# as in test_vign1.py: other experiments have a check.py too
-OURS = "check", "search", "reactor", "capd_export"
-theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
-sys.path.insert(0, str(ROOT / "experiments" / "vign1"))
-from capd_export import SIZES, TIME_UNIT, doubles, export  # noqa: E402
-from check import ball, reactor_of  # noqa: E402
-from search import H2_FILES, hydrogen  # noqa: E402
-sys.path.remove(str(ROOT / "experiments" / "vign1"))
-for name in OURS:
-    del sys.modules[name]
-sys.modules.update(theirs)
+with PlainImports(ROOT / "experiments" / "vign1"):
+    from capd_export import SIZES, TIME_UNIT, doubles, export
+    from check import ball, reactor_of
+    from search import H2_FILES, hydrogen
 
-from chemcert.mechanism import read_mechanism  # noqa: E402
-from chemcert.reader import thermo_of  # noqa: E402
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 FREE = "h", "o", "oh", "ho2", "h2o2"

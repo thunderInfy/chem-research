@@ -19,6 +19,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import acb, arb, ctx, fmpq, fmpq_poly
+from plain_imports import PlainImports
 
 from chemcert import source
 from chemcert.twoel import h2_check, h2plus_check as h2plus
@@ -28,12 +29,9 @@ EXPERIMENTS = DIR.parents[2] / "experiments" / "twoel"
 SOURCE = (DIR / "h2_check.py").read_text()
 CERTIFICATE = DIR / "certificates" / "h2-R1.4.json"
 LITERATURE = Fraction("-1.174475714220")
-sys.path.insert(0, str(EXPERIMENTS))
-try:
+with PlainImports(EXPERIMENTS):
     import h2
     import h2_find
-finally:
-    sys.path.remove(str(EXPERIMENTS))
 
 
 def load(source, name="h2_check_copy"):

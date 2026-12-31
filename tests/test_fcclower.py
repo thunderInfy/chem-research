@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 
 pytestmark = pytest.mark.xdist_group("fcclower")                # one process: the tests share a complete run of the checker
 TESTS = Path(__file__).parent
@@ -29,8 +30,9 @@ def load(name, path):
     return module
 
 
-make = load("fcclower_make_under_test", HERE / "make.py")
-small = load("fcclower_small_model", TESTS / "test_rhfpsp_check.py")
+with PlainImports():  # they import check.py of experiments/rhf3k
+    make = load("fcclower_make_under_test", HERE / "make.py")
+    small = load("fcclower_small_model", TESTS / "test_rhfpsp_check.py")
 q, search, arb = make.check, make.search, make.check.arb
 M, UNIT = small.M, small.UNIT
 

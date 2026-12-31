@@ -10,13 +10,15 @@ from decimal import Decimal
 from fractions import Fraction as F
 from pathlib import Path
 
+from plain_imports import PlainImports
 from test_h2_depth_check import FOLDER, PROVEN
 
 EXPERIMENTS = Path(__file__).resolve().parents[1] / "experiments"
 DIR = EXPERIMENTS / "h2_vectors_blind_2"
 spec = importlib.util.spec_from_file_location("h2_vectors_blind_2_compare", DIR / "compare.py")
 compare = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(compare)
+with PlainImports():  # it imports compare.py of h2_vectors_blind
+    spec.loader.exec_module(compare)
 OURS = json.loads((DIR / "ours.json").read_text())
 BLIND = compare.blind_values((DIR / "rerun/values").read_text(), (DIR / "rerun/levels").read_text())
 TABLE = compare.table_values((DIR / "reading.md").read_text())

@@ -1,18 +1,17 @@
 """experiments/survey1/not_tested.py and raw_lines.py: the directions and lines not compared with k_lim, and counts in the raw text."""
 import json
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from plain_imports import PlainImports
 
-SURVEY = str(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
-sys.path.insert(0, SURVEY)
-import not_tested  # noqa: E402
-import raw_lines  # noqa: E402
-import table  # noqa: E402
+SURVEY = PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
+with SURVEY:
+    import not_tested
+    import raw_lines
+    import table
 
-sys.path.remove(SURVEY)
 
 STORED = json.loads(not_tested.STORED.read_text(encoding="utf-8"))
 RAW = json.loads(raw_lines.STORED.read_text(encoding="utf-8"))

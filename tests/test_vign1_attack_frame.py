@@ -25,15 +25,11 @@ from flint import arb, arb_mat, arb_series, ctx
 from chemcert.mechanism import read_mechanism
 from chemcert.source import Source
 from made_up import mechanism_text, sources, thermo_text
+from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify", "attack_cantera",
-         "attack_neighbours", "attack_two_readings")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import attack_cantera
     import attack_two_readings
     import certify
@@ -41,12 +37,6 @@ try:
     import collocation
     from check import Model, reactor_of
     from search import H2_FILES, hydrogen
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mechanism not downloaded")
 Rejected = cf.Rejected

@@ -7,13 +7,15 @@ from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 from chemcert.check import require
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("recheck", ROOT / "tools" / "recheck.py")
 recheck = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(recheck)
+with PlainImports():  # it imports modules of experiments/survey1
+    spec.loader.exec_module(recheck)
 PUBLISHED = json.loads(recheck.PUBLISHED.read_text(encoding="utf-8"))
 
 MADE_UP = [{"source": "a table", "values": {"forward": "1/1/0/0 of 273", "table": ["a | 1", "b | 2"]}},

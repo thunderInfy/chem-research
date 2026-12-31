@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from flint import arb, ctx, fmpq
+from plain_imports import PlainImports
 from scipy.integrate import dblquad
 
 from chemcert import source
@@ -450,8 +451,8 @@ def test_flint_missing():
 # ---- the search ----
 
 def test_search_makes_a_certificate(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(EXPERIMENTS))
-    import he_find
+    with PlainImports(EXPERIMENTS):
+        import he_find
     monkeypatch.setattr(he_find.he, "potential", he_find.he.potential)         # find() replaces it; undone afterwards
     path = tmp_path / "small.json"
     he_find.write(he_find.find(2, 1), path)

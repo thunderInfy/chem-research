@@ -3,18 +3,24 @@ Also that the files of all three runs in recompute/ are those in their records."
 import copy
 import hashlib
 import json
-import sys
 from fractions import Fraction as F
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
-SURVEY = str(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
-sys.path.insert(0, SURVEY)
-import author_table as table  # noqa: E402
-import compare_recompute as second  # noqa: E402
+SURVEY = PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
+with SURVEY:
+    import author_table as table
+    import compare_recompute as second
 
-sys.path.remove(SURVEY)
+
+@pytest.fixture(autouse=True)
+def survey_modules():
+    """The programs import some of their modules only when they are called."""
+    with SURVEY:
+        yield
+
 
 STORED = json.loads(table.STORED.read_text(encoding="utf-8"))
 MANIFEST = json.loads(second.MANIFEST.read_text(encoding="utf-8"))

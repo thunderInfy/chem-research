@@ -3,8 +3,10 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 DIR = Path(__file__).resolve().parents[1] / "experiments" / "h2_depth"
+PLAIN = PlainImports(DIR)
 # Sims and Hagstrom, J. Chem. Phys. 124, 094101 (2006), cut to 8 decimals: variational energies without a proven error
 REFERENCE = {F(k, 10): F(e) for k, e in {8: "-1.02005667", 9: "-1.08364324", 10: "-1.12453972", 12: "-1.16493524", 13: "-1.17234715",
              14: "-1.17447571", 16: "-1.16858337", 18: "-1.15506873", 20: "-1.13813295", 30: "-1.05732627", 40: "-1.01639025",
@@ -12,10 +14,10 @@ REFERENCE = {F(k, 10): F(e) for k, e in {8: "-1.02005667", 9: "-1.08364324", 10:
 
 
 @pytest.fixture
-def chords(monkeypatch):
-    monkeypatch.syspath_prepend(str(DIR))
-    import chords
-    return chords
+def chords():
+    with PLAIN:
+        import chords
+        yield chords
 
 
 def test_chord_by_hand(chords):

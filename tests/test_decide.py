@@ -9,6 +9,7 @@ from fractions import Fraction as Fr
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAM = ROOT / "experiments/fcchcp/decide.py"
@@ -22,7 +23,8 @@ def load(name, path):
     return module
 
 
-decide = load("fcchcp_decide", PROGRAM)
+with PlainImports():  # it imports ion_balls.py of its folder
+    decide = load("fcchcp_decide", PROGRAM)
 FILES = {place: files for place, (_, _, files) in decide.PLACES.items()}
 CAUTION = "Each of these may be far larger than the difference; we have no estimate for each here."
 

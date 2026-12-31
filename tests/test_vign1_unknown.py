@@ -8,28 +8,20 @@ import numpy as np
 import pytest
 from flint import ctx
 from made_up import mechanism_text, sources, thermo_text
+from plain_imports import PlainImports, plain_modules
+
+from chemcert.check import Rejected
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import certify
     import check_frame
     import collocation
     import scaling
     import search
-    ours = {name: sys.modules[name] for name in NAMES}
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
+    ours = plain_modules()
 
-from chemcert.check import Rejected  # noqa: E402
 
 B4 = "2A(+M)=>D2(+M) 1 0 0\nLOW/1E180 0 0/"
 B6 = "2A(+M)=>D2(+M) 1E-310 0 0\nLOW/1E-310 0 0/"

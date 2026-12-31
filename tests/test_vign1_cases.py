@@ -6,26 +6,16 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing", "certify",
-         "compare")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import certify
     import closing
     import collocation
     import compare
     import scaling
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
 FULL, SMALL = ["CH4", "O2", "H2O", "N2", "CO2"], ["CH4", "O2", "H2O", "CO2"]

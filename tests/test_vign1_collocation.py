@@ -1,29 +1,19 @@
 """The path of collocation.py: a stiff problem with a known solution, exact joints, and a defect bound that contains the defect."""
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from flint import arb, ctx
+from plain_imports import PlainImports
 from scipy.linalg import expm
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose", "collocation", "closing")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import closing
     import collocation
     from check import Model
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 FAST = 10**8
 

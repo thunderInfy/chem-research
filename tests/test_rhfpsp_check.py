@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 from scipy.integrate import quad
 from scipy.special import erfc
 
@@ -28,7 +29,8 @@ def load(name):
     return module
 
 
-q, make = load("check"), load("make")
+with PlainImports():  # they import check.py of experiments/rhf3k
+    q, make = load("check"), load("make")
 q.rhf3k.RADIUS = 7           # shorter explicit sums in c_w, for speed: any value >= 7 is valid
 A = 7.4
 UNIT, KAPPA = (2 * np.pi / A)**2, 8 / (np.pi * A)

@@ -1,5 +1,4 @@
 """The variant builder of experiments/ignition1 on a small made-up mechanism, against rates computed by hand."""
-import sys
 from math import exp, log
 from pathlib import Path
 
@@ -7,9 +6,10 @@ import cantera as ct
 import numpy as np
 import pytest
 from made_up import mechanism_text, problem, thermo_text
+from plain_imports import PlainImports
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "ignition1"))
-import variants  # noqa: E402
+with PlainImports(Path(__file__).parents[1] / "experiments" / "ignition1"):
+    import variants
 
 THERMO = {"B": ("H   1", -1000, 2)}  # so ln Kc of A=B is 2 + 1000/T, which is 3 at 1000 K
 REACTIONS = """

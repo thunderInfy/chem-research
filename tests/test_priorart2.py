@@ -1,21 +1,22 @@
 """experiments/priorart2: the rule of Yalamanchi et al. (2020) as we implemented it, on a hand-made mechanism."""
 import json
-import sys
 from fractions import Fraction as F
 from math import exp, pi, sqrt
 from pathlib import Path
 
 import pytest
 from made_up import mechanism_text, thermo_text
+from plain_imports import PlainImports
+
+from chemcert import collision, collision_check
+from chemcert.mechanism import read_mechanism
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "experiments" / "priorart2"), str(ROOT / "experiments" / "survey1")]
-import table  # noqa: E402
-import their_list  # noqa: E402
-import their_method  # noqa: E402
+with PlainImports(ROOT / "experiments" / "priorart2", ROOT / "experiments" / "survey1"):
+    import table
+    import their_list
+    import their_method
 
-from chemcert import collision, collision_check  # noqa: E402
-from chemcert.mechanism import read_mechanism  # noqa: E402
 
 TRANSPORT = "\n".join(f"{name} 1 100.0 3.0 0.0 0.0 1.0" for name in ("A", "B", "C", "D2"))
 

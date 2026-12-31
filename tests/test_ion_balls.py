@@ -5,10 +5,12 @@ from pathlib import Path
 
 import pytest
 from flint import arb, ctx
+from plain_imports import PlainImports
 
 spec = importlib.util.spec_from_file_location("ion_balls", Path(__file__).parents[1] / "experiments/fcchcp/ion_balls.py")
 ion = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ion)
+with PlainImports():  # it puts src/ on sys.path
+    spec.loader.exec_module(ion)
 ewald = ion.ewald
 
 FCC, HCP, HEXAGONAL = ewald.fcc("54.76"), ewald.hcp("27.38", Fr(8, 3)), ion.fcc_hexagonal(Fr("27.38"))

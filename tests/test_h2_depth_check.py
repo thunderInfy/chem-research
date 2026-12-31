@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from plain_imports import PlainImports
 from test_h2_depth import DIR as EXPERIMENTS
 from test_h2_depth import REFERENCE
 
@@ -179,11 +180,8 @@ def test_the_h2plus_part_of_another_distance_is_refused(folder):
 @pytest.fixture(scope="module")
 def levels():
     """At R = 11/2 the lowest even and odd level, and the even one that h2plus_find.py finds from its start at -2."""
-    sys.path.insert(0, str(EXPERIMENTS.parent / "twoel"))
-    try:
+    with PlainImports(EXPERIMENTS.parent / "twoel"):
         from h2plus_find import ritz_vector
-    finally:
-        sys.path.pop(0)
     R, a = F(11, 2), F(11, 4)
 
     def level(parity, shift):
@@ -244,11 +242,8 @@ def test_one_name_for_two_kinds_is_opened_once(folder, swapped, changes, files):
 
 def by_hand(m):
     """Chords that one can compute by hand, and chords.lowest of the plan, on the reference energies and on the proven bounds."""
-    sys.path.insert(0, str(EXPERIMENTS))
-    try:
+    with PlainImports(EXPERIMENTS):
         from chords import lowest
-    finally:
-        sys.path.pop(0)
     f = F
     if m.chord((f(1), f(-1)), (f(2), f(-1))) != (f(-9, 8), f(4, 3)) or m.chord((f(1), f(-2)), (f(2), f(-5, 4))) != (-2, 1) or \
             m.chord((f(1), f(-1)), (f(2), f(-1, 4))) != (-1, 1):

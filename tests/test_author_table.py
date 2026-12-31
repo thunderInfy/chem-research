@@ -2,24 +2,30 @@
 import csv
 import io
 import json
-import sys
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 import test_transport_entries as entries
 from test_collision import problem
 
 from chemcert import collision_check as check
 from chemcert.collision_search import certificate
 
-SURVEY = str(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
-sys.path.insert(0, SURVEY)
-import author_table as table  # noqa: E402
-import survey  # noqa: E402
+SURVEY = PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
+with SURVEY:
+    import author_table as table
+    import survey
 
-sys.path.remove(SURVEY)
+
+@pytest.fixture(autouse=True)
+def survey_modules():
+    """The programs import some of their modules only when they are called."""
+    with SURVEY:
+        yield
+
 
 STORED = json.loads(table.STORED.read_text(encoding="utf-8"))
 LOW = "LOW/1E40 0E0 0E0/"  # so large that k is kinf at 1 atm

@@ -1,5 +1,4 @@
 """The estimate of Finf in experiments/survey1/finf.py, at numbers where floats underflow, overflow or cancel."""
-import sys
 from fractions import Fraction as F
 from math import exp, log
 from pathlib import Path
@@ -7,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 from made_up import thermo_text
+from plain_imports import PlainImports
 from test_collision import problem
 
-SURVEY = str(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
-sys.path.insert(0, SURVEY)
-import finf  # noqa: E402
+SURVEY = PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1")
+with SURVEY:
+    import finf
 
-sys.path.remove(SURVEY)
 
 POWER = 1 / (1 + 1 / 0.14**2)
 

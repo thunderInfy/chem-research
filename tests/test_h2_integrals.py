@@ -1,18 +1,15 @@
 """The enclosed H2 integrals of experiments/twoel/h2_neumann.py against exact identities, direct sums and sampling."""
 import importlib
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 
 DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
-sys.path.insert(0, str(DIR))
-try:
+with PlainImports(DIR):
     h2, hn, singles, vectors, old = (importlib.import_module(name) for name in
                                      ("h2", "h2_neumann", "h2_singles", "h2_vectors", "h2_integral"))
-finally:
-    sys.path.remove(str(DIR))
 
 B = 2
 F = hn.X1 ** 2 * hn.Y1 * hn.X2 * hn.Y2 ** 3 + hn.Y1 ** 2 * hn.X2

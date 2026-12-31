@@ -1,18 +1,18 @@
 """experiments/survey1/compare_fields.py on made-up files: it agrees with ck2yaml on every form, and it can fail."""
 import json
-import sys
 from pathlib import Path
 
 import pytest
 from cantera import ck2yaml
+from made_up import SPECIES, mechanism_text, thermo_text
+from plain_imports import PlainImports
 
-HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "experiments" / "survey1")]
-import compare_fields as fields  # noqa: E402
-from made_up import SPECIES, mechanism_text, thermo_text  # noqa: E402
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import read_chemkin
 
-from chemcert.mechanism import read_mechanism  # noqa: E402
-from chemcert.reader import read_chemkin  # noqa: E402
+with PlainImports(Path(__file__).resolve().parents[1] / "experiments" / "survey1"):
+    import compare_fields as fields
+
 
 REACTIONS = """
 A+B(+M)<=>D2(+M) 1.1E12 0.5 100

@@ -19,6 +19,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from flint import arb, ctx, fmpq
+from plain_imports import PlainImports
 
 from chemcert import source
 from chemcert.twoel import h2_check, he_check, heh2plus_check
@@ -30,14 +31,11 @@ CERTIFICATES = DIR / "certificates"
 CERTIFICATE, HELIUM = CERTIFICATES / "hehp-R1.46.json", CERTIFICATES / "he-2.json"
 ION = json.loads((CERTIFICATES / "heh2plus-R1.46.json").read_text())
 LITERATURE, LITERATURE_HE = Fraction("-2.978706600342"), Fraction("-2.903724377034")
-sys.path.insert(0, str(EXPERIMENTS))
-try:
+with PlainImports(EXPERIMENTS):
     import h2
     import heh2plus_find
     import heh_two
     import hehp_sample
-finally:
-    sys.path.remove(str(EXPERIMENTS))
 
 BITS = 72                                     # enough for a relative error of 1e-9
 INTEGRALS, TABLES = {}, {}                    # `reduce` and `enclose` are code of h2_check.py: the same for all copies

@@ -1,5 +1,4 @@
 """The enclosure of the moving-frame bound contains what it should: a turning frame with a known answer, and a small reactor."""
-import sys
 from fractions import Fraction
 from math import comb
 from pathlib import Path
@@ -9,24 +8,15 @@ import numpy as np
 import pytest
 from flint import arb, arb_mat, ctx
 from made_up import mechanism_text, sources, thermo_text
+from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "search", "reactor", "growth", "scaling", "frames", "enclose")
 
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import check_frame as checker
     import enclose
     from check import ball, reactor_of
     from search import problem_of
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 FAST, SPEED = 1e3, 0.3
 

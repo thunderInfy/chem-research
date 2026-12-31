@@ -13,26 +13,19 @@ import numpy as np
 import pytest
 from flint import arb, arb_poly
 from made_up import FORGED, mechanism_text, one_verdict, run_and_count, sources, thermo_text, with_forged_names
+from plain_imports import PlainImports
 from scipy.integrate import solve_ivp
 
 from chemcert.check import Rejected
 from chemcert.source import Source
 
 ROOT = Path(__file__).resolve().parents[1]
-VIGN1 = str(ROOT / "experiments" / "vign1")
-# other experiments have a check.py too, and other tests may have imported theirs: ours is used here and theirs put back
-OURS = "check", "check_frame", "search", "reactor", "family", "check_family", "search_family"
-theirs = {name: sys.modules.pop(name) for name in OURS if name in sys.modules}
-sys.path.insert(0, VIGN1)
-import check as old  # noqa: E402
-import check_family as new  # noqa: E402
-import search  # noqa: E402
-from family import columns, directions  # noqa: E402
-from search_family import Search  # noqa: E402
-sys.path.remove(VIGN1)
-for name in OURS:
-    del sys.modules[name]
-sys.modules.update(theirs)
+with PlainImports(ROOT / "experiments" / "vign1"):
+    import check as old
+    import check_family as new
+    import search
+    from family import columns, directions
+    from search_family import Search
 
 needs_h2 = pytest.mark.skipif(not all(p.exists() for p in search.H2_FILES), reason="mechanism not downloaded")
 CHEAP = dict(tolerance=1e-9, degree=12, bits=60, order=8, growth_step=0.4, kelvin_step=8.0, beyond=10.0)

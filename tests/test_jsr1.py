@@ -1,18 +1,16 @@
 """The float steady states of experiments/jsr1: a one-reaction reactor with a known answer, and Cantera against the second code."""
 import json
-import sys
 from pathlib import Path
 
 import cantera as ct
 import numpy as np
 import pytest
+from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "jsr1"
-before = list(sys.path)
-sys.path.insert(0, str(HERE))
-import jsr  # noqa: E402
+with PlainImports(HERE):
+    import jsr
 
-sys.path[:] = before
 
 ONE = """
 phases:

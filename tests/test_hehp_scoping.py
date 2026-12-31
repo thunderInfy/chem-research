@@ -3,15 +3,17 @@ from pathlib import Path
 
 import pytest
 from flint import fmpq
+from plain_imports import PlainImports
 
 DIR = Path(__file__).resolve().parents[1] / "experiments" / "twoel"
+PLAIN = PlainImports(DIR)
 
 
 @pytest.fixture
-def heh_two(monkeypatch):
-    monkeypatch.syspath_prepend(str(DIR))
-    import heh_two
-    return heh_two
+def heh_two():
+    with PLAIN:
+        import heh_two
+        yield heh_two
 
 
 def test_one_electron(heh_two):

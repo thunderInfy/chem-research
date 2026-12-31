@@ -13,7 +13,6 @@ The changes are made on the parsed objects, not in the files, so that one field 
 tried; that no other value matters is the reason in the table, not a result of the test."""
 import dataclasses
 import inspect
-import sys
 from collections import namedtuple
 from dataclasses import replace
 from fractions import Fraction as F
@@ -24,6 +23,7 @@ from unittest.mock import patch
 
 import pytest
 from made_up import mechanism_text, thermo_text
+from plain_imports import PlainImports
 
 from chemcert import balance_check, check, collision_check, collision_total_check, mechanism, reader, search, transport
 from chemcert.mechanism import NOT_GAS, ORDERS, PRESSURE, RATE_FORM, UNBALANCED, read_mechanism
@@ -31,19 +31,9 @@ from chemcert.reader import Number, reactions_of, read_chemkin
 from chemcert.transport import read_transport
 
 HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
-NAMES = ("check", "check_frame", "reactor")
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import check as ignition
     import check_frame
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
 
 # --- One made-up problem that every checker accepts ---
 
