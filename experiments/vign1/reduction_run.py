@@ -4,7 +4,8 @@
 
 Order: the delays in floats (collocation.py, whose path certify.py uses again, and compare.py with Cantera), then for each certificate the
 search and the check, then the three verdicts. The output of step S goes to out/S.log.part, which becomes out/S.log when S has
-ended with exit code 0 or 1. Exit code 1 is UNKNOWN: a result, so it is not tried again. A step with out/S.log is skipped. After
+ended with exit code 0 or 1. Exit code 1 is UNKNOWN: a result, so it is not tried again. Python also ends a crash with 1, so an output
+with a traceback is no result. A step with out/S.log is skipped, unless a traceback is in it. After
 an interruption or another exit code start the script again. A failed step does not stop the steps that do not need it."""
 import argparse
 import hashlib
@@ -38,10 +39,14 @@ def state():
         say(f"sha256 {sha(name)} {name}")
 
 
+def is_result(code, text):
+    return code == 0 or code == 1 and "Traceback (most recent call last)" not in text
+
+
 def step(name, command, made=None):
     """The output of the step, or None if there is no result. made: the file that the step writes, first under a temporary name."""
     log, part = OUT / f"{name}.log", OUT / f"{name}.log.part"
-    if log.exists():
+    if log.exists() and is_result(1, log.read_text()):
         say(f"skip {name}: {log} exists")
         return log.read_text()
     say(f"start {name}: {' '.join(command)}")
@@ -52,7 +57,7 @@ def step(name, command, made=None):
     after, text = os.times(), part.read_text()
     cpu = after.children_user + after.children_system - before.children_user - before.children_system
     say(f"end {name}: exit {code}, CPU {cpu / 60:.1f} min, wall {(time.time() - begin) / 60:.1f} min\n{text[-3000:]}")
-    if code not in (0, 1):
+    if not is_result(code, text):
         return None
     if made and code == 0:
         Path(f"{made}.tmp").rename(made)

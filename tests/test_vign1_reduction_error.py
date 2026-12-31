@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments" / "vign1"))
 import reduction_error as program  # noqa: E402
+import reduction_run  # noqa: E402
 
 RULE = "  NOT THE WHOLE MECHANISM: 2 reactions are left out and 3 stay. Left out is each reaction that ...\n"
 
@@ -85,3 +86,15 @@ def test_the_quoted_delays_are_those_of_the_note():
         for line in text.splitlines()[1:3]:
             if line.strip().startswith("["):
                 assert line.strip() in note
+
+
+@pytest.mark.parametrize("body, stored", [("print('d')", True), ("print('UNKNOWN'); raise SystemExit(1)", True), ("raise SystemExit(3)", False), ("1 / 0", False)])
+def test_the_run_script_stores_a_result_and_no_crash(tmp_path, monkeypatch, body, stored):
+    run = reduction_run
+    monkeypatch.setattr(run, "OUT", tmp_path)
+    monkeypatch.chdir(Path(__file__).parents[1])
+    if not Path(".venv/bin/python").exists():
+        pytest.skip("the script needs .venv")
+    assert (run.step("s", ["-c", body]) is not None) == stored == (tmp_path / "s.log").exists()
+    (tmp_path / "s.log").write_text("Traceback (most recent call last)")  # from the version of the script that stored a crash
+    assert run.step("s", ["-c", "print('again')"]) == "again\n" == run.step("s", ["-c", "1 / 0"])
