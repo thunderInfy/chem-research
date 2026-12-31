@@ -4,7 +4,9 @@
 occupied states in their upper bound. They must then bound its density over the zone, and for fcc helium this is 84 % of the width. A referee of the [paper](../papers/helium-crystal-energy/main.tex) pointed
 out that one explicit state is enough. This note proves such a bound for N bands, says what it no longer needs, and estimates the width.
 
-**Result [estimate]: go.** All numbers are floats, in µRy = 1e-6 Ry per cell. The rule fixed before the test: a certified run follows if the estimated width for fcc helium is at most 100 µRy at no more than 4 CPU h.
+**Since then:** step A has been run in ball arithmetic. The certified upper bounds are in section 10; sections 6, 7 and 9 are the estimates made before, left as they were.
+
+**Result of the float test [estimate]: go.** All numbers of this table are floats, in µRy = 1e-6 Ry per cell. The rule fixed before the test: a certified run follows if the estimated width for fcc helium is at most 100 µRy at no more than 4 CPU h.
 
 | fcc helium | grid | orbits | width, µRy | CPU h |
 |---|---|---|---|---|
@@ -16,10 +18,10 @@ out that one explicit state is enough. This note proves such a bound for N bands
 - Two bounds may come from different runs, since both are about the same infimum. The upper bound of A needs no gap, no count and no strip. Of its 53 µRy, 41.5 are the distance of the certified lower end from the energy.
 - Order 0 does not pass on any grid within the budget: at m = 40 its kinetic term alone is 535 µRy.
 - hcp helium at 21×21×13: about 46 µRy instead of 586 (section 7, few k-points).
-- The hours are put together from timed parts and guesses; no checker was timed. B rests on float strips at 68 k-points. Section 9 has the parts.
+- The hours are put together from timed parts and guesses; no checker had been timed then. B rests on float strips at 68 k-points. Section 9 has the parts.
 
 Labels: **[proven]** the proof is complete here; **[tested]** by [`tests/test_explicit_state.py`](../tests/test_explicit_state.py); **[estimate]** floats that nothing certifies;
-**[plausible]** an argument with a named gap. No second reader has seen this note. Nothing here is a certificate, and the interval of the helium note is unchanged.
+**[plausible]** an argument with a named gap. **[certified]**, only in section 10: a bound printed by the checker, given what 10.3 lists. No second reader has seen this note.
 
 ## 1. Setting
 
