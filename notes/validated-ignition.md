@@ -353,7 +353,13 @@ These are the trusted files on 2026-12-30, unchanged on 2026-12-31 (SHA-256):
     388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724  src/chemcert/balance_check.py
     005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py
 
-With these files we ran both kinds of hydrogen check again on 2026-12-30:
+`check.py` has changed since, for [reduction-error.md](reduction-error.md): a certificate may state a rule for reactions to leave out. It is now
+
+    e23211ca9228fddcdd569cbe7e7681ca2697aeea881774f4dceef338a1339534  experiments/vign1/check.py
+
+The other files are the same. A certificate without such a rule is read as before: `tests/test_vign1_reduction.py` compares the reactors of the two methane problems below.
+
+With the files of 2026-12-30 we ran both kinds of hydrogen check again on that day:
 
 | Certificate | Checker | Result |
 |---|---|---|

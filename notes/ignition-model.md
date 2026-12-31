@@ -428,6 +428,7 @@ A quotient by a ball that contains 0, or a logarithm of a ball that is not posit
 Numbers of the form integer/2^k are exact. T0, the initial amounts and the numbers of the mechanism are enclosed in balls of the current precision when they are used.
 
 **Both programs first** read each file once, compare the two SHA-256 with those in the certificate, and build the reactor of part 1 (`check.py: reactor_of`).
+If the problem of the certificate has the entry `leave_out`, they first leave out the reactions that this rule names (`check.py: kept`). The rule gives elements with a largest number of atoms, for example `{"N": 1, "C": 3}`: a reaction goes if its net change involves a species with at least that many atoms of one of them. The checker applies the rule to the mechanism file itself and prints the rule, the two numbers of reactions and the lines left out. The certificate does not list the reactions. Without the entry every reaction counts, as in part 1. The rule is used in [reduction-error.md](reduction-error.md) only.
 They require T0 > 0, p > 0, amounts >= 0 and not all 0, different base species, rise > 0, and integers 0 <= a <= b. Times are integers in units of 2^-tick s (ticks), with 0 <= tick <= 1000. The a and b of the claim are a/2^tick and b/2^tick s.
 
 ## 2.1 `check.py`
@@ -551,12 +552,12 @@ Other doubles only steer: whether to split a part or halve a step, the margins i
 
 ## 2.5 Trusted code
 
-**[run]** Lines without blanks, comments and docstrings, by `uv run python tests/test_ignition_model.py lines` at the commit that added this table.
+**[run]** Lines without blanks, comments and docstrings, by `uv run python tests/test_ignition_model.py lines` at the commit that added this table; the line of `check.py` was counted again when it got the rule `leave_out`.
 
 | File | Trusted for | Lines |
 |---|---|---|
 | `experiments/vign1/reactor.py` | f, J, the start, the elimination, the range | 328 |
-| `experiments/vign1/check.py` | section 2.1; `check_frame.py` takes `reactor_of`, `Model` and small helpers from it | 177 |
+| `experiments/vign1/check.py` | section 2.1; `check_frame.py` takes `reactor_of`, `Model` and small helpers from it | 192 |
 | `experiments/vign1/check_frame.py` | section 2.2, without `euler`, `inverse_polynomial`, `Margins`, `pack` | 413 |
 | `src/chemcert/source.py` | the bytes, their hash, the text | 88 |
 | `src/chemcert/reader.py` | numbers, species cards, the two sides of a reaction | 403 |
@@ -574,7 +575,7 @@ Both formats have these keys:
 
 | Key | Content |
 |---|---|
-| `problem` | `mechanism` and `thermo`: SHA-256 of the two files. `t0` in K, `pressure` in Pa, `rise` in K: strings with a decimal or a fraction. `moles`: an object, species name to such a string. `base`: the list of the base species |
+| `problem` | `mechanism` and `thermo`: SHA-256 of the two files. `t0` in K, `pressure` in Pa, `rise` in K: strings with a decimal or a fraction. `moles`: an object, species name to such a string. `base`: the list of the base species. Optional: `leave_out`, an object, element to a number of atoms (start of part 2) |
 | `tick` | an integer; the unit of time is 2^-tick s |
 | `order` | n of point 1 in section 2.3, the order of the Taylor expansion of the defect |
 | `a`, `b` | the ends of the interval, integers in ticks |
