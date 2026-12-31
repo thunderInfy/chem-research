@@ -32,6 +32,7 @@ They differ between programs. An internal error is an exception that the program
 | `rhf1/check.py`, `rhf1k/check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; missing file; no arguments | | internal error |
 | `band1`, `rhf3`, `rhf3k`: `check.py` | all VERIFIED | REFUTED, UNKNOWN or malformed; no arguments; crash | | |
 | `rhfpsp/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; crash | wrong usage | |
+| `fcclower/check.py` | proven (with `pilot`: the orbits asked for) | not proven; missing file; crash | malformed; wrong usage | |
 | `rhfnband/check.py` | proven (with `trial` or `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
 | `explicit/check.py` | proven (with `--only`: the parts asked for) | not proven, or malformed; missing file | wrong usage | internal error |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
@@ -46,7 +47,7 @@ They differ between programs. An internal error is an exception that the program
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate.
+So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the two programs of `vign1`, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -75,6 +76,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Energy of a 3D model on a k-grid](#energy-of-a-3d-model-on-a-k-grid) | verdict on given bounds | `rhf3` |
 | [Energy of a 3D model, full zone](#energy-of-a-3d-model-full-zone) | verdict on given bounds | `rhf3k` |
 | [Energy of the fcc helium model, full zone](#energy-of-the-fcc-helium-model-full-zone) | verdict on given bounds | `rhfpsp/check.py` |
+| [Lower bound of the energy of the fcc helium model](#lower-bound-of-the-energy-of-the-fcc-helium-model) | lower bound | `fcclower` |
 | [Lowest level of the fcc helium model at one k-point](#lowest-level-of-the-fcc-helium-model-at-one-k-point) | interval | `rhfpsp/kpoint.py` |
 | [Several levels of a helium model at one k-point](#several-levels-of-a-helium-model-at-one-k-point) | count and interval | `rhfblock` |
 | [Two levels of the hcp helium model at one k-point](#two-levels-of-the-hcp-helium-model-at-one-k-point) | count and interval | `rhfhcp` |
@@ -462,6 +464,23 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** language models as second readers; one of them had only the note and the code, one reading was cut off, one was not blind. They found inputs that were accepted falsely, since repaired ([a second reading](rhf-local-psp.md#a-second-reading)). None made the full run. No person has refereed the proofs and nobody has verified them formally.
 - **Assumptions:** the constant `ASSUMES`, printed by the program. The main ones: no exchange or correlation, states with the period of the lattice.
 - **Not printed:** that the log is trusted; the head of the program says it. The hashes of the program files in the log leave out `src/chemcert/outward.py`, so a run does not notice a change of that file.
+
+### Lower bound of the energy of the fcc helium model
+
+- **Names in the code:** `fcclower/1`
+- **Meaning:** The infimum of the reduced Hartree–Fock energy per cell of the fcc helium model with a published local pseudopotential, over all states of the infinite crystal with one electron pair per cell, is at least L. The Ewald energy and the G → 0 constant are left out.
+- **Answer:** PROVEN with L, or UNKNOWN. If the certificate claims an E_low, also VERIFIED or UNKNOWN for it. It never says REFUTED, since a lower bound alone refutes no lower bound.
+- **What it does not say:** nothing about how close L is to the energy: that needs an upper bound, from another program. It is not the energy of solid helium and is not to be compared with experiment.
+- **Program:** `experiments/fcclower/check.py`; [the checker and the certificate](fcc-lower-strip.md#4-the-checker-and-the-certificate)
+- **Our files:** `experiments/fcclower/check.py`, `experiments/rhfpsp/check.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfpsp/estimate.py`, `experiments/rhf3k/check.py`, `experiments/rhf3/check.py`, `experiments/band1/check.py`, `src/chemcert/outward.py`
+- **Can be loaded, not trusted:** `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/make.py`; only float functions of the estimate load them
+- **Search, not trusted:** `experiments/fcclower/make.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy` (scipy only finds trial vectors, which are checked)
+- **What else:** the log of the run, which the final sum reads. Its hashes find accidents, not a forgery. It is not in the repository.
+- **Proof:** fcc-lower-strip.md, [section 2](fcc-lower-strip.md#2-from-the-exact-energy-to-l) and [section 3](fcc-lower-strip.md#3-the-hypotheses-of-the-lemma-for-n--1-and-a-local-potential), with the lemma of [direct-strip.md](direct-strip.md) and the notes of the two blocks above.
+- **Read by:** the lemma of direct-strip.md has had two readers, us and a second engine. Nobody but their author has read the chain in fcc-lower-strip.md and this program. No person outside the team has read any of it.
+- **Assumptions:** the constant `ASSUMES` of `experiments/rhfpsp/check.py`, printed by the program. The main ones: no exchange or correlation, a pseudopotential fitted for LDA, one atom per fixed fcc cell.
+- **Not printed:** that the log is trusted; the head of the program says it. The hashes of the program files in the log leave out `src/chemcert/outward.py`, as in the block above.
 
 ### Lowest level of the fcc helium model at one k-point
 

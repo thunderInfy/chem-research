@@ -73,3 +73,26 @@ One η is used for all orbits. The other parameters (mu, a, σ, u) come from the
 **Fail closed.** A comparison of balls that is not decided counts as false. An orbit without an accepted result, a second result for the same orbit or a certificate with an unknown or a doubled field is a refusal.
 
 **Least certain, before the run.** (a) The lemma (S) had a second reading, but it was used only in float estimates until now. (b) Whether the slack in the levels stays at 1.1 µRy with trial vectors up to 600 Ry. (c) The time per orbit with R = 42 instead of 30.
+
+## 4. The checker and the certificate
+
+[`experiments/fcclower/check.py`](../experiments/fcclower/check.py) reads a certificate and trusts none of it. The box for V_G, the inequality (3)', the count (8) and the exact Rayleigh quotients are the frozen routines of
+`experiments/rhfpsp/`. This checker has its own (S), box, covering radius, list of orbits and sum for L.
+
+[`certificates/helium-26.json`](../experiments/fcclower/certificates/helium-26.json) (129 kB) holds rho, the grid, the cutoffs, the pairs (a, b), nu, U, the common mu, η, and (mu, a, σ, u) for (S) with the mu of the orbit and (a, σ, u) for (S) with the common one. **It holds no trial vectors.**
+As for the energy that is already certified, the checker finds them with a float solver, rounds them to integers, and proves everything about the integers. A bad solver can only cause a refusal or a lower L.
+
+[`make.py`](../experiments/fcclower/make.py) writes the certificate from the density of the earlier run and a float search at every orbit. Nothing in it is trusted.
+Its η is 0.99 times the smallest one the search found, 0.14145 at orbit 482, k = (25, 1, 1)/26. For the energy any common mu between −0.078 and 0.446 Ry would do at every orbit by the floats; the certificate has the middle, 0.18388.
+
+## 5. Tests
+
+[tested] [`tests/test_fcclower.py`](../tests/test_fcclower.py), on a small model with a soft potential and a coarse grid unless said otherwise.
+
+- **Against floats.** α₀, α₁, P₀, h|⟨2D⟩|, M and the slack in (S) agree with a dense float calculation and with the estimator of `rhfstrip`, at v = η², at v = 0 and with the common mu. The same at three orbits of the helium certificate,
+  with vectors up to 150 Ry. M is never below the float one. The bounds on the levels hold those of a dense diagonalisation, and h is attained at the deepest hole of the grid.
+- **Corrupted certificates, all refused:** a wrong common mu or a wrong mu at one orbit, η 10% larger, a missing orbit, a wrong weight, an orbit twice, bad σ, u and a, wrong constants, unknown or doubled fields.
+  The first six also on the helium certificate itself: η and the two mu at its tightest orbit, 482, with a vector up to 150 Ry; the orbits before any work is done.
+- **A changed coefficient of rho** is not an error, since L is a lower bound for any rho. It lowers L, and the log of the old certificate is not used for the new one. On the small model only.
+- **Wrong formulas.** Two waves with one coupling give a case in which (S) is attained: the largest η the checker accepts is where the conclusion of the lemma starts to fail. With the sign of η² flipped in α₀, with half of M, or
+  with 2η² in P₀, the checker accepts an η at which the conclusion is false. The same without the shift h|⟨2D⟩| in (S), and without h√u in α₀. The right source refuses each of these cases.
