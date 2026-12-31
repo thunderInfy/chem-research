@@ -1321,6 +1321,40 @@
    "R": 6.862238970278627e-08,
    "q": 5.214014325455124e-08,
    "width, uRy": 1.3145401798963003
+  },
+  "fine, d = 9": {
+   "waves": 39597,
+   "Gauss points": 87360,
+   "Chebyshev points": 139965,
+   "CPU s": {
+    "Gauss points": 6285,
+    "Chebyshev points": 3356,
+    "products with projectors": 616,
+    "columns, gram, gap": 129
+   },
+   "CPU h": 2.89,
+   "CPU h, costs.py": 4.07,
+   "GB": 0.99,
+   "R": 5.951977466990286e-10,
+   "q": 1.0662572384012013e-10,
+   "width, uRy": 0.009955361855743639
+  },
+  "coarse, d = 9": {
+   "waves": 29363,
+   "Gauss points": 52416,
+   "Chebyshev points": 87885,
+   "CPU s": {
+    "Gauss points": 1838,
+    "Chebyshev points": 1041,
+    "products with projectors": 435,
+    "columns, gram, gap": 60
+   },
+   "CPU h": 0.94,
+   "CPU h, costs.py": 0.94,
+   "GB": 0.52,
+   "R": 6.862238970278627e-08,
+   "q": 5.214014325455124e-08,
+   "width, uRy": 1.3115601798963004
   }
  }
 }

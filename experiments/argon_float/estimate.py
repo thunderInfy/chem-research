@@ -17,7 +17,10 @@ sys.path.insert(0, str(HERE.parent / "gaproute_general"))
 import costs  # noqa: E402
 import scf  # noqa: E402
 
-RUN, Q, REACH, D, E, MBAR, WEDGES, BANDS = "ar-21-21-8", 21, 28, 8, 2.1e-10, 1.3, 3, 4                             # e, mbar from the note
+RUN, Q, REACH, MBAR, WEDGES, BANDS = "ar-21-21-8", 21, 28, 1.3, 3, 4                                          # mbar from the note
+# Taylor degree of the projectors and their error e. d = 8: a sampled value of the general note, no bound. d = 9: the proved
+# 4 n e <= 3.8e-10 Ry of notes/gap-route-projectors.md (waves |G| <= 28), which the checker will use.
+TAYLOR = {"": (8, 2.1e-10), ", d = 9": (9, 3.8e-10 / (4 * BANDS))}
 CASES = {"fine": (21, "K = 21, steps 4, r = 130, 12-8-6, 10 points"), "coarse": (19, "K = 19, steps 4, r = 80, 8-6-4, 10 points")}
 
 
@@ -26,7 +29,7 @@ def per_point(r, timing):
     return {k: x[0] for k, x in max(rows, key=lambda x: x["points"])["ms per point, each repeat"].items()}
 
 
-def estimate(row, small, big, reach, timing, gap):
+def estimate(row, small, big, reach, timing, gap, D, E):
     r, degrees = row["r"], row["degrees"]
     ms = per_point(r, timing)
     gauss = costs.points(degrees, WEDGES, D)
@@ -47,7 +50,8 @@ def main():
     gap = results["scf"][RUN]["indirect gap"]
     c = scf.crystal("ar", Q)
     waves = lambda reach: len(c.ball(reach**2)[0])  # noqa: E731
-    out = {name: estimate(results["R"][f"{RUN}, {key}"], waves(K), waves(K + Q), waves(REACH), timing, gap) for name, (K, key) in CASES.items()}
+    out = {name + more: estimate(results["R"][f"{RUN}, {key}"], waves(K), waves(K + Q), waves(REACH), timing, gap, d, e)
+           for more, (d, e) in TAYLOR.items() for name, (K, key) in CASES.items()}
     print(json.dumps(out, indent=1))
     results["estimate"] = out
     (HERE / "results.json").write_text(json.dumps(results, indent=1) + "\n")

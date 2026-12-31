@@ -21,7 +21,7 @@ from scipy.linalg import cho_factor, cho_solve
 import scf
 from scf import fl, sf, sl_eigh
 
-C2 = 1.9124496                                                               # floats.py mesh ar 60 4; loss = (1 + C2/2) L
+C2 = 1.9124496                                    # proved: Theorem 1 of notes/gap-route-projectors.md; loss = (1 + C2/2) L
 HEIGHT = 100.0                                                               # TT*/2 = HEIGHT times a projection
 
 
