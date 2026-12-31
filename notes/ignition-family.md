@@ -181,7 +181,16 @@ Hydrogen in air, 1100 K, 1 atm, rise 400 K. For every member of the family the f
 | 1e-6 | [7.8287897025387e-05, 7.8292784208576e-05] | 6.25e-5 |
 | 4e-6 | [7.8275359131127e-05, 7.8306048990768e-05] | 3.93e-4 |
 
-Each check takes about 30 s of CPU time, a search 6 s after 41 s for the polynomials, which serve all δ. The files (0.6 MB each) are not in the repository. These commands make and check one again:
+Each check takes about 30 s of CPU time, a search 6 s after 41 s for the polynomials, which serve all δ. The files (0.6 MB each) are not in the repository. Their SHA-256:
+
+| δ | SHA-256 of the certificate |
+|---|---|
+| 1e-10 | `8ea8580a29343f1e4d98cb0a565e4c817ac89b66ee99bcec7990bbfc3cee4c50` |
+| 1e-8 | `a6dd410716e5fa1558be60563d7304994f7a91fc77712b10a02a9961c7bc209a` |
+| 1e-6 | `10f02c65c3267f397f0177ed03c570b0de22a6ec346a8eec3fbfe6536e0c1ca1` |
+| 4e-6 | `dfc31405a2132181da938007bc53de71a3f8417338a7febae35cb50fb6222569` |
+
+These commands make and check one again:
 
     uv run python experiments/vign1/search_family.py out/h2-family.json --delta 1e-6
     uv run python experiments/vign1/check_family.py out/h2-family.json cache/h2_v1b_mech.txt cache/h2_v1a_therm.txt
