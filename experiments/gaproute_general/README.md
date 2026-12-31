@@ -11,6 +11,7 @@ the pseudopotential has them.
 | file | what |
 |---|---|
 | `floats.py` | the five programs `bands`, `cut`, `frame`, `mesh`, `projector`; it builds on `../rhfnonlocal/estimate.py` and `../rhfscreen/estimate.py` |
+| `costs.py`, `costs.json` | CPU time, memory and width scaled from the helium records, and the numbers that go in |
 | `run.sh` | the commands with which the tables of the note were made |
 | `../../tests/test_gaproute_general.py` | helium against T10 with a second cutoff, and checks of the parts |
 
@@ -21,9 +22,10 @@ the pseudopotential has them.
     sh experiments/gaproute_general/run.sh frame        # the part of R due to r columns and to the polynomial degrees
     sh experiments/gaproute_general/run.sh mesh         # number of mesh points for (H1)
     sh experiments/gaproute_general/run.sh projector    # error of the Taylor polynomials of the projectors
+    uv run python experiments/gaproute_general/costs.py # the estimates of section 4
     uv run pytest -q tests/test_gaproute_general.py
 
-One line of `run.sh` takes between some seconds and a few minutes. The self-consistent densities are kept in `cache/`, which is not in git.
+One line of `run.sh` takes between some seconds and a few minutes, on a busy machine up to about ten. The self-consistent densities are kept in `cache/`, which is not in git.
 `frame` prints R and "R inside". The first contains the waves beyond the sphere K of that run, which is small on purpose; `cut` measures that
 part for larger K. "R inside" is what the columns and the degrees add.
 

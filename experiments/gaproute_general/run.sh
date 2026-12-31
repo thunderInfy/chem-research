@@ -10,7 +10,9 @@ bands)
 frame)                                                # about 1 to 5 minutes each
     say frame he-fcc 300 4 20 25 25,35,46,60 4-4-2,6-4-4,8-6-4,10-8-6
     say frame c 100 4 15 18 80,120,160,200 4-4-2,6-4-4,8-6-4,10-8-6
+    say frame c 100 4 15 18 160 12-10-8,14-12-10
     say frame h2-hcp-half 150 4 20 25 40,70,100 4-4-2,6-4-4,8-6-4,10-8-6
+    say frame h2-hcp-half 150 4 20 25 70,100,140 10-8-6 4                      # more snapshots: 104 vectors were too few
     say frame lih 100 4 14 20 60,100,140 4-4-2,6-4-4,8-6-4,10-8-6
     say frame ar 60 4 12 14 80,120,160,200 4-4-2,6-4-4,8-6-4,10-8-6 ;;
 mesh)

@@ -476,7 +476,7 @@ def main(words):
         cut(c, [float(x) for x in rest[0].split(",")], float(rest[1]))
     elif what == "frame":
         ranks = [int(x) for x in rest[2].split(",")]
-        f = Columns(c, float(rest[0]), float(rest[1]), max(ranks))
+        f = Columns(c, float(rest[0]), float(rest[1]), max(ranks), *map(int, rest[4:]))       # a last argument: snapshot degree, 3 if absent
         for r in ranks:
             print(json.dumps(f.rehearse(r, None)), flush=True)
         for d in rest[3].split(","):
