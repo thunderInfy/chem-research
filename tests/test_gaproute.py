@@ -59,8 +59,8 @@ def state(data, points):
 
 @pytest.mark.parametrize("name", SMALL)
 def test_energy_against_the_evaluator(name):
-    """B0 + |sigma - s|^2/2 is the energy of the trial state. A Hartree term twice too large is refused by the checker, since no band is negative
-    then. One half as large passes the checker; it is seen here, by about 1 Ry per atom."""
+    """B0 + |sigma - s|^2/2 is the energy of the trial state. A Hartree term twice too large is refused by the checker: its bound for
+    (H3) fails (that alone does not say where the bands are). One half as large passes the checker; it is seen here, by about 1 Ry per atom."""
     data, crystal = small(name), getattr(evaluator, name)()
     blocks = [(w, xi @ crystal.b, g, c) for w, xi, g, c in state(data, 5)]
     assert abs(sum(b[0] for b in blocks) - 1) < 1e-12
@@ -130,7 +130,8 @@ def test_a_changed_certificate_stays_valid(name):
 
 @pytest.mark.parametrize("name", SMALL)
 def test_gap(name):
-    """The gap is proved for beta of the certificate and refused for a beta above the second band."""
+    """The gap is proved for beta of the certificate and refused for beta = 1 Ry, above the level n+1: the second
+    for fcc, the third for hcp."""
     cr, nq, stars, *_, beta, _ = check.read(small(name))
     pot = core.potential(cr, nq, stars)
     check.gap(cr, pot, beta)
@@ -176,7 +177,8 @@ def test_symmetry_is_tested(name):
 
 
 def odd_star(cr, bound):
-    """The lattice without 0, the first g of each star, the sign of each g on its star (0 where s must be 0), and a star with both signs."""
+    """The lattice without 0, the first g of each star, the sign of each g on its star (0 where s must be 0), and a star with
+    both signs (None for fcc, where all signs are 1)."""
     g = core.lattice(cr, bound)[0][1:]
     box = core.Box.of(g)
     place = box.fill(g, np.arange(len(g))).ravel()
@@ -188,7 +190,7 @@ def odd_star(cr, bound):
     order = len(core.group(cr)) // np.bincount(first, minlength=len(g))[first]
     size = np.array([abs(float(x.mid())) for x in core.structure(cr)])[(g @ np.array(cr.twelfths)) % 12]
     signs = np.where((abs(signs) == order) & (size > .5), np.sign(signs), 0)
-    star = next(i for i in np.unique(first) if set(signs[first == i]) == {-1, 1})
+    star = next((i for i in np.unique(first) if set(signs[first == i]) == {-1, 1}), None)
     return g, first, signs, star
 
 
@@ -372,19 +374,97 @@ def test_sums_of_the_density_that_would_wrap():
         check.density_distance(*heavy_density())
 
 
-def test_products_are_exact():
-    rng = np.random.default_rng(3)
-    a, b = rng.integers(-2**50, 2**50, (3, 4, 5)), rng.integers(-2**34, 2**34, (2, 3, 4))
-    want = np.zeros((4, 6, 8), dtype=object)
+def direct_sum(a, b):
+    """The coefficients of the product of two arrays, term by term in Python integers."""
+    out = np.zeros(np.add(a.shape, b.shape) - 1, dtype=object)
     for i in np.ndindex(a.shape):
         for j in np.ndindex(b.shape):
-            want[tuple(np.add(i, j))] += int(a[i]) * int(b[j])
-    conv = core.Convolver(a, b.shape)
-    assert list(conv.exact(b, np.arange(want.size))) == list(want.ravel())
-    assert all(abs(2**32 * int(x) - y) <= 2**31 for x, y in zip(conv.rounded(b), want.ravel(), strict=True))
-    x = rng.integers(-2**61, 2**61, (3, 9000))
-    exact = x.astype(object) @ x.astype(object).T
-    assert (core.gram((lambda s: x[:, s], 9000), rng) == exact).all()
+            out[tuple(np.add(i, j))] += int(a[i]) * int(b[j])
+    return out.ravel()
+
+
+def test_convolutions_against_direct_sums():
+    """Random shapes and signs, then entries of one sign with the largest coefficient near the bound at which the convolver refuses."""
+    rng = np.random.default_rng(12345)
+    cases = [(rng.integers(-2**58, 2**58, rng.integers(1, 6, 3)), rng.integers(-2**29, 2**29, rng.integers(1, 6, 3))) for _ in range(6)]
+    cases.append((np.full((4, 4, 4), 2**58), np.full((4, 4, 4), -2**29)))
+    for a, b in cases:
+        conv, want = core.Convolver(a, b.shape), direct_sum(a, b)
+        assert list(conv.exact(b, np.arange(want.size))) == list(want)
+        assert all(abs(2**32 * int(x) - y) <= 2**31 for x, y in zip(conv.rounded(b), want, strict=True))
+    with pytest.raises(core.Bad, match="may not fit"):
+        conv.rounded(4 * b)
+
+
+TOP = 2**62 - 1
+
+
+@pytest.mark.parametrize("rows", [None, [TOP] * 3, [-TOP] * 3, [-(2**20) * (1 + 2**21) - 2**61] * 3], ids=["random", "max", "-max", "largest digits"])
+def test_gram_against_python_integers(rows):
+    """9000 columns, more than one chunk; entries at the ends of the range, and digits of size 2^20, for which the partial sums reach 2^53."""
+    x = np.random.default_rng(3).integers(-TOP, TOP, (5, 9000)) if rows is None else np.repeat(np.array(rows)[:, None], 9000, axis=1)
+    y = x.astype(object)
+    assert np.array_equal(core.gram((lambda s: x[:, s], 9000), np.random.default_rng(4)), y @ y.T)
+
+
+@pytest.mark.parametrize("name", ["fcc", "hcp"])
+def test_tail_against_a_sum_in_floats(name):
+    """The bound of the tail is above the sum of |V_G| out to |G| = 60, and the shells of its proof at least halve from r = 45 on."""
+    cr = core.CRYSTALS[name]
+    k, rl = float(cr.kappa.mid()), 0.2
+    inner = int(400 / k)
+    bound = float(core.tail(cr, inner, int(Fr(56**2) / (cr.kappa_pi2 * 10)) + 1))
+    g, n = core.lattice(cr, int(60**2 / k))
+    g, q2 = g[n > inner], k * n[n > inner]
+    v = 2 / float(cr.omega) * np.exp(-q2 * rl**2 / 2) * (-8 * np.pi / q2 + (2 * np.pi)**1.5 * rl**3 * (-9.1120234 + 1.69836797 * (3 - q2 * rl**2)))
+    s = 1 if cr.atoms == 1 else 2 * np.cos(2 * np.pi * (g @ np.array(cr.twelfths)) / 12)
+    assert 0 < np.abs(v * s).sum() < bound
+    side = sum(float((cr.kappa * cr.metric[i][i]).sqrt().mid()) for i in range(3))
+    r = np.linspace(45, 120, 2000)
+
+    def shell(r):
+        return (r + 1 + side)**3 * np.exp(-(r * rl)**2 / 2) * (8 * np.pi / r**2 + (2 * np.pi)**1.5 * rl**3 * (9.112 + 1.698 * (3 + ((r + 1) * rl)**2)))
+    assert (shell(r + 1) / shell(r)).max() < .5
+
+
+@pytest.mark.parametrize("name", ["fcc", "hcp"])
+@pytest.mark.parametrize("with_s", [False, True], ids=["s = 0", "random s"])
+def test_grams_against_dense_matrices(name, with_s):
+    """Every inner product of core.grams for four random columns, against matrices written out in long floats. The random s has the symmetry
+    of the crystal, and v - V is h s. inside=True (v*u cut at the sphere of u) must not agree."""
+    cr, rng, bound = core.CRYSTALS[name], np.random.default_rng(7), 300
+    gv, first, signs, _ = odd_star(cr, bound)
+    reps = np.unique(first)
+    stars = rng.integers(-2**55, 2**55, len(reps)) * abs(signs[reps]) * with_s
+    pot = core.potential(cr, bound, stars)
+    if with_s:
+        plain = core.potential(cr, bound, 0 * stars)
+        h = np.array([float(core.coulomb(cr, k).mid()) for k in pot.n])
+        assert np.count_nonzero(pot.s) > 100 and set(np.sign(pot.s)) >= {-1, 1}
+        assert np.allclose(np.ldexp((pot.v - plain.v).astype(float), -56), h * np.ldexp(pot.s.astype(float), -56), rtol=0, atol=1e-15)
+        assert abs(np.ldexp((pot.v - plain.v).astype(float), -56)).max() > .01
+    g, n = core.lattice(cr, 100)
+    u = rng.integers(-2**30, 2**30, (4, len(g)))                                       # columns of norm about 1, as in a certificate
+    gw, _ = core.lattice(cr, int((10 + np.sqrt(bound))**2) + 2)
+    assert np.array_equal(gw[:len(g)], g)
+    diff = gw[:, None, :] - g[None, :, :]
+    half = np.maximum(abs(diff).max((0, 1)), abs(pot.g).max(0))
+    cube = np.zeros(2 * half + 1, dtype=np.int64)
+    cube[tuple((pot.g + half).T)] = pot.v
+    dense = cube[tuple(np.moveaxis(diff + half, 2, 0))].astype(np.longdouble) * np.longdouble(2)**-56
+    columns = u.T.astype(np.longdouble) * np.longdouble(2)**-34
+    p = dense @ columns                                                                # P u = v*u + kappa N u, on all plane waves it reaches
+    p[:len(g)] += np.longdouble(float(cr.kappa.mid())) * n[:, None] * columns
+    a, near = [g[:, i, None] * columns for i in range(3)], p[:len(g)]
+
+    def distance(m, d):
+        return max(abs(float(m[i, j].mid()) - float(d[i, j])) for i in range(4) for j in range(4)) / float(abs(d).max())
+    gr = core.grams(cr, pot, g, n, u)
+    want = [(gr.s, columns.T @ columns), (gr.k0, columns.T @ near), (gr.pp, p.T @ p)]
+    want += [(gr.a[i], columns.T @ a[i]) for i in range(3)] + [(gr.pg[i], near.T @ a[i]) for i in range(3)]
+    want += [(gr.gg[i, j], a[i].T @ a[j]) for i in range(3) for j in range(i, 3)]
+    assert max(distance(m, d) for m, d in want) < 1e-14
+    assert distance(core.grams(cr, pot, g, n, u, inside=True).pp, p.T @ p) > 1e-6
 
 
 def test_shuffle_and_ends():
