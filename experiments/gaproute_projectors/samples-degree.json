@@ -1,0 +1,65 @@
+{
+ "seed": 20261231,
+ "C2": {
+  "bound": 1.91244957,
+  "samples of k and xi": 30,
+  "smallest": 1.912449412150859,
+  "largest": 1.9124494121777014,
+  "bound / largest": 1.0000000825236461,
+  "largest at random f": 1.180589811119355,
+  "bound / largest at random f": 1.619910278733259
+ },
+ "e": [
+  {
+   "d": 4,
+   "K_p": 32,
+   "bound": 0.0001222192299690529,
+   "largest at a corner": 4.430508756618167e-05,
+   "largest at random k": 1.2074079373507482e-05,
+   "largest at random k and f": 3.873126883990338e-06,
+   "bound / largest": 2.7585822911755975,
+   "bound / largest at random k and f": 31.555699988618755
+  },
+  {
+   "d": 6,
+   "K_p": 32,
+   "bound": 3.074428883950976e-07,
+   "largest at a corner": 1.1032972271452398e-07,
+   "largest at random k": 1.5461295516100113e-08,
+   "largest at random k and f": 4.687127823742322e-09,
+   "bound / largest": 2.7865826255233155,
+   "bound / largest at random k and f": 65.59302411975345
+  },
+  {
+   "d": 8,
+   "K_p": 32,
+   "bound": 5.806183263622114e-10,
+   "largest at a corner": 2.0575852107605353e-10,
+   "largest at random k": 4.044970277564648e-11,
+   "largest at random k and f": 3.999271046038032e-12,
+   "bound / largest": 2.821843408116256,
+   "bound / largest at random k and f": 145.18103916397814
+  },
+  {
+   "d": 10,
+   "K_p": 32,
+   "bound": 8.776657383342182e-13,
+   "largest at a corner": 3.0780987227075645e-13,
+   "largest at random k": 1.6109955965935016e-14,
+   "largest at random k and f": 3.5415575477687133e-16,
+   "bound / largest": 2.851324201720872,
+   "bound / largest at random k and f": 2478.191379064767
+  },
+  {
+   "d": 12,
+   "K_p": 32,
+   "bound": 1.1065751234783023e-15,
+   "largest at a corner": 3.8509577776580417e-16,
+   "largest at random k": 3.9978425921212526e-18,
+   "largest at random k and f": 2.025199132391212e-18,
+   "bound / largest": 2.8735062479736286,
+   "bound / largest at random k and f": 546.4031194659543
+  }
+ ],
+ "CPU s": 39
+}
