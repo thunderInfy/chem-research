@@ -34,9 +34,10 @@ Only `PROVED` ends with exit code 0.
 | m = 2 | 0.642345 | 24, 18 | 0.0898 | 0.02005 | 9.63 | 141 s | PROVED |
 | m = 2 | 0.662 | 24, 18 | 0.0898 | 0.00050 | 9.61 | 133 s | PROVED |
 | m = 3 | 0.642345 | 81, 40 | 0.0399 | 0.06995 | 8.88 | 412 s | PROVED |
+| m = 3 | 0.71 | 81, 40 | 0.0399 | 0.00266 | 8.82 | 427 s | PROVED |
 
-One thread, peak memory 0.54 GB (m = 2) and 0.56 GB (m = 3). The margin of a vertex is a proved lower bound of the lowest eigenvalue of W; that of a cell is the smallest of its
-four. The float study had 0.0202 (m = 2) and 0.0685 (m = 3, with another T). So the verified arithmetic costs nothing visible: margins are
+One thread, peak memory 0.54 GB (m = 2) and 0.56 GB (m = 3). The margin of a vertex is a proved lower bound of the lowest eigenvalue of W; that
+of a cell is the smallest of its four. The float study had 0.0202 (m = 2) and 0.0685 (m = 3, with another T). So the verified arithmetic costs nothing visible: margins are
 0.99 times the float eigenvalue by choice, and the error radii are far below that.
 
 **How far β' can be raised.** At m = 2 the check passes at 0.662 and fails at 0.663, in the three cells at Γ (lowest eigenvalue of W about −0.0005).
