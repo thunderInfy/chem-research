@@ -9,6 +9,7 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 DIR = Path(__file__).resolve().parents[1] / "experiments/fcchcp_blind"
 spec = importlib.util.spec_from_file_location("fcchcp_blind_compare", DIR / "compare.py")
@@ -33,7 +34,8 @@ UNCHANGED = {
 
 @pytest.fixture(scope="module")
 def ours():
-    return compare.our_intervals()
+    with PlainImports():  # it loads decide.py, which changes sys.path and imports ion_balls
+        return compare.our_intervals()
 
 
 def test_programs_are_unchanged():

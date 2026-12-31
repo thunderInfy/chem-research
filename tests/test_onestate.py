@@ -1,33 +1,22 @@
 """One explicit state in the four crystal programs: experiments/onestate. Floating point: a test of the programs' formulas, not a proof."""
-import importlib.util
-import sys
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parent.parent
+ONESTATE = PlainImports(ROOT / "experiments/onestate")
 
 
 @pytest.fixture(scope="module")
 def mutations():
     """mutations.py with the compare.py and structure.py of its own folder. It puts that folder on sys.path only if it is not there yet, so
-    another folder with a compare.py may come first: here its folder is put first. sys.path and sys.modules are put back at once."""
-    folder, names = ROOT / "experiments/onestate", ("compare", "structure")
-    theirs = {name: sys.modules.pop(name) for name in names if name in sys.modules}
-    before = list(sys.path)
-    sys.path.insert(0, str(folder))
-    try:
-        spec = importlib.util.spec_from_file_location("onestate_mutations", folder / "mutations.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+    another folder with a compare.py may come first: PlainImports puts its folder first, and sys.path and sys.modules back at once."""
+    with ONESTATE:
+        import mutations
         import structure
-        module.structure = structure
-    finally:
-        sys.path[:] = before
-        for name in names:
-            sys.modules.pop(name, None)
-        sys.modules.update(theirs)
-    return module
+    mutations.structure = structure
+    return mutations
 
 
 def test_all_programs_give_the_energy_of_the_definition(mutations):
@@ -66,7 +55,8 @@ def test_one_function_in_two_stackings(mutations):
 
 
 def test_the_constant_is_the_same_per_atom_and_decide_leaves_it_out_of_both(mutations):
-    found, ends = mutations.structure.constant()
+    with ONESTATE:                                                            # it loads decide.py, which changes sys.path and imports ion_balls
+        found, ends = mutations.structure.constant()
     assert found["fcc"][0] == pytest.approx(found["hcp"][0], abs=1e-15)
     assert 1e6 * found["fcc"][0] == pytest.approx(-136.793344, abs=1e-5)
     assert ends["constant in both"] == pytest.approx(ends["as in decide.py"], abs=1e-9)
