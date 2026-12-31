@@ -2,8 +2,12 @@
 
 The small certificates have too few plane waves for a useful lower bound; what is tested is that every number is the right one.
 experiments/onestate/evaluator.py was written from the definition of the functional and shares no code with the checker."""
+import io
 import json
+import lzma
 import sys
+import warnings
+import zipfile
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
@@ -328,11 +332,32 @@ def test_malformed_fields(case):
             check.read(data)
 
 
+def test_no_vector_of_the_potential():
+    """fcc with nq = 1: the ball holds G = 0 only, and s has one entry. A refusal, and no error of the program."""
+    data = {**tiny(), "nq": np.array(1), "s": check.shuffle(np.array([0]))}
+    check.read(data)
+    with pytest.raises(core.Bad, match="no nonzero vector of the potential"):
+        check.check(data)
+
+
+@pytest.mark.parametrize("name", ["beta1024.npy", "beta1024"])
+def test_two_entries_of_one_name(name, tmp_path):
+    """numpy lists beta1024.npy and beta1024 under one name and would read the last one without a word."""
+    path = tmp_path / "twice.xz"
+    check.save(path, tiny())
+    assert set(check.load(path)[0]) == set(tiny())
+    archive, entry = io.BytesIO(lzma.decompress(path.read_bytes())), io.BytesIO()
+    np.save(entry, np.array(52))
+    with warnings.catch_warnings(), zipfile.ZipFile(archive, "a") as z:
+        warnings.simplefilter("ignore")                                                # zipfile warns when it writes a name twice
+        z.writestr(name, entry.getvalue())
+    path.write_bytes(lzma.compress(archive.getvalue()))
+    with pytest.raises(core.Bad, match="two entries of one name"):
+        check.load(path)
+
+
 def test_files_that_are_not_certificates(tmp_path, monkeypatch, capsys):
     """Exit code 1 and NOT PROVED for a file that cannot be read or does not pass, 2 for no file, and a program error stays a traceback."""
-    import io
-    import lzma
-
     def run(path):
         monkeypatch.setattr(sys, "argv", ["check.py", str(path)])
         return check.main()

@@ -47,6 +47,8 @@ def load(path):
     raw = Path(path).read_bytes()
     try:
         data = np.load(io.BytesIO(lzma.decompress(raw)), allow_pickle=False)
+        if isinstance(data, np.lib.npyio.NpzFile):          # numpy would read the last of two entries of one name
+            need(len(set(data.files)) == len(data.files), "two entries of one name")
         data = {k: data[k] for k in data.files} if isinstance(data, np.lib.npyio.NpzFile) else None
     except (lzma.LZMAError, zipfile.BadZipFile, zlib.error, EOFError, ValueError, KeyError, OverflowError, MemoryError, RuntimeError) as e:
         raise Bad(f"the file cannot be decoded: {type(e).__name__}: {e}") from e

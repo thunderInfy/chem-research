@@ -269,6 +269,7 @@ def potential(cr, bound, stars, factor=1, outer=None):
     is tested on all g. stars: int64 array, s_G 2^V_BITS for the first g of each star in the order of lattice(). factor is for tests."""
     g, n = lattice(cr, bound)
     g, n = g[1:], n[1:]
+    need(len(g) > 0, "no nonzero vector of the potential: nq is too small")
     box = Box.of(g)
     place = box.fill(g, np.arange(len(g))).ravel()
     ops, phases = group(cr), (g @ np.array(cr.twelfths)) % 12

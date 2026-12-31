@@ -22,10 +22,10 @@
  "a": "[8.5769e-7 +/- 2.55e-12]",
  "c_K": "[9.6386 +/- 2.40e-5]",
  "certificate_sha256": "24ffa56a9cd34006c9820b694c39253c4dbb1e1e67f14461cf66a720c73ec80f",
- "cpu_seconds": 286,
+ "cpu_seconds": 295,
  "peak_GB": 0.85,
  "program_sha256": {
-  "check.py": "9dbdf4eb1afd3ef1ec5eaef8bceb8c331126ca42b75d2e13eb683f57808e0477",
-  "core.py": "31e92c313603b1e85c821ac4242fc6ff80167d394afd0c64d9a2f4f32ff62645"
+  "check.py": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1",
+  "core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
  }
 }
