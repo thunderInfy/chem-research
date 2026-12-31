@@ -1,0 +1,17 @@
+started 2026-12-31T04:57:00Z
+ended 2026-12-31T07:25:05Z, exit 0
+The run was not interrupted. Its log did not exist before: it computed all 511 orbits and both kinetic tasks itself.
+key e118bba32bf4104477247adf83e123ba4425e48089272053b980d0e6676c8598
+The checker is the repaired one. The run was made at commit fa0b5cfbaf5f207b43d7ebfdcdc99ce3216d9040 of a work branch, with no changed file. A rebase
+changes the name of that commit, so the hashes count. All files below had these hashes when the run had ended.
+
+0c2a8555e5d99399a9112b5a08ff18c19cd52b929daa91c935379ac88e41982f  experiments/fcclower/certificates/helium-26.json
+1e0e881ff8b7eacc213fc57ec320a4f373a1f0096e97946e7072af94f255c9a3  experiments/fcclower/check.py
+e1487929033f94a08eecaab9b1458869550cf666ea1f3bee1039f9162ca97f11  experiments/rhfpsp/check.py
+cd754d4df9e85f29ca943a19a6fb46ec3a3496090923139468a2ebdd6e6c0666  experiments/rhfpsp/kpoint.py
+f215bc0999d57b543c18c355648fdb8d29487340d7164deed49c7b76f78f533d  experiments/rhfpsp/estimate.py
+3ee144b0d1c7112c95bff8b72871ac3949921b539c407a61bcc88b69df6d7e68  experiments/rhf3k/check.py
+a71802149674b37b00bae6733ff38a3d92f85e165291ab2ec6adf028470da268  experiments/rhf3/check.py
+89ef191a1b959d533dadb5144648fba9db643796e47fbfe0de1a149aec9201d3  experiments/band1/check.py
+005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0  src/chemcert/outward.py   (not part of the key)
+7435fe291f88642df1d332a4748c9c43eba210ab994f45323ffadbc4f7fb68f8  the log, not in git

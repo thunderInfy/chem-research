@@ -122,7 +122,12 @@ The slack is 1 − (left side)/P₀ in (S). It is a float, printed for us to rea
 
 The checker printed −1.4058228752, which it had already rounded down. **−1.40582288 Ry** is 1.08 µRy below the reference −1.4058218, and the target was −1.4058238. **Target met.** L is not above −1.405821, the value that would have meant an error.
 
-Record: [`experiments/fcclower/runs`](../experiments/fcclower/runs/README.md), with the output, the hashes and a table of all 511 orbits. The certificate and the program files that ran are the committed ones, by their hashes.
+**Two runs, the same certificate, the same L.** Record: [`experiments/fcclower/runs`](../experiments/fcclower/runs/README.md), with the output, the hashes and a table of all 511 orbits for each.
+
+- *The first run* used the checker before the repairs of section 9. It took 8 results from the log of our own pilot: the 6 orbits of section 6 and the two pairs (a, b). So its output has 505 progress lines for 511 orbits. Today's checker would say UNKNOWN there.
+- *The fresh run* used the repaired checker and started with no log. It computed all 511 orbits and both pairs itself and printed −1.4058228752 again. This is the run behind the word certified. All 511 rows of the two tables have the same l, Λ (15 decimals) and slacks (6 decimals). That is what one expects from the same code on the same machine; it is no independent check.
+
+The tables below are those of the first run and hold for both.
 
 **The terms of L**
 
@@ -159,7 +164,7 @@ The density mismatch on the grid is |rho~ − rho| ≤ 1.05e-5, so step 2 costs 
 The smallest of all is 0.0302, at orbit 496. It is small by choice: a larger η makes A_f smaller, so η is 0.99 times the largest one that the float search allowed at its tightest orbit. At 20 of the 511 orbits the slack is below 0.05. The condition of step 3, with the common mu, is far from failing.
 The tightest orbit of the search was 482, with slack 0.0348 here. The search compared the largest η of each orbit, with shorter vectors, and not the slack at one η.
 
-**Cost.** 1.43 CPU h with the pilot, of the 3 allowed; 9.60 s per orbit. Peak memory 2.47 GB in the two kinetic tasks, 0.40 GB in the rest.
+**Cost.** First run: 1.43 CPU h with the pilot, of the 3 allowed; 9.60 s per orbit. Peak memory 2.47 GB in the two kinetic tasks, 0.40 GB in the rest. Fresh run: 1.44 CPU h, 9.71 s per orbit, peak memory 2.47 GB.
 
 **Recomputed [tested].** [`tests/test_fcclower_run.py`](../tests/test_fcclower_run.py) computes ½D, 2A_f, 2τ and L again in floats, without code of the checker, from the certificate and the table of the levels. It cannot see whether a level l is right.
 
@@ -177,7 +182,7 @@ The interval certified before, −1.40586310 to −1.40535577, is 39 times wider
 
 - *The model.* Reduced Hartree-Fock without exchange and correlation, a pseudopotential fitted for LDA, fixed nuclei, one density. The ion-ion energy and the G → 0 constant are left out. It is not the energy of solid helium.
 - *The states.* Those with the period of the lattice. We do not prove that no state with a larger period is lower. The head of `check.py` said "over all states of the infinite crystal", which was too strong; it is corrected.
-- *The log is trusted.* The final sum takes the levels from the log, and that the conditions were accepted. Its checksums find damage, not forgery. It is larger than 20 MB and not in the repository; the command in the record makes it again in about 1.4 CPU h.
+- *The record is not a proof.* The bound rests on a run that computed every result itself, and a reader of the repository sees only its output and a table. The log is larger than 20 MB and not in the repository; its checksums find damage, not forgery. Who does not trust the record runs the command in it, about 1.4 CPU h.
 - *The software.* Python, numpy's integers, python-flint and FLINT, and the machine.
 
 ## 9. A reading by a second model, and the repairs
@@ -205,6 +210,8 @@ On 31 December 2026 a language model of another family (OpenAI gpt-6.3-astra, ef
 | "All states of the infinite crystal" was too strong | states with the period of the lattice, also in the head of `check.py` |
 
 The repairs change what is said about a bound and which results are accepted, not how the bound is computed.
+
+A run with the repaired checker and an empty log gave the same L, −1.4058228752 (section 7).
 
 **What it could not check.** It had no python-flint and no numpy, so it did not run the checker. It did not have `rhf-block-kpoint.md`, nor `rhf3k/check.py`, `rhf3/check.py` and `band1/check.py`, from which the checker takes its exact arithmetic on input; it assumed that they do what their names say. The log does not hold the trial vectors or the factorisations, so it could not check from the log that a level is right; it solved one orbit of 511 itself, in floats. It did not check where the pseudopotential comes from, nor the reference energy.
 
