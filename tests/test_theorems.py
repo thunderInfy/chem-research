@@ -101,6 +101,12 @@ def recorded():
     return {tag: tuple(None if x is None else Fr(x) for x in pair) for tag, pair in ends.items()}
 
 
+def explicit():
+    """The exact upper bounds by explicit states, of which (T7c) and (T8b) are the roundings."""
+    return {tag: Fr(one(r"(?m)exactly:? +(-\d+/\d+)", text(f"experiments/explicit/runs/{run}/output.txt")))
+            for tag, run in (("T7c", "fcc-14"), ("T8b", "hcp-21-21-13"))}
+
+
 def unit(tag):
     special = {"T3": "bohr", "T9c": "µRy per atom"}
     return special.get(tag, "Ry" if tag >= "T7" else "Ha")
@@ -131,14 +137,17 @@ def test_a_changed_digit_is_noticed(tag):
 
 
 def test_the_ends_fit_together():
-    """What the note derives from other lines of it, from the decimals alone."""
+    """What the note derives from other lines of it; (T9c) from the exact ends, as the note says."""
     end = recorded()
     assert end["T2"][0] == -1 - end["T1"][1]
     assert end["T6b"] == (end["T6a"][0] - end["T4a"][1], end["T6a"][1] - end["T4a"][0])
     assert end["T7a"][0] < end["T7b"][0] < end["T7c"][1] < end["T7a"][1] and end["T8a"][0] < end["T8b"][1] < end["T8a"][1]
-    least = 10**6 * (end["T7b"][0] + end["T9a"][0] - end["T8b"][1] / 2 - end["T9b"][1])
-    most = 10**6 * (end["T7c"][1] + end["T9a"][1] - end["T8a"][0] / 2 - end["T9b"][0])
-    assert abs(least - end["T9c"][0]) < Fr("0.006") and abs(most - end["T9c"][1]) < Fr("0.016")  # decide.py takes the exact ends
+    fcc, hcp = explicit()["T7c"], explicit()["T8b"]
+    assert (outward(fcc, fcc, 8)[1], outward(hcp, hcp, 8)[1]) == (end["T7c"][1], end["T8b"][1])
+    lowest = Fr(json.loads(text("src/chemcert/crystals/helium-hcp.json"))["interval"]["lower"])
+    least = 10**6 * (end["T7b"][0] + end["T9a"][0] - hcp / 2 - end["T9b"][1])
+    most = 10**6 * (fcc + end["T9a"][1] - lowest / 2 - end["T9b"][0])
+    assert (outward(least, least, 6)[0], outward(most, most, 6)[1]) == end["T9c"]
 
 
 def test_the_other_long_decimals_occur_in_a_record():
@@ -150,8 +159,8 @@ def test_the_other_long_decimals_occur_in_a_record():
     long = [plain(x) for x in re.findall(r"[−-]?\d+\.\d{7,}", prose)]
     assert len(long) > 5 and [x for x in long if Fr(x) not in known] == []
     fractions = [plain(x) for x in re.findall(r"−?\d{8,}/\d{8,}", NOTE)]
-    records = text("src/chemcert/crystals/helium-fcc.json") + text("src/chemcert/crystals/helium-hcp.json")
-    assert len(fractions) == 4 and all(f'"{x}"' in records for x in fractions)
+    records = {json.loads(text(f"src/chemcert/crystals/helium-{name}.json"))["interval"][end] for name in ("fcc", "hcp") for end in ("lower", "upper")}
+    assert len(fractions) == 6 and set(fractions) == records | {str(x) for x in explicit().values()}
 
 
 def test_what_the_note_names_exists():
