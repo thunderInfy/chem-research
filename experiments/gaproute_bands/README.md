@@ -38,8 +38,18 @@ on the three wedges, density on |G| ≤ 21, ν = 0.576, d = 9, K_p = 28.
 | potential, 2nτ | 1.4757e-12 | each end |
 | rounding (radius of B₀) | 2.8e-14 | each end |
 
-B₀ = −6.1466052529438, R = 6.6486e-8 Ry², q = 4.9404e-8, ε = 0.001804, μ = 0.06408, m̄ = 1.9704, δ = 0.13031. 2356 s of CPU, 2798 s on a machine shared with other
-jobs, 2.81 GB, one thread.
+B₀ = −6.1466052529438, R = 6.6486e-8 Ry², q = 4.94037527e-8, ε = 0.001804, μ = 0.06408, m̄ = 1.9704, δ = 0.13031. 2357 s of CPU on a machine shared with other
+jobs, 2.81 GB, one thread. The largest rounding error of a coefficient of v is 0.49943 units of 2⁻⁵⁶.
+
+The values in this section are midpoints rounded for display. They are not safe upper ends; those are the exact fractions `lower` and `upper` of the record.
+
+**The records were made again** after the repairs, without interruption and from empty state directories; no part was read back. The printed intervals did not change. The
+exact ends moved outwards, by at most 2.6e-20 Ry below and 1.6e-22 Ry above. The cause is that each part now goes through its stored form, which is a little wider, also in a run in one
+piece. With this step left out, the repaired program gives the old ends of hcp at ν = 0 and of the small case with projectors bit for bit. We did not repeat this
+for the large argon run, whose ends moved by 1.3e-20 and 1.1e-22.
+
+**q.** An independent program in floats gave q = 4.94019e-8. The difference from 4.94037527e-8 is real and not a matter of display. That program integrated with 13 × 10 × 8 Gauss points on a wedge,
+and this q needs 18 × 13 × 9 to be exact; with those points the floats give 4.94037527232e-8 as well.
 
 The float study expected R = 6.9e-8, q = 5.2e-8 and a width of 1.31e-6. The width is larger mainly because that estimate took 1.3 for m̄ and the program proves
 1.97; this makes the frame term 1.3e-7 larger.
@@ -66,7 +76,7 @@ The trial data of `../gaproute/certificates/hcp.xz`, n = 2, no projectors, the g
 | this program, ν = 1/40 | −2.81185848663319 | −2.81185843602331 | 5.0610e-8 |
 
 The differences at ν = 0 come from rounding: other Gauss points and another bound of the top eigenvalue. At ν = 1/40 the interval overlaps main's and
-contains it. It is 1.6e-10 wider, since m̄ is 0.590 and not 0.556, and R is 3.260e-9 and not 3.255e-9. About 590 s of CPU and 2.56 GB each.
+contains it. It is 1.6e-10 wider, since m̄ is 0.590 and not 0.556, and R is 3.260e-9 and not 3.255e-9. About 570 s of CPU and 2.56 GB each.
 
 ### A small case with projectors
 
@@ -97,7 +107,7 @@ Measured with a trial file of the fine shape (r = 130, degrees 12-8-6) but on th
 | one slice of the Gauss grid | 14.6 | 29.0 | 3 × 28, fine 3 × 40 |
 | sum | 2260 | 6040 | |
 
-The sum for the coarse shape is 2260 s and the whole coarse run took 2356 s; the rest is the search for the top eigenvalue and the density. For K = 21 the inner
+The sum for the coarse shape is 2260 s and the whole coarse run took 2357 s; the rest is the search for the top eigenvalue and the density. For K = 21 the inner
 products grow by about 39 597/29 363. So the estimate for the fine run is **1.8 CPU hours (say 1.7 to 2.3) and 3.4 GB measured at K = 19, about 4 GB at K = 21**.
 The float study had 2.9 h and 1.0 GB; the memory is larger because of the Taylor coefficients.
 
