@@ -7,14 +7,15 @@ and the float solution come from a blind run (see the note, section 1); the proo
 ## State
 
 31 December 2026. An earlier version of the checker could accept a certificate that breaks the symmetry it assumes ("The attack" below). It
-is repaired, and both checks were run again with the repaired programs. The table is from these runs. The ends of E are proved by `check.py`,
-rounding included, given what is listed under "What is still trusted"; d follows from the two records and the ion-ion balls by exact
-fractions. Electrons only, Ry per primitive cell:
+is repaired. Two refusals were added after a second test ("The second test" below), and both checks were run again with the programs as
+they are now. The table is from these runs; the exact ends are the same fractions as before the two refusals. The ends of E are proved by
+`check.py`, rounding included, given what is listed under "What is still trusted"; d follows from the two records and the ion-ion balls by
+exact fractions. Electrons only, Ry per primitive cell:
 
 | | interval | width per atom | CPU | memory |
 |---|---|---|---|---|
-| E(fcc) | −1.40582179996821 ≤ E ≤ −1.40582178656702 | 0.0134 µRy | 286 s | 0.85 GB |
-| E(hcp) | −2.81185848654409 ≤ E ≤ −2.81185843609208 | 0.0252 µRy | 593 s | 2.56 GB |
+| E(fcc) | −1.40582179996821 ≤ E ≤ −1.40582178656702 | 0.0134 µRy | 295 s | 0.85 GB |
+| E(hcp) | −2.81185848654409 ≤ E ≤ −2.81185843609208 | 0.0252 µRy | 604 s | 2.56 GB |
 | d = e(fcc) − e(hcp), with ions | 9.22706 ≤ d ≤ 9.26570 µRy per atom | 0.0386 µRy | seconds | |
 
 The intervals overlap those of T7b, T7c, T8a, T8b and T9c, and those of the blind run (floats: d in [9.2399, 9.2423]).
@@ -34,6 +35,7 @@ degrees. A larger frame narrows the intervals, for memory and time.
 | `certificates/{fcc,hcp}.xz` | no | the certificates: integers and dyadic floats |
 | `results/{fcc,hcp}.json` | output | records of check.py: exact ends, constants, hashes of certificate and programs, CPU time, memory |
 | `attack.md` | no | the report of the reader who attacked proof and checker, unchanged; it is about the programs before the repair |
+| `attack2.md` | no | the report of the second test, unchanged; it is about the repaired programs before the two refusals |
 
 **A record is trusted, not proved.** It holds the ends that a run of `check.py` printed, with the hashes of `check.py`, `core.py` and the
 certificate. `difference.py` and the tests refuse a record whose hashes or decimals do not fit. That finds an accident, for example a program
@@ -98,6 +100,11 @@ convolutions, the Gram matrices and the tail with other code, on small inputs. W
 Other floating-point linear algebra supplies guesses only, each verified afterwards in balls or integers: the Cholesky factors, X of Lemma 6, Z
 of the density, and, since the repair, the product 𝒰Z: its distance from the integers used is computed exactly.
 
+**Known limitation: some valid data is refused.** For hcp the program looks for the signs ("character") under which s keeps its symmetry, and
+takes the first of two that fits. If s is not zero, but is zero on every star with odd g₃, both fit; v needs the other one on some operations,
+and the file is refused with "s and v differ in symmetry". The report of the second test has an example, with s on one star. This refuses data that has the symmetry; it does
+not accept data without it. Our certificates are not of this kind, and we left the program as it is.
+
 Shared with the older route (T7 to T9): nothing in `core.py` or `check.py`. The definition of the functional is the same text, typed
 again. The tests use `experiments/onestate/evaluator.py`, and `difference.py` uses the ion-ion balls of the older route, so the overlap for d
 does not test the ion-ion energy.
@@ -144,6 +151,41 @@ same. The reason is a, the bound of ‖σ−s‖_h: the rounding error of 𝒰Z 
 `tests/test_gaproute.py` has cases for the repairs of the signs, the ranges, the file format, the density, the switches and the records. The
 change to `math.isqrt` has no case of its own: it changes no result.
 
-**Who has read what.** The proof (sections 1 to 5 of the note): once by us and once by that session. The old programs: `core.py` line
-by line and `check.py` once by us, and both by that session, which read them but could not run them. **The repaired programs have been read
-by nobody but their author.** No person outside the team has read any of it.
+## The second test
+
+A clean-room session with a model of another family than the one that wrote the programs got the repaired programs, both full certificates,
+the small ones and the notes, and could run them. Its report is `attack2.md`. It found no false interval.
+
+- It ran the command line 53 times: 10 files accepted, 42 refused, 1 crash without an interval. Each accepted interval contains the one in the
+  table above or is equal to it.
+- It ran both full certificates again and got the same decimals.
+- It violated each of (H1) to (H4) on purpose, with witnesses computed apart from the checker's decision. Each file was refused.
+- It wrote the potential and the Coulomb factors from definition (C) without our code. At the 12 reciprocal vectors compared, they differ from
+  those of `core.py` by at most 8.3e-40 Ry (V) and 3.4e-39 (Coulomb factor), in both crystals. The energy of one explicit trial state per
+  crystal, 2.753052025836023 Ry for fcc and 3.404627242736874 Ry for hcp, agrees to 3e-32 Ry with the potential and Coulomb factors of
+  `core.py` and the same density. With the density of the checker too, its value is above that energy by at most 2.5e-13 Ry.
+
+It did not compute the ground energies, and did not check the infinite-dimensional proofs, the tiling of the zone, the tail of the potential,
+the ion energies or d. It did not audit NumPy, BLAS or FLINT, and did not run the tests of this repository.
+
+| finding | what was done |
+|---|---|
+| an fcc file with nq = 1 has no nonzero vector of the potential and ended in a traceback | refused: "no nonzero vector of the potential: nq is too small" |
+| a file with two entries of one name was read with the last one | refused: "two entries of one name". One of the 10 accepted files was of this kind |
+| the choice of the signs refuses some data that has the symmetry | nothing changed; see the known limitation above |
+
+## Who has read what
+
+- *The proof* (sections 1 to 5 of the note): once by us and once by the session of the first attack.
+- *The programs before the repair:* `core.py` line by line and `check.py` once by us, and both by that session, which could not run them.
+- *The repaired programs:* two readings, both by the team that wrote them. One of us read what the repair changed in `core.py`, `check.py`,
+  `difference.py` and the tests, worked out by hand the integer bounds of the Gram sums, the shift of u and `residual_square`, and ran the
+  repaired checker on the false certificate: "NOT PROVED: s is too large", exit 1. Another read the three programs and the tests in full, but
+  not Theorem 10, its proof or the texts, and did not run the test suite. That reader's own tests: `residual_square` at the ends of its
+  range equals Python integers; the density sums agree in 20 accepted cases and are refused above the bound; a wrong s in one star was
+  refused 400 of 400 times, a wrong u 480 of 480. Neither found an error.
+- *The repaired programs, run:* the second test above, by a model.
+
+Both readings and the second test are of the programs before the two refusals (sha256 `31e92c31…` for `core.py`, `9dbdf4eb…` for `check.py`).
+The change since then is two conditions that refuse a file and alter no number; each has a test, and only their author has read them. No person
+outside the team has read the proof or the programs.
