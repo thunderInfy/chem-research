@@ -1,15 +1,17 @@
 # Two projector bounds for argon by the gap route
 
-*Status: the lemma and the two theorems are paper proofs, not yet read by a second reader. The numbers marked "proved" follow from them and are evaluated in ball arithmetic. The samples are floats and only test the bounds.*
+*Status: the lemmas and theorems are paper proofs. The numbers marked "proved" follow from them and are evaluated in ball arithmetic. The samples are floats and only test the bounds. A model of another family read an earlier version of this note without help from us ([reading](../experiments/gaproute_projectors/reading.md)). It found Theorems 1 and 2 and the numbers sound, some gaps, and one wrong sentence about K_p; these are corrected here, and section 6 says what it did not cover. Theorem 2' and Lemma 3 come from that reading. We derived them again and evaluated them in balls, but nobody has read this corrected text a second time.*
 
-Section 3 of [`gap-route-general.md`](gap-route-general.md) leaves two numbers open: the curvature C₂ of the nonlocal potential in Lemma 6', and the error e of its Taylor polynomials in Proposition 3. Both are bounded here for fcc argon: C₂ for every k, e for every k of the three wedges, and so for all k by symmetry.
+Section 3 of [`gap-route-general.md`](gap-route-general.md) needs two numbers: the curvature C₂ of the nonlocal potential in Lemma 6', and the error e of its Taylor polynomials in Proposition 3. Both are bounded here for fcc argon: C₂ for every k ∈ R³, e for every k of the three wedges of section 2.
+
+*From the wedges to all k.* On a symmetry image of a wedge the approximation is the rotated piece; on a face shared by several images, any one of them. Then e holds in the whole zone. For k outside the zone, k = k' + G₀ with k' in it, the rows are relabelled by G₀, so the sphere is |G + G₀| ≤ K_p. One fixed sphere about G = 0 would fail there: at k = −G with |G| > K_p, row G holds the s projectors at zero momentum and would be left out.
 
 | number | bound (proved) | largest sample (floats) | ratio |
 |---|---|---|---|
 | C₂, every k and every direction | 1.9124496 | 1.91244941 | 1.0000001 |
 | e at d = 8, \|G\| ≤ 27 | 5.83·10⁻¹⁰ Ry | 2.06·10⁻¹⁰ Ry | 2.8 |
 
-The smallest degree with 4ne < 10⁻⁸ Ry is **d = 8**, with the waves up to K_p = 27 bohr⁻¹.
+The smallest degree with 4ne < 10⁻⁸ Ry is **d = 8**. This is proved for the Taylor polynomials used here, about the middle of the edge OW: d = 8 passes, and Lemma 3 excludes d = 0 to 7 for every K_p. It says nothing about another centre or about other polynomials, a fitted one for example. Theorem 2 passes at d = 8 with the waves up to K_p = 27 bohr⁻¹, and Theorem 2' with those up to 25.
 
 ## 1. Setting
 
@@ -17,21 +19,23 @@ The model is reduced Hartree-Fock (definition (C) of [`theorems.md`](theorems.md
 
 - s: r₀ = 0.31738081, h₀ = 2·(10.24948699, −2.16984522; −2.16984522, 5.60251627); p: r₁ = 0.35161921, h₁ = 2·4.97880101 for each m. No h joins different l or m. h > 0, with ‖h‖ ≤ 22.22.
 
-Each projector is a real function on R³, a polynomial times a Gaussian: p_i(x) = c·Y_lm(x/|x|)|x|^{l+2(i−1)}e^{−|x|²/2r²}, with ∫p_i² = 1. Its column is P(k)_{G,i} = Ω^{−1/2}F_i(G+k), F_i(q) = ∫p_i(x)e^{−iq·x}dx. Up to a factor (−i)^l this is the usual formula in q; the factor cancels in PhP\*, as h joins equal l only.
+Each projector is a real function on R³, a polynomial times a Gaussian: p_i(x) = c·Y_lm(x/|x|)|x|^{l+2(i−1)}e^{−|x|²/2r²}, with c > 0 and ∫p_i² = 1. Its column is P(k)_{G,i} = Ω^{−1/2}F_i(G+k), F_i(q) = ∫p_i(x)e^{−iq·x}dx. Up to a factor (−i)^l this is the usual formula in q; the factor cancels in PhP\*, as h joins equal l only.
 
-For a polynomial times one of these Gaussians, f, write N(f)² = ∫|f|²e^{2α|x|²}dx with α = 1/(4r₁²). This is finite, since 2α < 1/r₁² < 1/r₀².
+*The signs matter.* c > 0 means that both s columns have a positive radial constant: they are positive multiples of e^{−|x|²/2r₀²} and |x|²e^{−|x|²/2r₀²}. ∫p_i² = 1 alone would leave the sign open. With the h listed above, changing the sign of one s column gives a different operator, the one with +2.16984522 off the diagonal of h₀. Its curvature bound is 2.4715 in place of 1.9124 (computed with the same program, in a test).
 
-**Lemma 1 (proved).** Let f, g be two such functions and f̂(G+k) their Fourier transforms, as above. For every k ∈ R³
+For a Schwartz function f write N(f)² = ∫|f|²e^{2α|x|²}dx with α = 1/(4r₁²), and f̂(q) = ∫f(x)e^{−iq·x}dx. N(f) is finite for a polynomial times one of these Gaussians, since 2α < 1/r₁² < 1/r₀², and it stays finite if f is multiplied by a function of at most polynomial growth.
+
+**Lemma 1 (proved).** Let f, g be Schwartz functions with N(f) and N(g) finite. For every k ∈ R³
 
 |Ω⁻¹Σ_G conj f̂(G+k) ĝ(G+k) − ⟨f,g⟩| ≤ σN(f)N(g), σ = Σ_{R≠0} e^{−α|R|²/2} ≤ 57t(1+t)/(1−t)³, t = e^{−αa²/4}.
 
-*Proof.* Poisson's formula turns the sum into Σ_R e^{iθ_R}∫conj f(x) g(x+R)dx with phases θ_R = ±k·R; R = 0 gives ⟨f,g⟩. For R ≠ 0, |x|² + |x+R|² ≥ |R|²/2. So the integral is at most e^{−α|R|²/2}∫|f|e^{α|x|²}|g(x+R)|e^{α|x+R|²}dx ≤ e^{−α|R|²/2}N(f)N(g). The vectors of the fcc lattice have |R|² = ja²/2, j = 1, 2, …. Their coordinates are integers times a/2, of size at most √(2j), so there are at most (2√(2j)+1)³ ≤ 57j² for each j. Finally Σj²t^j = t(1+t)/(1−t)³. ∎
+*Proof.* The correlation of f and g is a Schwartz function, so Poisson's formula applies. It turns the sum into Σ_R e^{iθ_R}∫conj f(x) g(x+R)dx with phases θ_R = ±k·R; R = 0 gives ⟨f,g⟩. For R ≠ 0, |x|² + |x+R|² ≥ |R|²/2. So the integral is at most e^{−α|R|²/2}∫|f|e^{α|x|²}|g(x+R)|e^{α|x+R|²}dx ≤ e^{−α|R|²/2}N(f)N(g). The vectors of the fcc lattice have |R|² = ja²/2, j = 1, 2, …. Their coordinates are integers times a/2, of size at most √(2j), so there are at most (2√(2j)+1)³ ≤ 57j² for each j. Finally Σj²t^j = t(1+t)/(1−t)³. ∎
 
-For argon **σ ≤ 4.23·10⁻²¹**. This is why no search over k is needed: the lattice sums do not depend on k, up to σ.
+For argon **σ ≤ 4.23·10⁻²¹**. This is why no search over k is needed: each lattice sum is within σN(f)N(g) of an integral that does not depend on k, and so within twice that of its value at any other k.
 
 ## 2. The curvature
 
-**Theorem 1 (proved).** For j = 0, 1, 2 let Z_j(k) have the columns Ω^{−1/2}(z^jp_i)^(G+k), and let 𝒢 be the set of real symmetric 15 × 15 matrices whose entries differ from the integrals ⟨z^jp_i, z^{j'}p_{i'}⟩ by at most σN(z^jp_i)N(z^{j'}p_{i'}). Let M be the matrix of blocks M₁₁ = 2h, M₀₂ = M₂₀ = −h, all others 0. If λ_max(LᵀML) ≤ C₂ with C₂ ≥ 0 for every LLᵀ in 𝒢, then d²/dt²⟨f,V_nl(k+tξ)f⟩ ≤ C₂|f|² for all k ∈ R³, all unit ξ and all f.
+**Theorem 1 (proved).** For j = 0, 1, 2 let Z_j(k) have the columns Ω^{−1/2}(z^jp_i)^(G+k), and let 𝒢 be the set of real symmetric 15 × 15 matrices whose entries differ from the integrals ⟨z^jp_i, z^{j'}p_{i'}⟩ by at most σN(z^jp_i)N(z^{j'}p_{i'}). Let M be the matrix of blocks M₁₁ = 2h, M₀₂ = M₂₀ = −h, all others 0. If λ_max(LᵀML) ≤ C₂ with C₂ ≥ 0 for every LLᵀ in 𝒢, then d²/dt²⟨f,V_nl(k+tξ)f⟩ ≤ C₂|f|² for all k ∈ R³, all unit ξ and all f ∈ ℓ².
 
 *Proof.* Rotate the axes so that ξ is the z axis. V_nl keeps its form, because Σ_m is invariant ([symmetry](gap-route-general.md#3-nonlocal-potential)); the lattice is rotated too, but Lemma 1 used only the lengths |R|. A derivative along ξ multiplies p_i(x) by −iz. So P' = −iZ₁, P'' = −Z₂, and
 
@@ -41,9 +45,15 @@ The eigenvalues of ZMZ\* other than 0 are those of LᵀML with LLᵀ = Z\*Z. By 
 
 *Evaluation.* The integrals are products of Γ functions. A ball Cholesky factorisation gives L for all of 𝒢 at once, and a second one proves that C₂ − LᵀML is positive definite; this also shows that LLᵀ is positive definite. The result is **C₂ = 1.9124496**.
 
-*Compared with norms.* The formula ‖h‖(2‖P''‖‖P‖ + 2‖P'‖²) gives 22.41 with proved norms (‖P‖ ≤ 1.333, ‖P'‖ ≤ 0.4308, ‖P''‖ ≤ 0.2396). That is 11.7 times the value above: it loses the sign of the terms with P'' and gives every column the largest h.
+*Compared with norms.* The formula ‖h‖(2‖P''‖‖P‖ + 2‖P'‖²) gives 22.41 with proved norms (‖P‖ ≤ 1.333, ‖P'‖ ≤ 0.4307, ‖P''‖ ≤ 0.2395). That is 11.7 times the value above: it loses the sign of the terms with P'' and gives every column the largest h.
 
-*Mesh.* C₂ does not depend on the mesh. With m³ Kuhn cells per wedge, the loss in Lemma 6' is (1+C₂/2)L (proved; L = ⅜ max_S|Σ_S E|²/m² as in [`gap-route.md`](gap-route.md#5-the-gap-at-every-k)):
+*Wedges.* In units of u = 2π/a the reciprocal vectors are the integer triples of equal parity. Up to signs and permutations of the coordinates a point of the zone has x ≥ y ≥ z ≥ 0, x ≤ 1 and x + y + z ≤ 3/2; the other reciprocal vectors have length √8 or more, and their planes lie outside. The corners of this region are
+
+O = (0,0,0), X = (1,0,0), W = (1,½,0), K = (¾,¾,0), L = (½,½,½), U = (1,¼,¼).
+
+A ray from O leaves it through the triangle XUW (x = 1) or the quadrilateral LKWU (x + y + z = 3/2). Cut the quadrilateral along LW and join the three triangles to O: this gives the wedges OLKW, OLUW and OXUW, which fill the region and have disjoint interiors. The corner farthest from O is W, so the largest |k| in the zone is k_max = (√5/2)u ≤ 0.6997 bohr⁻¹. All six corners lie at the same distance (√5/4)u from W/2.
+
+*Mesh.* C₂ does not depend on the mesh. Each wedge is cut into m³ Kuhn cells. Write E₁, E₂, E₃ for the edge vectors of a wedge along the path through its corners in the order of its name, from O to W. The difference of two vertices of a cell is ±Σ_S E/m for a subset S of the three. The largest |Σ_S E|² is (5/4)u² in all three wedges, reached by the whole sum, which is OW, so L = (15/32)u²/m². The mesh points are 3·C(m+3,3) − 2·C(m+2,2), as the faces OLW and OUW are shared. With these cells the loss in Lemma 6' is (1+C₂/2)L (proved; L = ⅜ max_S|Σ_S E|²/m² is that of [`gap-route.md`](gap-route.md#5-the-gap-at-every-k)):
 
 | m | cells | points | L, Ry | loss, Ry |
 |---|---|---|---|---|
@@ -56,21 +66,21 @@ The eigenvalues of ZMZ\* other than 0 are those of LᵀML with LLᵀ = Z\*Z. By 
 
 ## 3. The Taylor polynomials
 
-Fix a wedge and a point k₀, and put κ = k − k₀. P̃(k) is the Taylor polynomial of P in κ of total degree d for |G| ≤ K_p, and 0 beyond. Let ρ = max|κ| over the wedge and D = P − P̃. As k₀ we take the centroid or the midpoint of an edge, whichever gives the smaller ρ; **ρ ≤ 0.3500 bohr⁻¹** in all three wedges.
+Fix a wedge and a point k₀, and put κ = k − k₀. P̃(k) is the Taylor polynomial of P in κ of total degree d for |G| ≤ K_p, and 0 beyond. Let ρ = max|κ| over the wedge and D = P − P̃. We take k₀ = W/2, the middle of the edge OW, in all three wedges. All corners are then at the distance ρ = (√5/4)u, **ρ ≤ 0.3499 bohr⁻¹**, and no centre does better, because every wedge contains OW, of length 2ρ.
 
 **Theorem 2 (proved).** Let A be the largest eigenvalue, over l = 0 and l = 1, of h_l^{1/2}(S_l + σS_l^α)h_l^{1/2}, where S_l has the entries (ρ^{d+1}/(d+1)!)²∫z^{2d+2}p_ip_j dx, taken with m = z for l = 1, and S_l^α has the weight e^{2α|x|²} in the integral. Let B be the number of Lemma 2 below. Then for every k of the wedge, with δ² = A + B,
 
 ‖D(k)h^{1/2}‖ ≤ δ and ‖V_nl(k) − Ṽ(k)‖ ≤ e = δ(2‖Ph^{1/2}‖ + δ).
 
-*Proof.* D = D₁ + D₂, the rows |G| ≤ K_p and the rest. They have orthogonal ranges, so ‖Dh^{1/2}‖² ≤ ‖D₁h^{1/2}‖² + ‖D₂h^{1/2}‖².
+*Proof.* Here h > 0 is used. D = D₁ + D₂, the rows |G| ≤ K_p and the rest. They have orthogonal ranges, so ‖Dh^{1/2}‖² ≤ ‖D₁h^{1/2}‖² + ‖D₂h^{1/2}‖².
 
-*D₁.* F_i(G+k₀+κ) is the integral of p_ie^{−i(G+k₀)·x}e^{−iκ·x}, and its terms of degree ≤ d in κ come from T_d(−iκ·x), the exponential series up to degree d. So the entries of column i of D₁ are Ω^{−1/2}f̂_i(G+k₀) with f_i(x) = ρ_d(κ·x)p_i(x), ρ_d(y) = e^{−iy} − T_d(−iy), and |ρ_d(y)| ≤ |y|^{d+1}/(d+1)!. Leaving out rows does not increase a norm, so take all G. For a vector c, Lemma 1 at the point k₀ with f = g = ρ_d(κ·x)Σc_ip_i gives |D₁c|² ≤ ‖f‖² + σN(f)². (f is not a polynomial times a Gaussian, but the proof of Lemma 1 uses only the decay.) Both terms grow if |ρ_d(κ·x)| is replaced by its bound. Rotate κ to the z axis; then |D₁c|² ≤ c\*(S+σS^α)c, with S and S^α over all five columns. These have no entries between different l or m: z^{2d+2} and the weights are even in x, y and z, and s·p_m and p_m·p_{m'} are odd in some coordinate. Among the p columns m = z has the largest integral, since ∫x²z^{2q}w ≤ ∫z^{2q+2}w for a radial weight w (Hölder). Put c = h^{1/2}c'.
+*D₁.* F_i(G+k₀+κ) is the integral of p_ie^{−i(G+k₀)·x}e^{−iκ·x}, and its terms of degree ≤ d in κ come from T_d(−iκ·x), the exponential series up to degree d. So the entries of column i of D₁ are Ω^{−1/2}f̂_i(G+k₀) with f_i(x) = ρ_d(κ·x)p_i(x), ρ_d(y) = e^{−iy} − T_d(−iy), and |ρ_d(y)| ≤ |y|^{d+1}/(d+1)!. Leaving out rows does not increase a norm, so take all G. For a vector c, apply Lemma 1 at the point k₀ to one function, the whole linear combination f = g = ρ_d(κ·x)Σc_ip_i, which is a Schwartz function with finite N. This gives |D₁c|² ≤ ‖f‖² + σN(f)². Both terms grow if |ρ_d(κ·x)| is replaced by its bound. Rotate κ to the z axis; then |D₁c|² ≤ c\*(S+σS^α)c, with S and S^α over all five columns. These have no entries between different l or m: z^{2d+2} and the weights are even in x, y and z, and s·p_m and p_m·p_{m'} are odd in some coordinate. (This separation into blocks holds for the integrals. The matrix D₁\*D₁ itself has entries between the blocks.) Among the p columns m = z has the largest integral, since ∫x²z^{2q}w ≤ ∫z^{2q+2}w for a radial weight w (Hölder). Put c = h^{1/2}c'.
 
 *D₂* is Lemma 2. Last, V_nl − Ṽ = DhP\* + PhD\* − DhD\* and h ≥ 0. ∎
 
 ‖Ph^{1/2}‖ comes from the same formula with the factor 1 in place of z^{d+1}ρ^{d+1}/(d+1)!: **‖Ph^{1/2}‖ ≤ 4.579**. The largest eigenvalue of the 2 × 2 matrix comes from trace and determinant of S₀h₀. ‖P − P̃‖ ≤ e_P has the same proof without h.
 
-**Lemma 2, the Gaussian tail (proved).** Let k_max = 2π√5/(2a) be the largest |k| in the zone, y₀ = (K_p − k_max)², b = 3/(2y₀), and x₀ = r₀²y₀. Suppose K_p > k_max, x₀ > 3, 2r₀²/(x₀−3) < r₀² − b and 1/y₀ < r₁² − b. Then for every k of the zone the rows |G| > K_p of Ph^{1/2} have norm² at most
+**Lemma 2, the Gaussian tail (proved).** With k_max from section 2 let y₀ = (K_p − k_max)², b = 3/(2y₀), and x₀ = r₀²y₀. Suppose K_p > k_max, x₀ > 3, 2r₀²/(x₀−3) < r₀² − b and 1/y₀ < r₁² − b. Then for every k of the zone the rows |G| > K_p of Ph^{1/2} have norm² at most
 
 B = (‖h₀‖Φ₀(y₀) + ‖h₁‖Φ₁(y₀))·e^{by₀}·(π/b)^{3/2}(1+τ)/(2π)³, τ = 57t(1+t)/(1−t)³, t = e^{−a²/(8b)},
 
@@ -86,18 +96,42 @@ B = (‖h₀‖Φ₀(y₀) + ‖h₁‖Φ₁(y₀))·e^{by₀}·(π/b)^{3/2}(1+�
 | e_P | 4.3e-6 | 2.3e-7 | 1.1e-8 | 4.8e-10 | 2.1e-11 | 8.1e-13 | 3.1e-14 | 3.9e-17 |
 | 4ne, Ry | 2.0e-3 | 1.1e-4 | 5.0e-6 | 2.3e-7 | **9.3e-9** | 3.8e-10 | 1.5e-11 | 1.8e-14 |
 
-The sphere K_p (proved): √B is 1.5·10⁻⁵ at K_p = 20, 5.3·10⁻⁹ at 24, 5.4·10⁻¹¹ at 26 and 3.5·10⁻¹³ at 28. Among whole K_p, 4ne < 10⁻⁸ Ry needs:
+**The sphere K_p with Theorem 2 (proved).** √B is 1.5·10⁻⁵ at K_p = 20, 5.3·10⁻⁹ at 24, 5.4·10⁻¹¹ at 26 and 3.5·10⁻¹³ at 28. B decreases with K_p. The smallest whole K_p at which Theorem 2, with B as in Lemma 2, gives 4ne < 10⁻⁸ Ry:
 
 | d | K_p | waves | 4ne, Ry |
 |---|---|---|---|
 | 8 | 27 | 84 283 | 9.4e-9 |
 | 9 or 10 | 26 | 75 089 | 7.8e-9 |
 
-With d = 9 and K_p = 28 (93 729 waves) it is 3.8·10⁻¹⁰ Ry.
+With d = 9 and K_p = 28 (93 729 waves) it is 3.8·10⁻¹⁰ Ry. These are the needs of this tail formula, not of a checker. An earlier version of this note said that a checker needs K_p = 26 to 28; that was wrong, as Theorem 2' shows.
 
-**On the float value 2.1·10⁻¹⁰ in the general note.** It is the Taylor part at d = 8. The sphere there was K_p = 23.6, and the tail was left out on both sides and printed apart. With the tail, a sample at that sphere gives e ≥ 7.5·10⁻¹⁰ and 4ne ≥ 1.2·10⁻⁸ (floats); our bound there is e ≤ 1.2·10⁻⁷. A checker therefore needs K_p = 26 to 28, 1.3 to 1.7 times the waves of 23.6 (75 089 to 93 729 against 56 233).
+**Theorem 2' (proved).** Let H(y) = Ω⁻¹(‖h₀‖Φ₀(y) + ‖h₁‖Φ₁(y)), let c_n be the number of G with |G|² = nu², and let K_p < 32 be such that r₁²(K_p−k_max)² > 1. Put
 
-**Not covered.** A checker has rounded coefficients in P̃. The norm of that rounding must be added to δ.
+T = B(32) + ½Σ c_n[H((√n·u − k_max)²) + H(nu²)], summed over K_p < √n·u ≤ 32,
+
+with B(32) from Lemma 2. Let A be as in Theorem 2, P\* ≥ ‖Ph^{1/2}‖ for all k, and a\* = √A(2P\* + √A). Then for every k of the wedge
+
+‖V_nl(k) − Ṽ(k)‖ ≤ ½(a\* + T + √((a\*−T)² + 4P\*²T)).
+
+*Proof.* As in Lemma 2 the omitted rows of Ph^{1/2} have norm² at most Σ_{|G|>K_p}H(|G+k|²). H decreases on the range used: (3−x)²e^{−x} + (15/4)e^{−x} decreases for every x, and xe^{−x} for x > 1. Take G and −G together. Both |G±k| are at least |G| − k_max, and one of them is at least |G|, because |G+k|² + |G−k|² ≥ 2|G|². So the pair adds at most H((|G|−k_max)²) + H(|G|²), and half of this for each G of a shell. The rows beyond 32 add at most B(32). Hence the norm² is at most T. Now write P₁, P₂ for the kept and the omitted rows of P, and D₁ for the kept rows of D. V_nl − Ṽ has the kept block D₁hP₁\* + P₁hD₁\* − D₁hD₁\*, of norm at most a\*; the omitted block P₂hP₂\*, of norm at most T; and between them P₁hP₂\*, of norm at most P\*√T. The norm of the whole is at most that of the 2 × 2 matrix of these three numbers, which is the right-hand side. ∎
+
+At K_p = 25 (66 923 waves) this gives 4ne ≤ 9.98·10⁻⁹ Ry for d = 8 and 2.8·10⁻⁹ Ry for d = 9 (proved). At K_p = 24 and d = 8 this formula does not pass either. That is again a statement about a formula; the smallest possible K_p is not determined here.
+
+**Lemma 3, degrees 0 to 7 (proved).** Take k₀ = W/2 and d ≤ 7. Then 4n‖V_nl(0) − Ṽ(0)‖ > 10⁻⁸ Ry for every K_p.
+
+*Proof.* k = 0 lies in every wedge. Restrict V_nl(0) − Ṽ(0) to the waves G = u(i,j,l) with N = i² + j² + l² ≤ 64, and there to the vectors that are odd under l → −l. A restriction does not increase the norm. The segment from W/2 to 0 has z = 0, so on it the columns s, p_x and p_y are even in l and drop out; p_z stays. Let g = r₁²u² and C = 2gh₁(2√π r₁)³/Ω. The column p_z gives C·ffᵀ with f_G = l·e^{−gN/2}.
+
+If K_p ≥ 8u, all these rows are kept, and the restriction is C(ffᵀ − vvᵀ), where v_G is the Taylor polynomial of degree d, at t = 1, of l·exp(−g|(i,j,l) + (1−t)(½,¼,0)|²/2) in t about t = 0. This matrix has at most two eigenvalues other than 0, with product −C²((f·f)(v·v) − (f·v)²), so its norm is at least C√((f·f)(v·v) − (f·v)²). In balls, 4n times this is at least
+
+| d | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| lower bound, Ry | 8.1 | 0.36 | 0.045 | 2.1e-3 | 1.3e-4 | 6.0e-6 | 2.8e-7 | **1.2e-8** |
+
+If K_p < 8u, the row (0,0,8) is left out. The diagonal entry of V_nl(0) − Ṽ(0) there is that of V_nl(0), at least 64Ce^{−64g}, and 4n times this is at least 0.34 Ry. ∎
+
+**On the float value 2.1·10⁻¹⁰ in the general note.** It is the Taylor part at d = 8. The sphere there was K_p = 23.6, and the tail was left out on both sides and printed apart. With the tail, a sample at that sphere gives e ≥ 7.5·10⁻¹⁰ and 4ne ≥ 1.2·10⁻⁸ (floats); the bound of Theorem 2 there is e ≤ 1.2·10⁻⁷. So 23.6 is too small at d = 8 (from a sample in floats, not proved). A checker needs more waves than the 56 233 of 23.6: 1.2 times as many at K_p = 25, 1.7 times at the recommended 28.
+
+**Rounding, not covered.** A checker has rounded coefficients in P̃. Add a bound of ‖(P̃_rounded − P̃)h^{1/2}‖, uniform in k, to δ, and compute e = δ(2‖Ph^{1/2}‖ + δ) again. A bound of ‖P̃_rounded − P̃‖ without h must be multiplied by √‖h‖ before it is added. At d = 8 and K_p = 25 there is room for about 2·10⁻¹³ in this term, at d = 9 and K_p = 28 for about 6·10⁻¹¹ (estimated).
 
 ## 4. Tests
 
@@ -110,13 +144,20 @@ With d = 9 and K_p = 28 (93 729 waves) it is 3.8·10⁻¹⁰ Ry.
 |---|---|---|---|---|---|---|---|---|---|
 | bound / largest sample | 2.8 | 2.8 | 2.8 | 2.9 | 2.9 | 2.8 | 152 | 138 | 123 |
 
-The Taylor part loses a factor below 3. The tail loses 120 to 150, because it takes a trace and replaces a sum by an integral over all space; two units more in K_p pay for it.
+These ratios belong to these samples and are not bounds. In them the Taylor part loses a factor below 3 and the tail 120 to 150. Other corners give other numbers: with its own program the reader found 139 at W for (8, 23.6), and 112 at W for (12, 20). Lemma 2 takes a trace, moves every row to the smallest radius and sums the images; how much each step loses was not measured. Two units more in K_p reduce √B by a factor of 41 to 153 between K_p = 20 and 28; that is read off the values in `record.json`.
 
-**Errors on purpose**, each found by comparing with the samples: the sign of the P'hP'\* term (the bound falls below a sample); the sign of the P'' terms (it gives a larger number, so it is not a false bound, but the ratio shows it); the tail left out; the polynomial of degree 7 against the bound for 8.
+**Errors on purpose**, each found by comparing with the samples: the sign of the P'hP'\* term (the bound falls below a sample); the sign of the P'' terms (it gives a larger number, so it is not a false bound, but the ratio shows it); the tail left out; the polynomial of degree 7 against the bound for 8; the sign of one s column (section 1), which moves C₂ to 2.4715.
 
 ## 5. Decision
 
-The general note says that a proved C₂ above ten times the float value would change our mind. **The ratio is 1.0000001**, so it does not. The mesh of the estimate stays as it was: 18 points at m = 2 cost 0.090 Ry of the gap of 0.263 Ry (the gap is a float). The formula with three norms would have given a ratio of 11.7, above the threshold, so the checker should use Theorem 1. For e, d = 8 is enough for 4ne < 10⁻⁸ Ry, with K_p = 27 in place of 23.6; we recommend d = 9 and K_p = 28, which brings 4ne to 3.8·10⁻¹⁰ Ry, far below the estimated width of 2·10⁻⁸ Ry. The larger sphere adds rows to P̃, not columns or Gauss points, and we estimate that it changes little in the 5 CPU h; this was not measured. So neither bound stands against building the argon checker, and we recommend to build it. Two things stay open: a second reading of these proofs, and the other conditions named in the general note (a converged density, r, and the measured cost of the projectors).
+The general note says that a proved C₂ above ten times the float value would change our mind. **The ratio is 1.0000001**, so it does not. The mesh of the estimate stays as it was: 18 points at m = 2 cost 0.090 Ry of the gap of 0.263 Ry (the gap is a float). The formula with three norms would have given a ratio of 11.7, above the threshold, so the checker should use Theorem 1. For e, d = 8 is enough for 4ne < 10⁻⁸ Ry, with K_p = 27 by Theorem 2 or 25 by Theorem 2'. We recommend d = 9 and K_p = 28 for the margin: 4ne is then below 3.8·10⁻¹⁰ Ry, far below the estimated width of 2·10⁻⁸ Ry, by the simpler formula and with room for rounding. The larger sphere adds rows to P̃, not columns or Gauss points. The higher degree can add Gauss points: for the degrees 10-8-6 of the general note, m + 2d + 2 points in the last coordinate go from 24 to 26, and the other two coordinates stay, so there are 8 % more. We estimate that both change little in the 5 CPU h; this was not measured. So neither bound stands against building the argon checker, and we recommend to build it. What stays open are the other conditions named in the general note: a converged density, r, and the measured cost of the projectors. The two bounds do not prove a gap for argon; that takes the vertex tests of Lemma 7.
+
+## 6. The reading
+
+On 31 December 2026 a session of gpt-6.3-astra (effort high) in a clean room read this note, the general note and `bounds.py`, as they were before the corrections. Its report is kept unchanged as [`reading.md`](../experiments/gaproute_projectors/reading.md); the [README](../experiments/gaproute_projectors/README.md#the-reading) lists each finding and what was done.
+
+- *What it did:* checked every proof; computed curvature and error directly in long double from the formulas in q; proved C₂ = 1.9124496 and the error tables again with its own interval arithmetic in integers; tried 216 combinations of changed parameters and found no violation.
+- *What it did not cover:* it read `bounds.py` and did not run it, as python-flint was not installed there. It did not run `samples.py` or repeat its random points. It did not check where the parameters come from, nor anything about the density, the cost, or a gap of argon. It has not seen the present text.
 
 ## Sources
 

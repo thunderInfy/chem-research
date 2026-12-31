@@ -1,9 +1,12 @@
 """The two projector bounds for argon (experiments/gaproute_projectors): above direct samples and close to them, and errors made on purpose.
 
 samples.py has the projectors as functions of G + k and knows nothing of the proof; bounds.py has them as functions of x."""
+import hashlib
 import importlib.util
 import json
+import math
 import sys
+from fractions import Fraction as Fr
 from pathlib import Path
 
 import numpy as np
@@ -107,11 +110,90 @@ def test_the_smallest_degree():
     assert not b.small_enough(7, 40) and b.small_enough(8, 27) and not b.small_enough(8, 26)
 
 
+def at_the_origin(d, K, reach):
+    """The sampled error at k = 0 with the Taylor centre W / 2."""
+    return s.difference(s.lattice(reach), np.array([.5, .25, 0], s.LD) * s.S, np.zeros(3, s.LD), d, K)
+
+
+def test_degrees_0_to_7_are_excluded_whatever_the_sphere_is():
+    assert [d for d in range(10) if b.excluded(d)] == list(range(8))
+    assert all(b.centre(w)[0] == (Fr(1, 2), Fr(1, 4), 0) for w in b.WEDGES)
+    for d in (3, 7):                                                              # 5.1 > 8 (2 pi / a) keeps every wave of the compression
+        for K, reach in ((5.1, 9.0), (18, 18.0)):
+            assert float(b.lower(d)[0]) <= at_the_origin(d, K, reach)
+        assert at_the_origin(d, 18, 18.0) < 10 * float(b.lower(d)[0])                 # the compression keeps a good part of it
+    assert float(b.lower(7)[1]) <= at_the_origin(7, 4.9, 9.0)                     # 4.9 < 8 (2 pi / a) leaves (0, 0, 8) out
+
+
+def test_the_compression_is_that_of_the_sampled_projectors():
+    """The two vectors of Lemma 3 are the p_z column at k = 0 and its Taylor polynomial, on the waves |G| <= 8 (2 pi / a)."""
+    G, middle = s.lattice(5.02), np.array([.5, .25, 0], s.LD) * s.S
+    for d in (2, 7):
+        f, v = (x[:, 4] * np.sqrt(s.H[4, 4]) for x in (s.projectors(G), s.polynomial(G, middle, np.zeros(3, s.LD), d, 9.0)))
+        a, c = f - v, f + v                                                        # (f.f)(v.v) - (f.v)^2 without cancellation
+        assert abs(float(np.sqrt((a @ a) * (c @ c) - (a @ c)**2) / 2) / float(b.lower(d)[0]) - 1) < 1e-5
+
+
+def test_shells_one_by_one_are_above_the_rows_and_below_the_integral():
+    G = s.lattice(26.0)
+    outside = (G * G).sum(1) > 400
+    for k in [np.array(x, s.LD) * s.S for x in s.CORNERS["OLKW"]]:
+        P = s.projectors(G[outside] + k)
+        assert np.trace(P.T @ P @ s.H) <= float(b.shell_tail(20)) < float(b.tail(20)) / 50
+
+
+@pytest.mark.parametrize("d, K, reach, most", [(8, 25, 28.0, 5), (12, 20, 24.0, 20)])
+def test_the_second_bound_is_above_the_samples_and_below_the_first(d, K, reach, most):
+    sample, bound = corner_sample(d, K, reach), float(b.split("OLKW", d, K))
+    assert sample <= bound <= most * sample and bound < float(b.error("OLKW", d, K)["e"])
+
+
+def test_degree_8_passes_at_25_only_with_the_second_bound():
+    target = b.ball(Fr(1, 10**8))
+    assert all(16 * b.split(w, 8, 25) < target for w in b.WEDGES) and not b.small_enough(8, 25)
+    assert not 16 * b.split("OLKW", 8, 24) < target
+
+
 def test_a_sphere_too_small_for_the_proof_is_refused():
+    for bound in (b.tail, b.shell_tail):
+        for reach in (.5, 1, 5):
+            with pytest.raises(b.Bad):
+                bound(reach)
+
+
+# --- the wedges and the mesh ---
+
+def test_wedges_fill_the_irreducible_part_and_their_corners_are_in_it():
+    def volume(t):
+        (a, d, g), (c, e, h), (f, i, j) = ([x - y for x, y in zip(k, t[0])] for k in t[1:])
+        return abs(a * (e * j - h * i) - d * (c * j - h * f) + g * (c * i - e * f)) / 6
+    assert sum(volume(t) for t in b.WEDGES.values()) == Fr(4, 48)                 # the zone has the volume 4, the group 48 elements
+    assert all(1 >= x >= y >= z >= 0 and x + y + z <= Fr(3, 2) for t in b.WEDGES.values() for x, y, z in t)
+    assert all(b.centre(w)[1] == Fr(5, 16) for w in b.WEDGES)
+    assert all(b.points(m) == 3 * math.comb(m + 3, 3) - 2 * math.comb(m + 2, 2) for m in range(1, 7))
+    for w in b.WEDGES:
+        assert abs(b.chord(w, 2) - b.ball(Fr(3, 8) * Fr(5, 4) / 4) * b.unit()**2) < b.arb(10)**-50
+
+
+# --- counts and printed decimals ---
+
+def test_waves_are_counted_in_integers():
+    assert [b.waves(b.Fr(x)) for x in ("23.6", "25", "26", "27", "28", "32")] == [56233, 66923, 75089, 84283, 93729, 139919]
+    assert b.shell_counts(3)[:13] == [1, 0, 0, 8, 6, 0, 0, 0, 12, 0, 0, 24, 8]     # 000; 111; 200; 220; 311; 222
     with pytest.raises(b.Bad):
-        b.tail(8)
-    with pytest.raises(b.Bad):
-        b.tail(1)
+        b.shell_counts(b.unit() * b.arb(3).sqrt())                                  # the sphere passes through the shell of (1, 1, 1)
+
+
+def test_printed_decimals_are_exact_ceilings_and_floors():
+    for x, up, down in ((Fr(12345), "1.235e+04", "1.234e+04"), (Fr(1), "1.000e+00", "1.000e+00"), (Fr(99999, 2**60), "8.674e-14", "8.673e-14"),
+                        (Fr(1000), "1.000e+03", "1.000e+03"), (Fr(99995), "1.000e+05", "9.999e+04"), (Fr(1, 2**200), "6.224e-61", "6.223e-61")):
+        assert (b.digits(b.ball(x)), b.digits(b.ball(x), down=True)) == (up, down)
+        assert Fr(down) <= x <= Fr(up)
+    rng = np.random.default_rng(3)
+    for n, e in zip(rng.integers(1, 2**60, 300), rng.integers(-250, 250, 300)):
+        x = Fr(int(n)) * Fr(2)**int(e)
+        up, down = Fr(b.digits(b.ball(x))), Fr(b.digits(b.ball(x), down=True))
+        assert down <= x <= up and up - down <= x / 999
 
 
 def test_the_eigenvalue_bound_refuses_a_matrix_h_that_is_not_positive():
@@ -133,6 +215,13 @@ def test_a_wrong_sign_of_the_second_derivative_is_noticed(monkeypatch):
     """This one makes the bound larger, so it is not a false bound: the closeness finds it."""
     monkeypatch.setattr(b, "TERMS", ((1, 1, 2), (2, 0, 1), (0, 2, 1)))
     assert float(b.curvature()) > 1.001 * max(curvature_samples(1))
+
+
+def test_the_sign_of_an_s_column_is_noticed(monkeypatch):
+    """h goes with two radial functions that have positive constants. With the opposite sign of one, the operator is another one."""
+    right = b.projector
+    monkeypatch.setattr(b, "projector", lambda l, i, m, r: (r, {x: (-c if i else c) for x, c in right(l, i, m, r)[1].items()}))
+    assert abs(float(b.curvature()) - 2.4715425) < 1e-6
 
 
 def test_a_tail_left_out_is_noticed(monkeypatch):
@@ -160,3 +249,11 @@ def test_every_recorded_sample_is_below_its_bound():
     for x in degree["e"] + sphere["e"]:
         assert x["bound"] == float(b.worst(x["d"], b.Fr(str(x["K_p"]))))
         assert max(x["largest at a corner"], x["largest at random k"], x["largest at random k and f"]) <= x["bound"]
+
+
+def test_the_reading_is_the_file_that_the_manifest_describes():
+    for place in ("gaproute_projectors", "gaproute_general"):
+        path = HERE.parent / place / "reading.md"
+        manifest = json.loads(path.with_name("reading.md.clean.json").read_text())
+        found = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert found == manifest["output_sha256"] and found in path.with_name("README.md").read_text()
