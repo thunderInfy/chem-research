@@ -38,3 +38,121 @@ of that value from the integral over k; it is an observation on two rules and no
 because of their coarse k-points: 9.7805153 (6³ mesh), 9.7793145 (8³), 9.7791842 (10³) and 9.7791832 (5³ Gauss points), so the last two are about
 1.9·10⁻⁵ too high, more than ten times the expected width, and should lie **outside** the interval. The cutoff matters much less: from 20 to
 24 bohr⁻¹ the energy falls by 4·10⁻⁹.
+
+### The setting of ν was changed after a refusal
+
+The text above is as it was committed before the run. The first run, with ν = 2.1175 and 40 steps, was refused by the program after the gap half had passed:
+`UNKNOWN: (H3): M_nu is not negative on wedge 0, mu = -0.0038430`. It printed no energy. The reason is an allowance that we had forgotten when we chose ν. The program
+bounds the top eigenvalue of M on a grid of (steps + 1)³ points and adds (π/steps)²/8 · Σ|j|²‖C_j‖ for what may happen between them
+([proof](../gaproute_bands/PROOFS.md#5-the-top-eigenvalue-between-the-points-of-the-grid)). From the saved grid values of this wedge, in floats: the largest value of M − ν is −0.0000996,
+so the top is 2.1174 as the float study said; the sum is 5.113 and the allowance 0.0039426. Together −0.0038430, the refused number.
+
+Since μ enters δ, δ is β' − e − (the bound of the top) for every admissible ν, apart from ε: a higher ν costs next to nothing, and the allowance costs its own size. It falls with the square
+of the steps: 0.00099 at 80. **The second run has ν = 2.12 and 80 steps**, with nothing else changed. Written before it started: δ = 0.0853 instead of 0.0862. The same
+look at the grid shows that the program's m̄, a sum of norms of coefficients, is 3.27 and not the 1.67 of the float study. So we expect 1.40e-6 (residual) + 1.0e-7 (frame) + 2.86e-8 + 3.4e-9 =
+**1.53e-6**. The range we accept stays 1.03 to 1.91 µRy.
+
+## What is computed
+
+E is the infimum of the electronic energy per cell (two atoms, 8 electrons) over all states with the period of the lattice, in the limit of the full zone. The G = 0
+coefficients of the Hartree potential and of the local ionic potential are set to zero. Two finite constants are therefore **not** in E: the ion-ion (Ewald) energy, and
+the G = 0 constant of the short-range part of the local pseudopotential ([PROOFS.md, The potential](PROOFS.md#the-potential)). The nonlocal part is complete.
+
+The method is that of [argon](../gaproute_bands/README.md): a trial density s, whose operator H has four levels below ν and the fifth above β' at every k, and a trial
+frame U(k) of four polynomial columns with a polynomial X(k). Then
+
+    lower = B₀ − 2R/(δ(1 − ε)) − 2 m̄ q/(1 − ε) − 8τ − 8e,     upper = B₀ + 2 m̄ q/(1 − ε) + (a + 2 c_K q)²/2 + 8τ + 8e,     δ = β' − e − ν + μ/(1 + ε).
+
+R is the mean residual, q the error of the overlap, a the distance between the trial density and that of the frame, e the error of the polynomial projectors, τ that of the
+rounded and cut potential. Every number is a ball of python-flint or an exact fraction. What is different for diamond is in [PROOFS.md](PROOFS.md): the symmetry with
+the signs of two atoms, the two columns of the projectors, and the join.
+
+- **Symmetry.** An operation that exchanges the two atoms multiplies the coefficient at G by a sign χ(G). The program uses the same χ for v, for s, for the average of the
+  density and, up to one more sign of the sine column, for the projectors. It tests this on the data of the run for each of the 48 operations and refuses otherwise.
+- **Columns.** The amplitude with its √2 and the eighth turns is one ball for each residue of σ(m) mod 8, rounded once to a double. The error is in η, about 10⁻¹³, and so in e.
+- **Rule for e.** e = ω(2‖Q‖ + ω) with ω = δ + η: 1.7896·10⁻⁹ Ry for d = 8 and 9.1015·10⁻¹¹ Ry for d = 9, with K_p = 36 · 2π/a.
+- **β'.** `join.py` runs the gap check of `../diamond_gap/` on the same file in the same process and compares what the two halves hold. `energy.py` alone prints that β'
+  is ASSUMED.
+
+## What the interval rests on
+
+- The statements on paper: Propositions 1 and 3 and Lemmas 6' and 7 of [the general note](../../notes/gap-route-general.md), Theorem 1, Theorem 2 and Lemma 1' of
+  [the projector note](../../notes/gap-route-projectors-diamond.md), Lemmas D1 to D3 of [the symmetry note](../../notes/gap-route-diamond-symmetry.md), [PROOFS.md](PROOFS.md) here and
+  [the argon proofs](../gaproute_bands/PROOFS.md). **Nobody outside the authors has read PROOFS.md, these programs or this record.**
+- binary64 arithmetic with rounding to nearest and gradual underflow, matrix products in numpy's BLAS that are sums of products, exact int64 arithmetic; python-flint, the interpreter
+  and the machine. Eigenvalue routines of numpy and scipy only make guesses.
+- That the three wedges and their 48 images cover the zone: [`wedges.py`](../gaproute/wedges.py), exact arithmetic.
+- The form and the constants of the pseudopotential, which are the model. Sources: [`../diamond_gap`](../diamond_gap/README.md#sources).
+- If a run was continued, the parts read from the state directory. The output names them.
+
+## What it does not say
+
+- **Nothing about real diamond.** There is no exchange and no correlation, the nuclei do not move and the volume is given. E is not a total energy: two constants are left out.
+- The trial density is not shown to be self-consistent or nonnegative. The interval does not need it. The gap above the fourth level is that of the operator of the trial density;
+  this does not establish the gap at a self-consistent minimizer.
+- States with a larger period than the lattice are not considered.
+- The record is our report of the run. The trial file is not in the repository (7 MB), so a reader has to make it again, and another machine can give other last digits and
+  so another file. That changes the width a little and not the validity.
+
+## Trial file
+
+`inputs.sh` makes the float density and the columns with the programs of `../diamond_float/` (they are started through `floats.py`, which only moves their output folder).
+`make_trial.py` then fits the frames and writes integers. All of it is search and not trusted.
+
+    sh experiments/diamond_energy/inputs.sh 23
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/diamond_energy/make_trial.py experiments/diamond_gap/trial.xz \
+        scratch-diamond/columns-c-24-24-g5-23-240-4.npz scratch-diamond/trial-23.xz --columns 110 --degrees 12-8-6
+
+| file | sha256 |
+|---|---|
+| `scratch-diamond/c-24-24-g5.npz` | `dc4a1a66b7a6b0a623dfc73e96aaffd08a684045af8fc897f3c9c0364f16717d` |
+| `scratch-diamond/columns-c-24-24-g5-23-240-4.npz` | `38333affdc48fdb6cc5a3c437ca288c4b7cb0ef05fb5fd3bb97d4624e5b417ab` |
+| `../diamond_gap/trial.xz` | `985ce3e1c31cb6953818f9ea8f7ea4280d3bc10d13de56546609d0ba586111a8` |
+| `scratch-diamond/trial-23.xz` | `ed2b0ab71cb0aa73d1fd713cfe978f83e01fc5030a8b2a33fca08d632d4f2ca4` |
+
+**The density is that of the gap half, integer by integer.** A density made again does not give the same integers: 368 of the 509 differ, by at most 144 units of 2⁻⁵⁶
+(2·10⁻¹⁵), and the digest is another one. So `make_trial.py` takes the integers from `../diamond_gap/trial.xz`, and the digest is db8b983e… as there.
+
+## Imported, copied, added
+
+No file of `../gaproute/`, `../gaproute_bands/`, `../gaproute_projectors/`, `../diamond_gap/` or `../diamond_projectors/` was changed.
+
+| | what | from |
+|---|---|---|
+| **imported** | crystal constants, ion, sign rule and its test, local part, its tail (D3), reader of the density | `diamond_gap/diamond_model.py` (the one source for both halves) |
+| | the gap half: `run`, `verdict`, `limits` | `diamond_gap/diamond_gap.py`, and `gaproute_bands/gap_cells.py` for the mesh |
+| | δ and ‖Q‖ of the projectors, for both atoms | `diamond_projectors/bounds.py` |
+| | `Operator`, `frame_bounds`, `integrals`, `gauss_orders`, `Store`, `Potential`, `start_record` | `gaproute_bands/energy.py`, loaded as its own module with `columns.py` in the place of `taylor.py` |
+| | monomials, 1-d Taylor coefficients, rounding tests | `gaproute_bands/taylor.py` |
+| | inner products, convolution, frames, Coulomb factors, wedges; reader of the packed file, balls | `gaproute/core.py`, `gaproute/check.py` |
+| **copied and unchanged** | `upward`, `watch`, `lookup` in `join.py`; `convolve` in `make_trial.py` | `gaproute_bands/join.py`, `make_argon.py` |
+| **copied and changed** | `table`, `operator_error`, `overlaps`, `forms` in `columns.py` (two columns, h > 0) | `gaproute_bands/taylor.py` |
+| | `potential`, `density_distance`, `Trial`, `read`, `check`, `run_key` in `energy.py` | `gaproute_bands/energy.py` |
+| | the other functions of `join.py` with a name of the argon join, e.g. `same_density`, `same_operator`, `member`, `account`, `statement` | `gaproute_bands/join.py` |
+| | `Reduced`, `frame`, `trial`, `small` in `make_trial.py` | `gaproute_bands/make_argon.py` |
+| **added** | `operations`, `cosine`, `symmetry`, `mean_over_group`, `assumption`, `write_record` in `energy.py`; `amplitude` in `columns.py`; `cells_of` in `join.py`; `direct.py`, `timing.py`, `floats.py` | |
+
+Of the list ["For the next remake"](../gaproute_bands/README.md#for-the-next-remake-of-the-records) of argon, the copies take the printed width from the decimal ends, write ≤ and ≥ for
+both operators, put the condition on parts read from disk first, name what `account` cannot find, say that the gap is not that of a self-consistent minimizer, add up B₀ from its parts
+in the join, and write the record to a second file before renaming it, with exit code 3 if that fails.
+
+## Tests, and errors made on purpose
+
+`tests/test_diamond_energy.py` (29 tests) and `tests/test_diamond_energy_join.py` (36 tests) take about 15 s and 19 s and can run side by side. The small case has 51 waves. `direct.py`
+computes its energy, R, q and density from complex exponentials at the two atoms and dense matrices, and shares no code with the program. It agrees at the points of each wedge, at
+all 48 images and with two other origins.
+
+| error | reported by |
+|---|---|
+| C₂ left out of the local part | test against `direct.py`; the join, (W): v is not the potential of the gap half; if left out of both halves, the join against the constants written there |
+| one atom left out of v | test against `direct.py`; the join, (W). `energy.symmetry` lets it pass |
+| one atom left out of the projectors | test against `direct.py`; the join: the numbers h differ |
+| sine column dropped | test against `direct.py`; `energy.symmetry`; the join: other columns at k = W/2 |
+| χ = 1 in the average of the density | the program, `mean_over_group`; with that test removed, test against `direct.py` |
+| χ = 1 in the symmetry of the projectors | the program, `energy.symmetry` |
+| e = 0 or τ = 0 | test against lower bounds from `direct.py`; the join, `account`, and for τ also (W) |
+| another density in the gap half | the join, `same_density` |
+| a factor 2 for spin lost or doubled | **only** the test against `direct.py`; the join does not see it |
+| one Gauss point fewer | test: the ball of R is disjoint from the right one; the energy and q do not change in this case |
+
+An error in a formula that both halves take from `diamond_model.py` would be seen by `direct.py` only.
