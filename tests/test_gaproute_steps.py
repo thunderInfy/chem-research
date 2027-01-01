@@ -2,6 +2,7 @@
 
 The same inputs, meshes and changed copies as `compare.py` and `compare.py --faults`; nothing is left out here. About a minute for each
 crystal, so the two crystals are two groups and can run at the same time."""
+import decimal
 import importlib.util
 import shutil
 import sys
@@ -78,6 +79,20 @@ def test_errors_made_on_purpose_are_reported(compare, kind):
         items, first = compare.caught(kind, program, item)
         assert item in items, (name, items, first)
     assert compare.look_around() == before
+
+
+@pytest.mark.parametrize("kind", CRYSTALS)
+def test_the_digits_of_the_caller_do_not_move_the_edge(compare, kind):
+    """Other scripts of the repository set `decimal` to 80, 90 or 120 digits for the whole process. A vector exactly at the edge of P or J must
+    stay outside all the same."""
+    for seed in compare.SEEDS:
+        sets = []
+        for digits in 28, 90, 120:
+            with decimal.localcontext() as context:
+                context.prec = digits
+                result = compare.Input(kind, seed).schur(compare.ZERO)
+                sets.append((result["P"], result["J"]))
+        assert sets[0] == sets[1] == sets[2] and len(sets[0][0]) > len(sets[0][1]) > 0
 
 
 @pytest.mark.xdist_group("gaproute_steps_fcc")

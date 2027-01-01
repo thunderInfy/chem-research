@@ -273,9 +273,11 @@ class Input:
         blind = self.blind
         phase = {g: 2 * np.pi * (int(np.dot(g, self.cr.twelfths)) % 12) / 12 for g in itertools.product(range(-9, 10), repeat=3)}
         t = {g: [Fr(float(f(p))) for f in (np.cos, np.sin)[:self.cr.atoms]] for g, p in phase.items()}
-        with blind.precision(80):           # kappa far with the operations of schur(): a vector exactly at the edge is a tie there too
+        # kappa far with the operations and the digits of schur(): a vector exactly at the edge is a tie there too. schur() takes the digits
+        # of its caller if they are more than 80, so the call is inside: another module may have set `decimal` for the whole process.
+        with blind.precision(80):
             far, near = (blind.kinetic(self.cr.kappa_pi2 * y) for y in (self.far, self.near))
-        return blind.schur(self.kind, self.bv, self.beta, far, near, self.corners, t, k)
+            return blind.schur(self.kind, self.bv, self.beta, far, near, self.corners, t, k)
 
 
 # --- the comparison ---------------------------------------------------------------------------------------------------------------------

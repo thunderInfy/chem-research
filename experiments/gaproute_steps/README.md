@@ -22,6 +22,8 @@ The file is unchanged. `steps_from_definition.py.clean.json` holds its hash (sha
 or tidy it. Its own tests pass here: "All checks passed", exit code 0.
 
 It computes with fractions and 80 decimal digits, without enclosures. `compare.py` blocks mpmath for it, so it uses `decimal` everywhere.
+If its caller has set `decimal` to more than 80 digits, it takes those. `compare.py` therefore calls its Schur complement at 80 digits, the
+same as for the thresholds; otherwise a vector exactly on an edge can fall inside (a test covers this).
 
 **The question.** Given are the two crystals (lattice vectors, atoms), h_G = 8π/(Ω|G|²), and as finite tables an even v and s, the numbers u_j(G) and a frame
 c(x,y,z) of polynomials on each wedge. Write U = 𝒰c(k), H(k) = |G+k|² + v∗, F = U\*U − 1. Compute:
