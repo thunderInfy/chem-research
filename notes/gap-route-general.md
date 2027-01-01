@@ -44,7 +44,7 @@ One δ for all bands is wasteful, because the residual of a deep band is divided
 Let g be the indirect gap and d_g the smallest direct gap of H. The scalings are estimates; the inequalities behind them are proved.
 
 - **Width.** 2R/(δ(1−ε)) with δ ≤ g: at fixed R this bound grows like 1/g. (β ≤ inf λ_{n+1} − ν, and by min-max sup λ_n − ν ≤ −μ/(1+ε); equality is possible.) In the certificates β is far below λ_{n+1} and still δ ≈ 0.13 Ry. For the crystals below we take δ = g/2.
-- **Mesh.** The loss ½(1−1/p)ℓ² must fit into the part of g that β leaves free. With this way of bounding the loss ℓ ∝ √g, and the number of points grows like g^{−3/2}. This is small: section 4 counts 6 to 126 points.
+- **Mesh.** The loss ½(1−1/p)ℓ² must fit into the part of g that β leaves free. With this way of bounding the loss ℓ ∝ √g, and the number of points grows like g^{−3/2}. This is small: section 4 counts 6 to 126 points. (A rule of thumb. What the loss has to fit into is the margin of Lemma 7, with one subspace for all vertices of a cell; the gap g alone does not give it.)
 - **Degrees.** This is where we expect a small gap to cost. In the two-band model with levels ±√((g/2)² + (pκ)²) the branch point is at κ = ig/(2p), so the degree for a given R grows like ln(1/R)/g. For a crystal we expect the same with d_g in place of g; that is an expectation from the model, not a theorem. The quadrature has (3m+4)³ points, so its cost would then grow like d_g^{−3}.
 
 ## 3. Nonlocal potential
