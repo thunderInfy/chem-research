@@ -1,6 +1,18 @@
 # Diamond by the gap route, measured in floats
 
-In progress. Every number here is a float or an estimate; nothing is an enclosure or a statement about real diamond.
+**Recommendation: go.** At a cutoff of 23 bohr⁻¹ an interval of about 1.46 µRy per cell should take about 1.5 CPU h, and at 24 bohr⁻¹ one of about
+0.0929 µRy per cell about 3.1 CPU h, with about 3 GB (all estimated from floats). The note said 13 CPU h and 0.10 µRy per atom. The second run
+costs so little more that it can be the one to make, with the smaller as a rehearsal. The indirect gap is 0.1727 Ry (float), not 0.184, and Lemma 7
+holds in floats on 75 mesh points.
+
+**The largest uncertainty is not the machine time.** It is the part of the checker that does not exist yet: two atoms give v and the projectors signs
+under half of the symmetry operations, and the statement about symmetry in `energy.py` is proved for one atom at the origin (section 5). Nothing
+here tests that. In the numbers, the largest is the cost rule, which was 1.27 and 1.62 times too high for argon; then R, which still grows by 10 %
+from 8 to 10 Gauss points per axis. The margin of Lemma 7 at the recommended mesh is 0.0125 Ry (float), small against the gap; what verified rounding takes from it was not measured.
+
+Reduced Hartree-Fock (no exchange, no correlation), GTH-PADE carbon q4, a = 3.566810 Å. Every number on this page is a float or an estimate.
+Nothing here is an enclosure, and nothing is a statement about real diamond. Energies in Ry per cell of two atoms, lengths in bohr.
+Commands: `run.sh`; numbers: `results.json` and `timing.json`; test: `tests/test_diamond_float.py`.
 
 ## 1. Density, levels and the gap
 
@@ -139,3 +151,38 @@ So the rule is too high by 27 % and 62 % in these two cases. For diamond:
 - **Against the note** (13 CPU h, 0.10 µRy per atom at r = 160, 14-12-10, d = 10): 0.046 µRy per atom for about 3 CPU h. The gain comes from fewer columns, from
   low degrees on the other two axes, from d = 9, and from two projector columns. Scaled from helium as in the note, by
   `../gaproute_general/costs.py`, the same choice would be 7.9 CPU h.
+
+## 5. What in `gaproute_bands/` is written for argon
+
+Read at the commit this folder starts from; nothing was changed. Three facts stand behind most rows. **Two atoms:** v and the projectors carry
+structure factors, v(Rg) = χ(R, g) v(g) with χ not always 1 for the 24 operations that contain the glide (eighths of a turn, where
+`gaproute/core.py` counts twelfths). **Columns:** √2 β cos(G·τ) and √2 β sin(G·τ), real and two in number; √2 and the phases are irrational and need
+rounding with a bound. **No p channel.** Real coefficients stay, since the origin is at the bond centre.
+
+| file, lines | written for argon | change needed |
+|---|---|---|
+| `energy.py` 57–61 | ion, crystal and `SYSTEMS` entry of argon | an entry for diamond: two atoms, Z = 4, r_loc, C1, C2 |
+| `energy.py` 92–93, 119, 125–131, 501–506 | structure factor in twelfths; characters 1 or (−1)^g₃ | eighths; the characters of the glide of diamond |
+| `energy.py` 163–172 | `nonlocal_symmetry`: one atom at the origin, χ = 1, h of 5 × 5 | the same statement for two columns that a glide mixes by signs; this needs a proof as well as code |
+| `energy.py` 603–615, 704 | the branch with projectors and its help text | reach it for diamond |
+| `../gaproute/core.py` 169–181, 199–217, 237, 275 | characters, the 12 values of the structure factor, `% 12` | as for `energy.py`; the file is shared with helium, so its records have to be kept in mind |
+| `taylor.py` 22–24, 112, 131–144, 169–170 | constants and bounds from `gaproute_projectors/bounds.py`; one atom; five columns | the bounds of the separate work on the projectors of diamond; two columns with phases, rounding in `eta` |
+| `taylor.py` 115, 145, 153, 157–158, 216, 219, 223–231, 246–249, 255, 259–267 | the number 5 | the number of columns, here 2 |
+| `gap_model.py` 36, 43, 45, 137–139 | bounds import, Z, r_loc, C1, C₂ of the curvature, crystal "ar" | the values of carbon, C2 of the pseudopotential, and the proved curvature constant |
+| `gap_model.py` 71, 78–83, 147–161, 197–230 | stars under 48 operations with one value of v | the sign χ for each member; v² = (v ∗ v) has it too |
+| `gap_model.py` 164–183 | local part without structure factor and C2, and its tail | both |
+| `gap_model.py` 255–296 | root of h, radial functions for l = 0 and 1, rows without phases, Gram matrix of all rows for one atom | one radial function; phases; the terms between the two atoms in the Gram matrix |
+| `gap.py` 39–49, 56–63 | class `Argon`, tables by star | a class for diamond; the signs |
+| `gap.py` 104–110 | five columns, V₋ = 0 | two; h > 0, so V₋ = 0 stays |
+| `gap.py` 112–115 | T from the vertex nearest to Γ | T from the weakest vertex, the centre or the mean (section 3) |
+| `gap.py` 161–163, 169–170, 226 | texts; defaults β', η = 0.03, 15, 62 | β' of diamond; η, 15 and about 60 can stay |
+| `gap_cells.py` 17 | wedges from the argon bounds | the import; lattice, cells and L = 3/8 edge² are the same |
+| `make_argon.py` 35–44, 101–123, 126–140, 155–159 | crystal, channels, representatives without χ, small test case | a maker for diamond |
+| `direct.py` 68, 78, 91 | symmetrisation with χ = 1, argon | χ, diamond |
+| `gap_sample.py` 37–38, 60, 69 | a = 10.04, crystal "ar" | diamond, and points near 0.8127 of Γ–X |
+| `join.py` 62, 74–75, 82, 88, 331–333, 344–352 | argon defaults, class and texts | diamond |
+| `join.py` 171–183, 192 | one atom at the origin, C2 = 0, h of 5 × 5, five rows | two atoms, C2, h of 2 × 2, two rows |
+| `join.py` 217–223, 229–233 | v of the two halves compared by star without structure factor; its tail | with structure factor and C2 |
+
+Nothing to change: the band count (4 in both), the wedges, `gap_lemma7.py`, `gap_floats.py`, and the squares of v in `gap_model.py`.
+The rows on χ hold the work. The separate work on the projectors should fix the convention for the signs before code is written.
