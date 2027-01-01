@@ -15,7 +15,7 @@ Work in progress; nothing here is peer reviewed.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). The `fetch.py` line downloads the input files into `cache/` and checks their sha256. In each pair below, the first
+You need [uv](https://docs.astral.sh/uv/). The `fetch.py` line downloads the input files into `cache/` and checks their sha256; with file names as arguments, only those. In each pair below, the first
 program searches and the second one checks.
 
 ```sh

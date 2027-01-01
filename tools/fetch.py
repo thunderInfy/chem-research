@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Fetch third-party input files listed in data/inputs.toml into the git-ignored cache/ directory.
 
-Usage: python3 -I tools/fetch.py
+Usage: python3 -I tools/fetch.py [NAME ...]
+NAME is a name in data/inputs.toml, e.g. grimech30.dat; without names, all files are fetched. An unknown
+name or option ends the program with exit code 2, before anything is created or downloaded.
 Each file is pinned by sha256. A file whose hash differs, downloaded or already in cache/, is
 reported and kept only as NAME.unverified, which nothing reads."""
+import argparse
 import hashlib
 import http.client
 import pathlib
@@ -14,11 +17,21 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def main() -> int:
+def main(arguments=()) -> int:
+    """`arguments` are those of the command line, without the name of the program."""
+    parser = argparse.ArgumentParser(prog="fetch.py", allow_abbrev=False,
+                                     description="Fetch the input files listed in data/inputs.toml into cache/ and check their sha256.")
+    parser.add_argument("names", nargs="*", metavar="NAME", help="fetch only the file of this name (default: all files)")
+    names = parser.parse_args(arguments).names
+    entries = tomllib.loads((ROOT / "data" / "inputs.toml").read_text())["file"]
+    if unknown := [name for name in names if name not in {entry["name"] for entry in entries}]:
+        parser.error(f"not in data/inputs.toml: {', '.join(unknown)}")
     cache = ROOT / "cache"
     cache.mkdir(exist_ok=True)
     bad = 0
-    for entry in tomllib.loads((ROOT / "data" / "inputs.toml").read_text())["file"]:
+    for entry in entries:
+        if names and entry["name"] not in names:
+            continue
         dest = cache / entry["name"]
         unverified = cache / (entry["name"] + ".unverified")
         if dest.exists():
@@ -47,4 +60,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
