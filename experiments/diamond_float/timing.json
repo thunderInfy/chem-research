@@ -1,0 +1,83 @@
+{
+ "r = 110, d = 8, 40 points": {
+  "r": 110,
+  "d": 8,
+  "points": 40,
+  "ms per point, each repeat": {
+   "forms": [
+    31.184,
+    31.321,
+    31.807
+   ],
+   "density": [
+    6.498,
+    6.583,
+    6.746
+   ],
+   "projectors": [
+    5.286,
+    5.297,
+    5.47
+   ],
+   "small forms": [
+    12.072,
+    12.264,
+    12.722
+   ],
+   "projectors in M": [
+    1.851,
+    1.965,
+    2.067
+   ],
+   "frame": [
+    0.529,
+    0.53,
+    0.537
+   ]
+  },
+  "without projectors": 38.211000000000006,
+  "factor": 1.138
+ },
+ "r = 140, d = 9, 40 points": {
+  "r": 140,
+  "d": 9,
+  "points": 40,
+  "ms per point, each repeat": {
+   "forms": [
+    42.186,
+    45.923,
+    48.532
+   ],
+   "density": [
+    6.4,
+    6.97,
+    10.638
+   ],
+   "projectors": [
+    4.969,
+    6.088,
+    8.429
+   ],
+   "small forms": [
+    12.227,
+    17.062,
+    18.623
+   ],
+   "projectors in M": [
+    1.807,
+    2.92,
+    3.019
+   ],
+   "frame": [
+    0.627,
+    0.77,
+    0.782
+   ]
+  },
+  "without projectors": 49.213,
+  "factor": 1.101
+ },
+ "gram of 1000 vectors": {
+  "CPU s for 8192 waves": 5.14
+ }
+}

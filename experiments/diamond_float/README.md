@@ -111,3 +111,31 @@ refined edges of section 1. b = 33.80 Ry, J below 15 Ry (88 to 90 waves), η = 0
 - **ν** enters the width only by m̄ ≥ ν − bottom, and has to lie above the top of M. Just above the top is best: ν ≈ 2.1175 (float), m̄ ≈ 1.67.
 - **T has to be chosen by cell.** The lowest empty level is at 0.8127 of Γ–X and not at Γ. In most cells the T from the weakest vertex gives the best
   margin; the centre and the mean over the vertices win in the others. `gap.py` takes the vertex nearest to Γ.
+
+## 4. Cost
+
+The rule of `../argon_float/estimate.py`, with two projector columns for five. `timing.py` times the forms and transforms at the chosen sizes on
+40 quadrature points, one thread; the counts of points scale them. The rule on the two argon runs that were made:
+
+| argon run | rule (estimated) | measured | rule / measured |
+|---|---|---|---|
+| coarse, d = 9 | 0.94 CPU h | 0.74 CPU h | 1.27 |
+| fine, d = 9 | 2.89 CPU h | 1.78 CPU h | 1.62 |
+
+So the rule is too high by 27 % and 62 % in these two cases. For diamond:
+
+| choice | waves | Gauss / Chebyshev points | Gauss points | Chebyshev points | products with projectors | rest | total (estimated) | arrays |
+|---|---|---|---|---|---|---|---|---|
+| about 1 µRy | 15665 | 80640 / 117711 | 3508 s | 1639 s | 53 s | 48 s | **1.5 CPU h** | 0.35 GB |
+| about 0.1 µRy | 17933 | 148512 / 208845 | 8047 s | 2931 s | 88 s | 69 s | **3.1 CPU h** | 0.48 GB |
+
+- If diamond errs as argon did, the runs take 0.9 to 1.1 and 1.9 to 2.4 CPU h. The machine was shared during the timing, and
+  the least of three repeats counts. At r = 110 the repeats agree to about 10 %. At r = 140 they scatter: with the slowest repeat of each kind the sum
+  per point is 90 ms in place of 68, so 3.1 CPU h could be about 4.
+- **Memory:** the argon runs took 2.89 and 3.46 GiB where the arrays alone were estimated at 0.52 and 0.99 GB. With the same 2.4 to 2.5 GB on top,
+  diamond needs about 3 GB (estimated).
+- **Gap half:** not in the total, and not timed with verified arithmetic. m = 4 takes 51 CPU s in floats, m = 6 164 s. Argon took about two minutes with verified
+  arithmetic for 24 cells of up to 2190 waves, so minutes and not hours are expected.
+- **Against the note** (13 CPU h, 0.10 µRy per atom at r = 160, 14-12-10, d = 10): 0.046 µRy per atom for about 3 CPU h. The gain comes from fewer columns, from
+  low degrees on the other two axes, from d = 9, and from two projector columns. Scaled from helium as in the note, by
+  `../gaproute_general/costs.py`, the same choice would be 7.9 CPU h.
