@@ -22,6 +22,7 @@ with OURS:
 energy, gap, gm, taylor = join.energy, join.gap, join.gm, join.taylor
 pytestmark = pytest.mark.xdist_group("gaproute_join")
 BETA, NU = Fr(63), Fr(3)
+CELL = gap.Argon.cell                                                  # the real one; `stub` replaces it in every test
 SMALL = {"m": 1, "degree": 2, "reach": 9, "steps": 16, "log": lambda *_: None}
 
 
@@ -242,6 +243,47 @@ def test_outside_the_class(path, short, monkeypatch, edit, match):
     refused(path, match)
 
 
+def test_a_vector_twice_and_another_one_missing(path, short, monkeypatch):
+    """(1, 1, 1) in the place of (-1, 1, 1): the number of vectors, s and v stay as they were, and so does v_-G = v_G for each vector that is there.
+    `lookup` refuses it by either of its two tests."""
+    def twice(p):
+        m = (p.g @ np.array(gm.RECIPROCAL)).tolist()
+        g = p.g.copy()
+        g[m.index([-1, 1, 1])] = p.g[m.index([1, 1, 1])]
+        return dataclasses.replace(p, g=g)
+    monkeypatch.setattr(energy, "potential", changed(energy.potential, twice))
+    refused(path, "vectors of the two halves are not the same")
+
+
+def least_tau(path):
+    """The sum that tau of the energy half has to cover, made here: |v_G - w0_G| over |G|^2 <= nq, and |V_G| over nq < |G|^2 <= 2 nq."""
+    trial = half_of(path, 1).trial
+    nq = trial.nq
+    cr, system = energy.AR, energy.SYSTEMS["ar"]
+    with ctx.workprec(energy.PREC):
+        pot = energy.potential(cr, system.ion, nq, trial.s)
+        total, unit = join.arb(0), join.arb(2)**-56
+        squares = ((pot.g @ np.array(gm.RECIPROCAL))**2).sum(1)
+        for n, s, v in zip(squares.tolist(), pot.s.tolist(), pot.v.tolist(), strict=True):
+            total += abs(gm.local(n) + 8 * join.arb.pi() / (gm.bounds.omega() * gm.bounds.unit()**2 * n) * s * unit - v * unit)
+        far = (gm.lattice(2 * nq)**2).sum(1)
+        for n in far[far > nq].tolist():
+            total += abs(gm.local(n))
+        return energy.helium.fraction(gm.upper(total))
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_tau_next_to_the_sum_it_has_to_cover(path, short, monkeypatch, side):
+    """A part in 10^12 below the sum it is refused, a part in 10^12 above it is not."""
+    tau = join.ball(least_tau(path) * (1 + side * Fr(1, 10**12)))
+    monkeypatch.setattr(energy, "potential", changed(energy.potential, lambda p: dataclasses.replace(p, tau=tau)))
+    if side < 0:
+        refused(path, "tau of the energy half is below")
+    else:
+        with pytest.raises(LongPart):
+            go(path)
+
+
 def test_the_conditions_of_the_class_alone(path, short, monkeypatch):
     """`member` without the tests before it: a coefficient at G = 0, and one beyond nq in place of one below."""
     monkeypatch.setattr(join, "same_density", lambda *_: "")
@@ -291,6 +333,55 @@ def test_a_gap_half_that_is_no_proof(path, monkeypatch):
         raise gap.Bad("no proof in this cell")
     monkeypatch.setattr(gap.Argon, "cell", fails)
     refused(path, "no proof in this cell")
+
+
+@pytest.fixture
+def real_cell(monkeypatch):
+    """The real `Argon.cell` with its waves, its four corners and its one T. Only Lemma 7 itself is replaced, for which the small case is too crude:
+    a form is its diagonal, and each corner passes with a margin of its own. Returns what reached `vertex`, and the margins."""
+    seen, margins, corner = [], [4.0, 3.0, 2.0, 1.0], [0]
+    monkeypatch.setattr(gap.Argon, "cell", CELL)
+    monkeypatch.setattr(gap.lemma, "form", lambda diagonal, J, *_: SimpleNamespace(c=1.0, low=float(diagonal.M.diagonal()[:J].min())))
+
+    def frame(f, n):
+        corner[0] = 0                                                  # a new cell begins
+        return np.full((3, n), f.low)
+
+    def vertex(f, T, n):
+        seen.append((f.low, T, n))
+        i, corner[0] = corner[0], corner[0] + 1
+        x = margins[i]
+        if x is None:
+            raise gap.Bad(f"no proof at corner {i}")
+        return {"margin": x, "guess": x, "a >=": 1.0}
+    monkeypatch.setattr(gap.lemma, "frame", frame)
+    monkeypatch.setattr(gap.lemma, "vertex", vertex)
+    return seen, margins
+
+
+def test_every_corner_of_a_cell(path, real_cell):
+    """`vertex` gets the four corners of each cell, in order, all with one T made at the corner nearest to Gamma. The smallest margin counts, and it
+    is that of the fourth corner here."""
+    seen, _ = real_cell
+    half = half_of(path, 1)
+    join.proved(half)
+    u2, cells = float(half.argon.u2.mid()), list(REGION.values())
+    assert len(seen) == 4 * len(cells) and [y["margin"] for y in half.rows] == [1.0] * len(cells)
+    for i, corners in enumerate(cells):
+        squares = [float(sum(x * x for x in k)) * u2 for k in corners]          # of the wave G = 0, the lowest one: |k| <= |G + k| in the zone
+        lows, frames, bands = zip(*seen[4 * i:4 * i + 4], strict=True)
+        assert np.allclose(np.subtract(lows, lows[0]), np.subtract(squares, squares[0]), atol=1e-9)
+        assert all(T is frames[0] for T in frames) and (frames[0] == min(lows)).all() and set(bands) == {4}
+
+
+@pytest.mark.parametrize("corner", range(4))
+def test_one_corner_that_fails(path, real_cell, monkeypatch, corner):
+    """The other three pass. The energy half does not begin."""
+    monkeypatch.setattr(energy, "check", lambda *_, **__: pytest.fail("the energy half began"))
+    seen, margins = real_cell
+    margins[corner] = None
+    refused(path, f"no proof at corner {corner}", m=1)
+    assert len(seen) == corner + 1
 
 
 def red(t):
@@ -452,9 +543,8 @@ def test_the_arguments_of_e(path):
             join.account(half, seen | {"operator_error": [(other, result)]}, nu, out)
 
 
-def test_the_account_with_the_numbers_of_the_coarse_run():
-    """The charges are far smaller there, e = 2.6e-11 Ry and tau = 1.8e-13 Ry, and each has to be missed all the same. The numbers are those of
-    the record, the balls e and tau made again from their exact ends."""
+def coarse_run():
+    """What `account` gets, with the numbers of the record of the coarse run, the balls e and tau made again from their exact ends."""
     out = json.loads((ROOT / "experiments" / "gaproute_bands" / "results" / "ar-coarse-join.json").read_text())
 
     def again(name):
@@ -466,8 +556,51 @@ def test_the_account_with_the_numbers_of_the_coarse_run():
     half = SimpleNamespace(beta=Fr(out["beta_prime"]))
     tab, pot = SimpleNamespace(d=9, reach=28, eta=join.arb(0)), SimpleNamespace(tau=again("tau"))
     seen = {"potential": [((), pot)], "operator_error": [((9, 28, tab.eta), (again("e"), {}))], "table": [((), tab)]}
+    return half, seen, Fr(out["nu"]), out
+
+
+def test_the_account_with_the_numbers_of_the_coarse_run():
+    """The charges are far smaller there, e = 2.6e-11 Ry and tau = 1.8e-13 Ry, and each has to be missed all the same."""
+    half, seen, nu, out = coarse_run()
     assert 0 < 8 * Fr(out["exact"]["tau"][1]) < Fr(1, 10**11)
-    refused_accounts(half, seen, Fr(out["nu"]), out)
+    refused_accounts(half, seen, nu, out)
+
+
+def test_a_move_by_less_than_the_slack():
+    """delta, a term or an end that is wrong by half the slack only. The sum and the slack are made here. The slack is for the safe side: across the
+    sum nothing is allowed, and a move within it on the safe side is accepted."""
+    half, seen, nu, out = coarse_run()
+    low, high = ({k: Fr(x[i]) for k, x in out["exact"].items()} for i in (0, 1))
+    lost, beta = 1 - high["eps"], half.beta - high["e"] - nu
+    delta = beta + low["mu"] / (1 + high["eps"])
+    terms = [2 * high["R"] / delta / lost, 2 * high["mbar"] * high["q"] / lost, (high["a"] + 2 * high["c_K"] * high["q"])**2 / 2, 8 * high["tau"], 8 * high["e"]]
+    slack = (high["B0"] - low["B0"]) / 2**20 + (1 + abs(high["B0"]) + delta + sum(terms)) / 2**90
+    residual, frame, density, theta, loss = terms
+    lower, upper = low["B0"] - residual - frame - theta - loss, high["B0"] + frame + density + theta + loss
+    assert lower - slack < Fr(out["lower"]) < lower and upper < Fr(out["upper"]) < upper + slack and slack < Fr(1, 10**19)
+    decimal = energy.helium.decimal
+
+    def moved(name, by):
+        """`name` put at its sum plus `by`, its decimal with it."""
+        if name == "lower":
+            return {"lower": str(lower + by), "lower_decimal": decimal(lower + by, 14, False)}
+        if name == "upper":
+            return {"upper": str(upper + by), "upper_decimal": decimal(upper + by, 14, True)}
+        if name == "delta":
+            x = delta + by
+            return {"exact": out["exact"] | {"delta": [str(x), str(max(x, high["delta"]))]}}
+        x = terms[join.TERMS.index(name)] + by
+        return {"exact": out["exact"] | {name: [str(min(x, low[name])), str(x)]}}
+    safe = {"lower": -1, "delta": -1}
+    for name, match in (("lower", "lower end"), ("upper", "upper end"), ("delta", "delta is not"), *((t, "what its parts give") for t in join.TERMS)):
+        sign = safe.get(name, 1)
+        assert join.account(half, seen, nu, out | moved(name, sign * slack / 2)), name
+        for by in (-sign * slack / 2, sign * slack * 2):
+            with pytest.raises(join.Bad, match=match):
+                join.account(half, seen, nu, out | moved(name, by))
+    # the limit that PROOFS.md names: the saved end lies a little outside the sum, and inside this padding a move inwards is not seen
+    inwards = (Fr(out["lower"]) + lower) / 2
+    assert join.account(half, seen, nu, out | {"lower": str(inwards), "lower_decimal": decimal(inwards, 14, False)})
 
 
 def test_rounded_up():
@@ -518,6 +651,17 @@ def test_the_functions_are_put_back(path, short):
     with pytest.raises(LongPart):
         go(path)
     assert [getattr(module, name) for name, module in join.WATCHED.items()] == before
+
+
+@pytest.mark.parametrize("name, width", [("coarse", "1.41275143e-6"), ("fine", "9.93345e-9")])
+def test_the_width_of_the_decimals(name, width):
+    """The program prints the width of the exact ends. In both records that of the two decimals is below the printed width too, and the README gives it."""
+    folder = ROOT / "experiments" / "gaproute_bands"
+    out = json.loads((folder / "results" / f"ar-{name}-join.json").read_text())
+    printed = Fr(out["verdict"].split("width at most ")[1].split(" Ry")[0])
+    between = Fr(out["upper_decimal"]) - Fr(out["lower_decimal"])
+    assert Fr(out["upper"]) - Fr(out["lower"]) < between == Fr(width) < printed
+    assert f"{width} Ry apart (exactly)" in (folder / "README.md").read_text()
 
 
 def test_the_record():
