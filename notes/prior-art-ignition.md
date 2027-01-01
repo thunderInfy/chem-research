@@ -35,7 +35,7 @@ What is left, not found in what we read: these parts together, on a mechanism of
 
 ## Why do existing validated integrators struggle with such systems?
 
-We found no published run of a validated integrator on a combustion mechanism. Our own run of CAPD on hydrogen **succeeded** ([below](#capd-on-the-hydrogen-case)), so "struggle" is not true of every such system. For larger mechanisms we have no finished run from t = 0 ([the state of our try on methane](#capd-on-methane)), and **we cannot say that a tool fails on them.** What there is:
+We found no published run of a validated integrator on a combustion mechanism. Our own run of CAPD on hydrogen **succeeded** ([below](#capd-on-the-hydrogen-case)), so "struggle" is not true of every such system. On methane our two runs of CAPD from t = 0, with settings fixed in advance, **did not reach the crossing**: the enclosure of T passed 10 K before it ([result](#result-of-the-counted-runs)). That holds for these settings. **We cannot say that CAPD or another tool fails on larger mechanisms.** What there is:
 
 **The step size stays limited, also for implicit formulas**
 
@@ -57,7 +57,7 @@ We found no published run of a validated integrator on a combustion mechanism. O
 
 **The two together**
 
-- *Our reasoning, not tested:* a general integrator takes a new enclosure in every step. Many small steps then cost time and add wrapping, and large steps need the frame to turn inside the step. We avoid the first by
+- *Our reasoning, tested only by [two runs of one tool](#result-of-the-counted-runs):* a general integrator takes a new enclosure in every step. Many small steps then cost time and add wrapping, and large steps need the frame to turn inside the step. We avoid the first by
   proposing the solution with an implicit method and checking only a residual. We avoid the second with a frame that is a polynomial in time.
 - *Our reasoning, not tested:* uncertain rate constants would be much harder for us than for the methods in [1] and [5]. Our tube must be thin: a relative width of 1e-5 in J already costs a factor of 450 (measured, section 5).
 
@@ -160,11 +160,13 @@ Not the enclosure on this case: no finished run lost control of its widths or me
 
 Our own explicit Taylor steps (degree 24, tolerance 1e-16) are longer: about 1.8 µs in the induction phase and 0.26 µs at 77.3 µs, 59 in total. CAPD needs 4 to 35 times as many in double precision, but each is much cheaper: a run to the crossing takes 8 to 12 CPU s, against 11.5 s for our solution and 12 s for our bounds, which are in Python. Our interval is narrower, because we compute with 160 bits.
 
-So hydrogen does not separate the methods. The reasons above for expecting trouble (many small steps, growth of the bounds) concern larger mechanisms, and one run on a small one does not test them.
+So hydrogen does not separate the methods. The reasons above for expecting trouble (many small steps, growth of the bounds) concern larger mechanisms, and one run on a small one does not test them. (Added 2027-01-01: on methane the bounds did grow too wide, [with the settings we had fixed](#result-of-the-counted-runs).)
 
 ### Methane: an estimate, not a run
 
 *Remark of 2026-12-31: this estimate was made before CAPD had integrated any methane equation. It stays until a counted run gives a measurement. The section [CAPD on methane](#capd-on-methane) has the pilot, which measured the cost of a step, and the rules of the counted runs. The settings there differ from the order 20 assumed here.*
+
+*Remark of 2027-01-01: the counted runs gave no cost of a crossing, because neither crossed. The estimate holds only "if the enclosure stays narrow", and with the settings of those runs it did not: the run with 48 variables ended after 8.5 CPU hours at 82 % of the delay, with T 10 K wide. So the estimate is neither confirmed nor refuted, and should not be quoted as what CAPD needs for methane.*
 
 For the 48 variables of GRI-Mech 3.0 we estimate **between about 10 and 400 CPU hours per crossing** in double precision at order 20, if the enclosure stays narrow. We do not know whether it would.
 
@@ -175,15 +177,17 @@ Memory, compile time and the growth of the widths are not in the estimate.
 
 ### Limits of this test
 
-It is one tool on one mechanism at one temperature. It says that CAPD copes with our hydrogen case, and nothing about other tools or larger mechanisms. We are not experts in CAPD: its authors might choose better settings.
+The hydrogen test is one tool on one mechanism at one temperature. It says that CAPD copes with our hydrogen case, and nothing about other tools or larger mechanisms. We are not experts in CAPD: its authors might choose better settings.
 
 We did not try VNODE-LP, our second choice. It takes a C++ template, needs an interval library, and encloses the state at a given time. The crossing would take two runs, to a and to b, and a proof that T stays below the target before a.
 
 ## CAPD on methane
 
-**Nothing is decided yet.** This section has a pilot, the rules of two counted runs, and what we expect from them. The rules, the table and the expectation were committed on 2026-12-31 before the first counted run started. The result will be added below; the rules will not change. The first run has been going since 2026-12-31 01:47 UTC ([state](#state-of-the-counted-runs)).
+**With these settings, fixed in advance, CAPD did not reach the crossing, with 48 variables or with 29.** In both runs the enclosure of T became wider than 10 K first, at 82 % and at 99 % of the delay ([result](#result-of-the-counted-runs), 2027-01-01). This says nothing about other settings, other versions or CAPD in general; we are not experts in it. It neither confirms nor contradicts our methane certificate.
 
-Why we do this: for hydrogen CAPD is about as cheap as our method, and for methane we had only an estimate. If CAPD does methane too, we drop the claim that methane needs our method, and keep the certified delay.
+This section has a pilot, the rules of two counted runs, what we expected from them, and the result. The rules, the table and the expectation were committed on 2026-12-31 before the first counted run started. They have not been changed since; remarks added later have a date.
+
+Why we do this: for hydrogen CAPD is about as cheap as our method, and for methane we had only an estimate. If CAPD does methane too, we drop the claim that methane needs our method, and keep the certified delay. (Added 2027-01-01: it did not with these settings. That does not show that methane needs our method: other settings or other tools may do it.)
 
 ### The two cases
 
@@ -193,13 +197,13 @@ Why we do this: for hydrogen CAPD is about as cheap as our method, and for metha
 | Variables (T and species) | 48 | 29 |
 | Mixture and start | CH4 : O2 : N2 = 1 : 2 : 7.52, 1500 K, 101325 Pa, all other species exactly 0 | the same |
 | Target | T0 + 400 K | the same |
-| Delay we compare with | [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s, proved with our method: 89 CPU min for `certify.py`, 73 to 78 for `check_frame.py` | about 1.0984e-3 s, computed, not proved |
+| Delay we compare with | [1.10020155838986887224850e-03, 1.10020155838986887224882e-03] s, proved with our method: 89 CPU min for `certify.py`, 73 to 78 for `check_frame.py` | about 1.0984e-3 s, computed, not proved. Added 2027-01-01: since 2026-12-31 07:05 UTC it is proved with our method, [1.09843119412353263692494e-03, 1.09843119412353263692534e-03] s ([log](../experiments/vign1/records/methane-1atm-reduced.log)) |
 
 The second case is easier. It is there to show how the cost depends on the size, and to have an answer if the first case does not finish.
 
 ### The pilot
 
-**What it was for.** Choosing the settings. It is limited to 6 CPU hours for everything, stopped and failed runs included, and used 3.7 CPU hours up to the commit of the rules: 3.50 h in 171 runs on methane (one of them was stopped before its first log line and counts as 0), 0.23 h for the 100-bit hydrogen run, which is still going, and 0.01 h in two small trials on hydrogen. The four finished hydrogen runs of the section above (0.02 h) are not in it, and neither are builds, tests of the export and the floating-point model. We take the largest CPU time in each log; what a stopped run did after its last log line is missing.
+**What it was for.** Choosing the settings. It is limited to 6 CPU hours for everything, stopped and failed runs included, and used 3.7 CPU hours up to the commit of the rules: 3.50 h in 171 runs on methane (one of them was stopped before its first log line and counts as 0), 0.23 h for the 100-bit hydrogen run, which is still going, and 0.01 h in two small trials on hydrogen. The four finished hydrogen runs of the section above (0.02 h) are not in it, and neither are builds, tests of the export and the floating-point model. We take the largest CPU time in each log; what a stopped run did after its last log line is missing. (Added 2027-01-01: the 100-bit hydrogen run has [crossed](#capd-on-the-hydrogen-case) and took 0.40 h in all, which makes 3.9 h.)
 
 **No pilot run is a result about the full problem.** Most start from a point on the computed path, so all width collected before that point is missing. Places on the path are given in percent of a clock that runs half with time and half with temperature: 45 % is about 0.90 ms, 60 % about 1.04 ms, 75 % about 1.08 ms, and the crossing is at 1.10 ms.
 
@@ -279,9 +283,9 @@ Shorter trials, grouped by variables, units and start. The file [capd_pilot.md](
 - *Other set types and options changed little.* Tripletons, fixed columns and other factors for the reorganization gave the same widths or cost more, in short trials.
 - *Most of the remaining growth comes from the width of the set itself, as far as we can tell.* With 29 variables from 60 %, the narrow set at the beginning collects 7e-10 K of final width per time unit. At that rate the crossing would have 5e-8 K; it has 3.8e-5 K. So the errors of the single steps are not the main part. Wrapping and the width of the Jacobian both can do this, and we did not separate them. We looked at how the set is stored, for 29 variables from 60 %: CAPD never fell back to the unit matrix for its frame. In CAPD's set x + C r0 + B r, new width collected in the part B r until CAPD moved it into C r0. That happened twice, and the width did not jump. The width of T grew from 4e-11 K to 3.8e-5 K in 61 time units. This run crossed, in 1165 CPU s with other processes on the machine.
 
-**A model of the growth.** `capd_frame.py` follows only the frame and the rounding errors, in floating point. It proves nothing. From t = 0 it gives a final width of T of 2.7e-5 K for 48 variables and 2.8e-6 K for 29. From 60 %, where we can compare, CAPD's width was 2 times the model's after 10 time units and about 45 times at the crossing. The model leaves out the widths of the Jacobian and the reorganization of the set.
+**A model of the growth.** `capd_frame.py` follows only the frame and the rounding errors, in floating point. It proves nothing. From t = 0 it gives a final width of T of 2.7e-5 K for 48 variables and 2.8e-6 K for 29. From 60 %, where we can compare, CAPD's width was 2 times the model's after 10 time units and about 45 times at the crossing. The model leaves out the widths of the Jacobian and the reorganization of the set. (Added 2027-01-01: **the prediction was wrong**. CAPD's enclosure of T passed 10 K before the crossing in both cases, see [the comparison](#what-the-model-got-wrong).)
 
-**The chosen settings from t = 0, 48 variables** (the row with a star). 1875 steps to t = 14.0, 360 CPU s, 0.19 CPU s per step. The step grew from 0.005 to 0.0076 in the first 330 steps and stayed between 0.0075 and 0.0079 after that. The width of T reached 2.1e-12 K and grew about in proportion to time. The load average was 9 to 15 on 4 CPUs, so the process got about half a CPU; the time on the clock will be longer than the CPU time. Between t = 14 and t = 945 we have no measurement for 48 variables with these settings.
+**The chosen settings from t = 0, 48 variables** (the row with a star). 1875 steps to t = 14.0, 360 CPU s, 0.19 CPU s per step. The step grew from 0.005 to 0.0076 in the first 330 steps and stayed between 0.0075 and 0.0079 after that. The width of T reached 2.1e-12 K and grew about in proportion to time. The load average was 9 to 15 on 4 CPUs, so the process got about half a CPU; the time on the clock will be longer than the CPU time. Between t = 14 and t = 945 we have no measurement for 48 variables with these settings. (Added 2027-01-01: now there is one, the [counted run](#result-of-the-counted-runs).)
 
 ### Rules of the counted runs, fixed before they start
 
@@ -317,6 +321,8 @@ If CAPD's interval contains ours, that tests the integration only. The equations
 
 ### What we expect
 
+*Remark of 2027-01-01: the widths and the last sentence, that both runs will cross, were wrong. The text below is as it was before the runs.*
+
 Written before the runs. The steps are the sum over the path of the measured step lengths; where we have no measurement we interpolate.
 
 | | 48 variables | 29 variables |
@@ -332,7 +338,9 @@ Both estimates of the cost are below the budgets, and both widths are far below 
 
 ### State of the counted runs
 
-**Running since 2026-12-31 01:47:15 UTC, 48 variables first.** There is no result yet. The run with 29 variables starts by itself when the first one ends. The rules and the expectation above were committed before the start and have not been changed since.
+**Both have ended, the second on 2027-01-01 at 06:55 UTC** ([result](#result-of-the-counted-runs)). The rest of this part was written on 2026-12-31, while the first one was going.
+
+Running since 2026-12-31 01:47:15 UTC, 48 variables first. The run with 29 variables starts by itself when the first one ends. The rules and the expectation above were committed before the start and have not been changed since.
 
     nice -n 10 bash capd_long.sh gri30-final gri30-c2-final counted
 
@@ -352,6 +360,101 @@ The logs are `counted/gri30.log` and `counted/gri30-c2.log`, outside the repo. T
     uv run python experiments/vign1/capd_compare.py log counted/gri30.log --case gri30 --scaled --finer 10 --from-start --all
 
 At 01:57 UTC the first run was at step 800, t = 5.7 of about 1153.6 time units, with 171 CPU s used, steps of 0.0078 units and an enclosure of T 8.3e-13 K wide. This is the same as in the pilot run with these settings. The machine is shared (load average about 9 on 4 CPUs at the start), so the run gets less than one CPU and will take longer on the clock than in CPU time.
+
+### Result of the counted runs
+
+Added on 2027-01-01. **Neither run crossed. Both ended by the rule "the enclosure of T is wider than 10 K"** (`STOP width of T`, exit code 3). No exception, no smallest step, no budget used up, and no second try.
+
+| | 48 variables | 29 variables |
+|---|---|---|
+| Order, absolute and relative tolerance | 10, 1e-7, 1e-13 | 12, 1e-9, 1e-13 |
+| Started and ended (UTC) | 2026-12-31 01:47:15 to 23:33:15 | 2026-12-31 23:33:15 to 2027-01-01 06:55:04 |
+| Steps | 178,280 | 78,302 |
+| Time reached | t = 945.912 units, 902.09 µs | t = 1142.563 units, 1089.63 µs |
+| Share of the delay | 82.0 % of 1100.20 µs | 99.2 % of 1098.43 µs |
+| CPU s, of the budget | 30,600 of 86,400 (35 %) | 8,263 of 43,200 (19 %) |
+| CPU s per step | 0.172 | 0.106 |
+| Last step | 0.000946 units, 0.90 ns | 0.001587 units, 1.5 ns |
+| Lower end of T at the end | 1529.78 K | 1765.33 K |
+| Largest relative width at the end | C, 6.75e6 | C, 167 |
+
+The relative width is the width over the size of the middle. At the end the enclosures of 30 of the 47 species (4 of 28 in the other run) reach below zero, and the middle of C is close to zero. So this number says only that nothing is known about C any more.
+
+Along the way, 48 variables:
+
+| Step | t (units) | Step length | CPU s | T (K), lower end | Width of T (K) | Largest relative width |
+|---|---|---|---|---|---|---|
+| 1,000 | 7.26 | 0.00781 | 213 | 1499.99 | 1.1e-12 | NNH, 3.6e-6 |
+| 20,000 | 148.18 | 0.00708 | 4,403 | 1499.96 | 4.0e-11 | NNH, 4.8e-7 |
+| 50,000 | 353.91 | 0.00659 | 9,930 | 1500.98 | 6.8e-10 | NNH, 1.3e-7 |
+| 80,000 | 545.26 | 0.00610 | 14,390 | 1504.38 | 1.9e-8 | NNH, 5.8e-8 |
+| 100,000 | 664.85 | 0.00586 | 17,300 | 1508.46 | 4.0e-7 | C, 6.9e-7 |
+| 120,000 | 772.65 | 0.00488 | 20,340 | 1514.42 | 2.0e-5 | C, 3.1e-5 |
+| 140,000 | 854.53 | 0.00342 | 23,400 | 1521.52 | 1.3e-3 | C, 1.8e-3 |
+| 160,000 | 911.14 | 0.00232 | 26,760 | 1528.74 | 0.059 | C, 0.080 |
+| 170,000 | 932.33 | 0.00195 | 28,950 | 1532.05 | 0.40 | C, 0.82 |
+| 178,280 | 945.91 | 0.00095 | 30,600 | 1529.78 | 10 | C, 6.75e6 |
+
+29 variables:
+
+| Step | t (units) | Step length | CPU s | T (K), lower end | Width of T (K) | Largest relative width |
+|---|---|---|---|---|---|---|
+| 1,000 | 26.40 | 0.0244 | 101 | 1499.98 | 9.0e-11 | CH2(S), 7.7e-6 |
+| 20,000 | 392.96 | 0.0176 | 2,147 | 1501.44 | 1.6e-8 | C, 5.6e-8 |
+| 40,000 | 713.62 | 0.0151 | 4,371 | 1510.82 | 1.5e-6 | C, 5.7e-7 |
+| 60,000 | 980.09 | 0.0117 | 6,501 | 1542.73 | 1.6e-5 | C, 1.8e-6 |
+| 70,000 | 1083.27 | 0.0088 | 7,459 | 1596.11 | 8.1e-5 | C, 5.0e-6 |
+| 76,000 | 1130.94 | 0.0066 | 8,024 | 1697.41 | 1.3e-3 | C, 2.2e-4 |
+| 77,000 | 1137.12 | 0.0056 | 8,127 | 1729.88 | 0.030 | C, 6.6e-3 |
+| 78,000 | 1141.71 | 0.0035 | 8,231 | 1762.35 | 1.2 | C, 0.45 |
+| 78,302 | 1142.56 | 0.0016 | 8,263 | 1765.33 | 10 | C, 167 |
+
+**What this says.** With these settings, fixed in advance, CAPD did not reach the crossing for either equation. It says nothing about other settings, other versions, or CAPD in general, and we are not experts in CAPD. There is no interval for the crossing to put next to ours, so the runs neither confirm nor contradict our methane certificates. They also do not show that methane needs our method.
+
+The logs are not in the repo yet. They are complete and have these SHA-256:
+
+| Log | Lines, bytes | SHA-256 |
+|---|---|---|
+| `gri30.log` | 2,325, 359,417 | 4182c8db7cbe2387db34ab05b74110fad06d7f0982845156c84f175f69bca710 |
+| `gri30-c2.log` | 1,026, 132,161 | 75bb8f309460a1aa4690fb0672207cfbc3eafb1654cf9f73630189d3a31addae |
+
+### What the model got wrong
+
+Added on 2027-01-01. The model gave 2.7e-5 K for 48 variables and 2.8e-6 K for 29 at the crossing. We ran it again, with the step lengths and orders of the counted runs:
+
+    uv run python experiments/vign1/capd_frame.py gri30 --start 0 --finer 10 --h 0.0078 --order 10 --lines 25
+    uv run python experiments/vign1/capd_frame.py gri30-c2 --start 0 --finer 10 --h 0.0244 --order 12 --lines 25
+
+It gives 2.1e-5 and 3.2e-6 K, so the old numbers did not depend much on these options. The last column is the same model with `--without-frame`. The model bounds the widths after a step in two ways and takes the smaller one: from the frame, and as \|P\| w, from the widths w before the step and the matrix P of the step. `--without-frame` uses \|P\| w alone. CAPD's width is from the logged step nearest to that t, at most 1.2 units away.
+
+| Variables | t | Width of T, CAPD (K) | Model | CAPD / model | Model without frame | CAPD / that |
+|---|---|---|---|---|---|---|
+| 48 | 92 | 1.8e-11 | 7.3e-13 | 25 | 7.3e-13 | 25 |
+| | 276 | 2.2e-10 | 3.4e-11 | 6.6 | 3.4e-11 | 6.6 |
+| | 366 | 8.2e-10 | 1.7e-10 | 4.9 | 1.7e-10 | 4.9 |
+| | 455 | 3.4e-9 | 6.5e-10 | 5.2 | 7.8e-10 | 4.3 |
+| | 541 | 1.8e-8 | 1.9e-9 | 9.1 | 4.2e-9 | 4.2 |
+| | 626 | 1.3e-7 | 4.7e-9 | 28 | 3.1e-8 | 4.3 |
+| | 708 | 1.6e-6 | 9.6e-9 | 170 | 3.7e-7 | 4.4 |
+| | 786 | 3.7e-5 | 1.9e-8 | 2,000 | 8.1e-6 | 4.5 |
+| | 859 | 1.7e-3 | 3.5e-8 | 48,000 | 3.5e-4 | 4.8 |
+| | 926 | 0.20 | 6.8e-8 | 3.0e6 | 0.032 | 6.4 |
+| 29 | 92 | 3.8e-10 | 2.3e-13 | 1,700 | 2.3e-13 | 1,700 |
+| | 366 | 1.1e-8 | 4.8e-11 | 220 | 4.9e-11 | 220 |
+| | 626 | 6.4e-7 | 1.0e-9 | 650 | 6.6e-9 | 97 |
+| | 786 | 2.7e-6 | 3.4e-9 | 770 | 1.2e-6 | 2.3 |
+| | 925 | 8.7e-6 | 1.2e-8 | 720 | 2.5e-3 | 0.003 |
+| | 1028 | 3.0e-5 | 4.4e-8 | 680 | 62 | |
+| | 1119 | 2.8e-4 | 3.8e-7 | 750 | 8.5e9 | |
+| | 1128 | 6.2e-4 | 5.5e-7 | 1,100 | | |
+| | 1134 | 6e-3 | 7.5e-7 | 8,000 | | |
+| | 1139 | 0.13 | 1.0e-6 | 130,000 | | |
+
+*48 variables.* The two part between t = 455 and t = 541, at about 40 to 47 % of the delay. After that CAPD's width grows as in the model without the frame: from t = 366 to t = 859 it grows by a factor of 2 million, and the ratio stays between 4.2 and 4.9. The log fits this. Every 1000 steps it gives the widths of T in the two parts of the frame form, C r0 and B r. Their sum was at least 850 times as wide as the enclosure in use in all 178 such lines: 1.8e-4 K against 1.1e-12 K at step 1,000, and 1e305 K near the end. So the narrow enclosure of T did not come from the frame, and up to t = 859 the growth is what one gets when the frame does not help. That was the model's error: in it the frame holds the width down from about t = 455 on. **Not explained:** why CAPD's frame was so wide from the start, the factor of 4 to 5 itself, and the faster growth after t = 859.
+
+*29 variables.* The model is too low from the start, by 200 to 1,700 times. Between t = 626 and t = 1119 the ratio stays between 630 and 780, so the growth is about right there, and the model without the frame grows much faster than CAPD. In the log the two parts of the frame form come down to 1.17 times the enclosure in use. So here the frame did help, as far as we can tell. They part between t = 1119 and t = 1134, in the last 3 % of the delay. At the same place the frame form blows up in the log: for T from 4.4e-4 K at t = 1116 to 0.034 K at t = 1131 and 6.9e10 K at t = 1137. **Not explained:** why it does, and why the ratio is so large from the start.
+
+The comparison rests on a model in floating point and proves nothing about CAPD. We did not look for settings that would avoid the growth.
 
 ## Sources
 

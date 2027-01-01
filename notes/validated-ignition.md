@@ -690,7 +690,7 @@ full papers of Scott and Barton (2010) and Singer and Barton (2006) and the thes
 - **Separate checker:** Qian and Platzer (arXiv:2611.25303) check traces from untrusted tools, for polynomial right-hand sides with up to 7 variables.
 - **Crossing time:** CAPD (arXiv:2010.07097) proves the times at which a solution crosses a section.
 
-We found no published run of a validated integrator on a combustion mechanism, so we ran CAPD on our hydrogen case. **It reaches the crossing** in double precision, in about 10 CPU s, and its interval contains ours. The runs with 100 bits are not done. For larger mechanisms we have no such run. Details and limits are in the note.
+We found no published run of a validated integrator on a combustion mechanism, so we ran CAPD on our hydrogen case. **It reaches the crossing** in double precision, in about 10 CPU s, and its interval contains ours. A run with 100 bits at order 30 crosses too, and its interval lies inside ours. On methane two runs, with settings fixed in advance, did not reach the crossing: the enclosure of T passed 10 K first. This neither confirms nor contradicts our methane certificates, and says nothing about other settings. Details and limits are in [the note](prior-art-ignition.md#result-of-the-counted-runs).
 
 ## 7. Verdict
 
