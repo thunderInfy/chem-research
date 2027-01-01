@@ -303,8 +303,9 @@ def at_points(op, wedge, bands, t, full):
 
 
 def top_level(a):
-    """A number > the largest eigenvalue of every symmetric matrix in the ball matrix a (list of rows): a guess in floats, then a proof that
-    x - a is positive definite by elimination: all pivots of x - a are positive, in balls."""
+    """A number >= the largest eigenvalue of every symmetric matrix in the ball matrix a (list of rows). One row: the upper end of the ball,
+    which can be the eigenvalue itself. More rows: a guess x in floats, then a proof by elimination that x - a is positive definite: all
+    pivots are positive, in balls."""
     n = len(a)
     if n == 1:
         need(a[0][0].is_finite(), "not a number")
@@ -452,10 +453,11 @@ def integrals(op, wedge, frame, coefficients, store, name, fewer=(0, 0, 0)):
 # --- the density of the trial state ---------------------------------------------------------------------------------------------------------
 
 def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
-    """(a, c_K): a >= |sigma - s|_h, c_K^2 = sum of h_G over 0 < |G| <= 2K. Note, section 6, 'The density'.
+    """(a, c_K): a >= |sigma - s|_h, and c_K^2 >= the sum of h_G over 0 < |G| <= 2K, where the error eta of the coefficients of sigma lives
+    (over all G the sum diverges). Note, section 6, 'The density'.
 
-    Copied from ../gaproute/check.py with one change: the sum over the group is taken in two halves. For argon it may reach 48 * 4 * 2^56,
-    beyond 64 bits, and the copied test refused every argon file."""
+    Copied from ../gaproute/check.py with one change: the sum over the group is taken in two halves. For 48 elements and a charge near 4 of
+    one spin it reaches about 48 * 4 * 2^56, beyond 64 bits, and the test there refuses such a density."""
     r = len(u)
     mid = np.array([float(x.mid()) for x in c.entries()]).reshape(r, r)
     need(np.isfinite(mid).all(), "the density matrix is not finite")
@@ -480,7 +482,7 @@ def density_distance(cr, pot, g, n, u, c, u_norm, bits=44):
     # The slots of 96 bits are wide enough: Convolver tests that with Cauchy-Schwarz.
     # No sum below wraps. A coefficient of column j is at most sum_i b_ij^2 2^-32 by Cauchy-Schwarz, rounded: an integer <= most[j]. So
     # |total| <= sum_j most[j] < 2^62. With total = 2^24 high + low, 0 <= low < 2^24 and |high| <= 2^38, the sums of at most 2^10 terms +-high
-    # and +-low stay below 2^48 and 2^34, and 2^24 (sum of high) + (sum of low) is formed in Python integers.
+    # and +-low are at most 2^48 and below 2^34 in size, and 2^24 (sum of high) + (sum of low) is formed in Python integers.
     most = [(sum(x * x for x in col.tolist()) + (1 << 31)) >> 32 for col in b.T]
     need(sum(most) < 1 << 62 and len(pot.chi) <= 1 << 10, "the density is too large for its integers")
     total = np.zeros(len(gd), dtype=np.int64)
@@ -575,8 +577,15 @@ def density_digest(nq, stars):
 WRONG = {"2 atoms for 2 n", "one end", "wedge", "h", "no gap"}
 
 
+def exact(x):
+    """The two ends of a ball, midpoint - radius and midpoint + radius, as strings of fractions, without rounding."""
+    mid, radius = helium.fraction(x.mid()), helium.fraction(x.rad())
+    return [str(mid - radius), str(mid + radius)]
+
+
 def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None, wrong=()):
-    """The interval, a dictionary with exact ends "lower" and "upper". gap: beta' of argon. wrong: names from WRONG that break the program on
+    """The interval, a dictionary with exact ends "lower" and "upper"; "exact" holds the ends of the balls that they are made of.
+    gap: beta' of argon. wrong: names from WRONG that break the program on
     purpose, for tests: then the dictionary has "test_low" and "test_high" instead and nothing is proved."""
     ctx.prec = PREC
     wrong = set(wrong)
@@ -654,6 +663,8 @@ def check(data, *, gap=None, nu=Fr(0), degree=9, reach=28, steps=40, state=None,
         out |= {"lower": str(lo), "upper": str(hi), "lower_decimal": helium.decimal(lo, 14, False), "upper_decimal": helium.decimal(hi, 14, True)}
     out |= {"width": float(hi - lo), "terms": {k: x.str(5) for k, x in terms.items()}, "B0": b0.str(20), "R": res.str(8), "q": q.str(12), "eps": eps.str(4),
             "mu": mu.str(6), "mbar": mbar.str(5), "delta": delta.str(6), "a": a.str(5), "c_K": ck.str(5),
+            "exact": {k: exact(x) for k, x in {**terms, "B0": b0, "R": res, "q": q, "eps": eps, "mu": mu, "mbar": mbar, "delta": delta, "a": a,
+                                               "c_K": ck, "e": e, "tau": pot.tau}.items()},
             "gauss_points": gauss_orders(cr, trial.frames[0].shape[:3], d), "parts_read_from_state": store.used}
     return out
 
@@ -675,6 +686,18 @@ LEFT_OUT = ("E is the electronic energy per primitive cell with the G = 0 coeffi
             "NOT in it: the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential")
 
 
+def start_record(p, trial, record):
+    """Before the computation: a record that would overwrite the trial file, or cannot be written, is an error of usage (exit code 2).
+    The record then says that the run did not end, until the result replaces it."""
+    path = Path(record)
+    try:
+        if path.resolve() == Path(trial).resolve() or (path.exists() and path.samefile(trial)):
+            p.error(f"the record would overwrite the trial file: {record}")
+        path.write_text(json.dumps({"verdict": "none: the run did not end"}) + "\n")
+    except (OSError, RuntimeError) as e:
+        p.error(f"the record cannot be written: {e}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("trial")
@@ -688,15 +711,19 @@ def main():
     args = p.parse_args()
     if not Path(args.trial).is_file():
         p.error(f"no such file: {args.trial}")
+    if args.record:
+        start_record(p, args.trial, args.record)
     try:
         data, sha = helium.load(args.trial)
         out = check(data, gap=args.gap, nu=args.nu, degree=args.degree, reach=args.reach, steps=args.steps, state=args.state)
     except (Bad, taylor.bounds.Bad) as e:
         log("UNKNOWN:", e)
+        if args.record:
+            Path(args.record).write_text(json.dumps({"verdict": f"UNKNOWN: {e}"}) + "\n")
         return 1
     use = resource.getrusage(resource.RUSAGE_SELF)
     out |= {"model": MODEL, "energy": LEFT_OUT, "trial_sha256": sha, "cpu_seconds_of_this_run": round(use.ru_utime + use.ru_stime),
-            "peak_GB": round(use.ru_maxrss / 2**20, 2), "program_sha256": programs()}
+            "peak_GiB": round(use.ru_maxrss / 2**20, 2), "program_sha256": programs()}
     print(f"Model: {MODEL}.\n{LEFT_OUT}.")
     print(f"{out['lower_decimal']} <= E({out['crystal']}) <= {out['upper_decimal']} Ry per primitive cell, rounding included; width {out['width']:.4g} Ry")
     if "assumed" in out:
@@ -707,7 +734,7 @@ def main():
     print(f"largest rounding error of v: {out['largest_rounding_of_v']}")
     read_back = out["parts_read_from_state"]
     print(f"parts read from the state directory and not computed in this run: {', '.join(read_back) if read_back else 'none'}")
-    print(f"{out['cpu_seconds_of_this_run']} s CPU in this run, {out['peak_GB']} GB; trial density sha256 {out['trial_density_sha256']}")
+    print(f"{out['cpu_seconds_of_this_run']} s CPU in this run, {out['peak_GiB']} GiB; trial density sha256 {out['trial_density_sha256']}")
     if args.record:
         Path(args.record).write_text(json.dumps(out, indent=1) + "\n")
     return 0

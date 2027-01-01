@@ -6,6 +6,7 @@ import json
 from fractions import Fraction as Fr
 from functools import lru_cache
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -79,9 +80,21 @@ def test_to_the_end(path, tmp_path, capsys):
     assert "assumed" in alone and "assumed" not in out and "ASSUMED" not in text
     assert set(out["tests"]) == {"density", "operator", "projectors", "class (W)", "account"}
     assert [y["cell"] for y in out["gap"]["rows"]] == list(range(out["gap"]["cells"]))
-    for words_of_it in ("without exchange and without correlation", "Ewald", "beta' = 63 Ry", out["trial_density_sha256"], "No outside reader",
-                        "Arithmetic assumed", "not computed in this run: none"):
+    for words_of_it in ("without exchange and without correlation", "Ewald", "beta' = 63 Ry", out["trial_density_sha256"],
+                        "Arithmetic assumed: (A1)-(A5)", "not computed in this run: none", "H(k) = |G + k|^2 + v + P(k) h P(k)*", "<= 12 (2 pi/a)^2",
+                        "rounded to multiples of 2^-56", "not that of a self-consistent minimiser"):
         assert words_of_it in text, words_of_it
+    assert "not proved" not in text and "outside reader" not in text
+    low, high = Fr(out["lower"]), Fr(out["upper"])
+    assert high - low <= Fr(last.split("width at most ")[1].split(" Ry")[0]) <= (high - low) * Fr(1002, 1000)
+    # the fourth level, from the numbers in the record
+    x = {k: Fr(out["exact"][k][end]) for k, end in (("mu", 0), ("eps", 1), ("e", 1), ("tau", 1))}
+    top = NU - x["mu"] / (1 + x["eps"]) + x["e"]
+    for name, more in (("v", 0), ("w0", x["tau"])):
+        y = out["trial_gap"][name]
+        assert Fr(y["lambda_4_at_most"]) == top + more and Fr(y["gap_at_least"]) == BETA - top - more and Fr(y["lambda_5_at_least"]) == BETA
+        assert 0 <= Fr(y["lambda_4_decimal"]) - top - more < Fr(1, 10**7) and 0 <= BETA - top - more - Fr(y["gap_decimal"]) < Fr(1, 10**7)
+        assert y["lambda_4_decimal"] in text and y["gap_decimal"] in text
     # the same state directory again: the parts that were read are named, in the last line too
     assert join.main([*words, "--state", str(tmp_path / "state")]) == 0
     text = capsys.readouterr().out
@@ -124,6 +137,25 @@ def test_one_integer_of_the_density(path, short, monkeypatch, where):
             return gm.Trial(t.nq, t.s + np.eye(len(t.s), dtype=np.int64)[2], t.sha)
         monkeypatch.setattr(join, "density", other)
     refused(path, "densities differ|integers s_G differ")
+
+
+@pytest.mark.parametrize("what", ["the integers", "the cutoff"])
+def test_an_argument_changed_and_not_the_result(path, short, monkeypatch, what):
+    """energy.potential is called with other integers, or another cutoff, and returns the right potential all the same."""
+    old, by = energy.potential, 1 if what == "the integers" else 0
+
+    def called(cr, ion, nq, stars):
+        return old(cr, ion, nq - 1 + by, stars - np.eye(len(stars), dtype=np.int64)[2] * by)
+    monkeypatch.setattr(energy, "potential", called)
+    check = energy.check
+
+    def other(*args, **more):
+        watched = energy.potential                     # as the join wraps it; the arguments change before the join sees them
+        with monkeypatch.context() as patch:
+            patch.setattr(energy, "potential", lambda cr, ion, nq, stars: watched(cr, ion, nq + 1 - by, stars + np.eye(len(stars), dtype=np.int64)[2] * by))
+            return check(*args, **more)
+    monkeypatch.setattr(energy, "check", other)
+    refused(path, "the densities differ" if by else "cutoffs nq differ")
 
 
 def test_another_cutoff(path, short, monkeypatch):
@@ -261,6 +293,66 @@ def test_a_gap_half_that_is_no_proof(path, monkeypatch):
     refused(path, "no proof in this cell")
 
 
+def red(t):
+    """The eight cells of a simplex halved once, from its corners and the midpoints of its edges, written out by hand."""
+    def x(i, j=None):
+        return t[i] if j is None else tuple((a + b) / 2 for a, b in zip(t[i], t[j], strict=True))
+    return [(x(0), x(0, 1), x(0, 2), x(0, 3)), (x(0, 1), x(1), x(1, 2), x(1, 3)), (x(0, 1), x(0, 2), x(1, 2), x(1, 3)), (x(0, 1), x(0, 2), x(0, 3), x(1, 3)),
+            (x(0, 2), x(1, 2), x(2), x(2, 3)), (x(0, 2), x(1, 2), x(1, 3), x(2, 3)), (x(0, 2), x(0, 3), x(1, 3), x(2, 3)),
+            (x(0, 3), x(1, 3), x(2, 3), x(3))]
+
+
+CORNERS = {"O": (0, 0, 0), "L": ("1/2", "1/2", "1/2"), "X": (1, 0, 0), "W": (1, "1/2", 0), "K": ("3/4", "3/4", 0), "U": (1, "1/4", "1/4")}
+REGION = {name: tuple(tuple(map(Fr, CORNERS[c])) for c in name) for name in ("OLKW", "OLUW", "OXUW")}
+
+
+def half_of(path, m=2):
+    data, sha = energy.helium.load(path)
+    return join.gap_half(data, sha, BETA, m, lambda *_: None)
+
+
+@pytest.mark.parametrize("m", [1, 2])
+def test_every_call_of_a_cell(path, monkeypatch, m):
+    """What reaches argon.cell, in order, against a mesh that is made here: another subdivision, other corners, L = 3/8 of the largest edge^2."""
+    calls, stub = [], gap.Argon.cell
+    monkeypatch.setattr(gap.Argon, "cell", lambda self, *args: calls.append(args) or stub(self, *args))
+    mine = [(name, t) for name, corners in REGION.items() for t in (red(corners) if m == 2 else [corners])]
+    half = half_of(path, m)
+    assert [c[0] for c in calls] == [t for _, t in mine]
+    assert all(c[1:] == (Fr(15, 32) / m**2, BETA, Fr("0.03"), 15.0, 62.0) for c in calls) and len(calls) == 3 * m**3
+    assert [(y["cell"], y["wedge"]) for y in half.rows] == list(enumerate(name for name, _ in mine))
+    join.proved(half)
+
+
+def test_a_mesh_that_is_not_the_region(path, monkeypatch):
+    """A shorter mesh with a count, calls, rows and a verdict that agree with each other; then calls and rows of the right number with a cell
+    twice, two cells exchanged, another cell, another L."""
+    half = half_of(path)
+    join.proved(half)
+
+    def no(match, **change):
+        with pytest.raises(join.Bad, match=match):
+            join.proved(dataclasses.replace(half, **change))
+    calls, rows = half.calls, half.rows
+    no("every cell", calls=calls[:-1], rows=rows[:-1], count=23)
+    twice, swapped = [*range(23), 22], [1, 0, *range(2, 24)]
+    for order in (twice, swapped):
+        no("handed to the gap proof", calls=[calls[i] for i in order])
+        no("once and in order", rows=[rows[i] for i in order])
+        no("once and in order", rows=[rows[i] | {"cell": n} for n, i in enumerate(order)])               # numbered as if nothing had happened
+    name, t, L = calls[5]
+    no("handed to the gap proof", calls=[*calls[:5], (name, calls[6][1], L), *calls[6:]])
+    no("handed to the gap proof", calls=[*calls[:5], (name, t, L / 2), *calls[6:]])
+    no("no margin", rows=[*rows[:-1], rows[-1] | {"margin": float("inf")}])
+    no("no margin", rows=[*rows[:-1], rows[-1] | {"failed": "a reason"}])
+    # the mesh itself is short everywhere, and the proof that it covers the region is gone: the count of its cells is left
+    full, L = join.gap_cells.mesh, half.calls[0][2]
+    monkeypatch.setattr(join.gap_cells, "mesh", lambda m: {name: parts[:-1] for name, parts in full(m).items()})
+    monkeypatch.setattr(join.gap_cells, "check", lambda _: L)
+    with pytest.raises(join.Bad, match="every cell"):
+        join.proved(half_of(path))
+
+
 def test_no_interval_and_exit_code_1(path, tmp_path, monkeypatch, capsys):
     def fails(*_):
         raise gap.Bad("no proof in this cell")
@@ -270,6 +362,29 @@ def test_no_interval_and_exit_code_1(path, tmp_path, monkeypatch, capsys):
     text = capsys.readouterr().out
     assert text.splitlines()[-1] == "UNKNOWN: no proof in this cell" and "<= E <=" not in text
     assert json.loads(record.read_text()) == {"verdict": "UNKNOWN: no proof in this cell"}
+
+
+def test_a_record_that_cannot_be_kept(path, tmp_path, monkeypatch, capsys):
+    """The trial file as the record, also through a link, and a path that cannot be written: refused before any computation, nothing is lost."""
+    for module, name in ((join, "join"), (energy, "check")):
+        monkeypatch.setattr(module, name, lambda *_, **__: pytest.fail("the computation began"))
+    trial = tmp_path / "trial.xz"
+    before = path.read_bytes()
+    trial.write_bytes(before)
+    (tmp_path / "soft").symlink_to(trial)
+    (tmp_path / "hard").hardlink_to(trial)
+    (tmp_path / "folder").mkdir()
+    for record, reason in ((trial, "overwrite the trial"), (tmp_path / "folder" / ".." / "trial.xz", "overwrite the trial"), (tmp_path / "soft", "overwrite the trial"),
+                           (tmp_path / "hard", "overwrite the trial"), (tmp_path / "folder", "cannot be written"),
+                           (tmp_path / "none" / "record.json", "cannot be written")):
+        with pytest.raises(SystemExit) as end:
+            join.main([str(trial), "--beta", "63", "--nu", "3", "--record", str(record)])
+        assert end.value.code == 2 and reason in capsys.readouterr().err, record
+        monkeypatch.setattr("sys.argv", ["energy.py", str(trial), "--gap", "63", "--nu", "3", "--record", str(record)])
+        with pytest.raises(SystemExit) as end:
+            energy.main()
+        assert end.value.code == 2 and reason in capsys.readouterr().err, record
+        assert trial.read_bytes() == before
 
 
 @pytest.mark.parametrize("word", ["--cells", "--wrong", "--c2", "--gap", "--assume"])
@@ -290,23 +405,94 @@ def finished(path):
     return kept["args"]
 
 
-def test_the_account(path):
-    half, seen, nu, out = finished(path)
+def refused_accounts(half, seen, nu, out):
+    """The account accepts `out`, and none of the errors below: each is what the energy half would give with one charge missing or too large."""
     assert "once in each end" in join.account(half, seen, nu, out)
-    e = seen["operator_error"][0][1][0]
-    pot = seen["potential"][0][1]
-    terms, lower, upper = out["terms"], Fr(out["lower"]), Fr(out["upper"])
-    loss, theta = "projectors 2 n e, each end", "potential 2 n tau, each end"
+    exact, lower, upper, decimal = out["exact"], Fr(out["lower"]), Fr(out["upper"]), energy.helium.decimal
+    e, tau = Fr(exact["e"][1]), Fr(exact["tau"][1])
+    residual, frame, density, theta, loss = join.TERMS
+
+    def put(name, factor, **more):
+        return {"exact": exact | {name: [str(factor * Fr(x)) for x in exact[name]]}} | more
+
+    def ends(low, high):
+        """Both ends moved, with their decimals: only the rational comparison can see it."""
+        return {"lower": str(low), "upper": str(high), "lower_decimal": decimal(low, 14, False), "upper_decimal": decimal(high, 14, True)}
+    larger = {"exact": exact | {"delta": [str(Fr(x) + e) for x in exact["delta"]]}}
     errors = [
-        ({"beta_prime": "62"}, "beta' differs"), ({"beta_prime": str(BETA + Fr(1, 10**30))}, "beta' differs"), ({"nu": "2"}, "nu differs"),
-        ({"delta": (join.arb(out["delta"]) + e).str(8)}, "delta is not"),                   # e not taken from beta'
-        ({"terms": terms | {loss: (16 * e).str(8)}}, "2 n e"), ({"terms": terms | {theta: "0"}}, "2 n tau"),
-        ({"terms": terms | {theta: (16 * pot.tau).str(8)}}, "2 n tau"),
-        ({"lower": str(lower + 1)}, "lower end"), ({"upper": str(upper - 1)}, "upper end"),
+        ({"beta_prime": str(half.beta - 1)}, "beta' differs"), ({"beta_prime": str(half.beta + Fr(1, 10**30))}, "beta' differs"),
+        ({"nu": str(nu - 1)}, "nu differs"), ({"bands": 3}, "terms of the interval"),
+        (larger, "delta is not"),                                                                        # e not taken from beta'
+        (put("e", 2), "e or tau"), (put("tau", 2), "e or tau"),
+        (put(loss, 0), "what its parts give: projectors"), (put(loss, 2), "what its parts give: projectors"),
+        (put(theta, 0), "what its parts give: potential"), (put(theta, 2), "what its parts give: potential"),
+        (put(residual, Fr(1, 2)), "parts give: residual"), (put(frame, Fr(1, 2)), "parts give: frame"), (put(density, Fr(1, 2)), "parts give: density"),
+        (ends(lower + 8 * e, upper), "lower end"), (ends(lower, upper - 8 * e), "upper end"),            # 2 n e dropped from one end
+        (ends(lower + 8 * tau, upper), "lower end"), (ends(lower, upper - 8 * tau), "upper end"),        # 2 n tau dropped from one end
+        (ends(lower - 8 * tau, upper), "lower end"), (ends(lower, upper + 8 * tau), "upper end"),        # 2 n tau twice
+        ({"lower_decimal": decimal(lower, 14, True)}, "decimal"), ({"upper_decimal": decimal(upper, 14, False)}, "decimal"),
+        ({"lower_decimal": decimal(lower - Fr(1, 10**13), 14, False)}, "decimal"), ({"upper_decimal": decimal(lower, 14, True)}, "decimal"),
     ]
     for change, match in errors:
         with pytest.raises(join.Bad, match=match):
             join.account(half, seen, nu, out | change)
+
+
+def test_the_account(path):
+    refused_accounts(*finished(path))
+
+
+def test_the_arguments_of_e(path):
+    """e itself is right, but it was asked for with another degree, reach or rounding than that of the table of projectors."""
+    half, seen, nu, out = finished(path)
+    args, result = seen["operator_error"][0]
+    for i in range(3):
+        other = (*args[:i], args[i] + 1, *args[i + 1:])
+        with pytest.raises(join.Bad, match="projectors used"):
+            join.account(half, seen | {"operator_error": [(other, result)]}, nu, out)
+
+
+def test_the_account_with_the_numbers_of_the_coarse_run():
+    """The charges are far smaller there, e = 2.6e-11 Ry and tau = 1.8e-13 Ry, and each has to be missed all the same. The numbers are those of
+    the record, the balls e and tau made again from their exact ends."""
+    out = json.loads((ROOT / "experiments" / "gaproute_bands" / "results" / "ar-coarse-join.json").read_text())
+
+    def again(name):
+        low, high = map(Fr, out["exact"][name])
+        x = join.ball((low + high) / 2) + join.arb(0, float((high - low) / 2))
+        assert energy.exact(x) == out["exact"][name]
+        return x
+    half = SimpleNamespace(beta=Fr(out["beta_prime"]))
+    tab, pot = SimpleNamespace(d=9, reach=28, eta=join.arb(0)), SimpleNamespace(tau=again("tau"))
+    seen = {"potential": [((), pot)], "operator_error": [((9, 28, tab.eta), (again("e"), {}))], "table": [((), tab)]}
+    assert 0 < 8 * Fr(out["exact"]["tau"][1]) < Fr(1, 10**11)
+    refused_accounts(half, seen, Fr(out["nu"]), out)
+
+
+def test_rounded_up():
+    for x in (Fr(1, 3), Fr(2, 3), Fr(1), Fr(1000001, 10**6), Fr(9999, 1000), Fr(1, 3 * 10**40), Fr(10**9 + 1)):
+        for digits in (2, 3, 4):
+            assert x <= Fr(join.upward(x, digits)) <= x * (1 + Fr(10, 10**digits))
+    assert Fr(join.upward(Fr(0))) == 0
+
+
+def test_another_hypothesis_or_digest_after_the_energy_half(path, monkeypatch):
+    """The energy half names another hypothesis, or another density, in its result only: the last tests of the join see it."""
+    half, seen, nu, out = finished(path)
+    monkeypatch.setattr(join, "compare", lambda *_: {})
+    monkeypatch.setattr(join, "account", lambda *_: "")
+    right = f"ASSUMED, not proved here: lambda_5(H(k)) >= beta' = {BETA} for all k"
+    digest = out["trial_density_sha256"]
+    change = {"assumed": right}
+    monkeypatch.setattr(energy, "check", lambda *_, **__: out | change)
+    assert "assumed" not in go(path)
+    for wrong in ({"assumed": right.replace("lambda_5", "lambda_4")}, {"assumed": right.replace("= 63", "= 62")}, {"assumed": right + " but one"},
+                  {"assumed": ""}):
+        change = wrong
+        refused(path, "hypothesis of the energy half")
+    for wrong in ({"trial_density_sha256": digest[::-1]}, {"trial_density_sha256": half.trial.sha}, {"crystal": "hcp"}):
+        change = {"assumed": right} | wrong
+        refused(path, "digests differ")
 
 
 def test_another_beta_in_the_energy_half(path, monkeypatch):
@@ -341,5 +527,8 @@ def test_the_record():
     assert new["verdict"].startswith("PROVED: ") and new["verdict"] == join.statement(new)[-1] and "assumed" not in new
     assert new["parts_read_from_state"] == [] and "ASSUMED" not in json.dumps(new)
     assert [y["cell"] for y in new["gap"]["rows"]] == list(range(24)) and min(y["margin"] for y in new["gap"]["rows"]) > 0
-    for name in ("beta_prime", "nu", "trial_sha256", "trial_density_sha256", "lower", "upper", "lower_decimal", "upper_decimal", "terms"):
+    for name in ("beta_prime", "nu", "trial_sha256", "trial_density_sha256", "lower", "upper", "lower_decimal", "upper_decimal", "terms",
+                 "exact"):
         assert new[name] == old[name]                  # the exact ends too: the same code, file and machine
+    assert Fr("0.13") < Fr(new["trial_gap"]["w0"]["gap_at_least"]) < Fr(new["trial_gap"]["v"]["gap_at_least"]) < Fr("0.131")
+    assert "not proved" not in json.dumps(new)

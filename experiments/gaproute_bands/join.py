@@ -4,11 +4,14 @@ correlation, GTH-PADE pseudopotential, a = 10.04 bohr. The argument is in PROOFS
     uv run python experiments/gaproute_bands/join.py TRIAL.xz --beta 0.642345 --nu 0.576 [--m 2] [--degree 9] [--reach 28] [--steps 40]
                                                      [--state DIR] [--record FILE]
 
-1. The trial file is read once. 2. gap.py's code proves lambda_5(H(k)) >= beta' on every cell of the zone; no cell can be left out and no
-record is read. 3. energy.py's code computes the interval. Before its long part, and again at its end, the objects that it really used are
-compared with those of the gap half: density, constants, projectors, class (W) of GAP.md, beta'. 4. The account of e, nu and tau is added again.
+1. The trial file is read once. 2. gap.py's code proves lambda_5(H(k)) >= beta' on every cell of the zone; the first cell that fails ends the
+run, and no record is read. 3. energy.py's code computes the interval. Before its long part, and again at its end, the objects that it used
+are compared with those of the gap half: density, constants, projectors, class (W) of GAP.md, beta'. 4. The account of e, nu and tau is made
+again from exact ends. 5. An upper bound of lambda_4 follows, and with beta' a gap of H(k) for the trial potential.
 
-Without all of this there is no interval: the last line is then UNKNOWN with the reason, and the exit code is 1. No option switches a test off.
+An interval is printed, with the exit code 0, only if all of this succeeded; no option switches a test off. If a test fails, the last line is
+UNKNOWN with the reason and the exit code is 1. Errors of usage, also a record that cannot be written or is the trial file, end with 2 before
+anything is computed. Any other fault ends the run without a verdict.
 """
 import argparse
 import hashlib
@@ -17,6 +20,7 @@ import resource
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
+from decimal import ROUND_CEILING, Context, Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -37,9 +41,16 @@ PROGRAMS = {f"{f.parent.name}/{f.name}": hashlib.sha256(f.read_bytes()).hexdiges
 UNIT = Fr(1, 2**56)                                              # of s and of the v of the energy half, and the tolerance in (W)
 WATCHED = {"read": energy, "potential": energy, "table": taylor, "operator_error": taylor}
 PAPER = ("Paper proofs used: Propositions 1 and 3 and Lemma 7 of notes/gap-route-general.md, notes/gap-route-projectors.md, GAP.md and PROOFS.md "
-         "of experiments/gaproute_bands. No outside reader has seen the join.")
-ARITHMETIC = ("Arithmetic assumed: binary64 with rounding to nearest and conventional matrix products in numpy and its BLAS; exact int64 arithmetic "
-              "of numpy; python-flint; the interpreter and the machine.")
+         "of experiments/gaproute_bands.")
+ARITHMETIC = ("Arithmetic assumed: (A1)-(A5) at the top of gap_floats.py: binary64 with rounding to nearest and gradual underflow, conventional matrix "
+              "products in numpy and its BLAS, the bound of math.fsum, nextafter and exact conversions, int64. For the projectors of the energy "
+              "half: squares and sums of numpy are made of binary64 operations. Python-flint, the interpreter and the machine.")
+
+
+def upward(x, digits=3):
+    """A fraction >= 0 as a decimal string that is not below it."""
+    up = Context(prec=digits, rounding=ROUND_CEILING).divide(Decimal(x.numerator), Decimal(x.denominator))
+    return f"{up:.{digits - 1}e}"
 
 
 # --- the gap half -------------------------------------------------------------------------------------------------------------------------
@@ -50,6 +61,8 @@ class Half:
     trial: gm.Trial
     argon: gap.Argon
     beta: Fr
+    m: int
+    calls: list              # (wedge, cell, L) as handed to argon.cell, in order
     rows: list
     count: int
     verdict: str
@@ -73,19 +86,27 @@ def gap_half(data, sha, beta, m, log):
     cells = [(name, t) for name, parts in mesh.items() for t in parts]
     trial = density(data, sha)
     argon = gap.Argon(trial)
-    rows = []
+    calls, rows = [], []
     for i, (name, t) in enumerate(cells):
+        calls.append((name, t, L))
         row = {"cell": i, "wedge": name, "corners": [gap.show(k) for k in t], **argon.cell(t, L, beta, eta, inner, outer)}
         log(f"gap, cell {i + 1} of {len(cells)}: margin {gap.decimal(row['margin'], 5)} Ry")
         rows.append(row)
-    return Half(trial, argon, beta, rows, len(cells), gap.verdict(rows, len(cells), beta, trial))
+    return Half(trial, argon, beta, m, calls, rows, len(cells), gap.verdict(rows, len(cells), beta, trial))
 
 
 def proved(half):
-    """The gap half ended with PROVED and has every cell once."""
+    """The gap half ended with PROVED, and its calls and its rows are the cells of a mesh of the whole region, made again here: each cell
+    once, in order, with the L of that mesh."""
     need(half.verdict.startswith("PROVED: "), f"the gap half is not a proof: {half.verdict}")
-    need(half.count > 0 and [y["cell"] for y in half.rows] == list(range(half.count)), "the gap half has not computed every cell")
-    need(all("failed" not in y and y["margin"] > 0 for y in half.rows), "a cell of the gap half has no margin > 0")
+    mesh = gap_cells.mesh(half.m)
+    L = gap_cells.check(mesh)
+    cells = [(name, t) for name, parts in mesh.items() for t in parts]
+    need(half.count == len(cells) == len(gm.bounds.WEDGES) * half.m**3, "the gap half has not computed every cell")
+    need(half.calls == [(name, t, L) for name, t in cells], "the cells handed to the gap proof are not those of the mesh")
+    need([(y["cell"], y["wedge"], y["corners"]) for y in half.rows] == [(i, name, [gap.show(k) for k in t]) for i, (name, t) in enumerate(cells)],
+         "the rows of the gap half are not every cell once and in order")
+    need(all("failed" not in y and 0 < y["margin"] < float("inf") for y in half.rows), "a cell of the gap half has no margin > 0")
 
 
 # --- what the energy half used ---------------------------------------------------------------------------------------------------------------
@@ -173,7 +194,7 @@ def same_projectors(tab):
         for row, x in zip(exact, column, strict=True):
             worst = worst.max(gm.upper(row[c] - x * unit))
     need(worst < arb(2)**-43, f"the projectors of the two halves differ at k = W/2 by {worst.str(4)}")
-    return f"at k = W/2 on {len(exact)} rows the five columns differ by at most {float(gm.upper(worst)):.3g}"
+    return f"at k = W/2 on {len(exact)} rows the five columns differ by at most {upward(energy.helium.fraction(gm.upper(worst)))}"
 
 
 def member(half, pot):
@@ -209,7 +230,7 @@ def member(half, pot):
     for n, count in zip(*np.unique(far[far > nq], return_counts=True)):
         total += abs(gm.local(int(n))) * int(count)
     need(total <= pot.tau, "tau of the energy half is below the rounding of v and the cut of w beyond nq")
-    return f"largest |v_G - w0_G| = {(worst / unit).str(5)} units; sum |v_G - v'_G| = {apart * 2.0**-56:.3e} <= tau of the gap half"
+    return f"largest |v_G - w0_G| = {(worst / unit).str(5)} units; sum |v_G - v'_G| <= {upward(apart * UNIT)}, at most tau of the gap half"
 
 
 def lookup_rows(table, m):
@@ -228,25 +249,61 @@ def compare(half, seen):
 
 
 def account(half, seen, nu, out):
-    """beta' is the same fraction in both halves, beta = beta' - e - nu, and each end holds 2 n e and 2 n tau once. The printed balls of the
-    energy half are added again; each holds its exact number."""
+    """beta' is the same fraction in both halves, beta = beta' - e - nu, and each end holds 2 n e and 2 n tau once.
+
+    The terms, delta and both ends are made again in fractions from the exact ends of B0, R, q, eps, mu, mbar, a, c_K, e and tau, always on
+    the safe side. The numbers of the energy half have to be on the safe side of these: a charge that is missing or too small is refused
+    whatever its size, if the sum without it is on the wrong side. They also have to be near them, within `slack`: a charge taken twice, or
+    hidden by another that is too large, is refused if it is larger than that. The decimals have to enclose the exact ends."""
     prime = Fr(out["beta_prime"])
     need(prime == half.beta, f"beta' differs: {half.beta} in the gap half, {prime} in the energy half")
     need(Fr(out["nu"]) == nu, "nu differs")
     (_, pot), (args, (e, _)), (_, tab) = (seen[k][0] for k in ("potential", "operator_error", "table"))
     need(args == (tab.d, tab.reach, tab.eta) and e > 0, "e is not that of the projectors used")
-    beta = ball(half.beta) - e - ball(nu)
+    x = {k: tuple(map(Fr, pair)) for k, pair in out["exact"].items()}
+    need(all(a <= b for a, b in x.values()), "an exact ball without points")
+    need(out["exact"]["e"] == energy.exact(e) and out["exact"]["tau"] == energy.exact(pot.tau), "e or tau is not that of the objects used")
+    need(list(out["terms"]) == TERMS and out["bands"] == 4, "the terms of the interval")
+    low, high = {k: a for k, (a, _) in x.items()}, {k: b for k, (_, b) in x.items()}
+    need(low["mu"] > 0 and 0 <= high["eps"] < 1 and min(low[k] for k in ("e", "tau", "R", "q", "mbar", "a", "c_K")) >= 0, "a sign")
+    beta = half.beta - high["e"] - nu
     need(beta > 0, "beta = beta' - e - nu is not positive")
-    need((beta + arb(out["mu"]) / (1 + arb(out["eps"]))).overlaps(arb(out["delta"])), "delta is not beta' - e - nu + mu/(1 + eps)")
-    t = {k: arb(x) for k, x in out["terms"].items()}
-    residual, frame, density_term, theta, loss = t.values()
-    need(len(t) == 5 and out["bands"] == 4, "the terms of the interval")
-    need(loss.overlaps(8 * e), "the ends do not hold 2 n e")
-    need(theta.overlaps(8 * pot.tau), "the ends do not hold 2 n tau")
-    b0, lo, hi = arb(out["B0"]), Fr(out["lower"]), Fr(out["upper"])
-    need((b0 - residual - frame - theta - loss).overlaps(ball(lo)), "the lower end is not the sum of its terms")
-    need((b0 + frame + density_term + theta + loss).overlaps(ball(hi)) and lo <= hi, "the upper end is not the sum of its terms")
-    return f"beta = beta' - e - nu = {beta.str(8)} Ry with e = {e.str(5)}; 2 n e and 2 n tau once in each end"
+    delta, lost = beta + low["mu"] / (1 + high["eps"]), 1 - high["eps"]
+    again = dict(zip(TERMS, (2 * high["R"] / (delta * lost), 2 * high["mbar"] * high["q"] / lost, (high["a"] + 2 * high["c_K"] * high["q"])**2 / 2,
+                             8 * high["tau"], 8 * high["e"]), strict=True))
+    slack = (high["B0"] - low["B0"]) / 2**20 + (1 + abs(high["B0"]) + delta + sum(again.values())) / 2**90
+    need(delta - slack <= low["delta"] <= delta, "delta is not beta' - e - nu + mu/(1 + eps)")
+    for k, y in again.items():
+        need(y <= high[k] <= y + slack, f"a term is not what its parts give: {k}")
+    residual, frame, density_term, theta, loss = again.values()
+    lowest, highest = low["B0"] - residual - frame - theta - loss, high["B0"] + frame + density_term + theta + loss
+    lo, hi = Fr(out["lower"]), Fr(out["upper"])
+    need(lowest - slack <= lo <= lowest, "the lower end is not B0 minus its terms")
+    need(highest <= hi <= highest + slack and lo <= hi, "the upper end is not B0 plus its terms")
+    for end, text, side in ((lo, out["lower_decimal"], 1), (hi, out["upper_decimal"], -1)):
+        need(0 <= side * (end - Fr(text)) <= Fr(1, 10**14), "a printed decimal is not its exact end rounded outward")
+    return (f"beta = beta' - e - nu >= {energy.helium.decimal(beta, 13, False)} Ry with e <= {upward(high['e'], 5)}; 2 n e and 2 n tau once in each end, "
+            f"recomputed in fractions within {upward(slack)} Ry")
+
+
+TERMS = ["residual 2R/(delta(1-eps)), below", "frame 2 mbar q/(1-eps), each end", "density (a + 2 c_K q)^2/2, above", "potential 2 n tau, each end",
+         "projectors 2 n e, each end"]
+
+
+def trial_gap(beta, nu, exact):
+    """Bounds of the fourth level of H(k) = |G + k|^2 + w + P(k) h P(k)*, and the gap above it, for every k: PROOFS.md, section 8.
+
+    On the four-dimensional range of the trial functions H~(k), with the polynomial projectors and w = v, is at most nu - mu/(1 + eps). So
+    lambda_4 <= nu - mu/(1 + eps) + e for w = v, by Weyl's inequality, and + tau more for the potential w0, neither cut nor rounded. For both
+    lambda_5 >= beta'. Fractions, and decimals rounded to the safe side."""
+    e, tau, eps, (mu, _) = Fr(exact["e"][1]), Fr(exact["tau"][1]), Fr(exact["eps"][1]), map(Fr, exact["mu"])
+    need(mu > 0 and 0 <= eps < 1 and e >= 0 and tau >= 0, "no bound of lambda_4")
+    out = {}
+    for name, top in (("v", nu - mu / (1 + eps) + e), ("w0", nu - mu / (1 + eps) + e + tau)):
+        need(top < beta, "lambda_4 is not proved to be below beta'")
+        out[name] = {"lambda_4_at_most": str(top), "lambda_5_at_least": str(beta), "gap_at_least": str(beta - top),
+                     "lambda_4_decimal": energy.helium.decimal(top, 7, True), "gap_decimal": energy.helium.decimal(beta - top, 7, False)}
+    return out
 
 
 # --- all together ------------------------------------------------------------------------------------------------------------------------
@@ -271,25 +328,33 @@ def join(path, beta, nu, m=2, degree=9, reach=28, steps=40, state=None, log=ener
     need(tests == first, "the objects of the energy half changed while it ran")
     tests["account"] = account(half, seen, nu, out)
     proved(half)
-    need(out.pop("assumed", "").startswith("ASSUMED, not proved here: lambda_5(H(k)) >= beta' = "), "the hypothesis of the energy half is not the gap bound")
+    need(out.pop("assumed", "") == f"ASSUMED, not proved here: lambda_5(H(k)) >= beta' = {beta} for all k",
+         "the hypothesis of the energy half is not the gap bound")
     need(out["crystal"] == "ar" and half.trial.digest == out["trial_density_sha256"], "the digests differ")
-    return out | {"hypothesis": half.verdict, "tests": tests, "trial_sha256": sha,
+    return out | {"hypothesis": half.verdict, "tests": tests, "trial_sha256": sha, "nq": half.trial.nq, "trial_gap": trial_gap(beta, nu, out["exact"]),
                   "gap": {"m": m, "cells": half.count, "smallest_margin": min(y["margin"] for y in half.rows), "rows": half.rows}}
 
 
 def statement(out):
     """The last lines: what is claimed, and what it rests on."""
-    parts = out["parts_read_from_state"]
+    parts, v, w0 = out["parts_read_from_state"], out["trial_gap"]["v"], out["trial_gap"]["w0"]
+    width = upward(Fr(out["upper"]) - Fr(out["lower"]), 4)
+    trust = ", if the parts read from the state directory are right" if parts else ""
     return [
         f"Model: {energy.MODEL}; fcc argon, a = 10.04 bohr, GTH-PADE-q8, 4 bands. It says nothing about real argon.",
         f"{energy.LEFT_OUT}.",
-        f"Hypothesis, proved in this run on all {out['gap']['cells']} cells: lambda_5(H(k)) >= beta' = {out['beta_prime']} Ry for all k. "
-        "That lambda_4(H(k)) < beta' is not proved and not used.",
+        "H(k) = |G + k|^2 + v + P(k) h P(k)*, in Ry, with the exact projectors P(k). v is the local potential of the trial density s: "
+        f"v_G = V_G + h_G s_G, of the ion and of the electrons, for 0 < |G|^2 <= {out['nq']} (2 pi/a)^2, rounded to multiples of 2^-56, and v_G = 0 for "
+        "all other G.",
+        f"Hypothesis, proved in this run on all {out['gap']['cells']} cells: lambda_5(H(k)) >= beta' = {out['beta_prime']} Ry for all k.",
+        f"Also proved, and not used for the interval: lambda_4(H(k)) <= {v['lambda_4_decimal']} Ry for all k, so this H(k) has a gap of at least "
+        f"{v['gap_decimal']} Ry above its fourth level. With v neither cut nor rounded: {w0['lambda_4_decimal']} Ry and {w0['gap_decimal']} Ry"
+        f"{trust}. This is the gap of the trial operator, not that of a self-consistent minimiser and not that of real argon.",
         f"Trial density sha256 {out['trial_density_sha256']}; trial file sha256 {out['trial_sha256']}.",
         PAPER, ARITHMETIC,
         "Parts of the energy half read from the state directory, trusted and not computed in this run: " + (", ".join(parts) if parts else "none") + ".",
-        f"PROVED: {out['lower_decimal']} <= E <= {out['upper_decimal']} Ry per primitive cell; width {out['width']:.4g} Ry, rounding included"
-        + (", if the parts read from the state directory are right" if parts else "")]
+        f"PROVED: {out['lower_decimal']} <= E <= {out['upper_decimal']} Ry per primitive cell; width at most {width} Ry, rounding included"
+        + trust]
 
 
 def main(words):
@@ -306,8 +371,8 @@ def main(words):
     a = p.parse_args(words)
     if not Path(a.trial).is_file():
         p.error(f"no such file: {a.trial}")
-    if a.record:                                                     # a path that cannot be written fails here, not after the last step
-        Path(a.record).write_text('{"verdict": "none: the run did not end"}\n')
+    if a.record:
+        energy.start_record(p, a.trial, a.record)
     print(__doc__.split("\n\n")[0], flush=True)
     try:
         out = join(a.trial, a.beta, a.nu, a.m, a.degree, a.reach, a.steps, a.state)
@@ -320,10 +385,10 @@ def main(words):
         return 1
     use = resource.getrusage(resource.RUSAGE_SELF)
     out |= {"verdict": text[-1], "statement": text[:-1], "cpu_seconds_of_this_run": round(use.ru_utime + use.ru_stime),
-            "peak_GB": round(use.ru_maxrss / 2**20, 2), "program_sha256": PROGRAMS}
+            "peak_GiB": round(use.ru_maxrss / 2**20, 2), "program_sha256": PROGRAMS}
     if a.record:
         Path(a.record).write_text(json.dumps(out, indent=1) + "\n")
-    print(f"{out['cpu_seconds_of_this_run']} s CPU, {out['peak_GB']} GB", *text, sep="\n")
+    print(f"{out['cpu_seconds_of_this_run']} s CPU, {out['peak_GiB']} GiB", *text, sep="\n")
     return 0
 
 

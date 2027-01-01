@@ -72,11 +72,12 @@ def nearest(x):
 
 
 def root_of_squares(square, count):
-    """A bound of (sum of x^2)^(1/2) from square, the float sum of the float squares, made with at most count squares and additions.
+    """A bound of (sum of x^2)^(1/2) from square, the float sum of the float squares. count: any number that is at least the number of squares
+    and at least 1 + the number of additions that any one square goes through. The squares and additions must be those of binary64.
 
     With u = 2^-53 a float square is x^2 (1 + d) + z, |d| <= u, |z| <= 2^-1075 (underflow), and a sum of floats is exact or has relative error
-    <= u, also below the normal range. All terms are >= 0, so the exact sum is at most (1 - u)^-count (square + count 2^-1075). For
-    count <= 10^12 (tested) the factor is below 1.0002; 1.01 is used."""
+    <= u, also below the normal range. All terms are >= 0, so the exact sum is at most (1 - u)^-count (square + count 2^-1075): PROOFS.md,
+    section 4. For count <= 10^12 (tested) the factor is below 1.0002; 1.01 is used."""
     need(0 < count <= 10**12, "too many operations in a sum of squares")
     return ((arb(float(square)) + count * half_power(1075)) * arb("1.01")).sqrt()
 
@@ -98,10 +99,10 @@ def table(cr, d, reach):
 
     A coefficient is a sum of at most four products c x y z: c a constant of the column, x, y, z Taylor coefficients in one coordinate
     (3 - |y|^2 times the Gaussian is 3 e e e - e2 e e - e e2 e - e e e2). Each factor is a float a with |a - exact| <= 2^-52 |a| + 2^-180
-    and |a| <= 2^8, tested in nearest(). Error of the float result: a product of four factors has relative error at most
-    (1 + 2^-52)^4 (1 + 2^-53)^3 - 1 < 6 * 2^-52 of the float product, plus less than 2^-150 from the terms 2^-180 and from underflow; a
-    sum of four adds at most 3 * 2^-53 (1 + 2^-50) of the sum A of the absolute values. Together less than 16 * 2^-52 A + 2^-140, where the
-    factor 16 in place of 8 leaves room for the float evaluation of A itself. Rounding to an integer times 2^-Q_BITS adds 2^-(Q_BITS+1).
+    and |a| <= 2^8, tested in nearest(). The error of the float result is bounded in PROOFS.md, section 3, where the underflow of each
+    multiplication is carried through the later ones: a float product p of four factors is within 12 * 2^-53 |p| + 2^-150 of the exact one,
+    and a float sum of four within 16 * 2^-53 A + 2^-145 of the exact sum, A the float sum of the |p|. The program uses twice the first
+    factor and 2^-140. Rounding to an integer times 2^-Q_BITS adds 2^-(Q_BITS+1).
     The binary64 operations are assumed to be those of IEEE 754 with rounding to nearest.
 
     eta: |x_i| <= X_i on all wedges, the maximum over the corners. The Frobenius norm of (P~ - P^)(k) is at most the sum over alpha of
@@ -152,7 +153,7 @@ def table(cr, d, reach):
     flat = (half_power(Q_BITS + 1) + half_power(140)) * arb(5 * len(g)).sqrt()
     total = arb(0)
     for (a, b, c), s in zip(alpha, square, strict=True):
-        # five columns of len(g) squares, and at most as many additions and five more
+        # 5 len(g) squares and no more than 5 len(g) + 5 additions in all. Their sum is the count, more than root_of_squares() needs
         total += ball(x_max[0]**a * x_max[1]**b * x_max[2]**c) * (flat + 16 * half_power(52) * root_of_squares(s, 10 * len(g) + 5))
     size_h = bounds.most(bounds.size_of(block) for _, _, block in bounds.CHANNELS)
     eta = upper(total * arb(size_h).sqrt())
