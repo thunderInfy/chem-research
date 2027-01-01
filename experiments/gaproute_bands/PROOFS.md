@@ -3,9 +3,10 @@
 `energy.py` and `taylor.py` use Propositions 1 and 3 of [the general note](../../notes/gap-route-general.md) and Theorem 2 of
 [the projector note](../../notes/gap-route-projectors.md). Below is what they use beyond that and what does not fit in a docstring. Several of these arguments
 come from [the review of the energy checker](reading-energy.md); we checked each one against the code and wrote it in our own words.
-[Section 8](#8-the-join) is the argument of `join.py`, which proves the gap and the interval in one run. An earlier version of this file was read once, by a model of another
-family ([reading-join.md](reading-join.md)); [answer-join.md](answer-join.md) says what was changed after that. Nobody has read the changes, among them the fourth level in
-section 8, and no person outside the team has read any of it.
+[Section 8](#8-the-join) is the argument of `join.py`, which proves the gap and the interval in one run. Earlier versions of this file were read twice by a model of another
+family in a clean room. The [first reading](reading-join.md) was before the repairs listed in [answer-join.md](answer-join.md). The [second](reading-join-2.md) was after
+them and covers the fourth level in section 8. What was changed after the second reading is in [answer-join-2.md](answer-join-2.md). Nobody outside the team has read these
+changes, and no person outside the team has read any of it.
 
 Notation: n bands, two spins, Ry. ⟨·⟩ is the mean over the zone, † the adjoint, ‖·‖ the operator norm and ‖·‖_F the Frobenius norm. γ_k is the occupation
 matrix of one spin. u = 2⁻⁵³ is the unit roundoff of binary64.
@@ -154,10 +155,26 @@ Let w⁰ be the potential of the trial density with w⁰₀ = 0 ([GAP.md](GAP.md
 
 **The two theorems.**
 
-- *(G)*, from the gap half: Lemma 7 of the general note on each cell, and Weyl's inequality for w − v'. Here v' is the potential in the cells, w⁰ cut at nq and rounded to 2⁻⁴⁰. For **every** w of the class
+- *(G)*, from the gap half: Lemma 7 of the general note on each cell, and Weyl's inequality for w − v'. Here v' is the potential in the cells, w⁰ cut at nq and rounded to 2⁻⁴⁰. Lemma 7 and the symmetry
+  of v' give λ₅(|G+k|² + v' + V_nl(k)) ≥ β' + τ_gap at every k. Only then do we pass to w, which need not have the symmetry. For **every** w of the class
   (W) of GAP.md and every k, λ₅(|G+k|² + w + V_nl(k)) ≥ β'.
-- *(E)*, from the energy half: Propositions 1 and 3. Let H̃(k) = |G+k|² + v + P^hP^†. If λ₅(H̃(k)) ≥ ν + β for every k with β > 0, then E lies in the printed interval, in
-  which δ = β + μ/(1+ε).
+- *(E)*, from the energy half: Propositions 1 and 3. Let H̃(k) = |G+k|² + v + P^hP^†. Suppose that the energy half has run to its end with every test passed, so that
+  ‖S − 1‖ ≤ ε < 1 and M ≤ −μ < 0 at every k and B₀, R, q, m̄, a, c_K, e, τ are enclosed; that the assumptions about the [arithmetic](README.md#what-an-interval-rests-on)
+  hold; and that parts read from a state directory, if any, are what this program wrote for the same data. If then λ₅(H̃(k)) ≥ ν + β for every k with β > 0, E lies in the
+  printed interval, in which δ = β + μ/(1+ε).
+
+A bound of λ₅ alone would not do: with U = 0 the matrix S has no inverse, and there is no interval. The bound of λ₅ is the one premise of (E) that the energy half does not
+prove for argon.
+
+*How (E) hangs together.* Let A = H̃, let s be the trial density, and ‖f‖²_h = Σ_{G≠0} h_G |f_G|². Let γ be any state of finite energy that competes in
+[section 1](#1-the-energy), with density ρ. Its energy is
+
+    8ν + 2⟨Tr (A−ν)γ⟩ − ½‖s‖²_h + ½‖ρ−s‖²_h + 2⟨Tr [(w⁰−v) + (V_nl − P^hP^†)] γ⟩.
+
+To see it, note that the last term turns A into |G+k|² + w⁰ + V_nl, and that w⁰ = V + h s. So the two traces together contain the cross term Σ h_G s_G ρ_{−G}, which the
+energy does not have, and −½‖s‖²_h + ½‖ρ−s‖²_h = ½‖ρ‖²_h − Σ h_G s_G ρ_{−G} takes it out. The term 8ν pays for the shift, as 2⟨Tr γ⟩ = 8. For the same reason, and as
+γ ≥ 0, the last term is at most 8(τ+e) in modulus. For the lower end, drop ½‖ρ−s‖²_h ≥ 0 and use section 2 for 2⟨Tr (A−ν)γ⟩. For the upper end, take the projection on the
+trial space and bound the square. Both use the premises on S and M, not only the one on λ₅.
 
 **Claim.** If v is in (W) and β := β' − e − ν > 0, the interval holds without an assumption about λ₅.
 
@@ -176,8 +193,10 @@ Proposition 3, λ₅(H̃(k)) ≥ β' − e = ν + β. This is the hypothesis of 
 
 The third row does not say that v_G is the multiple of 2⁻⁵⁶ nearest to w⁰_G, and nothing needs it: if w⁰_G is 0.499 units and was computed as 0.501, v_G is one unit, and it passes.
 
-A second test does not use the distance to w⁰: Σ_G |v_G − v'_G|, in integers, is at most the τ that the gap half added to β' in its cells. Since v and v' both give self-adjoint
-operators (the first row of the table, and the same for v'), Weyl's inequality gives (G) for w = v from this alone.
+v and v' are two separate roundings of w⁰: v to 2⁻⁵⁶ in the energy half, v' to 2⁻⁴⁰ in the gap half. v' is not made from v.
+
+A second test does not use the distance to w⁰: Σ_G |v_G − v'_G|, in integers, is at most τ_gap, which the gap half added to β' in its cells. Since v and v' both give self-adjoint
+operators (the first row of the table, and the same for v'), Weyl's inequality gives (G) for w = v from this and from the bound β' + τ_gap that is already proved for v'.
 
 **The fourth level and the gap of the trial operator.** The energy half also bounds the occupied levels, and with (G) this gives a gap.
 
@@ -201,8 +220,9 @@ for w = v and for w = w⁰, which are both in (W). ∎
 For any other w in (W) the same argument gives τ plus 2⁻⁵⁶ for each vector 0 < |G|² ≤ nq u² in place of τ. `join.trial_gap` computes the bounds in fractions, from the upper ends of
 ε, e and τ and the lower end of μ.
 
-*Of which operator.* w⁰ is the potential of the **trial** density, v the same potential cut and rounded. This is not the gap of a self-consistent minimiser, whose density we do not know,
-and not the gap of argon: the model has no exchange and no correlation. The bound λ₄ uses the trial frame and is no enclosure of λ₄.
+*Of which operator.* w⁰ is the potential of the **trial** density, v the same potential cut and rounded. This does not establish the gap at a self-consistent minimizer, whose density
+we do not know. It says nothing about the gap of real argon: the model has no exchange and no correlation. The bound of λ₄ uses the trial frame. It is an upper bound, and no
+two-sided enclosure of λ₄.
 
 **The account.** Four errors occur, and each is charged where it arises and not again:
 
@@ -211,27 +231,54 @@ and not the gap of argon: the model has no exchange and no correlation. The boun
 | P^hP^† in place of V_nl in the hypothesis | e in β = β' − e − ν | in the gap half, which has the exact V_nl |
 | P^hP^† in place of V_nl in the energy, \|E − Ẽ\| ≤ 2ne | 2ne at each end | |
 | v in place of w⁰ in the energy: rounding, and the cut beyond nq | 2nτ at each end, τ of the energy half | in β: (G) holds for v itself, not only for w⁰ |
-| v' in place of v in the cells: rounding to 2⁻⁴⁰ | τ of the gap half, in α of Lemma 7 | in the energy, where v' does not occur |
+| v' in the cells in place of any w of (W), for the rounding to 2⁻⁴⁰ and the tail of w beyond nq | τ_gap, the τ of the gap half, in α of Lemma 7 | in the energy, where v' does not occur |
 
 So e is charged twice because it is two errors, one of the operator and one of the energy.
 
-After the run the program makes the sum again. It takes the exact ends (dyadic fractions) of the balls B₀, R, q, ε, μ, m̄, a, c_K, e and τ, computes δ, the five terms and both ends from
-them in fractions, always with the end that is on the safe side, and compares in one direction: the δ of the energy half must not be above this δ, each of its terms not below the
-term made again, its lower end not above the sum and its upper end not below. So if a term is missing in an end, the end is on the wrong side, however small the term is: e in β, 8e and 8τ in
-the ends are found on the numbers of the coarse run, where 8τ is about 1.5·10⁻¹² Ry. In the other direction the numbers may differ by 2⁻²⁰ times the width of B₀ plus
-2⁻⁹⁰ times the sum of the moduli, the rounding of the balls; a term charged twice is refused if it is larger than that. The printed decimals must lie outside the exact ends, by at
-most 10⁻¹⁴. And τ of the energy half must not be below the rounding of v plus the sum of |V_G| for nq u² < |G|² ≤ 2 nq u²; the rest of its tail is proved in `energy.tail` and not
-tested here. All this checks the additions. It takes B₀, R, q, ε, μ, m̄, a and c_K from the energy half and is no second proof of them.
+After the run `join.account` makes the sum again. It takes the exact ends (dyadic fractions) of the balls B₀, R, q, ε, μ, m̄, a, c_K, e and τ. From them it computes in fractions, always
+with the end that is on the safe side, the number D for δ, the five terms t₁, …, t₅, and the two ends l and u. Write x₋ and x₊ for the ends of a ball x, and [L, H] for the
+interval of the energy half. The allowance is
+
+    s = (B₀₊ − B₀₋)/2²⁰ + (1 + |B₀₊| + D + t₁ + … + t₅)/2⁹⁰,
+
+and the tests are
+
+    D − s ≤ δ₋ ≤ D,    t_i ≤ (term i)₊ ≤ t_i + s,    l − s ≤ L ≤ l,    u ≤ H ≤ u + s,    L ≤ H.
+
+s is below 4.74·10⁻²⁰ Ry in the coarse run and below 5.09·10⁻²⁰ in the fine one. We chose it as a limit for the distance to the safe side; it is not a proved size of the
+rounding of the balls.
+
+*What this proves.* If the balls B₀, R, …, τ contain their numbers, [l, u] is a valid interval, and [L, H] contains it. On the harmful side the tolerance is zero.
+
+*What it finds.* A number on the harmful side of the sum is refused, whatever the amount. A number farther than s from the sum on the safe side is refused as well. So these are
+refused: a charge larger than s that is missing in an end, since with the charge the end is within s of the sum, and without it the end is on the harmful side; and a charge
+larger than s that is taken twice. The smallest charge is 8τ, about 1.5·10⁻¹² Ry in both runs and far above s. The tests leave e out of β and 8e and 8τ out of an end, on the
+numbers of the coarse run, and all of this is refused.
+
+*What it does not find.*
+
+- An error inside the padding. A ball is a little wider than the sum in fractions: in the coarse run L is 1.85·10⁻²² Ry below l, and H as much above u. An end moved inwards by
+  less than this passes, and so would a missing charge that small. A charge smaller than s could be taken twice. In all these cases [L, H] still contains [l, u], so the
+  interval is not wrong.
+- An error in B₀, R, q, ε, μ, m̄, a or c_K themselves, which are taken from the energy half. For example, 2ν in place of 8ν would move B₀ and both ends by −6ν = −3.456 Ry and
+  pass every test of `account`. That `energy.check` has 8ν, as 2nν with n = 4, was checked by reading it. A test in the join would need the trace without the shift and ½‖s‖²_h
+  from the energy half ([list for the next remake](README.md#for-the-next-remake-of-the-records)).
+
+The printed decimals must lie outside the exact ends, by at most 10⁻¹⁴. And τ of the energy half must not be below the rounding of v plus the sum of |V_G| for
+nq u² < |G|² ≤ 2 nq u²; the rest of its tail is proved in `energy.tail` and not tested here. τ_gap is not computed a second time. All this checks the additions. It is no second
+proof of the numbers that are added.
 
 **Same operator.** That both halves speak of one H is tested on the objects that they used, not on digests: nq; each integer s_G, as decoded, as handed to the energy half's
 potential, and at each vector G; a, Ω and the reciprocal lattice; Z, r_loc, C₁, and C₂ = 0; the radii of the projectors and the matrix h, all as fractions or integers; four bands in both, so that λ_{n+1}
 is the fifth level; the units of s and v. The matrix root of h in the gap half is in balls. That it is a root of h is proved by its
-construction, a Cholesky factorisation in balls of the fractions h; the join only tests that the product meets h, which would notice another h and proves nothing more. Of the projectors
+construction, a Cholesky factorisation in balls of the fractions h. The join only tests that the ball of each entry of the product meets the entry of h. This rejects disjoint
+enclosures and nothing more: the ball [1 − r, 1 + r] of an entry meets 1 also if the entry should be 1 + r/2. That both halves have the same h is tested on the fractions. Of the projectors
 as functions of k the program compares one point, k = W/2, on the rows that the energy half keeps (93,729 in the coarse run; the other rows of the exact P are not 0, and e contains them). There the Taylor polynomial is its constant term, and it has to agree with the exact P(k) of the gap half
 within 2⁻⁴³, more than its rounding can be. That the polynomial is close to V_nl at the other k is the theorem behind e and not a comparison.
 
-**What the tests do not show.** They compare the two halves with each other, and would not notice an error that both share: both import the constants and the projectors from
-`../gaproute_projectors/bounds.py` and the lattice from `../gaproute/core.py`. They do not replace the proofs of (G) and (E). Nor do they
+**What the tests do not show.** They compare the two halves with each other. An error that both share can escape: both take the constants and the data of the channels from
+`../gaproute_projectors/bounds.py` and some of the lattice code from `../gaproute/core.py`. Some shared errors are still refused, for example three bands in both halves, since
+the join asks for four. The tests do not replace the proofs of (G) and (E). Nor do they
 make the program a checker of other programs or of a record: that the objects compared are the ones used follows from reading the code.
 
 The gap half alone says nothing about λ₄, and (E) does not use the bound of λ₄ above: it has its own condition for the occupied levels, M ≤ −μ < 0, and the bound comes from that.
