@@ -826,5 +826,6 @@ The test finds checkers by their name, by a first line that begins with "Check" 
 - `experiments/vign1/forged_cantera.py`: compares our reader with Cantera's on forged files.
 - `experiments/survey1/recompute/manual_checks.py`: another model's check, in floats, of two rows of its own recomputation.
 - `experiments/h2_independent/chord_check.py`: a reader's check, in fractions, of the chords of the independent derivation, from printed bounds that it takes as given.
+- `experiments/argon_blind/programs/checks.py`: another model's program; it prints, in floats, the Fourier transforms of the argon pseudopotential by formula and by quadrature, and one energy on a small basis with and without symmetry, side by side.
 - `experiments/fcchcp_blind/checkgap.py`: another model's program; for each crystal it prints, in floats, the smallest eigenvalue of its band-gap comparison matrix over the k-points of three meshes, without subtracting the loss between the points.
 - `experiments/fcchcp_blind/checks.py`: another model's program; it prints, in floats, the energy of a simple state by two routes, Ewald sums for several splittings, and one fcc energy in two cells, side by side.

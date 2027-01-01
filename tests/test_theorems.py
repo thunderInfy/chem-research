@@ -188,6 +188,7 @@ def test_the_other_long_decimals_occur_in_a_record():
     known |= {Fr(x) for x in re.findall(NUMBER, text("tests/test_h2_depth_check.py")) if "−" not in x}
     known |= {x for run in ("fine", "coarse") for pair in argon(run).values() for x in pair}
     known |= {Fr(x) for x in re.findall(r'Fr\("(-?\d+\.\d+)"\)', text("experiments/gaproute_projectors/bounds.py"))}       # the projectors of argon
+    known.add(Fr(plain(one(r"\|Minimum energy, Ry per primitive cell\|\*\*(−\d+\.\d+)\*\*\|", text("experiments/argon_blind/reading.md")))))   # the blind energy
     long = [plain(x) for x in re.findall(r"[−-]?\d+\.\d{7,}", prose)]
     assert len(long) > 5 and [x for x in long if Fr(x) not in known] == []
     fractions = [plain(x) for x in re.findall(r"−?\d{8,}/\d{8,}", NOTE)]
