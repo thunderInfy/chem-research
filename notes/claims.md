@@ -299,7 +299,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** The smallest number of entries to leave out, so that some thermodynamic data bring every other tested entry within F at this one T, lies in the interval given.
 - **Answer:** an interval, no verdict. The list of entries behind the upper end is one sufficient set, not "the wrong reactions".
 - **Program:** `src/chemcert/balance_count_check.py`; [how to run it](detailed-balance.md#running-the-programs)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/balance_count_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -314,7 +314,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** The same number, in the interval given. Only the proof of the lower end differs: the certificate splits the problem into cases, "this entry is left out" and "this entry is kept", and bounds each case.
 - **Answer:** an interval, no verdict, as above. A prototype.
 - **Program:** `experiments/count1/tree_check.py`; [how to run it](detailed-balance.md#how-many-entries-are-off)
-- **Our files:** `experiments/count1/tree_check.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `experiments/count1/tree_check.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_count_check.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/count1/tree_search.py`, `experiments/count1/blocks.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -329,7 +329,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** For one direction of a reaction with two reactant molecules, k(T) is at most F times the Lennard-Jones collision rate at every T of the range. **For a falloff line k is the printed kinf(T), not the rate at any pressure**; an earlier version of our text got this wrong ([correction of 29 December 2026](survey.md#correction-29-december-2026-falloff-lines)).
 - **Answer:** VERIFIED, REFUTED or UNKNOWN. For PLOG rates it holds at every pressure, given the usual interpolation in ln P.
 - **Program:** `src/chemcert/collision_check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -344,7 +344,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** In one pure bath gas (N2 unless you choose another), at the pressures listed, the rate that the falloff formula gives is at most F times the collision rate at every T of the range. This is about the rate itself, not about kinf.
 - **Answer:** REFUTED: the certificate names a T and one of the pressures at which the rate is above F times the collision rate. T, P and gas are always printed with it, and for a line with (+X) that X is its only collider. Or UNKNOWN: the certificate supplies no such witness. The search tries 1 and 100 atm unless you choose others. It is never VERIFIED.
 - **Program:** `src/chemcert/collision_check.py`; [how to run it](falloff-pressure.md#commands)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -359,7 +359,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** The sum of k over the listed reactions of the same two reactants is at most F times their collision rate, at every T of the range and every pressure. A sum "with high-pressure limits" is about printed constants, kinf(T) for each falloff line, and not about the total rate at any pressure.
 - **Answer:** VERIFIED, REFUTED or UNKNOWN, with a class that says what the sum covers (constant `MEANING`). For an incomplete sum VERIFIED is about the listed reactions only. A pair with a species whose transport entries differ gets no verdict.
 - **Program:** `src/chemcert/collision_total_check.py`; [how to run it](collision-limit.md#commands)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -373,7 +373,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** All reactions of the same two reactants together, falloff lines included, stay below F times their collision rate, whatever the pressure and the mixture. Each falloff line counts with an upper bound of its rate. Pairs with a channel for which no such bound is certified here are listed with the reason and get no verdict.
 - **Answer:** VERIFIED or UNKNOWN, never REFUTED: a sum of upper bounds above the limit shows nothing. UNKNOWN can also mean that the certificate gives no bound. The class is called "total at every pressure".
 - **Program:** `src/chemcert/collision_total_check.py`; [how to run it](falloff-pressure.md#commands)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/collision_total_check.py`, `src/chemcert/collision_check.py`, `src/chemcert/falloff.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/transport.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/collision_search.py`, `src/chemcert/collision_total.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.

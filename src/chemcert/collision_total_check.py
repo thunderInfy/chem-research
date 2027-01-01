@@ -3,7 +3,7 @@
 Usage: python -m chemcert.collision_total_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
 
 Trusted base: this file and that of chemcert.collision_check, which defines k_lim and proves the bounds. It
-includes chemcert.source and chemcert.falloff.
+includes chemcert.source, chemcert.falloff and chemcert.precision.
 
 A pair is two reactant molecules {A, B}, in any order. Its sum has every direction with these reactants that
 chemcert.collision_check tests, whatever the products, once per line and direction, but no high-pressure limits. What the
@@ -54,6 +54,7 @@ with imports(__name__):
                                           THERMAL, TRANSPORT, ZERO, Direction, Ratio, channel, ways)
     from chemcert.falloff import Falloff, Undefined, Unreadable, values
     from chemcert.mechanism import (NOT_GAS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, _mass_action, condensed, plog_table)
+    from chemcert.precision import own_precision
 
 CLAIM = ("the sum of k over the listed channels of A + B is <= F k_lim at every T in the range and every pressure. A sum "
          "with high-pressure limits is about printed constants and not about a pressure: kinf(T) of each falloff line, "
@@ -386,12 +387,14 @@ def verify_bounded(item, pair, problem, factors):
             "the verdicts do not follow from the bound")
 
 
+@own_precision()
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Totals or None). paths: reactions, thermo, transport."""
     accepted, _, problems, totals = check_all(certificate_path, *paths)
     return accepted, problems, totals
 
 
+@own_precision()
 def check_all(certificate_path, *paths):
     """Return (accepted items, accepted items of BOUND_CLAIM, list of problems, Totals or None)."""
     try:
@@ -464,6 +467,7 @@ def meaning_lines():
     return ["What a verdict means:", *(f"  {kind}: {text}" for kind, text in MEANING.items())]
 
 
+@own_precision()
 def main():
     parser = argparse.ArgumentParser(description="Check a certificate on all reactions of A + B together.")
     for name in ("certificate", "reactions", "thermo", "transport"):

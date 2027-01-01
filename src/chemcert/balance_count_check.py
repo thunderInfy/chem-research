@@ -2,7 +2,7 @@
 
 Usage: python -m chemcert.balance_count_check CERTIFICATES.json REACTIONS THERMO
 
-Trusted base: this file and that of chemcert.balance_check, which also defines L_r, ln Kc_r and the two modes.
+Trusted base: this file, chemcert.precision and that of chemcert.balance_check, which also defines L_r, ln Kc_r and the two modes.
 
   N(T, F) = the smallest number of entries to leave out so that some g bring all others within F at T.
 
@@ -23,6 +23,7 @@ with imports(__name__):
     from chemcert.balance_check import (AT, CLAIMS, COMPATIBLE, PRINTED, assumptions, ball, input_lines, log_ball, open_files,
                                         read_cycle, require_same_reading, temperature)
     from chemcert.check import Rejected, exact, listed, require
+    from chemcert.precision import own_precision
 
 FEWEST = "fewest entries to leave out so that kf/kr of all others is within F of some thermodynamic data at T"
 COUNT_CLAIMS = {f"{FEWEST}, {mode}": mode for mode in (PRINTED, COMPATIBLE)}
@@ -82,6 +83,7 @@ def verify(cert, problem):
     require(not missed, f"could not certify that {len(missed)} entries outside the list are within the factor")
 
 
+@own_precision()
 def check_file(certificates_path, reactions_path, thermo_path, test=None):
     """Return (accepted certificates, list of problems, Problem or None). test: used in place of verify()."""
     reactions, thermo = Source.read(reactions_path), Source.read(thermo_path)
@@ -111,6 +113,7 @@ def check_file(certificates_path, reactions_path, thermo_path, test=None):
     return accepted, problems, problem
 
 
+@own_precision()
 def main(description="Check count certificates against their input files.", test=None, size=lambda cert: ""):
     """The command. Another checker of the same claims gives its own test in place of verify(), and a text to print after each bound."""
     parser = argparse.ArgumentParser(description=description)

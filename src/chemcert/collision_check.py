@@ -3,7 +3,7 @@
 Usage: python -m chemcert.collision_check CERTIFICATE.json REACTIONS THERMO TRANSPORT
 
 Trusted base: this file, chemcert.source, chemcert.falloff, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input),
-chemcert.transport, a few helpers of chemcert.check and chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
+chemcert.transport, chemcert.precision, a few helpers of chemcert.check and chemcert.balance_check, Python integers and fractions, and python-flint's ball arithmetic.
 
 The claim, for two reactant molecules A and B: k(T) <= F k_lim(T) for every T in [Ta, Tb], where
 
@@ -66,6 +66,7 @@ with imports(__name__):
     from chemcert.falloff import NOT_POSITIVE, Falloff, Undefined, Unreadable, concentration, efficiency
     from chemcert.mechanism import (NOT_GAS, ORDERS, OTHER_RATE_FORMS, PRESSURE_KEYWORDS, RATE_FORM, UNBALANCED, Arrhenius,
                                     _mass_action, blank_phase_lines, condensed, imbalance, is_plog, mechanism_of, plog_table, sides)
+    from chemcert.precision import own_precision
     from chemcert.reader import read_thermo
     from chemcert.transport import ATOMIC_WEIGHTS, DIFFER, transport_of
 
@@ -794,12 +795,14 @@ HOTTEST = 100000  # K, no range may end above it. Far above any use, and every n
 SIZES = Fraction(1, 10**100), 10**100  # of a factor and of a pressure in atm, for the same reason
 
 
+@own_precision()
 def check_file(certificate_path, *paths):
     """Return (accepted items, list of problems, Problem or None). paths: reactions, thermo, transport."""
     accepted, _, _, problems, problem = check_all(certificate_path, *paths)
     return accepted, problems, problem
 
 
+@own_precision()
 def check_all(certificate_path, *paths):
     """Return (accepted items, accepted witness items, accepted items of Problem.one_sided, list of problems, Problem or None)."""
     try:
@@ -1041,6 +1044,7 @@ def outcome(problems):
             if problems else "OK: every certificate checks")
 
 
+@own_precision()
 def main():
     parser = argparse.ArgumentParser(description="Check a collision-limit certificate against its input files.")
     for name in ("certificate", "reactions", "thermo", "transport"):
