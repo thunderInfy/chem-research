@@ -11,7 +11,9 @@ energy of H2 is what the Python checkers prove. Here it is a hypothesis.
 
 namespace H2Depth
 
-/-- The list increases, starts above 0, and `c` is at most every chord minimum. -/
+/-- For a list of two or more rows: the distances increase, the first is above 0, and `c` is at most every chord minimum.
+A list with fewer than two rows has no chord, and then this is true for every `c`, also for `[(-1, 0)]`. So it says
+something only with two rows or more; `le_of_chordsAbove` asks for two, and `table` has 21. -/
 def ChordsAbove (c : ℚ) : List (ℚ × ℚ) → Prop
   | p :: q :: rest => 0 < p.1 ∧ p.1 < q.1 ∧ c ≤ chordMin p.1 p.2 q.1 q.2 ∧ ChordsAbove c (q :: rest)
   | _ => True
