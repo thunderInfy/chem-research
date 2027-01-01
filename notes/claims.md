@@ -667,7 +667,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 ### Energy of a diamond crystal model under an assumption about the gap
 
-Nobody outside the authors has read this.
+A model of another family has read this; no person outside the team has.
 
 - **Names in the code:** none; the program is the kind.
 - **Meaning:** The infimum E of the electronic energy per primitive cell of one model of diamond lies in the printed interval, in Ry, **if λ₅(H(k)) ≥ β' for all k, which this program ASSUMES**; it prints this next to the interval. The model is that of the block above: reduced (restricted) Hartree–Fock WITHOUT exchange and without correlation, GTH-PADE-q4 pseudopotential, a = 3.566810 Å, two atoms and 8 electrons per cell, over states with the period of the lattice and in the limit of the full zone. In E the G = 0 coefficients of the Hartree potential and of the local ionic potential are set to zero.
@@ -679,13 +679,13 @@ Nobody outside the authors has read this.
 - **Outside packages:** `python-flint`, `numpy`
 - **What else:** a trial file, which is not in the repository; [the commands that make it](../experiments/diamond_energy/README.md#trial-file).
 - **Proof:** Propositions 1 and 3 of [gap-route-general.md](gap-route-general.md); Theorem 2 of [the projector note for diamond](gap-route-projectors-diamond.md); [Lemmas D1 and D3](gap-route-diamond-symmetry.md); [what changes from argon to diamond](../experiments/diamond_energy/PROOFS.md); and for the rest [the argon proofs](../experiments/gaproute_bands/PROOFS.md).
-- **Read by:** us. Nobody outside the authors has read this.
+- **Read by:** us, and a model of another family, once, blind, as said in [the next block](#one-diamond-crystal-model-energy-interval-with-the-gap-proved). No person outside the team has read any of it.
 - **Assumptions:** printed: λ₅(H(k)) ≥ β' for all k. The others are in the [README](../experiments/diamond_energy/README.md#what-the-interval-rests-on).
 - **Not printed:** the assumptions about the arithmetic, and that the wedges with their images cover the zone, which [`wedges.py`](../experiments/gaproute/wedges.py) certifies in exact arithmetic.
 
 ### One diamond crystal model, energy interval with the gap proved
 
-Nobody outside the authors has read this.
+A model of another family has read this; no person outside the team has.
 
 - **Names in the code:** none; the program is the kind.
 - **Meaning:** The same E of the same model lies in the printed interval, and λ₅(H(k)) ≥ β' for all k is not assumed: the gap check of `diamond_gap` proves it in the same run, for the potential that the energy part uses. The program also proves an upper bound of λ₄(H(k)) for all k, and so a gap above the fourth level, for the potential of the trial density and for the same potential cut and rounded. The interval does not need this gap.
@@ -695,9 +695,9 @@ Nobody outside the authors has read this.
 - **Our files:** `experiments/diamond_energy/join.py`, `experiments/diamond_energy/energy.py`, `experiments/diamond_energy/columns.py`, `experiments/diamond_gap/diamond_gap.py`, `experiments/diamond_gap/diamond_model.py`, `experiments/diamond_projectors/bounds.py`, `experiments/gaproute_bands/energy.py`, `experiments/gaproute_bands/taylor.py`, `experiments/gaproute_bands/gap.py`, `experiments/gaproute_bands/gap_cells.py`, `experiments/gaproute_bands/gap_floats.py`, `experiments/gaproute_bands/gap_lemma7.py`, `experiments/gaproute_bands/gap_model.py`, `experiments/gaproute_projectors/bounds.py`, `experiments/gaproute/check.py`, `experiments/gaproute/core.py`
 - **Search, not trusted:** `experiments/diamond_energy/make_trial.py`
 - **Outside packages:** `python-flint`, `numpy`, `scipy`
-- **What else:** a trial file, which is not in the repository; [the commands that make it](../experiments/diamond_energy/README.md#trial-file). The record `experiments/diamond_energy/record.json` is our report of the run and cannot be checked by itself. The program compares what the two halves hold and adds up δ, B₀ and both ends again in exact fractions. It does not compute the single errors a second time. A factor for spin lost inside the trace, and an error in a formula that both halves take from `diamond_model.py`, are seen only by the tests against `experiments/diamond_energy/direct.py`, a float program that shares no code with it ([errors made on purpose](../experiments/diamond_energy/README.md#tests-and-errors-made-on-purpose)).
+- **What else:** a trial file, which is not in the repository; [the commands that make it](../experiments/diamond_energy/README.md#trial-file). The record `experiments/diamond_energy/record.json` is our report of the run and cannot be checked by itself. The program compares what the two halves hold and adds up δ, B₀ and both ends again in exact fractions. It does not compute the single errors a second time. A factor for spin lost inside the trace, and an error in a formula that both halves take from `diamond_model.py`, are left to comparisons with other computations: our tests against `experiments/diamond_energy/direct.py`, in floats, on a small case, with functions that use no code of the program, and the floats of the blind reading. That is no guarantee ([errors made on purpose](../experiments/diamond_energy/README.md#tests-and-errors-made-on-purpose)).
 - **Proof:** [the argument of the join](../experiments/diamond_energy/PROOFS.md#3-the-join), and everything under Proof in the two blocks above.
-- **Read by:** us. Nobody outside the authors has read this.
+- **Read by:** us, and a model of another family (gpt-6.3-astra), once, on 1 January 2027, in a clean room with copies of the files ([the reading](../experiments/diamond_energy/reading.md)). With programs of its own, in floats and not as bounds, it got about 9.77916545 Ry for the trial functional before it opened the files of this folder, and a variational energy of 9.77916543761 Ry from the stored frame, and it found no error in the argument; it ran none of our programs, did not do the gap half again and was not given six of the modules. It found sentences that were wrong or said too much and three errors that no test would have seen: the sentences are corrected and the tests added, and the interval, the record and the programs are unchanged ([what was done](../experiments/diamond_energy/README.md#the-blind-reading-and-what-was-done)). No person outside the team has read any of it.
 - **Assumptions:** printed: the paper proofs by name, the arithmetic, and each part that was read from the state directory instead of being computed. In full they are in the [README](../experiments/diamond_energy/README.md#what-the-interval-rests-on).
 - **Not printed:** that the constants of the pseudopotential are those of the published table, and that the wedges with their images cover the zone, which [`wedges.py`](../experiments/gaproute/wedges.py) certifies in exact arithmetic.
 
