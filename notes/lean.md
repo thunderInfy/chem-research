@@ -195,6 +195,28 @@ The names of all theorems are in `lean/GapRoute.lean`. No `sorry`, no `native_de
 
 They are small and say nothing about a crystal. What could make a statement empty: c ≤ 0 or a ≤ 0 (excluded by the instance), a sum that does not converge and is 0 in Lean by convention (excluded by hypotheses on v and f, from which convergence of every series is proved), and a T so large that Tᵀx = 0 only for x = 0. The last is no error, as `exists_form_ge` counts the columns of T. `lehmann_sum` is stated for an operator on a subspace, with no completeness and no closedness; it is not true for an empty reason there, as the instance shows, but a reader should see that the spectral facts are hypotheses.
 
+## Lemmas 6′ and 7: a nonlocal potential
+
+Argon has projectors that depend on k. Its proof uses Lemmas 6′ and 7 of [`gap-route-general.md`](gap-route-general.md); line numbers in this section are those of that note on 1 January 2027. These are the statements to be proved in Lean.
+
+**The abstraction for V_nl.** Two finite families of real columns in ℓ²(Λ) for each k: p_c(k, ·) and m_d(k, ·). The form is
+
+    ⟨f, V_nl(k)f⟩ = Σ_c |Σ_G p_c(k,G) f_G|² − Σ_d |Σ_G m_d(k,G) f_G|²,
+
+so V₊ = Σ_c p_cp_cᵀ and V₋ = Σ_d m_dm_dᵀ. This contains PhPᵀ for a real P with finitely many columns in ℓ² and a real symmetric h: write h₊ = SSᵀ, h₋ = RRᵀ and take the columns of PS and PR. The program for argon does this, with S from Cholesky and no h₋ (`gap_lemma7.py`). Its columns are real (`rows` in `gap_model.py`): the factor (−i)^l is common to a column and h joins no two l, so it cancels in PhP\*. For atoms at ±τ the sum over the two atoms is real too, with the columns cos(G·τ)p and sin(G·τ)p. f stays complex: for a real kernel the form of f is that of Re f plus that of Im f, and T is real, so both parts satisfy the condition. A V_nl whose matrix is complex Hermitian and not real, which the note allows, is not covered.
+
+| theorem | Lean statement | lines | what it leaves out |
+|---|---|---|---|
+| `mean_ge_of_concave` | φ a real function on K, φ − C\|k\|² concave on the convex hull of the k_i. Then φ(k) ≥ Σt_iφ(k_i) − C·Σt_i\|k_i − k\|² for k = Σt_ik_i | 84 | nothing |
+| `concaveOn_of_curvature` | `CurvatureLE φ D M`: φ is continuous on D, and inside every segment k + tξ of D, \|ξ\| = 1, φ has a second derivative in t, at most M. If D is convex, then φ − ½M\|k\|² is concave on D, ends included | 82, 84 | nothing |
+| `form_ge_of_curvature` | **Lemma 6′.** 𝒯 a set of functions, V(k, f) any real number for each k and f. For f ∈ 𝒯 ∩ 𝒟 let V(·, f) satisfy `CurvatureLE` on the cell with M = C₂\|f\|². If the form at every k_i is ≥ (β′ + (1 + C₂/2)L)\|f\|² on 𝒯 ∩ 𝒟, then at k it is ≥ β′\|f\|² there | 82, 84 | min-max; that V(k, f) is ⟨f,V_nl(k)f⟩; C₂ itself |
+| `form_ge_of_Wnl_nonneg` | **Lemma 7 at one point.** Z, r, c = X_Q − b − α − r, E, A, B, W as in the note (91–97), with numbers ρ₊, ρ₋ that bound V₊ and V₋ on Q. If A ≥ a > 0 and W ≥ 0 at k_i, then ⟨f,H(k_i)f⟩ ≥ α\|f\|² for every complex f ∈ 𝒟 with Tᵀf_J = 0. Q is the whole infinite complement | 90–101 | that this form is that of H(k_i) |
+| `form_ge_on_cell_nonlocal` | **The two together.** One J, I, T for the cell; X, a, c, η, ζ, ρ± for each vertex; α = β′ + (1 + C₂/2)L in A, in W and in c. W ≥ 0 at every vertex gives ⟨f,H(k)f⟩ ≥ β′\|f\|² at every k of the cell | 94–101 | as in the two rows above |
+| `exists_form_ge_nonlocal` | Same hypotheses, T with n columns. At every k of the cell, every space of f ∈ 𝒟 of dimension > n contains f ≠ 0 with form ≥ β′\|f\|² | 84, 99 | that this is λ_{n+1}(H(k)) ≥ β′: min-max |
+| `no_common_subspace` | Free waves on ℤ, 0 < a < ½, L = a², β′ = 1 + 2a: at k = ±a the form is ≥ (β′ + L)\|f\|² on a space of codimension 2, another one at each end, and at k = 0 it is ≤ \|f\|² on a space of dimension 3 | 104 | – |
+
+**An instance with V_nl ≠ 0 that depends on k** (`nonlocal_example`): Λ = ℤ, v, J = {0}, I = {±1}, T and the cell ±1/4 as in `elimination_example`, one column of each sign: p(k) = ¼ at 0 and k/4 at 2, m(k) = ¼ at 1 and k/4 at −2. So both join P to Q. ⟨f,V_nl(k)f⟩ = (\|f₀ + kf₂\|² − \|f₁ + kf₋₂\|²)/16 has second derivative at most \|f\|²/8 = C₂\|f\|², with equality for f = e₂, which satisfies the condition f₀ = 0. With L = 1/16 and β′ = 47/256, α = 1/4; η = ½, ζ = 1, ρ± = 1/16, r = 3/16, X_Q = 3, b = 1/8, c = 39/16, a = 1/16, X = 0. By hand A ≥ 1/8 − 1/624 > a and W = 7/32 at both vertices.
+
 ## How the proofs go
 
 *Two eliminations.* As in the note, but nothing is minimised and A is not inverted. Q is removed by the square c|w + (C₁x + C₂y)/c|² ≥ 0, true for every w. For I put y = u − Xx; what is left is a|u|² + 2u·(B − AX)x, at least −‖B − AX‖_F²|x|²/a by another square. *Infinite Q.* The inequality is proved on every finite set of indices that contains P, with the block of Q there bounded below by X_Q − b − β. Then the set grows; the series converge for f in the form domain, and the inequality passes to the limit. So the whole complement is covered, and the finite sets are not in the statement. Complex f: real and imaginary part separately, as v and T are real.
