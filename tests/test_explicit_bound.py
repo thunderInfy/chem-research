@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from flint import arb, arb_mat
+from flint import arb, arb_mat, ctx
 
 import test_explicit_state as base
 
@@ -17,6 +17,12 @@ spec = importlib.util.spec_from_file_location("explicit_bound", ROOT / "experime
 bd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bd)
 st = base.st
+
+
+@pytest.fixture(autouse=True)
+def the_bits_of_the_checker():
+    """`averages` forms its products here, before bound.py sets its precision; explicit/check.py sets it before it forms them."""
+    ctx.prec = bd.PREC
 
 
 def exact(x):
