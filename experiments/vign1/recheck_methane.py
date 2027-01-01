@@ -28,9 +28,12 @@ from reduction_run import HERE, is_result, say, sha, step
 RECORDS = Path(HERE) / "records"
 
 
+CHECKERS = f"{HERE}/check_frame.py", f"{HERE}/check_family.py"  # no run has both among its files; check.py is among those of every run
+
+
 def cases(hydrogen):
     """The recorded runs of check_family.py, or else those of check_frame.py. The outputs of reduction_error.py are not among them."""
-    program = f"{HERE}/check_family.py" if hydrogen else f"{HERE}/check_frame.py"
+    program = CHECKERS[hydrogen]
     runs = json.loads((RECORDS / "records.json").read_text())
     return {name: run for name, run in runs.items() if program in run.get("files", {})}
 
@@ -76,7 +79,7 @@ def recheck(name, run, path, jobs):
     note.unlink(missing_ok=True)
     if log.exists():
         set_aside(log)
-    program, *_, mechanism, thermo = run["files"]
+    (program,), (*_, mechanism, thermo) = [file for file in CHECKERS if file in run["files"]], run["files"]
     options = ["--jobs", str(jobs)] if jobs > 1 else []
     start, cpu = time.gmtime(), sum(os.times()[2:4])
     text = step(name, [program, str(path), mechanism, thermo, *options])

@@ -33,9 +33,9 @@ def test_the_runs_are_the_nine_of_methane_and_the_four_of_hydrogen():
     assert len(hydrogen) == 4 and all(name.startswith("hydrogen-family-") for name in hydrogen)
     for runs, program in ((methane, "check_frame.py"), (hydrogen, "check_family.py")):
         for run in runs.values():
-            first, *_, mechanism, thermo = run["files"]
-            assert first == f"experiments/vign1/{program}"
-            assert run["command"].split()[3:5] == [mechanism, thermo]
+            *_, mechanism, thermo = run["files"]
+            assert [file for file in recheck.CHECKERS if file in run["files"]] == [f"experiments/vign1/{program}"]
+            assert run["command"].split()[1] == f"experiments/vign1/{program}" and run["command"].split()[3:5] == [mechanism, thermo]
 
 
 class Place:
@@ -44,7 +44,7 @@ class Place:
     def __init__(self, folder, monkeypatch):
         self.folder, self.asked, self.answer, self.during = folder, [], LOG, lambda: None
         program = f"{recheck.HERE}/check_frame.py"
-        self.files = [program, "core.py", "cache/m.dat", "cache/t.dat"]
+        self.files = ["core.py", program, "cache/m.dat", "cache/t.dat"]  # the checker is not the first, as in the methane runs
         for file in self.files:
             (folder / file).parent.mkdir(parents=True, exist_ok=True)
             (folder / file).write_text(file)
@@ -84,7 +84,7 @@ def place(tmp_path, monkeypatch):
 
 def test_certificates_are_found_by_their_hash_and_a_second_start_skips(place):
     assert place.run("--jobs", "2") == (0, ["one", "two"])
-    program, *_, mechanism, thermo = place.files
+    _, program, mechanism, thermo = place.files
     assert place.asked[0][1] == [program, "certificates/below/any-one.json", mechanism, thermo, "--jobs", "2"]
     note = json.loads(Path("out/recheck/one.json").read_text())
     assert note["files"] == {f: sha(f.encode()) for f in place.files} and note["exit"] == 0
