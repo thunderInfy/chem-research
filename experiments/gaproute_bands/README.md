@@ -168,8 +168,10 @@ proves and which are a little worse than the floats: in the coarse run 1/δ and 
     uv run python -u experiments/gaproute_bands/join.py TRIAL/ar-21-130-1286.xz --beta 0.642345 --nu 0.576 --m 2 \
         --degree 9 --reach 28 --state scratch-argon/state-fine --record OUT.json
 
-To finish: if the last line of the log is `PROVED` and the list `parts_read_from_state` of the record is empty, the record goes to `results/ar-fine-join.json`, with a test like `test_the_record`, and its
-interval has to lie inside the coarse one. A run that was cut off and continued from its state directory is no record for us; start again with an empty one.
+To finish: if the log ends with `PROVED` and the list `parts_read_from_state` of the record is empty, the record goes to `results/ar-fine-join.json`. Then `test_the_fine_record` in `tests/test_gaproute_join.py`
+no longer skips; it compares the hashes of the programs, asks for all 24 cells, and wants the interval inside the coarse one. Take out its `skipif` then, put the terms, CPU time and memory here in place of this paragraph,
+and change the sentences that speak of one record: the end of "Not done" in [GAP.md](GAP.md) and the block of the join in `notes/claims.md`. If the two intervals do not even meet, there is an error somewhere. A run that was
+cut off and continued from its state directory is no record for us; start again with an empty one.
 
 ### Trial files
 
@@ -371,7 +373,7 @@ proofs of others, which are now in [PROOFS.md](PROOFS.md). The repairs have been
     # argon: the gap check and the interval in one run, nothing assumed about the fifth level
     uv run python -u experiments/gaproute_bands/join.py scratch-argon/ar-19-80-864.xz --beta 0.642345 --nu 0.576 --m 2 \
         --state DIR --record experiments/gaproute_bands/results/ar-coarse-join.json
-    uv run pytest -q tests/test_gaproute_join.py                               # 50 tests, 2 to 3 minutes on a loaded machine
+    uv run pytest -q tests/test_gaproute_join.py                               # 51 tests, one skipped until the fine record is there; 2 to 3 minutes on a loaded machine
 
 `join.py` ends with `PROVED` and exit code 0, or with `UNKNOWN`, the reason and exit code 1. Wrong usage, a record path that is the trial file and a record that cannot be written end with exit code 2, before anything is
 computed or written; `--help` ends with 0. A crash may leave no last line, and then nothing is proved. A run that says `PROVED` has computed every cell of the gap check; a run stops at the first cell that fails. No option switches a test off.

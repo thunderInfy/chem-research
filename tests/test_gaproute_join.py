@@ -533,3 +533,21 @@ def test_the_record():
         assert new[name] == old[name]                  # the exact ends too: the same code, file and machine
     assert Fr("0.13") < Fr(new["trial_gap"]["w0"]["gap_at_least"]) < Fr(new["trial_gap"]["v"]["gap_at_least"]) < Fr("0.131")
     assert "not proved" not in json.dumps(new)
+
+
+@pytest.mark.skipif(not (ROOT / "experiments/gaproute_bands/results/ar-fine-join.json").exists(), reason="the fine run has no record yet")
+def test_the_fine_record():
+    """The fine run: the programs as they are now, every part and every cell computed, the same density and β' as the coarse run, and an
+    interval inside the coarse one."""
+    folder = ROOT / "experiments" / "gaproute_bands" / "results"
+    fine, coarse = (json.loads((folder / f"ar-{x}-join.json").read_text()) for x in ("fine", "coarse"))
+    assert fine["program_sha256"] == join.PROGRAMS
+    assert fine["verdict"].startswith("PROVED: ") and fine["verdict"] == join.statement(fine)[-1]
+    assert "assumed" not in fine and "ASSUMED" not in json.dumps(fine) and "not proved" not in json.dumps(fine)
+    assert fine["parts_read_from_state"] == []
+    assert [y["cell"] for y in fine["gap"]["rows"]] == list(range(24)) and min(y["margin"] for y in fine["gap"]["rows"]) > 0
+    for name in ("crystal", "bands", "beta_prime", "nu", "degree", "reach", "nq", "trial_density_sha256"):
+        assert fine[name] == coarse[name]
+    assert fine["trial_sha256"] == "c74d8c36f756eadfe622d8869307542b61831c9b42035edfbf8e38f5cb3d3d71" != coarse["trial_sha256"]
+    assert (fine["columns"], fine["plane_waves"]) == (130, 39597)
+    assert Fr(coarse["lower"]) <= Fr(fine["lower"]) < Fr(fine["upper"]) <= Fr(coarse["upper"])
