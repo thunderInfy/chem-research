@@ -14,7 +14,8 @@ from chemcert.mechanism import read_mechanism
 from chemcert.reader import thermo_of
 
 ROOT = Path(__file__).resolve().parents[1]
-with PlainImports(ROOT / "experiments" / "vign1"):
+VIGN1 = PlainImports(ROOT / "experiments" / "vign1")
+with VIGN1:
     from capd_export import SIZES, TIME_UNIT, doubles, export, inputs, sizes_of
     from check import ball, reactor_of
     from scaling import GRI30, case_reactor, trajectory
@@ -24,6 +25,13 @@ needs_h2 = pytest.mark.skipif(not all(p.exists() for p in H2_FILES), reason="mec
 needs_gri = pytest.mark.skipif(not all(p.exists() for p in GRI30), reason="mechanism not downloaded")
 OPTIONS = [{}, {"sizes": SIZES}, {"drop_underflow": True}, {"shared": True}, {"shared": True, "sizes": SIZES}, {"shared": True, "sizes": sizes_of("h2", 10)},
            {"shared": True, "from_start": True}]
+
+
+@pytest.fixture(autouse=True)
+def late_imports():
+    """`inputs` and `sizes_of` import other programs of the folder when they are called."""
+    with VIGN1:
+        yield
 
 
 def number(top, bottom):

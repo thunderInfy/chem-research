@@ -34,6 +34,7 @@ def main():
     parser.add_argument("--points", type=int, default=100, help="where J is computed")
     parser.add_argument("--lines", type=int, default=10)
     parser.add_argument("--rounding", type=float, default=1e-15, help="error of one step, relative")
+    parser.add_argument("--without-frame", action="store_true", help="carry the widths by |P| w alone, as if the frame never helped")
     args = parser.parse_args()
     reactor = case_reactor(args.case)
     path, at, unit = trajectory(reactor), reactor.at(float), float(TIME_UNIT)
@@ -57,6 +58,9 @@ def main():
             p = polynomial(j * s / s[:, None] * length / count, args.order)
             error = args.rounding * (abs(p) @ abs(states[k] / s))
             for _ in range(count):
+                if args.without_frame:
+                    widths = abs(p) @ widths + error
+                    continue
                 pb = p @ b
                 columns = np.argsort(-np.linalg.norm(pb, axis=0) * (r + 1e-300), kind="stable")
                 q = np.linalg.qr(pb[:, columns])[0]
@@ -67,6 +71,9 @@ def main():
             steps += count
             if (k + 1) % (args.points // args.lines) == 0:
                 share = widths[1:] / abs(states[k][1:] / s[1:])
+                if args.without_frame:
+                    print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T {widths[0]:.2e} (no frame)", flush=True)
+                    continue
                 print(f"  t {(times[k + 1] - times[0]) / unit:8.2f} steps {steps:7d}  width of T {widths[0]:.2e} (frame alone {abs(b[0]) @ r:.2e}),"
                       f" {reactor.free[widths[1:].argmax()]} {widths[1:].max():.2e}, relative {reactor.free[share.argmax()]} {share.max():.1e};"
                       f"  random errors: T {math.sqrt(true[0, 0]):.1e}", flush=True)
