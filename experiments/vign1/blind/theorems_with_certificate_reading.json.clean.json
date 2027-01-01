@@ -1,0 +1,228 @@
+{
+  "team": "founders",
+  "worker": "c0348",
+  "engine": "codex",
+  "staged_at": "2027-01-01T00:13:05Z",
+  "repo_main": "d44db0be403b3e8de95da24890ad683abe73b308",
+  "files": [
+    {
+      "from": "main@d44db0be403b:notes/ignition-model.md",
+      "path": "/work/notes/ignition-model.md",
+      "sha256": "f144d007849d18b1ee4386b6d03fae7677df08ab65a26d02a2295bc4306f9c06"
+    },
+    {
+      "from": "main@d44db0be403b:notes/ignition-family.md",
+      "path": "/work/notes/ignition-family.md",
+      "sha256": "3b5eec4cb53166a6571474de07eff805ebaf078ea5bb28813826753e14d85017"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/reactor.py",
+      "path": "/work/experiments/vign1/reactor.py",
+      "sha256": "b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/check.py",
+      "path": "/work/experiments/vign1/check.py",
+      "sha256": "a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/check_frame.py",
+      "path": "/work/experiments/vign1/check_frame.py",
+      "sha256": "ad02dd2d7b0480e305b79194f7d9b11340048e67165640681ff0470fbb56abdb"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/check_family.py",
+      "path": "/work/experiments/vign1/check_family.py",
+      "sha256": "09965e44f38ed96942448711ff4c338019e37a50d5a3e5f508d4a96339c71111"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/family.py",
+      "path": "/work/experiments/vign1/family.py",
+      "sha256": "3b67f0d53436c90557cd16d636f7abd9f8b0237ed0c12d59ae7ba3e9d4421f9a"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/certificates/hydrogen-1100K.json",
+      "path": "/work/experiments/vign1/certificates/hydrogen-1100K.json",
+      "sha256": "cdea52a545a93765fa7b58cda501df31b30f3691ae3a8559b0bc6ba3f7c3467f"
+    },
+    {
+      "from": "main@d44db0be403b:experiments/vign1/records/hydrogen-family-4e-6.log",
+      "path": "/work/experiments/vign1/records/hydrogen-family-4e-6.log",
+      "sha256": "ede71960080004f0c6ad6b2cee31844b3f4fa602ea13de14b3c821db16a0535b"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/__init__.py",
+      "path": "/work/src/chemcert/__init__.py",
+      "sha256": "2279db19b4e5e7d270955fa68172d675b82d2a8f1d7c02888e2a1c70fe7eb9c8"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/source.py",
+      "path": "/work/src/chemcert/source.py",
+      "sha256": "f45c9f5dad626269ef5dfcc564b3fc8c313a8a07115ca13eb98245f30ed9e25e"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/check.py",
+      "path": "/work/src/chemcert/check.py",
+      "sha256": "c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/balance_check.py",
+      "path": "/work/src/chemcert/balance_check.py",
+      "sha256": "388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/mechanism.py",
+      "path": "/work/src/chemcert/mechanism.py",
+      "sha256": "646d65b588d920e6039ed7eaca8bf693e4c24ca7a66712c08017b777f4c7e960"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/outward.py",
+      "path": "/work/src/chemcert/outward.py",
+      "sha256": "005eb1115317ac492853e5ee72ba77e1d499fc1a90d6a3cbf9f52f1f21f7ffb0"
+    },
+    {
+      "from": "main@d44db0be403b:src/chemcert/reader.py",
+      "path": "/work/src/chemcert/reader.py",
+      "sha256": "77348e3bf17370e2d8b781842618cf166fe61e2dcd3abad92c02c27b06e402a8"
+    },
+    {
+      "from": "main@d44db0be403b:tests/test_jacobian_identity.py",
+      "path": "/work/tests/test_jacobian_identity.py",
+      "sha256": "8129aec9d5d536b1d49ecca962b6b8a61fee3b559a1c5cb76f8660a2aff779d5"
+    },
+    {
+      "from": "main@d44db0be403b:tests/test_start_in_domain.py",
+      "path": "/work/tests/test_start_in_domain.py",
+      "sha256": "a0a45d914ad8034aa1776b48d30176349e327dcc9edb91dcc14a009e8cd50cfb"
+    },
+    {
+      "from": "main@d44db0be403b:tests/test_declared_ranges.py",
+      "path": "/work/tests/test_declared_ranges.py",
+      "sha256": "b2af1475a306f0063fed255a3647fdea2588f5bdd76ef1c5a67912ab9c21f215"
+    },
+    {
+      "from": "local:h2-family-4e-6.json",
+      "path": "/work/h2-family-4e-6.json",
+      "sha256": "dfc31405a2132181da938007bc53de71a3f8417338a7febae35cb50fb6222569"
+    },
+    {
+      "from": "local:h2_v1a_therm.txt",
+      "path": "/work/h2_v1a_therm.txt",
+      "sha256": "f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58"
+    },
+    {
+      "from": "local:h2_v1b_mech.txt",
+      "path": "/work/h2_v1b_mech.txt",
+      "sha256": "d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b"
+    },
+    {
+      "from": "local:libraries.zip",
+      "path": "/work/libraries.zip",
+      "sha256": "33094330bc0a543d8f509d3c91d1b624e01e0cfbc8b333792eb5413188f83a97"
+    },
+    {
+      "from": "local:theorems-kinetics.md",
+      "path": "/work/theorems-kinetics.md",
+      "sha256": "5a2e089d0a6400f8998a78beb977342e83232d29c4ab2c196aa82835ff53f6b7"
+    }
+  ],
+  "output": "reading.json",
+  "save_as": "experiments/vign1/blind/theorems_with_certificate_reading.json",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "c02edfba-8fc5-48f0-937e-992f03c9db7e",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2027-01-01T00:13:09Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0348/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0348/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "c02edfba-8fc5-48f0-937e-992f03c9db7e",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "405d4e98e0f1010b897c31125a01615297ac828f08a87ac18492b3379af17eda",
+  "prompt_sha256": "d3ed5a61b1bfa4f58debd507c80c57036c9917971027ceb5edeee9945a032470",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2027-01-01T00:24:59Z",
+  "session_ok": true,
+  "tool_calls": 63,
+  "tool_calls_naming_outside_paths": 0,
+  "session_log": "c0348.jsonl",
+  "output_sha256": "899606b81448332a529d508da6cbeb06c631904a39e2538043dd37406e0c0a1c"
+}

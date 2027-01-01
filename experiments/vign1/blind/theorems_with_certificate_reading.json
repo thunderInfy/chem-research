@@ -1,0 +1,254 @@
+{
+  "verdicts": {
+    "Lemma 1": {
+      "verdict": "correct",
+      "reasons": "The initial inert amounts must be fixed in solving the balances. This is specified in Φ. Each atom row kills each reaction vector. Also u' = cv, so the energy derivative is u·ω + H T' = 0 even in D'. The initial totals minus the free and fixed inert contributions give the right side of the base system. Where det B is nonzero, its inverse is analytic. Thus Φ has an open preimage of U and reconstructs the initial state and any full trajectory there. Projection gives f. Conversely subtract the full field at Φ(y) from dΦ(y)/dt. The difference vanishes on T, free and inert coordinates. Differentiating the same balances leaves B times the base difference equal to zero. This proves the lift. Uniqueness holds on the open domain."
+    },
+    "Lemma 2": {
+      "verdict": "correct",
+      "reasons": "Use the common refinement of all pieces. Initially (J) puts |z| within w, hence x(0) is strictly inside B by (iv) and local existence applies. At a joint continuity of P and x gives z+ = z− − P⁻¹S⁻¹(p+ − p−). The triangle inequality and (J) transfer the closed bound. Inside a piece the segment stays in the convex box. Differentiation gives the displayed z equation. Averaging preserves signed diagonal upper bounds and absolute off-diagonal bounds. At the infimum of violations the left trace is safe by continuity and the right trace by (J). A violation only at the last left endpoint is impossible by continuity. Finitely many components give one with violations arbitrarily close on the right. There |z_i| = w_i > 0 at contact. Its right derivative is at least w_i', yet multiplying by sign(z_i) gives at most M_ii w_i + Σ_{j≠i} M_ij w_j + g_i < w_i'. No prior assumption of global existence is needed. The finite union of the closed tube graphs projects to a compact subset of the open domain. Bounded f gives a limit at any finite terminal time ≤ b, and local existence there continues the solution, including through b."
+    },
+    "Lemma 3": {
+      "verdict": "correct",
+      "reasons": "Read with Lemma 2 and the initial T(0) = T₀ of the setting, as its proof uses. Either trace bounds the same continuous T at a joint. For a > 0 the strict upper test covers a itself. For a = 0 the initial value suffices. At b the lower test is strict. The level set in [0,b] is nonempty by continuity and compact. Its minimum lies strictly between a and b. No monotonicity of T is required."
+    },
+    "K4": {
+      "verdict": "unclear",
+      "reasons": "The general implication is correct. Take U = D' intersected with det B ≠ 0. Apply Lemma 2 to the reduced field on Φ⁻¹(U), truncate the last piece at b*, and lift by Lemma 1. The initial state is in D' already by the first box and the exact reconstruction. The positive initial heat and continuity exclude H ≤ 0 along the lifted solution. Uniqueness in D identifies the maximal solution. Lemma 3 gives the first hit. The theorem at lines 342–347 also asserts two methane computations. Their files and certificates are absent here. To settle the full conjunction, check the GRI input hashes, all ranges and initial heats, rerun both frame certificates with the stated inputs, and compare their exact ends with K4b,c. I draw no conclusion on those two numbers."
+    },
+    "K4a": {
+      "verdict": "correct",
+      "reasons": "The supplied frame certificate passes all pieces, all six components, the initial and joint tests, and both strict event tests. The input and derivative checks below support the correspondence to this ODE. The extra all-species and heat checks hold. Both exact endpoints are positive, in order, and strictly inside the printed decimal interval. This verdict accepts the stated arithmetic and runtime assumptions."
+    },
+    "K5": {
+      "verdict": "correct",
+      "reasons": "The comparison argument works for every fixed θ on a common domain. It uses all 42 absolute direction contributions on the full reduced box, with the Jacobian of f only. The supplied K5d witness passed. I built three other witnesses with the same hydrogen inputs and polynomials. The unchanged checker verified the tighter K5a, K5b and K5c intervals separately. Their exact rational endpoints round outward to the stated tags. These new certificates prove the numerical claims under the same arithmetic assumptions. Their hashes differ from the historical ones."
+    }
+  },
+  "runs": [
+    {
+      "command": "python3 experiments/vign1/check_frame.py experiments/vign1/certificates/hydrogen-1100K.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Nothing.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in [99244786199606013279309773/1267650600228229401496703205376, 99244786199606013279330043/1267650600228229401496703205376] s, that is [7.82903318798869796546342e-05, 7.82903318798869796546503e-05] s, width 1.61e-26 s 101 pieces, 655 subintervals and 655 parts. Exact K4a rounding. Certificate SHA-256 cdea52a545a93765fa7b58cda501df31b30f3691ae3a8559b0bc6ba3f7c3467f. The theorem identifies this certificate by path and fields. I found no separate expected hash for it in the supplied notes. The mechanism SHA-256 is d4743672e08e0290f0dc6e4f21f1c93a8ba4489e249d5f158a28fb4198dd408b. The thermo SHA-256 is f0bcea410d1920f7af8242810cee8c8d4270f24f735de3a5d95e55794113bb58. Both match Common setting, the model note and both certificates. Both use 1100 K, 101325 Pa, H2:O2:N2 = 2:1:3.76, rise 400 K, the full 21 lines, base h2,o2,h2o and tick 100. Both give R = 8.31446261815324, cal = 4.184 J and p₀ = 101325 Pa. The adiabatic constant-volume ideal gas and mass action match. Both ignore the unused digit in column 79 of OH as documented."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py h2-family-4e-6.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Nothing.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in [99225805985653834361271887/1267650600228229401496703205376, 99264710004648032089292233/1267650600228229401496703205376] s, which lies in [7.8275359131127e-05, 7.8306048990768e-05] s, width at most 3.07e-08 s, relative at most 3.93e-04 All 42 independent direction factors, δ = 1/250000. 83 pieces and 1202 parts. K5d and §8 agree. Certificate SHA-256 dfc31405a2132181da938007bc53de71a3f8417338a7febae35cb50fb6222569. All three hashes, fractions, decimal ends, assumptions and counts agree with the supplied log. The certificate filename and elapsed time differ."
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/gap.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "First frame cut covers only half of piece 0.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 0: the subintervals do not cover it"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/gone.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Delete piece 1, keep the original frame nodes.",
+      "result": "Exit 1. UNKNOWN: rejected, the frames do not have the right size"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/small.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Frame tube width 1e-35.",
+      "result": "Exit 1. UNKNOWN: rejected, subinterval 0, part 0 (piece 0, t = 0.0000e+00 s): variable 0 may leave the tube"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/event.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set a=0 and b=1 tick.",
+      "result": "Exit 1. UNKNOWN: rejected, subinterval 0, part 0 (piece 0, t = 0.0000e+00 s): T0 + rise may not be reached at b"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/newstart.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Start at 1101 K.",
+      "result": "Exit 1. UNKNOWN: rejected, subinterval 0, part 0 (piece 0, t = 0.0000e+00 s): variable 0 may leave the tube"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/hsh.json /tmp/rate.txt h2_v1a_therm.txt",
+      "altered": "Line 20 A from 1.915e14 to 1.916e14. Keep old hash.",
+      "result": "Exit 1. UNKNOWN: rejected, not the files of the certificate"
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/unbal.json /tmp/unbalanced.txt h2_v1a_therm.txt",
+      "altered": "Line 20 products o+o instead of o+oh. Update hash.",
+      "result": "Exit 1. UNKNOWN: rejected, ValueError: line 20 does not balance"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/hash2.json h2_v1b_mech.txt /tmp/shortAr.txt",
+      "altered": "End Ar range at 1300 K. Keep old hash.",
+      "result": "Exit 1. UNKNOWN: rejected, not the files of the certificate"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/narrow.json h2_v1b_mech.txt /tmp/shortN2.txt",
+      "altered": "End N2 range at 1100 K. Update hash.",
+      "result": "Exit 1. UNKNOWN: rejected, the temperature may leave the NASA range"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/missing.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Delete piece 1.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 1, part 0: the bound does not cover the one before and the jump"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/smaller.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Halve first right T bound.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 0, part 0: the bound of T grows too slowly"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/joint.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set second left T bound to one unit less than preceding right.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 0, part 1: the bound does not cover the one before and the jump"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/increase.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Double delta to 8e-6.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 0, part 0: the bound of T grows too slowly"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/late.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set both ends to 1 tick.",
+      "result": "Exit 1. UNKNOWN: rejected, T0 + rise may not be reached at b"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/zero.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set rise and a to zero.",
+      "result": "Exit 1. UNKNOWN: rejected, rise is not positive: T0 + rise is reached at the start"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/start.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Change h2 amount from 2 to 3.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 0, part 0: the bound of T grows too slowly"
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/shortar.json h2_v1b_mech.txt /tmp/shortAr.txt",
+      "altered": "End Ar range at 1300 K. Update hash.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in   [99225805985653834361271887/1267650600228229401496703205376, 99264710004648032089292233/1267650600228229401496703205376] s, which lies in   [7.8275359131127e-05, 7.8306048990768e-05] s, width at most 3.07e-08 s, relative at most 3.93e-04 False in D for the altered file. Valid for the code’s kept-species domain. See G15 below."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/shrink.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Halve delta to 2e-6, set a=0, and add a fictitious start field of 1 tick to piece 1.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in   [0/1, 99264710004648032089292233/1267650600228229401496703205376] s, which lies in   [0.0000000000000e+00, 7.8306048990768e-05] s, width at most 7.84e-05 s Valid. A smaller family is included and the left test at 0 follows from rise > 0. The added field has no meaning in this format. Time is cumulative, so no gap was introduced."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/negfamily.json h2_v1b_mech.txt /tmp/negative.txt",
+      "altered": "Lower the high N2 a1 by 6 on thermo line 35. Update the hash. Set rise to 3e-16 K and use the single short linear piece described below. Keep δ = 4e-6.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 3e-16 K in [1/72057594037927936, 1/18014398509481984] s, which lies in [1.3877787807814e-17, 5.5511151231258e-17] s, width at most 4.17e-17 s, relative at most 3.01e+00 Valid in D′. False if read as existence and crossing in D, since H(0) < 0. This is outside the fixed inputs."
+    },
+    {
+      "command": "python3 experiments/vign1/check_frame.py /tmp/negframe.json h2_v1b_mech.txt /tmp/negative.txt",
+      "altered": "Lower the high N2 a1 by 6 on thermo line 35. Update the hash. Set rise to 3e-16 K and use the single short linear piece described below. Set P = I.",
+      "result": "Exit 0. VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 3e-16 K in [1/72057594037927936, 1/18014398509481984] s, that is [1.387e-17, 5.552e-17] s, width 4.17e-17 s Valid in D′. False if read as existence and crossing in D, since H(0) < 0. This is outside the fixed inputs."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/new1e-10.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set δ = 1e-10. Move a,b to the inward ticks of the corresponding tagged interval. Rebuild w. Double the part counts through piece 59 only.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 82, part 9: T0 + rise may be reached before a. A failed proposal proves nothing against the interval."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/new1e-8.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set δ = 1e-8. Move a,b to the inward ticks of the corresponding tagged interval. Rebuild w. Double the part counts through piece 59 only.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 82, part 9: T0 + rise may be reached before a. A failed proposal proves nothing against the interval."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/new1e-6.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "Set δ = 1e-6. Move a,b to the inward ticks of the corresponding tagged interval. Rebuild w. Double the part counts through piece 59 only.",
+      "result": "Exit 1. UNKNOWN: rejected, piece 82, part 8: T0 + rise may be reached before a. A failed proposal proves nothing against the interval."
+    },
+    {
+      "command": "python3 /tmp/review.py",
+      "altered": "Independent exact data and endpoint checks. Extract the test functions for hydrogen.",
+      "result": "The input coefficients, balances, starting values, ranges, rounding and hydrogen identity comparisons agree."
+    },
+    {
+      "command": "python3 /tmp/direct.py",
+      "altered": "Compute f, J, all direction columns and gross sums from the formulas at three states.",
+      "result": "All corresponding balls overlap."
+    },
+    {
+      "command": "python3 /tmp/signs.py",
+      "altered": "Reconstruct and test all boxes of the two original hydrogen certificates.",
+      "result": "All sign and range comparisons described below passed."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/final1e-6.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "New witness for δ = 1e-6. Rebuild the last 23 pieces of w as described below. Keep the inward ticks. Certificate SHA-256 00c3800cf02ea45df874f79f620f32ad3e7174efb77e68fa5b2a72da9686f922.",
+      "result": "VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in [99241699654837645664739607/1267650600228229401496703205376, 24811973723885151706758459/316912650057057350374175801344] s, which lies in [7.8287897025387e-05, 7.8292784208576e-05] s, width at most 4.89e-09 s, relative at most 6.25e-05 Valid. The unmodified checker verified all 2404 parts for this family."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/final1e-8.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "New witness for δ = 1e-8. Rebuild the last 23 pieces of w as described below. Keep the inward ticks. Certificate SHA-256 e9c004a4c6b3f52315e488aa99427bdfee8101ae014ad5686a2512167d393fd4.",
+      "result": "VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in [99244758466185793240365163/1267650600228229401496703205376, 49622406966355953775513991/633825300114114700748351602688] s, which lies in [7.8290310002076e-05, 7.8290353757450e-05] s, width at most 4.38e-11 s, relative at most 5.59e-07 Valid. The unmodified checker verified all 2404 parts for this family."
+    },
+    {
+      "command": "python3 experiments/vign1/check_family.py /tmp/final1e-10.json h2_v1b_mech.txt h2_v1a_therm.txt",
+      "altered": "New witness for δ = 1e-10. Rebuild the last 23 pieces of w as described below. Keep the inward ticks. Certificate SHA-256 2888a3889a87f1ae171a4e0ae806d12e48b31425d6798cddde0345b70baf70ea.",
+      "result": "VERIFIED: from 1100 K, 101325 Pa, {'h2': '2', 'o2': '1', 'n2': '3.76'}, T first reaches T0 + 400 K in [24811196480627256678908995/316912650057057350374175801344, 99244786476703051424613765/1267650600228229401496703205376] s, which lies in [7.8290331661296e-05, 7.8290332098478e-05] s, width at most 4.38e-13 s, relative at most 5.59e-09 Valid. The unmodified checker verified all 2404 parts for this family."
+    },
+    {
+      "command": "python3 /tmp/scale.py",
+      "altered": "Compare the four rational intervals with uniform time rescalings.",
+      "result": "All strict comparisons pass."
+    },
+    {
+      "command": "python3 /tmp/rounding.py",
+      "altered": "Test check_frame.up on signed dyadics ±(2^60+c)2^(k−60), c from −128 to 128, k in {−1100,−1075,−1074,−1073,−1050,−1023,−1022,−1021,−100,−1,0,1,100,1022}.",
+      "result": "Converting the returned double back to Arb gave an upper bound in all 7196 trials, including subnormals. This is a spot check."
+    }
+  ],
+  "findings": [
+    {
+      "where": "experiments/vign1/reactor.py:136–161, check_family.py:97–119, check_frame.py:342–348. G15",
+      "severity": "program differs from text",
+      "what": "The checker’s range is for kept species. A generic VERIFIED result alone cannot establish the all-species domain in K4 or K5.",
+      "why": "With the upper temperature of ar changed to 1300 K and its new file hash supplied, check_family accepts the original 1500 K event. A solution in the altered D must have T < 1300. The code still proves the crossing for the retained species. G15 identifies this limitation. In the actual file ar has zero amount and its selected range is (1000,5000), so the separate range check suffices.",
+      "repair": "Check all declared ranges when constructing the reactor, or identify the retained-species domain in the output. Keep the external check for these theorems."
+    },
+    {
+      "where": "experiments/vign1/reactor.py:59–64, 296–300, 369 and both checker reports. G13",
+      "severity": "program differs from text",
+      "what": "VERIFIED alone permits H(0) < 0. The statements require H > 0. G13 correctly supplies the needed start test for the fixed cases.",
+      "why": "Changing just the high N2 a1 from 2.926640 to −3.073360 subtracts 6 c_N2(0) from H(0)/R. The result is about −4.37734e-6. Both checkers accept the new small-rise example. The initial point is outside D. This does not contradict the stated results or the code’s equation on D′.",
+      "repair": "For standalone D claims, test H(0) > 0 once, or state H ≠ 0 in the checker output and require a separate initial sign test."
+    },
+    {
+      "where": "theorems-kinetics.md:315, K4 domain",
+      "severity": "wording",
+      "what": "The integer-exponent explanation needs to refer to powers of concentrations.",
+      "why": "Temperature exponents include 2.67 on line 22 and −1.40 on line 28. Tⁿ = exp(n ln T) is analytic for any real n on T > 0. It is the nonnegative integral concentration powers that allow zero and negative concentrations.",
+      "repair": "Say explicitly which exponents are integers and give the positive-T argument for the others."
+    }
+  ],
+  "cases_tried": [
+    "Lemma 1 trial with variables (B,T) after eliminating A = 1−B. One atom each, A → B at rate A, u_A/R = T, u_B/R = T − 2. Start at (A,B,T) = (1,0,3). Then H/R = 1 and det(B matrix)/R = −2. The balances give B = (T−3)/2 and T' = 5−T. Lifting gives A = exp(−t), B = 1−exp(−t), T = 5−2 exp(−t). Starting instead at (0,1,3) gives T' = 0 at the same T. This attack changes the conserved energy, excluded by the lemma. Equal energies for A and B would make the matrix singular. An inert isomer of A could exchange an increment with A in the kernel, but its fixed derivative rules that out.",
+    "Lemma 2 scalar trial. On [0,2] take x' = 0, x(0) = 0, S = P = 1, M = g = 0, ρ = 7. Until 1 use p = 1, w = 1+t. At 1 jump to p = 4 and w = 5+(t−1). Both initial and joint inequalities are equalities. The bound holds. Keeping w = 1+t across the jump would miss x, but violates (J). For blow-up take x' = x², x(0) = 1, p = 0, S = P = 1. With ρ > 1 the box requires M ≥ 2ρ and w(0) ≥ 1. On [0,1], w(1) > exp(2ρ) exceeds ρ. It cannot pass.",
+    "Lemma 2 frame trial. On [0,1], f = (x₂,0), x(0) = (0,1), p = 0, P has rows (1,t),(0,1), S = I. Then JP = P', M = 0, g = 0. Both w_i = 1+t and ρ_i = 5 work. The first row needs both directions. The true solution is (t,1) and z = (0,1). A jump from P = 1 to 1/10 in the scalar zero field with x = 1, p = 0, w = 1+t would defeat the bound at t = 1. Such a P is excluded.",
+    "Lemma 3 trial. Let T' = 1, T(0) = 1, target 2, S = P = 1, M = g = 0, ρ = 2. Use p = 1+t and w = 0.1+0.01t to a = 0.8. Jump p up by 0.4 and w up by 0.4. The left upper test gives 1.908, the right gives 2.708. At b = 1.2 the lower test gives 2.088. The first hit is 1. For a = 0 take p = 1+t, w = 1.1+0.01t, b = 3. The initial upper test would fail but the hit is still interior. To try an earlier touch use T = 2+(t−1)²(t−2) on [0,3], T₀ = 0. This can be made autonomous with a clock variable. It hits at 1 and 2. Checking only at a = 1.5 and b = 3 would miss the first. The required test on all of [0,a] cannot pass.",
+    "Common setting. I multiplied the exact SI factors and obtained the stated R. I independently split the 21 noncomment equations, auxiliary lines and all ten fixed-column NASA cards. All 140 coefficients, temperature ranges, atom counts, sides, forward and reverse triples, LOW, TROE, efficiencies and duplicate marks matched the data used by the code. Each line balances H, O, N and Ar. Lines 40 and 59 have commented REV lines. Their Δν are −1 and +1. Changing p₀ by α gives backward factors α and 1/α, both allowed exactly in the stated intersection. The four ordinary +M lines multiply both directions by [M]. The two duplicate pairs stay separate.",
+    "At 1100 K only OH uses the low polynomial. Intersecting all ten open ranges gives (1000,1710) K. The initial nonzero concentrations have numerators 1266562500000, 633281250000, 2381137500000 over 386414650178671829 in H2,O2,N2 order. Their cv/R are exactly 2.6833545859852, 3.2420949236265, 3.0000626402009. Thus H(0)/R = 20152569397753751763/618263440285874926400000 > 3.25954e-5. The methane table values alone imply about 3.13792403e-5 and ten times that, conditional on those printed cv values.",
+    "Reduction and regularity. reactor.py:132–180 checks active atom rows, removes constant inert contributions from both sides, and solves over fractions. H2,O2 give a diagonal atom minor with determinant 4. Its normalized null direction after adjoining H2O is N = (−1,−1/2,1). The remaining pivot is L = Σ N_b u_b/R, initially −8800458866039569/300000000000. The determinant divided by R is 4L. Lines 288–307 invert L on each box. Free species h,o,oh,ho2,h2o2 and T give six coordinates. N2 contributes to energy, heat and [M]. Ar contributes zero everywhere on this lift.",
+    "Direct sign check. I rebuilt the boxes at 160 bits using the path enclosures and the same radii or endpoint maxima. At the start and on all 655 frame parts and 1202 supplied family parts I checked 1000 < T < 1710, H/R > 2e-5, −L > 28000 and each third-body sum > 1e-6. For each Troe line I also checked k_inf, k_0, Pr > 0, Fcent > 0.49 and N − 0.14 X > 1. These are ball comparisons. The base pivot is negative. Demanding positivity of every divisor would be too strong.",
+    "Program domain checks. reactor.py:49–64, 233–250, 296, 319, 369, 398–417 test each variable inverse for exclusion of zero and each log for positivity, using the constant term for series. The temperature and A are positive. Kc is an exponential times a positive power base. The Troe temperature scales are nonzero. ln 10 > 0, k_inf + k_0[M] > 0 on these boxes and 1+y² ≥ 1. For a Lindemann line the sum need only be nonzero. No concentration is divided out. check.py:117–128 and check_frame.py:139–176,313–320,334–350 evaluate the whole box, including the zero-order value, even when some rate vanishes. Thus H ≠ 0 and regularity hold independently of the event tests. This verifies the use of D′ in G13. In fact, once a solution is enclosed, every point of its reduced box at that time connects to it by a segment. H composed with Φ is continuous and nonzero on the segment. Its positive sign carries over, on either trace at a joint.",
+    "G9, derivative by hand. Write U = u/R, C = cv/R, Hc = H/R. In reactor.py:258–307 the Horner coefficients give U' = C, C' as in _cv_slope and g' = −(U+T)/T². Differentiate the energy with c_base = part + N s. Then s_T = −Hc/L and s_j = −(U_j − Σ share_bj U_b)/L. So dc_base = N ds − share dFree. The free block is identity. The inert derivative is zero.",
+    "reactor.py:67–108,309–368,398–417. D carries the sum, product and chain rules. Its inverse, exp and log slopes are −1/v², exp(v), 1/v. The Arrhenius slope divided by k is n/T + (E cal/R)/T². _falloff builds high·low/(high+low) with low = k₀[M], then multiplies by exp(ln(10)L_Troe/(1+y²)). Both T and [M] derivatives propagate. For thermal reverse the log Kc slope is −Σνg' − Δν/T. Multiplication by exp(−log Kc) gives the indicated minus sign. Each repeated species factor is differentiated by multiplication, also at zero. The code negates backward rates and adds the [M] partial times each active efficiency to the explicit concentration derivatives.",
+    "reactor.py:369–396 applies the concentration derivative matrix and adds the direct T partial. For A = Σ Uω one has dA = Σ U dω + Σ Cω dT and dHc = Σ C dc + Σ c C' dT. The second sum in dHc includes N2. Differentiating −A/Hc gives −(dA + T' dHc)/Hc. This matches every returned row. I found no missing term. This rule-by-rule argument, independently of the seed tests, supports using the handwritten J.",
+    "I ran the comparison functions from tests/test_jacobian_identity.py:41–314 with the hydrogen reactor. Seeds 1,2,3,71 gave no differences in 36 entries, the direction sum or any of 42 columns. Seeds 11,12,13 gave no wrong rows. The hydrogen size calculation reproduced 33829, 32835613, 202, 33, 31024. The formal proof substitutes symbols in evaluation order and uses the chain rule. For ideal draws the first collision of two distinct arguments or the zero of a witness numerator suffices for the union bound, with a further 1/p allowed for a random direction. The computed log₂ bound is about −96.68 for J and −95.70 for single directions, conditional on the stated prime count. Fixed seeds give no such probability guarantee.",
+    "I also evaluated the equations separately at 200 bits from the independently split data, using the explicit H2/O2 balances and a first-order Arb series in each of six coordinates. At the start, at T = 1200 with all five free amounts 1e-8, and at (1500,−1e-10,3e-9,5e-8,−1e-11,2e-12), the enclosures overlapped for f, all 36 derivatives, all 42 six-component columns and every gross sum. Initial T' is about −1.57777 K/s. A monotone rise from time zero would be an unsafe assumption.",
+    "Defects. check.py:104–157 uses dyadic coefficients, normalized time s in [0,1] and divides dp/ds by the physical piece duration. For half-width r and order n it sums |d_k|r^k to k = n−1 about the midpoint and adds the order-n term bounded about every center in the closed part. The derivative is taken before truncating. Series precision is checked. Analyticity on the box justifies the remainder, separately for each entry. In check_frame.py:324–331 any recursive split uses both halves and the componentwise maximum. The supplied orders are 20 and 8.",
+    "Frame (i), partition and P. check_frame.py:235–305,334–353,392–459. Positive lengths concatenate in ticks. Aligned cuts have total 2^60 units per piece and equal subparts exhaust each cut. Exact rational interpolation uses five dyadic node matrices per cut, sharing the endpoint even at a polynomial jump. S is fixed and positive. Restrict P to each part and p to each step. Chebyshev coefficients enclose each path entry by c₀ ± Σ|c_k| for k > 0. boxes pads with ρ before the domain checks. The last polynomial extends beyond b in both supplied files. Restriction to [0,b] preserves the tests.",
+    "Frame (ii). check_frame.py:87–223. Scale J_ij by S_j/S_i. Expand along p through order 9 and bound the tenth coefficient about all centers. P' uses k P_k divided by the physical half-duration. With E = I−VP, the nonnegative entrywise bound Ebar has every row sum < 1/2. Hence P is invertible and |P⁻¹| ≤ K Vbar with K bounding (I−Ebar)⁻¹ by the geometric series. For Q = V(J_poly P−P'), let R bound the omitted product V remainder P. The extra error is at most R + K Ebar (|Q|bound + R). This follows by expanding (I−E)⁻¹ = I + (I−E)⁻¹E. The tube correction K Vbar Tbar Pbar uses the first series coefficient of scaled J with the entire padded box as constant term and every displacement ±ρ as slope. The mean value theorem is entrywise. Diagonal centers retain their signs. All other entries take absolute values before adding spread and errors.",
+    "Frame (J), (iii), (iv). check_frame.py:392–444. Each jump adds the inverse bound times an upper bound for S⁻¹|Δp|, initially from the true reduced start. Every step checks its left width against that requirement or the preceding right width. g uses the inverse bound times the scaled defect in every direction. euler merely proposes widths. Both ends must be positive. On both ends and for each of six rows, the actual slope must strictly exceed M w + g. Affinity covers the interior. Integer step counts include halvings. The maximum over both ends of all steps in a part is multiplied by the full absolute P bound and S. Every row must be strictly below ρ. No cancellation of different frame directions is used. This depends on outward up conversions and preservation of stored doubles as stated in the model note.",
+    "K5 reduction. Each direction separately kills every atom row and has zero inert change. The energy identity holds for any ω. All initial data and the map Φ are therefore common to all θ. family.py:19–64 enumerates 19 REV pairs and two thermal pairs. A backward column uses the right monomial and −ν. Multiplication by [M] or full falloff and Kc follows the same cases as reactor.py. The temperature component sums uν over all reacting species including the base and divides by the full heat. The other five components select the free changes. gross transposes complete columns and adds absolute values per component. Opposite contributions +3 and −3 at one point give zero net but permit a change 6δ. This is why independent directions matter.",
+    "K5 comparison. Fix any allowed θ. The perturbation at the actual x is Σ(θ_r−1)F_r Q_r, bounded by δG on the whole box. Subtract and add f(x), so only the nominal f needs a Jacobian. The segment to p lies in the same box. At first contact multiply the error equation by sign(e_i). The mean diagonal is signed and each absolute mean off the diagonal is at most the mean absolute value. Integrate (3δ) along the segment, or use the program’s uniform entry bounds. Strict growth at contact contradicts the right derivative exactly as in Lemma 2. The jump condition transfers the estimate even with equality. Each fixed θ gives an analytic field on the same open set. Compact containment continues its solution through b. Lift it and apply continuity of H along this member from the common positive start. H as a function has no θ, but the trajectories may differ. Nothing requires them to have equal heat along time.",
+    "K5 numerical tests. check_family.py:40–55,67–123 and check.py:117–148 use exact δ, positive lengths, power-of-two subdivisions, six p rows and six positive bounds per end. The initial and all later left ends cover previous errors plus any polynomial jump. Each interval uses the path enclosure padded by the larger widths. growth encloses every signed diagonal and absolute off-diagonal there. gross takes finite upper ends over that same box. Adding δG to the defect and testing the strict slope at both ends gives (3δ) throughout, even for independent y and y'. This check covers all members at once. No sampling of θ is needed.",
+    "Both events. check_frame.py:445–459,515–536 and check_family.py:74–79,108–123 use integer comparisons on the time grid. Every part beginning before a is tested through min(end,a), using the right endpoint only with a strict positive polynomial derivative over the part. Otherwise the whole range is used. At a joint the left test includes a. The first closed part containing b supplies p_T(b) from exact rational time. The programs add or subtract an upper bound valid on the entire part, with strict comparisons. They reject if b is not covered. They allow a = b syntactically, but then the tests contradict each other, also at 0 by rise > 0. The supplied a,b are in piece 100 for K4a and piece 82 parts 7 and 11 for K5d, zero-based.",
+    "Exact printing. For K4a the margins between the reported decimals and exact lower and upper fractions are about 5.40e-29 and 5.58e-29 s. Both lie strictly between 0 and 1e-28 by fractions. For K5d the margins are about 3.75e-19 and 1.26e-19 s, both strictly between 0 and 1e-18. The log’s width and relative bound also cover the decimal interval.",
+    "Negative heat trial for G13. Use one part with tick 100, order 8, a = 2^44 ticks, b = length = 2^46 ticks and all exponents 180. In normalized time take the initial reduced state plus a linear term with integer coefficients (999470824277238045260360561908141522944,157043734685884098266607386624,54291724275767500800,0,157043693848778563073557397504,0) divided by 2^180. These approximate b in seconds times the changed f at the start. In the family trial take left widths 1e-18 for T and 1e-28 for the other five, rounded down to multiples of 2^−220, and right widths ten times those. For the frame use one [0,1] cut, five identity nodes, bits 0, S = (1,1e-10 repeated five times), floor = (1,1e-15 repeated five times), tube 1e-10 and aim 1e-12. The changed thermo SHA-256 is 214d6c9af051408c515732bcdb89f3eb7ef74f82bb1c41a15dbee2371a5397bd.",
+    "For K5a–c I kept the supplied 83 polynomials, exponents, lengths, initial data and order. For each tag I rounded its lower decimal up and its upper decimal down to ticks of 2^−100 s. Each new a,b is thus inside the tagged interval. Outward printing recovers the tag. These are alternative witnesses for the existence claim. They do not authenticate the historical runs.",
+    "Rebuilding w. Double the original number of parts in every piece. For the first proposal keep the original part counts from piece 60 on. For a refined part take D from Model.defect and get M,G from growth and gross on the new path enclosure padded by a fraction of the original containing part’s componentwise maximum widths. Use 1/2 for the first proposal. In the revision keep pieces 0–59 and redo 60–82 with doubled counts and padding fraction 1/256 for 1e-10 and 1e-8, 1/4 for 1e-6. Starting at zero, add the absolute polynomial jump per piece. Use check_frame.euler on the unscaled M, D + δG, previous width inflated by factor 1+1e-12 plus 1e-280, and the part duration. Encode both ends as floor(w_i 2^(e_i+40)) + 1. The proposals use floats. Only the unmodified family checker on the resulting files decides the inequalities using the actual widths.",
+    "Gaps assessment. G5 remains open here. G6 concerns access to the historical witnesses. G9 and G14 correctly distinguish reproducible tests from identities. The calculations above check the derivative rules and each column’s construction as well. G10 is outside the constant-factor claim. G11 remains a general reader assumption, checked against these two specific files. G13 and G15 are adequate for the fixed hydrogen inputs. They cannot be omitted for arbitrary new files. I found no further substantive gap in the supplied hydrogen results.",
+    "One independent family check uses the members with all multipliers equal to λ. By time rescaling their first hit is τ/λ. With exact fractions, all four pairs of witness endpoints satisfy a_δ < a_K4a/(1+δ) < b_K4a/(1−δ) < b_δ. This checks those extremes only. The box comparison is what handles independent factors."
+  ],
+  "not_checked": [
+    "K4b and K4c. Neither methane input pair nor either methane certificate was supplied. I could not rerun the checks, verify those hashes and all ranges, inspect the actual methane branches reached, or check the recorded fractions and their rounding.",
+    "The original K5a–c certificate bytes and logs are absent. The §8 hashes alone cannot establish a run. The supplied K5d certificate alone would give only the wider common bound for the smaller families.",
+    "The full repository test harness needs missing support files such as test_ignition_model.py, plain_imports.py and made_up.py. I used the hydrogen comparison functions in isolation and independently rechecked the data, start and ranges. I did not reproduce the historical code-mutation campaigns.",
+    "I relied on Python, NumPy, FLINT and python-flint for the specified arithmetic, series, conversions, SHA-256 and execution. I did not prove the libraries, hardware or cited external prime-count estimate. No web or external files were used. Only serial checker runs were tested."
+  ]
+}
