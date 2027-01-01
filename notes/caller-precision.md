@@ -82,7 +82,7 @@ ours call them from another program (`experiments/survey1/balance.py`, `experime
 nothing that lowers the precision in between.
 
 **3. `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check.py`: repaired.** They took their precision from the import of
-`balance_check` and had defect 2. Now each sets 256 bits itself, forgets the cached logarithms, and gives the caller its precision back
+`balance_check` and had defect 2. Now each of the first three sets 256 bits itself (`tree_check.py` runs through the first), forgets the cached logarithms, and gives the caller its precision back
 (`src/chemcert/precision.py`). The table shows the six cases before the repair. After it, `tests/test_caller_precision.py` finds the answer of the
 reference in all six: in the order "after" at all three settings, and in the order "again" at 10 bits.
 
