@@ -1,0 +1,203 @@
+{
+  "team": "founders",
+  "worker": "c0351",
+  "engine": "codex",
+  "staged_at": "2027-01-01T01:37:46Z",
+  "repo_main": "3abde945e436d60560fdff765299fb1f0ad705c0",
+  "files": [
+    {
+      "from": "main@3abde945e436:notes/gap-route-general.md",
+      "path": "/work/notes/gap-route-general.md",
+      "sha256": "727cdb441f4cc4e6f118be7a3e0dfb602f5762d478980459fefa32a1718d94ff"
+    },
+    {
+      "from": "main@3abde945e436:notes/gap-route-projectors.md",
+      "path": "/work/notes/gap-route-projectors.md",
+      "sha256": "e0b7e32c8cf978e0c4b1b04fee8463d3cf96e255b38a327437abe029843d64d4"
+    },
+    {
+      "from": "main@3abde945e436:experiments/gaproute/check.py",
+      "path": "/work/experiments/gaproute/check.py",
+      "sha256": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1"
+    },
+    {
+      "from": "main@3abde945e436:experiments/gaproute/core.py",
+      "path": "/work/experiments/gaproute/core.py",
+      "sha256": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
+    },
+    {
+      "from": "main@3abde945e436:experiments/gaproute_projectors/bounds.py",
+      "path": "/work/experiments/gaproute_projectors/bounds.py",
+      "sha256": "c5e89de898f5333deae34a3220e61d4dfabfdd5e6c4e366fcfdcaa560ec5d137"
+    },
+    {
+      "from": "local:join.py",
+      "path": "/work/join.py",
+      "sha256": "67b647ec0839e779fbeae64336ba4ba90b109346d8bfd24ec010c26687c6c3c8"
+    },
+    {
+      "from": "local:energy.py",
+      "path": "/work/energy.py",
+      "sha256": "07e477367812aecb072b1268d5de97ee6a721561bac4cc202b585e5d45b4c694"
+    },
+    {
+      "from": "local:taylor.py",
+      "path": "/work/taylor.py",
+      "sha256": "c04f28ca00a77e6c90549fbde2186b7f28fefa6f0f76ffcc7efdab0d26458ca4"
+    },
+    {
+      "from": "local:gap.py",
+      "path": "/work/gap.py",
+      "sha256": "1e922646a02ecaa198d468fde2b75e970fef738f881f21d1a76e74da2e22d7e0"
+    },
+    {
+      "from": "local:gap_cells.py",
+      "path": "/work/gap_cells.py",
+      "sha256": "01e8b5d7bc34cdd1a91f8ef341ddfbf3e6d95bef463195daab774000561df736"
+    },
+    {
+      "from": "local:gap_floats.py",
+      "path": "/work/gap_floats.py",
+      "sha256": "bceca1b9f624998b4005cb509cc78de05e363d46496963edf97bf67c83a87388"
+    },
+    {
+      "from": "local:gap_lemma7.py",
+      "path": "/work/gap_lemma7.py",
+      "sha256": "7ec9d815522757c3f6778e436ffae188605c5e5a372558fc281f10a544c02fe5"
+    },
+    {
+      "from": "local:gap_model.py",
+      "path": "/work/gap_model.py",
+      "sha256": "ecab64c929d01c9596e7ffa228cc9b70fb45f8846f63a17720803e2c0c07c452"
+    },
+    {
+      "from": "local:PROOFS.md",
+      "path": "/work/PROOFS.md",
+      "sha256": "70d4da9a35a35f7ba751a7606a0186f5fa0b977124475a53a8605b3dc9b8a629"
+    },
+    {
+      "from": "local:GAP.md",
+      "path": "/work/GAP.md",
+      "sha256": "9bb3431b2d4a23610bbb2374525a9c40fd0687846139b1978353197712e79232"
+    },
+    {
+      "from": "local:README.md",
+      "path": "/work/README.md",
+      "sha256": "62c37d7acea7902a56db321976f5e2bdeabc06ffc7284ab33935af5bd291e370"
+    },
+    {
+      "from": "local:reading-energy.md",
+      "path": "/work/reading-energy.md",
+      "sha256": "c83382032ba9f00d50b220b38c0184e6320abe19c51904d75c13f7122bf3dec5"
+    },
+    {
+      "from": "local:ar-coarse-join.json",
+      "path": "/work/ar-coarse-join.json",
+      "sha256": "56b9123b58a09b5b1d28409da48adcb4686f569bc52150861f4e63cf724b0be6"
+    },
+    {
+      "from": "local:test_gaproute_join.py",
+      "path": "/work/test_gaproute_join.py",
+      "sha256": "e2df0cc4d870e58775481a9fc8c1cadab34f71f1312abfcb153504a41316a809"
+    }
+  ],
+  "output": "review.md",
+  "save_as": "experiments/gaproute_bands/reading-join.md",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "5df2ef05-f3bc-41d2-9dc8-c8198cc14feb",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2027-01-01T01:37:50Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0351/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0351/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "5df2ef05-f3bc-41d2-9dc8-c8198cc14feb",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "f290bbcc173daf891198803bd19eb6f706cb79adc4e94590c93726f1f0fef53d",
+  "prompt_sha256": "89e75f2829f1a5779f797178b41174d10645ab6d6478f9469def135ade6a14d8",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2027-01-01T01:45:08Z",
+  "session_ok": true,
+  "tool_calls": 31,
+  "tool_calls_naming_outside_paths": 0,
+  "session_log": "c0351.jsonl",
+  "output_sha256": "253cd47980a3b8b6725f1b6556ee363eec4b1429bd0dea43b4ef323db0e3f3be"
+}
