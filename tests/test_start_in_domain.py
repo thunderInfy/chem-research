@@ -2,8 +2,8 @@
 
     uv run python tests/test_start_in_domain.py    prints the rows of the table in that note
 
-The checkers prove that H is not 0 on every box, not that it is positive. With H > 0 at t = 0 and H continuous along the solution, H > 0
-follows on all of [0, b]. Here H(x(0))/R is computed with fractions from the published files and from the table of the cases in the note.
+The checkers prove that H is not 0 on every box, and reactor.py tests H > 0 at t = 0. With H continuous along the solution, H > 0 follows
+on all of [0, b]. Here, as a second computation of the start, H(x(0))/R is computed with fractions from the published files and from the table of the cases in the note.
 Nothing of reactor.py is used, except in the test that compares with it."""
 import re
 from decimal import Decimal

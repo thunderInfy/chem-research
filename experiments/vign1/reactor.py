@@ -16,10 +16,11 @@ nonzero, which the balls show (`inverse`). A falloff reaction without TROE may h
 logarithm of Pr is taken, so Pr has to be positive, and the balls show that too (`log`).
 
 `inverse` accepts either sign. The sum of c_k (cp_k - R) is positive on the way because it is positive at t = 0, continuous, and
-nonzero on every box (notes/theorems-kinetics.md, gap G13). This file does not check its sign.
+nonzero on every box (notes/theorems-kinetics.md, gap G13). Reactor tests the sign at t = 0, in exact fractions.
 
 One NASA range is used: the high one for every species with Tmid <= T0, the low one for the others. `t_low` and `t_high` bound
-the temperatures where that is what the file says. The caller has to show that T stays there.
+the temperatures where that is what the file says for every species that the mechanism declares, also for one that takes no part and
+is dropped (gap G15). `range` says it in words, with the species that set the ends. The caller has to show that T stays there.
 
 The functions work for floats, flint.arb and flint.arb_series. This file imports no search code."""
 import math
@@ -124,6 +125,18 @@ def _solve(matrix, right):
     return [row[n:] for row in rows]
 
 
+def some(names):
+    return ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+
+
+def cards(mechanism, thermo):
+    """Declared species -> its thermo data. Every one needs them, also one that takes no part: its temperature range counts."""
+    missing = [n for n in mechanism.species if n not in thermo.species]
+    if missing:
+        raise ValueError(f"{some(missing)} (declared in the mechanism): no data in the thermo file, so the temperature range is not known")
+    return {n: thermo.species[n] for n in mechanism.species}
+
+
 class Reactor:
     """Exact data. `at(convert)` returns the functions over one number type; convert maps a Fraction to a scalar."""
 
@@ -147,18 +160,15 @@ class Reactor:
         density = Fraction(pressure) / (R * self.t0) / 10**6
         self.start = {n: Fraction(moles.get(n, 0)) / total * density for n in self.names}
 
-        data = {n: thermo.species[n] for n in self.names}
+        declared = cards(mechanism, thermo)
+        data = {n: declared[n] for n in self.names}
         for n, s in data.items():
             if s.phase != "G":
                 raise ValueError(f"species {n} has the phase {s.phase!r} in the thermo file: only gases, phase 'G', are supported")
-        low, high = [Fraction(0)], []
-        self.nasa = {}
-        for n, s in data.items():
-            up = s.tmid.value <= self.t0
-            self.nasa[n] = [a.value for a in (s.high if up else s.low)]
-            low.append(s.tmid.value if up else s.tlow.value)
-            high.append(s.thigh.value if up else s.tmid.value)
-        self.t_low, self.t_high = max(low), min(high)
+        up = {n: s.tmid.value <= self.t0 for n, s in declared.items()}
+        self.nasa = {n: [a.value for a in (s.high if up[n] else s.low)] for n, s in data.items()}
+        self._set_range({n: (s.tmid.value, s.thigh.value) if up[n] else (s.tlow.value, s.tmid.value) for n, s in declared.items()})
+        self._check_heat()
 
         elements = sorted({e for n in self.active for e, c in data[n].composition.items() if c})
         count = {n: [Fraction(data[n].composition.get(e, 0)) for e in elements] for n in self.active}
@@ -183,6 +193,21 @@ class Reactor:
         if repeated:
             raise ValueError(f"the same reaction on lines {repeated[0]}, not all marked DUPLICATE")
         self.reactions = [self._reaction(r, ENERGY_IN_KELVIN[mechanism.energy_unit]) for r in mechanism.reactions]
+
+    def _set_range(self, ends):
+        """t_low and t_high, from the lower and the upper end of the chosen set of every declared species; T > 0 in any case."""
+        self.t_low, self.t_high = max(Fraction(0), *(a for a, _ in ends.values())), min(b for _, b in ends.values())
+        lowest, highest = [n for n, (a, _) in ends.items() if a == self.t_low], [n for n, (_, b) in ends.items() if b == self.t_high]
+        self.range = (f"({float(self.t_low):.10g}, {float(self.t_high):.10g}) K of the declared species: the lower end is that of "
+                      f"{some(lowest) or 'no species, but 0 K'}, the upper end is that of {some(highest)}")
+
+    def _check_heat(self):
+        """Raises ValueError unless the sum of c_k (cp_k - R) at the start is positive. Exact."""
+        parts = {n: self.start[n] * (sum(a * self.t0**k for k, a in enumerate(self.nasa[n][:5])) - 1) for n in self.names}
+        total, lowest = sum(parts.values()), min(parts, key=parts.get)
+        if total <= 0:
+            raise ValueError(f"the heat capacity of the gas at the start, sum of c_k (cp_k - R), is not positive: {float(total * R):.4g} J/(cm3 K) at "
+                             f"{float(self.t0):.10g} K; the lowest part is that of {lowest}, {float(parts[lowest] * R):.4g}")
 
     def _reaction(self, r, kelvin):
         def rate(k):

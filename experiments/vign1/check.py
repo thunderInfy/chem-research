@@ -12,8 +12,10 @@ variable. Checked, with J = df/dx and d = p' - f(p), on every subinterval (J com
 the derivative of f is in notes/ignition-model.md, section 1.10):
 
   1. at t = 0 and at every joint, w after >= w before + |jump of p|;
-  2. on the box |x - p| <= w the temperature stays in the NASA range and f and J are defined;
+  2. on the box |x - p| <= w the temperature stays in the NASA range of every declared species and f and J are defined;
   3. w_i' > J_ii w_i + sum over j != i of |J_ij| w_j + |d_i|, with J enclosed over the box and d over the subinterval.
+
+Before that, reactor.py tests in exact fractions that the heat capacity of the gas at the start is positive.
 
 Then |x_i - p_i| <= w_i as far as the pieces go (notes/validated-ignition.md, section 2). With it, T < T0 + rise is checked on
 [0, a] if a > 0, and T > T0 + rise at b.
@@ -44,7 +46,7 @@ with imports(__name__):
     from chemcert.mechanism import read_mechanism
     from chemcert.outward import above, below
     from chemcert.reader import thermo_of
-    from reactor import Reactor
+    from reactor import Reactor, cards
 
 FINE, COARSE = 160, 64  # bits: for the defect, for the Jacobian over the box
 GUARD = 40  # w is given in units 2^GUARD times finer than p
@@ -54,6 +56,33 @@ GUARD = 40  # w is given in units 2^GUARD times finer than p
 LARGEST_TICK, LARGEST_EXPONENT = 1000, 10_000
 # What reading or checking a malformed or oversized certificate can raise: then there is no verdict.
 FAILURES = (ArithmeticError, KeyError, TypeError, ValueError, IndexError, AttributeError, MemoryError, RecursionError)
+
+
+# What each program reads: entries of the certificate, entries of each of its pieces. Those that read more stand first.
+ENTRIES = {"check_frame.py": ("problem tick order e size floor tube aim a b pieces frames".split(), "length p cuts".split()),
+           "check_family.py": ("problem tick order a b pieces delta".split(), "length p e w".split()),
+           "check.py": ("problem tick order a b pieces".split(), "length p e w".split())}
+
+
+def absent(certificate, program):
+    """The entries that `program` reads and that are not there: of the certificate, and of any of its pieces."""
+    top, inside = ENTRIES[program]
+    pieces = certificate.get("pieces", [])
+    return [k for k in top if k not in certificate], [k for k in inside if any(k not in piece for piece in pieces)]
+
+
+def check_form(certificate, program):
+    """Refuses what is not a certificate for `program`, and says which program it fits. Only the names of the entries are looked at. One
+    for check_family.py is one for check.py too, which then checks what it says for delta = 0."""
+    wrong = f"this is not a certificate for {program}"
+    require(type(certificate) is dict, f"{wrong}: it is not a JSON object")
+    pieces = certificate.get("pieces", [])
+    require(type(pieces) is list and all(type(piece) is dict for piece in pieces), f"{wrong}: its pieces are not a list of JSON objects")
+    top, inside = absent(certificate, program)
+    if top or inside:
+        fits = [name for name in ENTRIES if not any(absent(certificate, name))]
+        lacks = [f"{where} no {', '.join(map(repr, names))}" for where, names in (("it has", top), ("its pieces have", inside)) if names]
+        raise Rejected(f"{wrong}: {' and '.join(lacks)}" + (f"; it has the form of one for {fits[0]}" if fits else ""))
 
 
 def ball(x):
@@ -79,7 +108,8 @@ def kept(problem, reactions, thermo):
         return reactions.reactions
     rule = problem["leave_out"]
     require(type(rule) is dict and rule and all(type(v) is int and v > 0 for v in rule.values()), "leave_out is not {element: count > 0, ...}")
-    atoms = {n: thermo.species[n].composition for r in reactions.reactions for n in r.nu}
+    data = cards(reactions, thermo)
+    atoms = {n: data[n].composition for r in reactions.reactions for n in r.nu}
     require(all(any(e in a for a in atoms.values()) for e in rule), "leave_out has an element that no reacting species has")
     return tuple(r for r in reactions.reactions if not any(atoms[n].get(e, 0) >= v for n in r.nu for e, v in rule.items()))
 
@@ -101,13 +131,17 @@ def reactor_of(problem, mechanism, thermo):
     return Reactor(dataclasses.replace(reactions, reactions=kept(problem, reactions, data)), data, t0, pressure, moles, base)
 
 
+def check_temperature(model, t):
+    require(t > model.t_low and t < model.t_high, f"the temperature may leave the NASA range {getattr(model, 'range', '')}".rstrip())
+
+
 class Model:
     """The enclosures that one subinterval needs. The search uses them too, to make bounds that will pass."""
 
     def __init__(self, reactor):
         ctx.prec = FINE
         self.reactor, self.at = reactor, reactor.at(ball)
-        self.t_low, self.t_high = ball(reactor.t_low), ball(reactor.t_high)
+        self.t_low, self.t_high, self.range = ball(reactor.t_low), ball(reactor.t_high), reactor.range
         self.start = [ball(reactor.t0), *(ball(reactor.start[n]) for n in reactor.free)]
 
     def values(self, local, half):
@@ -117,7 +151,7 @@ class Model:
     def growth(self, values, w):
         """Upper bounds of J_ii and |J_ij| on the box values +- w, as a matrix."""
         box = [v + arb(0, r) for v, r in zip(values, w)]
-        require(box[0] > self.t_low and box[0] < self.t_high, "the temperature may leave the NASA range")
+        check_temperature(self, box[0])
         ctx.prec = COARSE
         try:
             f, jacobian = self.at.f(box, True)
@@ -160,6 +194,7 @@ def subinterval(j, parts):
 def check(certificate, mechanism, thermo):
     """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
+        check_form(certificate, "check.py")
         return _check(certificate, mechanism, thermo)
     except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error

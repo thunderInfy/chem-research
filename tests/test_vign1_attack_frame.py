@@ -832,7 +832,8 @@ def test_what_main_prints_is_about_the_file_it_used(tmp_path, monkeypatch, capsy
     index, other, true = other_file(name)
     problem = json.loads(attack_cantera.CERTIFICATE.read_text())["problem"]
     certificate = tmp_path / "certificate.json"
-    certificate.write_text(json.dumps(dict(problem={**problem, name: hashlib.sha256(other).hexdigest()}, tick=100, order=20, a=1, b=2, pieces=[])))
+    certificate.write_text(json.dumps(dict(problem={**problem, name: hashlib.sha256(other).hexdigest()}, tick=100, order=20, a=1, b=2, pieces=[],
+                                           e=[], size=[], floor=[], tube=[], aim=1, frames=[])))  # the form of a certificate for this program
     used, original = [], cf.Model
     monkeypatch.setattr(cf, "Model", lambda reactor: used.append(reactor) or original(reactor))
     monkeypatch.setattr(cf, "examine", lambda *arguments: cf.Margins())

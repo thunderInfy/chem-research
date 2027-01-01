@@ -30,8 +30,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 with imports(__name__):
     from flint import arb, arb_poly, ctx
 
-    from check import (COARSE, FAILURES, FINE, GUARD, Model, ball, check_tick, describe_inputs, dyadic, reactor_of, reason, shifted,
-                       subinterval)
+    from check import (COARSE, FAILURES, FINE, GUARD, Model, ball, check_form, check_tick, describe_inputs, dyadic, reactor_of, reason,
+                       shifted, subinterval)
     from chemcert.check import Rejected, exact, require
     from chemcert.outward import above, below
     from family import gross
@@ -59,6 +59,7 @@ class FamilyModel(Model):
 def check(certificate, mechanism, thermo):
     """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
+        check_form(certificate, "check_family.py")
         return _check(certificate, mechanism, thermo)
     except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error

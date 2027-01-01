@@ -2,10 +2,10 @@
 
     uv run python tests/test_declared_ranges.py    prints the interval of every case and what decides it
 
-The domain D asks for T in the range of every declared species. reactor.py takes the ranges of the species that it keeps: those that react,
-are present at the start or are on a side of a reaction line. The checkers prove that T stays strictly inside the interval of that program, on the
-whole tube. So it is enough that the interval over all declared species contains it. Here that interval is formed again from the published
-files, with nothing of reactor.py. K5 has the files, the start and the rise of the hydrogen case."""
+The domain D asks for T in the range of every declared species. reactor.py forms that interval from all of them, also from those that it drops:
+they do not react, are absent at the start and are on no side of a reaction line. The checkers prove that T stays strictly inside it, on the whole
+tube. Here the interval is formed again from the published files, with nothing of reactor.py, and the two have to agree. K5 has the files, the
+start and the rise of the hydrogen case."""
 import json
 import re
 from fractions import Fraction as Fr
@@ -98,17 +98,18 @@ def test_the_temperatures_of_the_hydrogen_certificate():
     ("g  1050.00   5000.00  1600.00      1", (1050, 1600)),  # T_lo and T_hi of the note both change
 ])
 def test_a_short_range_of_a_dropped_species_is_noticed(tmp_path, card, interval):
-    """The program accepts such a file, with the same interval as before. The comparison above does not."""
+    """The interval of the program becomes the shorter one, though the species is dropped. The computation here gives the same."""
     mechanism, thermo = paths("hydrogen")
     text = thermo.read_bytes().decode("latin-1")
     assert text.count("ar                120186ar  1               " + AR) == 1
     changed = tmp_path / "therm.txt"
     changed.write_bytes(text.replace("120186ar  1               " + AR, "120186ar  1               " + card).encode("latin-1"))
     program = made("hydrogen", (mechanism, changed))
-    assert (program.t_low, program.t_high) == table()["hydrogen"] and "ar" not in program.names
-    found = ranges((mechanism, changed), 1100)
-    assert found["ar"] == interval
-    assert too_short(found, program.t_low, program.t_high) == ["ar"]
+    found, before = ranges((mechanism, changed), 1100), table()["hydrogen"]
+    assert found["ar"] == interval and "ar" not in program.names
+    assert too_short(found, *before) == ["ar"]
+    assert (program.t_low, program.t_high) == (max(before[0], interval[0]), min(before[1], interval[1])) != before
+    assert not too_short(found, program.t_low, program.t_high)
 
 
 if __name__ == "__main__":

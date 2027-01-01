@@ -15,7 +15,7 @@ With e = x - p = S P z, d = p' - f(p) and J~ = S^-1 J S, as long as x is in the 
 Checked, each subinterval being split into equal parts:
 
   1. the cuts cover every piece without a gap or an overlap (integers);
-  2. on the tube the temperature is in the NASA range, and f and J are bounded;
+  2. on the tube the temperature is in the NASA range of every declared species, and f and J are bounded;
   3. P is invertible; M is above that matrix on the diagonal, and above its absolute value elsewhere, for J~ at every point of the
      tube, so also for its average; g >= |P^-1| S^-1 |d|, all over the part;
   4. w > 0, linear on each of the steps that divide the part, has w' > M w + g at both ends of each step, and does not fall between
@@ -23,6 +23,8 @@ Checked, each subinterval being split into equal parts:
   5. where p jumps, and at t = 0, w grows at least by |P^-1| S^-1 |jump|. P itself has no jumps: it is given by its values at five
      points of each subinterval, exact numbers, and the last one is the first one of the next subinterval;
   6. S |P| w < rho, strictly, over each part.
+
+Before that, reactor.py tests in exact fractions that the heat capacity of the gas at the start is positive.
 
 Then |z| <= w, and x is in the tube, as far as the pieces go (notes/validated-ignition.md, section 2). With |T - p_T| <= the
 bound of 6: T < T0 + rise on [0, a] and T > T0 + rise at b.
@@ -342,7 +344,7 @@ def local(model, chain, k):
             x = [p(arb_poly([middle, half])).coeffs() or [arb(0)] for p in chain.polynomials[piece]]
             box = boxes(x, chain.floor, chain.width)
             hottest = box[0][0] + arb(0, box[0][1])
-            require(hottest > model.t_low and hottest < model.t_high, "the temperature may leave the NASA range")
+            single.check_temperature(model, hottest)
             p = frame_on(chain.nodes[DEGREE * k:DEGREE * k + DEGREE + 1], chain.bits, u, chain.where[k][3])
             (m,), shape, inverse, _ = frame_bounds(bounded(model.at.f), x, p, half * chain.time_width(piece), chain.size, [box])
             d = defect(model, chain, piece, j, parts, [rho / chain.width for _, rho in box])
@@ -528,6 +530,7 @@ def examine(model, certificate, target, jobs=1):
 def check(certificate, mechanism, thermo, jobs=1):
     """The interval [a, b] in seconds, as Fractions, and the margins. mechanism, thermo: each a Source. Raises Rejected."""
     try:
+        single.check_form(certificate, "check_frame.py")
         problem = certificate["problem"]
         model = Model(reactor_of(problem, mechanism, thermo))
         rise = exact(problem["rise"], "rise")
