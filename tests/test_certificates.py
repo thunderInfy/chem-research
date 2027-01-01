@@ -9,11 +9,19 @@ from pathlib import Path
 
 import pytest
 
+from flint import ctx
+
 from chemcert import check, search
 from chemcert.reader import parse_number, read_reactions, read_thermo
 from made_up import NOT_CERTIFICATES, get_at, misspelt, set_at
 
 FILE = Path(__file__).parent / "data" / "synthetic.inp"
+
+
+@pytest.fixture(autouse=True)
+def the_bits_of_the_command():
+    """check.py sets 256 bits only when it is imported, and refuses good certificates at 53: notes/caller-precision.md, defect 1."""
+    ctx.prec = 256
 
 
 def run(module, *args):
