@@ -9,8 +9,9 @@ checker (`energy.py`, a separate program; `join.py` runs both). Energies in Ry, 
 > PROVED: lambda_5(H(k)) >= 128469/200000 Ry (about 0.642345) for all k, H(k) = |G+k|^2 + w + V_nl(k), fcc argon, a = 10.04 bohr, reduced Hartree-Fock without exchange and correlation, GTH-PADE-q8, with w_0 = 0 and w the potential of the trial density 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8, exact, or rounded to 2^-56 and cut at |G|^2 <= 1126 (2 pi/a)^2 (GAP.md, (W)); smallest margin >= 0.02004 Ry
 
 This is the statement that `energy.py` alone assumes for argon and that `join.py` proves with the code of this check, and hypothesis (H1ν) of the [general note](../../notes/gap-route-general.md) when
-ν + β ≤ β'; the proof is Lemma 7 there. **Not proved here:** that λ₄ < β', where the lowest empty level is, that the crystal has a gap, and any
-energy. In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
+ν + β ≤ β'; the proof is Lemma 7 there. **Not proved by `gap.py`:** that λ₄ < β', where the lowest empty level is, that the crystal has a gap, and any
+energy. `join.py` also proves λ₄(H(k)) < β' for the same operator, from the trial functions of the energy checker, and so a gap of that operator
+([PROOFS.md, 8](PROOFS.md#8-the-join)). In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
 higher; that is no proof that the extrema are at Γ.
 
 | file | what |
@@ -37,7 +38,7 @@ hypothesis that was not verified, with its number where there is one, or a fault
 of these passed; if one of them fails, the line is `UNKNOWN`. (`--cells` with all indices is a complete run, and may end with `PROVED`.)
 A run that reaches a verdict ends with exit code 0 for `PROVED` and 1 for the other two. `--help` ends with 0 as well, and a crash has no verdict:
 read the last line, not the exit code alone. `gap.py` asks for one BLAS thread, by environment variables set before it loads numpy; a library may
-ignore them, and the proof does not need them. Do not give the trial file as `--record`: the run is not affected, but the file is overwritten.
+ignore them, and the proof does not need them. In `join.py` they come too late, since the energy checker has loaded numpy by then; set `OMP_NUM_THREADS=1` outside if one thread matters. Do not give the trial file as `--record`: the run is not affected, but the file is overwritten.
 
 ## Result
 
@@ -154,7 +155,8 @@ moduli add up to 8.7535e-9 Ry, below τ. The same test on a small density is `te
 version of `energy.py` in this tree. On 8898f4b we made its comparisons for the density of the runs (above).
 
 **The digest** is the sha256 of nq and the integers of s, as little-endian int64, in this order; `energy.density_digest` is the same function, and the two programs
-print the same string for the same density. **The two halves fit together only if the densities are the same.** Equal digests show this as well as sha256
+print the same string for the same density. **`join.py` accepts the two halves only if the densities are the same.** That is its rule and no mathematical necessity: a gap bound for another density would do as well, if the distance of the two
+potentials were bounded by a proved number smaller than what the margins leave over. Nothing here computes such a number. Equal digests show this as well as sha256
 identifies its input: that no two densities in use share a digest is an assumption, not a proof. So `join.py`, which runs
 both halves, compares nq and the integers themselves ([PROOFS.md, 8](PROOFS.md#8-the-join)). The sha256 of the file is printed for information; it depends on the columns too, which this check does not use.
 
@@ -322,7 +324,7 @@ matrices, the splitting into blocks, the inequality for the projectors outside t
 
 - No person outside the team has read any of this. The changes made after the second reading have been read by nobody but us.
 - The second reader could not run `gap.py`; the four runs are ours alone.
-- `join.py` runs this check and the energy checker on one file and compares what they used. Nobody outside the team has read it, and it was run on the coarse trial data only.
+- `join.py` runs this check and the energy checker on one file and compares what they used. A model of another family has [read it once](reading-join.md); the repairs after that have been read by nobody but us. It was run on the coarse trial data only.
 - Block, η and T were taken from the float study and not tuned. The search for a larger β' changed β' only.
-- `gap.py` does not prove that λ₄ < β'.
+- `gap.py` does not prove that λ₄ < β'; `join.py` does.
 - The density of the energy checker for |G| ≤ 11 and other densities were not run with this version.

@@ -2,8 +2,10 @@
 
 `energy.py` and `taylor.py` use Propositions 1 and 3 of [the general note](../../notes/gap-route-general.md) and Theorem 2 of
 [the projector note](../../notes/gap-route-projectors.md). Below is what they use beyond that and what does not fit in a docstring. Several of these arguments
-come from [the review](reading-energy.md); we checked each one against the code and wrote it in our own words. Nobody but the team has read this file.
-[Section 8](#8-the-join) is the argument of `join.py`, which proves the gap and the interval in one run.
+come from [the review of the energy checker](reading-energy.md); we checked each one against the code and wrote it in our own words.
+[Section 8](#8-the-join) is the argument of `join.py`, which proves the gap and the interval in one run. An earlier version of this file was read once, by a model of another
+family ([reading-join.md](reading-join.md)); [answer-join.md](answer-join.md) says what was changed after that. Nobody has read the changes, among them the fourth level in
+section 8, and no person outside the team has read any of it.
 
 Notation: n bands, two spins, Ry. ⟨·⟩ is the mean over the zone, † the adjoint, ‖·‖ the operator norm and ‖·‖_F the Frobenius norm. γ_k is the occupation
 matrix of one spin. u = 2⁻⁵³ is the unit roundoff of binary64.
@@ -66,17 +68,24 @@ A coefficient of P~ is a sum of at most four products of at most four factors, t
 
 *One factor.* `taylor.nearest` tests for every factor a, against its ball, that |a − exact| ≤ 2u|a| + 2⁻¹⁸⁰ and |a| ≤ 2⁸.
 
-*One product* has three multiplications. If p is the computed product, the relative parts contribute at most
+*One product* has three multiplications. The computed product of two floats with exact product z is z(1+θ) + ξ with |θ| ≤ u and |ξ| ≤ 2⁻¹⁰⁷⁵, where ξ ≠ 0 only in the range
+of underflow. Let p₀ be the exact product of the four float factors and p the computed one. The ξ of one multiplication goes through the later ones, and each
+later factor with its relative error is below 257. So the three of them change the product by at most D, and the relative errors have to be taken from p back to p₀:
 
-    [ ((1+2u)⁴ − 1) + ((1+u)³ − 1) ] / (1−u)³ · |p| < 12u|p|,
+    D = (257² + 257 + 1)·2⁻¹⁰⁷⁵,        |p₀| ≤ (|p| + D)/(1−u)³.
 
-and the absolute parts at most 4·257³·2⁻¹⁸⁰ plus underflow, in all less than 2⁻¹⁵⁰.
+Now go from p₀ to the product of the exact factors, one factor at a time. The absolute parts 2⁻¹⁸⁰ give at most 4·257³·2⁻¹⁸⁰. With R₀ = ((1+2u)⁴ − 1) + ((1+u)³ − 1) the
+whole error of p is at most
 
-*Four products* need three additions, which add ((1+u)³ − 1)Σ|p|; the float sum A of the moduli is at least (1−u)³Σ|p|. So the error of the coefficient is less than
-16·2⁻⁵²·A + 2⁻¹⁴⁵.
+    R₀|p|/(1−u)³ + 4·257³·2⁻¹⁸⁰ + D(1 + R₀/(1−u)³) ≤ 12u|p| + 2⁻¹⁵⁰.
 
-*The integer.* The coefficient times 2⁵⁶ (exact, a power of two) is rounded to an integer, which adds at most 2⁻⁵⁷. The program charges 16·2⁻⁵²A + 2⁻¹⁴⁰ + 2⁻⁵⁷ and
-tests A < 16. The integer need not be the one nearest to the exact coefficient, and nothing uses that.
+(The relative part is 0 if p = 0, so the sign is ≤ and not <.)
+
+*Four products* need three additions, which add at most ((1+u)³ − 1)Σ|p|; an addition has no underflow error, since it is exact in the subnormal range. The float sum A of
+the moduli is at least (1−u)³Σ|p|. So the error of the coefficient is at most (12u + (1+u)³ − 1)/(1−u)³·A + 4·2⁻¹⁵⁰ ≤ 16u·A + 2⁻¹⁴⁵.
+
+*The integer.* The coefficient times 2⁵⁶ (exact, a power of two) is rounded to an integer, which adds at most 2⁻⁵⁷. The program charges 32u·A + 2⁻¹⁴⁰ + 2⁻⁵⁷, twice the first
+part and more than the second, and tests A < 16. The integer need not be the one nearest to the exact coefficient, and nothing uses that.
 
 *Their sum.* For a monomial α the errors in the five columns form a matrix with 5·rows entries, whose Frobenius norm is at most the constant part times √(5 rows) plus the relative
 part times the root of ΣA². In the coordinates of the expansion each |monomial| is at most X^α with X = (½,½,½), so summing over α with these weights bounds
@@ -84,16 +93,17 @@ the error of the polynomial on the wedge. Multiplying by ‖h‖^{1/2} gives η.
 
 ## 4. A float sum of squares
 
-`taylor.root_of_squares(square, count)` gets the float sum of `count` squares.
+`taylor.root_of_squares(square, count)` gets a float sum of squares and a number `count` that is not smaller than the number of squares, and not smaller than one plus the
+number of additions on the way from any square to the result.
 
 **Claim.** If z is that sum, in any order of summation, then the exact sum of the squares is at most (1−u)^{−count}(z + count · 2⁻¹⁰⁷⁵).
 
 *Proof.* A computed square y satisfies x² ≤ (y + 2⁻¹⁰⁷⁵)/(1−u): a relative error u, or in the range of underflow an absolute error of at most 2⁻¹⁰⁷⁵, half of the smallest positive float.
 An addition of nonnegative floats has only a relative error, since it is exact in the subnormal range: a + b ≤ z/(1−u). Go through the tree of the additions from the leaves.
-On the way from a leaf to the root there are at most count − 1 additions, and one factor belongs to the square. ∎
+On the way from a leaf to the root there are at most count − 1 additions, and one factor belongs to the square. There are at most count leaves. ∎
 
-For count ≤ 10¹², which the program tests, the factor is below 1.0002; the program uses 1.01 and adds count·2⁻¹⁰⁷⁵. For the coarse run count is about 9.4·10⁵, for each
-monomial. The factor 1.01 alone, as it was before, is false: the square of 2⁻⁶⁰⁰ is the float 0. For the numbers of the coarse run it did hold.
+For count ≤ 10¹², which the program tests, the factor is below 1.0002; the program uses 1.01 and adds count·2⁻¹⁰⁷⁵. In the coarse run each monomial has 468,645 squares, five
+for each of 93,729 rows, and the program passes 937,295: an upper bound, and a larger count is safe in both places. The factor 1.01 alone, as it was before, is false: the square of 2⁻⁶⁰⁰ is the float 0. For the numbers of the coarse run it did hold.
 
 ## 5. The top eigenvalue between the points of the grid
 
@@ -109,16 +119,17 @@ top eigenvalue on the grid. The bound does not depend on x; take the supremum ov
 
 `energy.density_distance` forms the density of C, the integral of the coefficients of U(1−F)U† in the trial columns, in integers.
 
-*Factor.* C is replaced by ZZ†, and the r columns uZ by integers b/2⁴⁴. With b' = b/2⁴⁴ and d ≥ ‖uZ − b'‖_F, the trace norm of the change is at most
+*Factor.* C is r by r. It is replaced by ZZ†, where Z may have fewer than r columns, and the columns uZ by integers b/2⁴⁴. With b' = b/2⁴⁴ and d ≥ ‖uZ − b'‖_F, the trace norm of the change is at most
 ‖u‖²√r‖C − ZZ†‖_F for the first step and 2‖b'‖_F d + d² for the second. A coefficient of the density changes by at most the trace norm, twice for two spins.
 
 *Autocorrelation.* The sums Σ b_{J+G}b_J are exact integers in units of 2⁻⁸⁸. For each column they are rounded to units of 2⁻⁵⁶, an error of at most 2⁻⁵⁷ before the factor 2 of the spin.
 
 *No wrap.* By Cauchy and Schwarz the rounded coefficient of a column is at most ⌊(Σb² + 2³¹)/2³²⌋ in modulus. The program tests that the sum of these numbers over all columns is below 2⁶².
-A total T, |T| < 2⁶², is split as T = 2²⁴H + L with 0 ≤ L < 2²⁴, so |H| ≤ 2³⁸. The sums over the group, of at most 2¹⁰ elements, stay below 2⁴⁸ and 2³⁴ in modulus. The two are put together
-in Python integers.
+A total T, |T| < 2⁶², is split as T = 2²⁴H + L with 0 ≤ L < 2²⁴, so |H| ≤ 2³⁸. The sums over the group, of at most 2¹⁰ elements, are at most 2⁴⁸ and below 2³⁴ in modulus (T = −2⁶² + 1 has H = −2³⁸, so the first can be attained), and int64
+holds both. The two are put together in Python integers.
 
-*Result.* If no coefficient is wrong by more than t, the h-norm is wrong by at most t(Σh_G)^{1/2} ≤ t c_K. The mean over the group does not increase this. ∎
+*Result.* Every error above is a difference of densities of trial columns, so it vanishes beyond |G| = 2K. If no coefficient is wrong by more than t, the h-norm of the error is
+at most t(Σh_G)^{1/2} ≤ t c_K, with the sum over 0 < |G| ≤ 2K only; over all G it would diverge. The group keeps |G|, so the mean over the group does not increase this. ∎
 
 ## 7. Rotated pieces
 
@@ -143,7 +154,7 @@ Let w⁰ be the potential of the trial density with w⁰₀ = 0 ([GAP.md](GAP.md
 
 **The two theorems.**
 
-- *(G)*, from the gap half: Lemma 7 of the general note on each cell, and Weyl's inequality for w − v'. Here v' is the potential in the cells, w⁰ rounded to 2⁻⁴⁰. For **every** w of the class
+- *(G)*, from the gap half: Lemma 7 of the general note on each cell, and Weyl's inequality for w − v'. Here v' is the potential in the cells, w⁰ cut at nq and rounded to 2⁻⁴⁰. For **every** w of the class
   (W) of GAP.md and every k, λ₅(|G+k|² + w + V_nl(k)) ≥ β'.
 - *(E)*, from the energy half: Propositions 1 and 3. Let H̃(k) = |G+k|² + v + P^hP^†. If λ₅(H̃(k)) ≥ ν + β for every k with β > 0, then E lies in the printed interval, in
   which δ = β + μ/(1+ε).
@@ -163,7 +174,35 @@ Proposition 3, λ₅(H̃(k)) ≥ β' − e = ν + β. This is the hypothesis of 
 | \|w_G − w⁰_G\| ≤ 2⁻⁵⁶ for 0 < \|G\|² ≤ nq u² | v has each of these vectors once; the upper end of the ball of \|v_G − V_G − h_G s_G\|, with V, h and s of the *gap half*, is at most 2⁻⁵⁶ |
 | w_G = w⁰_G or w_G = 0 for each larger G | v has no vector beyond nq, so there it is 0 |
 
-A second test does not use (W) at all: Σ_G |v_G − v'_G|, in integers, is at most the τ that the gap half added to β' in its cells. By Weyl's inequality this alone gives (G) for w = v.
+The third row does not say that v_G is the multiple of 2⁻⁵⁶ nearest to w⁰_G, and nothing needs it: if w⁰_G is 0.499 units and was computed as 0.501, v_G is one unit, and it passes.
+
+A second test does not use the distance to w⁰: Σ_G |v_G − v'_G|, in integers, is at most the τ that the gap half added to β' in its cells. Since v and v' both give self-adjoint
+operators (the first row of the table, and the same for v'), Weyl's inequality gives (G) for w = v from this alone.
+
+**The fourth level and the gap of the trial operator.** The energy half also bounds the occupied levels, and with (G) this gives a gap.
+
+*Claim.* Let H(k) = |G+k|² + w + V_nl(k). In a successful run, for every k of the zone,
+
+    λ₄(H(k)) ≤ ν − μ/(1+ε) + e          for w = v,
+    λ₄(H(k)) ≤ ν − μ/(1+ε) + e + τ      for w = w⁰, with τ ≥ ‖w⁰ − v‖ from the energy half,
+
+and λ₅(H(k)) ≥ β' for both. So the gap λ₅ − λ₄ is at least β' − ν + μ/(1+ε) − e = β + μ/(1+ε) = δ at every k for w = v, and at least δ − τ for w = w⁰. The bounds do not
+depend on k, so the gap between the bands is an indirect one as well: min_k λ₅ − max_k λ₄ has the same lower bound.
+
+*Proof.* Let A = |G+k|² + v + P^hP^†. In the notation of [section 2](#2-the-residual-term), L = A − ν, S = U†U with ‖S − 1‖ ≤ ε < 1, and M = U†LU ≤ −μ < 0; the program proves ε and μ for
+all k. S is invertible, so Y = US^{−1/2} has four orthonormal columns, in the domain of A. As S ≤ 1+ε, S⁻¹ ≥ 1/(1+ε), and
+
+    Y†AY = ν + S^{−1/2}MS^{−1/2} ≤ ν − μS⁻¹ ≤ ν − μ/(1+ε).
+
+The range of Y has dimension four, so by the min-max principle λ₄(A) ≤ ν − μ/(1+ε). H for w = v differs from A by V_nl − P^hP^†, of norm at most e, and H for w = w⁰ by w⁰ − v more, of
+norm at most τ. Weyl's inequality gives the two bounds. On the images of a wedge U and P^ are defined by rotation with the same S, M and e ([section 7](#7-rotated-pieces)). Last, (G) holds
+for w = v and for w = w⁰, which are both in (W). ∎
+
+For any other w in (W) the same argument gives τ plus 2⁻⁵⁶ for each vector 0 < |G|² ≤ nq u² in place of τ. `join.trial_gap` computes the bounds in fractions, from the upper ends of
+ε, e and τ and the lower end of μ.
+
+*Of which operator.* w⁰ is the potential of the **trial** density, v the same potential cut and rounded. This is not the gap of a self-consistent minimiser, whose density we do not know,
+and not the gap of argon: the model has no exchange and no correlation. The bound λ₄ uses the trial frame and is no enclosure of λ₄.
 
 **The account.** Four errors occur, and each is charged where it arises and not again:
 
@@ -174,16 +213,25 @@ A second test does not use (W) at all: Σ_G |v_G − v'_G|, in integers, is at m
 | v in place of w⁰ in the energy: rounding, and the cut beyond nq | 2nτ at each end, τ of the energy half | in β: (G) holds for v itself, not only for w⁰ |
 | v' in place of v in the cells: rounding to 2⁻⁴⁰ | τ of the gap half, in α of Lemma 7 | in the energy, where v' does not occur |
 
-So e is charged twice because it is two errors, one of the operator and one of the energy. After the run the program adds β, δ and both ends again from their
-terms, and tests that τ of the energy half is not below the rounding of v plus the sum of |V_G| for nq u² < |G|² ≤ 2 nq u². These are tests that balls meet. They would
-notice a term left out or taken twice if it is larger than the radii; they are no second proof of the terms.
+So e is charged twice because it is two errors, one of the operator and one of the energy.
+
+After the run the program makes the sum again. It takes the exact ends (dyadic fractions) of the balls B₀, R, q, ε, μ, m̄, a, c_K, e and τ, computes δ, the five terms and both ends from
+them in fractions, always with the end that is on the safe side, and compares in one direction: the δ of the energy half must not be above this δ, each of its terms not below the
+term made again, its lower end not above the sum and its upper end not below. So if a term is missing in an end, the end is on the wrong side, however small the term is: e in β, 8e and 8τ in
+the ends are found on the numbers of the coarse run, where 8τ is about 1.5·10⁻¹² Ry. In the other direction the numbers may differ by 2⁻²⁰ times the width of B₀ plus
+2⁻⁹⁰ times the sum of the moduli, the rounding of the balls; a term charged twice is refused if it is larger than that. The printed decimals must lie outside the exact ends, by at
+most 10⁻¹⁴. And τ of the energy half must not be below the rounding of v plus the sum of |V_G| for nq u² < |G|² ≤ 2 nq u²; the rest of its tail is proved in `energy.tail` and not
+tested here. All this checks the additions. It takes B₀, R, q, ε, μ, m̄, a and c_K from the energy half and is no second proof of them.
 
 **Same operator.** That both halves speak of one H is tested on the objects that they used, not on digests: nq; each integer s_G, as decoded, as handed to the energy half's
 potential, and at each vector G; a, Ω and the reciprocal lattice; Z, r_loc, C₁, and C₂ = 0; the radii of the projectors and the matrix h, all as fractions or integers; four bands in both, so that λ_{n+1}
-is the fifth level; the units of s and v. The matrix root of h in the gap half is in balls, and its product is tested to contain h. Of the projectors as functions of k the
-program compares one point, k = W/2, on all rows. There the Taylor polynomial is its constant term, and it has to agree with the exact P(k) of the gap half
+is the fifth level; the units of s and v. The matrix root of h in the gap half is in balls. That it is a root of h is proved by its
+construction, a Cholesky factorisation in balls of the fractions h; the join only tests that the product meets h, which would notice another h and proves nothing more. Of the projectors
+as functions of k the program compares one point, k = W/2, on the rows that the energy half keeps (93,729 in the coarse run; the other rows of the exact P are not 0, and e contains them). There the Taylor polynomial is its constant term, and it has to agree with the exact P(k) of the gap half
 within 2⁻⁴³, more than its rounding can be. That the polynomial is close to V_nl at the other k is the theorem behind e and not a comparison.
 
 **What the tests do not show.** They compare the two halves with each other, and would not notice an error that both share: both import the constants and the projectors from
-`../gaproute_projectors/bounds.py` and the lattice from `../gaproute/core.py`. They do not replace the proofs of (G) and (E). λ₄ < β' is not proved and not needed: (E) has its own
-test for the occupied levels, M ≤ −μ < 0.
+`../gaproute_projectors/bounds.py` and the lattice from `../gaproute/core.py`. They do not replace the proofs of (G) and (E). Nor do they
+make the program a checker of other programs or of a record: that the objects compared are the ones used follows from reading the code.
+
+The gap half alone says nothing about λ₄, and (E) does not use the bound of λ₄ above: it has its own condition for the occupied levels, M ≤ −μ < 0, and the bound comes from that.
