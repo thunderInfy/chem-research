@@ -2,34 +2,23 @@
 No delay is computed here."""
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
+from plain_imports import PlainImports
+
+from chemcert.mechanism import read_mechanism
+from chemcert.reader import thermo_of
+from chemcert.source import Source
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "experiments" / "vign1"
-NAMES = ("check", "reactor", "search", "growth", "scaling")
-
-# Other experiments also have a module `check`: import ours, then put back what was there.
-saved = {name: sys.modules.pop(name, None) for name in NAMES}
-sys.path.insert(0, str(HERE))
-try:
+with PlainImports(HERE):
     import check
     import reduction_error
     import reduction_run
     import scaling
     import search
-finally:
-    sys.path.remove(str(HERE))
-    for name in NAMES:
-        sys.modules.pop(name, None)
-        if saved[name] is not None:
-            sys.modules[name] = saved[name]
-
-from chemcert.mechanism import read_mechanism  # noqa: E402
-from chemcert.reader import thermo_of  # noqa: E402
-from chemcert.source import Source  # noqa: E402
 
 needs_gri = pytest.mark.skipif(not all(p.exists() for p in scaling.GRI30), reason="mechanism not downloaded")
 PAIRS = {"gri30-no-n": "gri30-c2", "gri30-no-n-10atm": "gri30-c2-10atm", "gri30-no-n-1800K": "gri30-c2-1800K"}
