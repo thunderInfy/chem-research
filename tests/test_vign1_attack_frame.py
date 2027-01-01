@@ -87,20 +87,21 @@ def stiff(r=1, b0=1):
 
 @pytest.fixture(scope="module")
 def known():
-    target = arb(1.5)
-    path = collocation.solve(rates, floats, stiff().start, lambda t: np.array([2 - np.exp(-t), np.exp(-2 * t)]) * (1 + 1e-7),
-                             np.ones(2), np.ones(2), "known", 14, TOLERANCE, first=1e-6, target=target)
-    times = []
-    for begin, k in zip(path.times(), range(len(path))):
-        times += [begin + float(path.width(k)) * u / (4 << DEPTH) for u in range(4 << DEPTH)]
-    b = np.exp(-np.array([*times, begin + float(path.width(k))]))
-    one = np.ones(len(b))
-    nodes = np.rint(np.moveaxis(np.array([[one, one / FAST], [-2 * b, one]]), -1, 0) * 2.0**BITS).astype(np.int64)
-    ctx.prec = 160
-    middle, reach = certify.nearest(path.delay(target) * 2**certify.TICK), 2**certify.TICK // 10**15
-    pieces = [dict(length=p["length"], p=p["p"], cuts=[[DEPTH, 1]] * 2**DEPTH) for p in path.pieces]
-    return dict(tick=certify.TICK, order=15, a=middle - reach, b=middle + reach, e=path.e, size=[1.0, 1.0], floor=[0.0, 1e-3],
-                tube=1e-9, aim=100 * TOLERANCE, pieces=pieces, frames=dict(bits=BITS, data=cf.pack(nodes)))
+    with ctx.workprec(160):
+        target = arb(1.5)
+        path = collocation.solve(rates, floats, stiff().start, lambda t: np.array([2 - np.exp(-t), np.exp(-2 * t)]) * (1 + 1e-7),
+                                 np.ones(2), np.ones(2), "known", 14, TOLERANCE, first=1e-6, target=target)
+        times = []
+        for begin, k in zip(path.times(), range(len(path))):
+            times += [begin + float(path.width(k)) * u / (4 << DEPTH) for u in range(4 << DEPTH)]
+        b = np.exp(-np.array([*times, begin + float(path.width(k))]))
+        one = np.ones(len(b))
+        nodes = np.rint(np.moveaxis(np.array([[one, one / FAST], [-2 * b, one]]), -1, 0) * 2.0**BITS).astype(np.int64)
+        ctx.prec = 160
+        middle, reach = certify.nearest(path.delay(target) * 2**certify.TICK), 2**certify.TICK // 10**15
+        pieces = [dict(length=p["length"], p=p["p"], cuts=[[DEPTH, 1]] * 2**DEPTH) for p in path.pieces]
+        return dict(tick=certify.TICK, order=15, a=middle - reach, b=middle + reach, e=path.e, size=[1.0, 1.0], floor=[0.0, 1e-3],
+                    tube=1e-9, aim=100 * TOLERANCE, pieces=pieces, frames=dict(bits=BITS, data=cf.pack(nodes)))
 
 
 SHIFT = [[0, 1, 0], [0, 0, 1], [0, 0, 0]]

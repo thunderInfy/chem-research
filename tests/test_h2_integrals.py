@@ -17,10 +17,7 @@ F = hn.X1 ** 2 * hn.Y1 * hn.X2 * hn.Y2 ** 3 + hn.Y1 ** 2 * hn.X2
 
 @pytest.fixture(autouse=True)
 def precision():
-    before = hn.ctx.prec
     hn.ctx.prec = 200
-    yield
-    hn.ctx.prec = before
 
 
 def same(a, b, digits=1e-18):

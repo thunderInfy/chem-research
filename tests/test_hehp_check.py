@@ -94,10 +94,7 @@ SMALL = {(0, 0, 0, 0, 0): 100, (0, 0, 1, 0, 0): -267, (0, 0, 0, 0, 1): 17, (0, 0
 
 @pytest.fixture(autouse=True)
 def precision():
-    before = ctx.prec
     ctx.prec = BITS
-    yield
-    ctx.prec = before
 
 
 def small(terms=SMALL, **changes):

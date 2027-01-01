@@ -27,10 +27,7 @@ def integral(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def precision():
-    before = he.ctx.prec
     he.ctx.prec = 400
-    yield
-    he.ctx.prec = before
 
 
 def test_helium_one_function():

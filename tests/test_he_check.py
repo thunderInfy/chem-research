@@ -36,13 +36,6 @@ def load(source, name="he_check_copy"):
 checker = load(SOURCE)
 
 
-@pytest.fixture(autouse=True)
-def precision():
-    before = ctx.prec
-    yield
-    ctx.prec = before
-
-
 def exact(text):
     whole, _, digits = text.partition(".")
     return fmpq(int(whole + digits), 10 ** len(digits))

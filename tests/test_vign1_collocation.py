@@ -33,9 +33,9 @@ def floats(points):
 @pytest.fixture(scope="module", params=[(8, 1e-14), (14, 1e-22)])
 def solved(request):
     degree, tolerance = request.param
-    path = collocation.solve(stiff, floats, [arb(1), arb(1)], lambda t: np.array([np.exp(-2 * t), np.exp(-t)]) * (1 + 1e-7),
-                             np.ones(2), np.ones(2), "stiff", degree, tolerance, first=1e-6, end=1.0)
-    ctx.prec = 160
+    with ctx.workprec(160):
+        path = collocation.solve(stiff, floats, [arb(1), arb(1)], lambda t: np.array([np.exp(-2 * t), np.exp(-t)]) * (1 + 1e-7),
+                                 np.ones(2), np.ones(2), "stiff", degree, tolerance, first=1e-6, end=1.0)
     return path, tolerance
 
 
@@ -50,6 +50,7 @@ def test_stiff_solution(solved):
 
 def test_no_jumps(solved):
     path, _ = solved
+    ctx.prec = 160
     assert len(path) > 3 and max(path.jumps()) == 0
     for k in range(len(path) - 1):
         for p, q in zip(path.of(k), path.of(k + 1)):

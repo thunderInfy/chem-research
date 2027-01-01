@@ -28,7 +28,6 @@ def load(name, file):
 maker, state = load("explicit_make", "make.py"), load("explicit_state_exact", "state.py")
 LOADER = maker.loader()
 check = LOADER.get("explicit/check.py")
-check.ctx.prec = check.core.PREC
 RHO = {"fcc-helium": ROOT / "experiments/rhfpsp/certificates/helium-40.json", "hcp-helium": ROOT / "experiments/rhfhcp/rho.json"}
 SMALL = {"fcc-helium": ((2, 2, 2), 60, "3/2"), "hcp-helium": ((2, 2, 2), 40, "3/4")}
 LOW = {"fcc-helium": -1.40586310, "hcp-helium": -2.81189987}                  # certified
@@ -42,7 +41,8 @@ def model(name):
 
 
 @pytest.fixture(autouse=True)
-def models_once(monkeypatch):
+def precision_and_models(monkeypatch):
+    check.ctx.prec = check.core.PREC
     monkeypatch.setattr(check, "MODELS", {name: lambda data, name=name: model(name) for name in RHO})
 
 
@@ -235,7 +235,8 @@ def made(tmp_path_factory):
     def make(name):
         folder = tmp_path_factory.mktemp(name)
         m, trial, t = SMALL[name]
-        return maker.make(name, m, trial, t, RHO[name], folder, say=lambda *a, **k: None)
+        with check.ctx.workprec(check.core.PREC):
+            return maker.make(name, m, trial, t, RHO[name], folder, say=lambda *a, **k: None)
     return make
 
 

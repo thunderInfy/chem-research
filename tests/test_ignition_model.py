@@ -52,9 +52,7 @@ needs_files = pytest.mark.skipif(not all((CACHE / name).exists() for name in H2 
 
 @pytest.fixture(autouse=True)
 def precision():
-    saved, ctx.prec = ctx.prec, 256
-    yield
-    ctx.prec = saved
+    ctx.prec = 256
 
 
 def q(x):

@@ -70,10 +70,7 @@ H_ = fmpq(7, 10)
 
 @pytest.fixture(autouse=True)
 def precision():
-    before = ctx.prec
     ctx.prec = 128
-    yield
-    ctx.prec = before
 
 
 def close(got, want, rel):

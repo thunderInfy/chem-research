@@ -27,9 +27,7 @@ D, REACH, NU, STEPS = 2, 9, Fr(3), 16
 
 @pytest.fixture(autouse=True)
 def precision():
-    keep, ctx.prec = ctx.prec, energy.PREC
-    yield
-    ctx.prec = keep
+    ctx.prec = energy.PREC
 
 
 def number(text):
