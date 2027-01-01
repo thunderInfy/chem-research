@@ -23,7 +23,8 @@ A checker that needs more than 20 s for the reference ran only in the order "aft
 ## The result
 
 The rows of `check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check` show the version before
-the repair.
+the repair. The three rows of `vign1` were measured again on 1 January 2027, after the ignition checkers had learned to test the start and the range of every
+declared species, and after the repair of defects 1 and 2. Before, they had shown the same, except for the seconds.
 
 | checker | reference, s | exit code | 53 bits, 28 digits | 512 bits, 200 digits | 10 bits, 5 digits | gives it back |
 |---|---|---|---|---|---|---|
@@ -57,9 +58,9 @@ the repair.
 | fcclower | 251.8 | 1 | same (after only) | same (after only) | not run | no, 128 bits |
 | gaproute, fcc without the gap | 54.8 | 0 | same | same (after only) | not run | no, 128 bits |
 | gaproute, hcp without the gap | 42.2 | 0 | same (after only) | same (after only) | not run | no, 128 bits |
-| vign1/check | 207.2 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
-| vign1/check_family | 225.1 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
-| vign1/check_frame | 69.1 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
+| vign1/check | 99.4 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
+| vign1/check_family | 32.1 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
+| vign1/check_frame | 127.1 | 0 | same (after only) | same (after only) | not run | no, 160 bits |
 
 "Gives it back": whether the process has the caller's precision again after the call. Where it says no, the number is the precision left behind.
 We saw no effect of that on a verdict, but the next program in the same process starts there.
