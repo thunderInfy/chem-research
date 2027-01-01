@@ -1,0 +1,109 @@
+{
+ "seed": 20270101,
+ "C2": {
+  "bound": 1.76654291,
+  "samples of k and xi": 30,
+  "smallest": 1.7665376883962485,
+  "largest": 1.766537698489547,
+  "bound / largest": 1.000002950126939,
+  "largest at random f": 1.749499353626888,
+  "bound / largest at random f": 1.0097419620863415
+ },
+ "norm": {
+  "bound of |P h^(1/2)|^2": 19.045685766917092,
+  "at k = 0": 19.04568358813652,
+  "largest": 19.04568358813652,
+  "bound / largest - 1": 1.143976042783379e-07
+ },
+ "e": [
+  {
+   "d": 6,
+   "K_p": 36,
+   "bound, Theorem 2": 6.257695765387045e-07,
+   "bound, Theorem 2'": null,
+   "largest at a corner": 3.196106656997959e-07,
+   "largest at random k": 1.528250680217944e-07,
+   "largest at random k and f": 7.376270900017998e-08,
+   "Theorem 2 / largest": 1.9579120589376005,
+   "Theorem 2' / largest": null
+  },
+  {
+   "d": 8,
+   "K_p": 36,
+   "bound, Theorem 2": 1.7886731269263667e-09,
+   "bound, Theorem 2'": null,
+   "largest at a corner": 8.827006670269792e-10,
+   "largest at random k": 1.3994803614833832e-10,
+   "largest at random k and f": 8.721898499324166e-11,
+   "Theorem 2 / largest": 2.026364308696843,
+   "Theorem 2' / largest": null
+  },
+  {
+   "d": 10,
+   "K_p": 36,
+   "bound, Theorem 2": 4.411432873129613e-12,
+   "bound, Theorem 2'": null,
+   "largest at a corner": 2.004891885613703e-12,
+   "largest at random k": 5.595471281640819e-13,
+   "largest at random k and f": 2.9135804604820154e-13,
+   "Theorem 2 / largest": 2.2003345441139643,
+   "Theorem 2' / largest": null
+  },
+  {
+   "d": 11,
+   "K_p": 36,
+   "bound, Theorem 2": 2.1146210109462818e-13,
+   "bound, Theorem 2'": null,
+   "largest at a corner": 9.066379563190324e-14,
+   "largest at random k": 7.518126111752917e-16,
+   "largest at random k and f": 3.601948849512204e-16,
+   "Theorem 2 / largest": 2.3323764422258293,
+   "Theorem 2' / largest": null
+  },
+  {
+   "d": 11,
+   "K_p": 28,
+   "bound, Theorem 2": 4.571697105629079e-12,
+   "bound, Theorem 2'": 2.743129593502399e-13,
+   "largest at a corner": 9.116022713417766e-14,
+   "largest at random k": 2.4740392653568195e-14,
+   "largest at random k and f": 1.224118234545868e-14,
+   "Theorem 2 / largest": 50.15012850834665,
+   "Theorem 2' / largest": 3.0091298362660055
+  },
+  {
+   "d": 11,
+   "K_p": 27,
+   "bound, Theorem 2": 5.020686664996459e-11,
+   "bound, Theorem 2'": 1.6635421134261658e-12,
+   "largest at a corner": 1.5448099747339725e-13,
+   "largest at random k": 4.135502183764521e-13,
+   "largest at random k and f": 1.3706077838581427e-13,
+   "Theorem 2 / largest": 121.4045221571171,
+   "Theorem 2' / largest": 4.022587921624199
+  },
+  {
+   "d": 11,
+   "K_p": 22,
+   "bound, Theorem 2": 1.9319914467158754e-06,
+   "bound, Theorem 2'": 7.282131329685998e-08,
+   "largest at a corner": 8.915031544369592e-09,
+   "largest at random k": 2.0733848830306267e-08,
+   "largest at random k and f": 1.2863947652635739e-08,
+   "Theorem 2 / largest": 93.18055043846566,
+   "Theorem 2' / largest": 3.5121946674183557
+  },
+  {
+   "d": 8,
+   "K_p": 20,
+   "bound, Theorem 2": 6.738245682011212e-05,
+   "bound, Theorem 2'": 2.846925806393259e-06,
+   "largest at a corner": 4.27635802725885e-07,
+   "largest at random k": 8.651940326950642e-07,
+   "largest at random k and f": 5.163873706601208e-07,
+   "Theorem 2 / largest": 77.88132404267394,
+   "Theorem 2' / largest": 3.290505596213066
+  }
+ ],
+ "CPU s": 18
+}
