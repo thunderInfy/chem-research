@@ -145,6 +145,9 @@ Two clean-room readings by a model of another family; no person outside the team
   the text of section 8, a wrong label of the printed width and gaps in the tests. [What was done](answer-join-2.md).
 - Not read by anybody outside the team: the fine run with its record and texts, and everything that was changed after the second reading.
 
+Not a reading, but a check of the value: a model of another family computed the energy of the argon model from its definition alone, without our programs or numbers, and got −6.146605295 ± 2e-9 Ry. The ± is an
+empirical allowance in floats. It overlaps the interval of the fine run, and proves and narrows nothing ([`argon_blind`](../argon_blind/README.md)).
+
 ### hcp helium
 
 The trial data of `../gaproute/certificates/hcp.xz`, n = 2, no projectors, the gap proved by `../gaproute/check.py`. Records: `results/hcp.json`, `results/hcp-nu.json`.
