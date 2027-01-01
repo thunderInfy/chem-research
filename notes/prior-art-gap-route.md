@@ -2,7 +2,7 @@
 
 1 January 2027. This note continues [prior-art-certified-energies.md](prior-art-certified-energies.md), which treats results A to C. Here are three more. We searched for work that takes something away from us, not for support.
 
-- **D. The argon interval.** −6.14660530423489 ≤ E ≤ −6.14660529430144 Ry per cell, width at most 9.934e-9 Ry ([record](../experiments/gaproute_bands/README.md)).
+- **D. The argon interval.** −6.14660530423489 ≤ E ≤ −6.14660529430144 Ry per cell, width at most 9.934e-9 Ry ([theorems.md](theorems.md#11-fcc-argon-by-the-gap-route), Theorem 11; [record](../experiments/gaproute_bands/README.md)).
 - **E. The gap route**, the method behind D and behind the narrow helium intervals ([gap-route.md](gap-route.md), [gap-route-general.md](gap-route-general.md), [gap-route-projectors.md](gap-route-projectors.md)).
 - **F. The energy difference** of hcp and fcc helium, with a proved sign ([fcc-hcp-helium.md](fcc-hcp-helium.md)).
 
@@ -50,7 +50,9 @@ No single work has the whole route. These take most from it.
 
 ### F. The difference of hcp and fcc helium
 
-Ours: e(fcc) − e(hcp) is in [9.22706, 9.26570] µRy per atom, so hcp is lower **in the electronic energy of this model**, at ideal c/a and one density. The ions change it by 98.19 µRy the other way, so with them fcc is lower in the model. There is no zero-point motion, and nothing is said about real helium.
+Ours ([theorems.md](theorems.md#10-the-gap-route-both-crystals-in-narrow-intervals), Theorem 10): e(fcc) − e(hcp) is in [9.22706, 9.26570] µRy per atom. Here e is the total energy of the model, **with the ion-ion energy**, so hcp is lower than fcc in this model.
+The electrons alone favour hcp, by 107.418 to 107.457 µRy per atom. The ions alone favour fcc, by 98.191 µRy per atom ([ion-ion.md](ion-ion.md), section 6.1). The interval is what is left.
+The limits: reduced Hartree–Fock, so no exchange and no correlation; a local pseudopotential; fixed nuclei and no zero-point motion; ideal c/a; one density. Nothing is said about real helium.
 
 | Work, and what we read | What it proves | Ours adds | It has, we lack |
 |---|---|---|---|
@@ -101,7 +103,8 @@ Shirley (1996) is cited through Hutchinson and Prendergast (2014) until somebody
 
 **F.**
 
-> In this model the electronic energy of hcp helium is lower than that of fcc helium at the same density, by 9.227 to 9.266 µRy per atom. The sign is proved. The ion energy is not included; it is larger and has the opposite sign.
+> In this model the total energy of hcp helium, with the ion-ion energy included, is lower than that of fcc helium at the same density, by 9.227 to 9.266 µRy per atom. The sign is proved.
+> The model is reduced Hartree–Fock, without exchange and correlation, with a local pseudopotential, fixed nuclei and no zero-point motion, at ideal c/a and one density. It says nothing about real helium.
 > We found no other proved energy difference between two crystal structures in an electronic model in what we read (searches of 1 January 2027). For classical lattice energies such proofs exist (Muratov and Novaga 2026).
 
 What we may **not** say:
@@ -112,7 +115,7 @@ What we may **not** say:
 - "the band gap of argon is proved". The bound is for the operator of a trial density;
 - that our narrow width makes us more accurate or more trustworthy than Wang and Yang;
 - "the total energy of argon" without saying that the ion energy is left out;
-- that hcp is the stable structure of helium, in the model with ions or in nature;
+- that hcp is the stable structure of helium in nature, or the lowest of all structures in the model. We may say that hcp is lower than fcc in the model with ions, at ideal c/a and the one density; only these two structures were compared;
 - that the route works for insulators in general: it needs an indirect gap, and silicon has none in this model.
 
 ## 5. Unread, and what could change the conclusion
