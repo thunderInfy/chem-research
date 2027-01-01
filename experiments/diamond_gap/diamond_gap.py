@@ -160,11 +160,11 @@ def run(path, m=4, beta=BETA, c2=dm.C2, eta=ETA, inner=INNER, outer=OUTER, only=
         Path(record).parent.mkdir(parents=True, exist_ok=True)
         Path(record).write_text(json.dumps({"verdict": "none: the run did not end"}) + "\n")
     loss = (1 + ball(c2) / 2) * ball(L) * diamond.u2
-    code = hashlib.sha256(b"".join((HERE / x).read_bytes() for x in PROGRAMS)).hexdigest()
+    codes = {x: hashlib.sha256((HERE / x).read_bytes()).hexdigest() for x in PROGRAMS}
     log(__doc__.split("\n\n")[0])
     log(f"trial density {trial.digest}\n   sha256 of nq = {trial.nq}, the {len(trial.s)} representatives and the integers s_G 2^56; "
         f"read from a file with sha256 {trial.sha}")
-    log(f"programs {code}")
+    log("programs\n" + "\n".join(f"   {y}  {x}" for x, y in codes.items()))
     log(f"m = {m}: {len(cells)} cells, {len(set(x for _, t in cells for x in t))} points, cover checked; (1 + C2/2) L = {float(loss.mid()):.6f} Ry; "
         f"C2 = {float(c2):.7f} (proved: {float(diamond.proved_c2):.8f}); eta = {eta}, J below {inner} Ry, block below {outer} Ry")
     log(f"b = {float(diamond.pot.b.mid()):.4f} Ry, tau = {float(diamond.pot.tau.mid()):.3e} Ry (local part beyond the density's sphere, rounding of v); "
@@ -191,9 +191,9 @@ def run(path, m=4, beta=BETA, c2=dm.C2, eta=ETA, inner=INNER, outer=OUTER, only=
     last = verdict(rows, len(cells), beta, trial)
     if record:
         Path(record).write_text(json.dumps({
-            "verdict": last, "trial density": trial.digest, "nq": trial.nq, "file sha256": trial.sha, "programs": PROGRAMS, "programs sha256": code,
-            "m": m, "beta'": str(beta), "C2": str(c2), "eta": str(eta), "inner Ry": inner, "block Ry": outer, "loss Ry": gf.above(loss), "b Ry": gf.above(diamond.pot.b),
-            "tau Ry": gf.above(diamond.pot.tau), "CPU s": round(spent, 1), "peak GiB": round(peak, 2), "cells": rows}, indent=1) + "\n")
+            "verdict": last, "trial density": trial.digest, "nq": trial.nq, "file sha256": trial.sha, "programs sha256": codes,
+            "m": m, "beta'": str(beta), "C2": str(c2), "eta": str(eta), "inner Ry": inner, "block Ry": outer, "loss Ry": gf.above(loss),
+            "b Ry": gf.above(diamond.pot.b), "tau Ry": gf.above(diamond.pot.tau), "CPU s": round(spent, 1), "peak GiB": round(peak, 2), "cells": rows}, indent=1) + "\n")
     return last, rows
 
 
