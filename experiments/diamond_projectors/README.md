@@ -43,12 +43,13 @@ diamond note, the argon projector note, the general note, both `bounds.py`, this
 nothing else from us. Of its 25 tool calls two are marked as naming a path outside its folder; both are regular expressions of `awk` that look
 like paths, and no file outside was read. Its report is `reading.md`, sha256
 `80cd8df00383b57692f93fb7c9da02d2ab1deaac2b6622373a686da8a1504254`. In `reading.md.clean.json` local paths are shortened, the files are named by
-their commit, and the prompt is left out (its hash is there); the rest is as the session wrote it.
+their commit, the field that says who started the session names only the team, and the prompt is left out (its hash is there); the rest is
+unchanged.
 
 It was asked to compute samples of its own before it read our proofs and numbers. It reports one exception: "The excerpt also showed the first
 line of Theorem 2 through the definitions of S and N². I saw no bound or program before computing these numbers."
 
-**Result.** Lemma 1', Theorems 1, 2 and 2', section 4 and the program are sound. The reader proved C₂ = 1.7665430, the table of e, both rooms for
+**Result.** Lemma 1', Theorems 1, 2 and 2', section 4 and the program are sound, the last for the numbers it reports. The reader proved C₂ = 1.7665430, the table of e, both rooms for
 rounding and the passing K_p again with its own decimal intervals, and found no violation in 120 curvature and 480 error comparisons with changed
 parameters. No number of `record.json` changed after the corrections. We checked each finding, agree with all of them and reject none:
 
@@ -56,7 +57,7 @@ parameters. No number of `record.json` changed after the corrections. We checked
 |---|---|
 | WRONG: a bound for level n+1 at each mesh point does not suffice; the lemma needs one subspace per cell | confirmed with the reader's example: level 5 is above 43.4 Ry at the six points of m = 1 and 0.05 Ry at k = (1/4, 0, 0)u. The margin in section 2 is now that of the common test, and the conclusion from the gap is removed. A test has the example. One clause added in each of the two other notes, where the gap was compared with the loss |
 | WRONG: h₀r₀² is 1.766537770164…, not 1.76653773… | corrected; exact product in a test. The difference to C₂ is 5.23e-6, and is the slack of the bound, not the effect of the second atom |
-| WRONG: the curvature samples lie below the largest second derivative | confirmed. They are second differences with step 1e-3, too small by 0.0819 step². `samples.py` now also takes the derivative itself and a list over the step; on the axis at k = 0 it gives the reader's 1.766537780961 |
+| WRONG: the curvature samples lie below the largest second derivative | confirmed. They are second differences with step 1e-3, at k = 0 too small by 0.0819 step². `samples.py` now also takes the derivative itself and a list over the step; on the axis at k = 0 it gives the reader's 1.766537780961 |
 | WRONG: "the matrix cannot be made real" | sentence removed, the real form described and tested. The proof stays with the 12 × 12 form |
 | the real columns of section 4 lack Ω^(−1/2) | restored |
 | expanding e^(−ik·r_a) too is not worse everywhere | said in section 1; a test has the two cases of equality |
