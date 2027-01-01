@@ -1,7 +1,7 @@
 # A research ledger: failed approaches, open mathematical questions, negative results
 
 What we tried that did not work, what we closed by a rule fixed beforehand, the mistakes we made and corrected, and what we cannot prove. Nothing here is new: every entry
-points to the note or commit where it stands. What holds is in [`claims.md`](claims.md). State of the notes: 30 December 2026.
+points to the note or commit where it stands. What holds is in [`claims.md`](claims.md). State of the notes: 30 December 2026; what the gap route changed for argon was added on 1 January 2027.
 
 Labels: [proven] on paper or by a checker, given what the source says it relies on; [checked] by our checker in exact or ball arithmetic; [tested] a comparison in floats;
 [estimate] a float number that nothing certifies; [float] a plain float run; [literature] not computed by us; [conjectured] and [open] as they say.
@@ -27,9 +27,11 @@ first stage [estimate]. The first stage gave 26.8 where the second gave 42, so t
 *Why:* 37.6 s per k-point where the screening had 24. *Reopened by* a better strip, S = 1 − 2P: estimate 3.9 CPU h, real run 4.37 CPU h with a proven width of 0.586 mRy [checked].
 *Source:* [`hcp-helium-kpoint.md`](hcp-helium-kpoint.md), "The new estimate"; [`direct-strip.md`](direct-strip.md) §5; [`nband-zone.md`](nband-zone.md) §11.
 
-**1.4 fcc argon with nonlocal projectors.** *Rule:* the cost rule, [`PLAN.md`](../experiments/rhfnonlocal/PLAN.md). *Out:* 156 CPU h (63 to 367), and that used a bound we have not proven (3.1); with what is proven in form, 408. With the direct strip 40 (17 to 92), still no-go [estimate].
+**1.4 fcc argon with nonlocal projectors, by the k-grid and the strip; done later by another route.** *Rule:* the cost rule, [`PLAN.md`](../experiments/rhfnonlocal/PLAN.md). *Out:* 156 CPU h (63 to 367), and that used a bound we have not proven (3.1); with what is proven in form, 408. With the direct strip 40 (17 to 92), still no-go [estimate].
 *Why:* the gap is 0.264 Ry, and the Schur step gives away more than half of the strip. *Reopen:* it needs 42 grid points per direction in place of 54, so a better bound and not tuning. The low case, 17, is inside the limit.
 *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md), "Cost for a width of 1e-3 Ry"; [`direct-strip.md`](direct-strip.md) §5.
+*Afterwards:* the gap route, which has no k-grid and needs no strip, met the rule: a width of at most 9.934e-9 Ry per cell in 1.78 CPU h [checked], for the same model: a = 10.04 bohr, GTH-PADE-q8, no exchange and no correlation, without the Ewald energy and the G = 0 constant, and nothing about real argon.
+It also gives a gap of at least 0.1304288 Ry for the operator of the trial density, not for a self-consistent minimiser. The fine run has been read by nobody outside the team. The estimates above still stand for the k-grid route. [T11 of `theorems.md`](theorems.md#11-fcc-argon-by-the-gap-route), [`gaproute_bands`](../experiments/gaproute_bands/README.md).
 
 **1.5 Two fcc model crystals, *rhf-3d* and *wide*.** *Rule:* a proven width of 1e-3 Ry for less than about 2 CPU h and 5 MB; the note states it, and we found no earlier commit that fixes it. *Out:* 24 CPU h and 120 MB; 8 CPU h and 22 MB [estimate].
 *Why:* small gap against the width of the occupied bands. For *rhf-3d* even the limit of the method does not meet the bar; for *wide* it would. *Reopen:* sharper lemmas for *wide*; neither was repeated with the direct strip.
@@ -37,12 +39,14 @@ first stage [estimate]. The first stage gave 26.8 where the second gave 42, so t
 
 **1.6 Neon and silicon.** *Rule:* none; no cost was worked out. *Out:* neon has a gap of about 0.26 Ry in this model and a harder potential. Silicon has none on the 4³ grid (−0.05 Ry) [float].
 *Why:* every bound we have needs a gap. *Reopen:* another model for silicon; for neon a better strip. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md), "The estimator and the ground state".
+*Afterwards:* the gap route (1.4) needs no strip, but it does need a gap, so silicon stays closed in this model. Neon was neither estimated nor tried with it.
 
 ### Crystals: proofs and methods that failed
 
 **1.7 The diamagnetic step with projectors.** Tried: carry the kinetic bound aT ≤ H + b from k = 0 to all k, as for local potentials. *Rule:* none. *Out:* false for argon at a = 0.5: b is 2.07 at Γ and 2.50 at another k [tested].
 Dropping the projectors where they are ≥ 0 is valid [proven] but gives b of 14 to 18. *Why:* a nonlocal potential does not commute with |·|, and the local part alone has a level at −13.2 Ry.
 *Reopen:* see 3.3. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §2.
+*Afterwards:* the gap route goes round this step. It carries no kinetic bound from one k to all; it bounds how the levels curve between the corners of a cell ([`gap-route-general.md`](gap-route-general.md) §3, Lemmas 6' and 7).
 
 **1.8 One Schur complement for the kinetic bound of hcp helium.** *Rule:* none for this step. *Out:* at a = 0.7 still short by 1.6 Ry with 3971 waves [tested]. *Why:* on the far waves it uses W ≥ −Σ|W_G| = −35.5 Ry.
 *Replaced by* a weighted row bound, two trial columns and Temple's inequality. *Source:* [`hcp-helium-kpoint.md`](hcp-helium-kpoint.md), "(3)' at k = 0".
@@ -165,6 +169,8 @@ A log altered together with its checksum is not found out. The crystal checker p
 
 ### Crystals
 
+*Added on 1 January 2027, for 3.1 to 3.4.* The gap route has since given a proven energy interval for the argon model (1.4). It answers none of these four questions; it does not need them. They stay open, and they matter for the k-grid route. Costs of argon named below are costs of that route.
+
 **3.1 Joint slope with projectors.** Let D = k₀ + G, T_u = |D|² + u, and E(ζ) the change of the nonlocal potential from k₀ to k₀ + ζ. Is ‖T_u^(−1/2)(2ζ·D + E(ζ))T_u^(−1/2)‖ ≤ |ζ|/√u for all small complex ζ?
 *For which u and k₀:* the strip needs it at the grid points k₀ and at u = Y_g = (g + mu + b)/a, for argon about 5.4 Ry [estimate]. The same for all k₀ is a stronger statement.
 *Known:* sampled for argon, largest ratio 0.998 [tested]. For arbitrary k₀ a necessary condition is that the diagonal v(q,q) of the projectors does not grow with q at q = √u: on the wave D parallel to ζ with |D| = √u the kinetic part alone reaches |ζ|/√u, and a diagonal element bounds the norm from below.
@@ -173,17 +179,18 @@ Argon meets it: v falls at every q sampled, 0.02 to 12 bohr⁻¹, and that one w
 
 **3.2 Second order of the projectors.** Find a proven r with |⟨f, R(ζ)g⟩| ≤ r|ζ|² |(T+u)^½f| |(T+u)^½g| for all complex directions, R the rest after the linear term, and a bound for the waves beyond 22 bohr⁻¹.
 *Known:* samples in 12 directions. *Why:* without it no strip for argon is proven. *Belief:* conjecture that a finite r can be proven; we don't know how far above the samples it would land. *Source:* [`direct-strip.md`](direct-strip.md) §5, "Least certain".
+*Near it, and proven since:* for real k the second derivative of the form of V_nl along a line is at most C₂|f|², C₂ about 1.9124 for argon ([`gap-route-projectors.md`](gap-route-projectors.md) §2, Theorem 1). The gap route uses only that. It says nothing on complex directions, so this question is still open.
 
 **3.3 The kinetic bound at all k with projectors.** For given a < 1, find b with aT ≤ H(k) + b at every k, **close to the smallest one that holds, by a proof that is cheap for all k together**. Some b always exists where h ≥ 0, as for argon: drop V_nl and take b from the local part alone. That gives 14 to 18 Ry in place of 0.7 to 2.5 [estimate] and is useless. *Known:* proof from k = 0 fails (1.7); carrying it from a coarse mesh works and costs 201 CPU h in place of 156 [estimate].
-*Why:* argon and every element with projectors. *Belief:* don't know whether there is a cheap proof of a good b. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §2.
+*Why:* argon and every element with projectors, on the k-grid route. *Belief:* don't know whether there is a cheap proof of a good b. *Source:* [`nonlocal-scoping.md`](nonlocal-scoping.md) §2.
 
 **3.4 How wide is the strip?** Prove a strip near the largest |Im k| at which S = sgn(H − mu) still works. *Known:* argon at Γ 0.063 proven in form against 0.142; *rhf-3d* 0.047 against 0.088 with the older bound; LiH 0.0030 against 0.0197 [estimate].
 *Why:* a strip twice as wide needs about half the grid points per direction. *Belief:* some gain is there; more centres than grid points would remove part of the loss, untested. *Source:* [`direct-strip.md`](direct-strip.md) §5; [`rhf-kgrid-3d.md`](rhf-kgrid-3d.md) §6; [`lih-scoping.md`](lih-scoping.md).
 
-**3.5 A sharper density term.** The term for the error of the trial density is 86% of the width for hcp helium and 4.26e-4 of 5.07e-4 Ry for fcc helium. Find a smaller proven bound. *Known:* the true energy lies near the lower end [estimate]; a dual form, (10)′, exists and was not computed for helium. A second derivation of d = e(fcc) − e(hcp) > 0, up to rounding, by a model of another family, has widths of about 1e-9 Ry (fcc) and 2e-9 Ry (hcp) per cell by another route: proofs on paper, numbers in floats, nothing enclosed ([`fcchcp_blind`](../experiments/fcchcp_blind/README.md)). With that route and rounding enclosed the intervals are now 1.34e-8 Ry (fcc) and 5.05e-8 Ry (hcp) per cell wide ([`gaproute`](../experiments/gaproute/README.md), T10 of [`theorems.md`](theorems.md#10-the-gap-route-both-crystals-in-narrow-intervals)). There the density term is small and the residual of the trial frame makes nearly all of the width. Open is a sharper density term for the k-grid route itself.
+**3.5 A sharper density term.** The term for the error of the trial density is 86% of the width for hcp helium and 4.26e-4 of 5.07e-4 Ry for fcc helium. Find a smaller proven bound. *Known:* the true energy lies near the lower end [estimate]; a dual form, (10)′, exists and was not computed for helium. A second derivation of d = e(fcc) − e(hcp) > 0, up to rounding, by a model of another family, has widths of about 1e-9 Ry (fcc) and 2e-9 Ry (hcp) per cell by another route: proofs on paper, numbers in floats, nothing enclosed ([`fcchcp_blind`](../experiments/fcchcp_blind/README.md)). With that route and rounding enclosed the intervals are now 1.34e-8 Ry (fcc) and 5.05e-8 Ry (hcp) per cell wide ([`gaproute`](../experiments/gaproute/README.md), T10 of [`theorems.md`](theorems.md#10-the-gap-route-both-crystals-in-narrow-intervals)). There the density term is small and the residual of the trial frame makes nearly all of the width. The same holds for the argon model: 1.4e-11 of 9.9e-9 Ry is the density term, and the residual is about 90% ([`gaproute_bands`](../experiments/gaproute_bands/README.md)). Open is a sharper density term for the k-grid route itself.
 *Why:* it is most of the width of both helium results. *Belief:* conjecture that much of it is loss. *Source:* [`nband-zone.md`](nband-zone.md) §11; [`rhf-local-psp.md`](rhf-local-psp.md) §8.
 
-**3.6 Small or no gap.** (a) A k-grid bound that treats the neighbourhood of a narrow gap apart; it would decide LiH. (b) A useful proven bound for the full zone of a metal: the strip fails there, and the loss is linear in the density error. *Belief:* (a) conjecture that it helps, not worked out; (b) don't know.
+**3.6 Small or no gap.** (a) A k-grid bound that treats the neighbourhood of a narrow gap apart; it would decide LiH. (b) A useful proven bound for the full zone of a metal: the strip fails there, and the loss is linear in the density error. *Belief:* (a) conjecture that it helps, not worked out; (b) don't know. For (a): the gap route is estimated at 4.6 CPU h for LiH, from extrapolated degrees, and was not tried ([`gap-route-general.md`](gap-route-general.md) §4) [estimate].
 *Source:* [`lih-scoping.md`](lih-scoping.md); [`rhf-kgrid-1d.md`](rhf-kgrid-1d.md) §2; [`rhf-3d.md`](rhf-3d.md) §6.
 
 **Not claimed for the crystals:** that a minimiser on the grid exists or is unique, which the bounds do not need ([`rhf-3d.md`](rhf-3d.md) §6); and that no state which breaks the lattice translation lies lower: such states are outside the class ([`rhf-kgrid-1d.md`](rhf-kgrid-1d.md) §1; [`nband-zone.md`](nband-zone.md) §11.2).
