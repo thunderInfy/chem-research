@@ -155,6 +155,9 @@ the same. The files in this repository had the same SHA-256 when we evaluated th
   `reactor.py` `b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42`. The methane checks were not run again.
 - On 1 January 2027, after all runs of this note, these three files changed once more. They now also test the start, the temperature range of every declared species and the form of
   the certificate ([gaps G13 and G15](theorems-kinetics.md#gaps-found)). No computation of an enclosure changed. The hashes above are those from before this change.
+- On the same day `src/chemcert/check.py` and `src/chemcert/balance_check.py` changed: their own entry functions now set their precision and give the caller's back. The ignition
+  checkers do not call these functions, and no computation in them changed. In all runs of this note these two files had
+  `c691883166735838bda873141a7bffd6ec5469e71f04781af558b4b9dee3600e` and `388ab64ad365ba04db69f01f60d8c8515c8ff06d2ee6b7a1ddaf9b65208fd724`.
 
 **How to run it again.**
 

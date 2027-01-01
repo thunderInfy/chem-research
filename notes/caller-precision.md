@@ -22,7 +22,8 @@ A checker that needs more than 20 s for the reference ran only in the order "aft
 
 ## The result
 
-The rows of `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check` show the version before the repair.
+The rows of `check`, `balance_check`, `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check` show the version before
+the repair.
 
 | checker | reference, s | exit code | 53 bits, 28 digits | 512 bits, 200 digits | 10 bits, 5 digits | gives it back |
 |---|---|---|---|---|---|---|
@@ -67,24 +68,48 @@ Where the exit code differs, a good certificate was refused. We did not see a ba
 
 ## The defects
 
-**1. `chemcert.check` depends on its caller at 53 bits. Not repaired.** It sets 256 bits when it is imported (`src/chemcert/check.py`, line 28) and never
-again. Input: `thermo.json` made from `tests/data/synthetic.inp`. At the reference: exit 0, "compatible with continuity: 4 VERIFIED, 3 REFUTED". With
-53 bits set after the import: exit 1, "REJECTED CLEAN: g/RT-jump: could not certify that the stated interval contains the jump". The comparison is in
-`check_enclosure`, lines 268 and 269: the ends are compared to 1e-20, and 53 bits cannot do that.
+**1. `chemcert.check` depended on its caller at 53 bits. Repaired.** It set 256 bits when it was imported and never again. Input: `thermo.json` made
+from `tests/data/synthetic.inp`. The comparison in `check_enclosure` needs more than 53 bits: the ends are compared to 1e-20. The order is "after":
 
-**2. `chemcert.balance_check` depends on its caller at 10 bits. Not repaired.** It too sets 256 bits only at import (line 32). At 53 bits its answer was
-the same. At 10 bits it refuses a good certificate: "could not certify that the cycle proves the lower bound". It refuses it also in a second call at the
-right precision, because `log_ball` (line 80) keeps the logarithms of the first call.
+| set by the caller | before the repair | after it |
+|---|---|---|
+| nothing (the reference) | exit 0, "OK: every certificate checks" | the same |
+| 10 bits | exit 1, "FAILED: 16 problems" | as the reference |
+| 53 bits | exit 1, "FAILED: 10 problems" | as the reference |
+| 512 bits | as the reference | as the reference |
+| 10 bits, then the import's 256 bits, second call | as the reference | as the reference |
 
-The sha256 of both files stand in records of earlier runs, so we did not edit them. The repair would be the one of defect 3. The commands
-`python -m chemcert.check` and `python -m chemcert.balance_check` are not affected: there nothing comes between the import and the call. Three programs of
-ours call them from another program (`experiments/survey1/balance.py`, `experiments/count_all/collect.py`, `tools/recheck.py`). In their code we found
-nothing that lowers the precision in between.
+The first refusal at 53 bits was "REJECTED CLEAN: g/RT-jump: could not certify that the stated interval contains the jump". At 10 bits the first one was
+"REJECTED CLEAN: compatible with continuity: the free a7 is not certainly inside its rounding interval".
 
-**3. `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check.py`: repaired.** They took their precision from the import of
-`balance_check` and had defect 2. Now each of the first three sets 256 bits itself (`tree_check.py` runs through the first), forgets the cached logarithms, and gives the caller its precision back
-(`src/chemcert/precision.py`). The table shows the six cases before the repair. After it, `tests/test_caller_precision.py` finds the answer of the
-reference in all six: in the order "after" at all three settings, and in the order "again" at 10 bits.
+**2. `chemcert.balance_check` depended on its caller at 10 bits. Repaired.** It too set 256 bits only at import.
+
+| set by the caller | before the repair | after it |
+|---|---|---|
+| nothing (the reference) | exit 0, "OK: every certificate checks" | the same |
+| 10 bits | exit 1, "FAILED: 13 problems" | as the reference |
+| 53 bits | as the reference | as the reference |
+| 512 bits | as the reference | as the reference |
+| 10 bits, then the import's 256 bits, second call | exit 1, "FAILED: 13 problems" | as the reference |
+
+The refusals were "could not certify that the cycle proves the lower bound" and "could not certify the enclosure for 8: A=B". The second call
+failed because `log_ball` kept the logarithms of the first call. Now it keeps them together with their precision.
+
+"As the reference" means the same exit code and the same text. The repair is in the functions that other programs call. They run with 256 bits and give
+the caller's precision back, also after an exception (`src/chemcert/precision.py`):
+
+- `check`: `verify`, `check_file`, `check_certificates` and `main`. The last three go through one inner function.
+- `balance_check`: `verify`, `check_file`, `load`, `open_files`, `main` and the class `Problem`. All but `verify` get the 256 bits when they make a
+  `Problem`, which computes its balls at once.
+
+Inner functions such as `ball`, `log_ball`, `interval` and the methods of a `Problem` still compute at the precision of their caller. No bound, no
+rule for a verdict and no printed text changed. The commands `python -m chemcert.check` and `python -m chemcert.balance_check` never had the defect:
+there nothing comes between the import and the call.
+
+**3. `balance_count_check`, `collision_check`, `collision_total_check` and `count1/tree_check.py`: repaired before these two.** They took their
+precision from the import of `balance_check` and had defect 2. Now each of the first three sets 256 bits itself and gives the caller its precision back;
+`tree_check.py` runs through the first. The table shows the six cases before the repair. After it, `tests/test_caller_precision.py` finds the answer of
+the reference in all six: in the order "after" at all three settings, and in the order "again" at 10 bits.
 
 **4. The command `trial` of `experiments/rhfpsp/check.py` prints other digits at 10 bits. Not repaired.** The answer, the exit code and the log are the same. Only the
 printed c_w moves: "0.5993, 0.6510" becomes "0.6006, 0.6524". The results come from worker processes at 128 bits, but `point` (line 394) takes the square
@@ -93,7 +118,8 @@ frozen. The run over the whole grid makes its potential in the calling process f
 
 ## Who sets a precision at import
 
-- flint: `src/chemcert/check.py` (256), `src/chemcert/balance_check.py` (256), `experiments/twoel/h2plus_find.py`, `he.py`, `he_find.py` (400 each),
+- flint: `src/chemcert/check.py` (256) and `src/chemcert/balance_check.py` (256), still, for the search and survey programs that use `ball` and
+  `log_ball` and set no precision; `experiments/twoel/h2plus_find.py`, `he.py`, `he_find.py` (400 each),
   `h2_integral.py` (200), `experiments/gaproute/core.py` (128), `experiments/gaproute_bands/gap_model.py`, `experiments/h2_independent/myion.py` (220) and
   `calc.py` (448).
 - decimal: `experiments/rhf1/make.py` (80 digits), `rhf1k/make.py` (120), `band1/make.py` (80), `h2_vectors_blind_2/results.py` (90).
@@ -144,7 +170,8 @@ Four test files are newer than these 133: `gaproute_ends`, `gaproute_lemma6`, `g
 `ignition_records`, `vign1_cases`, `vign1_left_out`. All seven passed at the starting values. They were not run in this form at 512 bits.
 
 Three more test files relied on what an import had left, and now set their precision themselves: `test_certificates.py`, `test_field_table.py` and
-`test_collision_falloff.py`.
+`test_collision_falloff.py`. Since the repair of defects 1 and 2 the first needs this no more. The second needs it only where it calls the search,
+which sets no precision: at 53 bits the search finds no certificate for the jumps of ln Kc. The third calls inner functions and keeps it.
 
-`tests/test_caller_precision.py` is the permanent test, for the checkers that take a few seconds: twelve cases with
-four comparisons each, 23 to 29 s for the whole file on a busy machine. The others take more than 10 s per case and have no permanent test.
+`tests/test_caller_precision.py` is the permanent test, for the checkers that take a few seconds: fourteen cases with
+four comparisons each, and the entry functions of defects 1 and 2 inside one process, also after an exception. The whole file took 219 s on a busy machine. The others take more than 10 s per case and have no permanent test.

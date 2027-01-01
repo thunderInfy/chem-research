@@ -3,7 +3,7 @@ runs that are named by a case, against notes/reduction-error.md.
 
 No checker runs here. The exact fractions of a log, rounded outward, have to give the decimals of the log and those of the note. The hashes
 in records.json have to be those of the log, of the notes and of the trusted files as they are now; a trusted file that has changed since the
-run must be named in the README there."""
+run must be named in the README there, and so must a file that a checker loads now and that the record of a run does not name."""
 import hashlib
 import json
 import re
@@ -34,6 +34,7 @@ CASE_START = {"1": (1500, 101325, METHANE), "2": (1500, 1013250, METHANE), "3": 
 TRUSTED = {"K4": ["check_frame.py", "check.py", "reactor.py"], "K5": ["check_family.py", "family.py", "check.py", "reactor.py"]}
 
 with PlainImports(ROOT / "experiments" / "vign1"):
+    import recheck_methane
     import reduction_error
 
 
@@ -88,6 +89,18 @@ def changed_since(records):
     """The trusted files whose content is no longer that of the runs."""
     return {path for run in records.values() for path, digest in run["files"].items()
             if not path.startswith("cache/") and sha((ROOT / path).read_bytes()) != digest}
+
+
+def not_in(records, loaded):
+    """The files that the checker of a run loads now and that the record of this run does not name. loaded: {checker: its files}"""
+    return {path for run in records.values() for path in set(loaded[run["command"].split()[1]]) - set(run["files"])}
+
+
+@pytest.fixture(scope="module")
+def loaded():
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(ROOT)
+        return {program: recheck_methane.trusted(program) for program in recheck_methane.CHECKERS}
 
 
 def test_the_records_are_complete():
@@ -198,6 +211,25 @@ def test_a_trusted_file_that_changed_is_named():
     named = set(re.findall(r"`([^`]+)`", said))
     assert named == changed_since(RECORDS | CASES)
     assert named or said == "none"
+
+
+def test_a_trusted_file_that_no_record_names_is_named(loaded):
+    """If this fails because a checker loads one more file of ours: name it in the README of the records, or run the checker again and record
+    that run with recheck_methane.py, which hashes every loaded file."""
+    (said,) = re.findall(r"^Trusted files that these records do not name: (.*)\.$", README, re.M)
+    named = set(re.findall(r"`([^`]+)`", said))
+    assert named == not_in(RECORDS | CASES, loaded)
+    assert named or said == "none"
+
+
+def test_one_more_loaded_file_would_be_noticed(loaded):
+    for name, run in (RECORDS | CASES).items():
+        program = run["command"].split()[1]
+        more = loaded | {program: [*loaded[program], "src/chemcert/added.py"]}
+        assert "src/chemcert/added.py" in not_in({name: run}, more)
+        for path in loaded[program]:
+            fewer = {name: run | {"files": {k: v for k, v in run["files"].items() if k != path}}}
+            assert path in not_in(fewer, loaded)
 
 
 def test_a_changed_trusted_file_would_be_noticed():

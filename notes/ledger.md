@@ -358,7 +358,7 @@ What was built: a witness at one pressure for single directions, and an upper bo
 
 **Known and not repaired.** As far as we know none of these can make a VERIFIED false.
 
-- *Cache of balls.* `log_ball` in [`balance_check.py`](../src/chemcert/balance_check.py) keeps the first ball it computes for a number, also if a higher precision is asked for later. The ball stays valid and is only wider.
+- *Cache of balls, repaired since.* `log_ball` in [`balance_check.py`](../src/chemcert/balance_check.py) kept the first ball it computed for a number, also if a higher precision was asked for later. The ball was valid and only wider, but it could make the checker refuse a good certificate. Repaired on 1 January 2027: it keeps one ball for each number and precision ([`caller-precision.md`](caller-precision.md#the-defects)).
 - *Float search for ignition.* Five kinds of extreme rate constants or factors (1e-310 to 1e180) give a wrong or undefined float. The checker does not use these floats; the search then fails and says UNKNOWN ([`validated-ignition.md`](validated-ignition.md#known-limits-of-the-float-search)).
 - *Exit codes.* An error of ours that looks like a malformed certificate ends with 1, and so do a few crashes; a process killed from outside can end with any code. None of these is an acceptance ([`claims.md`](claims.md#exit-codes)).
 

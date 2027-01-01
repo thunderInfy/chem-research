@@ -1,6 +1,6 @@
 # Outputs of the checkers for the ignition delays K4b, K4c, K5a to K5d and those of the two reduced methane mechanisms
 
-Each `.log` is what a checker printed, unchanged; there was no path of our machine to remove. The methane logs only have other file names. `records.json` has for each run the command, start and end, CPU time, SHA-256 and size of the certificate, the SHA-256 of the log and of every trusted file and input at that run.
+Each `.log` is what a checker printed, unchanged; there was no path of our machine to remove. The methane logs only have other file names. `records.json` has for each run the command, start and end, CPU time, SHA-256 and size of the certificate, the SHA-256 of the log, of the inputs and of the trusted files at that run, except three files that are named below.
 The theorems are in [theorems-kinetics.md](../../../notes/theorems-kinetics.md). The runs named by a case belong to [reduction-error.md](../../../notes/reduction-error.md), and case 1, 2, 3 are the cases there. "Reduced" is the mechanism without 120 reactions (sections 1 to 4 there), "no N" the one without the 106 reactions that change a species with N (sections 6 and 7). They have no theorem number.
 
 | Theorem or case | Log | Checker | Run (UTC) | Certificate, bytes | Certificate, SHA-256 |
@@ -34,15 +34,21 @@ The first three outputs were made again on 31 December 2026, after `reduction_er
 
 These six take less than a second each, so the test runs them again and compares every byte. That is why `records.json` has no time and no file hashes for them.
 
-**Trusted files.** The six methane runs of 2026 used the same versions of the trusted files, except `check.py`. The four of them named by a case used a later version of it, which can leave reactions out of a mechanism. That is the only difference between these two versions. The family runs and the three "no N" runs came after them and used the next versions. None of the 13 runs used `check.py`, `check_family.py`, `check_frame.py` and `reactor.py` as they are now.
+**Trusted files.** The six methane runs of 2026 used the same versions of the trusted files, except `check.py`. The four of them named by a case used a later version of it, which can leave reactions out of a mechanism. That is the only difference between these two versions. The family runs and the three "no N" runs came after them and used the next versions. None of the 13 runs used the six files of the next line as they are now.
 
-Trusted files changed since these runs: `experiments/vign1/check.py`, `experiments/vign1/check_family.py`, `experiments/vign1/check_frame.py`, `experiments/vign1/reactor.py`.
+Trusted files changed since these runs: `experiments/vign1/check.py`, `experiments/vign1/check_family.py`, `experiments/vign1/check_frame.py`, `experiments/vign1/reactor.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`.
+
+Trusted files that these records do not name: `src/chemcert/__init__.py`, `src/chemcert/precision.py`, `src/chemcert/yaml_reader.py`.
+
+The list of files at the runs was written by hand and missed `__init__.py`, which has one line of text, and `yaml_reader.py`, which reads only YAML files; no run had one. Git shows no change of these two since 30 December 2026. `precision.py` did not exist at the runs. So we have no hash of these three at the runs. `recheck_methane.py` now asks Python which of our files a checker loads, and writes down the hashes of all of them.
 
 On 1 January 2027, after all 13 runs, the programs learned to refuse more:
 
 - `reactor.py` refuses a start at which the heat capacity of the gas is not positive, in exact fractions.
 - `reactor.py` forms the temperature range from all species that the mechanism declares, also from one that takes no part. It refuses a declared species without thermo data.
 - The three checkers refuse a file that lacks the entries of their certificates, and say so.
+
+On the same day `src/chemcert/check.py` and `src/chemcert/balance_check.py` changed too. Their own entry functions now run with 256 bits and give the caller's precision back ([caller-precision.md](../../../notes/caller-precision.md)); `precision.py` does that. The ignition checkers take only constants, an error class and the functions `exact` and `require` from these two files, and set their precision themselves.
 
 No computation of an enclosure, no bound and no certificate format changed. The four certificates of K5 were checked with the new files on 1 January 2027: the same verdicts, and every digit of the intervals is the same, in fractions and in decimals. These outputs are not in the records yet. The nine methane certificates were not checked again. `experiments/vign1/recheck_methane.py` does that; it takes about 6.5 hours of CPU time.
 
