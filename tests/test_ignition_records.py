@@ -28,6 +28,8 @@ HYDROGEN = {"h2": "2", "o2": "1", "n2": "3.76"}
 METHANE = {"CH4": "1", "O2": "2", "N2": "7.52"}
 START = {"K4b": (1500, 101325, METHANE), "K4c": (1500, 1013250, METHANE)} | {f"K5{x}": (1100, 101325, HYDROGEN) for x in "abcd"}
 CHAIN = [f"src/chemcert/{name}.py" for name in ("source", "reader", "mechanism", "check", "balance_check", "outward")]
+MECHANISMS = {"reduced": "120 reactions are left out and 205 stay.", "no N": "106 reactions are left out and 219 stay.", "full": None}
+SECTIONS = {"reduced": re.search(r"^## 4\. .*?(?=^## 5\. )", REDUCTION, re.M | re.S)[0], "no N": re.search(r"^## 7\. .*", REDUCTION, re.M | re.S)[0]}
 CASE_START = {"1": (1500, 101325, METHANE), "2": (1500, 1013250, METHANE), "3": (1800, 101325, METHANE)}
 TRUSTED = {"K4": ["check_frame.py", "check.py", "reactor.py"], "K5": ["check_family.py", "family.py", "check.py", "reactor.py"]}
 
@@ -91,8 +93,9 @@ def changed_since(records):
 def test_the_records_are_complete():
     assert [run["theorem"] for run in RECORDS.values()] == list(START)
     assert {path.name for path in (ROOT / FOLDER).iterdir()} == {"README.md", "records.json", *(f"{name}.log" for name in ALL)}
-    assert [run["case"] for run in CASES.values()] == ["1, reduced", "2, reduced", "3, reduced", "3, full"]  # the full ones of 1, 2: K4b, K4c
-    assert [run["case"] for run in CHANGES.values()] == ["1, d", "2, d", "3, d"]
+    assert [run["case"] for run in CASES.values()] == ["1, reduced", "2, reduced", "3, reduced", "3, full",
+                                                          "1, no N", "2, no N", "3, no N"]  # the full ones of 1, 2: K4b, K4c
+    assert [run["case"] for run in CHANGES.values()] == ["1, d", "2, d", "3, d", "1, d no N", "2, d no N", "3, d no N"]
     for name, run in (RECORDS | CASES).items():
         own = [f"experiments/vign1/{x}" for x in TRUSTED[run.get("theorem", "K4")[:2]]]
         *trusted, mechanism, thermo = run["files"]
@@ -143,7 +146,7 @@ def test_the_runs_named_by_a_case(name):
     places = {-Decimal(x).as_tuple().exponent for x in said["decimals"]}
     assert len(places) == 1 and outward(*said["ends"], *places) == tuple(map(Fr, said["decimals"]))
     assert said["start"] == CASE_START[case] and said["delta"] is None
-    assert ("NOT THE WHOLE MECHANISM: 120 reactions are left out and 205 stay." in log) == (mechanism == "reduced")
+    assert re.findall(r"^  NOT THE WHOLE MECHANISM: (.*? stay\.)", log, re.M) == [x for x in [MECHANISMS[mechanism]] if x]
     *_, mechanism_file, thermo = run["files"].values()
     digest, size = run["certificate"]["sha256"], run["certificate"]["bytes"]
     assert said["hashes"] == {"Certificate": digest, "Mechanism": mechanism_file, "Thermo": thermo}
@@ -160,15 +163,18 @@ def test_the_outputs_of_reduction_error_come_out_again(name, monkeypatch, capsys
     monkeypatch.chdir(ROOT)
     assert reduction_error.main(logs) == run["exit"] == 0
     assert capsys.readouterr().out == LOGS[name] and sha(LOGS[name].encode()) == run["log_sha256"]
-    case, names = run["case"][0], [Path(log).name for log in logs]
-    assert f"| {case} | `{name}.log` | `{names[0]}`, `{names[1]}` | {LOGS[name].partition(':')[0]} |" in README
-    for mechanism, log in zip(("reduced", "full"), names):
-        assert f"| {case} | {mechanism} | {' | '.join(read(text(f'{FOLDER}/{log}'))['decimals'])} | `{log}` |" in REDUCTION
+    (case, kind), names = run["case"].split(", "), [Path(log).name for log in logs]
+    left_out, label = ("no N", f"{case}, no N") if kind == "d no N" else ("reduced", case)
+    assert kind in ("d", "d no N")
+    section = SECTIONS[left_out]
+    assert f"| {label} | `{name}.log` | `{names[0]}`, `{names[1]}` | {LOGS[name].partition(':')[0]} |" in README
+    for mechanism, log in zip((left_out, "full"), names):
+        assert f"| {case} | {mechanism} | {' | '.join(read(text(f'{FOLDER}/{log}'))['decimals'])} | `{log}` |" in section
     interval, distance = re.search(r"^  d in (\[.*\]),(?:.*\n)+?.*threshold: (at least \S+)$", LOGS[name], re.M).groups()
-    (row,) = [row for row in REDUCTION.splitlines() if row.startswith(f"| {case}: ") and "**" in row]
+    (row,) = [row for row in section.splitlines() if row.startswith(f"| {case}: ") and "**" in row]
     assert row.split(" | ")[1:] == [interval, f"**{LOGS[name].partition(':')[0]}**", f"{distance} |"]
     reduced, full = (ALL[Path(log).stem] for log in logs)
-    assert reduced["case"] == f"{case}, reduced" and full.get("case", full.get("theorem")) == {"1": "K4b", "2": "K4c", "3": "3, full"}[case]
+    assert reduced["case"] == f"{case}, {left_out}" and full.get("case", full.get("theorem")) == {"1": "K4b", "2": "K4c", "3": "3, full"}[case]
 
 
 def test_the_hashes_are_those_in_the_notes():

@@ -241,7 +241,7 @@ with at least one N; with two entries, either is enough. We tried every such rul
 | `{"N": 1, "C": 3}` | 120 | -1.609e-03 | -3.647e-03 | -4.237e-04 | no |
 
 So the N rule alone, which keeps 219 reactions, meets the limit in all three cases, and `check.py` would accept it unchanged. We had made no certificate for it when this section was
-written; [section 6](#6-the-n-rule-alone-the-claim-fixed-before-the-run) states the claim for one. No rule of this form puts back 312 alone. Rules that leave out reactions beyond the 120 were not tried.
+written; [section 6](#6-the-n-rule-alone-the-claim-fixed-before-the-run) states the claim for one, and [section 7](#7-the-n-rule-alone-certificates-and-verdicts) has the certificates. No rule of this form puts back 312 alone. Rules that leave out reactions beyond the 120 were not tried.
 
 **Why 312.** Measured, up to half of the full delay, where the two runs still have the same temperature within 0.02 K. The amounts are net, in mol per mol of CH4 at the start.
 Reaction 74 is `C2H4 + H (+M) <=> C2H5 (+M)`, which runs backward here, and 175 is `C2H5 + O2 <=> C2H4 + HO2`. "Share" is the part of all C2H5 made that 312 consumes in the full
@@ -283,3 +283,74 @@ limit, so we expect VERIFIED three times. What a certificate adds is a proved in
 - It says nothing about NO or any other nitrogen species. The reduced mechanism makes none of them, so it cannot be used to compute them.
 - It is no surprise in the physics. That nitrogen chemistry hardly moves the ignition delay of this mixture is what one expects, and section 5 already showed it in floats.
 - As before, it compares two models and says nothing about real methane.
+
+## 7. The N rule alone: certificates and verdicts
+
+This section was written after the runs. Claim, limit and cases are those of section 6, unchanged. "No N" is the mechanism without the 106 reactions, with 219 left.
+
+| Case | Interval of d | abs(d) <= 1e-3 | Distance of abs(d) from 1e-3 |
+|---|---|---|---|
+| 1: 1500 K, 1 atm | [-3.379549512880e-06, -3.379549512879e-06] | **VERIFIED** | at least 9.966e-04 |
+| 2: 1500 K, 10 atm | [-9.069877343397e-07, -9.069877343396e-07] | **VERIFIED** | at least 9.990e-04 |
+| 3: 1800 K, 1 atm | [-2.151663656454e-06, -2.151663656453e-06] | **VERIFIED** | at least 9.978e-04 |
+
+The claim holds in all three cases. Without these reactions the delay is shorter by 0.00034 %, 0.000091 % and 0.00022 %. The exact intervals are at most 6.3e-22, 5.9e-22 and
+4.4e-22 wide; the ends in the table are rounded outward to 12 decimals.
+
+**What was known before.** None of the three cases was blind. When we wrote the claim, the floats of section 5 had already given values near these. The floats below were finished before the certificates.
+
+The delays in seconds, in the decimals that the checker prints. Those of the full mechanism are the ones of section 4:
+
+| Case | Mechanism | tau from | to | Output in `experiments/vign1/records/` |
+|---|---|---|---|---|
+| 1 | no N | 1.10019784020422814691822e-03 | 1.10019784020422814691861e-03 | `methane-1atm-no-n.log` |
+| 1 | full | 1.10020155838986887224850e-03 | 1.10020155838986887224882e-03 | `methane-1atm.log` |
+| 2 | no N | 1.72156190726520747395796e-04 | 1.72156190726520747395846e-04 | `methane-10atm-no-n.log` |
+| 2 | full | 1.72156346870215747409058e-04 | 1.72156346870215747409111e-04 | `methane-10atm.log` |
+| 3 | no N | 1.03155340104241556879513e-04 | 1.03155340104241556879540e-04 | `methane-1800K-no-n.log` |
+| 3 | full | 1.03155562060315403067449e-04 | 1.03155562060315403067469e-04 | `methane-1800K.log` |
+
+The outputs of `reduction_error.py` are there too: `reduction-1atm-no-n.log`, `reduction-10atm-no-n.log`, `reduction-1800K-no-n.log`.
+
+**The same problem in each pair.** Mixture, T0, pressure and target are the same in the two outputs of each case. The checker prints them in its first line, and we compared these lines. The
+SHA-256 of the mechanism file and of the thermo file are the same too. `reduction_error.py` tests all this and gives no verdict if something differs.
+
+**A second computation.** We computed the three intervals again from the exact fractions, with a few lines that do not use `reduction_error.py`. Ends and verdicts agree. This checks the last
+step only. There is no second checker for the certificates, and nobody else has read these three runs; the two readings in section 4 came before them.
+
+**Floats: measured, not proven.** The programs and settings are those of section 3.
+
+| Case | Ours / s | Cantera / s | Gap | CPU of ours | d, ours | d, Cantera |
+|---|---|---|---|---|---|---|
+| 1 | 1.10019784020422815e-3 | 1.100197840204121e-3 | -9.7e-14 | 10.7 min | -3.37954951288e-6 | -3.37954945405e-6 |
+| 2 | 1.72156190726520747e-4 | 1.721561907265147e-4 | -3.5e-14 | 9.5 min | -9.06987734337e-7 | -9.06987625718e-7 |
+| 3 | 1.03155340104241557e-4 | 1.031553401042409e-4 | -6.3e-15 | 7.7 min | -2.15166365645e-6 | -2.15166362111e-6 |
+
+The two programs differ in d by at most 6e-14. Our three delays lie in the proved intervals.
+
+**Times and certificates.** Made and checked from 31 December 2026 to 1 January 2027, one process at a time, on a shared machine. The wall times say more about the other load than about the work.
+
+| Case | Search, CPU | wall | Check, CPU | wall | Bytes | SHA-256 |
+|---|---|---|---|---|---|---|
+| 1, no N | 62.5 min | 220.0 min | 46.9 min | 239.4 min | 11640783 | `7be12619011a1e03d99d0e65daf91ed92608cfc03d3151613e2cfe83cbe9cb43` |
+| 2, no N | 40.9 min | 51.4 min | 28.3 min | 31.7 min | 10450249 | `b4389d372fc259997f972edb96c80c7e35c7b9a32d3315b7969eef18a4a0ace0` |
+| 3, no N | 29.3 min | 97.8 min | 27.0 min | 189.0 min | 9911302 | `8514080e9872cf9cf3d42013a52a535642e757ede8e14cd5345dc74eb78c5a9f` |
+
+We hashed the three certificate files after the run and got these values. The files are too large for this repository.
+
+**Which programs made the runs.** The run wrote down the SHA-256 of the nine trusted files and the two input files before and after each check. All lists are the same, and the files in this
+repository have these SHA-256 now. They are in `records.json`. Compared with the runs for the full mechanism:
+
+- Both input files and six of the nine trusted files are the same.
+- `check.py`, `check_frame.py` and `reactor.py` differ. The runs here used the last versions named in section 4, those for the full mechanism used older ones.
+- So the two delays of each pair were checked with different versions of these three files. We read the differences line by line. They are the rule `leave_out`, the way a control character is printed,
+  and comments. For a certificate without a rule no computation changed. This is our reading. `tests/test_vign1_reduction.py` tests it for the reactors of cases 1 and 2, not for case 3. The certificates of the full mechanism were not checked again with the new versions.
+
+**How to run it again.**
+
+    .venv/bin/python experiments/vign1/reduction_run.py --rule N
+
+It makes the three certificates, checks them and computes d. The outputs for the full mechanism are read from the records.
+
+**What this does not say.** The verdicts hold for this mixture at these three starting states, this model and these files. They say nothing about the reduced mechanism at other conditions, or for
+another quantity: NO, for example, is left out altogether. Two mechanisms are compared with each other, not with a measurement.

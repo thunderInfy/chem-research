@@ -1,0 +1,13 @@
+VERIFIED: |d| <= 0.001 for d = (tau_reduced - tau_full) / tau_full
+  Problem: 1500 K, 1013250 Pa, {'CH4': '1', 'O2': '2', 'N2': '7.52'}, rise 400 K
+  tau_reduced in [1.72156190726520e-04, 1.72156190726521e-04] s, certificate b4389d372fc259997f972edb96c80c7e35c7b9a32d3315b7969eef18a4a0ace0
+  tau_full in [1.72156346870215e-04, 1.72156346870216e-04] s, certificate 392dfca3c0a79a334ac9c6edc24bf91af6added38955d7841043f35a753b2a48
+  d in [-9.069877343397e-07, -9.069877343396e-07], width of the exact interval, before its ends are rounded, at most 5.9e-22
+  |d| in [9.069877343396e-07, 9.069877343397e-07]
+  Distance of |d| from the threshold: at least 9.990e-04
+  Reduced mechanism: 106 reactions are left out and 219 stay. Left out is each reaction that changes the amount of a species with at least 1 N atoms.
+  Mechanism a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763
+  Thermo 8d918b771aa965fe05e8c8f1f7e926a5326ebc90e7fc923ce129dc118b634dcc
+  Assumed: the two texts are what check_frame.py printed for these certificates; its model (adiabatic, constant volume, ideal gas,
+  mass action, one NASA range per species) and constants; the files as printed, all rate constants exact and the same in both
+  models. The statement compares two models. It says nothing about real methane.
