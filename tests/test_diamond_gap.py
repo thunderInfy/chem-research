@@ -1,5 +1,6 @@
 """The gap check of diamond (experiments/diamond_gap): the sign of each operation in exact integers, the trial file, the model against an independent
 float program, a coarse run, and errors made on purpose."""
+import dataclasses
 import hashlib
 import json
 import math
@@ -272,6 +273,79 @@ def test_norm_of_the_rows_left_out(case):
     assert direct - 1e-9 <= bound <= direct * (1 + 1e-3) + 1e-4
 
 
+def omitted_rows(m, k, reach):
+    """h times the squared norm of the projector rows with |m|^2 <= reach that are not in m, from the independent floats: a finite part of the
+    rows left out, so up to rounding a lower bound of what outer_norm has to bound."""
+    kept, far = set(map(tuple, m.tolist())), dm.lattice(reach)
+    far = far[[tuple(x) not in kept for x in far.tolist()]]
+    P = fl.projector(U**2 * ((far + np.array([float(x) for x in k]))**2).sum(1))[:, None] * np.exp(2j * np.pi * far @ fl.ATOMS.T)
+    return float(dm.H) * np.linalg.norm(P, 2)**2
+
+
+def longest_row(P, gram):
+    """An error made on purpose: the largest Euclidean norm of a row of 1 - P^T P, plus 2e-7, in place of the largest eigenvalue. The
+    arguments are those of `outer_norm`, so that it can be put in its place."""
+    rows = np.array([[float(x) for x in row] for row in P.tolist()])
+    return float(dm.H) * (np.linalg.norm(np.eye(2) - rows.T @ rows, axis=1).max() + 2e-7)
+
+
+def test_norm_of_the_rows_left_out_with_a_mixed_block(case):
+    """Cell 32, with the block that the program takes there. The two columns mix in the rows left out (the 2 x 2 matrix has equal diagonal
+    entries up to 10 % and an off-diagonal one of 4 %), so a row norm is not enough. At the k of the test above they hardly mix, and the error
+    made on purpose is not seen."""
+    cell = [t for parts in dg.gap_cells.mesh(4).values() for t in parts][32]
+    assert cell[3] == (Fr(11, 16), Fr(9, 16), Fr(1, 4))
+    m = case[1].block(cell, dg.INNER, dg.OUTER)[0]
+    assert len(m) == 622
+    for k in cell:
+        P, direct = dg.arb_mat(dm.rows(m, k)), omitted_rows(m, k, 1500)
+        assert direct - 1e-9 <= float(dm.outer_norm(P, case[1].gram)) <= direct * (1 + 1e-3)
+        assert longest_row(P, case[1].gram) < direct - 1e-3                      # 0.19721 against 0.20013 Ry at the last corner
+    m, k = dm.lattice(60), POINTS[3]
+    assert longest_row(dg.arb_mat(dm.rows(m, k)), case[1].gram) > omitted_rows(m, k, 1500)
+
+
+def shifts(monkeypatch, diamond, cell, L):
+    """alpha as `Diamond.cell` used it at each vertex, as balls: taken back out of c, of the diagonal on J and of the diagonal on I, which are
+    caught on their way into Lemma 7."""
+    class Caught(Exception):
+        pass
+
+    def stop(_):
+        raise Caught
+    diagonals, cs = [], []
+    with monkeypatch.context() as patch:
+        patch.setattr(dg.gf, "diagonal", diagonals.append)
+        patch.setattr(dg.lemma, "form", lambda diagonal, J, v, E, plus, minus, c: cs.append(c))
+        patch.setattr(diamond, "subspace", stop)
+        with pytest.raises(Caught):
+            diamond.cell(cell, L, dg.BETA, dg.ETA, dg.INNER, dg.OUTER)
+    m, J, norms, x, den, XQ = diamond.block(cell, dg.INNER, dg.OUTER)
+    assert len(diagonals) == len(cs) == 4 and all(len(d) == len(m) for d in diagonals) and 0 < J < len(m)
+    found = {"c": [], "J": [], "I": []}
+    for k, norm, d, c_ in zip(cell, norms, diagonals, cs, strict=True):
+        r = (1 / ball(dg.ETA) - 1) * ball(dm.outer_norm(dg.arb_mat(dm.rows(m, k)), diamond.gram))
+        found["c"].append(ball(XQ) * diamond.u2 - diamond.pot.b - r - c_)
+        found["J"] += [diamond.u2 * norm[j] / den**2 - d[j] for j in range(J)]
+        found["I"] += [diamond.u2 * x[j] / den**2 - d[j] for j in range(J, len(m))]
+    return found
+
+
+def test_the_shift_contains_tau_in_all_three_places(monkeypatch):
+    """alpha = beta' + tau + (1 + C2/2) L u^2, and tau is 4e-9 Ry: no margin and no comparison of levels would show that it is missing."""
+    diamond = dg.Diamond(dm.read_trial(TRIAL))
+    mesh = dg.gap_cells.mesh(4)
+    cell = [t for parts in mesh.values() for t in parts][136]
+    tau = diamond.pot.tau
+    want = ball(dg.BETA) + tau + (1 + ball(dm.C2) / 2) * ball(Fr(15, 32) / 16) * diamond.u2
+    assert 3.9e-9 < float(tau) < 4.1e-9 and float(want.rad()) < 1e-20
+    for alphas in shifts(monkeypatch, diamond, cell, dg.gap_cells.check(mesh)).values():
+        assert all(x.overlaps(want) and float(x.rad()) < 1e-20 for x in alphas)
+    monkeypatch.setattr(diamond, "pot", dataclasses.replace(diamond.pot, tau=0 * tau))      # the error made on purpose: tau left out
+    for alphas in shifts(monkeypatch, diamond, cell, dg.gap_cells.check(mesh)).values():
+        assert not any(x.overlaps(want) for x in alphas)
+
+
 # --- runs, and errors made on purpose --------------------------------------------------------------------------------------------------------
 
 EASY = dict(m=2, beta=Fr("1.7"), inner=12.0, outer=60.0)                      # the whole zone on a coarse mesh, below the level of the result
@@ -348,8 +422,8 @@ def test_planted_wrong_potential(monkeypatch, error):
 
 
 def test_planted_half_of_the_loss(monkeypatch):
-    """The loss against its definition, (1 + C2/2) 3/8 edge^2, edge^2 = 5/64 u^2: the largest sum of w_i |k_i - k|^2 may not be above it. With
-    half of it the margin of the worst cell grows by the other half, so the number of the record shows it."""
+    """The loss against its definition, (1 + C2/2) 3/8 edge^2, edge^2 = 5/64 u^2: the sum of w_i |k_i - k|^2 at the middle of each cell may not
+    be above it, and is above half of it. With half of it the margin of the worst cell grows by the other half, against an honest run made here."""
     mesh = dg.gap_cells.mesh(4)
     edges = {sum((a - b)**2 for a, b in zip(x, y)) for parts in mesh.values() for t in parts for x in t for y in t}
     L = dg.gap_cells.check(mesh)
