@@ -194,13 +194,13 @@ def subinterval(j, parts):
 def check(certificate, mechanism, thermo):
     """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
-        check_form(certificate, "check.py")
         return _check(certificate, mechanism, thermo)
     except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error
 
 
 def _check(certificate, mechanism, thermo):
+    check_form(certificate, "check.py")
     problem = certificate["problem"]
     model = Model(reactor_of(problem, mechanism, thermo))
     n, tick, order = len(model.start), certificate["tick"], certificate["order"]

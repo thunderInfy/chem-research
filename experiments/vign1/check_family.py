@@ -59,13 +59,13 @@ class FamilyModel(Model):
 def check(certificate, mechanism, thermo):
     """The interval [a, b] in seconds, as Fractions. mechanism, thermo: each a Source. Raises Rejected."""
     try:
-        check_form(certificate, "check_family.py")
         return _check(certificate, mechanism, thermo)
     except FAILURES as error:
         raise Rejected(f"{type(error).__name__}: {error}") from error
 
 
 def _check(certificate, mechanism, thermo):
+    check_form(certificate, "check_family.py")
     problem = certificate["problem"]
     delta = size_of_family(certificate)
     model = FamilyModel(reactor_of(problem, mechanism, thermo))
