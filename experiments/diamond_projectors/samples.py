@@ -4,8 +4,10 @@
     uv run python experiments/diamond_projectors/samples.py --write    and write samples.json next to this file
 
 It uses the projectors as functions of q = G + k, with the factor exp(-i G.r_a) for each atom, on a finite ball of G. Nothing of the proof enters:
-no function in real space, no Poisson formula, no derivative of a projector. Leaving out waves restricts f, so a sample stays below a valid
-bound. The lattice, the random points and the wedges come from a private copy of ../gaproute_projectors/samples.py with the diamond lattice.
+no function in real space, no Poisson formula. Leaving out waves restricts f, so a sample stays below a valid bound.
+
+The second derivative is sampled in two ways: by a second difference, without any derivative of a projector, which is a mean of phi'' over the
+step and so lies below the largest phi''; and from the derivatives of the columns (`series`), which is phi'' itself. The lattice, the random points and the wedges come from a private copy of ../gaproute_projectors/samples.py with the diamond lattice.
 """
 import importlib.util
 import json
@@ -68,8 +70,8 @@ def extremes(X, M):
     return e[0], e[-1]
 
 
-def blocks(M):
-    return np.kron(np.array(M, LD), np.eye(2, dtype=LD)) * H
+def blocks(M, atoms=2):
+    return np.kron(np.array(M, LD), np.eye(atoms, dtype=LD)) * H
 
 
 def form(P, f):
@@ -83,14 +85,21 @@ def square(f):
 
 def size2(P):
     """|| P h^(1/2) ||^2."""
-    return extremes(P, blocks([[1]]))[1]
+    return extremes(P, blocks([[1]], P.shape[1]))[1]
 
 
 def curvature(G, k, xi, atoms=BOND, t=STEP):
     """The largest second difference (phi(t) - 2 phi(0) + phi(-t)) / t^2 of phi(t) = <f, V_nl(k + t xi) f> over f: a mean of phi'' over the
     segment, so a bound of phi'' for all k holds for it without an error term."""
     p, o, q = (projectors(G, k + x * t * xi, atoms) for x in (1, 0, -1))
-    return extremes(np.concatenate([o, (p - q) / (2 * t), (p - 2 * o + q) / t**2], 1), blocks([[0, 0, 1], [0, 2, 0], [1, 0, t * t / 2]]))[1]
+    return extremes(np.concatenate([o, (p - q) / (2 * t), (p - 2 * o + q) / t**2], 1),
+                    blocks([[0, 0, 1], [0, 2, 0], [1, 0, t * t / 2]], len(atoms)))[1]
+
+
+def second_derivative(G, k, xi, atoms=BOND):
+    """The largest phi''(0) over f, from the columns P, P', P'' along xi: the form 2 P' h P'* + P h P''* + P'' h P*."""
+    a, b, c = (x[:, None] * phases(G, atoms) for x in series(G + k, xi, 2))
+    return extremes(np.concatenate([a, b, 2 * c], 1), blocks([[0, 0, 1], [0, 2, 0], [1, 0, 0]], len(atoms)))[1]
 
 
 def curvature_of(G, k, xi, f, t=STEP):
@@ -123,19 +132,32 @@ def middle_of(b, w):
     return np.array([LD(x.numerator) / x.denominator for x in b.g.centre(w)[0]]) * s.S
 
 
+def corners():
+    """{point: the name of a wedge with this corner}; the six points of k that occur as corners of the three wedges."""
+    return {tuple(k): w for w in s.CORNERS for k in s.CORNERS[w]}
+
+
 def far_corner(b, w):
     return max((np.array(k, LD) * s.S for k in s.CORNERS[w]), key=lambda k: ((k - middle_of(b, w))**2).sum())
 
 
 def compare_curvature(b, rng, count=30):
-    C2, G, best, single = float(b.curvature()), s.lattice(24.0), [], []
+    C2, G, best, exact, single = float(b.curvature()), s.lattice(24.0), [], [], []
     for i in range(count):
         k, xi = s.place(rng, list(s.CORNERS)[i % 3]), s.direction(rng)
         best.append(curvature(G, k, xi))
+        exact.append(second_derivative(G, k, xi))
         slope = (projectors(G, k + STEP * xi) - projectors(G, k)) / STEP
         single += [curvature_of(G, k, xi, vector(rng, *x)) for x in ((projectors(G, k), slope), (slope,))]
-    return {"bound": C2, "samples of k and xi": count, "smallest": min(best), "largest": max(best), "bound / largest": C2 / max(best),
-            "largest at random f": max(single), "bound / largest at random f": C2 / max(single)}
+    o, axis = np.zeros(3, LD), np.array([1, 0, 0], LD)
+    top = second_derivative(G, o, axis)
+    steps = [{"step": t, "second difference": x, "(phi'' - it) / step^2": (top - x) / float(t)**2}
+             for t in ("3e-2", "1e-2", "3e-3", "1e-3", "3e-4", "1e-4") for x in [curvature(G, o, axis, t=LD(t))]]
+    return {"bound": C2, "samples of k and xi": count, "second difference, step": float(STEP), "smallest": min(best), "largest": max(best),
+            "bound / largest": C2 / max(best), "largest at random f": max(single), "bound / largest at random f": C2 / max(single),
+            "second derivative": {"smallest": min(exact), "largest": max(exact), "bound / largest": C2 / max(exact), "at k = 0 along an axis": top,
+                                  "one atom there": second_derivative(G, o, axis, BOND[:1])},
+            "k = 0 along an axis, by the step": steps}
 
 
 def compare_norm(b, rng, count=10):
@@ -145,13 +167,15 @@ def compare_norm(b, rng, count=10):
 
 
 def compare_error(b, rng, d, K, more=2):
-    """At the corner of each wedge farthest from the Taylor centre, and at `more` random k of each wedge. Both bounds, Theorems 2 and 2'."""
+    """At the six corners of the wedges, and at `more` random k of each wedge. Both bounds, Theorems 2 and 2'."""
     G = s.lattice(max(K + 3.0, 24.0) if K < 36 else 26.0)                     # K = 36: no tail is tested
     bounds = [float(b.g.worst(d, K)), float(b.split(d, K)) if K < 36 else None]
-    corner = inside = single = 0.0
+    inside = single = 0.0
+    found = {k: difference(G, middle_of(b, w), np.array(k, LD) * s.S, d, K) for k, w in corners().items()}
+    where = max(found, key=found.get)
+    corner = found[where]
     for w in s.CORNERS:
         middle = middle_of(b, w)
-        corner = max(corner, difference(G, middle, far_corner(b, w), d, K))
         for _ in range(more):
             k = s.place(rng, w)
             P = projectors(G, k)
@@ -161,7 +185,7 @@ def compare_error(b, rng, d, K, more=2):
             single = max(single, float(abs(form(P, f) - form(P - D, f)) / square(f)))
     top = max(corner, inside, single)
     return {"d": d, "K_p": K, "bound, Theorem 2": bounds[0], "bound, Theorem 2'": bounds[1], "largest at a corner": corner,
-            "largest at random k": inside, "largest at random k and f": single, "Theorem 2 / largest": bounds[0] / top,
+            "that corner, in 2 pi / a": [float(x) for x in where], "at O": found[(0, 0, 0)], "largest at random k": inside, "largest at random k and f": single, "Theorem 2 / largest": bounds[0] / top,
             "Theorem 2' / largest": bounds[1] and bounds[1] / top}
 
 

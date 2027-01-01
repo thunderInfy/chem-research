@@ -9,7 +9,8 @@ g.split(w, d, K)  another bound of the same kind, kept and omitted rows apart   
 
 `g` is a private copy of the argon program, ../gaproute_projectors/bounds.py, with the constants of diamond. What depends on the second atom is
 written here and put into that copy: `norm2`, `tail` and `shell_tail`. The wedges, the mesh, the Gamma functions, the Cholesky factorisation and
-the rules that make e out of those three numbers are the argon ones, unchanged. The argon file and other imports of it are not touched.
+the rules that make e out of those three numbers are the argon ones, unchanged. The argon functions that hold for argon only raise Bad in the copy.
+The argon file and other imports of it are not touched.
 
 Units Ry and bohr. Every number that enters a bound is an integer, a fraction or a ball; the two floats of the argon program remain (the guess
 of an eigenvalue, which a Cholesky factorisation then proves, and the CPU time).
@@ -142,7 +143,36 @@ def shell_tail(reach, far=36):
     return upper(total / g.omega() + tail(far))
 
 
-g.norm2, g.tail, g.shell_tail, g.shell_counts = norm2, tail, shell_tail, functools.cache(g.shell_counts)
+# --- the private copy: what is replaced, and what may not be called ---------------------------------------------------------------------------
+
+def refuse(name):
+    def call(*_, **__):
+        raise Bad(f"{name} of the argon program does not hold for diamond")
+    return call
+
+
+def scalar(w, d, reach, rounding=0, rows=None, rule=g.scalar):
+    """As the argon function, whose default for `rows` is the argon tail, bound when that file was read."""
+    return rule(w, d, reach, rounding, rows or g.tail)
+
+
+def room(w, d, reach, target=TARGET, rule=g.room):
+    return rule(w, d, reach, target)
+
+
+@functools.cache
+def counted(A, reach, rule=g.shell_counts):
+    """A is in the key: the counts depend on the lattice constant."""
+    return rule(reach)
+
+
+NOT_FOR_DIAMOND = ("curvature", "columns", "images", "density", "size_of", "largest", "small_enough", "lower", "excluded", "omitted", "tables", "main")
+for name in NOT_FOR_DIAMOND:
+    assert callable(getattr(g, name))
+    setattr(g, name, refuse(name))
+del g.ALPHA
+g.norm2, g.tail, g.shell_tail, g.scalar, g.room = norm2, tail, shell_tail, scalar, room
+g.shell_counts = lambda reach: counted(g.A, reach)
 
 
 def split(d, reach):
@@ -150,7 +180,16 @@ def split(d, reach):
 
 
 def passes(x):
-    return bool(4 * BANDS * x < ball(TARGET))
+    x, target = 4 * BANDS * arb(x), ball(TARGET)
+    need(x < target or x > target, "too close to the target to decide")
+    return bool(x < target)
+
+
+def least_room(d, reach):
+    """The room for rounding by Theorem 2 and by Theorem 2', each the smallest over the wedges and proved to be positive: digits() prints |x|."""
+    rooms = [g.room(w, d, reach) for w in g.WEDGES]
+    need(all(x > 0 for pair in rooms for x in pair), "no room for rounding")
+    return [-g.most(-pair[i] for pair in rooms) for i in (0, 1)]
 
 
 # --- the symmetry ---------------------------------------------------------------------------------------------------------------------------
@@ -206,10 +245,9 @@ def tables():
             row[name] = {"K_p": r, "waves": g.waves(r), "4 n e": digits(16 * rule(d, r)), "4 n e at K_p - 1": digits(16 * rule(d, r - 1))}
         out["smallest whole K_p that passes, by each theorem"].append(row)
     d, K = CHOICE
-    room = [g.room(w, d, K, TARGET) for w in g.WEDGES]
     out["choice"] = {"d": d, "K_p": K, "waves": g.waves(K), "e, Theorem 2": digits(g.worst(d, K)), "4 n e, Theorem 2": digits(16 * g.worst(d, K)),
                      "e, Theorem 2'": digits(split(d, K)), "4 n e, Theorem 2'": digits(16 * split(d, K)),
-                     "room for rounding, Theorems 2 and 2'": [digits(-g.most(-x[i] for x in room), down=True) for i in (0, 1)]}
+                     "room for rounding, Theorems 2 and 2'": [digits(x, down=True) for x in least_room(d, K)]}
     out["symmetry"] = {name: {"operations": sum(found.values()), "with chi a sign": signs, "translations mod a, in a/8": sorted(map(list, found))}
                        for name, (found, signs) in (("origin at the middle of a bond", symmetry(BOND)), ("origin at an atom", symmetry(SITE)))}
     return out
