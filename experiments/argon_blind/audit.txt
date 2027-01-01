@@ -1,0 +1,124 @@
+Clean-room audit for c0360: 120 tool calls; 2 touch a path outside /work, 0 use the network, 0 use the sandbox's private /tmp.
+Judged by what each call targets (file-tool paths, shell path arguments resolved against its cwd, quoted absolute paths in code), not by any text that looks like a path.
+Full log: c0360.jsonl
+
+   1. Bash: ls; find pkgs -maxdepth 1; OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=/work/pkgs python3 -u -c 'import numpy as np,scipy;print(np.__version__, scipy.__version__)'; gcc --version
+   2. Bash: ls pkgs/scipy/fft; ls pkgs/numpy.libs; date -u; pwd
+   3. Bash: ls pkgs/scipy/fft/_duccfft; ls pkgs/scipy/sparse/linalg
+   4. Bash: cat > run <<'EOF' ⏎ #!/bin/sh ⏎ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 PYTHONPATH=/work/pkgs ⏎ exec python3 -u "$@" ⏎ EOF ⏎ chmod +x run ⏎ cat > core.py <<'EOF' ⏎ import numpy as np, time,itertools,sys ⏎ from scipy.fft import rfftn,irfftn ⏎ from scipy.li
+   5. Bash: sed -i 's/\[:,self.gi\].T.copy()/[:,self.gi].copy()/' core.py ⏎ ./run core.py "scf(25,3,'s25')" 
+   6. Bash: ./run - <<'PY' ⏎ from core import * ⏎ m=Model(25);m.start('s25') ⏎ for k in grid(6)[0]:print(k,Op(m,k).solve(nb=6,tol=1e-6)[0]) ⏎ for n in range(1,21):print(n,len(grid(n)[0])) ⏎ PY
+   7. Bash: cat tlog
+   8. Bash: tail -10 tlog; date -u
+   9. Bash: tail -12 tlog
+  10. Bash: tail -8 tlog; date -u
+  11. Bash: tail -12 tlog; date -u
+  12. Bash: tail -6 tlog; date -u
+  13. Bash: tail -6 tlog; date -u
+  14. Bash: cat > test.py <<'EOF' ⏎ from core import * ⏎ for cut,prev in zip([45,80,125,180],[25,45,80,125]): ⏎     scf(cut,3,'s%d'%cut,'s%d'%prev,2.e-6) ⏎ EOF ⏎ ./run test.py > tlog
+  15. Bash: tail -5 tlog; date -u
+  16. Bash: tail -5 samplelog; date -u
+  17. Bash: tail -4 samplelog
+  18. Bash: sed -i 's/idx=np.where(s<=m.cut/idx=np.where((square(m.pool)*b*b if getattr(m,"fixed",False) else s)<=m.cut/' core.py ⏎ cat > pod.py <<'EOF' ⏎ from core import * ⏎ def model(cut,path,M=None): ⏎     m=Model(cut,M);m.fixed=True ⏎     m.start(path) ⏎     return m ⏎ def sample(cut,n,start,out,tol=2.e-8)
+  19. Bash: cat triallog; date -u
+  20. Bash: tail -20 triallog
+  21. Bash: sed -i '$d' pod.py ⏎ cat >> pod.py <<'EOF' ⏎ def lift(op,src): ⏎     with np.load(src+'.npz') as d: ⏎         old=d['z']; X=d['X'] ⏎     i=op.m.index(op.z); j=op.m.index(old) ⏎     o=np.argsort(i); idx=o[np.searchsorted(i[o],j).clip(0,len(i)-1)] ⏎     good=(op.z[idx]==old).all(axis=1) ⏎     C=np.zer
+  22. Bash: tail -5 triallog; head -10 triallog; date -u
+  23. Bash: cat tailslog; date -u
+  24. Bash: cat tailslog; date -u
+  25. Bash: cat > grow.py <<'EOF' ⏎ from pod import * ⏎ def norm(m,r):return (.5*((m.H*m.mult*r)@r)) ⏎ def grow(cut,start,src,out,n=10,steps=12,block=24,goal=1e-11,M=None,keep=155): ⏎     t=time.time() ⏎     m=model(cut,start,M);op=Op(m,0) ⏎     K,w=grid(n); u=np.repeat(np.sqrt(2*w),4) ⏎     X=orth(lift(op,src)
+  26. Bash: cat > tails.py <<'EOF' ⏎ from pod import * ⏎ def tails(cuts): ⏎     t=time.time() ⏎     for c in cuts: ⏎         m=model(c,'s180');op=Op(m,0) ⏎         e,x,it=op.solve(tol=2.e-8) ⏎         np.savez('g%d'%c,X=x,z=op.z) ⏎         print(c,len(op.z),m.M,it,e[0],e[3],2*sum(e)-.5*((m.H*m.mult*m.rho)@m.rho
+  27. Bash: tail -10 glog; date -u
+  28. Bash: tail -1 tailslog ⏎ ./run grow.py "grow(225,'r100','x100','x225',10,13,24,1e-12)" > glog && ./run grow.py "dosc(225,'r100','x225','r225',12,d=135)" >> glog
+  29. Bash: tail -10 glog; date -u
+  30. Bash: cat glog; date -u
+  31. Bash: tail -8 glog; date -u
+  32. Bash: tail -5 glog; date -u
+  33. Bash: cat > checks.py <<'EOF' ⏎ from core import * ⏎ from scipy.integrate import quad ⏎ from scipy.special import erf,gamma,spherical_jn ⏎ def fourier(): ⏎     for q in [0.,b*np.sqrt(3),2*b,3.,6.,10.,14.]: ⏎         def I(f): ⏎             return quad(f,0,6,epsabs=1.e-14,epsrel=1.e-13,limit=200)[0] ⏎     
+  34. Bash: cat > reading.md <<'EOF' ⏎ |Quantity|Preliminary value in Ry|Uncertainty|Status| ⏎ |---|---:|---:|---| ⏎ |E per primitive cell|−6.146606|about 0.000001|estimate| ⏎  ⏎ Work in progress. At fixed potential from a 100 Ry calculation, a 225 Ry common plane-wave sphere on a 10×10×10 primitive grid gives 
+  35. Bash: tail -8 glog; date -u
+  36. Bash: tail -5 glog; date -u
+  37. Bash: tail -4 glog; date -u
+  38. Bash: tail -4 glog; date -u
+  39. Bash: tail -4 glog; date -u
+  40. Bash: sed -i 's/L=(x@p)/L=(x@p.transpose(0,2,1))/' grow.py ⏎ ./run grow.py "grow(225,'r100','x100','x225',10,13,24,1e-12)" > glog && ./run grow.py "dosc(225,'r100','x225','r225',12,d=135)" >> glog
+  41. Bash: cat checkslog; tail -2 g380log; date -u
+  42. Bash: tail -10 checkslog; tail -2 g380log; date -u
+  43. Bash: tail -2 checkslog; cat g380log; date -u
+  44. Bash: cat > evals.py <<'EOF' ⏎ from grow import * ⏎ def series(cut,start,src,ns=(8,10,12,14,16),d=160,M=None,out=None): ⏎     t=time.time();m=model(cut,start,M);op=Op(m,0) ⏎     X=orth(lift(op,src)[:d]) ⏎     p=Pod(m,X) ⏎     Y=np.empty_like(X) ⏎     for sl in batches(len(X),6): ⏎         u=X[sl];Y[sl]=op
+  45. Bash: tail -6 g380log;date -u
+  46. Bash: cat g380log;date -u
+  47. Bash: tail -3 glog ⏎ ./run checks.py > checkslog && ./run grow.py "grow(380,'r225','x225','x380',10,7,20,2e-12,75,162)" > g380log
+  48. Bash: cat elog; date -u
+  49. Bash: cat elog; date -u
+  50. Bash: cat elog; date -u
+  51. Bash: tail -6 elog;date -u
+  52. Bash: tail -3 g380log; ./run evals.py "series(380,'r225','x380',(4,6,8,10,12,14,16),162,out='f380')" > elog
+  53. Bash: tail -3 elog;date -u
+  54. Bash: cat sclog;date -u
+  55. Bash: date -u; tail -3 sclog
+  56. Bash: date -u; tail -3 sclog
+  57. Bash: date -u; tail -3 sclog
+  58. Bash: date -u; tail -3 sclog
+  59. Bash: date -u;tail -5 sclog
+  60. Bash: cat > confirm.py <<'EOF' ⏎ from evals import * ⏎ def cutoff(): ⏎     for cut in [125,180,225,280,330,380]: ⏎         series(cut,'r380','x380',(10,),120) ⏎     grow(500,'r380','x380','x500',10,3,14,3.e-13,90+1,164) ⏎ def verify(cut=380): ⏎     m=model(cut,'r380');K,w=grid(16) ⏎     op=Op(m,0); X=orth
+  61. Bash: tail -3 sclog; date -u
+  62. Bash: tail -3 sclog;date -u
+  63. Bash: sed -i 's/56000000/75000000/' grow.py ⏎ ./run grow.py "dosc(380,'f380','x380','r380',16,tol=5e-11,d=160)" > sclog
+  64. Bash: cat > levels.py <<'EOF' ⏎ from grow import * ⏎ def reference(): ⏎     t=time.time() ⏎     pts=np.array([[0.,0.,0.],[.5,.5,.5],[1,0,0],[1,.5,0],[.75,.75,0],[.3,.2,.1],[.625,.375,.25],[.09,.09,0]]) ⏎     for cut,start in [(180,'r380'),(225,'r225'),(280,'r380'),(380,'r380'),(500,'r380')]: ⏎         m=m
+  65. Bash: cat clog; date -u
+  66. Bash: tail -9 clog; date -u
+  67. Bash: tail -6 clog;date -u
+  68. Bash: tail -4 clog;date -u
+  69. Bash: tail -6 clog;date -u
+  70. Bash: tail -5 clog;date -u
+  71. Bash: tail -3 clog;date -u
+  72. Bash: tail -5 clog;date -u; ls *.npz
+  73. Bash: cat > simple.py <<'EOF' ⏎ from core import * ⏎ def simple(n): ⏎     A=np.ones((3,3))-2*np.eye(3); z=np.vstack([np.zeros(3),-A[0],A]) ⏎     X=np.eye(5)[1:]; X[0,:2]=2**(-.5) ⏎     E1=E2=0 ⏎     u,w=np.polynomial.legendre.leggauss(n) ⏎     U=np.array(list(itertools.product(u*.5,repeat=3))) ⏎     K=U@A
+  74. Bash: tail -3 clog;date -u
+  75. Bash: tail -3 clog;date -u
+  76. Bash: ./run confirm.py "cutoff()" > clog && ./run confirm.py 'verify()' > vlog
+  77. Bash: cat > count.py <<'EOF' ⏎ from evals import * ⏎ from scipy.special import gamma ⏎ G=np.eye(5); G[0,1]=G[1,0]=np.sqrt(.6) ⏎ def moments(): ⏎     d=np.linalg.cholesky(D) ⏎     c=[] ⏎     for j in range(5): ⏎         t=.35161921**(2*j)*gamma(2.5+j)/gamma(2.5)*3/(2*j+3) ⏎         H=np.eye(5)*t ⏎         
+  78. Bash: cat simplelog countlog; tail -3 llog;date -u
+  79. Bash: tail -4 countlog; tail -2 llog;date -u
+  80. Bash: tail -5 llog; date -u
+  81. Bash: tail -5 llog;date -u
+  82. Bash: cat > reading.md <<'EOF' ⏎ |Quantity per cell|Value in Ry|Numerical uncertainty in Ry|Status| ⏎ |---|---:|---:|---| ⏎ |E|−6.146605295|0.000000002|estimate| ⏎ |4th level at Γ|0.510384204|0.00000005|floats, candidate maximum| ⏎ |5th level at Γ|0.774304771|0.00000005|floats, candidate minimum| ⏎  ⏎ The
+  83. Bash: cat > bound.py <<'EOF' ⏎ from count import * ⏎ def curvature(q,T,X,P): ⏎     s=.31738081; t=.35161921 ⏎     r2=np.array([s,s,t,t,t])[:,None]**2 ⏎     l=(r2**2*T-3*r2)*P ⏎     l[1]+=s*s*(2/np.sqrt(15))*(4*s*s*T-6)*P[0] ⏎     l[2:]-=2*t*t*P[2:] ⏎     c=np.sum(((X@P.T)@D)*(X@l.T)) ⏎     for j in range(
+  84. Bash: tail -3 llog; date -u
+  85. Bash: tail -2 llog; cat searchlog;date -u
+  86. Bash: ./run simple.py > simplelog && ./run count.py "check()" > countlog && ./run levels.py 'reference()' > llog && ./run levels.py 'search()' > searchlog
+  87. Bash: cat searchlog;date -u
+  88. Bash: cat blog;date -u
+  89. Bash: cat blog;tail -3 c16log;date -u
+  90. Bash: cat blog;cat vlog; date -u
+  91. Bash: tail -3 blog; date -u
+  92. Bash: tail -3 blog;date -u
+  93. Bash: tail -3 blog;date -u
+  94. Bash: tail -3 blog;date -u
+  95. Bash: tail -3 blog;date -u
+  96. Bash: cat > part1 <<'EOF' ⏎ |Quantity|Result|Uncertainty or allowance|Status| ⏎ |---|---:|---:|---| ⏎ |Minimum energy, Ry per primitive cell|**−6.146605295**|±0.000000002 Ry|estimate, all k| ⏎ |Largest fourth level, Ry|**0.51038420**|±0.00000005 Ry|sampled and refined, numerical estimate| ⏎ |Smallest fift
+  97. Bash: tail -4 c16log;date -u
+  98. Bash: cat > refine.py <<'EOF' ⏎ from evals import * ⏎ def inside(): ⏎     m=model(380,'r380') ⏎     m.V[m.q2>400]=0 ⏎     v=np.zeros(m.M**3);v[m.gi]=m.V[m.ix] ⏎     m.fx=rfftn(v.reshape((m.M,)*3)).real.copy() ⏎     op=Op(m,0); X=orth(lift(op,'x380')) ⏎     data=np.load('f380.npz'); K,w=data['K'],data['w']
+  99. Bash: tail -4 c16log;date -u
+ 100. Bash: cat > middle <<'EOF' ⏎ ## Whole-zone edge search ⏎  ⏎ I searched the whole wedge including its boundary with uniform Cartesian steps $1/m$ in units of $b$. Here are the best **nonzero** grid competitors. Γ won on every mesh. These meshes use the conventional integer grid in the closed zone, distinct
+ 101. Bash: ./run bound.py > blog && ./run count.py "count(16,40)" > c16log
+ 102. Bash: cat > tests <<'EOF' ⏎ ## Independent checks ⏎  ⏎ **(a) Atomic transforms.** I used adaptive radial quadrature to radius 6 bohr with absolute tolerance $10^{-14}$ and relative tolerance $10^{-13}$. For the Coulomb transform I subtracted the point charge analytically and integrated the localized erfc 
+ 103. Bash: cat rlog;date -u; wc -lc *.py
+ 104. Bash: cat rlog;date -u
+ 105. Bash: cat > proof1 <<'EOF' ⏎ ## One-sided results ⏎  ⏎ ### From a state to two variational inequalities ⏎  ⏎ The following is a paper argument. The admissible set is convex and the nonlinear part is the nonnegative quadratic form $Q$ composed with a linear map. For any admissible trial $g$ of finite energ
+ 106. Bash: ./run refine.py > rlog
+ 107. Bash: tail -3 rlog;date -u
+ 108. Bash: cat > proof2 <<'EOF' ⏎  ⏎ One can do better with the same residual. Denote the parts inside and outside the common 380 sphere by $R_i,R_o$. A separate in-sphere evaluation gave spin-weighted mean square $3.61322\,10^{-11}$ or less for $R_i$. Set $Z=T_o^{-1}R_o$ outside, zero inside, where $T=q^2$ is
+ 109. Bash: head -35 reading.md;tail -50 reading.md; cat core.py
+ 110. Bash: cat pod.py;cat grow.py;cat evals.py;cat confirm.py;date -u
+ 111. Bash: cat > reproduce.sh <<'EOF' ⏎ #!/bin/sh ⏎ set -eu ⏎ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 ⏎ export PYTHONPATH=/work/pkgs ⏎ python3 -u -c "from core import scf; scf(25,3,'s25')" ⏎ python3 -u test.py ⏎ python3 -u tails.py ⏎ python3 -u -c "from pod import s   <-- outside /work: /^### File / {f=$3; next} /^\x60\x60\x60/ && f!="" {if (p) {close(f); f=""; p=0} else p=1; next} p {print >f}, /reading.md, /run
+ 112. Bash: cat verify_appendix/reproduce.sh;sed -n '185,250p' reading.md; grep -n 'r/352\|row.\+columns' reading.md; date -u
+ 113. Bash: sed -n '35,184p' reading.md
+ 114. Bash: cat finelog;date -u
+ 115. Bash: cat finelog;date -u
+ 116. Bash: cat finelog; date -u
+ 117. Bash: sed -i '/from levels import search; search()/a python3 -u closeup.py' reproduce.sh ⏎ sed -i 's/levels.py count.py/levels.py closeup.py count.py/' assemble.py ⏎ sed -i 's/with residual diagnostics, rather than assuming exact SCF minima at every cutoff/with residual diagnostics. I did not assume each 
+ 118. Bash: cat > closeup.py <<'EOF' ⏎ from grow import * ⏎ m=model(380,'r380') ⏎ d=np.load('extra.npz') ⏎ ref=d['ev'][0,3:5] ⏎ for dr in [.01,.001]: ⏎     for u in np.array([[1.,0.,0.],[1.,1.,0.],[1.,1.,1.]]): ⏎         k=dr*u/np.linalg.norm(u) ⏎         e,x,it=Op(m,k).solve(d['X'][:5],nb=5,tol=1.e-10) ⏎      
+ 119. Bash: cat finelog;date -u
+ 120. Bash: cat >> middle <<'EOF' ⏎ For a direct check of the finest refinement I restarted the five-vector full 380 Ry solve from the Γ orbitals, with tolerance $10^{-10}$. The changes from Γ in Ry were ⏎  ⏎ |Radius|Direction|Fourth|Fifth| ⏎ |---:|---|---:|---:| ⏎ |.01|[100]|−1.52449e−5|1.24683e−4| ⏎ |.01|[110   <-- outside /work: /^### File / {f=$3; next} /^\x60\x60\x60/ && f!="" {if (p) {close(f); f=""; p=0} else p=1; next} p {print >f}, /closeup.py, /reading.md, /reproduce.sh, /run
