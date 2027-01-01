@@ -151,6 +151,7 @@ the signs of two atoms, the two columns of the projectors, and the join.
 - The statements on paper: Propositions 1 and 3 and Lemmas 6' and 7 of [the general note](../../notes/gap-route-general.md), Theorem 1, Theorem 2 and Lemma 1' of
   [the projector note](../../notes/gap-route-projectors-diamond.md), Lemmas D1 to D3 of [the symmetry note](../../notes/gap-route-diamond-symmetry.md), [PROOFS.md](PROOFS.md) here and
   [the argon proofs](../gaproute_bands/PROOFS.md). **Nobody outside the authors has read PROOFS.md, these programs or this record.**
+  The gap half has had [a blind reading](../diamond_gap/reading.md), which confirms λ₅ ≥ 2.2037 by another computation and names no fault that reaches the energy half.
 - binary64 arithmetic with rounding to nearest and gradual underflow, matrix products in numpy's BLAS that are sums of products, exact int64 arithmetic; python-flint, the interpreter
   and the machine. Eigenvalue routines of numpy and scipy only make guesses.
 - That the three wedges and their 48 images cover the zone: [`wedges.py`](../gaproute/wedges.py), exact arithmetic.
