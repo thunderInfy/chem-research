@@ -22,7 +22,7 @@ NOTE = (ROOT / "notes/theorems.md").read_text()
 CERTIFICATES = ROOT / "src/chemcert/twoel/certificates"
 NUMBER = r"([−-]?\d+\.\d+)"
 TAGS = ["T1", "T2", "T3", "T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d", "T5e", "T5f", "T6a", "T6b", "T7a", "T7b", "T7c", "T8a", "T8b",
-        "T9a", "T9b", "T9c", "T10a", "T10b", "T10c"]
+        "T9a", "T9b", "T9c", "T10a", "T10b", "T10c", "T11a", "T11b", "T11c", "T11d"]
 
 
 def plain(number):
@@ -72,6 +72,17 @@ def crystal(name):
     return outward(Fr(interval["lower"]), Fr(interval["upper"]), 8)
 
 
+def argon(run):
+    """The ends of (T11a) to (T11d) in the record of a run; the levels and the gap are those of the worse of the two potentials, v and w0."""
+    record = json.loads(text(f"experiments/gaproute_bands/results/ar-{run}-join.json"))
+    assert (record["crystal"], record["bands"], record["parts_read_from_state"]) == ("ar", 4, [])
+    assert record["hypothesis"].startswith("PROVED") and record["trial_density_sha256"] in NOTE
+    gaps = [record["trial_gap"][potential] for potential in ("v", "w0")]
+    ends = {"T11a": (record["lower_decimal"], record["upper_decimal"]), "T11b": (record["beta_prime"], None),
+            "T11c": (None, max(Fr(gap["lambda_4_decimal"]) for gap in gaps)), "T11d": (min(Fr(gap["gap_decimal"]) for gap in gaps), None)}
+    return {tag: tuple(None if x is None else Fr(x) for x in pair) for tag, pair in ends.items()}
+
+
 @cache
 def recorded():
     """tag -> (lower end, upper end), from the records."""
@@ -105,6 +116,7 @@ def recorded():
     done = subprocess.run([sys.executable, ROOT / "experiments/gaproute/difference.py"], capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
     ends["T10c"] = one(rf"d = e\(fcc\) - e\(hcp\) in \[{NUMBER}, {NUMBER}\] micro-Ry per atom: hcp is lower", done.stdout)
+    ends |= argon("fine")
     return {tag: tuple(None if x is None else Fr(x) for x in pair) for tag, pair in ends.items()}
 
 
@@ -116,7 +128,7 @@ def explicit():
 
 def unit(tag):
     special = {"T3": "bohr", "T9c": "µRy per atom", "T10a": "Ry", "T10b": "Ry", "T10c": "µRy per atom"}
-    return special.get(tag, "Ry" if tag >= "T7" else "Ha")
+    return special.get(tag, "Ry" if tag >= "T7" or tag.startswith("T11") else "Ha")
 
 
 def differences(note):
@@ -162,6 +174,10 @@ def test_the_ends_fit_together():
     least = 10**6 * (fcc[0] + end["T9a"][0] - hcp[1] / 2 - end["T9b"][1])
     most = 10**6 * (fcc[1] + end["T9a"][1] - hcp[0] / 2 - end["T9b"][0])
     assert outward(least, most, 5) == end["T10c"] and end["T9c"][0] < end["T10c"][0] < end["T10c"][1] < end["T9c"][1]
+    fine, coarse = end["T11a"], argon("coarse")
+    assert coarse["T11a"][0] < fine[0] < fine[1] < coarse["T11a"][1] and coarse["T11b"] == end["T11b"]
+    assert fine[1] - fine[0] <= Fr("9.934e-9") and coarse["T11a"][1] - coarse["T11a"][0] <= Fr("1.413e-6")
+    assert end["T11d"][0] <= end["T11b"][0] - end["T11c"][1]
 
 
 def test_the_other_long_decimals_occur_in_a_record():
@@ -170,6 +186,8 @@ def test_the_other_long_decimals_occur_in_a_record():
     potential = json.loads(text("src/chemcert/crystals/helium-fcc.json"))["model"]["potential"]
     known = {Fr(potential["c1_hartree"]), Fr(potential["c2_hartree"]), *recorded()["T1"], *recorded()["T4a"], *(-1 - x for x in recorded()["T2"])}
     known |= {Fr(x) for x in re.findall(NUMBER, text("tests/test_h2_depth_check.py")) if "−" not in x}
+    known |= {x for run in ("fine", "coarse") for pair in argon(run).values() for x in pair}
+    known |= {Fr(x) for x in re.findall(r'Fr\("(-?\d+\.\d+)"\)', text("experiments/gaproute_projectors/bounds.py"))}       # the projectors of argon
     long = [plain(x) for x in re.findall(r"[−-]?\d+\.\d{7,}", prose)]
     assert len(long) > 5 and [x for x in long if Fr(x) not in known] == []
     fractions = [plain(x) for x in re.findall(r"−?\d{8,}/\d{8,}", NOTE)]

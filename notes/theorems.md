@@ -11,7 +11,7 @@ What the programs print, and what to trust in them, is in [`claims.md`](claims.m
 - Status of an ingredient: **[paper]** proved on paper in the section named; **[program]** an inequality between explicit numbers, checked by the program named in exact or ball arithmetic; **[Lean]** a theorem of the project `lean/`, by name; **[literature]** used from a book or paper.
 - "Inputs" are numbers that define the model. "Proof parameters" are numbers that a reader may change without changing the statement, such as trial functions and k-grids: a bad choice gives a wide interval or none.
 - The trial functions are in the certificates named, not here. So the inequalities marked [program] cannot be recomputed from this note alone; what they say, and what follows from them, can be checked from it.
-- None of the paper proofs has been refereed by a person outside the team. A language model of another vendor (OpenAI, gpt-6.3-astra) was given an earlier version of this note alone and asked to refute it; statements were made sharper after its report, and no interval changed because of it. (T1) was replaced afterwards by a narrower interval (G11), which that reader did not see. Section 10 was added after that reading; who read its proof and programs is said there.
+- None of the paper proofs has been refereed by a person outside the team. A language model of another vendor (OpenAI, gpt-6.3-astra) was given an earlier version of this note alone and asked to refute it; statements were made sharper after its report, and no interval changed because of it. (T1) was replaced afterwards by a narrower interval (G11), which that reader did not see. Sections 10 and 11 were added after that reading; who read their proofs and programs is said there.
 
 | | result | tags |
 |---|---|---|
@@ -25,7 +25,8 @@ What the programs print, and what to trust in them, is in [`claims.md`](claims.m
 | 8 | [hcp helium](#8-hcp-helium) | T8a, T8b |
 | 9 | [hcp against fcc](#9-hcp-against-fcc) | T9a to T9c |
 | 10 | [the gap route](#10-the-gap-route-both-crystals-in-narrow-intervals) | T10a to T10c |
-| 11 | [Gaps found](#11-gaps-found) | |
+| 11 | [fcc argon, a model with projectors](#11-fcc-argon-by-the-gap-route) | T11a to T11d |
+| 12 | [Gaps found](#12-gaps-found) | |
 
 Chemical kinetics has a note of its own: [theorems on reaction mechanisms](theorems-kinetics.md). Not covered: the model solids in one and three dimensions with few Fourier coefficients, which are tests of the method and not of a substance.
 
@@ -397,20 +398,86 @@ Records: (T10a) `experiments/gaproute/results/fcc.json` and (T10b) `experiments/
 
 **Weakest link.** The programs, because their readers are of the team that wrote them, and an error in the operator (a constant of V, a factor of the Hartree term) passes the checker unseen: only comparisons with other code and a reading can find it. For the operator there is such a comparison: a second program, written from (C) without our code, gives the same reciprocal vectors and norms, V and Coulomb factor in intervals that overlap (widths below 1e-37) at every vector where the two certificates use them, up to |G| about 56 for V and 72 for the Coulomb factor, and the bound of the tail is above its sum up to |G| about 64 [tested; [`experiments/gaproute_operator`](../experiments/gaproute_operator/README.md)]. Not covered: an error in (C) itself or in the two crystal settings, from which both programs start, and what `check.py` does with these numbers afterwards. For that there are comparisons on small inputs only, among them the energy of one trial state per crystal. Next, (H1): the lower ends have no proof if level N+1 comes below β at some k. In (T10c) the ion-ion energy is that of Theorem 9, so the overlap with (T9c) does not test it.
 
-# 11. Gaps found
+## 11. fcc argon by the gap route
+
+**Setting.** Reduced Hartree-Fock as in (C), for another crystal, with another potential and with a nonlocal part. Energies are in Ry, lengths in bohr. Λ is the face-centred cubic lattice with cubic edge a = 10.04, one argon atom at 0, Ω = a³/4 = 253.012016, and N = 4 pairs of electrons per primitive cell: the 8 valence electrons.
+
+*Local part.* V_G is the formula of (C) with Z = 8, r = 0.4, C₁ = −7.1 Ha, C₂ = 0, and V₀ = 0.
+
+*Nonlocal part.* V_nl(k) = P(k) h P(k)\* on ℓ²(Λ\*). P(k) has five columns P(k)_{G,i} = Ω^{−1/2} ∫ p_i(x) e^{−i(G+k)·x} dx over R³. The p_i are real and have norm 1 in L²(R³); c > 0 stands for the constant that does this, another one for each:
+
+    two with l = 0:    c e^{−|x|²/2r₀²},   c |x|² e^{−|x|²/2r₀²},      r₀ = 0.31738081,
+                       h = 2 · (10.24948699, −2.16984522; −2.16984522, 5.60251627)
+    three with l = 1:  c x_m e^{−|x|²/2r₁²},   m = 1, 2, 3,            r₁ = 0.35161921,      h = 2 · 4.97880101 for each m
+
+h joins no other pair. This is the pseudopotential GTH-PADE for argon with 8 valence electrons (GTH-PADE-q8), V₀ apart [literature: Hartwigsen, Goedecker, Hutter, Phys. Rev. B 58, 3641 (1998)].
+
+*Energy.* States, density and D are those of (C), with N = 4, and
+
+    𝓔(γ) = 2 ⨍ Tr[((−i∇ + k)² + V_nl(k)) γ_k] dk + ∫_cell V ρ_γ + ½ D(ρ_γ, ρ_γ),      E(argon) := inf_γ 𝓔(γ).
+
+There is **no exchange and no correlation**. *Left out of E(argon)*: the ion-ion (Ewald) energy and the constant from the G → 0 limit of the local pseudopotential, about −29.22621 and +0.05602 Ry per cell [float]; they are in no interval below.
+
+*The trial operator.* s is one fixed trial density, a real trigonometric polynomial with ∫_cell s = 8 and coefficients s_G on 0 < |G|² ≤ 1126 (2π/a)². Its integers have the sha256 digest `6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8`. From it come two periodic potentials, both with mean 0:
+
+- **w⁰**, the full one: coefficients V_G + (8π/Ω) s_G/|G|², where s_G = 0 beyond the cutoff;
+- **v**, the one the energy program uses: each coefficient of w⁰ up to the cutoff rounded to a multiple of 2⁻⁵⁶, and 0 beyond.
+
+For w = w⁰ or w = v let H(k) = |G+k|² + w + V_nl(k) on ℓ²(Λ\*), with the exact V_nl, and λ₁(H(k)) ≤ λ₂(H(k)) ≤ … its levels, each counted as often as it occurs.
+
+**Theorem 11.** The energy of the electrons satisfies
+
+    (T11a)  −6.14660530423489 ≤ E(argon) ≤ −6.14660529430144   Ry, electrons, per primitive cell = per atom
+
+and, for w = w⁰ and for w = v, the trial operator satisfies
+
+    (T11b)  λ₅(H(k)) ≥ 0.642345   Ry, for every real k
+    (T11c)  λ₄(H(k)) ≤ 0.5119162   Ry, for every real k
+    (T11d)  inf_k λ₅(H(k)) − sup_k λ₄(H(k)) ≥ 0.1304288   Ry, the gap of the trial operator
+
+In words: the interval of (T11a) has width at most 9.934e-9 Ry, and four bands of the trial operator lie below the others with an indirect gap of at least 0.1304288 Ry. Rounding is included in all four.
+
+Record of all four: `experiments/gaproute_bands/results/ar-fine-join.json`, the fine run of `experiments/gaproute_bands/join.py`, which proves the gap and the interval in one run: 1.78 h of CPU time. It holds the exact fractions. A record is trusted, not proved: the proof is the run on the trial file. That file is not in the repository, so a reader has to make one again and cannot repeat this very run from the repository alone.
+
+*A coarse run before it.* The same program and the same s with fewer columns gave −6.14660647043455 ≤ E(argon) ≤ −6.14660505768312, width at most 1.413e-6, the same (T11b), and 0.1303138 in (T11d) (`experiments/gaproute_bands/results/ar-coarse-join.json`). The fine interval lies inside. Both runs share program, density and gap check, so this is no independent check.
+
+> **Caveat.** This is a mean-field model of eight valence electrons per atom in a pseudopotential, with no exchange, no correlation, no motion of the nuclei, and one lattice constant that is put in. It says **nothing about real argon**: not its energy, not its binding, not its band gap.
+
+**Status of the ingredients.**
+
+- (T11b), from finitely many points to all k: along every segment the form of V_nl has a second derivative of at most C₂|f|², C₂ about 1.9124, so the levels at the corners of a cell bound those inside it. [paper: [`gap-route-general.md`](gap-route-general.md) §3, Lemmas 6' and 7; [`gap-route-projectors.md`](gap-route-projectors.md) §2, Theorem 1]
+- The inequalities of Lemma 7 hold at the corners of 24 cells, for all w in a class that contains w⁰ and v; the smallest margin is above 0.02 Ry. [**only** by a program: `experiments/gaproute_bands/gap.py`, balls; the bounds in it that stand in no note are listed with their proofs in [`GAP.md`](../experiments/gaproute_bands/GAP.md#bounds-in-the-code-that-are-in-no-note)]
+- (T11a): a trial frame of 4 columns, polynomial in k on each wedge of the zone, and the bounds of Theorem 10 for more bands, with one number ν = 0.576 Ry in place of 0. V_nl is replaced by polynomials in k, which costs at most 2Ne at each end, with e below 2.56e-11 Ry. [paper: `gap-route-general.md`, Propositions 1 and 3; `gap-route-projectors.md` §3, Theorem 2; [`PROOFS.md`](../experiments/gaproute_bands/PROOFS.md) §§1–7]
+- Its hypotheses, at every k: level 5 above ν by more than e, which is (T11b); the frame nearly orthonormal; its Ritz values below ν. [the last two **only** by a program: `experiments/gaproute_bands/energy.py`]
+- (T11c) and (T11d): the frame spans four dimensions, so its largest Ritz value bounds λ₄ by min-max, and no gap is used for that. The bounds do not depend on k, so the gap is indirect as well. [paper: `PROOFS.md` §8; program: `experiments/gaproute_bands/join.py`]
+- The wedges and their images fill the zone [paper: [`gap-route.md`](gap-route.md) §4], and V_nl has the symmetry [paper: `gap-route-general.md` §3].
+- What the programs assume: python-flint encloses, binary64 arithmetic rounds to nearest without flush to zero, and matrix products in numpy are sums of products. No part of the run was read back from an earlier one. [[README](../experiments/gaproute_bands/README.md#what-an-interval-rests-on)]
+- **Who has read what.** All readings are by language models of another family in a clean room; none ran our program on the trial data. The energy half: once. The gap half: twice; the second reader wrote a program of its own and got λ₅ ≥ 0.643117 Ry for the same s, from the same lemmas and the same cells. The join and its argument: twice; the second reading derived (T11c) and (T11d) on its own and added up the record of the coarse run again in fractions. The readers asked for corrections, and those made after the last reading of each part were read only by us. **The fine run, from which the numbers of Theorem 11 come, is covered by none of these readings and has been read by nobody outside the team. No person outside the team has read the proofs or the programs.** [[energy](../experiments/gaproute_bands/reading-energy.md); gap, [first](../experiments/gaproute_bands/reading-gap.md) and [second](../experiments/gaproute_bands/reading-gap-2.md); join, [first](../experiments/gaproute_bands/reading-join.md) and [second](../experiments/gaproute_bands/reading-join-2.md)]
+
+**Constants.** Inputs: a, N, Z, r, C₁, C₂, r₀, r₁, h. Proof parameters for (T11a): s, the 130 plane-wave columns and the polynomials of the frame, ν, the bound 0.642345 of (T11b), the degrees and the cutoffs. In (T11b) to (T11d) s is no proof parameter: they are statements about the operator made with this s. Proved: the ends, the bound of the curvature, e, and the constants of the hypotheses.
+
+**What it does not say.** See the caveat.
+
+- The gap is that of the trial operator. We do not show how far s is from the density of a minimiser, so no gap is shown for a self-consistent minimiser.
+- (T11c) is only an upper bound and (T11b) only a lower one, so the gap may be larger. In floats λ₅ is 0.774 and λ₄ is 0.510 at k = 0.
+- It gives no total energy, no lattice constant, and no comparison with another structure. That a minimiser exists is not claimed (G4).
+
+**Weakest link.** The programs. The two halves take the constants, the projectors and the lattice from the same files of ours, so an error there passes every comparison inside `join.py`. Against that stands the second reader's own program, for the gap half only. For the energy there is no second program with error bounds: a float energy on a mesh of 12³ points lies about 1e-9 Ry above the upper end, which would show a gross error and no small one. Next, (T11b): without it the lower end of (T11a) has no proof.
+
+# 12. Gaps found
 
 What was missing, or stated nowhere in our notes, when they were turned into theorems. "Closed here" means by an argument in this note that no person outside the team has read.
 
 - **G1. Larger periods in the crystals [closed here].** `fcc-lower-strip.md` §8 left open whether a state with a larger period is lower. For this model convexity excludes it: Lemma S, which that section now cites. It matters for Theorem 9, where the fcc cell has one atom and the hcp cell two: without it one could object that hcp had more freedom.
 - **G2. The −1 in D_e [closed here].** D_e is defined with −1, and the notes do not say that E₀(R) → −1. Below: P7 gives E₀(R) ≥ −1 − 5/R − 9π²/(4R²). Above: take φ(r₁−A)φ(r₂−B) with φ the ground state of hydrogen. Its energy is −1 plus the Coulomb energy of two neutral spherical atoms at distance R, which by Newton's theorem is exponentially small. By the remark on spin in (M) antisymmetry changes nothing. So E₀(R) → −1.
 - **G3. Crystals: the infinite system [open].** All crystal theorems are about periodic states and an energy per cell defined by formulas. We do not prove that E(crystal), or e(crystal) with the ions, is the limit of the energy of large finite pieces. For the reduced Hartree-Fock model with true nuclei such theorems exist (Catto, Le Bris, Lions 2001; Cancès, Deleurence, Lewin 2008) [literature, known to us only through citations; not checked that they cover this pseudopotential and this constant].
-- **G4. Crystals: a minimiser [open, not needed].** The theorems are about an infimum. No note claims or proves that a state attains it. For this convex, periodic model a compactness argument should give one [conjecture; suggested by the model that read this note, not worked out].
+- **G4. Crystals: a minimiser [open, not needed].** The theorems are about an infimum. No note claims or proves that a state attains it. For this convex, periodic model a compactness argument should give one [conjecture; suggested by the model that read this note, not worked out]. The gap of Theorem 11 is that of an operator made with a trial density, not that of a minimiser.
 - **G5. Theorem 9: one functional, four programs [tested, not proved].** (T7b), (T7c), (T8a) and (T8b) come from different programs with their own scaled units. That all four bound the functional (C) with the same V is read from their descriptions and their input constants. A test in floating point, [`experiments/onestate`](../experiments/onestate/README.md), evaluates (C) from its definition, without their code, and calls the functions of `fcclower`, `explicit` (both crystals) and `rhfnband` on the same states: one in fcc, one in hcp, on a 2×2×2 grid. Compared are every V_G + (8π/Ω)ρ_G/|G|² inside the cutoff, the density, 2⨍Tr[H_kγ_k], D(σ,σ)/2, D(ρ−σ,ρ−σ)/2 and the energy put together from them. All agree to 2·10⁻⁵ µRy per atom. One function that sees the same potential in both stackings gets the same energy from the fcc and from the hcp programs. A wrong constant of (C) in one program that stays under the tolerance of the test would move the ground state by about 0.002 µRy per atom [estimate], against the 6.23 of (T9c). Not covered: V beyond the cutoff, the parts of each program that turn a state or a grid into a bound (strips, counts of levels, remainders between grid points, the allowances), and the runs behind the records. Open is a proof. Theorem 10 has the same open point with one program for both crystals; its potential, and the energy of one trial state per crystal, are compared with the same evaluator in `tests/test_gaproute.py`.
 - **G6. Bottom of the spectrum against eigenvalue [stated here].** For H2 at the distances where s < 1, P5 bounds inf spec H from below through another operator, and does not show that the bottom of H is an eigenvalue. Theorems 2 and 3 are therefore about inf spec, and no conclusion in them needs more. That neutral molecules bind at fixed nuclei is a known theorem (Zhislin) [literature, not used].
 - **G7. Records without numbers.** The certificates of the molecules hold trial functions, not intervals. The intervals of He, Li⁺, H2 and HeH⁺ are pinned in tests. Those of H2⁺ were pinned nowhere, and those of HeH²⁺ to six decimals; the test of this note now runs both programs.
 - **G8. Nuclear repulsion.** The levels of H2⁺ and HeH²⁺ leave out Z_A Z_B/R while E₀, e₀ and ρ of the molecules include it. Each statement is right; a reader who combines them must add it.
 - **G9. What Lean covers.** The abstract form of P5 is in Lean, but not its use for the operator with s/r₁₂, nor P4, P6 or the 19 numbers. The passage from the infimum over real functions in H¹ to the bottom of the spectrum with complex functions and spin is on paper. The lower end of D_e is not in Lean.
-- **G10. Hypotheses that only a program sees.** 0 < a < ν (Theorems 1, 2, 6), trial energies below the separators (4, 5), one common μ or (A2) (7, 8), the strip inequalities (7, 8), (H1) to (H3) and the symmetry of v and s (10). If one of them fails, the bound that rests on it has no proof; the upper ends by explicit states do not depend on them. For each the program is meant to refuse to answer, and that refusal is part of what is trusted. It failed once: the checker of Theorem 10 accepted a file without the symmetry, until it was repaired. There the upper end depends on (H2) and on the symmetry too.
+- **G10. Hypotheses that only a program sees.** 0 < a < ν (Theorems 1, 2, 6), trial energies below the separators (4, 5), one common μ or (A2) (7, 8), the strip inequalities (7, 8), (H1) to (H3) and the symmetry of v and s (10), and the same with ν = 0.576 Ry in place of 0 (11). If one of them fails, the bound that rests on it has no proof; the upper ends by explicit states do not depend on them. For each the program is meant to refuse to answer, and that refusal is part of what is trusted. It failed once: the checker of Theorem 10 accepted a file without the symmetry, until it was repaired. There the upper end depends on (H2) and on the symmetry too.
 - **G11. The interval of H2 at R = 1.4 was not the narrowest one proved [closed, 2026-12-31].** (T1) was −1.174714099 ≤ E₀(7/5) ≤ −1.174473699, from the certificate with 78 functions. The certificate for the same distance in the table of Theorem 2, with s = 1 and so for the same operator, gives both ends of (T1) as it stands now, from one vector and with no new calculation. Theorem 2 still takes its upper bound at R = 7/5 from the old certificate. With the new one the lower end of D_e would rise by about 1.7e-6 Ha; the list that `h2_depth_check.py` reads was not changed, so (T2) and (T3) are as before.
 - **G12. Rounded ends in Theorem 9 [closed here].** (T9c) does not follow from the decimals of (T7c), (T8a) and (T8b), only from the fractions behind them. The fractions of (T7c) and (T8b) stood only in the outputs of the runs; they are now in sections 7 and 8.
 - **G13. One μ for all k [stated here].** The lower bounds for crystals need more than a gap at each k, see (C). The programs check the common μ. Where the difference of hcp and fcc is stated (`claims.md`, `ion-ion.md` §6.2, `fcc-hcp-helium.md`) it is now named as a hypothesis; the short descriptions of the single energies do not name it.
