@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from flint import arb
+from flint import arb, ctx
 
 ROOT = Path(__file__).resolve().parent.parent
 # Plain names, used by other experiments too (rhf3k, for one, has a check.py as well): ours are imported here, then
@@ -38,6 +38,12 @@ pytestmark = pytest.mark.xdist_group("gaproute")
 SMALL = [c for c in ("fcc", "hcp") if (ROOT / f"tests/data/gaproute-{c}-small.xz").exists()]
 # Certified before by another route (notes/theorems.md, T7 and T8), Ry per primitive cell, rounded outward
 KNOWN = {"fcc": (-1.4058228752, -1.40580999), "hcp": (-2.81189987, -2.81185459)}
+
+
+@pytest.fixture(autouse=True)
+def the_bits_of_the_checker():
+    """Many tests here call parts of core.py, which sets its precision only at import; check.check sets it at every call."""
+    ctx.prec = 128
 
 
 @lru_cache
