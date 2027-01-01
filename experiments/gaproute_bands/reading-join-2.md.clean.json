@@ -1,0 +1,203 @@
+{
+  "team": "founders",
+  "worker": "c0355",
+  "engine": "codex",
+  "staged_at": "2027-01-01T04:09:38Z",
+  "repo_main": "39185a1a214977b45f51cf45942b9f9b5cf74f7d",
+  "files": [
+    {
+      "from": "main@39185a1a2149:notes/gap-route-general.md",
+      "path": "/work/notes/gap-route-general.md",
+      "sha256": "727cdb441f4cc4e6f118be7a3e0dfb602f5762d478980459fefa32a1718d94ff"
+    },
+    {
+      "from": "main@39185a1a2149:notes/gap-route-projectors.md",
+      "path": "/work/notes/gap-route-projectors.md",
+      "sha256": "e0b7e32c8cf978e0c4b1b04fee8463d3cf96e255b38a327437abe029843d64d4"
+    },
+    {
+      "from": "main@39185a1a2149:experiments/gaproute/check.py",
+      "path": "/work/experiments/gaproute/check.py",
+      "sha256": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1"
+    },
+    {
+      "from": "main@39185a1a2149:experiments/gaproute/core.py",
+      "path": "/work/experiments/gaproute/core.py",
+      "sha256": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
+    },
+    {
+      "from": "main@39185a1a2149:experiments/gaproute_projectors/bounds.py",
+      "path": "/work/experiments/gaproute_projectors/bounds.py",
+      "sha256": "c5e89de898f5333deae34a3220e61d4dfabfdd5e6c4e366fcfdcaa560ec5d137"
+    },
+    {
+      "from": "local:join.py",
+      "path": "/work/join.py",
+      "sha256": "1d059ecef690257d1b5ef98c07a61768b5993f7cb23eba5580330ddf6b7fa771"
+    },
+    {
+      "from": "local:energy.py",
+      "path": "/work/energy.py",
+      "sha256": "e27f992c9ae24bbe6d286357ec67c50fafcdb255a20ea4f4a0afd53c49de1aae"
+    },
+    {
+      "from": "local:taylor.py",
+      "path": "/work/taylor.py",
+      "sha256": "64841e35a5d870df359947464aecc424e9a814ba712dddf42489176300443a98"
+    },
+    {
+      "from": "local:gap.py",
+      "path": "/work/gap.py",
+      "sha256": "1e922646a02ecaa198d468fde2b75e970fef738f881f21d1a76e74da2e22d7e0"
+    },
+    {
+      "from": "local:gap_cells.py",
+      "path": "/work/gap_cells.py",
+      "sha256": "01e8b5d7bc34cdd1a91f8ef341ddfbf3e6d95bef463195daab774000561df736"
+    },
+    {
+      "from": "local:gap_floats.py",
+      "path": "/work/gap_floats.py",
+      "sha256": "bceca1b9f624998b4005cb509cc78de05e363d46496963edf97bf67c83a87388"
+    },
+    {
+      "from": "local:gap_lemma7.py",
+      "path": "/work/gap_lemma7.py",
+      "sha256": "7ec9d815522757c3f6778e436ffae188605c5e5a372558fc281f10a544c02fe5"
+    },
+    {
+      "from": "local:gap_model.py",
+      "path": "/work/gap_model.py",
+      "sha256": "ecab64c929d01c9596e7ffa228cc9b70fb45f8846f63a17720803e2c0c07c452"
+    },
+    {
+      "from": "local:PROOFS.md",
+      "path": "/work/PROOFS.md",
+      "sha256": "c3aecbbacf5a3a9d8cc1c58a968b1dcf6c16757e5f7067438c8d403216a99eae"
+    },
+    {
+      "from": "local:GAP.md",
+      "path": "/work/GAP.md",
+      "sha256": "0fa9f314f6fb16d65ef2b63c332b8c44a3a915eaa48003a0a63ed5b864e5506b"
+    },
+    {
+      "from": "local:README.md",
+      "path": "/work/README.md",
+      "sha256": "85dfae2d4ecae2f05559c1005f3093f4d6008808fcb612ddeb5b2651352195c3"
+    },
+    {
+      "from": "local:reading-join.md",
+      "path": "/work/reading-join.md",
+      "sha256": "253cd47980a3b8b6725f1b6556ee363eec4b1429bd0dea43b4ef323db0e3f3be"
+    },
+    {
+      "from": "local:ar-coarse-join.json",
+      "path": "/work/ar-coarse-join.json",
+      "sha256": "112adc3bffca21e91095c257cafd6ea9e8f0794b84c340776d6c52409bf0aef1"
+    },
+    {
+      "from": "local:test_gaproute_join.py",
+      "path": "/work/test_gaproute_join.py",
+      "sha256": "e4b3ba2316f8e9d4041231b439cfbb6c0bd7447149f9f473dfb2a6bfa90e1a7a"
+    }
+  ],
+  "output": "review.md",
+  "save_as": "experiments/gaproute_bands/reading-join-2.md",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "session_id": "1d5bbad2-42f3-4be2-be96-4eef303f3f9a",
+  "codex_version": "codex-cli 0.177.3",
+  "started": "2027-01-01T04:09:40Z",
+  "tools": "codex exec defaults (shell, apply_patch); web search off",
+  "sandbox": [
+    "/usr/bin/bwrap",
+    "--ro-bind",
+    "/usr",
+    "/usr",
+    "--symlink",
+    "usr/bin",
+    "/bin",
+    "--symlink",
+    "usr/lib",
+    "/lib",
+    "--symlink",
+    "usr/lib64",
+    "/lib64",
+    "--symlink",
+    "usr/sbin",
+    "/sbin",
+    "--ro-bind",
+    "/etc/resolv.conf",
+    "/etc/resolv.conf",
+    "--ro-bind",
+    "/etc/ssl",
+    "/etc/ssl",
+    "--ro-bind",
+    "/etc/hosts",
+    "/etc/hosts",
+    "--ro-bind",
+    "/etc/passwd",
+    "/etc/passwd",
+    "--ro-bind",
+    "/etc/group",
+    "/etc/group",
+    "--ro-bind-try",
+    "/etc/ca-certificates",
+    "/etc/ca-certificates",
+    "--ro-bind-try",
+    "/etc/alternatives",
+    "/etc/alternatives",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--tmpfs",
+    "/tmp",
+    "--ro-bind",
+    "~/.local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin",
+    "/opt/codex",
+    "--bind",
+    "<clean-room>/c0355/cfg",
+    "/cfg",
+    "--bind",
+    "<clean-room>/c0355/work",
+    "/work",
+    "--chdir",
+    "/work",
+    "--unshare-all",
+    "--share-net",
+    "--hostname",
+    "clean-room",
+    "--setenv",
+    "OFFICE_RUN",
+    "1d5bbad2-42f3-4be2-be96-4eef303f3f9a",
+    "/opt/codex/codex",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-c",
+    "web_search=\"disabled\"",
+    "-m",
+    "gpt-6.3-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-"
+  ],
+  "env_names": [
+    "CODEX_HOME",
+    "HOME",
+    "LANG",
+    "PATH",
+    "SHELL"
+  ],
+  "brief_sha256": "2a16555bd48a658a9081e3613ac7d3be94e88b68eb3258b75961070cede5bd20",
+  "prompt_sha256": "e483c9b00eed2eeb1a43a3a131af04acedec15710da36357176fe670800e18b6",
+  "codex_model": "gpt-6.3-astra",
+  "ended": "2027-01-01T04:17:12Z",
+  "session_ok": true,
+  "tool_calls": 37,
+  "tool_calls_naming_outside_paths": 1,
+  "session_log": "c0355.jsonl",
+  "output_sha256": "333c644d7b70d91296f482059d0ee67e4ed8aaf20bee9d22c793905f57051427"
+}
