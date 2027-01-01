@@ -131,6 +131,8 @@ If W(k) ≥ 0 at a point k of the hull, then λ_{n+1}(H(k)) ≥ β.
 
 *The mesh.* Write the tetrahedron V₀V₁V₂V₃ as V₀ + x₁E₁ + x₂E₂ + x₃E₃ with E_i = V_i − V_{i−1} and 1 ≥ x₁ ≥ x₂ ≥ x₃ ≥ 0. The planes x_i ∈ ℤ/m and x_i − x_j ∈ ℤ/m cut it into tetrahedra with vertices at the points x ∈ (ℤ/m)³, all edges being (1/m)Σ_{i∈S}E_i for a nonempty S ⊂ {1,2,3} (Freudenthal's subdivision). So the loss is (3/8) max_S|Σ_{i∈S}E_i|²/m². For the prism, a triangle in the same way and m_z equal parts of the height: the variances add, and the loss is (1/3)max_S|Σ_{S}E_i|²/m² + (π/(2cm_z))².
 
+On our cells, which have right angles, 1/4 is enough in place of 3/8 and 1/3: [proof and exact test](gap-route-mesh-loss.md). The programs use the larger constants.
+
 ## 6. What is evaluated, and where rounding enters
 
 On a wedge, U, S and M are polynomials in the cube coordinates, and so are the integrands of B₀, q and R and of the matrix ⟨c(1−F)c\*⟩ behind σ. Only these are integrated by quadrature. The projector YY\*, S⁻¹ and the levels of H are not polynomials in k; they are bounded in section 3 and never integrated. If c has degrees (m₁,m₂,m₃), then S has 2m, M has 2m+2, and the integrands of B₀, q and R at most 6m+4 in each variable. With the Jacobian this is at most 6m+6, and Gauss quadrature with 3m+4 points, exact to degree 6m+7, gives the integrals over the wedge, not approximations of them.
