@@ -31,6 +31,7 @@ degrees. A larger frame narrows the intervals, for memory and time.
 | `core.py` | yes | lattices, V and Hartree factor in balls, symmetry test, exact convolutions and Gram matrices, tail |
 | `check.py` | yes | the checker: format of the certificate, (H1) gap, (H2), (H3), integrals, density, the interval |
 | `make.py` | no | makes a certificate from the float solution of the blind run |
+| `wedges.py` | not used by the checker | certifies in integers and fractions that the wedges and their images under the matrices T fill the zone once; `tests/test_gaproute_wedges.py` runs it |
 | `difference.py` | yes, for d only | d = e(fcc) − e(hcp) from the two records and `experiments/fcchcp/ion_balls.py`; overlaps with older intervals |
 | `certificates/{fcc,hcp}.xz` | no | the certificates: integers and dyadic floats |
 | `results/{fcc,hcp}.json` | output | records of check.py: exact ends, constants, hashes of certificate and programs, CPU time, memory |
@@ -49,6 +50,7 @@ edited after the run. It does not find a forgery: anybody can compute the hashes
     uv run experiments/gaproute/check.py experiments/gaproute/certificates/hcp.xz --record experiments/gaproute/results/hcp.json
     uv run experiments/gaproute/difference.py
     uv run experiments/gaproute/difference.py --rerun
+    uv run experiments/gaproute/wedges.py
     uv run pytest -q tests/test_gaproute.py
 
 `check.py` ends with 0 if the interval is proved, with 1 if not ("NOT PROVED: reason", also for a malformed file), with 2 for wrong usage
@@ -75,7 +77,7 @@ again with `make.py`, but they can be checked, and any other solver may supply o
 | a trial coefficient changed | nothing has to: the statement stays true, and the interval is wider |
 | β = 1 Ry, above level n+1 (the second for fcc, the third for hcp) | the checker: the gap matrix is not positive |
 | a wedge left out | the checker: the volumes do not fill a cell |
-| a wedge in the wrong place, with the right volume | the checker does **not**. That the wedges are the right ones is proved in Lemmas 4 and 5 of the note |
+| a wedge in the wrong place, with the right volume | the checker does **not**. `wedges.py` does: two images overlap. Lemmas 4 and 5 of the note are a second proof that the wedges are the right ones |
 | s with a wrong charge | nothing, and it does not matter: s₀ does not occur in the theorem and is not in the certificate. s times 1.01 widens the interval |
 | a coefficient of v or s that does not fit its star: wrong sign, wrong size, not 0 where it must be, different at −G | the checker: every value is compared with that of its star in Python integers |
 
@@ -89,13 +91,20 @@ also a comparison at every reciprocal vector of the full certificates, with a pr
 ([`experiments/gaproute_operator`](../gaproute_operator/README.md)): they agree. It does not cover an error in (C) or in the two crystal
 settings, which both programs share. What `check.py` does after that, from the integrals to W(k) and the loss of the mesh, was compared with
 another such program on three small random inputs per crystal ([`experiments/gaproute_steps`](../gaproute_steps/README.md)): they agree too.
-The wedges and the formula of W were given to that program, and the step from B₀, q, R, δ, a and c_K to the two ends was not compared. What
-remains is reading.
+The wedges and the formula of W were given to that program, and it was not asked for the step from B₀, q, R, δ, a and c_K to the two ends.
+
+- *The wedges* are certified by `wedges.py`, which reads the wedges and the matrices T that the checker uses. It says nothing about v, s or H(k).
+- *The last step* is tested by [`tests/test_gaproute_ends.py`](../../tests/test_gaproute_ends.py): `check.check()` runs as it is on chosen numbers,
+  three sets per crystal, and its two ends agree with Theorems A and B in exact fractions. The team that wrote the program wrote this test. It
+  says nothing about the numbers that go in.
+- *The formula of W* (Lemma 6) has been checked by reading only, and so have the other lemmas and Theorems A and B themselves.
 
 ## What is still trusted
 
 - The proof in the note.
-- `core.py` and `check.py`, by reading. Lattices, wedges and matrices of the symmetry are typed there; the volumes and the metric are tested.
+- `core.py` and `check.py`, by reading and by the comparisons on small or chosen inputs named above. Lattices, wedges and matrices of the
+  symmetry are typed in `core.py`. The checker tests the volumes and the metric; that the wedges and their images fill the zone is certified
+  by `wedges.py`, apart from the checker.
 - FLINT through python-flint: arb balls and `fmpz` products.
 - Python integers, and numpy: its int64 arithmetic within the ranges that the programs test, its indexing, sorting and reading of files.
 - The matrix product of numpy (BLAS) in `core.gram`. The factors are float64 matrices of integers of size at most 2²⁰, and at most 2¹³
@@ -174,7 +183,8 @@ the small ones and the notes, and could run them. Its report is `attack2.md`. It
 It did not compute the ground energies, and did not check the infinite-dimensional proofs, the tiling of the zone, the tail of the potential,
 the ion energies or d. It did not audit NumPy, BLAS or FLINT, and did not run the tests of this repository. The potential at the other
 vectors, and the tail, were compared later with another program ([`experiments/gaproute_operator`](../gaproute_operator/README.md)), and the
-steps after the operator with a third ([`experiments/gaproute_steps`](../gaproute_steps/README.md)).
+steps after the operator with a third ([`experiments/gaproute_steps`](../gaproute_steps/README.md)). The tiling of the zone was certified later
+by `wedges.py`.
 
 | finding | what was done |
 |---|---|

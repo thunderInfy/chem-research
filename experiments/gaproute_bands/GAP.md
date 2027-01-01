@@ -317,7 +317,8 @@ The code was changed in one place, the refusal of big-endian machines; the rest 
 
 **The program of the reader** is at the end of the reading. We ran it on the same trial file, and the smallest pivot of each of the 24 cells agrees with the reader's
 table, rounded down to three places as there. This is a repetition by us, not one more check. The program takes nothing from our code, but it rests on the same paper: Theorem 1 with its C₂ and Lemma 1
-of the projector note, Lemmas 6' and 7 of the general note, and the three wedges with their 24 cells. An error there would be in both. Its own are the reading of the file, the
+of the projector note, Lemmas 6' and 7 of the general note, and the three wedges with their 24 cells. An error there would be in both. For the three wedges this is now excluded by other means: [`wedges.py`](../gaproute/wedges.py) certifies in exact arithmetic that
+they and their images fill the zone ([`tests/test_gaproute_wedges.py`](../../tests/test_gaproute_wedges.py) runs it for argon). It says nothing about the 24 cells. The reader's own are the reading of the file, the
 matrices, the splitting into blocks, the inequality for the projectors outside the block and the bounds of rounding, which are for ordinary binary64 arithmetic and are proved in the reading, not computed.
 
 ## Not done
