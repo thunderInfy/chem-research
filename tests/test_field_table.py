@@ -27,6 +27,7 @@ from plain_imports import PlainImports
 
 from chemcert import balance_check, check, collision_check, collision_total_check, mechanism, reader, search, transport
 from chemcert.mechanism import NOT_GAS, ORDERS, PRESSURE, RATE_FORM, UNBALANCED, read_mechanism
+from chemcert.precision import own_precision
 from chemcert.reader import Number, reactions_of, read_chemkin
 from chemcert.transport import read_transport
 
@@ -34,6 +35,14 @@ HERE = Path(__file__).resolve().parents[1] / "experiments" / "vign1"
 with PlainImports(HERE):
     import check as ignition
     import check_frame
+
+
+@pytest.fixture(autouse=True)
+def the_bits_of_the_commands():
+    """check.py and balance_check.py set 256 bits only when they are imported: notes/caller-precision.md, defects 1 and 2."""
+    with own_precision():
+        yield
+
 
 # --- One made-up problem that every checker accepts ---
 

@@ -19,6 +19,7 @@ from chemcert import collision_total_check as total
 from chemcert import falloff
 from chemcert.collision_search import certify, witness
 from chemcert.collision_total import certify_bounded
+from chemcert.precision import own_precision
 from chemcert.source import say
 
 LOW = "1E17 -1E0 250E0"  # E in kelvins
@@ -30,6 +31,13 @@ FORMS = {"LOW": (), "TROE, 3 numbers": (.6, 100, 1000), "TROE, 4 numbers": (.6, 
          "SRI, B > 1": (5, 100, 1e4, 2, .1), "SRI, B near 0": (1e-6, 10, 20)}
 HIGH_CENTRE = "TROE/1 1E30 1E3 -500/"  # Fcent = 2.02 at 1000 K
 ONE_ATM = 1000 * 82.057366  # 1/[M] in cm3/mol at 1000 K and 1 atm, for the efficiency 1
+
+
+@pytest.fixture(autouse=True)
+def the_bits_of_the_checkers():
+    """The tests call parts of the checkers. Only the whole checkers set their precision."""
+    with own_precision():
+        yield
 
 
 def aux(name, numbers):
