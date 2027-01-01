@@ -140,7 +140,7 @@ the program under test. X_near and X_far lie exactly at the x_G of some vector, 
 
 ## What this does not cover
 
-- **What was given to both.** The wedges and the formulas for W, x_G, E and c_Q were definitions for the second program. An error in them is in both. So is an error in the two crystal settings.
+- **What was given to both.** The wedges and the formulas for W, x_G, E and c_Q were definitions for the second program. An error in them is in both. So is an error in the two crystal settings. For the wedges this is now excluded by other means: [`wedges.py`](../gaproute/wedges.py) certifies in exact arithmetic that they and their images fill the zone. The formula for W has no such certificate.
 - **The lemmas and Theorems A and B.** Both programs compute the same quantities; that these bound the energy is proved in the note and tested by reading only.
 - **The last lines of `check.check()`.** How B₀, q, R, δ, a and c_K are put together into the two ends was not compared, and the second program was not asked for it.
 - **Sizes of the certificates.** The inputs are small and random. An error that appears only with many plane waves or large integers would not show here.

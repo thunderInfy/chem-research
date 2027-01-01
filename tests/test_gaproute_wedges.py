@@ -96,18 +96,19 @@ def test_the_wedges_of_the_programs_fill_the_zone(name, order, shares):
 @BOTH
 def test_every_form_separates_and_no_translate_is_missing(name):
     cr = CRYSTALS[name]
+    assert all((24 * x).denominator == 1 for w in cr.wedges for k in corners(w, cr.top) for x in k)
     pairs = {(p.j, p.i, p.t, p.n): p for p in certify(name).pairs}
-    used = 0
+    used, scale = 0, 24                                  # every corner times 24 is an integer vector
     for (j, w), (i, v), t in product(enumerate(cr.wedges), enumerate(cr.wedges), GROUP[name]):
-        mine, theirs = corners(w, cr.top), image(corners(v, cr.top), t)
+        mine, theirs = ([tuple(int(scale * x) for x in k) for k in body] for body in (corners(w, cr.top), image(corners(v, cr.top), t)))
         for n in product(range(-3, 4), repeat=3):
             key = j, i, tuple(map(tuple, t)), n
-            other = moved(theirs, n)
+            other = [tuple(x + scale * s for x, s in zip(k, n)) for k in theirs]
             if key in pairs:
                 p, used = pairs[key], used + 1
                 assert any(p.form)
-                assert max(sum(f * x for f, x in zip(p.form, k)) for k in mine) <= p.bound
-                assert min(sum(f * x for f, x in zip(p.form, k)) for k in other) >= p.bound
+                assert max(sum(f * x for f, x in zip(p.form, k)) for k in mine) <= p.bound * scale
+                assert min(sum(f * x for f, x in zip(p.form, k)) for k in other) >= p.bound * scale
             elif key != (j, j, ONE, (0, 0, 0)):
                 assert any(max(a) <= min(b) or max(b) <= min(a) for a, b in zip(zip(*mine), zip(*other))), key
     assert used == len(pairs)
