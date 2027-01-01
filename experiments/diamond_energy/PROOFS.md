@@ -143,3 +143,59 @@ Values of `columns.operator_error`, in Ry:
 
 e enters three times: V_nl → P^hP^ᵀ changes the energy by at most 8e at each end (Proposition 3: 2ne with n = 4), and λ₅ falls by at most e, so β = β' − e − ν. The sign of h is not used in the
 energy step. In argon, where h is a matrix with a negative eigenvalue, the rule needs ‖h‖; here it does not.
+
+## 3. The join
+
+`join.py` runs the code of `../diamond_gap` and then `energy.py` on one trial file. The argument is section 8 of the argon proofs with n = 4, and it is written out here with what is
+different. Let w⁰_G = V_G + h_G s_G for 0 < |G|² ≤ nq u², w⁰_G = V_G beyond and w⁰₀ = 0, with V of both atoms and s the trial density. Let v be the potential of the
+energy half, v' that of the cells of the gap half, V_nl the exact projectors and P^hP^ᵀ the polynomial ones of section 2, all on the whole zone by section 1.
+
+### The class of potentials
+
+(W) is the set of all w with
+
+    w_−G = conj(w_G),   w₀ = 0,   |w_G − w⁰_G| ≤ 2⁻⁵⁶ for 0 < |G|² ≤ nq u²,   w_G = w⁰_G or w_G = 0 for each larger G.
+
+*(G)*, from the gap half: for **every** w in (W) and every k, λ₅(|G+k|² + w + V_nl(k)) ≥ β'. For v' this holds with β' + τ_gap in place of β', on the wedges by Lemma 7 and on their images by
+Lemma 1 (v' has the symmetry). Only then does Weyl's inequality take it to w, at the cost ‖w − v'‖ ≤ Σ|w_G − v'_G| ≤ τ_gap. So w itself need not have the symmetry.
+
+**v is in (W).** `join.member` tests it on the integers that the energy half used:
+
+| (W) asks | tested |
+|---|---|
+| w_−G = conj(w_G) | v is an array of integers, and v_−G = v_G |
+| w₀ = 0 | v has no coefficient at G = 0 |
+| \|w_G − w⁰_G\| ≤ 2⁻⁵⁶ up to nq | each of these vectors is there once; \|v_G − V_G − h_G s_G\| ≤ 2⁻⁵⁶ in balls at each star, V, h, s and the sign of D1 from the gap half |
+| 0 or w⁰_G beyond nq | v has no vector there |
+
+A second test does not use w⁰: Σ|v_G − v'_G| in integers is at most τ_gap. A third recomputes the sum of |v_G − w⁰_G| and of |V_G| for nq < |G|²/u² ≤ 2 nq. This is a part of ‖w⁰ − v‖ as the
+program bounds it, so the τ of the energy half must not be smaller. It catches a τ that lost its tail, and does not prove that the tail beyond 2 nq is right; that is Lemma D3.
+
+### The interval without a hypothesis
+
+**Claim.** If v is in (W), and β = β' − e − ν > 0, and the energy half ended with every test passed, E lies in the interval without an assumption about λ₅.
+
+*Proof.* (G) holds for w = v. P^hP^ᵀ differs from V_nl(k) by at most e at every k of the zone (section 1), so λ₅(H̃(k)) ≥ β' − e = ν + β for H̃ = |G+k|² + v + P^hP^ᵀ. That is the one
+premise of Propositions 1 and 3 that the energy half does not prove. ∎
+
+Charged, with n = 4: e once in β, for the operator; 8e at each end, for the energy; 8τ at each end for v in place of w⁰ in the energy, and not in β, since (G) holds for v itself. τ_gap is charged in the
+cells and nowhere in the energy.
+
+### The fourth level and the gap of the trial operator
+
+**Claim.** For every k, λ₄(H(k)) ≤ ν − μ/(1+ε) + e for w = v, and ≤ ν − μ/(1+ε) + e + τ for w = w⁰. With (G), λ₅ − λ₄ ≥ β' minus that number.
+
+*Proof.* M = Uᵀ(H̃ − ν)U ≤ −μ < 0 and ‖S − 1‖ ≤ ε < 1, so Y = US^{−1/2} has four orthonormal columns and YᵀH̃Y ≤ ν − μS⁻¹ ≤ ν − μ/(1+ε). By min-max λ₄(H̃) is not larger, and Weyl's inequality adds
+e, and τ for w⁰. ∎
+
+This is a statement about the operator of the **trial** density. This does not establish the gap at a self-consistent minimizer.
+
+### What the program compares, and what it cannot
+
+`compare` runs before the long part and again after it, on the objects that the two halves hold: the digest, nq, the representatives and the integers of the density and s_G at every vector; the lattice
+constant, Z, r_loc, C₁, C₂, h, R, the number of atoms, electrons and bands, also against numbers written in `join.py`; the two projector columns at k = W/2, exact in the gap half and the constant
+term of the Taylor polynomial in the energy half; and (W).
+
+`account` makes δ, B₀, the five terms and both ends again in fractions from the exact ends of the trace, |s|²_h, R, q, ε, μ, m̄, a, c_K, e and τ. It does **not** find a wrong value of one of
+these itself. A factor 2 for spin lost inside the trace is of this kind, and so is an error in the symmetry of the average density. Those are left to `energy.symmetry`, `mean_over_group` and the
+comparison with `direct.py`. An error in a formula that both halves take from one file (`diamond_model.py`) would be seen by `direct.py` only.

@@ -199,17 +199,18 @@ def integrate(data, nu, d, reach, extra=2, origin=(0, 0, 0)):
     return 8 * nu + 2 * total[0] - own / 2, total[1], total[2], most, distance(case, density)
 
 
-def scalars(data, wedge, t, operation=None):
-    """S and M with the exact projectors at the point t of a wedge, or at its image under an operation x -> x T + move of the crystal with the
-    frame moved by that operation. No sign rule: the phase is exp(i G T.move)."""
-    case = Case(data)
+def scalars(data, wedge, t, operation=None, origin=(0, 0, 0), d=None, reach=None):
+    """S and M = U* H U at the point t of a wedge, or at its image under an operation x -> x T + move of the crystal with the frame moved by that
+    operation. No sign rule: the phase is exp(-i G.move). d, reach: with the Taylor polynomial of the projectors, in the wedge only."""
+    case = Case(data, origin)
     k, y = place(wedge, t)[0], bands(case.c[wedge], t)
     psi, rows = case.u @ y, case.m
     if operation is not None:
+        assert d is None, "the polynomial is that of the wedge"
         turn, move = case.moves[operation]
         rows = np.rint(rows @ turn).astype(int)
         psi, k = psi * np.exp(-1j * UNIT * rows @ move)[:, None], k @ turn
-    return psi.conj().T @ psi, psi.conj().T @ dense(case, rows, k) @ psi
+    return psi.conj().T @ psi, psi.conj().T @ dense(case, rows, k, d, reach) @ psi
 
 
 def below(data, d, reach, points=3):
