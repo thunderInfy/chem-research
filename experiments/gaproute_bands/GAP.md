@@ -10,8 +10,8 @@ checker (`energy.py`, a separate program; `join.py` runs both). Energies in Ry, 
 
 This is the statement that `energy.py` alone assumes for argon and that `join.py` proves with the code of this check, and hypothesis (H1ν) of the [general note](../../notes/gap-route-general.md) when
 ν + β ≤ β'; the proof is Lemma 7 there. **Not proved by `gap.py`:** that λ₄ < β', where the lowest empty level is, that the crystal has a gap, and any
-energy. `join.py` also proves λ₄(H(k)) < β' for the same operator, from the trial functions of the energy checker, and so a gap of that operator
-([PROOFS.md, 8](PROOFS.md#8-the-join)). In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
+energy. `join.py` also proves λ₄(H(k)) < β', from the trial functions of the energy checker, and so a gap above the fourth level. It prints this for two potentials of the class (W):
+w = w⁰, the exact potential of the trial density, and w = v, the same one cut and rounded ([PROOFS.md, 8](PROOFS.md#8-the-join)). This does not establish the gap at a self-consistent minimizer. In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
 higher; that is no proof that the extrema are at Γ.
 
 | file | what |
@@ -182,7 +182,7 @@ the same integers and empty columns, sha256 `c901cedc5e40c6e403ae341ac1eb2ca6fa4
   Cholesky and eigenvalue routines are not trusted.
 - python-flint (Arb), and Python's integers and fractions.
 - The bounds of the next section. The second blind reading went through all 15 as they stand in the code; no formula was changed after it. The condition w_−G = conj(w_G)
-  in 7, which it asked for, and the other changes of text have been read by nobody but us.
+  in 7, which it asked for, and the other changes of text came after it. The two [readings of the join](README.md#who-has-read-the-join) had this file before them, but did not go through the 15 bounds again.
 - That the program was run as it is: a record is a report of a run, not a proof that can be checked without running it again. Its hash of the programs is that of the
   source files as they were on the disk when the run began, no evidence of the code that was executed.
 
@@ -324,7 +324,8 @@ matrices, the splitting into blocks, the inequality for the projectors outside t
 
 - No person outside the team has read any of this. The changes made after the second reading have been read by nobody but us.
 - The second reader could not run `gap.py`; the four runs are ours alone.
-- `join.py` runs this check and the energy checker on one file and compares what they used. A model of another family has [read it once](reading-join.md); the repairs after that have been read by nobody but us. It was run on the coarse and on the fine trial data, which have the same density.
+- `join.py` runs this check and the energy checker on one file and compares what they used. A model of another family has read it twice, [first](reading-join.md) and, after the repairs, [again](reading-join-2.md). The second reading had the repaired texts, programs
+  and tests and the record of the coarse run; it ran none of our programs. The record of the fine run, its texts, and [what was changed after the second reading](answer-join-2.md) have been read by nobody outside the team. `join.py` was run on the coarse and on the fine trial data, which have the same density.
 - Block, η and T were taken from the float study and not tuned. The search for a larger β' changed β' only.
 - `gap.py` does not prove that λ₄ < β'; `join.py` does.
 - The density of the energy checker for |G| ≤ 11 and other densities were not run with this version.

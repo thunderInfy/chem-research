@@ -1,7 +1,8 @@
 # Answer to the reading of the argon join
 
 One line for each finding of [reading-join.md](reading-join.md), with the numbers of its sections. We checked each finding against the code before acting on it. We disagree with none of
-them. Those left as they are say why. The reader has not seen these repairs.
+them. Those left as they are say why. When this was written the reader had not seen these repairs. Later they were read in a
+[second reading](reading-join-2.md), which asked for more changes: [answer-join-2.md](answer-join-2.md).
 
 "Seen" means: with the check taken out of the program, in memory, the named test fails. There were 24 such changes, and each was seen.
 `test_the_account_with_the_numbers_of_the_coarse_run` was not tried in this way itself. It needed the new record; it puts the same errors as `test_the_account`, which was tried, to the same function.
