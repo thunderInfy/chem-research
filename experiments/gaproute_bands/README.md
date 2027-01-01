@@ -115,27 +115,40 @@ At this degree e is 31 Ry, and the case is run with β' = 63 Ry only to get thro
 
 ### What the fine run will cost
 
-Measured with a trial file of the fine shape (r = 130, degrees 12-8-6) but on the waves of K = 19, in CPU seconds on this machine under load:
+Measured in CPU seconds on this machine under load, one thread, d = 9. The last column is the trial file of the fine run itself (K = 21, see "Trial files"); the
+column before it has the same shape on the waves of K = 19.
 
-| part | r = 80, 8-6-4 | r = 130, 12-8-6 | times in a run |
-|---|---|---|---|
-| Taylor table | 10 | 18 | 1 |
-| inner products with the Taylor coefficients | 150 | 202 | 1 |
-| the other inner products | 44 | 70 | 1 |
-| one slice of the Chebyshev grid | 7.9 | 17.6 | 3 × 35, fine 3 × 43 |
-| one slice of the Gauss grid | 14.6 | 29.0 | 3 × 28, fine 3 × 40 |
-| sum | 2260 | 6040 | |
+| part | r = 80, 8-6-4, K = 19 | r = 130, 12-8-6, K = 19 | r = 130, 12-8-6, K = 21 | times in a run |
+|---|---|---|---|---|
+| Taylor table | 10 | 18 | 12 | 1 |
+| inner products with the Taylor coefficients | 150 | 202 | 207 | 1 |
+| the other inner products | 44 | 70 | 81 | 1 |
+| one slice of the Chebyshev grid | 7.9 | 17.6 | 17.0 | 3 × 35, fine 3 × 43 |
+| one slice of the Gauss grid | 14.6 | 29.0 | 30.1 | 3 × 28, fine 3 × 40 |
+| sum | 2260 | 6040 | 6110 | |
 
-The sum for the coarse shape is 2260 s and the whole coarse run took 2357 s; the rest is the search for the top eigenvalue and the density. For K = 21 the inner
-products grow by about 39 597/29 363. So the estimate for the fine run is **1.8 CPU hours (say 1.7 to 2.3) and 3.4 GB measured at K = 19, about 4 GB at K = 21**.
-The float study had 2.9 h and 1.0 GB; the memory is larger because of the Taylor coefficients.
+One slice of each kind was timed, in the first wedge. The sum for the coarse shape is 2260 s and the whole coarse run took 2357 s; the rest is the search for the
+top eigenvalue and the density. So the estimate for the fine run is about 6200 s, **1.7 CPU hours (say 1.7 to 2.3, since the machine is shared)**. Running the gap
+check in the same process adds 2 to 3 minutes. Peak memory over these parts was **3.4 GB**; the search and the final density were not measured at this size, so allow
+4 GB. The float study had 2.9 h and 1.0 GB; the memory is larger because of the Taylor coefficients.
 
 The slices are independent of each other, but the Gauss slices of a wedge need all its Chebyshev slices. So the run can be split by wedge, at a cost of about 6
 minutes of inner products and 4 GB for each process, or 35 to 40 minutes for each wedge. The program has no option for one wedge yet. Without one, a run that
 is cut off continues from `--state`. It repeats the slice it was in, the inner products, the search over the angles and the transforms of a wedge that was not finished, and the final density.
 
-The width to be expected, from the floats R = 6.0e-10 and q ≈ 1e-10 of the float study and the m̄ and e proved here: 9.2e-9 + 0.8e-9 + 0.4e-9, about 1.04e-8 Ry.
-This is an estimate.
+**The width to be expected is 9.9e-9 Ry**, an estimate from floats. R and q below come from `frame.py R` on the density and columns of the fine file; δ comes from
+its top eigenvalue, with m̄ and e of the coarse run. The terms are 2R/(δ(1−ε)), 4m̄q/(1−ε), the density term 1.4e-11 and 4ne = 4.1e-10.
+
+| Gauss points per axis | R | q | width |
+|---|---|---|---|
+| 10 | 5.95e-10 | 1.07e-10 | 1.03e-8 |
+| 12 | 6.31e-10 | 1.41e-10 | 1.11e-8 |
+| 16 | 5.843e-10 | 0.771e-10 | 0.99e-8 |
+| 20 | 5.843e-10 | 0.773e-10 | 0.99e-8 |
+
+With 10 and 12 points the integrals are not converged; 16 and 20 agree to 0.01 % in R and 0.2 % in q. So the 6.0e-10 and 1e-10 of the float study (10 points) were 2 %
+and 38 % too high. The checker uses 40, 27 and 25 points, enough to be exact for these polynomials. What it may add is its bounds of μ, m̄ and ε, which it
+proves and which are a little worse than the floats: in the coarse run 1/δ and m̄ are both bounds of this kind. Nothing of the interval was computed.
 
 ### Trial files
 
@@ -149,6 +162,37 @@ so **the sha256 differ from those of the float study** (640ed37b… and fdf51706
 | `columns-ar-21-21-8-19-160-4.npz` | 9b1cbab5efc9759502f3a6bc7fb3a358d6c846d79e4b26b3cce40e446d848093 |
 | `ar-19-80-864.xz`, the file the interval is computed from | f940627a57450dce0c7d0d65557b9acdc06c03194c64c19e1b95d8a421940c3d |
 | the trial density in it, as printed by the checker: **the gap check must use this one** | 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8 |
+
+**The file of the fine run.** K = 21, 130 columns, degrees 12-8-6, computed with the committed programs (the trial data themselves are floats; the checker does not
+trust them). With an empty `scratch-argon/`:
+
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    uv run python -u experiments/argon_float/scf.py run ar 21 21 8
+    uv run python -u experiments/argon_float/frame.py columns ar-21-21-8 21 300 4
+    uv run python -u experiments/gaproute_bands/make_argon.py scratch-argon/ar-21-21-8.npz \
+        scratch-argon/columns-ar-21-21-8-21-300-4.npz scratch-argon/ar-21-130-1286.xz --columns 130 --degrees 12-8-6
+
+The first two also write to `../argon_float/results.json`; put that file back afterwards.
+
+| file | bytes | CPU s | sha256 |
+|---|---|---|---|
+| `ar-21-21-8.npz` | 1 264 763 | 236 | changes from run to run, because the run time is stored in it |
+| `columns-ar-21-21-8-21-300-4.npz` | 95 991 184 | 285 | 32e345b07472e84b42f04b73f5fc85ef998b2028bd4bf496adb0d8fd0bf3c9f3 |
+| `ar-21-130-1286.xz`, **the trial file** | 14 365 880 | 65 | c74d8c36f756eadfe622d8869307542b61831c9b42035edfbf8e38f5cb3d3d71 |
+| the trial density in it | | | 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8 |
+
+*Same bytes?* Yes with one thread: two runs of all three steps on this machine gave the same columns file and the same trial file. (Their first
+two steps called the functions of these programs with another scratch directory.) The number of threads matters. A run whose first step had the default two threads gave a density that differs by up to 1.3e-15 in
+a coefficient, and so another trial file (6bf3555a…) and another density digest (355a1979…). On another machine or BLAS the bytes may differ as well.
+
+*Same density?* **Yes, it is exactly the density of the coarse run**: the digest in the last row is the one in the table above. So the gap proved in
+`results/gap-m2-0.642345.json` holds for the fine run too. `gap.py --m 2 --beta 0.642345` was run again on the fine file: all 24 cells hold, with the same margins,
+the smallest 0.02004 Ry (cell 8).
+
+*Is the 8³ mesh good enough?* Yes. The density enters the width only through (a + 2c_K q)²/2. For the fine frame against this density that term is 1.4e-11 Ry
+(float, 8 Gauss points per axis), and 2c_K q is about 1e-9 against a ≈ 5.3e-6. That is 0.14 % of the expected width, and no finer mesh can gain more than that. The float
+study has 2.6e-12 Ry for the same term between the 8³ and the 10³ densities, and 7.7e-10 Ry between 6³ and 8³, where it would start to count. That the
+*energy* still moves by 3.8e-7 Ry from 8³ to 10³ does not matter here: that is the error of a sum over mesh points, and the checker integrates the trial state over the whole zone.
 
 ## What is computed
 
