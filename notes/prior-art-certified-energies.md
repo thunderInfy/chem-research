@@ -4,6 +4,8 @@
 for work that would break our claims, not for support. A: the energy per cell of a helium crystal ([rhf-local-psp.md](rhf-local-psp.md), [nband-zone.md](nband-zone.md)). B: the well depth of H₂
 ([h2-well-depth.md](h2-well-depth.md)). C: atoms and molecules with two electrons at fixed nuclei ([two-electron-helium.md](two-electron-helium.md), [h2-exact.md](h2-exact.md), [hehp-exact.md](hehp-exact.md)).
 
+*Added on 1 January 2027.* Where this note compares crystals, "ours" means the helium models. Since then we have an energy interval for a model of fcc argon, with eight valence electrons per cell and a published nonlocal pseudopotential, and a lower bound on the gap of its trial operator over the whole zone ([T11](theorems.md#11-fcc-argon-by-the-gap-route)). So three things listed below as theirs and not ours are no longer missing on our side: nonlocal projectors, eight electrons per cell, and a gap bound over the whole zone, ours for an operator made from a trial density and not for a self-consistent minimiser. xc in the local density approximation, proofs checked by a machine, several materials and positive temperature still are. We made no new search of the literature for argon and claim no priority.
+
 **Answer.**
 
 - **C, helium: our interval has been beaten, and it was before we computed ours.** Shelley, Yang and Tartakovsky (November 2026) prove −2.903724674 < E(He) < −2.903724372 Ha, about 120 times narrower than ours, by the same inequality with the same separator,

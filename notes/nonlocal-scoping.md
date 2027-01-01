@@ -1,5 +1,7 @@
 # Nonlocal pseudopotentials: the bounds survive, fcc argon is not affordable
 
+*What came later (1 January 2027):* this note is about the k-grid and the strip, and its no-go holds for that route. Another route, without either, has since given a proven interval for the same model of argon in 1.78 CPU h ([T11](theorems.md#11-fcc-argon-by-the-gap-route), [gap route](gap-route-general.md)). The text below is as it was before.
+
 **No-go for fcc argon.** The central estimate is **156 CPU h** (low 63, high 367) for a width of 1e-3 Ry per cell. The limit, fixed in
 [`PLAN.md`](../experiments/rhfnonlocal/PLAN.md) before any cost number, was 20.
 

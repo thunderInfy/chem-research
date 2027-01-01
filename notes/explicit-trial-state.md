@@ -244,7 +244,7 @@ second-order term, which joins S. The rest obeys
 
 and since 0 ≤ (1+Q)⁻¹ ≤ 1 it adds at most N b_4⟨|δ|⁴⟩ to (5). b_4 is a finite sum of products of |∂^j p| and entries of X, Y, bounded on C by interval arithmetic. The correctors use the full velocity, −(H − ε)⁻¹(1 − XX')(2D_j + ∂_jV_nl)X; with others the bound holds and is worse. So order 1 gives O(m⁻⁴) again; at order 0,
 with Y = 0, the odd term B_1 goes and b_2|δ|² with b_2 = ½ sup‖∂²B‖ is added. ∎ Not done: b_4 is not computed for any element, so whether it is small at a useful m is an **[estimate]** still to be made; Gaussians of width r_l ≈ 0.4 bohr have derivatives of order r_l^j, so nothing suggests trouble.
-*The interval* needs a lower bound too, and there the conditions of the nonlocal note stay (the joint slope, (3)' without the diamagnetic inequality). There the strip fixes the grid, m = 87 for argon in the central case. The explicit state removes alpha and B from the width, not A_f, so **it does not by itself make argon affordable**.
+*The interval* needs a lower bound too, and there the conditions of the nonlocal note stay (the joint slope, (3)' without the diamagnetic inequality). There the strip fixes the grid, m = 87 for argon in the central case. The explicit state removes alpha and B from the width, not A_f, so **it does not by itself make argon affordable**. (Later, argon was done by the [gap route](gap-route-general.md), which has no k-grid: [T11](theorems.md#11-fcc-argon-by-the-gap-route).)
 
 ### LDA: upper bound [proven] under two explicit conditions, no lower bound
 

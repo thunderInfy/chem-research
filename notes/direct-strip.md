@@ -3,6 +3,7 @@
 **The bound holds, after corrections, and real shifts are included.** Under (3)' and (7N) at each grid point the proof is complete for local potentials. With projectors it needs constants that are only sampled so far.
 **Go for hcp helium: 3.9 CPU h instead of 21.9. No-go for fcc argon: 40 CPU h instead of 156,** twice the limit of 20 for a width of 1e-3 Ry per cell. Every strip and cost is a float estimate; no full run was made.
 A second reading led to three corrections: C is bounded, the energy needs one mu for all k, and tabulated constants are rounded to the safe side. No grid and no cost moved.
+*What came later (1 January 2027):* hcp helium was run with this bound ([the result](nband-zone.md#11-the-energy-of-hcp-helium)). The no-go for argon holds for the k-grid route; the [gap route](gap-route-general.md), which needs no strip, has since given a proven interval for the argon model ([T11](theorems.md#11-fcc-argon-by-the-gap-route)).
 
 | crystal | strip, h = 0: old → new | strip at the grid used | grid: old → new | orbits | CPU h, central: old → new | low, high (new) |
 |---|---|---|---|---|---|---|

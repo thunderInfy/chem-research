@@ -1,7 +1,8 @@
 # Which crystal with more than one band is affordable for a certified energy?
 
 *What came later:* measured times put hcp helium at the limit, about 22 CPU h ([one k-point](hcp-helium-kpoint.md)). A cheaper bound on the k-grid error brought the
-estimate to about 4 ([direct strip](direct-strip.md)). It has now been run, in 4.4 CPU h ([the result](nband-zone.md#11-the-energy-of-hcp-helium)). The text below is as it was before.
+estimate to about 4 ([direct strip](direct-strip.md)). It has now been run, in 4.4 CPU h ([the result](nband-zone.md#11-the-energy-of-hcp-helium)).
+The [gap route](gap-route-general.md), which allows nonlocal projectors, has since been run for a model of argon ([T11](theorems.md#11-fcc-argon-by-the-gap-route)); no hydrogen crystal has been run with it. The text below is as it was before.
 
 **hcp helium is a go, no hydrogen crystal is.** The limit, fixed in [`PLAN.md`](../experiments/rhfscreen/PLAN.md) before any number: a width of 1e-3 Ry per cell for at
 most 20 CPU h, k-grid error included, central estimate.

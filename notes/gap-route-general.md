@@ -2,7 +2,7 @@
 
 *Status: the propositions and lemmas are paper proofs. They were read a second time by one of us and by a model of another family; both had these proofs in hand, so neither reading is an independent derivation. The points they raised are corrected here. Lemma 7 was added after that. A model of another family then read it, with Lemma 6', without help from us ([reading](../experiments/gaproute_general/reading.md)). It found the proof of Lemma 7 sound, some hypotheses missing and two sentences about C₂ wrong. These are corrected here; the corrected text has not been read again. The numbers for the crystals of section 4 are computed in floats or estimated, and none is a bound. For argon, C₂ and e are proved in [`gap-route-projectors.md`](gap-route-projectors.md).*
 
-**Answer.** More bands cost nothing in the proof. A nonlocal potential needs two repairs and two bounds, e and C₂ (section 3). For fcc argon both are proved in [`gap-route-projectors.md`](gap-route-projectors.md); for other crystals they are not. The route would reach fcc argon at an estimated 5 CPU h. It stops at crystals with no indirect gap in this model, silicon for one.
+**Answer.** More bands cost nothing in the proof. A nonlocal potential needs two repairs and two bounds, e and C₂ (section 3). For fcc argon both are proved in [`gap-route-projectors.md`](gap-route-projectors.md); for other crystals they are not. When this was written, fcc argon was estimated at 5 CPU h. Since then it has been done, for the model of section 4: an interval of width at most 9.934e-9 Ry per cell in 1.78 CPU h, and a gap of at least 0.1304288 Ry for the operator of the trial density, not for a self-consistent minimiser ([T11](theorems.md#11-fcc-argon-by-the-gap-route), [`gaproute_bands`](../experiments/gaproute_bands/README.md)). The route stops at crystals with no indirect gap in this model, silicon for one.
 
 | extension | what holds | what breaks | repair | cost |
 |---|---|---|---|---|
@@ -151,6 +151,8 @@ For comparison, our older route was estimated at 40 CPU h for argon at a width o
 1. On paper: a bound of C₂ over a whole cell and of e over the wedge. Done for argon in [`gap-route-projectors.md`](gap-route-projectors.md), and neither stands against going on.
 2. The checker: ν, n separate from the number of atoms, and Lemma 7. Test: it must give the hcp interval again.
 3. The coarse argon run, then the fine one.
+
+*Done since (added on 1 January 2027).* The coarse run took 0.74 CPU h for a width of at most 1.413e-6 Ry (1.4 µRy). The fine one took 1.78 CPU h and 3.46 GiB for a width of at most 9.934e-9 Ry (0.0099 µRy): less time and more memory than estimated. Nobody outside the team has read the fine run. The recommendation above is as it was before ([`gaproute_bands`](../experiments/gaproute_bands/README.md)).
 
 Diamond second: the smaller basis does not help, as it needs higher degrees. H2 at half volume is the cheapest, but it is not an observed crystal; it is worth a run only as a test of ν and n in step 2. LiH is the local crystal to do if one without projectors is wanted, once its degrees have been measured and not extrapolated.
 
