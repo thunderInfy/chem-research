@@ -4,6 +4,7 @@ One line for each finding of [reading-join.md](reading-join.md), with the number
 them. Those left as they are say why. The reader has not seen these repairs.
 
 "Seen" means: with the check taken out of the program, in memory, the named test fails. There were 24 such changes, and each was seen.
+`test_the_account_with_the_numbers_of_the_coarse_run` was not tried in this way itself. It needed the new record; it puts the same errors as `test_the_account`, which was tried, to the same function.
 
 ## Findings without an error (1, 2, 4, 5.1, 5.2, 5.5, 5.7)
 
