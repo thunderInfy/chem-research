@@ -88,7 +88,8 @@ def test_the_file_is_the_one_we_received():
     assert hashlib.sha256(RESULT.read_bytes()).hexdigest() == SHA256
 
 
-@pytest.mark.parametrize("name", ["result", "family_reading", "jacobian_theorems_reading"])
+@pytest.mark.parametrize("name", ["result", "family_reading", "jacobian_theorems_reading", "repaired_theorems_reading",
+                                  "theorems_with_certificate_reading"])
 def test_the_answers_are_unchanged(name):
     """The README of the folder prints the SHA-256 of each answer."""
     digest = hashlib.sha256((RESULT.parent / f"{name}.json").read_bytes()).hexdigest()

@@ -529,7 +529,7 @@ Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt
 
     The programs accept a negative heat capacity: `inverse` takes either sign. For the solution it cannot be negative. H(t) = SUM cv_k(T(t)) c_k(t) is continuous, because each species has one NASA polynomial for the whole run. It is not 0 as long as x(t) stays in the tube, and it is positive at t = 0: [theorems-kinetics.md](theorems-kinetics.md) prints lower bounds for the three initial states (K4), from exact fractions. So it is positive on [0, b]. At other points of the tube its sign is not claimed.
 
-    A failure raises an error or gives an infinite ball, and both reject. All powers of concentrations are positive integers, so no root occurs.
+    A failure raises an error or gives an infinite ball, and both reject. All powers of concentrations are positive integers, so no root of a concentration occurs. The exponent n of T may be any real number: T^n = exp(n ln T) is analytic for T > 0.
 
 ## 2.4 Precision and rounding
 

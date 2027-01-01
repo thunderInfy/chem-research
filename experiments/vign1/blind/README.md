@@ -97,6 +97,42 @@ Its copy of the text had other section numbers: what it calls 1.8 is section 1.9
 
 **In the file.** `verdicts`: "correct" for Lemmas 1, 2 and 3, "unclear" for K4 and K5. For K4 it writes that the mathematical implication checks out and that it cannot establish the numerical premise from these files. For K5 it writes that the argument works, conditional on the four certificate checks and the model data. `findings`: 9, of which four are false statements, three places where a program differs from the text, and two wording. `cases_tried`: what it went through and computed, with small made-up systems. `not_checked`: what it left out.
 
-**What came of it.** We checked each finding and found all 9 right. No program, no certificate and no interval changed. The text is repaired in the three notes, one test is sharper and two are new. One of them, `tests/test_declared_ranges.py`, checks what no program checks: the temperature range of a species that the programs drop. The answer to each finding is in `notes/theorems-kinetics.md`, "Fourth reading". The reader has not seen the repairs, and nobody else outside the team has read them. "Unclear" stands as its verdict on K4 and K5.
+**What came of it.** We checked each finding and found all 9 right. No program, no certificate and no interval changed. The text is repaired in the three notes, one test is sharper and two are new. One of them, `tests/test_declared_ranges.py`, checks what no program checks: the temperature range of a species that the programs drop. The answer to each finding is in `notes/theorems-kinetics.md`, "Fourth reading". This reader has not seen the repairs, so "unclear" stands as its verdict on K4 and K5. The reader of the next section had the repaired text.
 
 **What it is not.** It verified no certificate, no record and no input file, and it did not run our checkers or tests. It is by the same model as the readings above, so it is not independent of them in that sense. A language model's reading is not a proof check by a person.
+
+# A reading of the ignition theorems with certificates
+
+`theorems_with_certificate_reading.json` is the report of a language model that read the ignition part of `notes/theorems-kinetics.md` after the repairs of the reading above, and ran our checkers on hydrogen. It is unchanged. It is not a blind recomputation: the reader had our text and our code in front of it. The line numbers in it are those of the version that it read.
+
+    sha256  899606b81448332a529d508da6cbeb06c631904a39e2538043dd37406e0c0a1c
+
+**The task.** Do the proofs of Lemmas 1 to 3 and of the theorems K4 and K5 again, step by step. For each inequality that the note leaves to a program, say whether the program tests it, for all pieces and variables. Run both checkers and compare the intervals, the assumptions and the hashes with the note. Alter certificates and input files, and try to make the checkers accept something false. Try to build a counterexample to each lemma. Say whether a gap is missing, or is called closed and is open. K1 to K3 were not part of it.
+
+**What it saw.** 24 files, from commit d44db0b where they are in the repository:
+
+- `notes/theorems-kinetics.md`, `notes/ignition-model.md`, `notes/ignition-family.md`. From the first we had cut the sections "Second reading", "Third reading" and "Fourth reading", the links to them, the paragraph on earlier readings, and the phrases in G13 to G15 on who found them;
+- `reactor.py`, `check.py`, `check_frame.py`, `check_family.py` and `family.py` of `experiments/vign1`;
+- `__init__.py`, `source.py`, `check.py`, `balance_check.py`, `mechanism.py`, `outward.py` and `reader.py` of `src/chemcert`;
+- `tests/test_jacobian_identity.py`, `tests/test_start_in_domain.py`, `tests/test_declared_ranges.py`;
+- the certificate `hydrogen-1100K.json` (K4a) and the log `hydrogen-family-4e-6.log` (K5d);
+- four files that are not in this repository: the certificate `h2-family-4e-6.json` (K5d), the two hydrogen input files, and an archive with NumPy and python-flint.
+
+`theorems_with_certificate_reading.json.clean.json` lists all of them with their SHA-256. The two hydrogen input files have no stated licence, so we do not publish them, and the manifest has only their hashes. The certificates of the family are not in the repository either (gap G6 of the note), and the archive holds only public libraries.
+
+**Not fully blind.** The task said that the note had been read and repaired. The text itself still named earlier findings, for example in G13. We asked the reader to check the repairs and not to trust them.
+
+**What it did not see.** The methane input files and certificates, the certificates and logs of K5a to K5c, the other tests, and this repository. Web search was off. The log of its 63 tool calls names no path outside its work folder and the private `/tmp` of its sandbox, and shows no use of the network. This was judged from the log. The machine itself was not cut off from the network.
+
+| | |
+|---|---|
+| Engine | Codex CLI, `codex-cli 0.177.3` |
+| Model | `gpt-6.3-astra` |
+| Reasoning effort | high |
+| Finished | 2027-01-01, 00:24 UTC |
+
+**In the file.** `verdicts`: "correct" for Lemmas 1, 2 and 3, for K4a and for K5; "unclear" for K4 as a whole, because K4 also states the two methane cases. The verdicts on K4a and K5 accept the stated assumptions on the arithmetic and the runtime. `runs`: 33 runs. Our two certificates are VERIFIED. For K5a to K5c it built certificates of its own for the same δ; the unchanged checker accepted them, with intervals inside the printed ones. They were not kept. `findings`: 3, of which two are places where a program differs from the text and one is wording. `cases_tried`: 28. `not_checked`: K4b and K4c, the original certificates and logs of K5a to K5c, the full test suite, the libraries and the hardware.
+
+**What came of it.** We checked each finding and found all 3 right. For the second we repeated the arithmetic, not the runs of the checkers. No program, no certificate and no interval changed. Two findings show what VERIFIED alone does not say: the temperature range of a dropped species, and the sign of the heat capacity at the start. For our cases `tests/test_declared_ranges.py` and `tests/test_start_in_domain.py` check both. That the programs should do it themselves is open. The answer to each finding is in `notes/theorems-kinetics.md`, "Fifth reading". Only we have read the changes made after it.
+
+**What it is not.** It says nothing on the methane numbers. It is by the same model as the readings above, so it is not independent of them in that sense. A language model's reading is not a proof check by a person.
