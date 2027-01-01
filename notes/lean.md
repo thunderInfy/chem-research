@@ -216,10 +216,10 @@ so V₊ = Σ_c p_cp_cᵀ and V₋ = Σ_d m_dm_dᵀ. This contains PhPᵀ for a r
 | `exists_form_ge_nonlocal` | Same hypotheses, T with n columns. At every k of the cell, every space of f ∈ 𝒟 of dimension > n contains f ≠ 0 with form ≥ β′\|f\|² | 84, 99 | that this is λ_{n+1}(H(k)) ≥ β′: min-max |
 | `no_common_subspace` | Free waves on ℤ, 0 < a < ½, L = a², β′ = 1 + 2a: at k = ±a the form is ≥ (β′ + L)\|f\|² on a space of codimension 2, another one at each end, and at k = 0 it is < β′\|f\|² for f ≠ 0 on a space of dimension 3 | 104 | that so λ₃(0) < β′: min-max |
 
-**An instance with V_nl ≠ 0 that depends on k** (`nonlocal_example`): Λ = ℤ, v, J = {0}, I = {±1}, T and the cell ±1/4 as in `elimination_example`, one column of each sign: p(k) = ¼ at 0 and k/4 at 2, m(k) = ¼ at 1 and k/4 at −2. So both join P to Q. ⟨f,V_nl(k)f⟩ = (\|f₀ + kf₂\|² − \|f₁ + kf₋₂\|²)/16 has second derivative at most \|f\|²/8 = C₂\|f\|², with equality for f = e₂, which satisfies the condition f₀ = 0. With L = 1/16 and β′ = 47/256, α = 1/4; η = ½, ζ = 1, ρ± = 1/16, r = 3/16, X_Q = 3, b = 1/8, c = 39/16, a = 1/16, X = 0. At both vertices A = diag(1/8, 1/4) − 1/624 > a and W = 7/32. All of this is proved in Lean, also that the form of V_nl for f = e₂ is not zero at a vertex and has another value at k = 0.
+**An instance with V_nl ≠ 0 that depends on k** (`nonlocal_example`): Λ = ℤ, v, J = {0}, I = {±1}, T and the cell ±1/4 as in `elimination_example`, one column of each sign: p(k) = ¼ at 0 and k/4 at 2, m(k) = ¼ at 1 and k/4 at −2. So both join P to Q. ⟨f,V_nl(k)f⟩ = (\|f₀ + kf₂\|² − \|f₁ + kf₋₂\|²)/16 has second derivative at most \|f\|²/8 = C₂\|f\|², with equality for f = e₂, which satisfies the condition f₀ = 0. With L = 1/16 and β′ = 47/256, α = 1/4; η = ½, ζ = 1, ρ± = 1/16, r = 3/16, X_Q = 3, b = 1/8, c = 39/16, a = 1/16, X = 0. At both vertices A = diag(1/8, 1/4) − 1/624 > a and W = 7/32. Lean proves that all hypotheses hold with these numbers, and that the form of V_nl for f = e₂ is not zero at a vertex and has another value at k = 0.
 
 **Where Lean and the note differ.**
-- In the note b ≥ ‖v_QQ‖. In `CellData` b bounds the form of v from both sides by b\|w\|² on finite sets in Q, which is the same for a symmetric v. Σ\|v_G\| ≤ b is enough (`CellData.of_sum_le`), and that is what the program uses. v is summable in Lean, bounded in the note.
+- In the note b ≥ ‖v_QQ‖. `CellData` asks for less: the form of v is ≥ −b\|w\|² for w on finite sets in Q. Σ\|v_G\| ≤ b is enough (`CellData.of_sum_le`), and that is what the program uses. v is summable in Lean, bounded in the note.
 - x_G ≤ \|G+k_i\|² is asked for G outside J and for each vertex with the same x; A and the block of Q are all that use it.
 - ρ± are any bounds of V± on Q, and c is *equal* to X_Q − b − α − r with r from them. So larger ρ± are allowed, and a smaller c is not, except through a larger ρ±, b or a smaller X_Q.
 - V₊ and V₋ are any sums of squares. They need not be the positive and negative part of V_nl; the proof in the note does not need that either.
@@ -250,14 +250,14 @@ An error in any of these would not show in Lean.
 
 ## What it took
 
-Measured on 1 January 2027 on the same shared machine, load 11 to 17, with our build directory deleted and Mathlib's files in place:
+Measured on 1 January 2027 on the same shared machine, load 5 to 11, with Lemmas 6′ and 7 included, with our build directory deleted and Mathlib's files in place:
 
 | | |
 |---|---|
-| `lake build --wfail`, both folders | 6 min 8 s; 5 min 25 s of processor time |
-| slowest file of `GapRoute` | `PlaneWave`, 110 s, with other files building beside it |
-| `CheckAxioms.lean` | 32 s; 313 theorems in `H2Depth` and 104 in `GapRoute` looked at, helper lemmas included |
-| lines in `GapRoute` | 1201 with the instances, comments and the list of names |
+| `lake build --wfail`, both folders | 4 min 19 s; 7 min 5 s of processor time |
+| slowest file of `GapRoute` | `PlaneWave`, 69 s, with other files building beside it |
+| `CheckAxioms.lean` | 17 s; 313 theorems in `H2Depth` and 191 in `GapRoute` looked at, helper lemmas included |
+| lines in `GapRoute` | 1963 with the instances, comments and the list of names |
 | disk, `lean/.lake` | 3.9 GB, nearly all Mathlib |
 
 The axiom check was also run with a file in `GapRoute` that nothing imports, and refused it by name.
