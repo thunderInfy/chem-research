@@ -135,8 +135,8 @@ We ran the files of `tests/` one by one at the starting values and at 512 bits w
 - `test_explicit_bound.py`: 5 of 14 tests fail at 53 bits, all pass at 512. Its own helper `averages` forms products before `explicit/bound.py`
   sets the precision. `explicit/check.py` sets it before it forms them, so the test is at fault. Not repaired yet.
 - `test_gaproute.py`: 11 of 75 tests failed at 53 bits, because they call parts of `gaproute/core.py`, which sets 128 bits only at import. `check.check` sets
-  them at every call, so the test was at fault. It now sets 128 bits itself. Seven of the 11 pass
-  now. The other four (`test_residual_against_a_direct_product` and `test_gap`, for fcc and hcp) had not finished when we stopped.
+  them at every call, so the test was at fault. It now sets 128 bits itself. All 75 pass
+  now at the starting values. At 512 bits the file was not run.
 
 Three more test files relied on what an import had left, and now set their precision themselves: `test_certificates.py`, `test_field_table.py` and
 `test_collision_falloff.py`.
