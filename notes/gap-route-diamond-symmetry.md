@@ -2,7 +2,8 @@
 
 Status: paper arguments, written for `experiments/diamond_gap/`. The identities of sections 1 and 2 are also **tested** in exact integers
 (`tests/test_diamond_gap.py`): all 48 operations, all reciprocal vectors with |m|² ≤ 300. The general frame is [gap-route-general.md](gap-route-general.md), section 3;
-the projector bounds are in [gap-route-projectors-diamond.md](gap-route-projectors-diamond.md).
+the projector bounds are in [gap-route-projectors-diamond.md](gap-route-projectors-diamond.md). A model of another family has read this note in a clean room and found
+Lemmas D1 to D3 sound and four sentences too strong ([the reading and what was done](../experiments/diamond_gap/README.md#the-reading-and-what-was-done)); they are corrected here.
 
 Setting. fcc lattice, constant a, u = 2π/a. Reciprocal vectors are G = um with m an integer triple whose three components have the same parity.
 The origin is the middle of a bond; the atoms are at ±r₁, r₁ = (1,1,1)a/8. So
@@ -40,7 +41,8 @@ because χ_T is a character with values ±1. For the nonlocal part, the two colu
 themselves times χ_T(G) and the signs 1 and δ(T), by Lemma D1; the sign of a column cancels in V_nl, as h is a multiple of the identity on the two. ∎
 So it is the **same χ for the rows of the projectors, for v, and for the density**. The local part of two equal atoms is a function of |G| times 2c(m) and fulfils (S) by Lemma D1. The Hartree part is a
 function of |G| times the density coefficient s_m. So (S) holds for v if it holds for s. It is a condition on the trial density, and the reader makes it true by construction (section 3).
-For the inversion χ = 1, so (S) contains v_{−m} = v_m; v is real, and H(k) is a real symmetric matrix.
+For the inversion χ = 1, so (S) contains v_{−m} = v_m. (S) does not make v real: with v also i·v fulfils it. Here the coefficients v_m are real by construction, since
+the integers of the file and the factors of the local and the Hartree part are. Real and even together make H(k) a real symmetric matrix.
 
 ## 2. Stars, and which of them must vanish
 
@@ -64,8 +66,9 @@ The representative of a star is its member with m₁ ≥ m₂ ≥ m₃ ≥ 0. A 
 
 > s_m = ε(m) s_rep,   ε(m) = (−1)^{(Σ_{i∈E}|m_i|)/2},   E = {i: m_i < 0} if that set has an even number of elements, otherwise its complement.
 
-This is (S): m arises from the representative by a permutation, which has χ = 1, and then by the changes of sign at the negative components. On a killed star ε depends on the choice of T, and
-the integer has to be 0. So every integer vector that is 0 on the killed stars gives exactly one v with (S).
+This is (S): m arises from the representative by a permutation, which has χ = 1, and then by the changes of sign at the negative components. ε(m) is a fixed number for every m, by this formula.
+On a killed star the sign χ_T of an operation T that takes the representative to m is not fixed by m: two such T can have opposite signs. There the integer has to be 0. So an integer vector that is 0 on the killed stars
+gives one set of coefficients s with (S), and from it, with the model, the cutoff, v₀ = 0 and the rounding fixed, the program makes one v. (S) alone does not single out a v.
 
 ## 4. The two columns and the norm of what is left out
 
@@ -75,8 +78,8 @@ V_nl(k) = h(CCᵀ + SSᵀ), with the same C₂ as for the columns of the atoms (
 
 **The Gram matrix over all rows.** Write the Gram matrix of z₊, z₋ over all G as 1 + X. By Lemma 1' of the projector note |X₁₁|, |X₂₂| ≤ s₁ (an atom and its own images) and
 |X₁₂| ≤ s₂ (the two atoms), for every k. In the columns C, S the diagonal entries of X become (X₁₁ + X₂₂)/2 ± Re X₁₂, and the other one has modulus at most |X₁₁ − X₂₂|/2 + |Im X₁₂|.
-So each entry of the Gram matrix of C, S is that of the identity up to s₁ + s₂. With R the finite rows kept, ‖(V₊)_QQ‖ is the largest eigenvalue of h(Gram − RᵀR), a 2 × 2 matrix in balls.
-Nothing is left out. This is the argument of the argon check; the new part is the change of columns.
+So each entry of the Gram matrix of C, S is that of the identity up to s₁ + s₂. With R the finite rows kept, ‖(V₊)_QQ‖ is the largest eigenvalue of h(Gram − RᵀR) with the true Gram matrix. The program
+has a 2 × 2 matrix of balls that contains this one, and returns a level above its largest eigenvalue. No row is left out. This is the argument of the argon check; the new part is the change of columns.
 
 ## 5. The tail of the local part, with C2
 

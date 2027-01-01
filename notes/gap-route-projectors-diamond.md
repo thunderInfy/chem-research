@@ -53,11 +53,11 @@ For one atom without images λ_max is h₀r₀² = 1.766537770164…, from the t
 
 μ(m, T) ≥ (1+C₂/2)L, for which μ(m, T) ≥ 0.7672/m² Ry is enough.
 
-So the common test has to beat 0.1918 Ry with 18 points, 0.0853 Ry with 40 and 0.0480 Ry with 75.
+So it is enough that the common test gives μ ≥ 0.1918 Ry with 18 points, 0.0853 Ry with 40 or 0.0480 Ry with 75. These numbers are rounded up, and a little less can do: the loss at m = 4 is about 0.047944 Ry.
 
 *Level n+1 at each mesh point separately is not enough,* since the n directions left out may differ from vertex to vertex. The general note has an example with free waves (after Lemma 7). The reading has one with the kinetic term, the V_nl of this note, n = 4, m = 1 and an artificial v, diagonal in G: level 5 is above 43.4 Ry at all six mesh points and below 1 Ry at k = (¼, 0, 0)u. A test repeats it in floats. The separate levels give a necessary condition only: on a subspace of codimension at most n the form has values at or below level n+1, so μ is at most the smallest λ_{n+1}(H(k_i)) − β'.
 
-The gap of the general note, about 0.184 to 0.192 Ry (float), does not decide the mesh. It does not exclude 18 points, because level 5 may be higher at the mesh points than at its lowest k. It does not show that 40 points are enough, because the common test may give less than the separate levels, and β' takes its part of the gap. We have not made the common test for diamond with these bounds.
+The gap of the general note, about 0.184 to 0.192 Ry (float), does not decide the mesh. It does not exclude 18 points, because level 5 may be higher at the mesh points than at its lowest k. It does not show that 40 points are enough, because the common test may give less than the separate levels, and β' takes its part of the gap. The common test with these bounds was made later, for one fixed density and m = 4: [`diamond_gap`](../experiments/diamond_gap/README.md).
 
 ## 3. The Taylor polynomials
 
