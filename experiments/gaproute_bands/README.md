@@ -163,6 +163,14 @@ With 10 and 12 points the integrals are not converged; 16 and 20 agree to 0.01 %
 and 38 % too high. The checker uses 40, 27 and 25 points, enough to be exact for these polynomials. What it may add is its bounds of μ, m̄ and ε, which it
 proves and which are a little worse than the floats: in the coarse run 1/δ and m̄ are both bounds of this kind. Nothing of the interval was computed.
 
+**State of the fine run.** It was started on 2027-01-01 at 04:14 UTC from an empty state directory, and **there is no result yet**. The command, with one thread as under "Trial files":
+
+    uv run python -u experiments/gaproute_bands/join.py TRIAL/ar-21-130-1286.xz --beta 0.642345 --nu 0.576 --m 2 \
+        --degree 9 --reach 28 --state scratch-argon/state-fine --record OUT.json
+
+To finish: if the last line of the log is `PROVED` and the list `parts_read_from_state` of the record is empty, the record goes to `results/ar-fine-join.json`, with a test like `test_the_record`, and its
+interval has to lie inside the coarse one. A run that was cut off and continued from its state directory is no record for us; start again with an empty one.
+
 ### Trial files
 
 They are not in git; `scratch-argon/` is ignored. The density and the columns were computed again with the committed programs of `../argon_float/`, and are not copies
