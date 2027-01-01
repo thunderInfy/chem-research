@@ -91,6 +91,7 @@ slow for the tests. The full numbers are from the run above.
 
 - **The definition.** Both programs start from the same text, with the same constants and the same two crystal settings. An error there is in both.
 - **What `check.py` does with the numbers** after they are computed: the products v∗𝒰, the Gram matrices, the density, the gap, the interval.
+  All but the last are compared on small inputs in [`experiments/gaproute_steps`](../gaproute_steps/README.md).
 - **The bound beyond |G| about 56 as a proof.** We compare two bounds with a longer sum; the argument for the vectors beyond is in
   [the note](../../notes/gap-route.md#6-what-is-evaluated-and-where-rounding-enters), and only reading tests it.
 - **Other cutoffs.** The table holds for the two certificates in the repo.

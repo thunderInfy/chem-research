@@ -87,7 +87,10 @@ an error of the program too, which no certificate can show. The tests compare th
 convolutions, the Gram matrices and the tail with other code, on small inputs. For the potential, the Coulomb factor and the tail there is
 also a comparison at every reciprocal vector of the full certificates, with a program written from definition (C) without our code
 ([`experiments/gaproute_operator`](../gaproute_operator/README.md)): they agree. It does not cover an error in (C) or in the two crystal
-settings, which both programs share, nor what `check.py` does with the numbers. What remains is reading.
+settings, which both programs share. What `check.py` does after that, from the integrals to W(k) and the loss of the mesh, was compared with
+another such program on three small random inputs per crystal ([`experiments/gaproute_steps`](../gaproute_steps/README.md)): they agree too.
+The wedges and the formula of W were given to that program, and the step from B₀, q, R, δ, a and c_K to the two ends was not compared. What
+remains is reading.
 
 ## What is still trusted
 
@@ -170,7 +173,8 @@ the small ones and the notes, and could run them. Its report is `attack2.md`. It
 
 It did not compute the ground energies, and did not check the infinite-dimensional proofs, the tiling of the zone, the tail of the potential,
 the ion energies or d. It did not audit NumPy, BLAS or FLINT, and did not run the tests of this repository. The potential at the other
-vectors, and the tail, were compared later with another program ([`experiments/gaproute_operator`](../gaproute_operator/README.md)).
+vectors, and the tail, were compared later with another program ([`experiments/gaproute_operator`](../gaproute_operator/README.md)), and the
+steps after the operator with a third ([`experiments/gaproute_steps`](../gaproute_steps/README.md)).
 
 | finding | what was done |
 |---|---|
