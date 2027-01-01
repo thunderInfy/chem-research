@@ -23,7 +23,7 @@ Ours: Lemma 6 in [gap-route.md](gap-route.md) section 5; Lemmas 6' and 7 in [gap
 | Step of ours | In the paper | Verdict |
 |---|---|---|
 | Cells cover the zone; a finite test gives the bound at every k | S5, p. 13: cubes over half the cell | same idea |
-| One k-independent subspace of codimension ≤ n per cell, then min-max (6, 6', 7) | p. 14: orthogonal complement of the n lowest eigenvectors at the centre | special case: ours is {T\*f_J = 0} with any T of n columns |
+| One k-independent subspace of codimension ≤ n per cell, then min-max (6, 6', 7) | p. 14: orthogonal complement of the n lowest eigenvectors at the centre | special case, if J is the whole finite set: ours is {T\*f_J = 0} with any T of n columns |
 | Two-block elimination (6, 7) | p. 14: "a Schur complement with Courant–Fischer" | same tool, scalar form: coupling and upper block enter by norms. Ours keeps W(k) as a matrix, with a free X and residual ‖B−AX‖²/a |
 | Concavity in k, so vertices suffice (6, 6', 7) | p. 14: smallest eigenvalue of the affine block is concave, extremes at the 8 corners | same argument, there for a p × p block, here for all of J |
 | \|k\|² taken out exactly, loss Σt_i\|k_i−k\|² (6, "Points to all k") | p. 14: second-order part is between 0 and L²\|δ\|²; dropped below, bounded above | different treatment, same role |
@@ -41,7 +41,7 @@ These are ideas. None is worked out for our operator. **[inference]**
 2. **A speed limit.** Square roots of eigenvalues are L-Lipschitz in k (p. 13). For a local potential v ≥ −b we get the same in the infinite basis: √(λ_j(k)+b) is 1-Lipschitz, because ⟨u,(H(k)+b)u⟩ = ‖((k+G)u, √(v+b)u)‖² and only the first part moves, by |δ|‖u‖. This is a cheap independent cross-check, but coarse: alone it needs cubes of side 0.0025 in the paper, where the second-order test passes with 0.01 (p. 13). Projectors need an extra term.
 3. **Both band edges from one test**, and **splitting only the cubes that fail**. Both matter for narrow gaps or where no good trial frame is at hand.
 
-Their treatment of the square would not sharpen ours. Dropping |δ|² about a centre costs R² − |k−c|² ≤ R² when c is the circumcentre of the cell, and our exact loss Σt_i|k_i−k|² equals R² − |k−c|². **[inference]**
+Their treatment of the square would not sharpen ours. When the cell has a circumcentre c, with radius R, dropping |k−c|² costs R² at every vertex. Our exact loss Σt_i|k_i−k|² equals R² − |k−c|², which is never more. **[inference]**
 
 ## 4. Errors and gaps
 
