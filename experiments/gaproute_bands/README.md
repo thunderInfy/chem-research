@@ -166,12 +166,24 @@ proves and which are a little worse than the floats: in the coarse run 1/δ and 
 ### Trial files
 
 They are not in git; `scratch-argon/` is ignored. The density and the columns were computed again with the committed programs of `../argon_float/`, and are not copies
-of the files of the float study. A rerun does not give the same bytes, so **the sha256 differ from those of the float study** (640ed37b… and fdf51706…).
+of the files of the float study, whose sha256 are 640ed37b… and fdf51706….
 
-**The commands below do not reproduce these files.** The `.npz` stores the run time of its own run, so its hash is a new one each time, and the numbers differ too: a run of `scf.py` with two threads,
-made for this purpose, gave an `ar-21-21-8.npz` with sha256 a8e775a9…. Compared with an earlier run on the same machine (3fb728e1…) it took another number of steps, ρ differs by up to 3.5e-7, the
-levels by up to 3.3e-8 and the energy by 2.3e-14. So whoever follows the recipe gets another trial density, another digest and a slightly different interval for the same E. The interval is proved for
-the file used, whatever its origin. To repeat our run one needs the file with the third sha256 of the table; we keep it, and it is not in the repository.
+**With one thread and an empty `scratch-argon/` the commands below reproduce both trial files byte for byte, on the machine we used.** With two threads, the default of `scf.py`, they do not. What was run:
+
+| run of `scf.py run ar 21 21 8` | steps | largest difference of ρ from the one-thread run | what follows from it |
+|---|---|---|---|
+| one thread, nothing in `scratch-argon/` | 10 | | `ar-19-80-864.xz` with the sha256 below, so the same density digest |
+| two threads, nothing in `scratch-argon/` | 10 | 1.3e-15 | another density digest, 355a1979…, and another trial file (fine: 6bf3555a…) |
+| two threads, started from the finished density with K = 11 (`ar-11-21-8` as last argument) | 5 | 3.5e-7 | another density; no trial file was made from it |
+
+So the number of threads changes the last digits and not the number of steps. An earlier text here said that a rerun differs by 3.5e-7 and takes another number of steps. It compared a run from nothing with an older density
+(sha256 3fb728e1…), and the two had different starts: the log that we take to be that of the older density begins at a density term of 2.8e-8 and has 5 steps, and our run from the K = 11 density repeats it, step by step, to the digits
+printed. (That this log belongs to 3fb728e1… we infer from its time and directory.) Both runs are converged: the loop stops when the density term is below 1e-13 Ry, and that leaves a freedom of about this size in ρ. The energies agree to 3e-14 Ry.
+
+The `.npz` of the density has a new sha256 each time, because the run time is stored in it. We tested no other machine, BLAS or version of the libraries; there the bytes may differ. None of this touches the proof: an interval is proved for the
+file used, whatever its origin, and another trial file gives a slightly different interval for the same E.
+
+For the coarse file, with an empty `scratch-argon/` and both variables set to 1 as below, the commands are those under [Commands](#commands).
 
 | file | sha256 |
 |---|---|
@@ -198,9 +210,7 @@ The first two also write to `../argon_float/results.json`; put that file back af
 | `ar-21-130-1286.xz`, **the trial file** | 14 365 880 | 65 | c74d8c36f756eadfe622d8869307542b61831c9b42035edfbf8e38f5cb3d3d71 |
 | the trial density in it | | | 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8 |
 
-*Same bytes?* Yes with one thread: two runs of all three steps on this machine gave the same columns file and the same trial file. (Their first
-two steps called the functions of these programs with another scratch directory.) The number of threads matters. A run whose first step had the default two threads gave a density that differs by up to 1.3e-15 in
-a coefficient, and so another trial file (6bf3555a…) and another density digest (355a1979…). On another machine or BLAS the bytes may differ as well.
+The one-thread recipe was run twice on this machine for the fine file, with the same columns file and the same trial file. (Those two runs called the functions of the first two programs with another scratch directory.)
 
 *Same density?* **Yes, it is exactly the density of the coarse run**: the digest in the last row is the one in the table above. So the gap proved in
 `results/gap-m2-0.642345.json` holds for the fine run too. `gap.py --m 2 --beta 0.642345` was run again on the fine file: all 24 cells hold, with the same margins,
@@ -341,7 +351,8 @@ proofs of others, which are now in [PROOFS.md](PROOFS.md). The repairs have been
     uv run python -u experiments/gaproute_bands/energy.py experiments/gaproute/certificates/hcp.xz --state DIR --record OUT.json
     uv run python -u experiments/gaproute_bands/energy.py experiments/gaproute/certificates/hcp.xz --nu 1/40 --state DIR --record OUT.json
 
-    # argon: density and columns in floats, the trial file, the interval
+    # argon: density and columns in floats, the trial file, the interval; one thread and an empty scratch-argon/ give our file
+    export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
     uv run python -u experiments/argon_float/scf.py run ar 21 21 8
     uv run python -u experiments/argon_float/frame.py columns ar-21-21-8 19 160 4
     uv run python -u experiments/gaproute_bands/make_argon.py scratch-argon/ar-21-21-8.npz scratch-argon/columns-ar-21-21-8-19-160-4.npz \
