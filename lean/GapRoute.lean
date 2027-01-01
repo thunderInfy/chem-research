@@ -5,6 +5,7 @@ import GapRoute.Curvature
 import GapRoute.Nonlocal
 import GapRoute.Lehmann
 import GapRoute.Examples
+import GapRoute.NonlocalExamples
 
 /-! The axioms behind every headline theorem, printed by the build, as in `H2Depth.lean`. -/
 
@@ -30,5 +31,7 @@ import GapRoute.Examples
 #print axioms GapRoute.form_ge_of_Wnl_nonneg
 #print axioms GapRoute.form_ge_on_cell_nonlocal
 #print axioms GapRoute.exists_form_ge_nonlocal
+#print axioms GapRoute.nonlocal_example
+#print axioms GapRoute.no_common_subspace
 #print axioms GapRoute.lehmann_sum
 #print axioms GapRoute.lehmann_example
