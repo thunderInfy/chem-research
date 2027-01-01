@@ -94,6 +94,8 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Lower bound of the fifth level of an argon crystal model at every k](#lower-bound-of-the-fifth-level-of-an-argon-crystal-model-at-every-k) | lower bound of a level | `gaproute_bands/gap.py` |
 | [One argon crystal model, energy interval with the gap proved](#one-argon-crystal-model-energy-interval-with-the-gap-proved) | interval | `gaproute_bands/join.py` |
 | [Lower bound of the fifth level of a diamond crystal model at every k](#lower-bound-of-the-fifth-level-of-a-diamond-crystal-model-at-every-k) | lower bound of a level | `diamond_gap/diamond_gap.py` |
+| [Energy of a diamond crystal model under an assumption about the gap](#energy-of-a-diamond-crystal-model-under-an-assumption-about-the-gap) | interval under an assumption | `diamond_energy/energy.py` |
+| [One diamond crystal model, energy interval with the gap proved](#one-diamond-crystal-model-energy-interval-with-the-gap-proved) | interval | `diamond_energy/join.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
@@ -662,6 +664,42 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Read by:** us, and a model of another family (gpt-6.3-astra, high effort), once, on 1 January 2027, in a clean room, with the trial file, the record, the programs, the notes and the tests ([the reading](../experiments/diamond_gap/reading.md)). It first worked with the general note, `core.py` and the trial file only, and then opened the rest. python-flint, numpy and scipy were missing there, so it ran neither our program nor our tests. It confirmed the bound 2.2037 Ry for this density and found no fault in the program or in Lemmas D1 to D3. It found a wrong norm that our tests would have passed, no direct test that τ is in the shift, and sentences in the README and the notes that said too much. The tests are added and the sentences corrected; the program, the trial file and the record are unchanged ([what was done](../experiments/diamond_gap/README.md#the-reading-and-what-was-done)). With a program of its own, written from the definition and with its own error budget, it got λ₅ ≥ 2.20505 Ry for the same density. That program takes nothing from our code but rests on the same Lemmas 6' and 7, D3 and the same loss of the mesh. We ran it again and it passed all 768 corners, which is a repetition and not another check. Our claim stays 2.2037 Ry. The changes after the reading have been read only by us. No person outside the team has read any of it.
 - **Assumptions:** printed in short: binary64 with rounding to nearest, conventional matrix products in numpy and its BLAS, python-flint, the Python interpreter and the statements of the notes. In full they are in the [README](../experiments/diamond_gap/README.md#assumptions). The eigenvalue solver of scipy and the solvers of numpy only make guesses, which the program then proves.
 - **Not printed:** that the density is not shown to be self-consistent, that λ₄ < β' is not proved, and that the images of the region covered by the cells cover all k, which is proved on paper at the top of `gap_cells.py`.
+
+### Energy of a diamond crystal model under an assumption about the gap
+
+Nobody outside the authors has read this.
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The infimum E of the electronic energy per primitive cell of one model of diamond lies in the printed interval, in Ry, **if λ₅(H(k)) ≥ β' for all k, which this program ASSUMES**; it prints this next to the interval. The model is that of the block above: reduced (restricted) Hartree–Fock WITHOUT exchange and without correlation, GTH-PADE-q4 pseudopotential, a = 3.566810 Å, two atoms and 8 electrons per cell, over states with the period of the lattice and in the limit of the full zone. In E the G = 0 coefficients of the Hartree potential and of the local ionic potential are set to zero.
+- **Answer:** an interval, its decimals rounded outwards, with the ends as exact fractions in the record; or UNKNOWN with the hypothesis and the number that failed. It never says that a stated energy is wrong.
+- **What it does not say:** Nothing about real diamond. E is not the total energy: the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential are left out.
+- **Program:** `experiments/diamond_energy/energy.py`; we give no interval from it alone, only from [`join.py`](#one-diamond-crystal-model-energy-interval-with-the-gap-proved)
+- **Our files:** `experiments/diamond_energy/energy.py`, `experiments/diamond_energy/columns.py`, `experiments/diamond_gap/diamond_model.py`, `experiments/diamond_projectors/bounds.py`, `experiments/gaproute_bands/energy.py`, `experiments/gaproute_bands/taylor.py`, `experiments/gaproute_bands/gap_model.py`, `experiments/gaproute_projectors/bounds.py`, `experiments/gaproute/check.py`, `experiments/gaproute/core.py`
+- **Search, not trusted:** `experiments/diamond_energy/make_trial.py`
+- **Outside packages:** `python-flint`, `numpy`
+- **What else:** a trial file, which is not in the repository; [the commands that make it](../experiments/diamond_energy/README.md#trial-file).
+- **Proof:** Propositions 1 and 3 of [gap-route-general.md](gap-route-general.md); Theorem 2 of [the projector note for diamond](gap-route-projectors-diamond.md); [Lemmas D1 and D3](gap-route-diamond-symmetry.md); [what changes from argon to diamond](../experiments/diamond_energy/PROOFS.md); and for the rest [the argon proofs](../experiments/gaproute_bands/PROOFS.md).
+- **Read by:** us. Nobody outside the authors has read this.
+- **Assumptions:** printed: λ₅(H(k)) ≥ β' for all k. The others are in the [README](../experiments/diamond_energy/README.md#what-the-interval-rests-on).
+- **Not printed:** the assumptions about the arithmetic, and that the wedges with their images cover the zone, which [`wedges.py`](../experiments/gaproute/wedges.py) certifies in exact arithmetic.
+
+### One diamond crystal model, energy interval with the gap proved
+
+Nobody outside the authors has read this.
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The same E of the same model lies in the printed interval, and λ₅(H(k)) ≥ β' for all k is not assumed: the gap check of `diamond_gap` proves it in the same run, for the potential that the energy part uses. The program also proves an upper bound of λ₄(H(k)) for all k, and so a gap above the fourth level, for the potential of the trial density and for the same potential cut and rounded. The interval does not need this gap.
+- **Answer:** PROVED with an interval, its decimals rounded outwards and the exact ends in the record; or UNKNOWN with the reason, and then no interval. In our run, for the trial density with digest db8b983e…: 9.77916447609320 ≤ E ≤ 9.77916549697901 Ry per primitive cell, width 1.021·10⁻⁶ Ry. This number says nothing about real diamond. It never says that a stated energy is wrong.
+- **What it does not say:** Nothing about real diamond: there is no exchange and no correlation, the nuclei do not move, and the volume is given. E is not the total energy: the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential are left out. The trial density is not shown to be self-consistent, which is not needed. The gap is that of the operator of the trial density. This does not establish the gap at a self-consistent minimizer.
+- **Program:** `experiments/diamond_energy/join.py`; [the result](../experiments/diamond_energy/README.md#result)
+- **Our files:** `experiments/diamond_energy/join.py`, `experiments/diamond_energy/energy.py`, `experiments/diamond_energy/columns.py`, `experiments/diamond_gap/diamond_gap.py`, `experiments/diamond_gap/diamond_model.py`, `experiments/diamond_projectors/bounds.py`, `experiments/gaproute_bands/energy.py`, `experiments/gaproute_bands/taylor.py`, `experiments/gaproute_bands/gap.py`, `experiments/gaproute_bands/gap_cells.py`, `experiments/gaproute_bands/gap_floats.py`, `experiments/gaproute_bands/gap_lemma7.py`, `experiments/gaproute_bands/gap_model.py`, `experiments/gaproute_projectors/bounds.py`, `experiments/gaproute/check.py`, `experiments/gaproute/core.py`
+- **Search, not trusted:** `experiments/diamond_energy/make_trial.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy`
+- **What else:** a trial file, which is not in the repository; [the commands that make it](../experiments/diamond_energy/README.md#trial-file). The record `experiments/diamond_energy/record.json` is our report of the run and cannot be checked by itself. The program compares what the two halves hold and adds up δ, B₀ and both ends again in exact fractions. It does not compute the single errors a second time. A factor for spin lost inside the trace, and an error in a formula that both halves take from `diamond_model.py`, are seen only by the tests against `experiments/diamond_energy/direct.py`, a float program that shares no code with it ([errors made on purpose](../experiments/diamond_energy/README.md#tests-and-errors-made-on-purpose)).
+- **Proof:** [the argument of the join](../experiments/diamond_energy/PROOFS.md#3-the-join), and everything under Proof in the two blocks above.
+- **Read by:** us. Nobody outside the authors has read this.
+- **Assumptions:** printed: the paper proofs by name, the arithmetic, and each part that was read from the state directory instead of being computed. In full they are in the [README](../experiments/diamond_energy/README.md#what-the-interval-rests-on).
+- **Not printed:** that the constants of the pseudopotential are those of the published table, and that the wedges with their images cover the zone, which [`wedges.py`](../experiments/gaproute/wedges.py) certifies in exact arithmetic.
 
 ### Ignition delay, boxes
 

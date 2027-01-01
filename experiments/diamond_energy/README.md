@@ -3,6 +3,78 @@
 The model is the electronic energy per primitive cell of diamond-structure carbon in the restricted Hartree-Fock functional **without exchange and
 correlation**, with GTH-PADE pseudopotentials (q4), a = 3.566810 Å and all k of the Brillouin zone. **The number says nothing about real diamond.**
 
+## Result
+
+**9.77916447609320 ≤ E ≤ 9.77916549697901 Ry per primitive cell, width 1.021·10⁻⁶ Ry**, for the model without exchange and correlation stated above.
+**This says nothing about real diamond.** Status: proved, under [what the interval rests on](#what-the-interval-rests-on). λ₅(H(k)) ≥ 2.2037 Ry for all k was proved in
+the same run on 192 cells, for the density with digest db8b983e…; no part was read from disk. The run also gives λ₄(H(k)) ≤ 2.1184189 Ry, so the operator of the trial density has a gap of
+at least 0.0852811 Ry above its fourth level. Record: [`record.json`](record.json), with the sha256 of the 16 program files and of the trial file.
+
+    env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python -u experiments/diamond_energy/join.py scratch-diamond/trial-23.xz \
+        --nu 2.12 --degree 8 --steps 80 --state scratch-diamond/state --record experiments/diamond_energy/record.json
+
+3406 s of CPU time (0.95 h, one thread) and 1.4 GiB, both halves together. This was the second run; the first was [refused](#the-setting-of-ν-was-changed-after-a-refusal).
+
+| term of the width | expected before this run | found | inputs expected → found |
+|---|---|---|---|
+| residual, 2R/(δ(1 − ε)) | 1.40e-6 | 9.134e-7 | R 5.97e-8 → 3.890e-8; δ 0.0853 → 0.08528 |
+| frame, 4 m̄ q/(1 − ε) | 1.0e-7 | 7.53e-8 | q 7.7e-9 → 5.716e-9; m̄ 3.27 → 3.288 |
+| density, (a + 2 c_K q)²/2 | about 1e-10 | 1.18e-10 | |
+| projectors, 16 e | 2.86e-8 | 2.863e-8 | |
+| potential, 16 τ | 3.4e-9 | 3.44e-9 | |
+| **width** | **1.53e-6** | **1.021e-6** | |
+
+### The width is smaller than expected, and why
+
+**1.02 µRy is just outside the range of 1.03 to 1.91 that we had set for agreement** (33 % below 1.53). We looked for the cause before using the result. It is the expected R and q that
+were off, for two reasons. All numbers of this part are floats and not bounds.
+
+- **Another X.** The claim holds for every symmetric polynomial X(k), and R depends on the choice. The program takes X = U*(H − ν)U. The float study takes U*HU with energies counted from
+  zero. As U is not exactly orthonormal (F = U*U − 1), a choice X = U*(H − c)U makes R larger than its least value by about the mean of |F·U*(H − c)U|², and this is smaller with c = ν, where
+  the matrix is small for the upper levels. This accounts for 1.36·10⁻⁸ of the difference of 2.08·10⁻⁸ in R.
+- **Too few Gauss points in the study.** With 8, 10 and the converged number of points per axis, R with the X of the study is 5.39, 5.97 and 5.25·10⁻⁸; q is 5.93, 7.66 and
+  5.716·10⁻⁹. We had taken the values at 10 points. This is the other 0.72·10⁻⁸, and all of the difference in q.
+
+`residual_float.py` computes R again with the exact projectors and the plane-wave sums of `../diamond_float/`; it takes only the trial file from this folder. With 20 × 15 × 13 points in the span
+of the columns and 13 × 10 × 9 outside it gives, with the X of the program:
+
+| wedge | R in floats | R proved | q in floats | q proved |
+|---|---|---|---|---|
+| 0 | 4.1884e-8 | 4.1888e-8 | 5.494e-9 | 5.494e-9 |
+| 1 | 3.7602e-8 | 3.7607e-8 | 4.989e-9 | 4.989e-9 |
+| 2 | 3.6358e-8 | 3.6363e-8 | 7.140e-9 | 7.140e-9 |
+
+The proved R is above the float value by about 1.5·10⁻⁴ of it. We did not split this remainder up; the polynomial projectors, the rounding of X and the Gauss points of the float sum all enter it.
+The best X would be (U*U)⁻¹U*HU, with R = 3.73·10⁻⁸, 4 % less.
+
+### Comparison with float energies
+
+The float energies of exact and polynomial frames at the same density, 9.7791652, 9.77916520 and 9.77916541, lie inside the interval. Their error from the integral over k, about 2·10⁻⁷ by
+observation, is a fifth of its width. The self-consistent mesh energies 9.7791842 (10³) and 9.7791832 (5³ Gauss points) lie 1.9·10⁻⁵ above it, as written down before the run: that is their mesh error.
+These float programs and the program here were written by the same people and share the crystal data, so agreement does not test the model.
+
+## The fine run, not done
+
+Trial file: K = 24 (17 933 waves), 140 columns, degrees 16-10-8, 11.6 MB, sha256 `0b5200ebccafd557614c723275954d5290572747d6f380a41e56213f10007d62`. It exists on our machine.
+
+    sh experiments/diamond_energy/inputs.sh 24
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python experiments/diamond_energy/make_trial.py experiments/diamond_gap/trial.xz \
+        scratch-diamond/columns-c-24-24-g5-24-240-4.npz scratch-diamond/trial-24.xz --columns 140 --degrees 16-10-8
+    env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python -u experiments/diamond_energy/join.py scratch-diamond/trial-24.xz \
+        --nu 2.12 --degree 9 --steps 80 --state scratch-diamond/state --record experiments/diamond_energy/record-fine.json
+
+| term | input (R and q from `residual_float.py`) | expected, Ry per cell |
+|---|---|---|
+| residual | R = 3.46e-9 (0.23 in the span, 1.31 outside with \|G\| ≤ K, 1.91 beyond K, in 1e-9); δ = 0.0853 | 8.12e-8 |
+| frame | q = 1.48e-10, m̄ = 3.29 as in the rehearsal | 1.9e-9 |
+| projectors, d = 9 | e = 9.1015e-11, proved | 1.5e-9 |
+| potential | τ = 2.1505e-10, proved | 3.4e-9 |
+| **width** | | **8.8e-8** |
+
+Density not in the table: 10⁻¹⁰ in the rehearsal. Points: 22 × 15 × 13 in the span and 9 × 7 × 6 outside. On the file of the rehearsal, 7 × 5 × 5 points outside give the value of 13 × 10 × 9
+to 0.2 %. Time, from slices of this trial file: about 2.4 CPU h for the energy half at 40 steps of the grid, and a few minutes each for 80 steps and for the gap half; at least 1.8 GiB. Over half of R comes
+from waves beyond K = 24, so a larger K is what would lower the width further, and not more columns or degrees.
+
 ## Expectation, written before the rehearsal run
 
 Settings: K = 23 bohr⁻¹ (15 665 waves), 110 columns, degrees 12-8-6, projectors of degree d = 8 on |G| ≤ 36 · 2π/a, β' = 2.2037, ν = 2.1175.
@@ -130,7 +202,7 @@ No file of `../gaproute/`, `../gaproute_bands/`, `../gaproute_projectors/`, `../
 | | `potential`, `density_distance`, `Trial`, `read`, `check`, `run_key` in `energy.py` | `gaproute_bands/energy.py` |
 | | the other functions of `join.py` with a name of the argon join, e.g. `same_density`, `same_operator`, `member`, `account`, `statement` | `gaproute_bands/join.py` |
 | | `Reduced`, `frame`, `trial`, `small` in `make_trial.py` | `gaproute_bands/make_argon.py` |
-| **added** | `operations`, `cosine`, `symmetry`, `mean_over_group`, `assumption`, `write_record` in `energy.py`; `amplitude` in `columns.py`; `cells_of` in `join.py`; `direct.py`, `timing.py`, `floats.py` | |
+| **added** | `operations`, `cosine`, `symmetry`, `mean_over_group`, `assumption`, `write_record` in `energy.py`; `amplitude` in `columns.py`; `cells_of` in `join.py`; `direct.py`, `timing.py`, `floats.py`, `residual_float.py` | |
 
 Of the list ["For the next remake"](../gaproute_bands/README.md#for-the-next-remake-of-the-records) of argon, the copies take the printed width from the decimal ends, write ≤ and ≥ for
 both operators, put the condition on parts read from disk first, name what `account` cannot find, say that the gap is not that of a self-consistent minimizer, add up B₀ from its parts
