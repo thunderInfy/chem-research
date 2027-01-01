@@ -459,7 +459,8 @@ def test_the_account_with_the_numbers_of_the_coarse_run():
 
     def again(name):
         low, high = map(Fr, out["exact"][name])
-        x = join.ball((low + high) / 2) + join.arb(0, float((high - low) / 2))
+        with ctx.workprec(512):                                      # e was made with more bits than the 128 of the join
+            x = join.ball((low + high) / 2) + join.arb(0, float((high - low) / 2))
         assert energy.exact(x) == out["exact"][name]
         return x
     half = SimpleNamespace(beta=Fr(out["beta_prime"]))
