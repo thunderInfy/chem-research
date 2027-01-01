@@ -140,13 +140,17 @@ the program under test. X_near and X_far lie exactly at the x_G of some vector, 
 
 ## What this does not cover
 
-- **What was given to both.** The wedges and the formulas for W, x_G, E and c_Q were definitions for the second program. An error in them is in both. So is an error in the two crystal settings. For the wedges this is now excluded by other means: [`wedges.py`](../gaproute/wedges.py) certifies in exact arithmetic that they and their images fill the zone. The formula for W has no such certificate.
+- **What was given to both.** The wedges and the formulas for W, x_G, E and c_Q were definitions for the second program. An error in them is in both. So is an error in the two crystal settings. For the wedges this is now excluded by other means: [`wedges.py`](../gaproute/wedges.py) certifies in exact arithmetic that they and their images fill the zone. The formula for W has no such certificate, but a test of our own
+  ([`tests/test_gaproute_lemma6.py`](../../tests/test_gaproute_lemma6.py)) compares it with the operator, on small matrices. In exact fractions f∗Wf is the minimum of the form
+  of H − β + ½TT∗ over f_I and f_Q where every estimate of Lemma 6 is an equality, and is never above it in 48 cases with any X. For both crystals, with small random v, W of
+  `check.gap()` is the W written from the text of the lemma, and where W ≥ 0 at most n levels of H(k) in a large finite box are below β, which is necessary only. Of 15 errors
+  made on purpose in the formula, each is reported by a comparison with the operator. The proof of the lemma is the note's; the test does not replace it.
 - **The lemmas and Theorems A and B.** Both programs compute the same quantities; that these bound the energy is proved in the note and tested by reading only.
 - **The last lines of `check.check()`.** The second program was not asked how B₀, q, R, δ, a and c_K are put together into the two ends. Our own test does that
   ([`tests/test_gaproute_ends.py`](../../tests/test_gaproute_ends.py)): `check.check()` runs as it is on chosen numbers, three sets per crystal, and its two ends are compared with
   Theorems A and B in exact fractions. They lie outside the exact ends by at most 1.2e-37, and for inputs with a radius they contain the ends of all 1624 corners tried. Of 47
   errors made on purpose in a copy, all are reported for fcc and 33 for hcp; the other 14 are about several wedges or their shares, and hcp has one wedge of share 1. The same
-  team wrote this test and the program. It says nothing about the numbers that go in, so the wedges, the formula of W, and the lemmas and theorems themselves stay open as above.
+  team wrote this test and the program. It says nothing about the numbers that go in, so what is said above of the wedges, the formula of W, and the lemmas and theorems themselves is unchanged.
 - **Sizes of the certificates.** The inputs are small and random. An error that appears only with many plane waves or large integers would not show here.
 - **The mesh of a real run.** W was compared at a few points, with its test for positivity switched off, because W of a random input need not be positive. The test that the
   middle block A is above its floor did run.
