@@ -120,7 +120,8 @@ def other_v(edit):
 
 
 def one_atom(p):
-    """The local part of the ions halved; the part h_G s_G of the electrons stays."""
+    """The local part of the ions halved; the part h_G s_G of the electrons stays. That is the weight of one atom and not the potential of one atom,
+    which is not real here."""
     m = p.g @ columns.RECIPROCAL
     v = p.v.copy()
     for i, x in enumerate(m.tolist()):
@@ -133,7 +134,7 @@ def one_atom(p):
     (other_v(lambda p: bumped(p.v, 0)), "v_-G = v_G does not hold"),
     (other_v(lambda p: p.v + 2 * (np.arange(len(p.v)) < 8) * dm.sign(p.g @ columns.RECIPROCAL)), "units from V_G"),
     (other_v(lambda p: abs(p.v)), "v is not one number for each star"),
-], ids=["one atom", "one vector", "one star", "no signs"])
+], ids=["half of the local part", "one vector", "one star", "no signs"])
 def test_planted_in_v(path, short, monkeypatch, edit, match):
     """The test of symmetry of energy.check is taken out, so that the join alone has to see it."""
     monkeypatch.setattr(energy, "symmetry", lambda *_: None)
@@ -171,7 +172,7 @@ def test_planted_in_the_potential_of_the_cells(path, short, monkeypatch):
     (lambda t: dataclasses.replace(t, q=t.q * np.array([1, 0])[:, None, None]), "the projectors of the two halves differ at k = W/2"),
     (lambda t: dataclasses.replace(t, q=t.q[::-1]), "the projectors of the two halves differ at k = W/2"),
     (lambda t: dataclasses.replace(t, q=t.q[:1]), "the number of projectors"),
-], ids=["one atom", "spin", "no sine", "columns exchanged", "one column"])
+], ids=["half of h", "twice h", "sine column zero", "columns exchanged", "one column"])
 def test_planted_in_the_projectors(path, short, monkeypatch, edit, match):
     monkeypatch.setattr(energy, "symmetry", lambda *_: None)
     monkeypatch.setattr(columns, "table", changed(columns.table, edit))

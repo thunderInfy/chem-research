@@ -3,7 +3,8 @@ an enclosure.
 
     uv run python experiments/diamond_energy/direct.py          the small case, both ways
 
-This file imports numpy and no program of the repository: the crystal, the ion, the lattice, the decoding of the trial file and the formulas are
+The functions of this file use numpy and no program of the repository; only `main`, which prints both ways, imports energy.py and takes the small trial
+from make_trial.py. The crystal, the ion, the lattice, the decoding of the trial file and the formulas are
 written here again. What is done otherwise: structure factors are sums of exp(-i G.r) over the two atoms, at any origin, in complex numbers;
 the operations of the crystal are x -> x T + t with a translation t found from the positions of the atoms, and the density is averaged with exp(i G.t);
 no sign rule occurs. H(k) is a dense matrix on all rows. The Taylor polynomial of exp(-R^2 |c + x|^2 / 2) comes from the recurrence in the one

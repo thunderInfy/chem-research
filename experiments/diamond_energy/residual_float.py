@@ -4,9 +4,11 @@
     uv run python experiments/diamond_energy/residual_float.py TRIAL.xz 23 inside 20x15x13 [NU]
     uv run python experiments/diamond_energy/residual_float.py TRIAL.xz 23 outside 13x10x9 [NU]
 
-The operator is that of ../diamond_float (exact projectors, its own transforms and sums over plane waves); from energy.py comes the trial file only. R is
+The operator is that of ../diamond_float (exact projectors, its own transforms and sums over plane waves); from the trial file come the coefficients
+of the frame and the number of columns. The columns, the operator reduced to them and the part outside them are those of the float program, where the columns are
+not rounded; the trial file has them rounded to 2^-34. So this is close to the residual of the frame that energy.py certifies, and not equal to it. R is
 the mean of |(H - nu) U - U X|^2. `outside`: its part outside the span of the columns, for |G| <= K and beyond, which does not depend on X. `inside`:
-the rest, for three choices of X: U* (H - nu) U, which energy.py takes; U* H U with nu = 0, which ../diamond_float takes; and the best one, S^-1 U* H U.
+the rest, for three choices of X: U* (H - nu) U, which energy.py takes cut and rounded; U* H U with nu = 0, which ../diamond_float takes; and the best one, S^-1 U* H U.
 """
 import sys
 import time
