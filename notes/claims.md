@@ -817,13 +817,14 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 
 ## Programs that look like a checker and are not one
 
-The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print or return. These nine match and decide nothing:
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print or return. These eleven match and decide nothing:
 
 - `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
 - `src/chemcert/balance.py`: the same for detailed balance.
 - `src/chemcert/search.py`: the search that `src/chemcert/__main__.py` calls; it writes a verdict into each certificate and has `chemcert.check` test it before the certificate is returned.
 - `experiments/survey1/lookup.py`: prints the lines of the files behind a finding, in floats.
 - `experiments/vign1/forged_cantera.py`: compares our reader with Cantera's on forged files.
+- `experiments/vign1/recheck_methane.py`: starts `check_frame.py` or `check_family.py` on recorded ignition certificates, one after another, and compares each output with its record; the verdicts are those of these two checkers.
 - `experiments/survey1/recompute/manual_checks.py`: another model's check, in floats, of two rows of its own recomputation.
 - `experiments/h2_independent/chord_check.py`: a reader's check, in fractions, of the chords of the independent derivation, from printed bounds that it takes as given.
 - `experiments/argon_blind/programs/checks.py`: another model's program; it prints, in floats, the Fourier transforms of the argon pseudopotential by formula and by quadrature, and one energy on a small basis with and without symmetry, side by side.
