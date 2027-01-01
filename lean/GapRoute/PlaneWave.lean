@@ -45,6 +45,24 @@ noncomputable def Wmat (g : Λ → K) (v x : Λ → ℝ) (β c a : ℝ) (J I : F
     - (Xᵀ * Bmat v c J I + (Bmat v c J I)ᵀ * X - Xᵀ * Amat v x β c J I * X)
     - (frobSq (Bmat v c J I - Amat v x β c J I * X) / a) • (1 : Matrix J J ℝ)
 
+/-- `A` with a further block: `diag(x_G - α)_I + v_II + Z_II - E_II/c`. Lemma 7 of `notes/gap-route-general.md` needs it. -/
+noncomputable def AmatZ (v x : Λ → ℝ) (z : Λ → Λ → ℝ) (α c : ℝ) (J I : Finset Λ) : Matrix I I ℝ :=
+  diagonal (fun i : I => x i - α) + of (fun i i' : I => v (i - i')) + of (fun i i' : I => z i i')
+    - c⁻¹ • of (fun i i' : I => coupling v (J ∪ I) i i')
+
+/-- `B` with a further block: `v_IJ + Z_IJ - E_IJ/c`. -/
+noncomputable def BmatZ (v : Λ → ℝ) (z : Λ → Λ → ℝ) (c : ℝ) (J I : Finset Λ) : Matrix I J ℝ :=
+  of (fun (i : I) (j : J) => v (i - j)) + of (fun (i : I) (j : J) => z i j) - c⁻¹ • of (fun (i : I) (j : J) => coupling v (J ∪ I) i j)
+
+/-- `W(k)` with a further block, `W` of Lemma 7. -/
+noncomputable def WmatZ (g : Λ → K) (v x : Λ → ℝ) (z : Λ → Λ → ℝ) (α c a : ℝ) (J I : Finset Λ) (T : Matrix J N ℝ) (X : Matrix I J ℝ)
+    (k : K) : Matrix J J ℝ :=
+  diagonal (fun j : J => ‖g j + k‖ ^ 2 - α) + of (fun j j' : J => v (j - j')) + of (fun j j' : J => z j j')
+    - c⁻¹ • of (fun j j' : J => coupling v (J ∪ I) j j')
+    + (1 / 2 : ℝ) • (T * Tᵀ)
+    - (Xᵀ * BmatZ v z c J I + (BmatZ v z c J I)ᵀ * X - Xᵀ * AmatZ v x z α c J I * X)
+    - (frobSq (BmatZ v z c J I - AmatZ v x z α c J I * X) / a) • (1 : Matrix J J ℝ)
+
 /-- The hypotheses of Lemma 6 that do not contain `k`. -/
 structure Admissible (v x : Λ → ℝ) (β b XQ c a : ℝ) (J I : Finset Λ) : Prop where
   disjoint : Disjoint J I
@@ -167,21 +185,28 @@ theorem dot_diagonal_mulVec (I : Finset Λ) (d u : Λ → ℝ) :
   rw [← sum_coe_sort I]
   exact sum_congr rfl fun i _ => by ring
 
-theorem Amat_isSymm {v x : Λ → ℝ} {β c : ℝ} {J I : Finset Λ} (hv : ∀ G, v (-G) = v G) : (Amat v x β c J I).IsSymm := by
+theorem AmatZ_isSymm {v x : Λ → ℝ} {z : Λ → Λ → ℝ} {α c : ℝ} {J I : Finset Λ} (hv : ∀ G, v (-G) = v G) (hz : ∀ G G', z G G' = z G' G) :
+    (AmatZ v x z α c J I).IsSymm := by
   ext i i'
-  simp only [Amat, transpose_apply, sub_apply, add_apply, smul_apply, of_apply, even_sub hv (i' : Λ) i,
+  simp only [AmatZ, hz (i' : Λ) i, transpose_apply, sub_apply, add_apply, smul_apply, of_apply, even_sub hv (i' : Λ) i,
     coupling_symm hv _ (i' : Λ) i, diagonal_apply, eq_comm (a := i') (b := i)]
   by_cases h : i = i'
   · subst h; rfl
   · simp [h]
 
 omit [InnerProductSpace ℝ K] in
-/-- Lemma 6 for real functions on a finite set `S` that contains `J` and `I`. -/
-theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ} {J I : Finset Λ} (h : Admissible v x β b XQ c a J I)
+/-- The common core of Lemmas 6 and 7, for real functions on a finite set `S` that contains `J` and `I`. `z` is a further block on
+`J ∪ I`, and `ρ` a further loss outside. -/
+theorem finite_form_core {g : Λ → K} {v x : Λ → ℝ} {z : Λ → Λ → ℝ} {α b ρ XQ c a : ℝ} {J I : Finset Λ} (hJI : Disjoint J I)
+    (hv : ∀ G, v (-G) = v G) (hs : Summable v) (hz : ∀ G G', z G G' = z G' G)
+    (hb : ∀ R : Finset Λ, Disjoint (J ∪ I) R → ∀ w : Λ → ℝ, -(b * ∑ G ∈ R, w G ^ 2) ≤ ∑ G ∈ R, ∑ G' ∈ R, v (G - G') * w G * w G')
+    (hXQ : ∀ G, G ∉ J ∪ I → XQ ≤ x G) (hc : c = XQ - b - α - ρ) (hc0 : 0 < c) (ha : 0 < a)
+    (hA : (AmatZ v x z α c J I - a • (1 : Matrix I I ℝ)).PosSemidef)
     {T : Matrix J N ℝ} {X : Matrix I J ℝ} {k : K} (hx : ∀ G, G ∉ J → x G ≤ ‖g G + k‖ ^ 2)
-    (hW : (Wmat g v x β c a J I T X k).PosSemidef) {S : Finset Λ} (hS : J ∪ I ⊆ S) {f : Λ → ℝ}
+    (hW : (WmatZ g v x z α c a J I T X k).PosSemidef) {S : Finset Λ} (hS : J ∪ I ⊆ S) {f : Λ → ℝ}
     (hf : Tᵀ *ᵥ (fun j : J => f j) = 0) :
-    0 ≤ ∑ G ∈ S, (‖g G + k‖ ^ 2 - β) * f G ^ 2 + ∑ G ∈ S, ∑ G' ∈ S, v (G - G') * f G * f G' := by
+    0 ≤ ∑ G ∈ S, (‖g G + k‖ ^ 2 - α) * f G ^ 2 + ∑ G ∈ S, ∑ G' ∈ S, v (G - G') * f G * f G'
+      + ∑ G ∈ J ∪ I, ∑ G' ∈ J ∪ I, z G G' * f G * f G' - ρ * ∑ G ∈ S \ (J ∪ I), f G ^ 2 := by
   obtain ⟨R, hR⟩ : ∃ R, R = S \ (J ∪ I) := ⟨_, rfl⟩
   have hPR : Disjoint (J ∪ I) R := by rw [hR]; exact disjoint_sdiff
   have hSR : S = (J ∪ I) ∪ R := by rw [hR, union_sdiff_of_subset hS]
@@ -189,7 +214,7 @@ theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ}
   have hsc : ∀ P P' u, s P P' u = s P' P u := fun P P' u => by
     simp only [s]
     rw [sum_comm]
-    exact sum_congr rfl fun G _ => sum_congr rfl fun G' _ => by rw [even_sub h.even]; ring
+    exact sum_congr rfl fun G _ => sum_congr rfl fun G' _ => by rw [even_sub hv]; ring
   -- the coupling maps into the functions on `R`
   let C : ∀ P : Finset Λ, (P → ℝ) →ₗ[ℝ] EuclideanSpace ℝ R := fun P =>
     (WithLp.linearEquiv 2 ℝ (R → ℝ)).symm.toLinearMap ∘ₗ Matrix.mulVecLin (of fun (r : R) (p : P) => v (r - p))
@@ -197,14 +222,14 @@ theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ}
     rw [← sum_coe_sort P]
     rfl
   let q : EuclideanSpace ℝ R → ℝ := fun w =>
-    ∑ r : R, (‖g r + k‖ ^ 2 - β) * w r ^ 2 + ∑ r : R, ∑ r' : R, v (r - r') * w r * w r'
+    ∑ r : R, (‖g r + k‖ ^ 2 - α) * w r ^ 2 + ∑ r : R, ∑ r' : R, v (r - r') * w r * w r' - ρ * ∑ r : R, w r ^ 2
   have hext : ∀ w : R → ℝ, ∃ u : Λ → ℝ, ∀ r : R, u r = w r := fun w =>
     ⟨fun G => if h : G ∈ R then w ⟨G, h⟩ else 0, fun r => by simp⟩
   have hqf : ∀ w : EuclideanSpace ℝ R, ∀ u : Λ → ℝ, (∀ r : R, u r = w r) →
-      q w = ∑ G ∈ R, (‖g G + k‖ ^ 2 - β) * u G ^ 2 + s R R u := fun w u hu => by
+      q w = ∑ G ∈ R, (‖g G + k‖ ^ 2 - α) * u G ^ 2 + s R R u - ρ * ∑ G ∈ R, u G ^ 2 := fun w u hu => by
     simp only [q, s, ← hu]
-    rw [← sum_coe_sort R, ← sum_coe_sort R]
-    congr 1
+    rw [← sum_coe_sort R, ← sum_coe_sort R, ← sum_coe_sort R]
+    congr 2
     refine sum_congr rfl fun r _ => ?_
     rw [← sum_coe_sort R]
   have hq : ∀ w, c * ‖w‖ ^ 2 ≤ q w := fun w => by
@@ -212,52 +237,53 @@ theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ}
     have hn : ‖w‖ ^ 2 = ∑ G ∈ R, u G ^ 2 := by
       rw [EuclideanSpace.real_norm_sq_eq, ← sum_coe_sort R]
       simp only [hu]
-    have h1 := potential_ge h.even h.summable h.sum_le R u
-    have h2 : (XQ - β) * ∑ G ∈ R, u G ^ 2 ≤ ∑ G ∈ R, (‖g G + k‖ ^ 2 - β) * u G ^ 2 := by
+    have h1 := hb R hPR u
+    have h2 : (XQ - α) * ∑ G ∈ R, u G ^ 2 ≤ ∑ G ∈ R, (‖g G + k‖ ^ 2 - α) * u G ^ 2 := by
       rw [mul_sum]
       refine sum_le_sum fun G hG => mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
       have hGP : G ∉ J ∪ I := fun h' => disjoint_left.1 hPR h' hG
-      have := h.le_x G hGP
+      have := hXQ G hGP
       have := hx G fun h' => hGP (mem_union_left _ h')
       linarith
-    rw [hqf w u hu, hn, h.c_eq]
+    rw [hqf w u hu, hn, hc]
     simp only [s]
     linarith
-  have hJI : ∀ (x' : J → ℝ) (y : I → ℝ), ∃ u : Λ → ℝ, x' = (fun j : J => u j) ∧ y = fun i : I => u i := fun x' y => by
+  have hext2 : ∀ (x' : J → ℝ) (y : I → ℝ), ∃ u : Λ → ℝ, x' = (fun j : J => u j) ∧ y = fun i : I => u i := fun x' y => by
     refine ⟨fun G => if h : G ∈ J then x' ⟨G, h⟩ else if h : G ∈ I then y ⟨G, h⟩ else 0, ?_, ?_⟩
     · funext j
       simp
     · funext i
-      have : (i : Λ) ∉ J := fun h' => disjoint_left.1 h.disjoint h' i.2
+      have : (i : Λ) ∉ J := fun h' => disjoint_left.1 hJI h' i.2
       simp [this]
   have hE : ∀ (x' : J → ℝ) (y : I → ℝ), ‖C J x' + C I y‖ ^ 2
       ≤ x' ⬝ᵥ (of fun j j' : J => coupling v (J ∪ I) j j') *ᵥ x'
         + 2 * (y ⬝ᵥ (of fun (i : I) (j : J) => coupling v (J ∪ I) i j) *ᵥ x')
         + y ⬝ᵥ (of fun i i' : I => coupling v (J ∪ I) i i') *ᵥ y := fun x' y => by
-    obtain ⟨u, rfl, rfl⟩ := hJI x' y
+    obtain ⟨u, rfl, rfl⟩ := hext2 x' y
     rw [dot_of_mulVec, dot_of_mulVec, dot_of_mulVec]
-    have h1 := coupling_form h.even h.summable hPR u
+    have h1 := coupling_form hv hs hPR u
     have h2 : ‖C J (fun j : J => u j) + C I (fun i : I => u i)‖ ^ 2 = ∑ H ∈ R, (∑ G ∈ J ∪ I, v (H - G) * u G) ^ 2 := by
       rw [EuclideanSpace.real_norm_sq_eq, ← sum_coe_sort R]
       refine sum_congr rfl fun r _ => ?_
-      rw [PiLp.add_apply, hC, hC, sum_union h.disjoint]
+      rw [PiLp.add_apply, hC, hC, sum_union hJI]
     have h3 : ∑ G ∈ J, ∑ G' ∈ I, coupling v (J ∪ I) G G' * u G * u G'
         = ∑ G ∈ I, ∑ G' ∈ J, coupling v (J ∪ I) G G' * u G * u G' := by
       rw [sum_comm]
-      exact sum_congr rfl fun G _ => sum_congr rfl fun G' _ => by rw [coupling_symm h.even]; ring
+      exact sum_congr rfl fun G _ => sum_congr rfl fun G' _ => by rw [coupling_symm hv]; ring
     rw [h2]
     refine h1.trans (le_of_eq ?_)
-    simp only [sum_union h.disjoint, sum_add_distrib, h3]
+    simp only [sum_union hJI, sum_add_distrib, h3]
     ring
-  have hA : ∀ y : I → ℝ, a * (y ⬝ᵥ y) ≤ y ⬝ᵥ Amat v x β c J I *ᵥ y := fun y => by
-    have := h.le_A.dotProduct_mulVec_nonneg y
+  have hA' : ∀ y : I → ℝ, a * (y ⬝ᵥ y) ≤ y ⬝ᵥ AmatZ v x z α c J I *ᵥ y := fun y => by
+    have := hA.dotProduct_mulVec_nonneg y
     simp only [star_trivial, sub_mulVec, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul] at this
     linarith
-  have key := two_eliminations (diagonal (fun j : J => ‖g j + k‖ ^ 2 - β) + of (fun j j' : J => v (j - j')))
-    (of fun j j' : J => coupling v (J ∪ I) j j') (of fun (i : I) (j : J) => v (i - j))
+  have key := two_eliminations (diagonal (fun j : J => ‖g j + k‖ ^ 2 - α) + of (fun j j' : J => v (j - j'))
+      + of (fun j j' : J => z j j'))
+    (of fun j j' : J => coupling v (J ∪ I) j j') (of (fun (i : I) (j : J) => v (i - j)) + of fun (i : I) (j : J) => z i j)
     (of fun (i : I) (j : J) => coupling v (J ∪ I) i j) X
-    (diagonal (fun i : I => x i - β) + of (fun i i' : I => v (i - i'))) (of fun i i' : I => coupling v (J ∪ I) i i')
-    T (C J) (C I) q h.c_pos h.a_pos hq hE (Amat_isSymm h.even) hA hW hf (fun i : I => f i)
+    (diagonal (fun i : I => x i - α) + of (fun i i' : I => v (i - i')) + of (fun i i' : I => z i i')) (of fun i i' : I => coupling v (J ∪ I) i i')
+    T (C J) (C I) q hc0 ha hq hE (AmatZ_isSymm hv hz) hA' hW hf (fun i : I => f i)
     (WithLp.toLp 2 fun r : R => f r)
   have hin : inner ℝ (WithLp.toLp 2 fun r : R => f r : EuclideanSpace ℝ R) (C J (fun j : J => f j) + C I (fun i : I => f i))
       = s R J f + s R I f := by
@@ -272,24 +298,64 @@ theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ}
       rw [sum_mul]
       exact sum_congr rfl fun G _ => by ring
     rw [this, this]
-  rw [hin, hqf _ f fun r => rfl, add_mulVec, dotProduct_add, add_mulVec, dotProduct_add, dot_diagonal_mulVec J (fun G => ‖g G + k‖ ^ 2 - β),
-    dot_diagonal_mulVec I (fun G => x G - β), dot_of_mulVec J J (fun G G' => v (G - G')), dot_of_mulVec I I (fun G G' => v (G - G')),
-    dot_of_mulVec I J (fun G G' => v (G - G'))] at key
-  have hI : ∑ i ∈ I, (x i - β) * f i ^ 2 ≤ ∑ i ∈ I, (‖g i + k‖ ^ 2 - β) * f i ^ 2 :=
+  rw [hin, hqf _ f fun r => rfl] at key
+  simp only [add_mulVec, dotProduct_add] at key
+  rw [dot_diagonal_mulVec J (fun G => ‖g G + k‖ ^ 2 - α),
+    dot_diagonal_mulVec I (fun G => x G - α), dot_of_mulVec J J (fun G G' => v (G - G')), dot_of_mulVec I I (fun G G' => v (G - G')),
+    dot_of_mulVec I J (fun G G' => v (G - G')), dot_of_mulVec J J z, dot_of_mulVec I I z, dot_of_mulVec I J z] at key
+  have hI : ∑ i ∈ I, (x i - α) * f i ^ 2 ≤ ∑ i ∈ I, (‖g i + k‖ ^ 2 - α) * f i ^ 2 :=
     sum_le_sum fun i hi => mul_le_mul_of_nonneg_right
-      (by linarith [hx i fun h' => disjoint_left.1 h.disjoint h' hi]) (sq_nonneg _)
+      (by linarith [hx i fun h' => disjoint_left.1 hJI h' hi]) (sq_nonneg _)
   have hsplit : ∑ G ∈ S, ∑ G' ∈ S, v (G - G') * f G * f G'
       = s J J f + s I I f + s R R f + 2 * s I J f + 2 * (s R J f + s R I f) := by
     have e1 := hsc J I f
     have e2 := hsc J R f
     have e3 := hsc I R f
     rw [hSR]
-    simp only [sum_union hPR, sum_union h.disjoint, sum_add_distrib]
+    simp only [sum_union hPR, sum_union hJI, sum_add_distrib]
     simp only [s] at e1 e2 e3 ⊢
     linarith
-  rw [hsplit, hSR, sum_union hPR, sum_union h.disjoint]
+  have hzs : ∑ G ∈ J ∪ I, ∑ G' ∈ J ∪ I, z G G' * f G * f G' = ∑ G ∈ J, ∑ G' ∈ J, z G G' * f G * f G'
+      + ∑ G ∈ I, ∑ G' ∈ I, z G G' * f G * f G' + 2 * ∑ G ∈ I, ∑ G' ∈ J, z G G' * f G * f G' := by
+    have e : ∑ G ∈ J, ∑ G' ∈ I, z G G' * f G * f G' = ∑ G ∈ I, ∑ G' ∈ J, z G G' * f G * f G' := by
+      rw [sum_comm]
+      exact sum_congr rfl fun G _ => sum_congr rfl fun G' _ => by rw [hz]; ring
+    simp only [sum_union hJI, sum_add_distrib, e]
+    ring
+  rw [hsplit, hzs, ← hR, hSR, sum_union hPR, sum_union hJI]
   simp only [s] at key ⊢
   linarith
+
+theorem AmatZ_zero (v x : Λ → ℝ) (β c : ℝ) (J I : Finset Λ) : AmatZ v x (fun _ _ => 0) β c J I = Amat v x β c J I := by
+  ext i i'
+  simp [AmatZ, Amat]
+
+theorem BmatZ_zero (v : Λ → ℝ) (c : ℝ) (J I : Finset Λ) : BmatZ v (fun _ _ => 0) c J I = Bmat v c J I := by
+  ext i j
+  simp [BmatZ, Bmat]
+
+theorem Amat_isSymm {v x : Λ → ℝ} {β c : ℝ} {J I : Finset Λ} (hv : ∀ G, v (-G) = v G) : (Amat v x β c J I).IsSymm := by
+  rw [← AmatZ_zero]
+  exact AmatZ_isSymm hv fun _ _ => rfl
+
+omit [InnerProductSpace ℝ K] in
+theorem WmatZ_zero (g : Λ → K) (v x : Λ → ℝ) (β c a : ℝ) (J I : Finset Λ) (T : Matrix J N ℝ) (X : Matrix I J ℝ) (k : K) :
+    WmatZ g v x (fun _ _ => 0) β c a J I T X k = Wmat g v x β c a J I T X k := by
+  rw [WmatZ, Wmat, AmatZ_zero, BmatZ_zero]
+  ext j j'
+  simp
+
+omit [InnerProductSpace ℝ K] in
+/-- Lemma 6 for real functions on a finite set `S` that contains `J` and `I`. -/
+theorem finite_form_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ} {J I : Finset Λ} (h : Admissible v x β b XQ c a J I)
+    {T : Matrix J N ℝ} {X : Matrix I J ℝ} {k : K} (hx : ∀ G, G ∉ J → x G ≤ ‖g G + k‖ ^ 2)
+    (hW : (Wmat g v x β c a J I T X k).PosSemidef) {S : Finset Λ} (hS : J ∪ I ⊆ S) {f : Λ → ℝ}
+    (hf : Tᵀ *ᵥ (fun j : J => f j) = 0) :
+    0 ≤ ∑ G ∈ S, (‖g G + k‖ ^ 2 - β) * f G ^ 2 + ∑ G ∈ S, ∑ G' ∈ S, v (G - G') * f G * f G' := by
+  have h1 := finite_form_core (z := fun _ _ => 0) (ρ := 0) h.disjoint h.even h.summable (fun _ _ => rfl)
+    (fun R _ w => potential_ge h.even h.summable h.sum_le R w) h.le_x (by rw [h.c_eq, sub_zero]) h.c_pos h.a_pos
+    (by rw [AmatZ_zero]; exact h.le_A) hx (by rw [WmatZ_zero]; exact hW) hS hf
+  simpa using h1
 
 omit [DecidableEq Λ] in
 /-- The double series of the form converges, for `f` in `ℓ²` and `v` summable. -/
@@ -365,6 +431,17 @@ theorem form_ge_of_W_nonneg {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ
   rw [form]
   linarith
 
+omit [AddCommGroup Λ] [DecidableEq Λ] in
+/-- `n` linear conditions on the coordinates in `J` leave a vector `≠ 0` in every space of dimension above `n`. -/
+theorem exists_mem_ne_zero_of_card_lt {J : Finset Λ} (T : Matrix J N ℝ) (U : Submodule ℂ (Λ → ℂ))
+    (hdim : Fintype.card N < Module.finrank ℂ U) : ∃ f ∈ U, f ≠ 0 ∧ ∀ n, ∑ j : J, (T j n : ℂ) * f j = 0 := by
+  have : FiniteDimensional ℂ U := Module.finite_of_finrank_pos (by omega)
+  let L : U →ₗ[ℂ] (N → ℂ) := (Matrix.mulVecLin (of fun n (j : J) => (T j n : ℂ)))
+    ∘ₗ (LinearMap.funLeft ℂ ℂ (fun j : J => (j : Λ))) ∘ₗ U.subtype
+  have hker : LinearMap.ker L ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by rwa [Module.finrank_fintype_fun_eq_card])
+  obtain ⟨f, hf, hf0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
+  exact ⟨f, f.2, fun h0 => hf0 (Subtype.ext h0), fun n => congrFun (LinearMap.mem_ker.1 hf) n⟩
+
 omit [InnerProductSpace ℝ K] in
 /-- **Lemma 6, the half of min-max that is a count of dimensions.** With `n` columns in `T`, every space of functions in the
 domain of dimension above `n` contains some `f ≠ 0` with `⟨f, H(k) f⟩ ≥ β |f|²`. -/
@@ -372,13 +449,8 @@ theorem exists_form_ge {g : Λ → K} {v x : Λ → ℝ} {β b XQ c a : ℝ} {J 
     {T : Matrix J N ℝ} {X : Matrix I J ℝ} {k : K} (hx : ∀ G, G ∉ J → x G ≤ ‖g G + k‖ ^ 2)
     (hW : (Wmat g v x β c a J I T X k).PosSemidef) (U : Submodule ℂ (Λ → ℂ)) (hU : ∀ f ∈ U, InDomain g k f)
     (hdim : Fintype.card N < Module.finrank ℂ U) : ∃ f ∈ U, f ≠ 0 ∧ β * ∑' G, ‖f G‖ ^ 2 ≤ form g v k f := by
-  have : FiniteDimensional ℂ U := Module.finite_of_finrank_pos (by omega)
-  let L : U →ₗ[ℂ] (N → ℂ) := (Matrix.mulVecLin (of fun n (j : J) => (T j n : ℂ)))
-    ∘ₗ (LinearMap.funLeft ℂ ℂ (fun j : J => (j : Λ))) ∘ₗ U.subtype
-  have hker : LinearMap.ker L ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by rwa [Module.finrank_fintype_fun_eq_card])
-  obtain ⟨f, hf, hf0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-  refine ⟨f, f.2, fun h0 => hf0 (Subtype.ext h0), form_ge_of_W_nonneg h hx hW (hU f f.2) fun n => ?_⟩
-  exact congrFun (LinearMap.mem_ker.1 hf) n
+  obtain ⟨f, hfU, hf0, hf⟩ := exists_mem_ne_zero_of_card_lt T U hdim
+  exact ⟨f, hfU, hf0, form_ge_of_W_nonneg h hx hW (hU f hfU) hf⟩
 
 /-! ## From points to every `k` -/
 
