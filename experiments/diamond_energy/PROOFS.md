@@ -1,0 +1,145 @@
+# What changes in the proof from argon to diamond
+
+Nobody outside the authors has read this.
+
+The energy half for argon is proved in [../gaproute_bands/PROOFS.md](../gaproute_bands/PROOFS.md) ("the argon proofs" below), from Propositions 1 and 3 of
+[../../notes/gap-route-general.md](../../notes/gap-route-general.md). This file holds what is different for diamond: the symmetry argument, the two columns of the projectors,
+the potential, and the join. The sections of the argon proofs on the energy (1), the residual (2), sums of squares (4), the top eigenvalue (5) and the density (6) are
+used as they are, with n = 4 bands, 8 electrons and the cell volume Ω = a³/4 of the two atoms.
+
+Notation: u = 2π/a; a reciprocal vector is G = u m with integers m₁, m₂, m₃ of one parity; σ(m) = m₁ + m₂ + m₃. The atoms are at ±τ with τ = (a/8)(1, 1, 1), so G·τ = πσ(m)/4. Vectors are rows
+and T acts on the right. T runs through the 48 signed permutation matrices, and G → GT maps the lattice to itself.
+
+## 1. Symmetry with the signs of two atoms
+
+### The sign
+
+[Lemma D1](../../notes/gap-route-diamond-symmetry.md): for each T there are a sign δ(T) and a function χ_T(m) = ±1 with
+
+    cos(πσ(mT)/4) = χ_T(m) cos(πσ(m)/4),      sin(πσ(mT)/4) = δ(T) χ_T(m) sin(πσ(m)/4),      χ_T(m + m') = χ_T(m) χ_T(m').
+
+Here N is the set of components of m that change sign under T, δ(T) = (−1)^|N|, E = N if |N| is even and the complement of N if it is odd, and χ_T(m) = (−1)^(Σ_E m_i / 2). E has 0
+or 2 elements, and m_i + m_j is even, so χ_T is well defined and is a character of the lattice. Three consequences:
+
+- (a) χ_T(G − G') = χ_T(G) χ_T(G').
+- (b) χ_{TT'}(G) = χ_T(G) χ_{T'}(GT). *Proof.* Both sides are characters of G. Where the cosine is not 0, (b) follows from D1 applied twice, and that holds
+  for all m with σ(m) ≢ 2 mod 4. These m generate the lattice: (1,1,1), (1,1,−1), (1,−1,1) and (−1,1,1) have σ = 3 or 1, and they generate all triples of one
+  parity. ∎
+- (c) With T' = T⁻¹ in (b): χ_{T⁻¹}(GT) = χ_T(G), since χ_1 = 1.
+
+Define Π_T on coefficients of plane waves by (Π_T x)_{GT} = χ_T(G) x_G. It is unitary and real.
+
+### The operator goes to itself
+
+**Lemma 1.** Let v_{GT} = χ_T(G) v_G for all G and T. Then H(kT) = Π_T H(k) Π_T⁻¹ for H(k) = |k+G|² + v + V_nl(k) with the exact V_nl.
+
+*Proof.* The entry (GT, G'T) of the right side is χ_T(G) χ_T(G') H(k)_{GG'}.
+Kinetic part: diagonal, χ_T(G)² = 1, and |kT + GT| = |k + G|.
+Potential: χ_T(G) χ_T(G') v_{G−G'} = χ_T(G−G') v_{G−G'} = v_{(G−G')T}, by (a).
+Nonlocal part: V_nl = h(CCᵀ + SSᵀ) with C(G) = f(|k+G|) cos(G·τ) and S(G) = f(|k+G|) sin(G·τ). By D1 C_{kT}(GT) = χ_T(G) C_k(G) and S_{kT}(GT) = δ(T) χ_T(G) S_k(G), that is C_{kT} = Π_T C_k and
+S_{kT} = δ(T) Π_T S_k. The sign δ(T) cancels in SSᵀ. So the same Π_T serves all three parts. ∎
+
+It matters that χ is the same in v, in both columns and, below, in s. With χ = 1 in one of them the lemma is false. If the two columns had different numbers h, it
+would still hold; if they were coupled by an off-diagonal number, it would not, for the T with δ = −1.
+
+### Frame, X and polynomial projectors on the images
+
+This is a definition, as in section 7 of the argon proofs. For k in one of the three wedges W and each T put, at the point kT,
+
+    U(kT) = Π_T U(k),      X(kT) = X(k),      P^(kT) = Π_T P^(k) D_T,   D_T = diag(1, δ(T)).
+
+Where two images meet either choice will do; those k have measure zero and the bounds hold for both. Then:
+
+- ‖V_nl(kT) − P^ h P^ᵀ(kT)‖ = ‖V_nl(k) − P^ h P^ᵀ(k)‖ ≤ e, because h is a number and D_T² = 1;
+- H̃(kT) = Π_T H̃(k) Π_T⁻¹, so S = UᵀU, M, the residual, and every trace are those at k. The integral over the wedges, each with its share of the volume
+  (1/48 of the zone, divided by the volume of the irreducible part), is the integral over the zone;
+- nobody claims that the Taylor polynomial of one wedge, continued to an image, is the one defined here. Nothing needs it.
+
+The hypothesis on the gap, λ₅(H(k)) ≥ β' for all k, is a statement about the exact V_nl and about v, and Lemma 1 takes it from the wedges to the zone in the gap half. The
+states that compete in E need not have any symmetry.
+
+### The density of the trial state
+
+For real columns let σ_k(G) = 2 Σ_{G'} Σ_n U(k)_{G'n} U(k)_{G'+G,n} (with the frame made orthonormal in the program's way; that changes nothing here, since it acts on the band index).
+
+**Lemma 2.** The mean over the zone of the density of the frame of the last subsection is
+
+    σ(G) = (1/48) Σ_T χ_T(G) σ_W(GT),      σ_W = the mean of σ_k over the wedges with their shares.
+
+It fulfils σ(GT) = χ_T(G) σ(G).
+
+*Proof.* By (a), σ_{kT}(GT) = 2 Σ_{G'} χ_T(G') χ_T(G'+G) Σ_n U(k)_{G'n} U(k)_{G'+G,n} = χ_T(G) σ_k(G). So σ_{kT}(G) = χ_T(GT⁻¹) σ_k(GT⁻¹). Sum over T, and call T⁻¹ again T:
+the factor is χ_{T⁻¹}(GT) = χ_T(G) by (c). For the last claim, σ(GT) = (1/48) Σ_{T'} χ_{T'}(GT) σ_W(GTT') = (1/48) Σ_{T'} χ_T(G) χ_{TT'}(G) σ_W(GTT') by (b), and TT' runs
+through the group. ∎
+
+With χ = 1 in this sum the result is another density. The bound of its error is not touched: section 6 of the argon proofs bounds moduli, and a sign
+changes none. The integers: |total| < 2⁶² is tested, each total is split at bit 24, and each half is added 48 times with a sign, so nothing leaves 64 bits.
+
+### What the program tests
+
+`energy.symmetry` runs at the start of every check and refuses otherwise, in integers and for **each** of the 48 T:
+
+| hypothesis | test |
+|---|---|
+| T is a signed permutation of the components, 48 different ones, −1 among them | `operations`, `symmetry` |
+| E has 0 or 2 elements, so χ_T is a character | `symmetry` |
+| \|GT\| = \|G\|, v_{GT} = χ_T(G) v_G and s_{GT} = χ_T(G) s_G, on every vector with a coefficient | `symmetry` |
+| cosine → χ cosine, sine → δχ sine, on every row of the projectors, from σ mod 8 | `symmetry` |
+| h is one positive number | `symmetry` |
+| the mean density has the symmetry of Lemma 2, against the signs of `diamond_model.sign`, which are made without the operations | `mean_over_group` |
+
+The cosine of eighth turns is represented by the integer 2a + b for a + b/√2, which is one to one on the five values 0, ±1/√2, ±1. Inversion makes v_{−G} = v_G (there χ = 1), so
+v is real and even and real frames are allowed.
+
+### The potential
+
+V_G = 2 cos(πσ/4) V_loc(|G|), two atoms, with V_loc the local part of one GTH ion with both constants C₁ and C₂, from `diamond_model.local`. v is made at one vector of each star and
+taken to the others with the sign of D1 (`dm.sign`, tested there against the cosine). The error of v at each vector is that at the representative, because V, h and s obey the same rule. τ is the
+sum of these errors plus the tail Σ|V_G| over |G|² > nq u², Lemma D3 (`dm.local_tail`), and s has no coefficient there. At G = 0 both V and the Hartree term are set to 0.
+
+*What that leaves out of E.* With a cut-off for the Coulomb terms, charge neutrality (8 electrons, two ions of charge 4) cancels the divergent parts and leaves two finite constants, which do not
+depend on the state: the energy per cell of the ions in the neutralising background (Ewald), and 8 · (2/Ω) · 2[2πZr² + (2π)^{3/2} r³ (C₁ + 3C₂)] Ry from the G = 0 coefficient of the short-range
+part of the local potential. The nonlocal part is complete, at G = 0 too.
+
+## 2. The two columns, and the rule for e
+
+### The columns in exact form
+
+With R = 0.30455321 and h = 2 · 9.52284179 Ry, both exact decimals,
+
+    C(G) = A g(|k+G|) cos(πσ/4),     S(G) = A g(|k+G|) sin(πσ/4),     g(q) = exp(−R²q²/2),     A = (2/Ω)^{1/2} · 8^{1/2} π^{3/4} R^{3/2}.
+
+A holds the √2 of the two atoms. A, √2 and the eighth turns are irrational. One could move A² into h, and use a 2 × 2 rotation by an eighth turn for odd σ. We do the
+other thing that the plan allowed: for each σ mod 8 the number c = A cos(πσ/4), or A sin(πσ/4), is one ball, rounded once to a double, and the error enters η.
+
+P~(k) is the Taylor polynomial of total degree d of (C, S) about the centre W/2 of the wedges, on the rows |G| ≤ K_p, and 0 on the others. Since g is a product of three Gaussians,
+the coefficient of x^α is c · t₁ · t₂ · t₃, *one* product of four factors. P^ has the integers nearest to 2⁵⁶ times the float products as coefficients.
+
+### η ≥ ‖(P~ − P^) h^{1/2}‖
+
+Section 3 of the argon proofs treats a sum of at most four such products. Each factor passes the same test (`nearest`: within 2u|a| + 2⁻¹⁸⁰, and at most 2⁸). Here the sum has one
+term, so its bound for one product applies, 12u|p| + 2⁻¹⁵⁰, and the integer adds 2⁻⁵⁷. The program charges 32u|p| + 2⁻¹⁴⁰ + 2⁻⁵⁷ with 32u = 16 · 2⁻⁵², more than is needed.
+
+For one monomial the errors form a matrix of 2 · rows entries. Its Frobenius norm is at most (2⁻⁵⁷ + 2⁻¹⁴⁰)(2 rows)^{1/2} + 32u (Σp²)^{1/2}. Σp² has 2 · rows squares. Each square goes through at most rows − 1
+additions in its column and two more, so the count 4 · rows + 2 given to `root_of_squares` is larger than both numbers it has to exceed. On the wedges |x^α| ≤ X^α, with X_i the largest
+distance of a corner from W/2 in coordinate i, since |x_i| is convex. Summing over α with these weights and multiplying by h^{1/2} gives η. ∎
+
+### The rule for e
+
+Write Q = P h^{1/2} for the exact columns and Q^ = P^ h^{1/2}; h > 0, so V_nl = QQᵀ and the polynomial operator is Q^Q^ᵀ. With ‖Q − Q^‖ ≤ δ + η =: ω,
+
+    ‖QQᵀ − Q^Q^ᵀ‖ = ‖(Q − Q^)Qᵀ + Q^(Q − Q^)ᵀ‖ ≤ ω(‖Q‖ + ‖Q^‖) ≤ ω(2‖Q‖ + ω) = e.
+
+δ ≥ ‖(P − P~)h^{1/2}‖ and the bound of ‖Q‖ are those of Theorem 2 for diamond in
+[../../notes/gap-route-projectors-diamond.md](../../notes/gap-route-projectors-diamond.md), imported from `../diamond_projectors/bounds.py`: δ² is the bound of the Taylor remainder on the near rows plus that of the rows beyond K_p. Both
+are for the two atoms and for all k of the wedges; the program tests that its wedges are those of that theorem.
+
+Values of `columns.operator_error`, in Ry:
+
+| d | K_p | rows | δ | η | ‖Q‖ | e | 2·8e, both ends |
+|---|---|---|---|---|---|---|---|
+| 8 | 36 | 60375 | 2.049·10⁻¹⁰ | 1.115·10⁻¹³ | 4.364 | 1.7896·10⁻⁹ | 2.863·10⁻⁸ |
+| 9 | 36 | 60375 | 1.031·10⁻¹¹ | 1.127·10⁻¹³ | 4.364 | 9.1015·10⁻¹¹ | 1.456·10⁻⁹ |
+
+e enters three times: V_nl → P^hP^ᵀ changes the energy by at most 8e at each end (Proposition 3: 2ne with n = 4), and λ₅ falls by at most e, so β = β' − e − ν. The sign of h is not used in the
+energy step. In argon, where h is a matrix with a negative eigenvalue, the rule needs ‖h‖; here it does not.
