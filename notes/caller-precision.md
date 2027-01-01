@@ -128,15 +128,20 @@ We ran the files of `tests/` one by one at the starting values and at 512 bits w
 - 16 passed at the starting values and were not run at 512 bits: `decide`, `energy_claim`, `exit_codes`, `gaproute_bands`, `gaproute_gap`, `gaproute_join`,
   `h2plus_check`, `he_check`, `heh2plus_check`, `ignition_model`, `jacobian_identity`, `molecule_claim`, `nband_zone`, `plain_imports`, `rhfpsp_kpoint`,
   `vign1`.
-- 27 did not finish at the starting values, or were not run. For these we know nothing: `balance_reading`, `band1`, `capd_export`, `fcclower`,
-  `gaproute_general`, `gaproute_projectors`, `gaproute_steps`, `h2_check`, `h2_depth_check`, `h2_integrals`, `hehp_check`, `ignition_family`, `killed`,
-  `recompute`, `rhfblock_kpoint`, `rhfhcp_kpoint`, `rhfnband`, `rhfnonlocal`, `rhfpsp_check`, `rhfstrip`, `source`, `thermo_reading`,
-  `twoel_methods`, `vign1_attack_frame`, `vign1_check_frame`, `vign1_reduction`, `vign1_unknown`.
-- `test_explicit_bound.py`: 5 of 14 tests fail at 53 bits, all pass at 512. Its own helper `averages` forms products before `explicit/bound.py`
-  sets the precision. `explicit/check.py` sets it before it forms them, so the test is at fault. Not repaired yet.
+- 27 did not finish in the first round, or were not run in it. We ran them later, one at a time, on a quieter machine. All 27 passed at the starting
+  values, in 2 s to 3 minutes each, with no test skipped once the input files were downloaded. They were not run at 512 bits: `balance_reading`, `band1`,
+  `capd_export`, `fcclower`, `gaproute_general`, `gaproute_projectors`, `gaproute_steps`, `h2_check`, `h2_depth_check`, `h2_integrals`, `hehp_check`,
+  `ignition_family`, `killed`, `recompute`, `rhfblock_kpoint`, `rhfhcp_kpoint`, `rhfnband`, `rhfnonlocal`, `rhfpsp_check`, `rhfstrip`, `source`,
+  `thermo_reading`, `twoel_methods`, `vign1_attack_frame`, `vign1_check_frame`, `vign1_reduction`, `vign1_unknown`.
+- `test_explicit_bound.py`: 5 of 14 tests failed at 53 bits, all passed at 512. Its own helper `averages` forms products before `explicit/bound.py`
+  sets the precision. `explicit/check.py` sets it before it forms them, so the test was at fault. It now sets the 128 bits of `bound.py` itself. All
+  14 pass now at the starting values. At 512 bits the file was not run again.
 - `test_gaproute.py`: 11 of 75 tests failed at 53 bits, because they call parts of `gaproute/core.py`, which sets 128 bits only at import. `check.check` sets
   them at every call, so the test was at fault. It now sets 128 bits itself. All 75 pass
   now at the starting values. At 512 bits the file was not run.
+
+Four test files are newer than these 133: `gaproute_ends`, `gaproute_lemma6`, `gaproute_wedges`, `vign1_no_nitrogen`. Three others have changed since:
+`ignition_records`, `vign1_cases`, `vign1_left_out`. All seven passed at the starting values. They were not run in this form at 512 bits.
 
 Three more test files relied on what an import had left, and now set their precision themselves: `test_certificates.py`, `test_field_table.py` and
 `test_collision_falloff.py`.
