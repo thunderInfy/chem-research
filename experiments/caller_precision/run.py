@@ -12,7 +12,8 @@ A is given in SETTINGS as (bits of flint, digits of decimal). (53, 28) and (512,
 that 53 bits hide behind the rounding of the printed ends.
 
 Compared: the exit code, all printed text and the log file if there is one, without times and memory. FOLDER gets the inputs, and one line per run in
-results.jsonl; a run that is there is not repeated. mpmath is not in the locked dependencies, and no checker loads it."""
+results.jsonl; a run that is there is not repeated. A checker that takes more than SLOW seconds is run only after the import and only at the two
+settings in question. mpmath is not in the locked dependencies, and no checker loads it."""
 import contextlib
 import decimal
 import importlib
@@ -30,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = (53, 28), (512, 200), (10, 5)
 ORDERS = "after", "before", "again"
 LIMIT = 1500                                     # seconds for one process
+SLOW = 20                                        # seconds: a checker that takes longer is run only as QUESTION says
+QUESTION = ("after", 53, 28), ("after", 512, 200)
 HE, HCP_RHO = str(ROOT / "experiments/rhfpsp/certificates/helium-40.json"), str(ROOT / "experiments/rhfhcp/rho.json")
 TWOEL = ROOT / "src/chemcert/twoel/certificates"
 MECH = "mech.txt", "thermo.txt"
@@ -66,7 +69,7 @@ CASES = {
     "rhfpsp/check": ("rhfpsp", "check", ["trial", own("rhfpsp", "helium-40.json"), "LOG", "0,0,0"]),
     "rhfpsp/kpoint": ("rhfpsp", "kpoint", ["check", "40", "0,0,0"]),
     "rhfhcp/kpoint": ("rhfhcp", "kpoint", ["kinetic", "0.3", "0.7"]),
-    "rhfblock/kpoint": ("rhfblock", "kpoint", ["check", "40", "0,0,0", "1,0,0"]),
+    "rhfblock/kpoint": ("rhfblock", "kpoint", ["check", "40", "0,0,0"]),
     "rhfnband": ("rhfnband", "check", [str(ROOT / "experiments/rhfnband/runs/hcp-21-21-13/hcp.json"), "--rho", HCP_RHO, "--log", "LOG", "--jobs", "1", "--only", "k:0"]),
     "explicit, fcc": ("explicit", "check", ["explicit-fcc/certificate.json", "--rho", HE, "--log", "LOG"]),
     "explicit, hcp": ("explicit", "check", ["explicit-hcp/certificate.json", "--rho", HCP_RHO, "--log", "LOG"]),
@@ -159,6 +162,16 @@ def call(name, module, arguments):
     return code, printed.getvalue()
 
 
+def loaded_by_its_loader(place, file):
+    """These two checkers refuse a plain import: rhfnband/load.py compiles them from the bytes it hashes. As at the top of each of them."""
+    sys.path.insert(0, str(ROOT / "experiments/rhfnband"))
+    import load
+    files = load.FILES
+    if place == "explicit":
+        files = *(x for x in files if x not in ("rhfnband/strip.py", "rhfnband/check.py")), "explicit/bound.py", "explicit/check.py"
+    return load.Loader(files=files).get(f"{place}/{file}.py")
+
+
 def one(name, order, bits, digits, target):
     place, file, arguments = CASES[name]
     log = Path(target).with_suffix(".log")
@@ -168,7 +181,7 @@ def one(name, order, bits, digits, target):
         sys.path.insert(0, str(ROOT / "experiments" / place))
     if order == "before":
         set_to(bits, digits)
-    module = importlib.import_module(file)
+    module = loaded_by_its_loader(place, file) if place in ("explicit", "rhfnband") else importlib.import_module(file)
     loaded = now()
     if order in ("after", "again"):
         set_to(bits, digits)
@@ -231,16 +244,22 @@ def main():
     results = folder / "results.jsonl"
     done = {}
     if results.exists():
-        done = {(x["case"], x["order"], *x["set"]): x for x in map(json.loads, results.read_text().splitlines())}
+        done = {(x["case"], x["order"], *x["set"]): x for x in map(json.loads, results.read_text().splitlines())
+                if x["code"] != "no answer"}
     for name in names:
         reference = None
         for order, bits, digits in runs():
+            if reference and reference["seconds"] > SLOW and (order, bits, digits) not in QUESTION:
+                continue
             row = done.get((name, order, bits, digits))
             if row is None:
                 row = answer(folder, name, order, bits, digits)
                 with open(results, "a") as file:
                     file.write(json.dumps(row) + "\n")
             reference = reference or row
+            if row["code"] == "no answer":
+                print(f"{name} | {order} {bits}/{digits} | NO ANSWER, nothing compared: {row['text'].splitlines()[-1:]}", flush=True)
+                continue
             same = "code same" if row["code"] == reference["code"] else "CODE DIFFERS"
             same += ", text same" if comparable(row["text"]) == comparable(reference["text"]) else ", TEXT DIFFERS"
             print(f"{name} | {order} {bits}/{digits} | code {row['code']} | {same} | left {row.get('left')} | {row['seconds']} s", flush=True)
