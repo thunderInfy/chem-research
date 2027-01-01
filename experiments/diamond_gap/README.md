@@ -31,7 +31,7 @@ The last line of a run is `PROVED`, `UNKNOWN` with the reason, or `PART` if only
 
 | mesh | β' | cells, points | (1 + C₂/2)L | smallest margin ≥ | smallest margins, by cell | CPU | peak memory | verdict |
 |---|---|---|---|---|---|---|---|---|
-| m = 4 | 2.2037 Ry | 192, 75 | 0.047944 Ry | 0.01281 Ry | 136: 0.01281, 157: 0.02163, 156: 0.02248, 155: 0.02353 | 47 s | 0.12 GiB | PROVED |
+| m = 4 | 2.2037 Ry | 192, 75 | 0.047944 Ry | 0.01281 Ry | 136: 0.01281, 157: 0.02163, 156: 0.02248, 155: 0.02353 | 44 s | 0.12 GiB | PROVED |
 
 Settings: block below 60 Ry (607 to 631 waves), J below 15 Ry (67 to 88 waves), η = 0.03, C₂ = 1.7665430 (the program proves 1.76654291 again),
 b = 33.8024 Ry, τ = 3.996e-9 Ry. Trial density `db8b983ebc3ef0e4cfbd29f6b330949a45712f22884347b6c7a65eac1bb2c8c1`. The hashes of the eleven program files are in the record.
