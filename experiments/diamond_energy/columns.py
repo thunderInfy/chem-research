@@ -25,7 +25,8 @@ from core import ball, half_power, largest, need, upper  # noqa: E402
 from flint import arb, arb_mat, ctx  # noqa: E402
 from taylor import CENTRE, Q_BITS, RECIPROCAL, cartesian, monomials, nearest, powers, root_of_squares, taylor_1d  # noqa: E402
 
-bounds = dm.proj.g                                                # the argon rules for e with the constants and the two atoms of diamond
+sys.path.insert(0, str(HERE))                                     # in front of ../gaproute_bands again, which has another energy.py
+bounds = dm.proj.g                                            # the argon rules for e with the constants and the two atoms of diamond
 COLUMNS = 2
 # The reduced coordinates of the wedges are those of any fcc crystal. `twelfths` is the structure factor of another origin: None, so that no
 # function of core.py that uses it can be called with this crystal.
