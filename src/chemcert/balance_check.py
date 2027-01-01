@@ -3,7 +3,7 @@
 Usage: python -m chemcert.balance_check CERTIFICATES.json REACTIONS THERMO
 
 Trusted base: this file, chemcert.source, chemcert.mechanism, chemcert.reader (and yaml_reader for YAML input), helpers of
-chemcert.check, Python integers and fractions, and python-flint's ball arithmetic.
+chemcert.check, chemcert.precision, Python integers and fractions, and python-flint's ball arithmetic.
 
 L_r(T) = ln(kf_r/kr_r). For ideal gases and mass action, ln Kc_r = -sum_k nu_rk g_k, where g_k(T) is g/RT of species k
 plus a term ln(RT/p0) that is the same for every species. Leaving the g_k free therefore covers every possible thermo.
@@ -27,9 +27,10 @@ with imports(__name__):
 
     from chemcert.check import ZEROS, Rejected, exact, interval, listed, read_certificates, require
     from chemcert.mechanism import blank_phase_lines, classify, mechanism_of
+    from chemcert.precision import own_precision
     from chemcert.reader import OptionError, read_thermo
 
-ctx.prec = 256
+ctx.prec = 256  # for the search and survey programs, which use ball() and log_ball() and set no precision; verify() and Problem() set their own
 GAS_CONSTANT = Fraction("8.31446261815324")  # J/(mol K), exact in the SI since 2019
 CALORIE = Fraction("4.184")  # J, thermochemical
 ENERGY_IN_KELVIN = {"cal/mol": CALORIE / GAS_CONSTANT, "kcal/mol": 1000 * CALORIE / GAS_CONSTANT,
@@ -78,8 +79,13 @@ def ball(x):
 # --- Functions of T of the form p + q ln T + r/T + sum_i w_i ln(sum_j A_j T^n_j exp(-E_j/RT)) ---
 
 @lru_cache(maxsize=None)
-def log_ball(x):
+def _log_ball(x, bits):
+    """bits: the precision in use, so that a ball kept from another precision is not returned."""
     return ball(x).log()
+
+
+def log_ball(x):
+    return _log_ball(x, ctx.prec)
 
 
 class Form:
@@ -168,6 +174,7 @@ class Problem:
     """The testable reactions, with the two ends of every L_r in both modes. leave_out lists line numbers of reactions
     that the certificates do not want tested; an entry that combines several lines is left out as a whole."""
 
+    @own_precision()
     def __init__(self, mechanism, thermo, leave_out=()):
         self.mechanism, self.thermo, self._g = mechanism, thermo, {}
         self.settings = None  # factor and range of the accepted certificates, see check_file()
@@ -200,14 +207,15 @@ class Problem:
 
     def _own_g(self, name, t):
         """h/RT - s/R of a species from the thermo file."""
-        if (name, t) not in self._g:
+        key = name, t, ctx.prec
+        if key not in self._g:
             species = self.thermo.species[name]
             require(species.tlow.value <= t <= species.thigh.value, f"T is outside the thermo range of {name}")
             a = [x.value for x in (species.low if t <= species.tmid.value else species.high)]
             rational = (a[0] + a[5] / t - a[6]
                         + sum(a[k] * t**k * (Fraction(1, k + 1) - Fraction(1, k)) for k in range(1, 5)))
-            self._g[name, t] = ball(rational) - ball(a[0]) * log_ball(t)
-        return self._g[name, t]
+            self._g[key] = ball(rational) - ball(a[0]) * log_ball(t)
+        return self._g[key]
 
     def own_ln_kc(self, entry, t):
         """ln Kc from the thermo file, concentrations in mol/cm3. The low range is used up to and at Tmid."""
@@ -302,6 +310,7 @@ def verdict(lower, upper, factor):
     return "VERIFIED" if upper is not None and ball(upper) <= limit else "UNKNOWN"
 
 
+@own_precision()
 def verify(cert, problem):
     """Raise Rejected unless the certificate proves its bounds and its verdict follows from them. The bounded quantity
     is size(T) for AT, its maximum over the range for EVERY, its minimum for SOME, and for OWN the largest distance

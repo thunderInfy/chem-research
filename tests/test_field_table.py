@@ -37,13 +37,6 @@ with PlainImports(HERE):
     import check_frame
 
 
-@pytest.fixture(autouse=True)
-def the_bits_of_the_commands():
-    """check.py and balance_check.py set 256 bits only when they are imported: notes/caller-precision.md, defects 1 and 2."""
-    with own_precision():
-        yield
-
-
 # --- One made-up problem that every checker accepts ---
 
 REACTIONS = """A+B=C+C 1.0E13 0.5 100.0
@@ -88,9 +81,11 @@ def parsed(reactions=REACTIONS):
 
 @cache
 def certificates():
-    """Of the unchanged files. Making them reads the parsed classes, so a test that patches such a class calls this before."""
+    """Of the unchanged files. Making them reads the parsed classes, so a test that patches such a class calls this before.
+    The search sets no precision: with the 53 bits of a test it finds less than its command."""
     base = parsed()
-    return tuple(search.certify(base.thermo, reactions_of(base.mechanism)))
+    with own_precision():
+        return tuple(search.certify(base.thermo, reactions_of(base.mechanism)))
 
 
 def seen_by_check(files):

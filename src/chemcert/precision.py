@@ -6,16 +6,12 @@ from contextlib import contextmanager
 
 from flint import ctx
 
-from chemcert.balance_check import log_ball
-
 BITS = 256
 
 
 @contextmanager
 def own_precision():
-    """log_ball keeps its results. Those of an earlier call may have been made at another precision, so they are dropped."""
     before = ctx.prec
-    log_ball.cache_clear()
     ctx.prec = BITS
     try:
         yield

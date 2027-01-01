@@ -2,9 +2,9 @@
 
 Usage: python -m chemcert.check CERTIFICATES.json THERMO [--reactions FILE]
 
-Trusted base: this file, chemcert.source, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), Python integers and
-fractions, and python-flint's ball arithmetic. The balls hold ln(Tmid), and also rational numbers wherever one is compared with a
-quantity that contains ln(Tmid) or is an end of a printed enclosure.
+Trusted base: this file, chemcert.source, chemcert.reader, chemcert.mechanism (and yaml_reader for YAML input), chemcert.precision,
+Python integers and fractions, and python-flint's ball arithmetic. The balls hold ln(Tmid), and also rational numbers wherever one is
+compared with a quantity that contains ln(Tmid) or is an end of a printed enclosure.
 
 Coefficients are ordered a1..a7 (high range), then a1..a7 (low range). The jumps at Tmid are J = A c with rows cp/R,
 h/R, s/R. Only the a1 entries of the s row are irrational (ln Tmid), so every quantity below has the form p + q*ln(Tmid)
@@ -23,9 +23,10 @@ with imports(__name__):
     from flint import arb, ctx, fmpq
 
     from chemcert.mechanism import blank_phase_lines, condensed, mechanism_of
+    from chemcert.precision import own_precision
     from chemcert.reader import ReadError, reactions_of, thermo_of
 
-ctx.prec = 256
+ctx.prec = 256  # for the search programs, which use ball() and set no precision; verify() and _check() set their own
 CONTINUITY, G_JUMP, LN_KC = "compatible with continuity", "g/RT-jump", "ln-Kc-jumps"
 CP_POSITIVE, CP_PRINTED, CP_COMPATIBLE = "cp/R>0", "cp/R>=5/2 as printed", "compatible with cp/R>=5/2"
 MAX_LENGTH = 4000  # of a number in a certificate; Python itself refuses to convert more than 4300 digits
@@ -354,6 +355,7 @@ def rationals(items, length=None):
     return [exact(x, "a rational") for x in items]
 
 
+@own_precision()
 def verify(cert, thermo, reactions=None):
     """Raise Rejected unless cert proves its verdict. UNKNOWN claims nothing and needs only a reason."""
     claim, verdict = cert["claim"], cert["verdict"]
@@ -439,6 +441,7 @@ def check_certificates(certificates_path, thermo_path, reactions_path=None):
     return accepted, problems, remarks
 
 
+@own_precision()
 def _check(certificates_path, thermo_path, reactions_path):
     """The same, with lines on what was tested and with the number of jumps of ln Kc in scope."""
     try:

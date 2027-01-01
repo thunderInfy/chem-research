@@ -241,7 +241,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** For one species, the heat capacity polynomials with the coefficients exactly as printed are positive (or, for a gas species, at least 5/2) at every T of the stated range.
 - **Answer:** VERIFIED, REFUTED or UNKNOWN.
 - **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -256,7 +256,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Answer:** VERIFIED, REFUTED or UNKNOWN.
 - **What it does not say:** VERIFIED is not about the printed polynomial itself, which may fail. The two claims do not combine: we have not shown that one set of coefficients does both. REFUTED for continuity means that the file is inconsistent with its own digits, not that the jump is large enough to matter.
 - **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -270,7 +270,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** The jump at Tmid of g/RT of a species, or of ln Kc of a reaction, computed with the printed coefficients, lies in the interval given.
 - **Answer:** an interval, marked VERIFIED or UNKNOWN. If you give a limit with `--threshold`, also whether the jump exceeds it: YES, NO or UNKNOWN. There is no default limit.
 - **Program:** `src/chemcert/check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -285,7 +285,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Answer:** VERIFIED, REFUTED or UNKNOWN, once with the rate parameters as printed and once for "compatible with", where they may be any values that round to the printed digits.
 - **What it does not say:** REFUTED does not mean that the mechanism is wrong: some authors choose measured rates for both directions on purpose. VERIFIED gives one free number per species at each T, not a fit that could be used as thermo data. Reactions whose k depends on pressure (falloff, PLOG) and those without two explicit rates are not tested; the report counts them. An ordinary line with M is tested, since M cancels in kf/kr.
 - **Program:** `src/chemcert/balance_check.py`; [how to run it](../README.md#run-it)
-- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/source.py`
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `src/chemcert/balance_search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above.
@@ -670,7 +670,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED.
 - **What it does not say:** It is about the model, not about the real gas.
 - **Program:** `experiments/vign1/check.py`; [commands](validated-ignition.md#8-commands)
-- **Our files:** `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Our files:** `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model.
@@ -686,7 +686,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Meaning:** The same claim as in the block above, proved in coordinates that follow the solution. This reaches methane with GRI-Mech 3.0. If the output says NOT THE WHOLE MECHANISM, the claim is about the file without the reactions that it lists; both checkers can do this.
 - **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED.
 - **Program:** `experiments/vign1/check_frame.py`; [commands](validated-ignition.md#8-commands)
-- **Our files:** `experiments/vign1/check_frame.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Our files:** `experiments/vign1/check_frame.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/vign1/certify.py`, `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `numpy`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The hole in the reader was found by an attack on this checker: a forged methane file passed.
@@ -703,7 +703,7 @@ With the repaired programs we made and checked again, on 30 December 2026, every
 - **Answer:** an interval with VERIFIED, or UNKNOWN. There is no REFUTED. We have four certificates, all for hydrogen in air at 1100 K and 1 atm, with δ from 1e-10 to 4e-6 ([table](ignition-family.md#8-checked-certificates-for-hydrogen-enclosed)). For methane we have none ([why](ignition-family.md#9-methane-floats-no-certificate)).
 - **What it does not say:** It is about the model, not about the real gas. Not covered are factors that depend on T or on the concentrations (a changed activation energy, exponent n or third-body efficiency, or only one of k_inf and k_0), other thermo data, and a change of R, at any δ. The other stated conventions stay as they are: standard pressure 1 atm, R in E/(RT), 1 cal = 4.184 J. The uncertainty of measured rate coefficients is percents to factors, far more than any δ we reached ([what δ covers](ignition-family.md#5-what-δ-covers)).
 - **Program:** `experiments/vign1/check_family.py`; [commands](ignition-family.md#8-checked-certificates-for-hydrogen-enclosed)
-- **Our files:** `experiments/vign1/check_family.py`, `experiments/vign1/family.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/source.py`
+- **Our files:** `experiments/vign1/check_family.py`, `experiments/vign1/family.py`, `experiments/vign1/check.py`, `experiments/vign1/reactor.py`, `src/chemcert/__init__.py`, `src/chemcert/balance_check.py`, `src/chemcert/check.py`, `src/chemcert/reader.py`, `src/chemcert/yaml_reader.py`, `src/chemcert/mechanism.py`, `src/chemcert/outward.py`, `src/chemcert/precision.py`, `src/chemcert/source.py`
 - **Search, not trusted:** `experiments/vign1/search_family.py`, `experiments/vign1/search.py`
 - **Outside packages:** `python-flint`, `ruamel.yaml` (only for YAML files)
 - **Shared reader:** yes, see above. The search also uses the checker's own reactor model and its gross rates.
