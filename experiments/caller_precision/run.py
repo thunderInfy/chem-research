@@ -204,7 +204,8 @@ def plain_log(text):
 
 TIMES = re.compile(r"(?:\b\d+(?:\.\d+)?|\.\d+) ?(?:CPU s|s CPU|CPU seconds|seconds|s|min|GB|MB)\b|\d+\.\d+ GB|(?<=CPU )\d+(?:\.\d+)?"
                    r"|mean \d+\.\d+, largest \d+\.\d+(?=; peak memory)"
-                   r"|(?<= MB, )\{'solver, not trusted': [^}]*\}")  # the last: the seconds of each part in rhfnband
+                   r"|(?<=CPU s: )solve \d[^;]*(?=; peak memory)|(?<=per k-point, )\d+\.\d+ to \d+\.\d+|(?<=GB; load )\d+\.\d+"  # kpoint.py
+                   r"|(?<= MB, )\{'solver, not trusted': [^}]*\}")  # the seconds of each part in rhfnband
 
 
 def comparable(text):
