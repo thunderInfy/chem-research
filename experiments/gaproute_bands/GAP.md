@@ -324,7 +324,7 @@ matrices, the splitting into blocks, the inequality for the projectors outside t
 
 - No person outside the team has read any of this. The changes made after the second reading have been read by nobody but us.
 - The second reader could not run `gap.py`; the four runs are ours alone.
-- `join.py` runs this check and the energy checker on one file and compares what they used. A model of another family has [read it once](reading-join.md); the repairs after that have been read by nobody but us. It was run on the coarse trial data only.
+- `join.py` runs this check and the energy checker on one file and compares what they used. A model of another family has [read it once](reading-join.md); the repairs after that have been read by nobody but us. It was run on the coarse and on the fine trial data, which have the same density.
 - Block, η and T were taken from the float study and not tuned. The search for a larger β' changed β' only.
 - `gap.py` does not prove that λ₄ < β'; `join.py` does.
 - The density of the energy checker for |G| ≤ 11 and other densities were not run with this version.

@@ -97,6 +97,34 @@ The exact ends are, as fractions, those of `results/ar-coarse.json`, and so are 
 only random numbers are the vector of a check that can refuse a run and never chooses a value. Nothing proves that two runs agree bit for bit; these did. So the agreement is a test of the join and no second computation of E. The table and the remarks above hold here as well. 2669 s of CPU and 2.89 GiB, one thread, on a machine shared with
 other jobs (2525 s and 2.64 GiB for `energy.py` alone).
 
+### Fine argon, β' proved in the same run
+
+    PROVED: -6.14660530423489 <= E <= -6.14660529430144 Ry per primitive cell; width at most 9.934e-9 Ry, rounding included
+
+by `join.py` on the fine trial file, for the same E in the same model: fcc argon, a = 10.04 bohr, reduced Hartree-Fock **without exchange and without correlation**, GTH-PADE-q8, 4 bands. E is the electronic energy
+without the Ewald energy and the G = 0 constant. It says nothing about real argon. Record: `results/ar-fine-join.json`. Trial data: 130 columns on the 39 597 waves |G| ≤ 21, frames of degrees 12-8-6 on the
+three wedges, the same density as the coarse run, ν = 0.576, d = 9, K_p = 28. sha256 of the trial file c74d8c36…, of its density 6255718a… ([in full](#trial-files)).
+
+| term | Ry | charged | part of the width |
+|---|---|---|---|
+| residual, 2R/(δ(1−ε)) | 8.898e-9 | below | 89.57 % |
+| frame, 2m̄q/(1−ε) | 3.0455e-10 | each end | 6.13 % |
+| projectors, 2ne | 2.0479e-10 | each end | 4.12 % |
+| density, ½(a + 2c_K q)² | 1.3957e-11 | above | 0.14 % |
+| potential, 2nτ | 1.4757e-12 | each end | 0.03 % |
+
+R = 5.80e-10 Ry², q = 7.7281e-11, ε = 8.601e-5, μ = 0.06409, m̄ = 1.9702, δ = 0.13043. These are midpoints rounded for display and no safe bounds, as in the table above; the safe ones are in the field `exact` of the record.
+
+**What dominates the width:** the residual. The interval is 142 times narrower than the coarse one and lies inside it. The interval of the coarse run was not used for this one; both runs share the programs, the density and the gap check, so the
+agreement is no independent check of these. The float energy of the 8³ mesh, −6.146604890, is 4.041e-7 Ry above the upper end. The 10³ and
+12³ values in the table above, −6.146605272 and −6.146605293, were inside the coarse interval and are now above the fine one, by about 2.2e-8 and 1e-9. They are floats of finite meshes without error bounds, so this is no contradiction.
+
+- **Gap half:** β' = 0.642345, m = 2, all 24 cells computed in this run, the smallest margin at least 0.02004 Ry. The density is that of the coarse run, and so are the margins.
+- **Gap of the trial operator:** at least 0.1304288 Ry between the fourth and the fifth level, for all k and k', with λ₄ ≤ 0.5119162 Ry. As for the coarse run, it is not the gap of a self-consistent minimiser and not that of real argon.
+- **Energy half:** from an empty state directory, in one piece; no part was read back. 6420 s of CPU, 3.46 GiB, one thread.
+
+The estimates of R and q and of the width [below](#what-the-fine-run-will-cost) were made before the run, and no setting was changed after the interval was seen.
+
 ### hcp helium
 
 The trial data of `../gaproute/certificates/hcp.xz`, n = 2, no projectors, the gap proved by `../gaproute/check.py`. Records: `results/hcp.json`, `results/hcp-nu.json`.
@@ -161,17 +189,11 @@ its top eigenvalue, with m̄ and e of the coarse run. The terms are 2R/(δ(1−�
 
 With 10 and 12 points the integrals are not converged; 16 and 20 agree to 0.01 % in R and 0.2 % in q. So the 6.0e-10 and 1e-10 of the float study (10 points) were 2 %
 and 38 % too high. The checker uses 40, 27 and 25 points, enough to be exact for these polynomials. What it may add is its bounds of μ, m̄ and ε, which it
-proves and which are a little worse than the floats: in the coarse run 1/δ and m̄ are both bounds of this kind. Nothing of the interval was computed.
+proves and which are a little worse than the floats: in the coarse run 1/δ and m̄ are both bounds of this kind. This text and the table were written before the run.
 
-**State of the fine run.** It was started on 2027-01-01 at 04:14 UTC from an empty state directory, and **there is no result yet**. The command, with one thread as under "Trial files":
-
-    uv run python -u experiments/gaproute_bands/join.py TRIAL/ar-21-130-1286.xz --beta 0.642345 --nu 0.576 --m 2 \
-        --degree 9 --reach 28 --state scratch-argon/state-fine --record OUT.json
-
-To finish: if the log ends with `PROVED` and the list `parts_read_from_state` of the record is empty, the record goes to `results/ar-fine-join.json`. Then `test_the_fine_record` in `tests/test_gaproute_join.py`
-no longer skips; it compares the hashes of the programs, asks for all 24 cells, and wants the interval inside the coarse one. Take out its `skipif` then, put the terms, CPU time and memory here in place of this paragraph,
-and change the sentences that speak of one record: the end of "Not done" in [GAP.md](GAP.md) and the block of the join in `notes/claims.md`. If the two intervals do not even meet, there is an error somewhere. A run that was
-cut off and continued from its state directory is no record for us; start again with an empty one.
+**What it did cost:** 6420 s of CPU (1.78 h) and 3.46 GiB with the gap check in the same process, on a machine with 4 cores and a load between 3 and 13 from other jobs; 2.6 h on the clock. The estimate was 1.7 to 2.3 h and 4 GiB. Just before the
+run one slice of each kind took 15.7 and 38.5 s, which gives 2.0 h. The expected width was 9.9e-9 Ry, and the run has 9.934e-9. R came out at 5.80e-10,
+0.7 % below the 5.843e-10 of the table below, and q as expected; we did not look for the cause of the difference in R.
 
 ### Trial files
 
@@ -373,7 +395,10 @@ proofs of others, which are now in [PROOFS.md](PROOFS.md). The repairs have been
     # argon: the gap check and the interval in one run, nothing assumed about the fifth level
     uv run python -u experiments/gaproute_bands/join.py scratch-argon/ar-19-80-864.xz --beta 0.642345 --nu 0.576 --m 2 \
         --state DIR --record experiments/gaproute_bands/results/ar-coarse-join.json
-    uv run pytest -q tests/test_gaproute_join.py                               # 51 tests, one skipped until the fine record is there; 2 to 3 minutes on a loaded machine
+    # the same on the fine trial file ("Trial files" has its recipe): 1.8 hours of CPU
+    uv run python -u experiments/gaproute_bands/join.py scratch-argon/ar-21-130-1286.xz --beta 0.642345 --nu 0.576 --m 2 \
+        --degree 9 --reach 28 --state DIR --record experiments/gaproute_bands/results/ar-fine-join.json
+    uv run pytest -q tests/test_gaproute_join.py                               # 51 tests, 2 to 3 minutes on a loaded machine
 
 `join.py` ends with `PROVED` and exit code 0, or with `UNKNOWN`, the reason and exit code 1. Wrong usage, a record path that is the trial file and a record that cannot be written end with exit code 2, before anything is
 computed or written; `--help` ends with 0. A crash may leave no last line, and then nothing is proved. A run that says `PROVED` has computed every cell of the gap check; a run stops at the first cell that fails. No option switches a test off.

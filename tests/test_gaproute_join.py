@@ -535,7 +535,6 @@ def test_the_record():
     assert "not proved" not in json.dumps(new)
 
 
-@pytest.mark.skipif(not (ROOT / "experiments/gaproute_bands/results/ar-fine-join.json").exists(), reason="the fine run has no record yet")
 def test_the_fine_record():
     """The fine run: the programs as they are now, every part and every cell computed, the same density and β' as the coarse run, and an
     interval inside the coarse one."""
