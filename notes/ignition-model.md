@@ -129,9 +129,9 @@ With the seven coefficients of the range in use (`reactor.py: Evaluator._u, _cv,
 
 u is the internal energy, h - R T.
 
-**Range.** One range per species, chosen once at T0: the high one if Tmid <= T0, else the low one. It is not changed during the run. The checkers show that T stays strictly inside the interval where every species of the reactor is in its chosen range:
+**Range.** One range per species, chosen once at T0: the high one if Tmid <= T0, else the low one. It is not changed during the run. The checkers show that T stays strictly inside the interval where every declared species is in its chosen range:
 strictly above every Tmid of a species in the high range and every Tlow of one in the low range, strictly below every Thigh and Tmid in the same way. So the value at a breakpoint is never used, and a run through a breakpoint is refused. No continuity at Tmid is assumed.
-The species of the reactor are those that react, are present at the start or are on a side of a reaction line. Another declared species is dropped, and the programs do not look at its range. In the hydrogen file this is `ar`; in the methane cases no species is dropped. `tests/test_declared_ranges.py` checks the ranges of all declared species.
+Declared means: named in the SPECIES list of the mechanism file. A species that is dropped (section 1.3) counts too. In the hydrogen file this is `ar`; in the methane cases no species is dropped. A declared species without thermo data is refused, also if it takes no part, because its range is not known. A refusal names the species that set the two ends. Until 1 January 2027 the programs did not look at the range of a dropped species ([gap G15](theorems-kinetics.md#gaps-found)). `tests/test_declared_ranges.py` computes the interval apart from the program.
 
 - Hydrogen: `oh` uses its low range (its Tmid is 1710 K). All others use the high range (Tmid 1000 K).
 - Methane: all species use the high range. The largest Tmid is 1478 K.
@@ -177,7 +177,7 @@ Hydrogen: x = (T, h, o, oh, ho2, h2o2). Methane: T and the 47 species that are l
 **Why both systems have the same solution.** Every reaction balances exactly in every element; the code checks this in rational numbers. So the full system keeps the element sums. An element that occurs only in inert species, such as N in the hydrogen case and Ar in the methane cases, gives no equation: those concentrations are constant one by one. Their heat stays in the energy equation, and their factors stay in the rates. Its equation for T is d/dt SUM_k u_k(T) c_k = 0, so it keeps U0 too.
 A solution of the full system that starts at the initial state of section 1.7 therefore satisfies the linear equations above, whose right sides are the values at that state, and its free part satisfies the reduced system. For a start with other element sums or another U0 this is no longer guaranteed, as B_b and U0 would be others. (It can still hold in special cases.) Conversely, take a solution of the reduced system and define the base concentrations by the linear equations. Their derivatives satisfy
 SUM_k n_ek dc_k/dt = 0 and SUM_k u_k dc_k/dt + (SUM_k cv_k c_k) dT/dt = 0. The numbers omega_b satisfy the same equations. The equations have one solution when the base matrix is regular, so dc_b/dt = omega_b.
-What is needed is checked: the elimination of the elements is exact and stops if the matrix is singular, and SUM_b N_b u_b(T) and the heat capacity SUM_k cv_k c_k are shown to be nonzero on the whole tube, because ball arithmetic refuses to divide by a ball that contains 0. The programs do not ask for the sign of the heat capacity, and this proof does not need it. Along the solution it is positive all the same: see point 10 of section 2.3.
+What is needed is checked: the elimination of the elements is exact and stops if the matrix is singular, and SUM_b N_b u_b(T) and the heat capacity SUM_k cv_k c_k are shown to be nonzero on the whole tube, because ball arithmetic refuses to divide by a ball that contains 0. On the tube the programs do not ask for the sign of the heat capacity, and this proof does not need it. At the start they do. Along the solution it is positive: see point 10 of section 2.3.
 
 ## 1.7 Initial state and event
 
@@ -527,7 +527,7 @@ Let J~ = S^-1 J S, so J~_ij = J_ij S_j / S_i. Let B = J~ P - P', with P' = dP/dt
     - for each falloff reaction k_inf + k_0 [M] is not 0;
     - the heat capacity SUM cv_k c_k and the denominator SUM N_b u_b(T) of section 1.6 are not 0.
 
-    The programs accept a negative heat capacity: `inverse` takes either sign. For the solution it cannot be negative. H(t) = SUM cv_k(T(t)) c_k(t) is continuous, because each species has one NASA polynomial for the whole run. It is not 0 as long as x(t) stays in the tube, and it is positive at t = 0: [theorems-kinetics.md](theorems-kinetics.md) prints lower bounds for the three initial states (K4), from exact fractions. So it is positive on [0, b]. At other points of the tube its sign is not claimed.
+    On the tube the programs accept a negative heat capacity: `inverse` takes either sign. For the solution it cannot be negative. H(t) = SUM cv_k(T(t)) c_k(t) is continuous, because each species has one NASA polynomial for the whole run. It is not 0 as long as x(t) stays in the tube, and it is positive at t = 0: `reactor.py` refuses any other start, in exact fractions (since 1 January 2027), and [theorems-kinetics.md](theorems-kinetics.md) prints lower bounds for the three initial states (K4), from exact fractions. So it is positive on [0, b]. At other points of the tube its sign is not claimed.
 
     A failure raises an error or gives an infinite ball, and both reject. All powers of concentrations are positive integers, so no root of a concentration occurs. The exponent n of T may be any real number: T^n = exp(n ln T) is analytic for T > 0.
 
@@ -608,7 +608,7 @@ The result is compressed as one xz stream and written in base64. Reading it back
 
 **[run]** On the hydrogen certificate this function gives the same array as `check_frame.py`.
 
-w is not in the files of `check_frame.py`: the checker makes it itself (step 8 of section 2.2). Neither format has a version number. A key that is not named here is not read.
+w is not in the files of `check_frame.py`: the checker makes it itself (step 8 of section 2.2). Neither format has a version number. Each checker refuses a file that lacks an entry it needs, and says for which checker the file has the right form. A key that is not named here is not read.
 
 # Part 3: assumed and not checked
 

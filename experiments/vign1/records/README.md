@@ -34,11 +34,19 @@ The first three outputs were made again on 31 December 2026, after `reduction_er
 
 These six take less than a second each, so the test runs them again and compares every byte. That is why `records.json` has no time and no file hashes for them.
 
-**Trusted files.** The six methane runs of 2026 used the same versions of the trusted files, except `check.py`. The four of them named by a case used a later version of it, which can leave reactions out of a mechanism. That is the only difference between these two versions. The family runs and the three "no N" runs came after them and used the files as they are now.
+**Trusted files.** The six methane runs of 2026 used the same versions of the trusted files, except `check.py`. The four of them named by a case used a later version of it, which can leave reactions out of a mechanism. That is the only difference between these two versions. The family runs and the three "no N" runs came after them and used the next versions. None of the 13 runs used `check.py`, `check_family.py`, `check_frame.py` and `reactor.py` as they are now.
 
-Trusted files changed since these runs: `experiments/vign1/check.py`, `experiments/vign1/check_frame.py`, `experiments/vign1/reactor.py`.
+Trusted files changed since these runs: `experiments/vign1/check.py`, `experiments/vign1/check_family.py`, `experiments/vign1/check_frame.py`, `experiments/vign1/reactor.py`.
 
-This is about the six methane runs of 2026. What changed: `check.py` can leave reactions out (since K4b and K4c), `check.py` and `check_frame.py` print control characters in file names and in texts of the certificate as escapes, and the comments at the head of `check.py` and `reactor.py` are corrected (since all six). No computation for a certificate without the rule `leave_out` changed. These six checks were not run again with the files as they are now. So each "no N" case compares an output of the files as they are now with an output for the full mechanism from older versions of these three files.
+On 1 January 2027, after all 13 runs, the programs learned to refuse more:
+
+- `reactor.py` refuses a start at which the heat capacity of the gas is not positive, in exact fractions.
+- `reactor.py` forms the temperature range from all species that the mechanism declares, also from one that takes no part. It refuses a declared species without thermo data.
+- The three checkers refuse a file that lacks the entries of their certificates, and say so.
+
+No computation of an enclosure, no bound and no certificate format changed. The four certificates of K5 were checked with the new files on 1 January 2027: the same verdicts, and every digit of the intervals is the same, in fractions and in decimals. These outputs are not in the records yet. The nine methane certificates were not checked again. `experiments/vign1/recheck_methane.py` does that; it takes about 6.5 hours of CPU time.
+
+Between the six methane runs of 2026 and the seven later runs this had changed: `check.py` can leave reactions out (since K4b and K4c), `check.py` and `check_frame.py` print control characters in file names and in texts of the certificate as escapes, and the comments at the head of `check.py` and `reactor.py` are corrected (since all six). No computation for a certificate without the rule `leave_out` changed. So each "no N" case compares two outputs from different versions of these three files.
 
 `tests/test_ignition_records.py` compares the hashes in `records.json` with the files in the repository. If one of them changes, the test fails until the line above names it (paths in backticks). From then on the logs are runs of the older version, not of the file in the repository.
 

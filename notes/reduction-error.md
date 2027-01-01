@@ -149,10 +149,12 @@ the same. The files in this repository had the same SHA-256 when we evaluated th
   `check_frame.py` had `516c9f7334a7279e7d67109367f6fda89665e3a38d023676fc611f0a9749f5b1` and
   `reactor.py` had `51c253153ac925defa19c92b7a46e9ce3743c83112a793714cde0f464b630cac`.
 - After the comparison we changed three of these files, but no computation in them. `check.py` and `check_frame.py` now print a control character in a file name or in a text
-  of the certificate as an escape, so a file name with a line break cannot add a line with a verdict. `check.py` and `reactor.py` have new comments at their head. The new SHA-256:
+  of the certificate as an escape, so a file name with a line break cannot add a line with a verdict. `check.py` and `reactor.py` have new comments at their head. Their SHA-256 after that:
   `check.py` `a6c59e24945e344f8d327bd706f868f9bcc8cb25a66353432bd2ee082e7e99ab`,
   `check_frame.py` `ad02dd2d7b0480e305b79194f7d9b11340048e67165640681ff0470fbb56abdb`,
   `reactor.py` `b482a00c9ab4433d4d4e69d4f38864c6c6e513b666318f4ae57bf3ec1462ba42`. The methane checks were not run again.
+- On 1 January 2027, after all runs of this note, these three files changed once more. They now also test the start, the temperature range of every declared species and the form of
+  the certificate ([gaps G13 and G15](theorems-kinetics.md#gaps-found)). No computation of an enclosure changed. The hashes above are those from before this change.
 
 **How to run it again.**
 
@@ -339,7 +341,7 @@ The two programs differ in d by at most 6e-14. Our three delays lie in the prove
 We hashed the three certificate files after the run and got these values. The files are too large for this repository.
 
 **Which programs made the runs.** The run wrote down the SHA-256 of the nine trusted files and the two input files before and after each check. All lists are the same, and the files in this
-repository have these SHA-256 now. They are in `records.json`. Compared with the runs for the full mechanism:
+repository had these SHA-256 when we evaluated the runs. They are in `records.json`. Compared with the runs for the full mechanism:
 
 - Both input files and six of the nine trusted files are the same.
 - `check.py`, `check_frame.py` and `reactor.py` differ. The runs here used the last versions named in section 4, those for the full mechanism used older ones.
