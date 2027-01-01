@@ -29,7 +29,7 @@ def folder(tmp_path_factory):
 def test_the_answer_is_the_same_whatever_the_caller_has_set(name, folder):
     reference = run.answer(folder, name)
     assert reference["code"] == 0, reference["text"]
-    for order, bits, digits in (("after", 10, 5), ("again", 10, 5), ("after", 512, 200)):
+    for order, bits, digits in (("after", 10, 5), ("again", 10, 5), ("after", 53, 28), ("after", 512, 200)):
         row = run.answer(folder, name, order, bits, digits)
         assert (row["code"], run.comparable(row["text"])) == (0, run.comparable(reference["text"])), (order, bits, digits)
         if name in REPAIRED:
