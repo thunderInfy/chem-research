@@ -2,13 +2,13 @@
 
 The model everywhere in this file: fcc argon, reduced Hartree-Fock **without exchange and without correlation**, GTH-PADE-q8 pseudopotential,
 a = 10.04 bohr, 4 occupied bands. H(k) = |G+k|² + w + V_nl(k), with w made from one fixed trial density, the one in the trial file of the energy
-checker (`energy.py`, a separate program). Energies in Ry, k in units of u = 2π/a. The numbers say nothing about real argon.
+checker (`energy.py`, a separate program; `join.py` runs both). Energies in Ry, k in units of u = 2π/a. The numbers say nothing about real argon.
 
 **Proved by the program, under the assumptions below:** λ₅(H(k)) ≥ β' = 0.642345 Ry for every k. The last line of the run, word for word:
 
 > PROVED: lambda_5(H(k)) >= 128469/200000 Ry (about 0.642345) for all k, H(k) = |G+k|^2 + w + V_nl(k), fcc argon, a = 10.04 bohr, reduced Hartree-Fock without exchange and correlation, GTH-PADE-q8, with w_0 = 0 and w the potential of the trial density 6255718a8672dd1b47197923a1e8a1f4972de3efdd4f37db66fbfbb1841542f8, exact, or rounded to 2^-56 and cut at |G|^2 <= 1126 (2 pi/a)^2 (GAP.md, (W)); smallest margin >= 0.02004 Ry
 
-This is the statement that the energy checker assumes for argon, and hypothesis (H1ν) of the [general note](../../notes/gap-route-general.md) when
+This is the statement that `energy.py` alone assumes for argon and that `join.py` proves with the code of this check, and hypothesis (H1ν) of the [general note](../../notes/gap-route-general.md) when
 ν + β ≤ β'; the proof is Lemma 7 there. **Not proved here:** that λ₄ < β', where the lowest empty level is, that the crystal has a gap, and any
 energy. In a float calculation λ₄ = 0.510385 Ry and λ₅ = 0.774305 Ry at Γ, and β' lies between them. At the other points sampled λ₄ was lower and λ₅
 higher; that is no proof that the extrema are at Γ.
@@ -155,8 +155,8 @@ version of `energy.py` in this tree. On 8898f4b we made its comparisons for the 
 
 **The digest** is the sha256 of nq and the integers of s, as little-endian int64, in this order; `energy.density_digest` is the same function, and the two programs
 print the same string for the same density. **The two halves fit together only if the densities are the same.** Equal digests show this as well as sha256
-identifies its input: that no two densities in use share a digest is an assumption, not a proof. The program that will join the two halves is to compare nq and the
-integers themselves. The sha256 of the file is printed for information; it depends on the columns too, which this check does not use.
+identifies its input: that no two densities in use share a digest is an assumption, not a proof. So `join.py`, which runs
+both halves, compares nq and the integers themselves ([PROOFS.md, 8](PROOFS.md#8-the-join)). The sha256 of the file is printed for information; it depends on the columns too, which this check does not use.
 
 **What is tested in the file.** It is read once; the bytes that are hashed are the bytes that are decoded. It has to be an archive that can be decoded, without
 pickles, without two entries of one name, and with the ten names of a trial file of argon, no more and no fewer. `crystal` has to be the text `ar`; `nq` one int64 with
@@ -294,7 +294,7 @@ The code was changed in one place, the refusal of big-endian machines; the rest 
 |---|---|---|
 | density and model | SOUND | unchanged |
 | strict reader | WRONG: columns may be nonsense; the byte order is the machine's | **Repaired:** the text says what is tested, and that seven fields are not. A big-endian machine is refused, with a test |
-| digest as identification | GAP: equal digests are no proof | **Repaired** in the text: an assumption; the join is to compare the integers |
+| digest as identification | GAP: equal digests are no proof | **Repaired** in the text: an assumption; `join.py` compares the integers |
 | 1 to 6 | SOUND | unchanged |
 | 7 τ and (W) | GAP: w need not be Hermitian | **Repaired:** w_−G = conj(w_G) is in (W), here and in the docstrings. What the membership of `energy.potential` rests on is said above, and its table was compared with w⁰ |
 | 8 local tail | SOUND; the number stated is not that of the call | **Repaired:** 8.87e-12 for 8.34e-12, which belongs to 1126 instead of 1124. τ ≤ 8.763e-9 had the right one in it |
@@ -322,7 +322,7 @@ matrices, the splitting into blocks, the inequality for the projectors outside t
 
 - No person outside the team has read any of this. The changes made after the second reading have been read by nobody but us.
 - The second reader could not run `gap.py`; the four runs are ours alone.
-- `energy.py` and `gap.py` have not been joined. The program that joins them has to compare nq and the integers, and is not written.
+- `join.py` runs this check and the energy checker on one file and compares what they used. Nobody outside the team has read it, and it was run on the coarse trial data only.
 - Block, η and T were taken from the float study and not tuned. The search for a larger β' changed β' only.
 - `gap.py` does not prove that λ₄ < β'.
 - The density of the energy checker for |G| ≤ 11 and other densities were not run with this version.

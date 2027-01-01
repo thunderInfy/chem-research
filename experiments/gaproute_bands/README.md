@@ -9,9 +9,10 @@ interval below is for this model and no other, and says nothing about real argon
 −29.2262124246 and +0.0560197542 Ry per cell, together −29.1701926704 Ry. The three numbers are floats, not enclosures, and are not in the intervals.
 
 For fcc argon (a = 10.04 bohr, one atom, 8 electrons, 4 bands, two s projectors and one p projector) the interval rests on a hypothesis about the spectrum that
-is **ASSUMED, not proved here: λ₅(H(k)) ≥ β' for all k**. Here H(k) = |k+G|² + v + V_nl(k) with the *exact* projectors, not their Taylor polynomial, and v is the potential of
+`energy.py` alone **ASSUMES and does not prove: λ₅(H(k)) ≥ β' for all k**. `join.py` proves it in the same run. Here H(k) = |k+G|² + v + V_nl(k) with the *exact* projectors, not their Taylor polynomial, and v is the potential of
 the trial density of the file, cut at its last shell and rounded to multiples of 2⁻⁵⁶. The program tests that no coefficient of v is off by more than one such unit, which is what
-the [gap check](GAP.md) allows. That is a separate program (`gap.py`, Lemma 7), and nothing joins the two yet. For helium the gap is proved by `../gaproute/check.py`,
+the [gap check](GAP.md) allows. That is a separate program (`gap.py`, Lemma 7). **`join.py` runs both on one file**, compares the objects that the two really used and prints an
+interval only if every cell of the gap check passed in that run ([the argument](PROOFS.md#8-the-join), [the result](#coarse-argon-β-proved-in-the-same-run)). For helium the gap is proved by `../gaproute/check.py`,
 which is called. The proofs and the arithmetic that all intervals need are listed [below](#what-an-interval-rests-on).
 
 The mathematics is Propositions 1 and 3 of [`notes/gap-route-general.md`](../../notes/gap-route-general.md) and Theorem 2 of
@@ -64,6 +65,24 @@ bounded. The next table suggests that most of it is the mesh. With the same wave
 
 The steps are 9.6e-6, 3.8e-7 and 2.1e-8. The values at 10³ and 12³ are inside the interval, 2.1e-7 and 2.4e-7 below its upper end. The 12³ run started from the 8³
 density and was read after two steps, with a density term of 1.5e-11; it is not in `../argon_float/results.json`. No setting was changed after the interval was seen.
+
+### Coarse argon, β' proved in the same run
+
+    PROVED: -6.14660647043455 <= E <= -6.14660505768312 Ry per primitive cell; width 1.413e-06 Ry, rounding included
+
+by `join.py` on the same trial file, for the same E in the same model: fcc argon, a = 10.04 bohr, reduced Hartree-Fock **without exchange and without
+correlation**, GTH-PADE-q8, the Ewald energy and the G = 0 constant left out. It says nothing about real argon. λ₅(H(k)) ≥ β' = 0.642345 Ry for all k is not assumed
+here. That λ₄(H(k)) < β' is not proved and not used. Nobody outside the team has read the join or its [argument](PROOFS.md#8-the-join). Record: `results/ar-coarse-join.json`.
+
+- **Gap half:** m = 2, 24 cells, all computed in this run, about 2 minutes. The smallest margin is 0.02004 Ry.
+- **Energy half:** from an empty state directory; no part was read back.
+- **What the two halves used**, compared: nq = 1126, the 1052 integers of the density, also at each of the 39 596 vectors; the constants, h and the radii; the projectors at k = W/2, which
+  differ by at most 2.9e-17 (float). v is in the class of potentials of the gap check: its largest distance from the exact coefficient is 0.49943 units of 2⁻⁵⁶, and at most 1 is allowed.
+- **Account:** β = β' − e − ν = 0.066345 with e = 2.56e-11.
+
+The exact ends are, as fractions, those of `results/ar-coarse.json`, and so are R, q and all terms. This is what should happen: the energy half is the same code, by the hashes, on the same file and machine, and it
+draws no random numbers. So the agreement is a test of the join and no second computation of E. The table and the remarks above hold here as well. 2429 s of CPU and 2.89 GB, one thread, on a machine shared with
+other jobs (2357 s and 2.81 GB for `energy.py` alone).
 
 ### hcp helium
 
@@ -120,8 +139,8 @@ This is an estimate.
 
 ### Trial files
 
-They are not in git; `scratch-argon/` is ignored. The density and the columns were computed again with the committed programs of `../argon_float/`, because copying the
-files of the float study was refused in this session. A rerun gives the same numbers but not the same bytes (the energy is −6.146604890223841 against −6.146604890223843),
+They are not in git; `scratch-argon/` is ignored. The density and the columns were computed again with the committed programs of `../argon_float/`, and are not copies
+of the files of the float study. A rerun gives the same numbers but not the same bytes (the energy is −6.146604890223841 against −6.146604890223843),
 so **the sha256 differ from those of the float study** (640ed37b… and fdf51706…).
 
 | file | sha256 |
@@ -210,8 +229,9 @@ Nothing in `../gaproute/` was changed.
 
 ## What an interval rests on
 
-1. **Argon: λ₅(H(k)) ≥ β' for all k, assumed.** The program prints this with each argon interval, together with the sha256 of the trial density from which H is
-   built, so that the gap check can be compared.
+1. **Argon: λ₅(H(k)) ≥ β' for all k.** `energy.py` assumes it and prints this with each argon interval, together with the sha256 of the trial density from which H is
+   built. `join.py` proves it; its interval rests instead on Lemmas 6' and 7, Theorem 1 of the projector note, the
+   [bounds](GAP.md#bounds-in-the-code-that-are-in-no-note) and the [assumptions](GAP.md#assumptions) of the gap check, and [PROOFS.md, 8](PROOFS.md#8-the-join).
 2. Theorems A and B with Lemmas 1 to 5, Propositions 1 and 3, and Theorem 2 with Lemmas 1 and 2 of the projector note: paper proofs. (Theorem 1 of that note is for the gap check, and
    its Lemma 4 only says that a smaller cutoff is not enough.)
 3. The bounds of the next section.
@@ -266,6 +286,13 @@ proofs of others, which are now in [PROOFS.md](PROOFS.md). The repairs have been
         scratch-argon/ar-19-80-864.xz --columns 80 --degrees 8-6-4
     uv run python -u experiments/gaproute_bands/energy.py scratch-argon/ar-19-80-864.xz --gap 0.642345 --nu 0.576 \
         --state scratch-argon/state --record experiments/gaproute_bands/results/ar-coarse.json
+
+    # argon: the gap check and the interval in one run, nothing assumed about the fifth level
+    uv run python -u experiments/gaproute_bands/join.py scratch-argon/ar-19-80-864.xz --beta 0.642345 --nu 0.576 --m 2 \
+        --state DIR --record experiments/gaproute_bands/results/ar-coarse-join.json
+    uv run pytest -q tests/test_gaproute_join.py                               # about a minute
+
+`join.py` ends with `PROVED` and exit code 0, or with `UNKNOWN`, the reason and exit code 1. It always computes every cell of the gap check, and no option switches a test off.
 
 An interrupted run continues from `--state`: one file for each value of u of the Chebyshev and Gauss grids of each wedge, and one with X. For a record DIR has to be new or empty. The record
 says which parts were read from there; for a record that should be `[]`.

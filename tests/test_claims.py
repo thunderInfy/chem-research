@@ -304,7 +304,7 @@ def test_every_checker_has_a_block():
     assert not (idle := others - candidates()), f"does not look like a checker any more, take it off the list: {idle}"
 
 
-@pytest.mark.parametrize("name", ["gap.py", "energy.py"])
+@pytest.mark.parametrize("name", ["gap.py", "energy.py", "join.py"])
 def test_a_missing_block_is_noticed(name):
     """gap.py returns its verdict from a function and says PROVED; an older search for checkers passed without its block."""
     program = f"experiments/gaproute_bands/{name}"

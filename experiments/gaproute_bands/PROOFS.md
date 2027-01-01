@@ -1,8 +1,9 @@
-# Proofs for the energy checker that stand in no other note
+# Proofs for the energy checker and the join that stand in no other note
 
 `energy.py` and `taylor.py` use Propositions 1 and 3 of [the general note](../../notes/gap-route-general.md) and Theorem 2 of
 [the projector note](../../notes/gap-route-projectors.md). Below is what they use beyond that and what does not fit in a docstring. Several of these arguments
 come from [the review](reading-energy.md); we checked each one against the code and wrote it in our own words. Nobody but the team has read this file.
+[Section 8](#8-the-join) is the argument of `join.py`, which proves the gap and the interval in one run.
 
 Notation: n bands, two spins, Ry. ⟨·⟩ is the mean over the zone, † the adjoint, ‖·‖ the operator norm and ‖·‖_F the Frobenius norm. γ_k is the occupation
 matrix of one spin. u = 2⁻⁵³ is the unit roundoff of binary64.
@@ -131,3 +132,58 @@ plane waves that belongs to T (a permutation of the rows with the signs χ). The
 
 Where two pieces meet either choice will do: the faces have measure zero, and all bounds hold for both. The rounded Taylor polynomial of one wedge, continued to another, need not have the
 symmetry, and nothing assumes it. Nor is any symmetry asked of the states that compete in E: the lower end uses that all γ_k obey the bound at their own k. ∎
+
+## 8. The join
+
+`join.py` runs the code of `gap.py` and of `energy.py` on one trial file, for argon. The gap half proves a statement about λ₅; the energy half needs one. Here is why the
+first is the second, and which of the equalities used are tested by the program.
+
+Let w⁰ be the potential of the trial density with w⁰₀ = 0 ([GAP.md](GAP.md#which-density-and-which-h)), V_nl the exact nonlocal potential, v the potential of the energy half
+(w⁰ cut at nq, each coefficient rounded to a multiple of 2⁻⁵⁶), and P^hP^† its polynomial projectors, with ‖V_nl(k) − P^hP^†‖ ≤ e at every k. n = 4.
+
+**The two theorems.**
+
+- *(G)*, from the gap half: Lemma 7 of the general note on each cell, and Weyl's inequality for w − v'. Here v' is the potential in the cells, w⁰ rounded to 2⁻⁴⁰. For **every** w of the class
+  (W) of GAP.md and every k, λ₅(|G+k|² + w + V_nl(k)) ≥ β'.
+- *(E)*, from the energy half: Propositions 1 and 3. Let H̃(k) = |G+k|² + v + P^hP^†. If λ₅(H̃(k)) ≥ ν + β for every k with β > 0, then E lies in the printed interval, in
+  which δ = β + μ/(1+ε).
+
+**Claim.** If v is in (W) and β := β' − e − ν > 0, the interval holds without an assumption about λ₅.
+
+*Proof.* (W) is a class of potentials, and (G) holds for each of its members, so also for w = v: λ₅(|G+k|² + v + V_nl(k)) ≥ β' for every k. By Weyl's inequality, the second part of
+Proposition 3, λ₅(H̃(k)) ≥ β' − e = ν + β. This is the hypothesis of (E). On the images of a wedge the polynomial projectors are defined by rotation and e is the same
+([section 7](#7-rotated-pieces)), so the step holds at every k of the zone. ∎
+
+**v is in (W).** The conditions one by one, each tested on the integers that the energy half used:
+
+| (W) asks | tested |
+|---|---|
+| w_−G = conj(w_G) for all G | v is an array of integers, so it is real, and v_−G = v_G for each vector |
+| w₀ = 0 | v has no coefficient at G = 0 |
+| \|w_G − w⁰_G\| ≤ 2⁻⁵⁶ for 0 < \|G\|² ≤ nq u² | v has each of these vectors once; the upper end of the ball of \|v_G − V_G − h_G s_G\|, with V, h and s of the *gap half*, is at most 2⁻⁵⁶ |
+| w_G = w⁰_G or w_G = 0 for each larger G | v has no vector beyond nq, so there it is 0 |
+
+A second test does not use (W) at all: Σ_G |v_G − v'_G|, in integers, is at most the τ that the gap half added to β' in its cells. By Weyl's inequality this alone gives (G) for w = v.
+
+**The account.** Four errors occur, and each is charged where it arises and not again:
+
+| error | charged | not charged |
+|---|---|---|
+| P^hP^† in place of V_nl in the hypothesis | e in β = β' − e − ν | in the gap half, which has the exact V_nl |
+| P^hP^† in place of V_nl in the energy, \|E − Ẽ\| ≤ 2ne | 2ne at each end | |
+| v in place of w⁰ in the energy: rounding, and the cut beyond nq | 2nτ at each end, τ of the energy half | in β: (G) holds for v itself, not only for w⁰ |
+| v' in place of v in the cells: rounding to 2⁻⁴⁰ | τ of the gap half, in α of Lemma 7 | in the energy, where v' does not occur |
+
+So e is charged twice because it is two errors, one of the operator and one of the energy. After the run the program adds β, δ and both ends again from their
+terms, and tests that τ of the energy half is not below the rounding of v plus the sum of |V_G| for nq u² < |G|² ≤ 2 nq u². These are tests that balls meet. They would
+notice a term left out or taken twice if it is larger than the radii; they are no second proof of the terms.
+
+**Same operator.** That both halves speak of one H is tested on the objects that they used, not on digests: nq; each integer s_G, as decoded, as handed to the energy half's
+potential, and at each vector G; a, Ω and the reciprocal lattice; Z, r_loc, C₁, and C₂ = 0; the radii of the projectors and the matrix h, all as fractions or integers; four bands in both, so that λ_{n+1}
+is the fifth level; the units of s and v. The matrix root of h in the gap half is in balls, and its product is tested to contain h. Of the projectors as functions of k the
+program compares one point, k = W/2, on all rows. There the Taylor polynomial is its constant term, and it has to agree with the exact P(k) of the gap half
+within 2⁻⁴³, more than its rounding can be. That the polynomial is close to V_nl at the other k is the theorem behind e and not a comparison.
+
+**What the tests do not show.** They compare the two halves with each other, and would not notice an error that both share: both import the constants and the projectors from
+`../gaproute_projectors/bounds.py` and the lattice from `../gaproute/core.py`. They do not replace the proofs of (G) and (E). λ₄ < β' is not proved and not needed: (E) has its own
+test for the occupied levels, M ≤ −μ < 0.

@@ -74,7 +74,7 @@ def test_to_the_end(path, tmp_path, capsys):
     last = text.splitlines()[-1]
     assert last.startswith("PROVED: ") and out["verdict"] == last and "if the parts" not in last
     alone = energy.check(energy.helium.load(path)[0], gap=BETA, nu=NU, degree=2, reach=9, steps=16)
-    for end in ("lower", "upper"):                     # the guesses are floats made with random numbers: equal up to the last places
+    for end in ("lower", "upper"):                     # LAPACK makes the guesses; its last places may depend on the load
         assert abs(Fr(out[end]) - Fr(alone[end])) < Fr(1, 10**9) * abs(Fr(alone[end]))
     assert "assumed" in alone and "assumed" not in out and "ASSUMED" not in text
     assert set(out["tests"]) == {"density", "operator", "projectors", "class (W)", "account"}
@@ -331,3 +331,15 @@ def test_the_functions_are_put_back(path, short):
     with pytest.raises(LongPart):
         go(path)
     assert [getattr(module, name) for name, module in join.WATCHED.items()] == before
+
+
+def test_the_record():
+    """The record of the coarse run comes from the programs as they are now, computed everything, and has the interval of energy.py alone."""
+    folder = ROOT / "experiments" / "gaproute_bands" / "results"
+    new, old = (json.loads((folder / f"{x}.json").read_text()) for x in ("ar-coarse-join", "ar-coarse"))
+    assert new["program_sha256"] == join.PROGRAMS
+    assert new["verdict"].startswith("PROVED: ") and new["verdict"] == join.statement(new)[-1] and "assumed" not in new
+    assert new["parts_read_from_state"] == [] and "ASSUMED" not in json.dumps(new)
+    assert [y["cell"] for y in new["gap"]["rows"]] == list(range(24)) and min(y["margin"] for y in new["gap"]["rows"]) > 0
+    for name in ("beta_prime", "nu", "trial_sha256", "trial_density_sha256", "lower", "upper", "lower_decimal", "upper_decimal", "terms"):
+        assert new[name] == old[name]                  # the exact ends too: the same code, file and machine
