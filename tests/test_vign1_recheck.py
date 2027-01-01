@@ -1,0 +1,146 @@
+"""experiments/vign1/recheck_methane.py with a stub in place of the checkers: which runs it takes, when it skips one, and what is no result.
+No certificate is checked here."""
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+from plain_imports import PlainImports
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "experiments" / "vign1"
+with PlainImports(HERE):
+    import recheck_methane as recheck
+    import reduction_run
+
+LOG = """VERIFIED: from 1 K, 1 Pa, {}, T first reaches T0 + 400 K in
+  [1/8, 1/4] s, that is
+  [1.25e-01, 2.5e-01] s, width 1.25e-01 s
+  Certificate out/old.json, SHA-256 0
+  the rest, 3.1 s, 3 CPU s
+"""
+
+
+def sha(content):
+    return hashlib.sha256(content).hexdigest()
+
+
+def test_the_runs_are_the_nine_of_methane_and_the_four_of_hydrogen():
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(ROOT)
+        methane, hydrogen = recheck.cases(False), recheck.cases(True)
+    assert len(methane) == 9 and all(name.startswith("methane-") for name in methane)
+    assert len(hydrogen) == 4 and all(name.startswith("hydrogen-family-") for name in hydrogen)
+    for runs, program in ((methane, "check_frame.py"), (hydrogen, "check_family.py")):
+        for run in runs.values():
+            first, *_, mechanism, thermo = run["files"]
+            assert first == f"experiments/vign1/{program}"
+            assert run["command"].split()[3:5] == [mechanism, thermo]
+
+
+class Place:
+    """A small repository with two recorded runs, and a checker that prints what `answer` says."""
+
+    def __init__(self, folder, monkeypatch):
+        self.folder, self.asked, self.answer, self.during = folder, [], LOG, lambda: None
+        program = f"{recheck.HERE}/check_frame.py"
+        self.files = [program, "core.py", "cache/m.dat", "cache/t.dat"]
+        for file in self.files:
+            (folder / file).parent.mkdir(parents=True, exist_ok=True)
+            (folder / file).write_text(file)
+        (folder / "records").mkdir()
+        (folder / "certificates" / "below").mkdir(parents=True)
+        runs = {}
+        for name in ("one", "two"):
+            content = f"certificate {name}".encode()
+            (folder / "certificates" / "below" / f"any-{name}.json").write_bytes(content)
+            (folder / "records" / f"{name}.log").write_text(LOG)
+            runs[name] = {"certificate": {"sha256": sha(content), "bytes": len(content)}, "files": {f: sha(f.encode()) for f in self.files}}
+        runs["d"] = {"command": "reduction_error.py"}
+        (folder / "records" / "records.json").write_text(json.dumps(runs))
+        monkeypatch.chdir(folder)
+        monkeypatch.setattr(recheck, "RECORDS", folder / "records")
+        monkeypatch.setattr(reduction_run, "OUT", reduction_run.OUT)  # main sets it; this puts it back
+        monkeypatch.setattr(recheck, "step", self.step)
+
+    def step(self, name, command, made=None):
+        self.asked.append((name, [str(x) for x in command]))
+        self.during()
+        if self.answer is None:
+            return None
+        (reduction_run.OUT / f"{name}.log").write_text(self.answer)
+        return self.answer
+
+    def run(self, *options):
+        """The exit code, and the names of the runs that were checked."""
+        self.asked = []
+        return recheck.main(["certificates", *options]), [name for name, _ in self.asked]
+
+
+@pytest.fixture
+def place(tmp_path, monkeypatch):
+    return Place(tmp_path, monkeypatch)
+
+
+def test_certificates_are_found_by_their_hash_and_a_second_start_skips(place):
+    assert place.run("--jobs", "2") == (0, ["one", "two"])
+    program, *_, mechanism, thermo = place.files
+    assert place.asked[0][1] == [program, "certificates/below/any-one.json", mechanism, thermo, "--jobs", "2"]
+    note = json.loads(Path("out/recheck/one.json").read_text())
+    assert note["files"] == {f: sha(f.encode()) for f in place.files} and note["exit"] == 0
+    assert note["log_sha256"] == sha(Path("out/recheck/one.log").read_bytes())
+    assert place.run() == (0, [])
+
+
+@pytest.mark.parametrize("damage", ["no note", "no log", "cut log", "traceback", "other log"])
+def test_an_output_that_is_not_complete_is_made_again(place, damage):
+    place.run()
+    log, note = Path("out/recheck/one.log"), Path("out/recheck/one.json")
+    if damage == "no note":  # the script was stopped during the check
+        note.unlink()
+    elif damage == "no log":
+        log.unlink()
+    else:
+        log.write_text({"cut log": "", "traceback": "Traceback (most recent call last):\n", "other log": LOG.replace("1/8", "1/9")}[damage])
+    assert place.run() == (0, ["one"])
+    assert log.read_text() == LOG and place.run() == (0, [])
+
+
+def test_another_version_of_a_trusted_file_means_a_new_check(place):
+    place.run()
+    Path("core.py").write_text("new")
+    assert place.run() == (0, ["one", "two"])
+    assert Path("out/recheck/one.log.old").read_text() == LOG
+    assert json.loads(Path("out/recheck/one.json").read_text())["files"]["core.py"] == sha(b"new")
+
+
+@pytest.mark.parametrize("file", ["core.py", "certificates/below/any-one.json"])
+def test_a_file_that_changes_during_the_check_means_no_result(place, file):
+    place.during = lambda: Path(file).write_text("changed") if place.asked[-1][0] == "one" else None
+    assert place.run() == (1, ["one", "two"])
+    assert not Path("out/recheck/one.log").exists() and not Path("out/recheck/one.json").exists()
+    assert Path("out/recheck/one.log.old").exists() and Path("out/recheck/two.json").exists()
+
+
+@pytest.mark.parametrize("answer", [LOG.replace("1/8", "3/8"), LOG.replace("2.5e-01", "2.6e-01"), LOG.replace("VERIFIED", "UNKNOWN"),
+                                    "UNKNOWN: rejected, ValueError: x\n", None])
+def test_another_result_is_an_error(place, capsys, answer):
+    place.answer = answer
+    assert place.run()[0] == 1
+    said = capsys.readouterr().out
+    assert "0 of 2 have the recorded result" in said and said.count("NOT THE RECORDED RESULT") == (2 if answer else 0)
+
+
+def test_another_line_is_shown_and_times_are_not(place, capsys):
+    place.answer = LOG.replace("out/old.json", "new.json").replace("3.1 s, 3 CPU s", "9 s, 8 CPU s")
+    assert place.run()[0] == 0 and "differ" not in capsys.readouterr().out
+    place.answer += "  one more\n"
+    Path("core.py").write_text("new")
+    assert place.run()[0] == 0 and "+   one more" in capsys.readouterr().out
+
+
+def test_a_missing_certificate_is_named_and_the_others_are_checked(place, capsys):
+    path = Path("certificates/below/any-one.json")
+    path.write_bytes(path.read_bytes()[::-1])  # the size is right and the hash is not
+    assert place.run() == (1, ["two"])
+    assert "one: no file in the folder has the SHA-256" in capsys.readouterr().out
