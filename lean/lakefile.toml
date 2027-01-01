@@ -1,5 +1,5 @@
 name = "chemproofs"
-defaultTargets = ["H2Depth"]
+defaultTargets = ["H2Depth", "GapRoute"]
 
 [leanOptions]
 autoImplicit = false
@@ -12,3 +12,6 @@ rev = "v4.30.0-rc1"
 
 [[lean_lib]]
 name = "H2Depth"
+
+[[lean_lib]]
+name = "GapRoute"
