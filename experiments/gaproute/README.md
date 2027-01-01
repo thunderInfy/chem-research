@@ -97,7 +97,12 @@ The wedges and the formula of W were given to that program, and it was not asked
 - *The last step* is tested by [`tests/test_gaproute_ends.py`](../../tests/test_gaproute_ends.py): `check.check()` runs as it is on chosen numbers,
   three sets per crystal, and its two ends agree with Theorems A and B in exact fractions. The team that wrote the program wrote this test. It
   says nothing about the numbers that go in.
-- *The formula of W* (Lemma 6) has been checked by reading only, and so have the other lemmas and Theorems A and B themselves.
+- *The formula of W* (Lemma 6) is tested by [`tests/test_gaproute_lemma6.py`](../../tests/test_gaproute_lemma6.py), a test of our own, against the
+  operator on small matrices. In exact fractions f∗Wf is the minimum of the form of H − β + ½TT∗ over f_I and f_Q where every estimate of the lemma
+  is an equality, and is never above it in 48 cases with any X. For both crystals, with small random v, W of `check.gap()` is the W written from the
+  text of the lemma, and where W ≥ 0 at most n levels of H(k) in a large finite box are below β; that is a necessary condition only, because the
+  levels in a box lie above those of H. The proof of the lemma has been read only.
+- *The other lemmas and Theorems A and B* themselves have been checked by reading only.
 
 ## What is still trusted
 
