@@ -196,4 +196,4 @@ On 31 December 2026 two sessions of gpt-6.3-astra (effort high) read this note i
 
 ## Sources
 
-Parameters and formulas in q: Hartwigsen, Goedecker and Hutter (1998), arXiv:cond-mat/9803286, as used in [`rhfnonlocal/estimate.py`](../experiments/rhfnonlocal/estimate.py); a test compares the two. The proofs use Poisson's formula, the Cauchy-Schwarz and Hölder inequalities and nothing else from outside.
+Parameters and formulas in q: Hartwigsen, Goedecker and Hutter (1998), arXiv:cond-mat/9803286, as used in [`rhfnonlocal/estimate.py`](../experiments/rhfnonlocal/estimate.py); a test compares the two. The proofs use Poisson's formula, the Cauchy-Schwarz and Hölder inequalities and nothing else from outside. Others have bounded such projectors before: Wang and Yang (2026), arXiv:2612.27284, over cubes of k by a mean-value form, and Bordignon et al. (2025), arXiv:2409.11769, remark 4.1, by the largest projection coefficient; we found no published bound on the second derivative in k ([prior-art note](prior-art-gap-route.md)).

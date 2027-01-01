@@ -23,6 +23,8 @@ Let n be the number of occupied bands, so 2n electrons per cell, and ν a real n
 
 *Proof.* A state has ⟨Tr γ_k⟩ = n, so ⟨Tr Hγ_k⟩ = νn + ⟨Tr H_νγ_k⟩. Lemma 1 never uses the levels. Lemma 2 applied to H_ν with β asks for D = β − Y\*H_νY > 0, and Y\*H_νY = S^{−1/2}M_νS^{−1/2} ≤ −μS⁻¹ ≤ −μ/(1+ε). Now 0 separates exactly n levels of H_ν(k) from the rest at every k, so Tr H_νγ_k ≥ Σ_{i≤n}(λ_i − ν) for every 0 ≤ γ_k ≤ 1. Since (1−YY\*)U = 0, also (1−YY\*)HY = (1−YY\*)(HU − UX)S^{−1/2} for any X; Theorem A had X = M. The rest is unchanged. ∎
 
+*Known from:* convexity with a residual over a gap is in Bordignon et al. (2025), arXiv:2409.11769, and one level for all orbitals with a cut series for S⁻¹ is in Mauri and Galli (1994), arXiv:cond-mat/9404089; see [the prior-art note](prior-art-gap-route.md#2-where-each-ingredient-is-known-from).
+
 *This proof needs one number ν.* With ν(k) the first step gives ⟨ν(k) Tr γ_k⟩, and Tr γ_k may differ from n at single k. So it needs an indirect gap, not only a direct one, and a crystal without one stops here. In helium ν = 0 works by luck: v has mean 0, which is no natural zero. In diamond and argon the top occupied level is positive (section 4), so ν is needed. In section 5 of the old note, replace β by ν + β; b does not contain the constant.
 
 **What counts bands, what depends on the sites.** Bands: the mean trace of a state, the shapes of the frame and of S, F, M and D, the terms 2νn, 2nτ and 2ne, the columns of T, and the codimension in Lemma 6, which is at most n. Sites: the structure factors in V and with them its tail, the signs and translations of the symmetry, and the copies of the projectors, one set per atom. In `check.py` bands and atoms are mixed: `2*cr.atoms*tau`, the shape of the frame, a closed formula for the eigenvalues of 2 × 2 matrices, and T built from the places of the atoms. These need code, not proof.
@@ -80,6 +82,8 @@ So (H1ν) for H̃ follows from λ_{n+1}(H) ≥ ν + β + e, which is what the me
 **Lemma 6' (proved).** Let 𝒯 be a fixed subspace of codimension at most n, C₂ ≥ 0, and suppose that for every f ∈ 𝒯 ∩ 𝒟 the function ⟨f,V_nl(·)f⟩ is continuous on the cell and d²/dt² ⟨f, V_nl(k+tξ)f⟩ ≤ C₂|f|², |ξ| = 1, inside every segment of it. Let the cell be the convex hull of k_1, …, k_p and L ≥ Σt_i|k_i−k|² for every k = Σt_ik_i in it. If ⟨f,H(k_i)f⟩ ≥ (β' + (1 + C₂/2)L)|f|² for f ∈ 𝒯 ∩ 𝒟 and every i, then λ_{n+1}(H(k)) ≥ β' on the cell.
 
 *Proof.* Let φ(k) = ⟨f,V_nl(k)f⟩ and ψ(k) = φ(k) − ½C₂|k|²|f|². ψ is concave inside every segment of the cell and, being continuous, up to its ends. So ψ(k) ≥ Σt_iψ(k_i), and since Σt_i|k_i|² − |k|² = Σt_i|k_i−k|² this is φ(k) ≥ Σt_iφ(k_i) − ½C₂L|f|². For the kinetic term Σt_i|G+k_i|² − |G+k|² = Σt_i|k_i−k|² exactly, and v does not depend on k. So ⟨f,H(k)f⟩ ≥ β'|f|² on 𝒯 ∩ 𝒟. If λ_{n+1}(H(k)) < β', the span of n + 1 lowest eigenvectors lies in 𝒟 and contains some f ≠ 0 of 𝒯, as 𝒯 has codimension at most n; for it the form is below β'|f|², a contradiction. ∎
+
+*Known from:* gaps for all k from finitely many were proved by Hoang, Plum and Wieners (2009) in 2D and by Wang and Yang (2026), arXiv:2612.27284, in 3D with projectors; Itin (2026), arXiv:2611.32789, tests the corners of cubes with concavity and a Schur complement, in floats, which is near to Lemmas 6 and 7.
 
 *Which C₂.* The bound on the second derivative is needed for f ∈ 𝒯 ∩ 𝒟, with all components of f, also those on I and Q; a bound for f on J alone is not enough. One may take C₂ equal to a uniform upper bound on ‖h‖(2‖P''‖‖P‖ + 2‖P'‖²) over the cell. This is one choice. A certificate need not bound these lattice sums: any proved bound on the second derivative will do. For argon the formula gives 22.41, which is 11.7 times too weak. Use Theorem 1 of the [projector note](gap-route-projectors.md#2-the-curvature) instead: **C₂ = 1.9124496**, proved for every k, every direction and every f.
 
@@ -159,5 +163,7 @@ Diamond second: the smaller basis does not help, as it needs higher degrees. H2 
 **What would change our mind.** A converged density that lowers argon's gap below about 0.15 Ry or raises r above 300. A proved C₂ more than ten times the float value, as the mesh grows with its power 3/2; for argon this is settled, the ratio is 1.0000001. A measured factor for the projectors above 10 in place of 2.5. Or an interest only in real argon: this model has no exchange and no correlation, so no width makes it an answer to that.
 
 ## Sources
+
+Prior work on each step: [prior-art-gap-route.md](prior-art-gap-route.md). One small basis for all k, in which the kinetic part is a polynomial in k, is from Shirley (1996), cited through Hutchinson and Prendergast (2014), arXiv:1402.7366.
 
 Parameters: the GTH-PADE table in the copy of PySCF, entries for C (q4) and Ar (q8), read there. The table goes back to Hartwigsen, Goedecker and Hutter, arXiv:cond-mat/9803286; the text we could extract stops before the carbon row. Diamond lattice: Paszkowicz et al. (2010), Acta Phys. Pol. A 117; read: the abstract and the data table. Addresses and values are in the [README](../experiments/gaproute_general/README.md).
