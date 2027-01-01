@@ -2,6 +2,7 @@
 No certificate is checked here."""
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,7 @@ class Place:
         self.folder, self.asked, self.answer, self.during = folder, [], LOG, lambda: None
         program = f"{recheck.HERE}/check_frame.py"
         self.files = ["core.py", program, "cache/m.dat", "cache/t.dat"]  # the checker is not the first, as in the methane runs
+        self.loaded = self.files[:2]  # what the checker loads now; the record names what it loaded then
         for file in self.files:
             (folder / file).parent.mkdir(parents=True, exist_ok=True)
             (folder / file).write_text(file)
@@ -62,6 +64,7 @@ class Place:
         monkeypatch.setattr(recheck, "RECORDS", folder / "records")
         monkeypatch.setattr(reduction_run, "OUT", reduction_run.OUT)  # main sets it; this puts it back
         monkeypatch.setattr(recheck, "step", self.step)
+        monkeypatch.setattr(recheck, "trusted", lambda _: self.loaded)
 
     def step(self, name, command, made=None):
         self.asked.append((name, [str(x) for x in command]))
@@ -112,6 +115,47 @@ def test_another_version_of_a_trusted_file_means_a_new_check(place):
     assert place.run() == (0, ["one", "two"])
     assert Path("out/recheck/one.log.old").read_text() == LOG
     assert json.loads(Path("out/recheck/one.json").read_text())["files"]["core.py"] == sha(b"new")
+
+
+def test_a_trusted_file_that_the_record_does_not_name_is_hashed_too(place, capsys):
+    Path("added.py").write_text("first")
+    place.loaded = ["added.py", *place.loaded]
+    assert place.run() == (0, ["one", "two"])
+    assert f"sha256 {sha(b'first')} added.py, not named in the recorded run\n" in capsys.readouterr().out
+    assert json.loads(Path("out/recheck/one.json").read_text())["files"] == {"added.py": sha(b"first")} | {f: sha(f.encode()) for f in place.files}
+    assert place.run() == (0, [])
+    Path("added.py").write_text("second")
+    assert place.run() == (0, ["one", "two"])
+    place.during = lambda: Path("added.py").write_text("third")
+    Path("core.py").write_text("new")
+    assert place.run() == (1, ["one", "two"]) and not Path("out/recheck/one.json").exists()
+
+
+CHAIN = {f"src/chemcert/{name}.py" for name in ("__init__", "balance_check", "check", "mechanism", "outward", "precision", "reader", "source", "yaml_reader")}
+
+
+@pytest.mark.parametrize("program, own", [("check", {"reactor"}), ("check_frame", {"check", "reactor"}), ("check_family", {"check", "family", "reactor"})])
+def test_the_list_of_trusted_files_is_complete(program, own, monkeypatch):
+    """The list against one written by hand, and against notes/claims.md, which tests/test_claims.py compares with a tracer of its own."""
+    monkeypatch.chdir(ROOT)
+    program = f"experiments/vign1/{program}.py"
+    found = recheck.trusted(program)
+    assert set(found) == CHAIN | {program} | {f"experiments/vign1/{name}.py" for name in own} and len(found) == len(set(found))
+    assert program != f"{recheck.HERE}/check_frame.py" or set(found) == set(reduction_run.TRUSTED)
+    (block,) = [b for b in (ROOT / "notes" / "claims.md").read_text().split("\n### ") if f"- **Program:** `{program}`" in b]
+    (named,) = re.findall(r"^- \*\*Our files:\*\* (.*)$", block, re.M)
+    assert set(found) == set(re.findall(r"`([^`]+)`", named))
+
+
+def test_a_file_loaded_only_inside_a_function_is_in_the_list(tmp_path, monkeypatch):
+    folder = tmp_path / "experiments"
+    folder.mkdir()
+    (folder / "first.py").write_text("import json\nimport second\n")
+    (folder / "second.py").write_text("def later():\n    from third import x\n")
+    (folder / "third.py").write_text("x = 1\n")
+    (folder / "fourth.py").write_text("")
+    monkeypatch.chdir(tmp_path)
+    assert recheck.trusted("experiments/first.py") == [f"experiments/{name}.py" for name in ("first", "second", "third")]
 
 
 @pytest.mark.parametrize("file", ["core.py", "certificates/below/any-one.json"])

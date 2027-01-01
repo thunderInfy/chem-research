@@ -8,7 +8,8 @@ does not matter. They are checked one after another, in the order of records.jso
 
     NAME.log   the output of the checker, unchanged
     NAME.json  what records.json says of a run: command, start, end, exit code, CPU time, and the SHA-256 of the certificate, of the log and
-               of every trusted file and input, taken before the check and again after it
+               of every trusted file and input, taken before the check and again after it. The trusted files are all files of ours that the
+               checker loads, not only those that records.json names
 
 A case is skipped if its log is complete and was made by the same versions of these files. Else its old log is kept as NAME.log.old. So
 after a stop start the script again. If a file changed during a check, that check is no result: its log becomes NAME.log.old.
@@ -18,6 +19,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,6 +31,37 @@ RECORDS = Path(HERE) / "records"
 
 
 CHECKERS = f"{HERE}/check_frame.py", f"{HERE}/check_family.py"  # no run has both among its files; check.py is among those of every run
+
+# Runs in a new process: python -c LISTER PROGRAM. It loads the program without starting it, and then what the files of ours import only
+# inside a function, as reader.py does with yaml_reader.py. It prints the files of ours that are loaded.
+LISTER = """
+import importlib, importlib.util, ast, json, sys
+from pathlib import Path
+root, program = Path.cwd().resolve(), Path(sys.argv[1]).resolve()
+
+def is_ours(file):
+    return bool(file) and any(Path(file).resolve().is_relative_to(root / folder) for folder in ("src", "experiments"))
+
+def loaded():
+    return {Path(file).resolve() for module in list(sys.modules.values()) if is_ours(file := vars(module).get("__file__"))}
+
+sys.path[0] = str(program.parent)
+importlib.import_module(program.stem)
+seen = set()
+while new := loaded() - seen:
+    seen |= new
+    for node in [node for path in new for node in ast.walk(ast.parse(path.read_text()))]:
+        names = [x.name for x in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) else []
+        for name in names:
+            if (spec := importlib.util.find_spec(name)) and is_ours(spec.origin):
+                importlib.import_module(name)
+print(json.dumps(sorted(path.relative_to(root).as_posix() for path in seen)))
+"""
+
+
+def trusted(program):
+    """The files under src/ and experiments/ that this checker loads, itself included. The current folder is the root of the repository."""
+    return json.loads(subprocess.run([sys.executable, "-c", LISTER, program], capture_output=True, text=True, check=True).stdout)
 
 
 def cases(hydrogen):
@@ -70,16 +103,18 @@ def set_aside(log):
 def recheck(name, run, path, jobs):
     """Runs the checker, or skips it. True if there is an output of the files as they are now."""
     log, note = outputs(name)
-    before = {file: sha(file) for file in run["files"]}
+    (program,), (*_, mechanism, thermo) = [file for file in CHECKERS if file in run["files"]], run["files"]
+    before = {file: sha(file) for file in [*trusted(program), mechanism, thermo]}
     for file, digest in before.items():
-        say(f"sha256 {digest} {file}{'' if digest == run['files'][file] else ', not the version of the recorded run'}")
+        recorded = run["files"].get(file)
+        say(f"sha256 {digest} {file}" + (", not named in the recorded run" if recorded is None else
+                                         "" if digest == recorded else ", not the version of the recorded run"))
     if made_by(name, before, run["certificate"]):
         say(f"skip {name}: {log} is complete and of the same versions")
         return True
     note.unlink(missing_ok=True)
     if log.exists():
         set_aside(log)
-    (program,), (*_, mechanism, thermo) = [file for file in CHECKERS if file in run["files"]], run["files"]
     options = ["--jobs", str(jobs)] if jobs > 1 else []
     start, cpu = time.gmtime(), sum(os.times()[2:4])
     text = step(name, [program, str(path), mechanism, thermo, *options])

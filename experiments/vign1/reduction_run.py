@@ -22,7 +22,8 @@ from pathlib import Path
 OUT, HERE = Path("out"), "experiments/vign1"
 GRI30 = ["cache/grimech30.dat", "cache/thermo30.dat"]
 TRUSTED = [*(f"{HERE}/{n}.py" for n in ("check", "check_frame", "reactor")),
-           *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward"))]
+           *(f"src/chemcert/{n}.py" for n in ("source", "reader", "mechanism", "check", "balance_check", "outward", "precision", "yaml_reader",
+                                              "__init__"))]  # all that check_frame.py loads
 PAIRS = {"gri30-c2": "gri30", "gri30-c2-10atm": "gri30-10atm", "gri30-c2-1800K": "gri30-1800K"}
 KNOWN = {"gri30": "1.10020155838986887224866e-03", "gri30-10atm": "1.72156346870215747409084e-04"}  # inside the intervals of the note
 RECORDS = {"gri30": "methane-1atm", "gri30-10atm": "methane-10atm"}  # their certificates are checked, and the outputs are in records/
