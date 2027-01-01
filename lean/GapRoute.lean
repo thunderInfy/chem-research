@@ -1,0 +1,25 @@
+import GapRoute.Elimination
+import GapRoute.Mesh
+import GapRoute.PlaneWave
+import GapRoute.Lehmann
+import GapRoute.Examples
+
+/-! The axioms behind every headline theorem, printed by the build, as in `H2Depth.lean`. -/
+
+#print axioms GapRoute.two_eliminations
+#print axioms GapRoute.form_ge_of_W_nonneg
+#print axioms GapRoute.exists_form_ge
+#print axioms GapRoute.le_norm_add_sq
+#print axioms GapRoute.variance_center
+#print axioms GapRoute.variance_pairs
+#print axioms GapRoute.variance_le_of_dist_le
+#print axioms GapRoute.variance_le_tetrahedron
+#print axioms GapRoute.variance_le_of_ball
+#print axioms GapRoute.variance_prod
+#print axioms GapRoute.variance_le_prism
+#print axioms GapRoute.W_convex
+#print axioms GapRoute.W_nonneg_of_vertices
+#print axioms GapRoute.form_ge_on_cell
+#print axioms GapRoute.elimination_example
+#print axioms GapRoute.lehmann_sum
+#print axioms GapRoute.lehmann_example

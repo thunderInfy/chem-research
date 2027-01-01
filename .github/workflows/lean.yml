@@ -37,6 +37,6 @@ jobs:
           path: lean/.lake/packages
           key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
       # What is there already is not downloaded again. If a file imports a new part of Mathlib, only that is fetched.
-      - run: lake exe cache get $(grep -rhoP '^import \KMathlib\S*' H2Depth | sort -u)
+      - run: lake exe cache get $(grep -rhoP '^import \KMathlib\S*' H2Depth GapRoute | sort -u)
       - run: lake build --wfail
       - run: lake env lean CheckAxioms.lean
