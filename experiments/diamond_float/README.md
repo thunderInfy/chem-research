@@ -76,3 +76,38 @@ K = 22 in place of 23 adds 3.3e-8 to R (0.8 µRy) and saves little, since the co
 
 **Trial density:** the density term between the 5³ density and that of exact frames at 8 Gauss points per axis (r = 120) is 1.2·10⁻¹⁰ Ry, or
 0.0001 µRy. The density in hand is good enough for both choices.
+
+## 3. Lemma 7 with all its terms
+
+`mesh.py`: E (the coupling to Q), b, r, one T per cell and the loss (1 + C₂/2)L with C₂ = 1.8. All floats. β' = top + share · gap, with the
+refined edges of section 1. b = 33.80 Ry, J below 15 Ry (88 to 90 waves), η = 0.03.
+
+| m | cells / points | L | share of the gap | block | smallest c | smallest margin (float, Ry) | |
+|---|---|---|---|---|---|---|---|
+| 2 | 24 / 18 | 1/4 | 0.25 | 60 Ry | 17.6 | -0.0332 | fails |
+| 2 | 24 / 18 | 1/4 | 0.5 | 60 Ry | 17.6 | -0.0769 | fails |
+| 2 | 24 / 18 | 1/4 | 0.5 | 90 Ry | 53.5 | -0.0667 | fails |
+| 3 | 81 / 40 | 1/4 | 0.5 | 50 Ry | 9.8 | -0.0492 | fails |
+| 3 | 81 / 40 | 1/4 | 0.5 | 60 Ry | 17.1 | +0.0051 | holds |
+| 3 | 81 / 40 | 1/4 | 0.5 | 60 Ry, J 25 Ry | 17.1 | +0.0065 | holds |
+| 3 | 81 / 40 | 1/4 | 0.7 | 60 Ry | 17.1 | -0.0298 | fails |
+| 3 | 81 / 40 | 3/8 | 0.5 | 60 Ry | 17.1 | -0.0239 | fails |
+| 3 | 81 / 40 | 3/8 | 0.5 | 90 Ry | 53.5 | -0.0218 | fails |
+| 4 | 192 / 75 | 1/4 | 0.5 | 60 Ry | 17.1 | +0.0288 | holds |
+| 4 | 192 / 75 | 1/4 | 0.7 | 60 Ry | 17.1 | -0.0061 | fails |
+| 4 | 192 / 75 | 1/4 | 0.8 | 60 Ry | 17.1 | -0.0235 | fails |
+| 4 | 192 / 75 | 3/8 | 0.5 | 60 Ry | 17.1 | +0.0125 | holds |
+| 6 | 648 / 196 | 3/8 | 0.7 | 60 Ry | 16.7 | +0.0090 | holds |
+
+- L is taken in two forms. "3/8" is 3/8 of the longest edge squared, which `gaproute_bands/gap_cells.py` uses. "1/4" is the squared radius of
+  the ball on the longest edge. It holds the cell (the program tests that), and Σ tᵢ|kᵢ − k|² ≤ Σ tᵢ|kᵢ − p|² ≤ radius² for its centre p. It is
+  1.5 times smaller, but the checker would need that line added and proved again.
+- **With the checker's own L, m = 4 is enough for β' in the middle of the gap**: 192 cells, 75 points, blocks of at most 631 waves. Argon needed 24
+  cells with blocks of at most 2190 waves. The coupling to Q does not decide here: c ≥ 17 Ry, and a block of 90 Ry in place of 60 gains 0.002
+  to 0.010 Ry. A block of 50 Ry is too small. The loss decides.
+- **𝒫:** 60 Ry, about 640 waves, r ≤ 6.9 Ry. J from 15 to 25 Ry gains 0.001 Ry.
+- **β':** the width has 2R/δ with δ = β' − (top of M), so a higher β' saves columns and degrees. m = 6 (648 cells, 196 points) holds at 0.7 of the gap with the
+  checker's own L, and makes the R term 1.4 times smaller for 164 CPU s in floats against 51 for m = 4. m = 4 fails there even with the smaller L.
+- **ν** enters the width only by m̄ ≥ ν − bottom, and has to lie above the top of M. Just above the top is best: ν ≈ 2.1175 (float), m̄ ≈ 1.67.
+- **T has to be chosen by cell.** The lowest empty level is at 0.8127 of Γ–X and not at Γ. In most cells the T from the weakest vertex gives the best
+  margin; the centre and the mean over the vertices win in the others. `gap.py` takes the vertex nearest to Γ.
