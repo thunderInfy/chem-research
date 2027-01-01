@@ -40,17 +40,18 @@ Plane waves in a common sphere up to 380 Ry (31,415 waves), a block Davidson sol
 
 ## Our rerun
 
-Steps 1 to 14 of the 21 in its `reproduce.sh`, in order, on the programs extracted from `reading.md`, one thread, on 1 January 2027: all ended without an error, in about 4.3 minutes on a busy machine. That covers the self-consistent runs, grids 4 to 16 (so also grid 10), the cutoff table, and its checks (a) to (d).
+All 21 steps of its `reproduce.sh`, in order, on the programs extracted from `reading.md`, one thread, on 1 January 2027: all ended without an error, in about 6.5 minutes of running time. We ran steps 1 to 14 first and 15 to 21 an hour later, so the log has two parts. The steps cover the self-consistent runs, grids 4 to 16 (so also grid 10), the cutoff table, its checks (a) to (d), the levels at Γ and their search over the zone, the count of levels, and the one-sided bounds.
 
-- **All 30 energies that `compare.py` looks up come out as in its text.** The largest difference is 4.0·10⁻¹³ Ry, which is the rounding of the text. Where the text gives all digits, as in (d), ours are identical.
+- **All 53 energies and levels that `compare.py` looks up come out as in its text**, to 5·10⁻¹⁴ Ry beyond the rounding of the text. Where the text gives all digits, as in (d), ours are identical.
+- **Its two one-sided intervals** come out as [−6.146605304262, −6.146605294870] and [−6.223955331495, −6.139939362543] Ry; the text rounds both outward. The paper arguments behind them are not checked by this.
 - **One slip in the text.** Under (a) it says that the projectors differ from the quadrature by at most 2.78·10⁻¹⁷. Its own log and our rerun both print 5.55·10⁻¹⁷ for one of them. This changes nothing.
 
-**Not rerun:** steps 15 to 21, which are the levels at Γ and their search over the zone, the count of levels, and the one-sided bounds. The machine was too busy. So the values of the fourth and fifth level and the two one-sided intervals are only its report.
+**Not compared by program:** the other numbers in its text, such as the residuals and the changes of the levels near Γ. What the 21 steps print of them is in the log.
 
 We used Python 3.12.15 with numpy 2.5.5 and scipy 1.18.1, the same versions of numpy and scipy as in the closed folder, and the same machine. A rerun shows that the programs do what the text reports. It is no test of the programs.
 
     mkdir DIR && cp experiments/argon_blind/programs/* DIR                 # DIR: a new folder outside the repository
-    uv run python experiments/argon_blind/rerun/rerun.py DIR 1 14          # without "1 14": all 21 steps
+    uv run python experiments/argon_blind/rerun/rerun.py DIR               # all 21 steps; "1 14" at the end: only those
 
 ## Files
 

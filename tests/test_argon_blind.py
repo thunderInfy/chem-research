@@ -84,10 +84,22 @@ def test_the_program_exits_1_on_a_shifted_report(tmp_path, monkeypatch, capsys):
 
 def test_rerun_gives_the_energies_of_the_report_and_a_change_is_noticed():
     rows = compare.rerun(LOG, TEXT)
-    assert len(rows) == 30 and all(row[4] for row in rows)
+    assert len(rows) == 53 and all(row[4] for row in rows)
     changed = LOG.replace("-6.14660527223294 ", "-6.14660527323294 ")          # grid 10 at 380 Ry, by 1e-9 Ry
     assert changed != LOG
     assert [row[0] for row in compare.rerun(changed, TEXT) if not row[4]] == ["380 Ry, grid 10"]
+    changed = LOG.replace(" 0.774304770302 4.4", " 0.774304770402 4.4")                          # fifth level at 380 Ry, by 1e-10 Ry
+    assert changed != LOG
+    assert [row[0] for row in compare.rerun(changed, TEXT) if not row[4]] == ["fifth at Gamma, 380 Ry"]
+
+
+def test_rerun_gives_the_one_sided_intervals_and_a_change_is_noticed():
+    again = compare.one_sided(LOG)
+    for key, (low, high) in again.items():
+        step = compare.STEP[key]
+        assert compare.rounded_outward(ITS[key], (low, high), step)
+        for wrong in ((low - step[0], high), (low + step[0], high), (low, high - step[1]), (low, high + step[1])):
+            assert not compare.rounded_outward(ITS[key], wrong, step)
 
 
 def test_public_manifest():

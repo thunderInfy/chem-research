@@ -23,6 +23,8 @@ WEAK = Fr("1e-6")
 N = r"(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)"
 SAME = Fr("2e-12")          # Ry: room for the rerun on top of half a unit of the last digit in the text
 
+STEP = {"grid 16": (Fr("1e-9"), Fr("1e-10")), "all k": (Fr("1e-6"), Fr("1e-6"))}       # Ry: last digit of each end in the text
+
 
 def only(pattern, text, flags=re.M):
     """The one match of the pattern; an error if there is none or more than one."""
@@ -70,7 +72,7 @@ def misses(its, our):
 
 
 def in_text(text):
-    """Energies of reading.md that the rerun prints again: {what: the digits shown}."""
+    """Energies and levels of reading.md that the rerun prints again: {what: the digits shown}."""
     text = plain(text)
     out = {f"grid 3, {c} Ry": only(rf"^\|{c}\|{N}\|$", text) for c in (25, 45, 80, 125, 180)}
     for n in (4, 6, 8, 10, 12, 14, 16):
@@ -85,11 +87,21 @@ def in_text(text):
     out["(c) route 1"], out["(c) route 2"] = only(rf"At order 10 the two values were {N} and {N} Ry", text)
     out["(d) direct"] = only(rf"\$Q\(r\)=7\.[\d]+\$ give {N} Ry", text)
     out["(d) bands"] = only(rf"Subtracting \$Q\(t\)\$ gave {N}\. Adding", text)
+    for c in (180, 225, 280, 380, 500):
+        out[f"fourth at Gamma, {c} Ry"], out[f"fifth at Gamma, {c} Ry"] = only(rf"^\|{c}\|\d+, grid \d+\|{N}\|{N}\|$", text)
+    for m in (8, 16, 32):
+        out[f"fourth off Gamma, mesh {m}"], out[f"fifth off Gamma, mesh {m}"] = only(rf"^\|{m}\|\d+\|{N}\|\([^|]*\)\|{N}\|", text)
+    out["count, least fifth eigenvalue"] = only(rf"smallest fifth test eigenvalue was \+{N} at", text)
+    out["grid 18"] = only(rf"The direct energy was {N} Ry", text)
+    out["fourth at Gamma, grid 18"], out["fifth at Gamma, grid 18"] = only(rf"tolerance gave {N} and {N} Ry", text)
+    out["bound, trial energy"] = only(rf"giving {N} after \$Q\(t\)\$ subtraction", text)
+    out["bound, grid 16 from (3) alone"] = only(rf"Using \(3\) directly gives {N} before", text)
+    out["bound, all k, second order"] = only(rf", or {N} Ry\. Odd orders vanish", text)
     return out
 
 
 def in_log(log):
-    """The same energies from the output of the programs."""
+    """The same numbers from the output of the programs."""
     def last(block):
         """Energy of the last iteration printed in a block."""
         return re.findall(rf"^ *\d+ +\S+ +(?:\d+ +)?\S+ +(?:\S+ +)?{N} +-\d\.\d{{10,}} ", block, re.M)[-1]
@@ -110,18 +122,40 @@ def in_log(log):
     out.update({f"(c) order {n}": a for n, (a, _) in simple.items()})
     out["(c) route 1"], out["(c) route 2"] = simple[10]
     out["(d) direct"], out["(d) bands"] = only(rf"^E0 V H S E B delta diff {N} {N} {N} {N} {N} {N} ", steps[9])[4:]
+    for c, *levels in re.findall(rf"^(\d+) \[0\. 0\. 0\.\] \d+ \S+ \S+ \S+ {N} {N} ", steps[15], re.M):
+        out[f"fourth at Gamma, {c} Ry"], out[f"fifth at Gamma, {c} Ry"] = levels
+    for m, *levels in re.findall(rf"^mesh (\d+) (?:(?!^mesh).)*?\[\[{N} +\S+\]\n \[\S+ +{N}\]\] \d+\.\d+$", steps[16], re.M | re.S):
+        out[f"fourth off Gamma, mesh {m}"], out[f"fifth off Gamma, mesh {m}"] = levels
+    out["count, least fifth eigenvalue"] = only(rf"^final 149 {N} ", steps[19])
+    out["grid 18"] = only(rf"^18 199 {N} ", steps[21])
+    out["fourth at Gamma, grid 18"], out["fifth at Gamma, grid 18"] = only(rf"^Gamma \d+ {N} {N}$", steps[21])
+    out["bound, trial energy"] = only(rf"^theta S B R gram \S+ \S+ {N} ", steps[20])
+    out["bound, grid 16 from (3) alone"] = only(rf"^sampled lo up {N} ", steps[20])
+    out["bound, all k, second order"] = only(rf"^beta j2 mu up2 err4 \S+ \S+ \S+ {N} ", steps[20])
     return out
 
 
+def one_sided(log):
+    """Its two intervals from the output of steps 20 and 21, before its outward rounding. Floats, as there."""
+    trial, cost = only(rf"^theta S B R gram \S+ \S+ {N} ", log), only(rf"^cost {N}$", log)
+    return {"grid 16": (Fr(trial) - Fr(cost) - Fr("8e-10"), Fr(only(rf"^sampled lo up \S+ {N}$", log))),     # 8e-10: its local tail
+            "all k": tuple(map(Fr, only(rf"^continuum {N} {N}$", log)))}
+
+
+def rounded_outward(shown, again, step):
+    """Whether the interval shown holds the one computed again, each end within one unit (step) of its last digit."""
+    return 0 <= again[0] - shown[0] <= step[0] and 0 <= shown[1] - again[1] <= step[1]
+
+
 def rerun(log, text):
-    """Per energy: text, log, difference, and whether it is within half a unit of the last digit shown plus SAME."""
+    """Per number: text, log, difference beyond half a unit of the last digit shown, and whether that is at most SAME."""
     shown, again = in_text(text), in_log(log)
     if set(shown) != set(again):
         raise ValueError(f"not in both: {sorted(set(shown) ^ set(again))}")
     rows = []
     for what, digits in shown.items():
-        off = abs(Fr(again[what]) - Fr(digits))
-        rows.append((what, digits, again[what], off, off <= Fr(1, 2 * 10**len(digits.partition(".")[2])) + SAME))
+        off = max(Fr(0), abs(Fr(again[what]) - Fr(digits)) - Fr(1, 2 * 10**len(digits.partition(".")[2])))
+        rows.append((what, digits, again[what], off, off <= SAME))
     return rows
 
 
@@ -138,11 +172,16 @@ def main():
     print(f"fifth level, smallest: blind {float(its['fifth'][0]):.8f} (self-consistent, search); ours >= {float(our['fifth']):.6f} (trial operator)")
     bad = misses(its, our)
     if len(sys.argv) > 1:
-        rows = rerun(Path(sys.argv[1]).read_text(), text)
+        log = Path(sys.argv[1]).read_text()
+        rows = rerun(log, text)
         for what, digits, again, off, fine in rows:
             print(f"rerun, {what}: {again} (text {digits})" + ("" if fine else "  DIFFERS"))
-        print(f"rerun: {sum(r[4] for r in rows)} of {len(rows)} energies as in the text; largest difference {float(max(r[3] for r in rows)):.1e} Ry, rounding of the text included")
+        print(f"rerun: {sum(r[4] for r in rows)} of {len(rows)} energies and levels as in the text; largest difference beyond the rounding of the text {float(max(r[3] for r in rows)):.1e} Ry")
         bad += [f"rerun differs: {r[0]}" for r in rows if not r[4]]
+        for k, again in one_sided(log).items():
+            fine = rounded_outward(its[k], again, STEP[k])
+            print(f"rerun, one-sided, {k}: [{float(again[0]):.12f}, {float(again[1]):.12f}], " + ("the text rounds it outward" if fine else "DIFFERS"))
+            bad += [] if fine else [f"rerun differs: one-sided, {k}"]
     print("\n".join(bad) or "AGREES by the rule: its E with its own uncertainty overlaps our interval")
     return bool(bad)
 
