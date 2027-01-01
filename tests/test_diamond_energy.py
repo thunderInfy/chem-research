@@ -1,7 +1,9 @@
-"""The energy half of diamond (experiments/diamond_energy) on a case with 51 waves, against direct.py, which shares no code with the program: it adds
-exp(-i G.r) over the two atoms in complex numbers and knows no sign rule. Each planted error has to be seen here or refused by the program."""
+"""The energy half of diamond (experiments/diamond_energy) on a case with 51 waves, against direct.py. The functions of direct.py that are used here
+share no code with the program: they add exp(-i G.r) over the two atoms in complex numbers and know no sign rule. The trial data of the case come from
+make_trial.py, which does use our modules. Each planted error has to be seen here or refused by the program."""
 import dataclasses
 import itertools
+import math
 import sys
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -135,7 +137,8 @@ def test_a_point_of_each_wedge(data, wedge):
 
 
 def one_atom_projectors(tab):
-    """One column: exp(i G.tau) has the squares and products cos^2 + sin^2; in real arithmetic one atom is the half of both, without the rest."""
+    """h halved: both columns with half their weight. This is the part of a single atom that the symmetry allows, a wrong factor 2. It is not the
+    operator of one atom, which also couples the cosine to the sine column and is not real here."""
     return dataclasses.replace(tab, h=tab.h / 2)
 
 
@@ -157,14 +160,16 @@ def test_planted_c2_left_out(data, monkeypatch):
 
 
 def test_planted_one_atom_left_out_of_v(data, monkeypatch):
-    """V_G = (local part of one ion) cos(G.tau): half of the structure factor, which the symmetry allows, so only this comparison (and the join) sees it."""
+    """V_G = (local part of one ion) cos(G.tau): half of the structure factor, again a wrong factor 2 that the symmetry allows, and not the complex
+    potential of one atom. Of the tests of this file only a comparison with direct.py can see it."""
     old = energy.structure
     monkeypatch.setattr(energy, "structure", lambda name: old(name) / 2)
     assert off(data) > 1e-3
 
 
 def test_every_image_and_another_origin(data):
-    """S and M of direct.py at the image of a point under each of the 48 operations, with the frame moved along, and with the origin at an atom."""
+    """direct.py against itself: S and M at the image of one point of each wedge, with the frame moved along, and at two other origins, one of them an
+    atom. All 48 operations for the first wedge, every seventh for the two others."""
     t = [float(x) for x in POINT]
     for wedge in range(3):
         s0, m0 = direct.scalars(data, wedge, t)
@@ -227,12 +232,17 @@ def without_signs(pot):
     return dataclasses.replace(pot, chi=[dataclasses.replace(op, w=op.w * 0) for op in pot.chi])
 
 
+def density_of(run):
+    """The mean of c (2 - S) c* over the zone, from the parts of the three wedges."""
+    parts = [run[1]["integrals", f"wedge{i}"][3] for i in range(3)]
+    density = [sum((energy.ball(s) * x for s, x in zip(core.shares(energy.CR), column, strict=True)), arb(0)) for column in zip(*map(entries, parts), strict=True)]
+    return type(parts[0])(parts[0].nrows(), parts[0].ncols(), density)
+
+
 def test_planted_no_sign_in_the_density(data, run, plain, monkeypatch):
     """chi = 1 in the mean over the group. The program refuses; with that test taken out the distance is not the one of the float sum."""
-    trial, parts = energy.read(data), [run[1]["integrals", f"wedge{i}"][3] for i in range(3)]
+    trial, density = energy.read(data), density_of(run)
     right = energy.potential(trial.density)
-    density = [sum((energy.ball(s) * x for s, x in zip(core.shares(energy.CR), column, strict=True)), arb(0)) for column in zip(*map(entries, parts), strict=True)]
-    density = type(parts[0])(parts[0].nrows(), parts[0].ncols(), density)
 
     def distance(pot):
         return float(energy.density_distance(pot, trial.g, trial.n, trial.u, density, arb(2))[0].mid())**2
@@ -245,6 +255,96 @@ def test_planted_no_sign_in_the_density(data, run, plain, monkeypatch):
 
 def entries(matrix):
     return matrix.entries()
+
+
+# --- three faults that the blind reading found unseen ----------------------------------------------------------------------------------------------------
+
+def half_c_k(f):
+    """Planted: c_K halved where density_distance returns it."""
+    return lambda *args: (lambda a, c_k: (a, c_k / 2))(*f(*args))
+
+
+@pytest.mark.parametrize("plant", [None, half_c_k])
+def test_c_k_against_the_sum_over_the_shells(data, run, monkeypatch, plant):
+    """c_K^2 >= the sum of 8 pi / (Omega |G|^2) over 0 < |G| <= 2K, added up here over the lattice of direct.py, and is no more than that but for rounding."""
+    if plant:
+        monkeypatch.setattr(energy, "density_distance", plant(energy.density_distance))
+    trial = energy.read(data)
+    c_k = float(energy.density_distance(energy.potential(trial.density), trial.g, trial.n, trial.u, density_of(run), arb(2))[1].mid())
+    n = (direct.lattice(4 * direct.CASE["nk"])[1:]**2).sum(1)
+    own = math.sqrt(math.fsum(8 * np.pi / direct.OMEGA / (direct.UNIT**2 * n)))
+    assert (abs(c_k / own - 1) < 1e-12) == (plant is None)
+    if not plant:
+        assert mid(run[0], "c_K") == pytest.approx(own, rel=1e-12)
+
+
+def no_outside_in_chunks(gram):
+    """Planted: a sum over the rows outside the sphere that needs more than one chunk is left out."""
+    def wrong(columns, rng):
+        out = gram(columns, rng)
+        return out * 0 if len(out) == direct.CASE["r"] and columns[1] > core.CHUNK else out
+    return wrong
+
+
+def first_chunk_outside(gram):
+    """Planted: of the rows outside the sphere only the first chunk is added."""
+    return lambda columns, rng: gram((columns[0], min(columns[1], core.CHUNK)) if len(columns[0](slice(0, 1))) == direct.CASE["r"] else columns, rng)
+
+
+@pytest.mark.parametrize("chunk, plant, seen", [
+    (8192, None, False), (16, None, False), (16, no_outside_in_chunks, True), (16, first_chunk_outside, True), (8192, no_outside_in_chunks, False)])
+def test_the_square_of_the_local_part_in_chunks(data, monkeypatch, chunk, plant, seen):
+    """Tr of |(V + |G|^2) u|^2 for each pair of columns, the rows outside the sphere of u included, against the dense matrix of direct.py. There are 51 rows
+    inside and several hundred outside: with the chunk of the program each sum is one chunk, with 16 each is several. The last line of the list
+    shows why no other test of this case can see the first planted fault."""
+    monkeypatch.setattr(core, "CHUNK", chunk)
+    if plant:
+        monkeypatch.setattr(core, "gram", plant(core.gram))
+    trial = energy.read(data)
+    pp = core.grams(energy.CR, energy.potential(trial.density), trial.g, trial.n, trial.u, False).pp
+    value = np.array([[float(pp[i, j].mid()) for j in range(pp.ncols())] for i in range(pp.nrows())])
+    case, rows = direct.Case(data), direct.lattice(46)                                    # 46 > (sqrt(11) + sqrt(12))^2
+    v = case.potential((rows[:, None] - case.m[None]).reshape(-1, 3)).reshape(len(rows), -1)
+    assert np.array_equal(rows[:len(case.m)], case.m) and len(rows) > 51 + 2 * 16
+    v[:len(case.m)] += np.diag(direct.UNIT**2 * (case.m**2).sum(1))
+    own = v @ case.u
+    assert (abs(value - (own.conj().T @ own)).max() > 1e-11 * abs(value).max()) == seen
+
+
+def own_coefficient(alpha, m, sine):
+    """A coefficient of the table in balls of 200 bits from the definition: amplitude, cosine or sine of G.tau, and for each coordinate the derivative
+    of exp(-(t y)^2 / 2) at y = m_i + (1/2, 1/4, 0)_i, over alpha_i!, by the explicit sum of the Hermite polynomial. t = R 2 pi / a."""
+    a, rad = arb("3.566810") / arb("0.529177210903"), arb("0.30455321")
+    t, turn = rad * 2 * arb.pi() / a, arb(sum(m)) / 4
+    out = (2 * 4 / a**3).sqrt() * arb(8).sqrt() * arb.pi()**arb("0.75") * rad**arb("1.5") * (turn.sin_pi() if sine else turn.cos_pi())
+    for n, x, centre in zip(alpha, m, ("0.5", "0.25", "0"), strict=True):
+        y = t * (arb(x) + arb(centre))
+        hermite = sum(((-1)**j * y**(n - 2 * j) / (math.factorial(j) * math.factorial(n - 2 * j) * 2**j) for j in range(n // 2 + 1)), arb(0))
+        out *= (-t)**n * hermite * (-y * y / 2).exp()
+    return out
+
+
+HIGH = [(8, 0, 0), (0, 8, 0), (0, 0, 8), (3, 3, 2), (4, 1, 3), (1, 6, 1), (2, 0, 6), (1, 2, 4), (5, 2, 0)]
+
+
+@pytest.mark.parametrize("zero", [None, *HIGH[:7]])
+def test_coefficients_of_high_degree(data, zero):
+    """Cosine and sine coefficients of total degree 7 and 8 of the table with degree 8, on 12 rows, against the formula of the derivatives. `zero`: the
+    sine coefficient of that monomial is planted as 0 on all rows, which `symmetry` passes, since a zero has every symmetry."""
+    tab = columns.table(energy.CR, 8, 14)
+    if zero:
+        tab.q[1, tab.alpha.index(zero)] = 0
+        energy.symmetry(energy.potential(energy.read(data).density), tab)
+    wrong = set()
+    with ctx.workprec(200):
+        for row in [*range(1, 9), 40, 200, 1000, len(tab.g) - 1]:
+            m = [int(x) for x in tab.g[row] @ columns.RECIPROCAL]
+            for alpha, sine in itertools.product(HIGH, (False, True)):
+                own = own_coefficient(alpha, m, sine)
+                bound = abs(own) * 32 * arb(2)**-53 + arb(2)**-(columns.Q_BITS + 1) + arb(2)**-140
+                if not abs(arb(int(tab.q[int(sine), tab.alpha.index(alpha), row])) * arb(2)**-columns.Q_BITS - own) <= bound:
+                    wrong.add((alpha, sine))
+    assert wrong == ({(zero, True)} if zero else set())
 
 
 # --- the symmetry of the data ------------------------------------------------------------------------------------------------------------------------
@@ -303,7 +403,8 @@ def test_the_table_against_complex_exponentials():
 
 
 def test_e_at_the_degrees_of_the_runs():
-    """With eta = 2^-44, more than the table gives: the values of PROOFS.md, section 2."""
+    """The values of PROOFS.md, section 2, here with eta = 2^-44 = 5.7e-14. The tables of the runs give more, 1.12e-13 and 1.13e-13. That changes e by
+    about 1e-12 and not the digits compared here."""
     e = {d: columns.operator_error(d, 36, arb(2)**-44)[0] for d in (8, 9)}
     assert arb("1.7e-9") < e[8] < arb("1.9e-9") and arb("9e-11") < e[9] < arb("1.1e-10")
 
