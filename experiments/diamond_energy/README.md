@@ -31,5 +31,10 @@ CPU time of one slice of each kind, with `timing.py` on the trial file of the re
 
 The gap half adds a few minutes. This is below the 3 CPU h at which we would have stopped.
 
-The float energy of the same model to compare with is 9.77918 Ry (`../diamond_float/results.json`, 5³ Gauss points 9.779183169, 10³ mesh 9.779184183;
-the values of the meshes 6³, 8³ and 10³ fall towards it). Those energies are at a finite cutoff, and a cutoff makes them too high.
+**Float energy to compare with: 9.779165 Ry**, from exact frames at the same density with 8 and 10 Gauss points per axis
+(`../diamond_float/README.md`, section 1, and `results.json`, key `R`: 9.7791652 with K = 24 and 120 columns at 8 points; the polynomial frame with
+the settings of this run gives 9.77916520 with 8 points and 9.77916541 with 10). The two last values differ by 2·10⁻⁷, which we take as the error
+of that value from the integral over k; it is an observation on two rules and not a bound. The energies of the self-consistent runs are higher
+because of their coarse k-points: 9.7805153 (6³ mesh), 9.7793145 (8³), 9.7791842 (10³) and 9.7791832 (5³ Gauss points), so the last two are about
+1.9·10⁻⁵ too high, more than ten times the expected width, and should lie **outside** the interval. The cutoff matters much less: from 20 to
+24 bohr⁻¹ the energy falls by 4·10⁻⁹.
