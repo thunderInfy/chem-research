@@ -4,15 +4,23 @@
 for work that would break our claims, not for support. A: the energy per cell of a helium crystal ([rhf-local-psp.md](rhf-local-psp.md), [nband-zone.md](nband-zone.md)). B: the well depth of H₂
 ([h2-well-depth.md](h2-well-depth.md)). C: atoms and molecules with two electrons at fixed nuclei ([two-electron-helium.md](two-electron-helium.md), [h2-exact.md](h2-exact.md), [hehp-exact.md](hehp-exact.md)).
 
-*Added on 1 January 2027.* Where this note compares crystals, "ours" means the helium models. Since then we have an energy interval for a model of fcc argon, with eight valence electrons per cell and a published nonlocal pseudopotential, and a lower bound on the gap of its trial operator over the whole zone ([T11](theorems.md#11-fcc-argon-by-the-gap-route)). So three things listed below as theirs and not ours are no longer missing on our side: nonlocal projectors, eight electrons per cell, and a gap bound over the whole zone, ours for an operator made from a trial density and not for a self-consistent minimiser. xc in the local density approximation, proofs checked by a machine, several materials and positive temperature still are. We made no new search of the literature for argon and claim no priority.
+*Added on 1 January 2027.* Where this note compares crystals, "ours" means the helium models. Since then we have an energy interval for a model of fcc argon, with eight valence electrons per cell and a published nonlocal pseudopotential, and a lower bound on the gap of its trial operator over the whole zone ([T11](theorems.md#11-fcc-argon-by-the-gap-route)). So three things listed below as theirs and not ours are no longer missing on our side: nonlocal projectors, eight electrons per cell, and a gap bound over the whole zone, ours for an operator made from a trial density and not for a self-consistent minimiser. xc in the local density approximation, proofs checked by a machine, several materials and positive temperature still are. The search of the literature for argon was made the same day and is in the note named next; we claim no priority.
+
+**Since 1 January 2027** three more results have their own note, [prior-art-gap-route.md](prior-art-gap-route.md): D, the argon interval; E, the gap route; F, the difference of hcp and fcc helium. In short:
+
+- D: we found no other interval for the total energy over the whole zone with a nonlocal pseudopotential, but Wang and Yang have proved *band gaps* over the whole zone with one, for three materials.
+- E: nearly every step is known from others; the combination we did not find.
+- F: we found no other proved energy difference of two crystal structures in an electronic model; for classical lattice energies there are such proofs.
+
+The same day we brought result A up to date here: the gap route gives much narrower helium intervals since 31 December 2026. Changed passages carry the date.
 
 **Answer.**
 
 - **C, helium: our interval has been beaten, and it was before we computed ours.** Shelley, Yang and Tartakovsky (November 2026) prove −2.903724674 < E(He) < −2.903724372 Ha, about 120 times narrower than ours, by the same inequality with the same separator,
   in exact arithmetic, with public code. We may claim nothing for helium. For Li⁺, HeH⁺ and H₂ we found no interval with controlled rounding.
   Four sources read later on 30 December do not change this. They have lower bounds for atoms and molecules with many more electrons than ours, but those for the atoms B, C, O and F are one-sided for the neutral atoms, and those for molecules hold only in a finite set of orbitals.
-- **A: we found nobody with all four error parts, nor with the other three for a potential that is not self-consistent.** Wang and Yang (2026) have three of the four, checked in Lean, and are stronger than we are in everything but the k-grid. A newer version of their paper, dated 22 December,
-  still says that the k-grid error is not bounded. The mechanism of our k-grid bound is Gontier and Lahbabi's (2016).
+- **A: we found nobody with all four error parts, nor with the other three for a potential that is not self-consistent.** Wang and Yang (2026) have three of the four, checked in Lean. They are stronger than we are in the proofs, in xc and in the number of materials; the k-grid is ours, and since 31 December our intervals are also the narrower ones, for other crystals. A newer version of their paper, dated 22 December,
+  still says that the k-grid error is not bounded. The mechanism of our k-grid bound is Gontier and Lahbabi's (2016). That holds for the older route; the gap route of 31 December has no k-grid error to bound.
 - **B: lower bounds for the curve of H₂ were published in 1967**, at eight distances, by Jennings, who also says how an upper bound on a well depth would follow. They are about 900 times wider than ours at R = 1.4, stop at those distances, and their rounding is not controlled.
   The concavity we use was proved for atoms in the 1970s. We found no earlier proven bound on the well depth from above that is near the true value.
 
@@ -26,12 +34,13 @@ Labels: **[theirs]** the source says it; **[ours]** we infer it from the source 
 
 ### A. Energy per cell of an infinite crystal
 
-Ours: rHF, helium with a published local pseudopotential, three dimensions, all four parts bounded.
-fcc: −1.40586310 ≤ E ≤ −1.40535577 Ry per cell, width 2.54e-4 Ha. hcp: −2.811899865 ≤ E ≤ −2.811314105 Ry per cell of two atoms, width 2.93e-4 Ha. Checker and certificates are public; the proofs are on paper.
+Ours: rHF, helium with a published local pseudopotential, three dimensions, all four parts bounded. Since 31 December 2026, by the gap route ([theorems.md](theorems.md), Theorem 10):
+fcc: −1.40582179996821 ≤ E ≤ −1.40582178656702 Ry per cell, width 6.7e-9 Ha. hcp: −2.81185848654409 ≤ E ≤ −2.81185843609208 Ry per cell of two atoms, width 2.5e-8 Ha.
+Before that, by the older route: fcc [−1.40586310, −1.40535577] Ry, width 2.54e-4 Ha; hcp [−2.811899865, −2.811314105] Ry, width 2.93e-4 Ha. For argon see [the other note](prior-art-gap-route.md). Checker and certificates are public; the proofs are on paper.
 
 | Work, and what we read | What it proves | Basis / k-grid / SCF / rounding; width; code or proof | Ours adds | It has, we lack |
 |---|---|---|---|---|
-| **Wang and Yang (2026)**, [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284): in full. The [102-page version of 22 December](https://smu-diga.github.io/formal-in-silico-programme/assets/paper.pdf) on their programme page: the passages on rHF, energies and the k-grid only | rHF silicon with a model potential, 3D: the infimum of the discrete energy over all finite plane-wave sets | yes / **no [theirs]**, fixed k-points / yes / yes; 2.2e-4 Ha; checker proved in Lean; code and certificates not released | the k-grid; a published pseudopotential; the numbers can be inspected | machine-checked proofs; 8 electrons per cell; LDA and nonlocal potentials for the discrete model (silicon per cell to 8.1e-8 Ha); band gaps over the whole zone |
+| **Wang and Yang (2026)**, [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284): in full. The [102-page version of 22 December](https://smu-diga.github.io/formal-in-silico-programme/assets/paper.pdf) on their programme page: the passages on rHF, energies and the k-grid only | rHF silicon with a model potential, 3D: the infimum of the discrete energy over all finite plane-wave sets | yes / **no [theirs]**, fixed k-points / yes / yes; 2.2e-4 Ha; checker proved in Lean; code and certificates not released | the k-grid; a published pseudopotential; the numbers can be inspected | machine-checked proofs; 8 electrons per cell; LDA and nonlocal potentials for the discrete model (silicon per cell to 8.1e-8 Ha); band gaps over the whole zone, for silicon, GaP and AlP (added 1 January 2027) |
 | **Gontier and Lahbabi (2016)**, [arXiv 1507.00316v2](https://arxiv.org/abs/1507.00316): in full | rHF insulators, 3D: the k-grid error of energy and density falls like e^(−αL) | no / **yes** / self-consistent model, but no error of a stopped loop / no; no certified number | a number, and the other three parts; the gap is proved, not assumed | a theorem for every rHF insulator, and the exponential rate |
 | **Bordignon et al. (2025)**, [arXiv 2409.11769v2](https://arxiv.org/abs/2409.11769): nearly in full | convex mean-field models, periodic: how far a computed energy lies above the minimum | yes, given a bound on the gap / no [theirs] / yes / no; bound over error 1.07 for silicon | the k-grid; rounding; a proven lower bound for the empty levels | a method near to what plane-wave codes do, far tighter on basis and SCF |
 | **Herbst, Levitt and Cancès (2020)**, [arXiv 2004.13549v2](https://arxiv.org/abs/2004.13549): in full | band energies of silicon in a given potential | yes, with one exception / no / no / yes, interval arithmetic; no total energy | total energy; k-grid; SCF | silicon, and very narrow bounds on bands |
@@ -105,7 +114,7 @@ A Lean proof of a bound for helium-like ions also exists as a [pull request](htt
 > with basis truncation, self-consistency and rounding. The closest work is Wang and Yang (2026), whose machine-checked interval for a reduced Hartree–Fock
 > silicon model covers the basis limit, self-consistency and rounding, for a model potential on a fixed set of k-points; they state that the k-grid error is not bounded.
 
-The two sentences belong together; the first alone would hide the nearest work. A paper should also say that the model is rHF for wide-gap crystals of helium, and that the exponential k-grid bound goes back to Gontier and Lahbabi (2016).
+The two sentences belong together; the first alone would hide the nearest work. A paper should also say that the model is rHF for wide-gap crystals of helium and, since 1 January 2027, of argon. Where it uses the older route it should say that the exponential k-grid bound goes back to Gontier and Lahbabi (2016); for the gap route see section 4 of [the other note](prior-art-gap-route.md).
 Do not write "at Γ" or "at zero temperature" as a statement of Wang and Yang: we infer both.
 
 **B.**
@@ -139,7 +148,7 @@ Most important first. "Not obtained" means we found no free copy.
 
 For A:
 
-1. **The certificates and Lean statements behind claims C29–C33 of Wang and Yang.** Announced for release, not public on 30 December as far as we could see. They would settle the k-points, the temperature and the value of the energy. The k-grid is on the authors' work list, and
+1. **The certificates and Lean statements behind claims C29–C33 of Wang and Yang.** Announced for release, not public on 30 December, nor on 1 January 2027, as far as we could see. They would settle the k-points, the temperature and the value of the energy. The k-grid is on the authors' work list, and
    their paper changes every few weeks: look again before any paper of ours. Of the version of 22 December we have read only the passages named above.
 2. Janes and Rendell (2008), Gaussian integrals with intervals, [doi 10.1109/CSE.2008.14](https://doi.org/10.1109/CSE.2008.14), and (2013), global optimisation of closed-shell Hartree–Fock, J. Global Optim. 56, 537,
    [doi 10.1007/s10898-012-9868-5](https://doi.org/10.1007/s10898-012-9868-5) (abstract read). Not obtained. The second may enclose the self-consistent energy of a molecule in a fixed basis; not crystals. Related: Lavor, Liberti, Maculan and Nascimento, EPL 77, 50006 (2007), a search hit.
@@ -171,11 +180,12 @@ For C:
 
 ## 4. The wider table for crystals and mean-field models
 
-"—" means the question does not arise. Our own result is the first row, for comparison.
+"—" means the question does not arise. Our own results are the first two rows, for comparison (updated 1 January 2027).
 
 | Work | Model | What is bounded | Basis | k-grid | SCF | Rounding | Largest system | How we read it |
 |---|---|---|---|---|---|---|---|---|
-| Our result, rhf-local-psp.md | rHF, published local pseudopotential, 3D crystal | energy per cell, both sides, width 2.54e-4 Ha | yes | yes | yes | yes, but the checker itself is not formally verified | fcc He, 1 atom, 2 electrons per cell | — |
+| Our result, gap-route.md | rHF, published local pseudopotential, 3D crystal | energy per cell, both sides, width 6.7e-9 Ha for fcc (2.54e-4 Ha by the older route, rhf-local-psp.md) | yes | yes | yes | yes, but the checker itself is not formally verified | hcp He, 2 atoms, 4 electrons per cell | — |
+| Our result, gap-route-general.md | rHF, published nonlocal pseudopotential, 3D crystal | electronic energy per cell, both sides, width 5.0e-9 Ha | yes | yes | yes | yes, same | fcc Ar, 1 atom, 8 electrons per cell | — |
 | Wang and Yang (2026), [arXiv 2612.27284v1](https://arxiv.org/abs/2612.27284), the rHF claims C29–C33 | rHF, model local pseudopotential, 3D | infimum of the discrete energy over all finite plane-wave sets, both sides, width 2.2e-4 Ha | yes | no [theirs]; fixed k-points, Γ only [ours] | yes | yes, checker proved in Lean | fcc Si, 411 plane waves | in full; proofs and data not released; for the version of 22 December see section 5 |
 | same, claims W80–W89 | LDA, published nonlocal pseudopotential | energy per cell of a self-consistent solution of the discrete model, width 8.0e-8 Ha | no | no [theirs], fixed 8×8×8 mesh | yes, the solution is only locally unique | yes, same | fcc Si, cutoff about 10 Ha | in full, as above |
 | same, claims C02, C09 | rHF in one dimension | energy with the cutoff limit | yes | no, fixed grid | yes | yes, same | 1D model | in full, as above |
@@ -191,7 +201,7 @@ For C:
 | Užulis and Gulans (2026), [arXiv 2606.20116v3](https://arxiv.org/abs/2606.20116) | full Hartree–Fock, all electrons, crystals | nothing is proved; about 3 µHa per cell estimated from convergence tests | estimated | estimated | estimated | no | 14 solids | abstract, introduction, solids section, k-grid part of the supplement |
 | Veeraraghavan and Mazziotti (2014), [arXiv 1308.0272](https://arxiv.org/abs/1308.0272) | Hartree–Fock, molecules | energy in a basis, both sides, by semidefinite programming | no | — | yes | not known to us | not noted | abstract only |
 | Gallistl et al. (2024), [arXiv 2402.06311](https://arxiv.org/abs/2402.06311) | Gross–Pitaevskii | ground-state energy, lower bound | yes | — | not known to us | not known to us | not an electron system | abstract only |
-| Hoang, Plum and Wieners (2009), [doi 10.1007/s00033-008-8021-2](https://doi.org/10.1007/s00033-008-8021-2) | photonic crystal, linear | a band gap over the whole zone, computer-assisted; no integral over the zone | yes [ours] | yes, for the gap: finite grid and perturbation | — | yes [ours] | not noted | abstract and slides |
+| Hoang, Plum and Wieners (2009), [doi 10.1007/s00033-008-8021-2](https://doi.org/10.1007/s00033-008-8021-2) | photonic crystal, linear | a band gap over the whole zone, computer-assisted; no integral over the zone | yes [ours] | yes, for the gap: finite grid and perturbation | — | yes, interval arithmetic [theirs] | 2D, 100 k-points | sections 5 and 6 of the [preprint](https://publikationen.bibliothek.kit.edu/1000007941/246229) (1 January 2027) |
 
 ## 5. The closest works on crystals, in detail
 
@@ -236,22 +246,24 @@ None of these places gives the k-points, the temperature, the value of the energ
 **DFTK in their audit.** They ran ABINIT, Quantum ESPRESSO and DFTK 0.8.0 on four discrete problems with "every numerical setting at the program defaults or as in the official tutorials", and "all 33 such runs that gave numbers are outside" (p. 11).
 A run counts as outside if any of its plane-wave counts, eigenvalues, gap or energies leaves a very narrow interval, "with no tolerance"; they give no cause specific to DFTK, and with aligned inputs the codes agree with
 the certified problem "wherever they converge, apart from energies at the 10⁻⁸ Ha level and below".
-This does not affect section 8 of [rhf-local-psp.md](rhf-local-psp.md) [ours]: our runs used DFTK 0.8.2 with stated settings (cutoff 350 Ha, 8³ grid, density change below 1e-10) and a convergence study, and our interval is 5.07e-4 Ry wide.
+This does not affect section 8 of [rhf-local-psp.md](rhf-local-psp.md) [ours]: our runs used DFTK 0.8.2 with stated settings (cutoff 350 Ha, 8³ grid, density change below 1e-10) and a convergence study, and the interval of that note is 5.07e-4 Ry wide.
 
 **They do, we do not:**
 
 - the proofs are checked by a machine, and so is the checker's soundness; ours are paper proofs with one second reading, and ordinary code;
-- xc in the local density approximation, and nonlocal pseudopotentials with published parameters, for the discrete model;
-- eight valence electrons per cell and small gaps, which are harder than ours, and several materials;
-- band gaps over the whole zone for the discrete model, and positive temperature.
+- xc in the local density approximation, for the discrete model;
+- small gaps, which are harder than ours, and several materials;
+- band gaps over the whole zone for the self-consistent operator of the discrete model: silicon, GaP and AlP; and positive temperature.
+
+Until 31 December this list also had nonlocal pseudopotentials and eight valence electrons per cell. Our argon interval has both. It comes with a gap at every k too, but for the operator of a trial density.
 
 **We do, they do not:**
 
 - the step from a finite k-grid to the infinite crystal;
 - a published pseudopotential, with its endless Fourier series, in an energy bound that includes the basis limit;
-- the energy interval itself is written down, and its certificate can be inspected. Their code and data are announced for release "upon publication", at https://github.com/SMU-DIGA/formal-in-silico; that address gave "not found" on 28 and 30 December.
+- the energy interval itself is written down, and its certificate can be inspected. Their code and data are announced for release "upon publication", at https://github.com/SMU-DIGA/formal-in-silico; that address gave "not found" on 28 and 30 December, and on 1 January 2027.
 
-**Fairness.** Our crystal is easy: one occupied band, a wide gap, two electrons, no xc. Our k-grid bound needs that gap. The widths, 2.2e-4 and 2.54e-4 Ha,
+**Fairness** (updated 1 January 2027). Our crystals are easy: wide gaps, no xc, one occupied band per helium atom and four in argon. Both our routes need the gap, and silicon has no indirect gap in this model. The widths, 2.2e-4 Ha for their rHF silicon and 6.7e-9 Ha for our fcc helium,
 are for different models and do not rank the methods. For LDA their continuum argument does not close, as they say themselves, and ours would not even
 start: it uses the convexity of rHF.
 
@@ -274,10 +286,12 @@ Their silicon is not plain rHF: section 4.3 says "Silicon behaves as a metallic 
 They also write in section 1 that "no guaranteed error bounds have been published to our knowledge, apart from the plane-wave discretization of a toy
 Gross–Pitaevskii equation in one-dimension". This was their view in 2025, before Wang and Yang (2026).
 
+**Added 1 January 2027.** Their lemma 3.1 and corollary 3.3 are also the core of our gap route: convexity, a linear problem in a trial density, and a residual over a gap. See [the other note](prior-art-gap-route.md#e-the-gap-route).
+
 ### Gontier and Lahbabi (2016), on supercells and k-grids in rHF
 
 **What they prove.** For rHF insulators in three dimensions the k-grid error falls exponentially with the grid size. This is the closest work on the part that sets us
-apart. The mechanism of our k-grid bound, equation (4) of [rhf-kgrid-3d.md](rhf-kgrid-3d.md), is theirs in another norm, and we should cite it for that.
+apart. The mechanism of our k-grid bound, equation (4) of [rhf-kgrid-3d.md](rhf-kgrid-3d.md), is theirs in another norm, and we should cite it for that. The gap route (31 December 2026) does not use it.
 
 **They do, we do not:** a general theorem for every rHF insulator, with an exponential rate, for energy and density.
 
@@ -391,3 +405,5 @@ Later the same day, for the four sources added last (QArena, Hexagon 2612.12124,
 44. nonrelativistic ground state energies boron, carbon, oxygen, fluorine, with the expected values
 
 References followed: those of Shelley et al., Goel, Liang ([arXiv 2611.19370](https://arxiv.org/abs/2611.19370), read in part), Hofacker, Lieb and Simon (1977), and Pollak and Martinazzo, as far as they concern the three results.
+
+The searches of 1 January 2027, numbers 45 to 67, are in [prior-art-gap-route.md](prior-art-gap-route.md#6-the-searches).
