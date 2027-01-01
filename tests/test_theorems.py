@@ -201,6 +201,6 @@ def test_what_the_note_names_exists():
     links = set(re.findall(r"\]\(([\w-]+\.md)", NOTE))
     assert len(files) > 12 and len(links) > 10
     assert [x for x in files if not (ROOT / x).exists()] + [x for x in links if not (ROOT / "notes" / x).exists()] == []
-    lean = "".join(path.read_text() for path in (ROOT / "lean/H2Depth").glob("*.lean"))
+    lean = "".join(path.read_text() for folder in ("H2Depth", "GapRoute") for path in (ROOT / "lean" / folder).glob("*.lean"))
     names = [name for group in re.findall(r"Lean: ([^\]]*)\]", NOTE) for name in re.findall(r"`(\w+)`", group)]
     assert len(names) >= 8 and [x for x in names if not re.search(rf"theorem {x}\b", lean)] == []
