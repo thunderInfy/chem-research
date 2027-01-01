@@ -173,7 +173,7 @@ And, as in validated-ignition.md: the uncertainty of measured rate coefficients 
 
 ## 8. Checked certificates for hydrogen **[enclosed]**
 
-check_family.py is the checker of the component-wise certificate with condition 3_δ. It is a new file: its loop is a copy of the one in check.py with five changed lines, a test compares the two, and check.py and check_frame.py are untouched. So no old certificate needs a new check. family.py has the directions, their columns F_r and the gross rates G.
+check_family.py is the checker of the component-wise certificate with condition 3_δ. It is a new file: its loop is a copy of the one in check.py with a few changed lines, and a test lists them all. When it was written, check.py and check_frame.py stayed as they were, so no old certificate needed a new check for it. Since then all three have changed: the [README of the records](../experiments/vign1/records/README.md) says what and when. family.py has the directions, their columns F_r and the gross rates G.
 
 Hydrogen in air, 1100 K, 1 atm, rise 400 K. For every member of the family the first time at T0 + rise is in
 
