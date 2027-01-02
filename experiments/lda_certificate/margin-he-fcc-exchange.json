@@ -1,0 +1,73 @@
+{
+ "program": "experiments/lda_certificate/margin.py",
+ "statement": "condition (1) of notes/lda-certificate.md for the operators of this trial frame, at every k, in the infinite basis; nothing about the ground state",
+ "units": "Ry, bohr",
+ "frame_sha256": "6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a",
+ "density_sha256": "dfa388b6ac247f3e0f922f7e92032137341f6e438045e3d092a76aaa2503bb16",
+ "conditional_on": [],
+ "rests_on": [
+  "the crystal, the pseudopotential and the units of ../gaproute/core.py: fcc, a = 7.4 bohr",
+  "sections 1 and 5 of notes/lda-certificate.md (Lemma 1; (rho~, p) -> (rho, rho^(1/3))) and Lemma 7 of notes/gap-route-general.md",
+  "the programs in program_sha256, python-flint, and exact sums of integers in binary64",
+  "level L only: binary64 matrices with proved error radii, under the assumptions (A1) to (A5) of ../gaproute_bands/gap_floats.py on the machine"
+ ],
+ "proved_Ry": {
+  "nu": "-92271/125000",
+  "nu_decimal": "-0.738168",
+  "kappa_lower": "0.593815",
+  "kappa_P_lower": "0.148453",
+  "beta_upper": "31.6226",
+  "margin_lower": "0.742269"
+ },
+ "parts_Ry": {
+  "level_L": "14/25",
+  "mean_J_lower": "-0.599189",
+  "mean_H_upper": "-0.359513",
+  "top_of_P(T+v_H)P_upper": "-0.536711",
+  "top_of_P(T+v_J)P_upper": "-1.081978",
+  "norm_QH_pP_upper": "0.002796",
+  "norm_QJ_pP_upper": "0.396118",
+  "loss_of_Lemma_1_upper": "0.095562",
+  "operator_error_upper": "0.009604",
+  "of_it_rho~_to_rho": "0.009599",
+  "of_it_waves_and_rounding": "0.000000031",
+  "v_J_lower": "-31.7519",
+  "eps_upper": "0.00005595"
+ },
+ "gap": {
+  "mesh": 3,
+  "inner": 12.0,
+  "outer": 70.0,
+  "cells": 81,
+  "vertices": 324,
+  "waves": 1048,
+  "J": 83,
+  "smallest_margin": 0.016829896718263626
+ },
+ "float_Ry": {
+  "kappa": 0.73494,
+  "kappa_P": 0.15369,
+  "margin": 0.88863,
+  "beta": 31.1318,
+  "level 2 of J + nu": 0.05568,
+  "top of PHP": -0.89186,
+  "|QJP|": 0.39537,
+  "k points": 18,
+  "plane waves": 3143
+ },
+ "cpu_seconds": 595,
+ "peak_GB": 1.25,
+ "program_sha256": {
+  "margin.py": "71220ac7208ad799108f370c41902e7e60fc64cd72bd335c1409cb61f20dc0ea",
+  "level.py": "66b57ffddbe1d725a6e30e8370c803773dd88f5f20581f29c99fef814193aef5",
+  "cuberoot.py": "c6be90d6cfec808011d5e4b8bc49bb696df9a43cce7accf39b5c5d4fbdc141dd",
+  "cuberoot_input.py": "ebb44382021f35de4d12cbbcd0668771f0198c9c744e367e8d65c6b8c1650244",
+  "check.py": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1",
+  "core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44",
+  "gap_lemma7.py": "7ec9d815522757c3f6778e436ffae188605c5e5a372558fc281f10a544c02fe5",
+  "gap_floats.py": "bceca1b9f624998b4005cb509cc78de05e363d46496963edf97bf67c83a87388",
+  "gap_cells.py": "01e8b5d7bc34cdd1a91f8ef341ddfbf3e6d95bef463195daab774000561df736",
+  "gap_model.py": "ecab64c929d01c9596e7ffa228cc9b70fb45f8846f63a17720803e2c0c07c452",
+  "bounds.py": "c5e89de898f5333deae34a3220e61d4dfabfdd5e6c4e366fcfdcaa560ec5d137"
+ }
+}

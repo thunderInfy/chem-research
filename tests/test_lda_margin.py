@@ -186,7 +186,7 @@ def test_record():
     kappa, kappa_p, beta, nu = (float(p[k]) for k in ("kappa_lower", "kappa_P_lower", "beta_upper", "nu_decimal"))
     assert 0 < kappa < f["kappa"] and 0 <= kappa_p < f["kappa_P"] and f["beta"] < beta < f["beta"] + 0.5
     assert 0.7 < float(p["margin_lower"]) < f["margin"] < float(p["margin_lower"]) + 0.2
-    got = float(x["level_L"]) - float(x["loss_of_Lemma_1_upper"]) + float(x["mean_J_lower"]) - float(x["operator_error_upper"]) - nu
+    got = float(Fr(x["level_L"])) - float(x["loss_of_Lemma_1_upper"]) + float(x["mean_J_lower"]) - float(x["operator_error_upper"]) - nu
     assert got == pytest.approx(kappa, abs=1e-5)
     assert got + kappa_p == pytest.approx(float(p["margin_lower"]), abs=1e-5)
     study = json.loads((HERE / "lda_certificate" / "results.json").read_text())
