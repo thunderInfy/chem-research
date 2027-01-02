@@ -1,9 +1,10 @@
 # Floats for the local theorem with LDA exchange
 
 Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py` and
-`cuberoot.py` (last section).** Two blind attacks on the
-note: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
-bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
+`cuberoot.py` (last section).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
+[`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
+input checks, repaired since. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
 
 | command | what it gives |
 |---|---|
@@ -57,5 +58,10 @@ Bound / float, p alone (ε = 0). Limit for r²: 1e-9 Ry².
   r² (float). A frame made with exchange will have such a tail too, so plan with q = 30.
 - For the frame, the gap between bound and float at q = 30 comes from the error bound of the input, 1.8e-7 bohr⁻³ at every point.
 - With ε (LDA density, q = 24), residual / operator / exchange energy in Ha: ε = 1e-3: 1.2e-5 / 0.0050 / 2.4e-6; 1e-4: 1.1e-6 / 0.0043 / 2.4e-8;
-  1e-5: 1.0e-6 / 0.0043 / 2.5e-10. For ω² ≤ 1e-7 Ry² these terms alone allow ε ≤ 0.0038; if they may use 1/6 of ω, ε ≤ 0.0015; 1/10, ε ≤ 0.0011.
+  1e-5: 1.0e-6 / 0.0043 / 2.5e-10. The exchange energy here is that of exchange alone and contains the linear term (8/3)c·max p·Nε². **In (7) only the squared
+  term c∫(abs(d̃)+ε²ρ)²/(3p²) may be used**; the frame term of (7) already holds the linear one, which would be counted twice. The squared term has its own
+  column and the entry `energy_square`: 1.2e-11 / 7.9e-12 / 7.9e-12 Ha for the three ε. For ω² ≤ 1e-7 Ry² these terms alone allow ε ≤ 0.0038; if they may use 1/6 of ω, ε ≤ 0.0015; 1/10, ε ≤ 0.0011. These are the
+  largest of the finite set j·10^-(k+1), 10 ≤ j ≤ 99, 1 ≤ k ≤ 6, below 1/2; `null` in a record means that none of this set is small enough, not that no ε is.
+- Bounds in the records are text, rounded in the safe direction. Read them with `Fraction` or `Decimal`: as a binary64 number a bound can end up on the
+  wrong side. `sup_error` and `frame_defect` are exact. The numbers under `float` are JSON numbers and prove nothing.
 - Min ρ̃ is also a lower bound of ρ, as ρ ≥ ρ̃.

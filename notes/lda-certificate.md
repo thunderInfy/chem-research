@@ -11,7 +11,7 @@ All of this is local. It says nothing about the ground-state energy. ω can be b
 
 **Proposed decision.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers and should cost under 1.5 CPU hours [estimate]. Argon comes later: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
 
-Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. Lemma 2, Theorem 4, the supercell example and the density bounds went through a second one ([`attack-2.md`](../experiments/lda_certificate/attack-2.md)). It found no fault in Theorem 4 and the example. Lemma 2 and the density bounds were repaired after it. **The energy bound (7) is new and has not been attacked.** "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
+Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. Lemma 2, Theorem 4, the supercell example and the density bounds went through a second one ([`attack-2.md`](../experiments/lda_certificate/attack-2.md)). It found no fault in Theorem 4 and the example. Lemma 2 and the density bounds were repaired after it. A third one ([`attack-cuberoot.md`](../experiments/lda_certificate/attack-cuberoot.md)), by a blind reader of another model family, derived (6), (7) and the bounds of `cuberoot.py` again. It found no fault in the mathematics; the output and the input checks of the program were repaired after it. "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
 
 ## 1. Setting
 
@@ -193,6 +193,8 @@ To be enclosed for (6): ε; the finite sum; the sum over all rows outside the fi
 
 So 2m̄q/(1−ε), the frame term of `energy.py`, already holds every error linear in f: kinetic energy and V, D(ρ̃,f), (4/3)c∫pf and the charge. The term (8/3)c·max p·q must not be added again. A bound for T+V alone, 2 sup‖Π(T+V)Π‖q with Π the projector on |G| ≤ G_max, is also right, but it needs the Hartree and exchange terms on top and grows like G_max². With a trial density s in place of ρ̃ in H_p and B, ½D(ρ−s,ρ−s) replaces the last term, as in `energy.py`. An error Y_k of V adds 2N sup‖Y_k‖ at each end.
 
+Bounds (6) and (7) were derived again by a blind reader of another model family, without a fault ([`attack-cuberoot.md`](../experiments/lda_certificate/attack-cuberoot.md)).
+
 The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for Theorems 1 to 3. It enters with the weights U_ik of LB Theorem 5. There 1/p² may replace it if p³ ≤ ρ: this keeps (7b) of LB. If |d|/p³ ≤ q < 1, then (1−q)^{−2/3}/p² may, since ρ ≥ (1−q)p³. In both cases the weights grow, so (7a) of LB has to be tested with the larger ones.
 
 ## 6. Numbers and the choice of crystal [float]
@@ -206,7 +208,7 @@ The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for The
 | best n₀ | 2.1e-4 | 1.1e-5 |
 | largest ω² for Theorem 1 / 2 / 3 | 6.3e-6 / 5.0e-6 / 3.2e-7 | 3.2e-8 / 3.2e-8 / 2.5e-9 |
 | r² from waves outside G_max | 28: 3.0e-6; 30: 4.9e-7; 32: 6.8e-8 | 19: 1.3e-7; 21: 5.0e-8; 24: 5.4e-8 |
-| r² from cutting ρ^{1/3} at q | 20: 4.0e-12; 24: 5.5e-13; 30: 5.9e-16 | 30: 3.6e-8; 42: 6.4e-9; 48: 3.4e-9 |
+| r² from cutting ρ^{1/3} at q | 20: 1.8e-11; 24: 4.4e-13; 30: 2.3e-15 (at 110 Ry: 4.0e-12; 5.5e-13; 5.9e-16) | 30: 3.6e-8; 42: 6.4e-9; 48: 3.4e-9 |
 | at ω² = 1e-7 / 1e-8 | n₁ 5.9e-7, width 2.4e-7, g\* 0.81 | n₁ 1.0e-6, width 1.0e-7, g\* 0.19 |
 
 **Helium.** Theorem 2 of LB (no weights) is enough. G_max = 32 (about 56 000 waves) meets all three theorems with a factor of about 4 in ω² even without the weights D_s. This counts only the waves outside G_max, at one k; the fit of the frame in k comes on top. Today's helium check already uses 37. ρ^{1/3} is harmless.
@@ -224,7 +226,7 @@ Every item is a finite list of rational or interval inequalities. Slack is from 
 | quantity | needed accuracy | method | cost | status |
 |---|---|---|---|---|
 | frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k of sufficient order | in the energy half | reused |
-| p, d̃ = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | minutes, < 1 GB [estimate] | to write |
+| p, d̃ = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | 45 to 62 s, 0.9 GB for the frame's density | written, attacked, repaired: `cuberoot.py`. Use q = 30: at q = 24 the density of the frame without exchange takes 8.6e-10 of the 1e-9 Ry², at q = 30 6.8e-11 |
 | first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp, and the weights 1/D_G (new); Gauss order as in section 5 | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
 | inverse Gram matrix S^{−1} | a factor 1/(1−ε) | not computed: Lemma 2 needs only ε = sup‖F‖ from the row above | none | to write |
 | ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the bounds of section 5 for (6) and (1), and in (7) | seconds | to write |
@@ -237,7 +239,7 @@ Every item is a finite list of rational or interval inequalities. Slack is from 
 | E(P), both sides | 1e-8 Ry | (7): the terms of `energy.py` with −(4/3)cp in the potential, plus (c/3)∫p⁴ and the remainder; 4m̄q ≤ 1e-8 Ry needs q of about 1e-9 at m̄ ≈ 2 Ry | in the energy half | partly to write |
 | join: (2), (4), Theorem 3 | — | interval arithmetic | seconds | to write |
 
-Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The smallest piece to write is (p, d̃, p_min). It can be built and tested alone.
+Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The piece (p, d̃, p_min) is written and tested alone.
 
 **Proposed: go for fcc helium.** Aim at ω² ≤ 1e-7 Ry². The interval would then have width about 2.4e-7 Ry plus the enclosure of E(P), and Theorem 3 would apply. Proposed no-go for argon as the starting target, and for diamond until the weighted version is written.
 
