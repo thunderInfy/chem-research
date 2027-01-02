@@ -4,8 +4,10 @@ This frame is too crude for condition (1) with a level that is cheap to prove: |
 step runs here alone, on a mesh of three cells and with a low level, and the rest runs with a level that is GIVEN (a stub). The whole proof with nothing
 given is the run behind margin-he-fcc-exchange.json."""
 
+import dataclasses
 import functools
 import json
+import shutil
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -20,13 +22,14 @@ with PROGRAMS:
     import check
     import core
     import cuberoot
+    import cuberoot_input
     import frame_make as fm
     import gap_cells
     import level
     import margin
 
 Q2, GRID, GIVEN = 370, 96, "1.5"
-CX = 1.5 * (3 / np.pi) ** (1 / 3)                                             # 2c in Ry
+CX = 1.5 * (3 / np.pi) ** (1 / 3)                                             # c in Ry
 RECORD = HERE / "lda_certificate" / "margin-he-fcc-exchange.json"
 
 
@@ -48,14 +51,19 @@ def path(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def rho(path):
-    return margin.density_of(path)
+    return margin.density_of(*check.load(path))
+
+
+def given_level(m):
+    m.setattr(level, "prove", lambda cr, pot, lev, **more: {"given": str(lev)})
 
 
 @pytest.fixture(scope="module")
 def out(path, rho):
     with pytest.MonkeyPatch.context() as m:
-        m.setattr(level, "prove", lambda cr, pot, lev, **more: {"given": str(lev)})
-        return margin.prove(path, GIVEN, rho=rho, q2=Q2, grid=GRID, steps=16)
+        given_level(m)
+        m.setattr(margin, "density_of", lambda data, sha: rho)
+        return margin.prove(path, GIVEN, q2=Q2, grid=GRID, steps=16)
 
 
 @pytest.fixture(scope="module")
@@ -79,7 +87,7 @@ def by_hand(rho, gp, a, g, factor):
 
 
 def test_potentials_and_beta(out, potentials):
-    """The coefficients, the mean and the minimum against floats; without the 8/9 the bound moves by (8/9) 2c max p and is false."""
+    """The coefficients, the mean and the minimum against floats; without the 8/9 the bound moves by (8/9) c max p and is false."""
     rho, gp, a, *_ = out["parts"]
     for (pot, mean), factor in zip(potentials, (4 / 3, 20 / 9), strict=True):
         w = by_hand(rho, gp, a, np.r_[np.zeros((1, 3), dtype=np.int64), pot.g], factor)
@@ -155,7 +163,7 @@ def test_level(potentials):
         level.prove(core.FCC, pot, -0.05, **small)
 
 
-def test_faults_in_the_inputs(out, path, rho, tmp_path):
+def test_faults_in_the_inputs(out, path, rho, tmp_path, monkeypatch):
     density, gp, a, g, _, _, bound = out["parts"]
     with pytest.raises(core.Bad, match="rho~ > 0"):                          # p times 1.01 (even integers, as the program wants them)
         margin.step_to_rho(density, gp, np.array([2 * round(int(x) * 1.01 / 2) for x in a]), Fr(1, 1000), GRID)
@@ -171,19 +179,110 @@ def test_faults_in_the_inputs(out, path, rho, tmp_path):
     data = check.load(path)[0]
     data["c0"] = data["c0"] * (1 + 2**-30)
     check.save(tmp_path / "other.xz", data)
+    monkeypatch.setattr(margin, "density_of", lambda data, sha: rho)
     with pytest.raises(core.Bad, match="not made from this frame"):
-        margin.prove(tmp_path / "other.xz", GIVEN, rho=rho)
+        margin.prove(tmp_path / "other.xz", GIVEN)
     for level_text, share, word in ((0.9, "1/2", "as text"), ("x", "1/2", "not a number"), (GIVEN, "1", "the share")):
         with pytest.raises(core.Bad, match=word):
-            margin.prove(path, level_text, rho=rho, share=share)
+            margin.prove(path, level_text, share=share)
+
+
+def test_the_file_is_read_once(out, path, rho, tmp_path, monkeypatch):
+    """Another valid frame takes the place of the file after the first read. The result is that of the first contents, with their digest."""
+    data, sha = check.load(path)
+    data["c0"] = data["c0"] * (1 + 2**-30)
+    check.save(tmp_path / "other.xz", data)
+    file, load, reads = tmp_path / "frame.xz", check.load, []
+    shutil.copy(path, file)
+
+    def load_and_replace(name):
+        reads.append(name)
+        got = load(name)
+        shutil.copy(tmp_path / "other.xz", file)
+        return got
+    given_level(monkeypatch)
+    monkeypatch.setattr(check, "load", load_and_replace)
+    new = margin.prove(file, GIVEN, q2=Q2, grid=GRID, steps=16)
+    assert reads == [file] and load(file)[1] != sha
+    assert new["sha"] == sha and new["rho_sha"] == rho[1]
+    assert all(new[x] == out[x] for x in ("nu", "kappa", "kappa_P", "beta"))
+
+
+def test_the_source_line_of_a_density(path, rho, tmp_path, monkeypatch):
+    """Without `given`, cuberoot_input.frame reads the certificate of ../gaproute and names it; the numbers do not depend on the way in."""
+    data, sha = check.load(path)
+    names = []
+    monkeypatch.setattr(check, "load", lambda name: names.append(name) or (data, sha))
+    cuberoot_input.frame(tmp_path / "a.json")
+    assert [x.parts[-3:] for x in names] == [("gaproute", "certificates", "fcc.xz")]
+    a = json.loads((tmp_path / "a.json").read_text())
+    start = f"density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 {sha}), made without exchange; its frame defect is at most "
+    assert a["source"].startswith(start) and a["source"][len(start):] == rho[0].source.split("at most ")[1]
+    b = cuberoot.load(tmp_path / "a.json")[0]
+    assert (b.n, b.unit, b.sup) == (rho[0].n, rho[0].unit, rho[0].sup)
+    with pytest.raises(core.Bad, match="does not name the digest"):
+        cuberoot_input.frame(tmp_path / "b.json", given=(data, sha, "density of another frame"))
+
+
+def test_no_record_without_a_proof(path, rho, monkeypatch):
+    """With the factor 4/3 in J the numbers are false."""
+    given_level(monkeypatch)
+    monkeypatch.setattr(margin, "density_of", lambda data, sha: rho)
+    wrong = margin.prove(path, GIVEN, q2=Q2, grid=GRID, steps=16, local=Fr(4, 3))
+    assert wrong["proved"] is False
+    for flag in (False, None, 1, "true"):
+        with pytest.raises(core.Bad, match="proves nothing"):
+            margin.record({**wrong, "proved": flag}, "none")
+    del wrong["proved"]
+    with pytest.raises(core.Bad, match="proves nothing"):
+        margin.record(wrong, "none")
+
+
+def test_b_is_not_an_input(potentials):
+    """The level does not change with a wrong sum |v_G| in the potential."""
+    pot, small = potentials[1][0], {"mesh": 1, "inner": 8.0, "outer": 40.0}
+    right = level.prove(core.FCC, pot, Fr(-1, 20), **small)
+    for b in (0, pot.b * (1 - core.half_power(70)), 10 * pot.b):
+        assert level.prove(core.FCC, dataclasses.replace(pot, b=core.arb(b)), Fr(-1, 20), **small) == right
+
+
+def test_nu_is_exact(out):
+    """Seven digits of nu are kept, and a nu without a short decimal is marked as rounded."""
+    lo, hi = out["nu"] + out["kappa"], out["nu"] - out["kappa_P"]
+    for nu, text in ((f"{float(lo + hi) / 2:.6f}1", None), (str(Fr(round((lo + hi) / 2 * 3000) * 3 + 1, 9000)), "rounded down")):
+        exact, kappa, kappa_p = margin.divide(lo, hi, nu, Fr(1, 2))
+        p = margin.record({**out, "nu": exact, "kappa": kappa, "kappa_P": kappa_p}, "none")["proved_Ry"]
+        assert Fr(p["nu"]) == Fr(nu) and (p["nu_decimal"] == nu if text is None else text in p["nu_decimal"])
+
+
+def test_the_command(out, tmp_path, monkeypatch, capsys):
+    """Floats that fail cost only the comparison, and the stored maxima are those of the proof. There is no way to bring a density."""
+    monkeypatch.setattr(margin, "prove", lambda *_, **__: out)
+    for fail in (np.linalg.LinAlgError("no convergence"), {"kappa": float("nan")}):
+        def floats(_, fail=fail):
+            assert json.loads((tmp_path / "r.json").read_text())["proved"] is True            # it is written before
+            if isinstance(fail, dict):
+                return fail
+            raise fail
+        monkeypatch.setattr(margin, "floats", floats)
+        monkeypatch.setattr("sys.argv", ["margin.py", "x", "-o", str(tmp_path / "r.json")])
+        assert margin.main() == 0
+        r = json.loads((tmp_path / "r.json").read_text())
+        assert r["proved"] is True and "comparison failed" in r["float_Ry"] and "comparison failed" in capsys.readouterr().out
+        assert r["proved_Ry"]["nu"] == str(out["nu"]) and "peak_GiB" in r
+    assert Fr(r["parts_Ry"]["eps_upper"]) >= out["eps"] == max(check.ends(out[x].eps)[1] for x in ("of_h", "of_j"))
+    monkeypatch.setattr("sys.argv", ["margin.py", "x", "--density", "y"])
+    with pytest.raises(SystemExit):
+        margin.main()
 
 
 def test_record():
     """The stored run: its numbers fit together, each proved number is on the safe side of its float value, and nothing in it is conditional."""
     r = json.loads(RECORD.read_text())
     p, f, x = r["proved_Ry"], r["float_Ry"], r["parts_Ry"]
-    assert r["conditional_on"] == [] and r["frame_sha256"] == check.load(HERE / "lda_certificate" / "fcc-exchange.xz")[1]
+    assert r["proved"] is True and r["conditional_on"] == [] and r["frame_sha256"] == check.load(HERE / "lda_certificate" / "fcc-exchange.xz")[1]
     kappa, kappa_p, beta, nu = (float(p[k]) for k in ("kappa_lower", "kappa_P_lower", "beta_upper", "nu_decimal"))
+    assert Fr(p["nu"]) == Fr(p["nu_decimal"])
     assert 0 < kappa < f["kappa"] and 0 <= kappa_p < f["kappa_P"] and f["beta"] < beta < f["beta"] + 0.5
     assert 0.7 < float(p["margin_lower"]) < f["margin"] < float(p["margin_lower"]) + 0.2
     got = float(Fr(x["level_L"])) - float(x["loss_of_Lemma_1_upper"]) + float(x["mean_J_lower"]) - float(x["operator_error_upper"]) - nu

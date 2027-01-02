@@ -6,17 +6,18 @@ with, at every k and in the infinite basis,
     nice -n 10 uv run experiments/lda_certificate/margin.py experiments/lda_certificate/fcc-exchange.xz [-o RECORD.json]
 
 P is the projection on the range of U(k), Q = 1 - P, rho the density of P, H = T + V + V_H[rho] - (4/3) c rho^(1/3) and J = H - nu - (8/9) c rho^(1/3).
+Energies are in Ry, lengths in bohr. So c = (3/2)(3/pi)^(1/3) here; the note and cuberoot.py work in Hartree, where c is half of that (`step_to_rho` doubles).
 This is a statement about the operators made from the trial frame. It says nothing about the ground state: conditions (2) to (4) are not touched.
 
 What decides is an integer, a fraction or a ball (../gaproute/core.py, check.py, cuberoot.py), except in point 3, where it is a binary64 matrix with a
-proved error radius. Energies are in Ry, lengths in bohr.
-c = (3/4)(3/pi)^(1/3) Hartree, so 2c in Ry. cuberoot.py gives Hartree: doubled here, in `step_to_rho`.
+proved error radius. The frame file is read once: the density is made from what was read, and so is its digest in the record.
 
 1. The operators. With rho~ the density of U(1-F)U* and p the polynomial of cuberoot.py, let
-       v_H = V + V_H[rho~] - (4/3) 2c (p - p_0),  a_H = -(4/3) 2c p_0,      v_J = V + V_H[rho~] - (20/9) 2c (p - p_0),  a_J = -(20/9) 2c p_0.
+       v_H = V + V_H[rho~] - (4/3) c (p - p_0),  a_H = -(4/3) c p_0,      v_J = V + V_H[rho~] - (20/9) c (p - p_0),  a_J = -(20/9) c p_0.
    v_H and v_J have no mean. They are cut at the cutoff of the frame file and rounded to 2^-56. Then H = T + v_H + a_H + E_H, J = T + v_J + a_J - nu + E_J,
    and |E_H|, |E_J| <= e, the sum of: (rho~, p) -> (rho, rho^(1/3)), section 5 of the note, for J, which is the larger one; the waves of V and V_H beyond
-   the cutoff; the rounding; and sup|V_H[x]| <= 8 pi S_0^(1/2) sup|x| for the error x of the coefficients of rho~ (Cauchy and Parseval, S_0 = sum |G|^-4).
+   the cutoff; the rounding; and sup|V_H[x]| <= 8 pi S_0^(1/2) sup|x| for the error x = x(r) of rho~ (Cauchy and Parseval, S_0 = sum |G|^-4).
+   Both suprema are over the points r of space.
 
 2. beta = nu - a_J - min v_J + e. min v_J: grid and second derivatives, point 1 of cuberoot.py.
 
@@ -26,11 +27,12 @@ c = (3/4)(3/pi)^(1/3) Hartree, so 2c in Ry. cuberoot.py gives Hartree: doubled h
 4. On the frame. S = U*U, M = <U, A U>, N = |A U|^2 are polynomials in the cube coordinates t of a wedge, A = T + v_H or T + v_J. For one band P A P = M/S, and
    |Q A P|^2 = N/S - (M/S)^2 = (S N - M^2)/S^2. S N - M^2 is a polynomial as well. The largest value of a polynomial over the cube: with t_i = cos(theta_i), from
    its values on a grid in theta, and the loss (h^2/8) sum_q |c_q| |q|^2 between the points, c the Chebyshev coefficients (as in check.frame_bounds).
-   So sup |QJP| is proved here at every k and needs no residual program.
+   This bounds |Q (T + v_J) P| at every k, without a residual program. For J itself e is to be added: |QJP| <= sup |Q (T + v_J) P| + e.
 
 5. Lemma 1 for A = T + v_J, with P A P <= top < L: Q A Q >= L - b^2/(L - top), b = sup |Q A P|. Then
        kappa = L - b^2/(L - top_J) + a_J - nu - e,        kappa_P = nu - a_H - top_H - e.
-   kappa + kappa_P does not depend on nu. nu is free: it divides the margin.
+   kappa + kappa_P does not depend on nu. nu is free: it divides the margin. Without --nu, nu is chosen such that kappa is the given share of the margin,
+   and then rounded down to six places. So kappa is the share up to 1e-6 Ry. The bounds are computed from the rounded nu, as an exact fraction.
 """
 import argparse
 import hashlib
@@ -62,22 +64,12 @@ SHARE = "4/5"                                # of the margin for kappa; README s
 
 # --- the one place where cuberoot.py and cuberoot_input.py are used -----------------------------------------------------------------------
 
-def density_of(path):
-    """(rho~ of the frame in this file, digest), computed now. cuberoot_input.frame reads a fixed file and names it in its source line: both are replaced
-    from here, its arithmetic is not touched."""
-    load, write = check.load, cuberoot_input.write
-    sha = load(path)[1]
-
-    def write_ours(out, bound, values, unit, sup, source, **more):
-        write(out, bound, values, unit, sup, f"density of U(1-F)U* of the frame (sha256 {sha}); {source[source.index('its frame defect'):]}", **more)
-    check.load, cuberoot_input.write = lambda _: load(path), write_ours
-    try:
-        with tempfile.TemporaryDirectory() as where:
-            out = str(Path(where) / "density.json")
-            cuberoot_input.frame(out)
-            return cuberoot.load(out)
-    finally:
-        check.load, cuberoot_input.write = load, write
+def density_of(data, sha):
+    """(rho~ of the frame, digest of its file), computed now. data, sha: the one reading of the frame file, by check.load."""
+    with tempfile.TemporaryDirectory() as where:
+        out = str(Path(where) / "density.json")
+        cuberoot_input.frame(out, given=(data, sha, f"density of U(1-F)U* of the frame (sha256 {sha})"))
+        return cuberoot.load(out)
 
 
 def root_of(rho, q2):
@@ -118,12 +110,12 @@ def first_of_star(cr, g):
 
 
 def exchange():
-    """2c: the exchange constant in Ry."""
+    """c, in Ry."""
     return 3 * (3 / arb.pi()).root(3) / 2
 
 
 def potential(cr, bound, rho, gp, a, local):
-    """(v, mean): v = V + V_H[rho~] - local 2c (p - p_0) on the waves 0 < N <= bound, rounded, and -local 2c p_0. v.tau bounds the sum of |coefficients| that
+    """(v, mean): v = V + V_H[rho~] - local c (p - p_0) on the waves 0 < N <= bound, rounded, and -local c p_0. v.tau bounds the sum of |coefficients| that
     are missing in v, the rounding included."""
     nr, _ = need_list(cr, rho.g, rho.n, "rho~"), need_list(cr, gp, a, "p")
     g, n = core.lattice(cr, bound)
@@ -224,7 +216,8 @@ def value(text, name):
 
 
 def divide(lo, hi, nu, share):
-    """(nu, kappa, kappa_P) from QJQ + nu >= lo and PHP <= hi, fractions. Without nu: kappa = share times the margin."""
+    """(nu, kappa, kappa_P) from QJQ + nu >= lo and PHP <= hi, fractions. Without nu: kappa = share times the margin, up to
+    the rounding of nu to six places."""
     if nu is None:
         nu = Fr(check.decimal(lo - share * (lo - hi), 6, False))
     nu = value(nu, "nu")
@@ -233,18 +226,19 @@ def divide(lo, hi, nu, share):
     return nu, lo - nu, nu - hi
 
 
-def prove(path, level, *, nu=None, share=SHARE, rho=None, q2=900, grid=128, steps=40, gap=None, local=LOCAL_J, p=None):
+def prove(path, level, *, nu=None, share=SHARE, q2=900, grid=128, steps=40, gap=None, local=LOCAL_J, p=None):
     """The numbers of condition (1), as exact fractions in Ry. level: L, text, measured from the mean of v_J. nu: text; without it the margin is divided,
-    kappa = share times the margin. Bad if a step fails. rho: (density, digest) from cuberoot.load; without it the density is made here. gap: options of
-    level_2.prove. `local` and `p` are for the tests: a wrong factor, another p; if `local` is changed, nothing is proved and the result says so."""
+    kappa = share times the margin. Bad if a step fails.
+    The other arguments are for the tests. q2, grid, steps and gap (options of level_2.prove) are free choices: they change what is lost, and the loss is
+    bounded. So is p: `need_list` checks it, and cuberoot.prove bounds its distance from rho^(1/3), however it was found. `local` is a wrong factor: with
+    it nothing is proved, the result says so, and `record` refuses it."""
     ctx.prec = 128
     data, sha = check.load(path)
     cr, bound, _, g, n, u, _, frames = check.read(data)                      # its stars of the density are not used
     need(cr is core.FCC and len(cr.wedges) == len(frames) == 3, "fcc only")
     core.shares(cr)
     need_list(cr, g, [0] * len(g), "the frame")
-    given = rho is not None
-    rho, rho_sha = rho if given else density_of(path)
+    rho, rho_sha = density_of(data, sha)
     need(rho.cr is cr and rho.pairs == 1 and rho.unit > 0 and rho.sup >= 0, "rho~: crystal, pairs, unit or error")
     need(f"(sha256 {sha})" in rho.source, "rho~ was not made from this frame")
     level, share = value(level, "the level"), value(share, "the share")
@@ -255,10 +249,12 @@ def prove(path, level, *, nu=None, share=SHARE, rho=None, q2=900, grid=128, step
     pot_j, mean_j = potential(cr, bound, rho, gp, a, local)
     check.log(f"potentials: {len(pot_j.g)} waves, sum |v_J| = {pot_j.b.str(6)}, missing {pot_h.tau.str(3)} and {pot_j.tau.str(3)} Ry")
     of_h, of_j = (on_frame(cr, pot, g, n, u, frames, steps) for pot in (pot_h, pot_j))
-    check.log(f"frame: eps {of_j.eps.str(4)}, top of v_H {of_h.top.str(6)}, of v_J {of_j.top.str(6)}, |QHP| {of_h.out.str(4)}, |QJP| {of_j.out.str(5)} Ry")
+    check.log(f"frame: eps {of_j.eps.str(4)}, top of P(T + v)P {of_h.top.str(6)} for v_H, {of_j.top.str(6)} for v_J, |Q(T + v)P| {of_h.out.str(4)}, "
+              f"{of_j.out.str(5)} Ry")
     eps = check.ends(of_h.eps.max(of_j.eps))[1]
     step, s0 = step_to_rho(rho, gp, a, eps, grid)
-    e = upper(step + pot_h.tau.max(pot_j.tau) + 8 * arb.pi() * s0.sqrt() * ball(rho.sup))
+    tau = pot_h.tau.max(pot_j.tau)
+    e = upper(step + tau + 8 * arb.pi() * s0.sqrt() * ball(rho.sup))
     check.log(f"operator error {e.str(4)} Ry")
     low = least(pot_j, grid)
     check.log(f"v_J >= {low.str(6)} Ry")
@@ -270,7 +266,7 @@ def prove(path, level, *, nu=None, share=SHARE, rho=None, q2=900, grid=128, step
     nu, kappa, kappa_p = divide(check.ends(above)[0], check.ends(below)[1], nu, share)
     beta = check.ends(ball(nu) - mean_j - low + e)[1]
     out = {"nu": nu, "kappa": kappa, "kappa_P": kappa_p, "beta": beta, "level": level, "of_h": of_h, "of_j": of_j, "e": e, "step": step, "lemma1": lemma1,
-           "mean_h": mean_h, "mean_j": mean_j, "low": low, "tau": pot_j.tau, "gap": sizes, "sha": sha, "rho_sha": rho_sha, "rho_given": given,
+           "mean_h": mean_h, "mean_j": mean_j, "low": low, "tau": tau, "eps": eps, "gap": sizes, "sha": sha, "rho_sha": rho_sha,
            "proved": local == LOCAL_J, "parts": (rho, gp, a, g, u, frames, bound)}
     check.log("condition (1) holds" if out["proved"] else "TEST RUN with a wrong exchange factor: nothing is proved")
     return out
@@ -343,20 +339,47 @@ def number(x, digits, up):
     return check.decimal(x, digits, up)
 
 
+def nu_text(nu):
+    """nu as a decimal number, all its digits. If it has none with at most 30 places: six places, marked as rounded."""
+    for places in range(6, 31):
+        if (nu * 10**places).denominator == 1:
+            return check.decimal(nu, places, False)
+    return check.decimal(nu, 6, False) + " (rounded down)"
+
+
 def record(out, f):
+    """f: the numbers of `floats`, or a text that says why there are none. Bad unless `out` is a proof."""
+    need(out.get("proved") is True, "this result proves nothing: no record")
     h, j = out["of_h"], out["of_j"]
     margin = out["kappa"] + out["kappa_P"]
     return {"program": "experiments/lda_certificate/margin.py", "statement": "condition (1) of notes/lda-certificate.md for the operators of this trial frame, at every k, "
             "in the infinite basis; nothing about the ground state", "units": "Ry, bohr", "frame_sha256": out["sha"], "density_sha256": out["rho_sha"],
-            "conditional_on": ["the density file is what cuberoot_input.py makes from this frame"] if out["rho_given"] else [], "rests_on": BASIS,
-            "proved_Ry": {"nu": str(out["nu"]), "nu_decimal": check.decimal(out["nu"], 6, False), "kappa_lower": number(out["kappa"], 6, False),
+            "proved": out["proved"], "conditional_on": [], "rests_on": BASIS,
+            "proved_Ry": {"nu": str(out["nu"]), "nu_decimal": nu_text(out["nu"]), "kappa_lower": number(out["kappa"], 6, False),
                           "kappa_P_lower": number(out["kappa_P"], 6, False), "beta_upper": number(out["beta"], 4, True), "margin_lower": number(margin, 6, False)},
             "parts_Ry": {"level_L": str(out["level"]), "mean_J_lower": number(out["mean_j"], 6, False), "mean_H_upper": number(out["mean_h"], 6, True),
                          "top_of_P(T+v_H)P_upper": number(h.top, 6, True), "top_of_P(T+v_J)P_upper": number(j.top, 6, True),
                          "norm_QH_pP_upper": number(h.out, 6, True), "norm_QJ_pP_upper": number(j.out, 6, True), "loss_of_Lemma_1_upper": number(out["lemma1"], 6, True),
                          "operator_error_upper": number(out["e"], 6, True), "of_it_rho~_to_rho": number(out["step"], 6, True), "of_it_waves_and_rounding": number(out["tau"], 9, True),
-                         "v_J_lower": number(out["low"], 4, False), "eps_upper": number(j.eps, 8, True)},
-            "gap": out["gap"], "float_Ry": {k: v if isinstance(v, int) else round(float(v), 5) for k, v in f.items()}}
+                         "v_J_lower": number(out["low"], 4, False), "eps_upper": number(out["eps"], 8, True)},
+            "gap": out["gap"], "float_Ry": f if isinstance(f, str) else {k: v if isinstance(v, int) else round(float(v), 5) for k, v in f.items()}}
+
+
+def compare(out):
+    """`floats`, or a text if it fails: nothing that is proved depends on it."""
+    try:
+        f = floats(out)
+        need(all(np.isfinite(x) for x in f.values()), "not a number")
+        return f
+    except Exception as e:  # noqa: BLE001
+        return f"none, the comparison failed: {type(e).__name__}: {e}"
+
+
+def finish(out, f):
+    """The record with the cost of the run and the hashes of the programs."""
+    use = resource.getrusage(resource.RUSAGE_SELF)
+    return record(out, f) | {"cpu_seconds": round(use.ru_utime + use.ru_stime), "peak_GiB": round(use.ru_maxrss / 2**20, 2),
+                             "program_sha256": {x.name: hashlib.sha256(x.read_bytes()).hexdigest() for x in PROGRAMS}}
 
 
 def main():
@@ -365,28 +388,28 @@ def main():
     ap.add_argument("--level", default="0.56", help="L, Ry, decimal: level 2 of T + v_J is proved to be above it")
     ap.add_argument("--nu", help="Ry, decimal; default: from --share")
     ap.add_argument("--share", default=SHARE, help="kappa as a part of the margin")
-    ap.add_argument("--density", help="the output of `frame_make.py input`, to save its time; the record then names it as a condition")
     ap.add_argument("-o", "--out")
     args = ap.parse_args()
     try:
-        out = prove(args.frame, args.level, nu=args.nu, share=args.share, rho=cuberoot.load(args.density) if args.density else None)
+        out = prove(args.frame, args.level, nu=args.nu, share=args.share)
+        r = finish(out, "none, the run ended before the comparison")
     except Bad as e:
         check.log("NOT PROVED:", e)
         return 1
-    f = floats(out)
-    use = resource.getrusage(resource.RUSAGE_SELF)
-    r = record(out, f) | {"cpu_seconds": round(use.ru_utime + use.ru_stime), "peak_GB": round(use.ru_maxrss / 2**20, 2),
-                          "program_sha256": {x.name: hashlib.sha256(x.read_bytes()).hexdigest() for x in PROGRAMS}}
-    p = r["proved_Ry"]
+    save = Path(args.out).write_text if args.out else lambda _: None
+    save(json.dumps(r, indent=1) + "\n")                                     # what is proved is safe before the floats start
+    f = compare(out)
+    r = finish(out, f)
+    save(json.dumps(r, indent=1) + "\n")
+    p, beside = r["proved_Ry"], {} if isinstance(f, str) else f
     print("\nproved at every k, in the infinite basis, for the operators of this frame (Ry)        float")
-    print(f"  nu      =  {p['nu_decimal']}")
-    print(f"  kappa   >= {p['kappa_lower']:>12s}{f['kappa']:60.4f}\n  kappa_P >= {p['kappa_P_lower']:>12s}{f['kappa_P']:60.4f}")
-    print(f"  margin  >= {p['margin_lower']:>12s}{f['margin']:60.4f}\n  beta    <= {p['beta_upper']:>12s}{f['beta']:60.4f}")
-    for line in r["conditional_on"] or ["no condition beyond the programs and the theorems named in the record"]:
-        print("  conditional on:" if r["conditional_on"] else " ", line)
-    check.log(f"{r['cpu_seconds']} s CPU, {r['peak_GB']} GB, {time.process_time():.0f} s in this process")
-    if args.out:
-        Path(args.out).write_text(json.dumps(r, indent=1) + "\n")
+    print(f"  nu      =  {p['nu']} = {p['nu_decimal']}")
+    for name, key, sign in (("kappa", "kappa_lower", ">="), ("kappa_P", "kappa_P_lower", ">="), ("margin", "margin_lower", ">="), ("beta", "beta_upper", "<=")):
+        print(f"  {name:7s} {sign} {p[key]:>12s}" + (f"{beside[name]:60.4f}" if beside else ""))
+    if not beside:
+        print("  floats:", f)
+    print("  no condition beyond the programs and the theorems named in the record")
+    check.log(f"{r['cpu_seconds']} s CPU, {r['peak_GiB']} GiB, {time.process_time():.0f} s in this process")
     return 0
 
 

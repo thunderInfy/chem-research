@@ -67,8 +67,8 @@ def block(u2, corners, inner, outer):
     return m[order], int(j.sum()), norms[:, order].tolist(), x[order].tolist(), den, x_q
 
 
-def cell(pot, tables, u2, corners, loss, level, inner, outer):
-    """The hypotheses of Lemma 7 at the four vertices of a cell, with one J, I and T."""
+def cell(pot, b, tables, u2, corners, loss, level, inner, outer):
+    """The hypotheses of Lemma 7 at the four vertices of a cell, with one J, I and T. b is the sum of |v_G|."""
     m, nj, norms, x, den, x_q = block(float(u2.mid()), corners, inner, outer)
     n = len(m)
     where = tables.box.index(m[:, None, :] - m[None, :, :])
@@ -76,7 +76,7 @@ def cell(pot, tables, u2, corners, loss, level, inner, outer):
     need(np.isfinite(v2.M).all(), "v^2 is missing for a difference of two waves")
     leak = lemma.leak(v, v2)
     alpha = ball(level) + pot.tau + ball(loss) * u2
-    c = ball(x_q) * u2 - pot.b - alpha
+    c = ball(x_q) * u2 - b - alpha
     near = min(range(4), key=lambda i: sum(y * y for y in corners[i]))
     t, margin = None, math.inf
     for row in [norms[near]] + norms[:near] + norms[near + 1:]:
@@ -101,11 +101,11 @@ def prove(cr, pot, level, *, mesh=3, inner=12.0, outer=70.0, cells=None):
         members = {1: 1, 2: 3, 3: 6}                                         # of a star: orders of three numbers, times the signs
         size = [2**sum(y > 0 for y in t) * members[len(set(t))] for t in names.tolist()]
         need(np.array_equal(first[where], pot.v) and np.array_equal(np.bincount(where), size), "v has not the symmetry of the cube")
-        need(ball(sum(abs(int(y)) for y in pot.v)) * half_power(core.V_BITS) <= pot.b * (1 + half_power(60)), "b is not the sum of |v_G|")
+        b = ball(sum(abs(int(y)) for y in pot.v)) * half_power(core.V_BITS)  # from the integers; pot.b is not used
         tables = Tables(pot, m, 2 * (math.isqrt(int(outer / float(cr.kappa.mid()))) + 3))
         done = []
         for name, parts in cells.items():
-            done += [cell(pot, tables, cr.kappa, corners, loss, level, inner, outer) for corners in parts]
+            done += [cell(pot, b, tables, cr.kappa, corners, loss, level, inner, outer) for corners in parts]
             check.log(f"level: {name} done, lowest margin {min(x[2] for x in done):.4f}")
         need(len(done) == sum(len(x) for x in cells.values()), "a cell is missing")
     except gm.Bad as e:
