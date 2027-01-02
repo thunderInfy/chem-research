@@ -42,6 +42,14 @@ the best share up. Estimated from the saved margins of Theorem 1 at each share a
 the best share is about 0.25 to 0.3 and the margin falls by about 0.3 Ry. So we expect **about -0.25 Ry, between -0.15 and -0.35:
 it fails**, where the imported constant gave +0.092.
 
+**Result: -0.222 Ry, at n = 0.01.** It fails, as expected. G(n)/n is negative at every n tested: -0.207 as n goes to 0, -0.067 at
+n = 1. The best share is 0.25 to 0.3, inside the range tried. M = 4.05, as in the run with the imported constant.
+
+The other tables do not change with the repair of the note: the programs compute the imported constant from its formula in
+full precision (2.23508... Ha) and never use the rounded 2.2351 that the note had printed.
+
+A blind attack on the note by another model is in `attack.md`, with its manifest `attack.md.clean.json` (local paths shortened).
+
 ## Commands
 
 One process, one thread, nice 19. Runs at 50 Ry (helium), 40 Ry (diamond) and 30 Ry (argon) were stopped unfinished.
