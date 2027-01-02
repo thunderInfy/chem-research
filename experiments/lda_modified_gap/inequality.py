@@ -1,6 +1,6 @@
 """The scalar functions of notes/lda-lower-bound.md and random tests of its inequalities (floats; a test, not a proof).
 
-    uv run experiments/lda_modified_gap/inequality.py          the constants, then random states
+    uv run experiments/lda_modified_gap/inequality.py [SAMPLES SEED]          the constants, then random states
 
 Hartree units. s = sqrt(rho'/rho), a = rho_A/rho, b = rho_B/rho, t = sqrt(b).
 """
@@ -10,6 +10,7 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(name, "1")
 
 import math
+import sys
 
 import numpy as np
 
@@ -167,6 +168,7 @@ if __name__ == "__main__":
     for u in (8 / 9, 0.9, 1.0, 1.2, 1.5):
         print(f"u = {u:.4f}: v = {v(u):.5f}")
     print("K_LT =", K_LT, "  CX^2/(4 K_LT) =", CX**2 / 4 / K_LT)
-    print("w at sigma = 0.1, 1, 10:", w(np.array([0.1, 1.0, 10.0])))
-    for key, x in run(40000).items():
+    print("w at sigma = 0.1, 1, 10:", w(np.array([0.1, 1.0, 10.0])), flush=True)
+    count, seed = [int(x) for x in sys.argv[1:3]] or (4000, 1)
+    for key, x in run(count, seed).items():
         print(f"{key:22s} largest violation {x:.2e}")

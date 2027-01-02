@@ -2,6 +2,7 @@
 
     uv run experiments/lda_modified_gap/study.py gaps NAME ECUT M        NAME: he-fcc, ar, c (diamond); ECUT in Ry; M the k-grid
     uv run experiments/lda_modified_gap/study.py response NAME ECUT M    the second variation with and without the Hartree term
+    uv run experiments/lda_modified_gap/study.py radius NAME ECUT M      the n_0 of Theorem 2 (local potentials only), after gaps and filling
 
 Self-consistent field with exchange only (no correlation), then the conditions at the irreducible points of the grid, W, K and
 0.85 X. Energies are in Ry as in the rest of the repository: potentials of inequality.py (Hartree) are doubled. Each run
@@ -36,7 +37,7 @@ def load(name, path):
 fl = load("gaproute_general_for_lda", HERE.parent / "gaproute_general" / "floats.py")
 iq = load("lda_modified_gap_inequality", HERE / "inequality.py")
 CX = 2 * iq.CX                                                               # Ry
-SHARES = (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7)
+SHARES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.65)
 EXTRA = {"W": (0.5, 0.25, 0.75), "K": (0.375, 0.375, 0.75), "0.85 X": (0.0, 0.425, 0.425)}
 
 
@@ -92,7 +93,15 @@ def crystal(name, ecut, m):
         (A, atoms, N), table = fl.nl.CRYSTALS[name][0](), fl.nl.CRYSTALS[name][1]
     else:
         (A, atoms, N), table = fl.base.CRYSTALS[name](), {}
-    return Crystal(A, atoms, N, ecut, table=table).scf_dense(m)
+    c, path = Crystal(A, atoms, N, ecut, table=table), HERE.parents[1] / "cache" / f"lda-modified-gap-{name}-{ecut:g}-{m}.npz"
+    if path.exists():
+        c.rho = np.load(path)["rho"]
+        c.ks, c.sizes = fl.base.grid(c.ops, (m,) * 3)
+        return c
+    c.scf_dense(m)
+    path.parent.mkdir(exist_ok=True)
+    np.savez(path, rho=c.rho)
+    return c
 
 
 def gaps(name, ecut, m):
@@ -159,10 +168,29 @@ def response(name, ecut, m, reach=None):
     return {**out, "density waves": len(n), "k-points": len(full), "seconds": round(time.time() - began, 1)}
 
 
+def radius(name, ecut, m):
+    """Largest n_0 of Theorem 2 over the place of nu, from the local margin and M of earlier runs in results.json. Hartree units."""
+    c, table = crystal(name, ecut, m), json.loads((HERE / "results.json").read_text())
+    assert not c.channels, "beta is read off a local potential"
+    rho, old = c.rho_real(), table[f"gaps {name} {ecut:g} {m}"]
+    margin, M = old["local margin"] / 2, table[f"filling {name} {ecut:g} {m}"]["M (float)"]
+    potential = (c.real_space(c.W) - 8 / 9 * CX * rho ** (1 / 3)).real / 2
+    S = float(((1 + c.G2) ** -2.0).sum()) + 4 * np.pi * c.omega / (2 * np.pi) ** 3 / np.sqrt(c.G2.max())      # the tail as an integral
+    R, n, best = rho.max() ** (1 / 3), np.geomspace(1e-7, 1, 4000), (0.0,)
+    for kappa in np.linspace(0.05, 1, 20) * margin:
+        beta = max(old["top"] / 2 + margin - kappa - potential.min(), 0)
+        L = 2 ** (2 / 3) * (S / c.omega) ** (1 / 3) * (2 * kappa) ** (-1 / 3) * (2 + (1 + 2 * beta) / kappa) ** (2 / 3)
+        loss, eta = iq.CX * L * n ** (1 / 3), np.sqrt(M * n)
+        good = (loss <= 1) & (kappa * (1 - loss) + margin - kappa > 8 / 9 * iq.CX * R * (2 * eta + eta**2))
+        if good[0]:
+            best = max(best, (float(n[np.argmin(good) - 1]), float(kappa), float(beta), float(L)))
+    return dict(zip(("n_0", "kappa", "beta", "L"), best))
+
+
 if __name__ == "__main__":
     os.nice(19)
     command, name, ecut, m = sys.argv[1], sys.argv[2], float(sys.argv[3]), int(sys.argv[4])
-    result = {"gaps": gaps, "response": response}[command](name, ecut, m)
+    result = {"gaps": gaps, "response": response, "radius": radius}[command](name, ecut, m)
     path = HERE / "results.json"
     table = json.loads(path.read_text()) if path.exists() else {}
     table[f"{command} {name} {ecut:g} {m}"] = result

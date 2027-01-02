@@ -13,3 +13,37 @@ energy and the potential U_s of the note subtracted, and with the price of the o
 | fcc helium | 1.1 to 1.2 | about +0.8, passes | about +0.2, uncertain in sign | the mean of rho^(1/3) is at most 0.27, so the shift is at most 0.35 |
 | fcc argon | 0.6 | about +0.2, probably passes | negative | the mean of rho^(1/3) is at most 0.32; the kinetic share costs more than what is left |
 | diamond | 0.30 | about -0.3, fails | negative | rho^(1/3) is about 0.45 everywhere, so the shift is about 0.6 |
+
+## Result
+
+Ry, floats, no error control. Exchange only, GTH pseudopotentials, self-consistent density. Details in `results.json`.
+
+| run | gap | local margin | global margin, Theorem 1 | margin, Theorem 3 |
+|---|---|---|---|---|
+| fcc helium, 30 Ry, 4x4x4 | 1.114 | **+0.861** | -0.161 | **+0.078** |
+| fcc helium, 20 Ry, 4x4x4 (6x6x6) | 1.062 | **+0.828** | -0.134 | +0.092 (+0.089) |
+| fcc argon, 15 Ry, 4x4x4 | 0.620 | **+0.327** | -0.380 | -0.315 |
+| fcc argon, 20 Ry, 4x4x4 | 0.595 | **+0.303** | -0.407 | not run |
+| diamond, 15 Ry, 4x4x4 | 0.143 | **-0.460** | -1.383 | not run |
+| diamond, 25 Ry, 4x4x4 | 0.274 | **-0.343** | -1.419 | not run |
+
+Largest eigenvalue of the response condition (stable to second order below 1), exchange alone / with Hartree, 2x2x2:
+helium 0.260 / 0.060, diamond 0.459 / 0.030, argon 0.275 / 0.113.
+
+Against the expectation: the three local margins have the expected sign and size. Helium's global margin does not: about
++0.2 was expected and -0.161 found. Theorem 3 (`filling.py`) and `radius` were written **after** that result. They are not in
+the expectation, and helium's positive value there is not a confirmed prediction.
+
+## Commands
+
+One process, one thread, nice 19. Runs at 50 Ry (helium), 40 Ry (diamond) and 30 Ry (argon) were stopped unfinished.
+All write to `results.json`, except the first and the last, which print.
+
+    uv run experiments/lda_modified_gap/inequality.py 2000 1        # the inequalities on random states
+    experiments/lda_modified_gap/run.sh                             # every run of the tables above
+    uv run experiments/lda_modified_gap/filling.py he-fcc 30 4      # Theorem 3; also he-fcc 20 4, he-fcc 20 6, ar 15 4
+    uv run experiments/lda_modified_gap/study.py radius he-fcc 30 4 # n_0 of Theorem 2; needs the two entries he-fcc 30 4
+    uv run experiments/lda_modified_gap/correlation.py              # the class of section 9 of the note
+
+Random states, 2000 samples, seed 1: largest violation of any inequality 6.6e-14, which is rounding.
+The test `tests/test_lda_modified_gap.py` repeats this with 300 samples and checks that a price set too small is caught.
