@@ -94,12 +94,54 @@ def test_margin_records_that_are_refused():
     sha, proved = margin["frame_sha256"], margin["proved_Ry"]
     assert rb.from_margin(margin, sha) == (Fr("0.2969075"), Fr("0.0742265"), Fr("15.8113"))
     for change, text in (({"units": "Ha, bohr"}, "units"), ({"frame_sha256": "0" * 64}, "different frames"), ({"conditional_on": ["a density"]}, "is conditional on"),
+                         ({"proved": False}, "does not say"), ({"proved": 1}, "does not say"), ({"proved": "true"}, "does not say"),
                          ({"proved_Ry": {}}, "no margin record"), ({"proved_Ry": proved | {"kappa_lower": 0.5}}, "not text"),
                          ({"proved_Ry": proved | {"kappa_lower": "0"}}, "needs kappa"), ({"proved_Ry": proved | {"kappa_P_lower": "-0.01"}}, "needs kappa")):
         with pytest.raises(core.Bad, match=text):
             rb.from_margin(margin | change, sha)
     with pytest.raises(core.Bad, match="different frames"):
         rb.from_margin(margin, None)
+    with pytest.raises(core.Bad, match="'proved'"):                          # a record of the older program
+        rb.from_margin({k: v for k, v in margin.items() if k != "proved"}, sha)
+
+
+def test_omega_refuses_a_margin_record_without_the_flag(tmp_path):
+    """The same through the files: nothing but the flag is missing."""
+    margin = json.loads(MARGIN.read_text())
+    del margin["proved"]
+    (tmp_path / "m.json").write_text(json.dumps(margin))
+    with pytest.raises(core.Bad, match="'proved'"):
+        rb.omega_of_files(RESIDUAL, tmp_path / "m.json", None, None)
+
+
+def test_residual_records_that_are_refused(tmp_path):
+    data = json.loads(RESIDUAL.read_text())
+    part = data["for_omega"]
+    assert rb.from_residual(data) == part
+    assert "parts_read_from_state" not in data
+    other = part["other_Ry"]
+    fewer = dict(list(other.items())[1:])
+    for change, text in (({"program": "another"}, "program or units"), ({"units": "Ha"}, "program or units"), ({"frame_sha256": None}, "its frame"),
+                         ({"parts_read_from_state": ["wedge0"]}, "from an earlier one"), ({"for_omega": None}, "not the numbers"),
+                         ({"for_omega": part | {"other_Ry": fewer}}, "a part is missing"), ({"for_omega": part | {"eps": 0.0}}, "not text"),
+                         ({"for_omega": part | {"other_Ry": dict.fromkeys(other, "-1")}}, "negative"),
+                         ({"for_omega": part | {"bins": [["1"]]}}, "not the numbers"), ({"for_omega": part | {"bins": [["1", "-1"]]}}, "negative")):
+        with pytest.raises(core.Bad, match=text):
+            rb.from_residual(data | change)
+    (tmp_path / "r.json").write_text(json.dumps(data | {"parts_read_from_state": ["wedge0"]}))
+    with pytest.raises(core.Bad, match="from an earlier one"):
+        rb.omega_of_files(tmp_path / "r.json", MARGIN, None, None)
+    with pytest.raises(core.Bad, match="no record of a run"):
+        rb.from_residual({"verdict": "NOT PROVED: a test"})
+
+
+def test_no_parts_from_a_file(monkeypatch, tmp_path, capsys):
+    """`prove` has no option for a directory of intermediate results."""
+    monkeypatch.setattr("sys.argv", ["residual_bound.py", "prove", str(FOLDER / "fcc-exchange.xz"), str(RESIDUAL), "--record", str(tmp_path / "o.json"),
+                                     "--state", str(tmp_path)])
+    with pytest.raises(SystemExit) as e:
+        rb.main()
+    assert e.value.code == 2 and "--state" in capsys.readouterr().err
 
 
 def test_command_line(monkeypatch, tmp_path, capsys):

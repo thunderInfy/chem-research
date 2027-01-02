@@ -12,8 +12,9 @@
   3. sup over k of ||Q H P||. Not conditional.
 `propose` makes the polynomial p in floats. It is a hint: `prove` takes p as declared and bounds its distance from the density it encloses itself.
 `omega` evaluates (6) again for other kappa, beta, s from the squared row norms in a record of `prove`, in which kappa, beta and s do not occur.
-With --margin it takes them from a record of margin.py, in Ry, if that record is of the same frame and has no condition left open. Both records are
-trusted as they are read.
+With --margin it takes them from a record of margin.py, in Ry, if that record says that it is proved, is of the same frame and has no condition left
+open. `omega` checks the form of both records, not their numbers: it trusts them as they are read, and its own record says so.
+`prove` reads two files, each once: the frame, and p, which is a hint. It computes everything else itself and keeps no intermediate results.
 Nothing here says that P is, or is near, a ground state.
 
 Units: Rydberg and bohr, as in ../gaproute. The note and cuberoot.py use Hartree. An energy passes between the two in ry() and
@@ -58,6 +59,9 @@ PREC = 128
 FAMILIES = 6
 SINGLE, GROWTH = 200, Fr(51, 50)         # shells |G|^2 = kappa_g N are bins of their own up to N = SINGLE, then the bins grow by 2%
 WRONG = {"one Gauss point fewer", "row dropped", "exchange factor", "constant dropped", "exchange from p in E"}
+OTHER = ("(1/2 int rho X^2)^(1/2) of cuberoot.py: p against rho, eps^2, Hartree potential of rho - rho~",
+         "the same for the Hartree potential of rho~ - s", "N^(1/2) tau")           # the parts of the second term of (6)
+PROGRAM, UNITS = "experiments/lda_certificate/residual_bound.py", "Ry and bohr; names that end in _Ha are in Hartree"
 CONDITION = "conditional on condition (1) of notes/lda-certificate.md with kappa = {} Ha and beta = {} Ha, which this program does not prove"
 
 
@@ -345,7 +349,7 @@ def setup(data, hint, nu, wrong=()):
     return trial, pot, x0, (g, a)
 
 
-def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, grid=128, wrong=()):
+def enclose(data, hint, nu=Fr(0), steps=40, limit=cuberoot.LIMIT, grid=128, wrong=()):
     """All that does not depend on kappa, beta and s, as balls and fractions in a dictionary. hint None: no exchange, for a comparison with
     energy.py; then only the parts that energy.py has are there. wrong: names from WRONG, for tests; then "test_only" is set."""
     ctx.prec = PREC
@@ -360,7 +364,7 @@ def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, gr
     grams = core.grams(cr, pot, g, n, u, False, lambda *_: None)
     log("inner products done")
     op = energy.Operator(trial.system, grams, None, level, 0)
-    store = energy.Store(state, energy.run_key(data, str(nu), steps, sorted(wrong), json.dumps(hint), programs()))
+    store = energy.Store(None, "")                                           # no directory: nothing is read from an earlier run
     whole = FAMILIES * r
     total = np.zeros((whole, whole), dtype=object)
     for m in grams_of:
@@ -382,6 +386,7 @@ def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, gr
         here = sup_residual(coeffs, total, sum(rows), r)
         sup = sup.max(here)
         log(f"{name}: eps {e1.str(3)}, sup ||R|| <= {here.str(4)} Ry")
+    need(not store.used, "a part was read, not computed")
     half, q, res = parts
     # rows: the squares of the norms of each bin, with the rounding of v*u, at most 2^-(W_BITS+1) for each of the entries
     yw = upper(sum((y2[i, i] for i in range(r)), arb(0)))
@@ -399,7 +404,7 @@ def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, gr
     e = above(eps, 60)
     b0 = 2 * nb * ball(nu) + 2 * half - pot.s_norm2 / 2
     out = {"trial": trial, "pot": pot, "x0": x0, "bands": nb, "eps": e, "mbar": mbar, "q": q, "R2": res, "squares": squares, "sup_R": sup, "a": a, "c_K": ck,
-           "B0": b0, "bins": list(zip(low, [above(x) for x in norms], rows, strict=True)), "bounds": None, "rho": None, "used": store.used, "test_only": bool(wrong)}
+           "B0": b0, "bins": list(zip(low, [above(x) for x in norms], rows, strict=True)), "bounds": None, "rho": None, "test_only": bool(wrong)}
     if p is None:
         return out
     # the density of the frame, and p against its cube root
@@ -455,9 +460,8 @@ def needs(x):
     """What omega_bound reads, as strings of fractions: kappa, beta and s do not occur in it."""
     return {"eps": str(x["eps"]), "bands": x["bands"],
             "bins": [[str(low), str(square)] for low, square, _ in x["bins"]],
-            "other_Ry": {"(1/2 int rho X^2)^(1/2) of cuberoot.py: p against rho, eps^2, Hartree potential of rho - rho~": str(above(ry(x["lists"]["residual"][1]))),
-                         "the same for the Hartree potential of rho~ - s": str(above(hartree_of_difference(x)[0])),
-                         "N^(1/2) tau": str(above(arb(x["bands"]).sqrt() * x["pot"].tau))}}
+            "other_Ry": dict(zip(OTHER, (str(above(y)) for y in (ry(x["lists"]["residual"][1]), hartree_of_difference(x)[0],
+                                                                 arb(x["bands"]).sqrt() * x["pot"].tau)), strict=True))}
 
 
 def omega_bound(part, kappa_ha, beta_ha, s=None):
@@ -490,17 +494,35 @@ def omega_bound(part, kappa_ha, beta_ha, s=None):
 def from_margin(margin, frame_sha):
     """(kappa, kappa_P, beta) in Hartree from a record of margin.py in Ry, for the frame with this hash."""
     try:
-        said = {k: margin[k] for k in ("program", "units", "frame_sha256", "conditional_on")}
-        texts = [margin["proved_Ry"][k] for k in ("kappa_lower", "kappa_P_lower", "beta_upper")]
+        said = {k: margin[k] for k in ("program", "units", "frame_sha256", "proved", "conditional_on")}
+        texts = [margin["proved_Ry"][k] for k in ("kappa_lower", "kappa_P_lower", "beta_upper", "nu")]
         need(all(isinstance(x, str) for x in texts), "the margin record: a number is not text")
-        kappa, kappa_p, beta = (Fr(x) for x in texts)
+        kappa, kappa_p, beta, _ = (Fr(x) for x in texts)
     except (KeyError, TypeError, ValueError, ZeroDivisionError) as e:
         raise Bad(f"this is no margin record with proved numbers: {e!r}") from e
     need(said["program"] == "experiments/lda_certificate/margin.py" and said["units"] == "Ry, bohr", "the margin record: program or units")
     need(isinstance(frame_sha, str) and said["frame_sha256"] == frame_sha, "the margin record and the residual record are of different frames")
+    need(said["proved"] is True, "the margin record does not say that its numbers are proved")
     need(said["conditional_on"] == [], f"the margin record is conditional on {said['conditional_on']}")
     need(kappa > 0 and kappa_p >= 0 and beta >= 0, "the margin record: (1) needs kappa > 0, kappa_P >= 0, beta >= 0")
     return hartree(kappa), hartree(kappa_p), hartree(beta)
+
+
+def from_residual(data):
+    """needs() from a record of `prove`. The form is checked; that the numbers are those of a run is trusted."""
+    need(isinstance(data, dict) and "for_omega" in data, "this is no record of a run that ended")
+    need(data.get("program") == PROGRAM and data.get("units") == UNITS, "the residual record: program or units")
+    need(isinstance(data.get("frame_sha256"), str), "the residual record does not name its frame")
+    need(data.get("parts_read_from_state", []) == [], "the residual record is of a run that read parts from an earlier one")
+    part = data["for_omega"]
+    try:
+        texts = [part["eps"], *part["other_Ry"].values(), *(x for low, square in part["bins"] for x in (low, square))]
+        need(all(isinstance(x, str) for x in texts), "the residual record: a number is not text")
+        need(all(Fr(x) >= 0 for x in texts), "the residual record: a negative number")
+        need(set(part["other_Ry"]) == set(OTHER) and type(part["bands"]) is int and part["bands"] > 0, "the residual record: a part is missing")
+    except (AttributeError, KeyError, TypeError, ValueError, ZeroDivisionError) as e:
+        raise Bad(f"the residual record has not the numbers of (6): {e!r}") from e
+    return part
 
 
 # --- records ------------------------------------------------------------------------------------------------------------------------------------
@@ -526,17 +548,19 @@ def omega_of_files(file, margin, numbers, s):
         except ValueError as e:
             raise Bad(f"{path} cannot be decoded: {e}") from e
     data, source = load(file)
-    need(isinstance(data, dict) and "for_omega" in data, "this is no record of a run that ended")
+    part = from_residual(data)
     head = {"program": "experiments/lda_certificate/residual_bound.py omega", "units": "Ry; names that end in _Ha are in Hartree",
-            "frame_sha256": data.get("frame_sha256"), "residual_record": source}
+            "frame_sha256": data["frame_sha256"], "residual_record": source,
+            "trusted": "the numbers of the residual record" + (", and of the margin record," if margin is not None else "")
+            + " as read: this command computes none of them again"}
     more = {}
     if margin is not None:
         read, head["margin_record"] = load(margin)
-        kappa, kappa_p, beta = from_margin(read, data.get("frame_sha256"))
+        kappa, kappa_p, beta = from_margin(read, data["frame_sha256"])
         numbers = kappa, beta
         more = {"kappa_Ry": str(ry(kappa)), "kappa_P_Ry": str(ry(kappa_p)), "beta_Ry": str(ry(beta)), "nu_Ry": read["proved_Ry"]["nu"],
                 "what": "condition (1) with these numbers is what the margin record says is proved; kappa_P and nu do not enter omega. Nothing about a ground state"}
-    return head | omega_record(data["for_omega"], *numbers, s) | more | {"residual_bound_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    return head | omega_record(part, *numbers, s) | more | {"residual_bound_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 
 
 def record(x, hashes, nu):
@@ -545,8 +569,8 @@ def record(x, hashes, nu):
     need(not x["test_only"], "a run with a planted fault proves nothing")
     digits = 12
     return {
-        "program": "experiments/lda_certificate/residual_bound.py", **hashes, "program_sha256": programs(), "crystal": "fcc helium, LDA exchange, no correlation",
-        "units": "Ry and bohr; names that end in _Ha are in Hartree", "nu_Ry": str(nu),
+        "program": PROGRAM, **hashes, "program_sha256": programs(), "crystal": "fcc helium, LDA exchange, no correlation",
+        "units": UNITS, "nu_Ry": str(nu),
         "waves": len(x["trial"].g), "columns": len(x["trial"].u), "rows": sum(k for *_, k in x["bins"]), "bins": len(x["bins"]),
         "eps_at_most": text_up(ball(x["eps"])), "tau_Ry_at_most": text_up(x["pot"].tau),
         "residual2_Ry2_at_most": text_up(x["R2"]),
@@ -554,7 +578,7 @@ def record(x, hashes, nu):
                    "B_Ry": b.str(16), "terms_Ry_at_most": {k: text_up(v) for k, v in terms.items()}, "lower_exact": str(lo), "upper_exact": str(hi),
                    "what": energy.LEFT_OUT + ". The exchange energy is complete: the constant of the exchange potential is in B."},
         "sup_QHP": {"conditional": False, "Ry_at_most": text_up(sup), "terms_Ry_at_most": {k: text_up(v) for k, v in sup_terms.items()}, "exact": str(above(sup))},
-        "for_omega": needs(x), "parts_read_from_state": x["used"],
+        "for_omega": needs(x),
     }
 
 
@@ -642,7 +666,6 @@ def main():
     sub.choices["propose"].add_argument("--q", type=Fr, default=Fr(30))
     sub.choices["prove"].add_argument("--record", required=True)
     sub.choices["prove"].add_argument("--nu", type=Fr, default=Fr(0), help="Ry")
-    sub.choices["prove"].add_argument("--state")
     sub.add_parser("omega").add_argument("file")
     sub.choices["omega"].add_argument("--margin", help="a record of margin.py: kappa and beta are read from it, in Ry")
     sub.choices["omega"].add_argument("--record")
@@ -654,7 +677,7 @@ def main():
     margin = getattr(args, "margin", None)
     if (numbers[0] is None) != (numbers[1] is None) or (args.do == "omega" and (numbers[0] is None) == (margin is None)):
         top.error("give --kappa-ha and --beta-ha" + (", or --margin without them" if args.do == "omega" else ""))
-    for name, used in (("record", ("frame", "p", "state", "file", "margin")), ("p", ("frame",))):   # "p" is read by prove and written by propose
+    for name, used in (("record", ("frame", "p", "file", "margin")), ("p", ("frame",))):   # "p" is read by prove and written by propose
         for other in used:
             if all(getattr(args, x, None) for x in (name, other)) and Path(getattr(args, name)).resolve() == Path(getattr(args, other)).resolve():
                 top.error(f"{name} and {other} are the same file")
@@ -678,7 +701,7 @@ def main():
             measure(data, hint)
             return 0
         energy.start_record(top, args.frame, args.record)
-        x = enclose(data, hint, args.nu, state=args.state)
+        x = enclose(data, hint, args.nu)
         out = record(x, {"frame_sha256": sha, "p_sha256": p_sha}, args.nu)
         Path(args.record).write_text(json.dumps(out, indent=1) + "\n")
         kept = True                                                          # margin numbers that are refused do not cost the run
