@@ -1,6 +1,7 @@
-"""The tests of ../lda_modified_gap/study.py on silicon, which it does not know: margins of Theorems 1 and 2, response eigenvalues. Floats.
+"""The tests of ../lda_modified_gap/study.py also for silicon, which it does not know: margins of Theorems 1 and 2,
+response eigenvalues. Floats.
 
-    uv run experiments/lda_weighted/silicon.py gaps|response ECUT M        results go to results.json here; energies in Ry
+    uv run experiments/lda_weighted/plain.py gaps|response NAME ECUT M        results go to results.json here; energies in Ry
 """
 import importlib.util
 import json
@@ -24,10 +25,10 @@ def crystal(name, ecut, m):                                   # weights.crystal 
 if __name__ == "__main__":
     os.nice(10)
     w.st.crystal = crystal
-    command, ecut, m = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
-    result = {"gaps": w.st.gaps, "response": w.st.response}[command]("si", ecut, m)
+    command, name, ecut, m = sys.argv[1], sys.argv[2], float(sys.argv[3]), int(sys.argv[4])
+    result = {"gaps": w.st.gaps, "response": w.st.response}[command](name, ecut, m)
     path = HERE / "results.json"
     table = json.loads(path.read_text()) if path.exists() else {}
-    table[f"{command} si {ecut:g} {m}"] = result
+    table[f"{command} {name} {ecut:g} {m}"] = result
     path.write_text(json.dumps(dict(sorted(table.items())), indent=1) + "\n")
     print(json.dumps(result, indent=1))
