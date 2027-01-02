@@ -23,9 +23,9 @@ Ry, floats, no error control. Exchange only, GTH pseudopotentials, self-consiste
 | fcc helium, 30 Ry, 4x4x4 | 1.114 | **+0.861** | -0.161 | **+0.078** |
 | fcc helium, 20 Ry, 4x4x4 (6x6x6) | 1.062 | **+0.828** | -0.134 | +0.092 (+0.089) |
 | fcc argon, 15 Ry, 4x4x4 | 0.620 | **+0.327** | -0.380 | -0.315 |
-| fcc argon, 20 Ry, 4x4x4 | 0.595 | **+0.303** | -0.407 | not run |
-| diamond, 15 Ry, 4x4x4 | 0.143 | **-0.460** | -1.383 | not run |
-| diamond, 25 Ry, 4x4x4 | 0.274 | **-0.343** | -1.419 | not run |
+| fcc argon, 20 Ry, 4x4x4 | 0.595 | **+0.303** | -0.407 | not tried |
+| diamond, 15 Ry, 4x4x4 | 0.143 | **-0.460** | -1.383 | not tried |
+| diamond, 25 Ry, 4x4x4 | 0.274 | **-0.343** | -1.419 | not tried |
 
 Largest eigenvalue of the response condition (stable to second order below 1), exchange alone / with Hartree, 2x2x2:
 helium 0.260 / 0.060, diamond 0.459 / 0.030, argon 0.275 / 0.113.
@@ -48,7 +48,15 @@ n = 1. The best share is 0.25 to 0.3, inside the range tried. M = 4.05, as in th
 The other tables do not change with the repair of the note: the programs compute the imported constant from its formula in
 full precision (2.23508... Ha) and never use the rounded 2.2351 that the note had printed.
 
-A blind attack on the note by another model is in `attack.md`, with its manifest `attack.md.clean.json` (local paths shortened).
+A blind attack on sections 1 to 11 of the note, as they were then, by another model is in `attack.md`, with its manifest `attack.md.clean.json` (local paths shortened).
+
+A second blind attack, on the whole note, is in `attack2.md`, unchanged (sha256 `ddd8a2712a74e75b...`, the `output_sha256` of its
+manifest `attack2.md.clean.json`, in which local paths are shortened and one internal field is left out). Model gpt-6.3-astra, effort
+xhigh, 2 January 2027, no web. **Its line numbers** refer to the copy it was given, `lda-lower-bound.md` with sha256
+`a0ef18212b675a010d0aef284878813920e8fddbbbf78fffaaaa96af649c59b8`. That copy is the note of commit `65e0bb2` with the status line
+shortened, the text of section 11 left out and one sentence on the status removed from section 12. Outside section 11 its line n is line
+n of `git show 65e0bb2:notes/lda-lower-bound.md`, not of the repaired note. The two scripts printed in the report are, in readable
+form, in `tests/test_lda_attack2.py`.
 
 ## Commands
 
