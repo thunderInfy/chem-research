@@ -99,7 +99,7 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
   9.5e-10 with 36; degrees 7, 6, 4 at most 6e-10. Degrees 6, 5, 4 would do for ω² (7.8e-9) but give q = 3.8e-9. Self-consistency: 6e-15, for free.
 - A second cutoff and mesh: radius 29 gives ω² 7.8e-8; the density of the 4×4×4 mesh 2.0e-8. The self-consistent energy moves by 1.3e-6 Ry from mesh 4
   to 6, by 8e-10 from 6 to 8, and by 4e-10 from 31 to 37/bohr.
-- `cuberoot.py` at q = 30 (bound / float): p ≥ 0.0655 / 0.0708, ρ̃ ≥ 2.7e-4 / 3.5e-4, r² 2.7e-11 / 6.0e-13 Ry², operator error 0.0048 / 0.0041 Ha,
+- `cuberoot.py` at q = 30 (bound / float): p ≥ 0.0654 / 0.0708, ρ̃ ≥ 2.6e-4 / 3.5e-4, r² 2.8e-11 / 6.0e-13 Ry², operator error 0.0048 / 0.0041 Ha,
   exchange energy error 5.1e-11 / 9.4e-14 Ha. Record: `cuberoot-he-fcc-exchange-q30.json`.
 - The weight of Lemma 2 uses the margin 0.886 Ry of the 80 Ry float run in `results.json`, and a minimum of V + V_H − (20/9)c·p on a grid. Neither is a
   bound. |G+k|² is replaced by a lower bound over the zone. Record: `frame-he-fcc-exchange.json`. Test: `tests/test_lda_frame.py`.
@@ -176,7 +176,7 @@ on the range of the frame, and H, ω and E(P) are made from P and its own densit
 | sup over k of ‖QHP‖, Ry | ≤ 0.012685 | 0.0096 of it is the crude bound of p against ρ^(1/3) in the operator norm |
 | ε; what v leaves out, τ, Ry | ≤ 5.5945e-5; ≤ 1.85e-11 | |
 
-- **Nothing is certified yet about the ground state.** These are bounds for one trial state. The other hypotheses of Theorems 1 to 3 are in `ratio.py` and
+- **Nothing here is about the ground state.** These are bounds for one trial state. The other hypotheses of Theorems 1 to 3 are in `ratio.py` and
   `join.py`, below.
 - Of the width of E(P), 9.4e-10 Ry is the distance of the frame from a projector (2m̄q/(1−ε) at each end), 1.0e-10 the exchange remainder and 7.4e-11 the potential.
 - 5 CPU minutes and 1.3 GiB on one thread. Records: `residual-he-fcc-exchange-q30.json` (`prove`) and `omega-he-fcc-exchange.json` (`omega` with both records):
@@ -277,10 +277,7 @@ n(γ) ≤ n₀ around the trial projector P. A state outside the ball may have a
 
 Seconds. **Theorems 1, 2 and 3: VERIFIED**, in two balls with the same minimiser γ\*, α = 3.
 
-**The record of this run is not stored yet.** The run read the new margin, residual and omega records of the repaired programs, which are not in this directory yet. With the
-margin record that is here `join.py` refuses to run, because that record does not say that its numbers are proved. When the new records are here, the command above with
-`--out experiments/lda_certificate/join-he-fcc-exchange.json` makes the record.
-
+Record: `join-he-fcc-exchange.json`, made from the four records of this frame in this directory.
 
 | | small ball | large ball |
 |---|---|---|
@@ -297,7 +294,7 @@ margin record that is here `join.py` refuses to run, because that record does no
 
 In words: each ball has exactly one minimiser of the energy, and it is the same for both. It is a Kohn–Sham state that fills its lowest level at every k, with a gap of at least
 0.675 Ry (small ball). The energy is the electronic part only, **without** the ion-ion energy and the finite G = 0 constant of the local pseudopotential; the G = 0 coefficient of
-the Hartree potential is zero. No correlation. With j = 2 and 5 Ha the last bracket of the small ball would be 0.1414 and 0.1350 Ry.
+the Hartree potential is zero. No correlation. With j = 2 and 5 Ha the last bracket of the small ball would be at least 0.1414 and 0.1349 Ry.
 
 - **It trusts the records.** κ, κ_P, ν, β, ε, ω, ζ, E(P), M, ρ_min and R are taken as read, and the output lists the four files with their hashes. Computed here: Ω, g,
   S_α, S₁, j and every test. Each file is read once.

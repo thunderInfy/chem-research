@@ -9,9 +9,11 @@
 
 All of this is local. It says nothing about the ground-state energy. ω can be bounded without inverting the Gram matrix of the orbitals (Lemma 2).
 
-**Proposed decision.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers and should cost under 1.5 CPU hours [estimate]. Argon comes later: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
+**Done for one trial frame of fcc helium, with exchange only.** Programs prove the hypotheses of Theorems 1 to 3 for it ([the join](../experiments/lda_certificate/README.md#the-join-theorems-1-to-3-for-this-frame-joinpy)). In the ball n₀ = 1.4e-6 around this P there is exactly one minimiser γ\*. Its energy, without the ion-ion energy and the finite G = 0 constant of the pseudopotential, is in [−2.966485129848, −2.966485046052] Ry per primitive cell, and its gap is at least 0.675 Ry. This is local: a state outside the ball may have a lower energy, and nothing is said about the ground state.
 
-Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. Lemma 2, Theorem 4, the supercell example and the density bounds went through a second one ([`attack-2.md`](../experiments/lda_certificate/attack-2.md)). It found no fault in Theorem 4 and the example. Lemma 2 and the density bounds were repaired after it. A third one ([`attack-cuberoot.md`](../experiments/lda_certificate/attack-cuberoot.md)), by a blind reader of another model family, derived (6), (7) and the bounds of `cuberoot.py` again. It found no fault in the mathematics; the output and the input checks of the program were repaired after it. "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
+**The decision before that run.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers; we expected under 1.5 CPU hours, and the three long runs took about 20 CPU minutes. Argon comes later: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
+
+Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. Lemma 2, Theorem 4, the supercell example and the density bounds went through a second one ([`attack-2.md`](../experiments/lda_certificate/attack-2.md)). It found no fault in Theorem 4 and the example. Lemma 2 and the density bounds were repaired after it. A third one ([`attack-cuberoot.md`](../experiments/lda_certificate/attack-cuberoot.md)), by a blind reader of another model family, derived (6), (7) and the bounds of `cuberoot.py` again. It found no fault in the mathematics; the output and the input checks of the program were repaired after it. "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). The note itself has only paper proofs and floats. The proved numbers for the trial frame come from programs; they, their assumptions and the place of every hypothesis are in [the README](../experiments/lda_certificate/README.md#the-join-theorems-1-to-3-for-this-frame-joinpy). `ratio.py` and `join.py` were read by us only.
 
 ## 1. Setting
 
@@ -199,7 +201,7 @@ The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for The
 
 ## 6. Numbers and the choice of crystal [float]
 
-`residual.py`, `tail.py`, `fields.py` and `conditions.py` in [`experiments/lda_certificate/`](../experiments/lda_certificate/README.md); 2×2×2 mesh, pseudopotentials as in LB. Energies in Ry, r² and ω² in Ry². Two inputs of Theorem 3 are guesses: ζ = 10ω and j = 1 Ha.
+`residual.py`, `tail.py`, `fields.py` and `conditions.py` in [`experiments/lda_certificate/`](../experiments/lda_certificate/README.md); 2×2×2 mesh, pseudopotentials as in LB. Energies in Ry, r² and ω² in Ry². Two inputs of Theorem 3 are guesses in this table: ζ = 10ω and j = 1 Ha. For the stored frame of helium both are replaced by proved bounds, ζ ≤ 0.012685 Ry (about 87 times the bound of ω) and j = β ≤ 31.6226 Ry; see section 7.
 
 | | fcc helium (80 Ry) | argon (60 Ry) |
 |---|---|---|
@@ -221,33 +223,33 @@ If n₀ is too small in some crystal, there are two levers. One is a smaller ω.
 
 ## 7. Plan for the program (fcc helium)
 
-Every item is a finite list of rational or interval inequalities. Slack is from the floats above.
+Every item is a finite list of rational or interval inequalities. Slack is from the floats above. The first four columns are the plan, with its estimates; the last one says what was done for the frame `fcc-exchange.xz`. All items are written.
 
 | quantity | needed accuracy | method | cost | status |
 |---|---|---|---|---|
-| frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k of sufficient order | in the energy half | reused |
+| frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k of sufficient order | in the energy half | written: `margin.py`, `residual_bound.py`. ε ≤ 5.595e-5 |
 | p, d̃ = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | 45 to 62 s, 0.9 GB for the frame's density | written, attacked, repaired: `cuberoot.py`. Use q = 30: at q = 24 the density of the frame without exchange takes 8.6e-10 of the 1e-9 Ry², at q = 30 6.8e-11 |
-| first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp, and the weights 1/D_G (new); Gauss order as in section 5 | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
-| inverse Gram matrix S^{−1} | a factor 1/(1−ε) | not computed: Lemma 2 needs only ε = sup‖F‖ from the row above | none | to write |
-| ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the bounds of section 5 for (6) and (1), and in (7) | seconds | to write |
-| tail of D^{−1}: waves beyond the finite set | small against 1e-7 Ry² | R_p = VU there if the finite set covers TU, UΛ, pU and V_H[ρ̃]U; decay of V_G, and D(G) grows like s|G|²/2 | seconds [estimate] | to write |
-| level N+1 of J, every k, infinite basis | slack 0.8 Ry | `gap.py`, Lemma 7, potential V+V_H−(20/9)cp | about 2 min (argon, measured) | reused, new potential |
-| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | κ_P, h, j on U with metric S, polynomial in k: mesh plus derivative bound; ζ and ‖QJP‖ from sup‖R_p‖/(1−ε)^{1/2} (for J likewise), rows outside the finite set and X included | minutes [estimate] | to write, small |
-| Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | to write |
+| first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp, and the weights 1/D_G (new); Gauss order as in section 5 | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | written: `residual_bound.py`, 5 CPU min and 1.3 GiB for all its parts. ω² ≤ 2.1432e-8 Ry² in all |
+| inverse Gram matrix S^{−1} | a factor 1/(1−ε) | not computed: Lemma 2 needs only ε = sup‖F‖ from the row above | none | done: only ε is used |
+| ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the bounds of section 5 for (6) and (1), and in (7) | seconds | written: `residual_bound.py` for (6) and (7), `margin.py` for (1) |
+| tail of D^{−1}: waves beyond the finite set | small against 1e-7 Ry² | R_p = VU there if the finite set covers TU, UΛ, pU and V_H[ρ̃]U; decay of V_G, and D(G) grows like s|G|²/2 | seconds [estimate] | written: `residual_bound.py`. The rows are all those where U or VU has an entry; a bound covers what the cut potential leaves out |
+| level N+1 of J, every k, infinite basis | slack 0.8 Ry | `gap.py`, Lemma 7, potential V+V_H−(20/9)cp | about 2 min (argon, measured) | written: `level.py`, called by `margin.py`. Level 2 of T+v_J, v_J without its mean, ≥ 0.56 Ry |
+| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | κ_P, h, j on U with metric S, polynomial in k: mesh plus derivative bound; ζ and ‖QJP‖ from sup‖R_p‖/(1−ε)^{1/2} (for J likewise), rows outside the finite set and X included | minutes [estimate] | written: `margin.py`, 11 CPU min and 1.3 GiB for all its parts, κ_P ≥ 0.148453 Ry, ‖QJP‖ ≤ 0.396118 Ry; `residual_bound.py`, ζ ≤ 0.012685 Ry. That is more than 10ω, and enough. j = β needs no extra proof |
+| Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | written: `margin.py`. κ ≥ 0.593815 Ry, β ≤ 31.6226 Ry |
 | M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate]; 4 min measured | written: `ratio.py`. No grid in k; M ≤ 10.394 |
 | S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | written: `join.py` |
-| E(P), both sides | 1e-8 Ry | (7): the terms of `energy.py` with −(4/3)cp in the potential, plus (c/3)∫p⁴ and the remainder; 4m̄q ≤ 1e-8 Ry needs q of about 1e-9 at m̄ ≈ 2 Ry | in the energy half | partly to write |
-| join: (2), (4), Theorem 3 | — | ball arithmetic | seconds | written: `join.py` |
+| E(P), both sides | 1e-8 Ry | (7): the terms of `energy.py` with −(4/3)cp in the potential, plus (c/3)∫p⁴ and the remainder; 4m̄q ≤ 1e-8 Ry needs q of about 1e-9 at m̄ ≈ 2 Ry | in the energy half | written: `residual_bound.py`. The interval is 1.12e-9 Ry wide |
+| join: (2), (4), Theorem 3 | — | ball arithmetic | seconds | written: `join.py`. All tests hold, for n₀ = 1.4e-6 and for 2.2e-5 |
 
-Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The piece (p, d̃, p_min) is written and tested alone.
+Total: about 20 CPU minutes and at most 2.9 GB, measured on one core, without making the frame and p. The plan said under 1.5 CPU hours and about 3 GB.
 
-**Proposed: go for fcc helium.** Aim at ω² ≤ 1e-7 Ry². The interval would then have width about 2.4e-7 Ry plus the enclosure of E(P), and Theorem 3 would apply. Proposed no-go for argon as the starting target, and for diamond until the weighted version is written.
+**Helium: done for this frame.** The aim was ω² ≤ 1e-7 Ry² and an interval of width about 2.4e-7 Ry plus the enclosure of E(P). Proved are ω² ≤ 2.1432e-8 Ry² and a width of 8.4e-8 Ry with that enclosure, and Theorem 3 applies. Proposed no-go for argon as the starting target, and for diamond until the weighted version is written.
 
-Stop rules: (a) a proved M above about 30, where the term with η = √(Mn₀) uses up κ_P [estimate]; (b) p_min not provable at q = 30; (c) ω² above 3e-6 after the exchange term is included. In each case report the value and stop.
+Stop rules: (a) a proved M above about 30, where the term with η = √(Mn₀) uses up κ_P [estimate]; (b) p_min not provable at q = 30; (c) ω² above 3e-6 after the exchange term is included. In each case report the value and stop. None was met for helium: M ≤ 10.394, p ≥ 0.0654 at q = 30, ω² ≤ 2.1432e-8 Ry².
 
 ## 8. What was known
 
-Searched on 2 January 2027; we give the statements as we read them. Conditional theorems exist. *We did not find* a crystal for which one is closed in the periodic continuum Kohn–Sham LDA model, nor a guaranteed energy interval for one. That is a statement about our search.
+Searched on 2 January 2027; we give the statements as we read them. Conditional theorems exist. *We did not find* a crystal for which one is closed in the periodic continuum Kohn–Sham LDA model, nor a guaranteed energy interval for one. That is a statement about our search and about the work of others; our own result for a helium trial frame is in section 7.
 
 - Wang and Yang (2026), [arXiv 2612.27284](https://arxiv.org/abs/2612.27284), Theorem P and C40: a conditional statement for the continuum. If 4β²qη ≤ 1 in their constants and the gap survives, a solution lies in an explicit ball. For silicon with provable constants the condition is missed by a factor 50 to 180 (C46). This is the closest result. We read their summary of the claims, not the proofs.
 - Gontier, Lewin and Nazar (2021), [arXiv 2002.04963](https://arxiv.org/abs/2002.04963), Theorem 26 and Lemma 30: for a small exchange constant, a gapped global minimiser. The threshold is not computed.
