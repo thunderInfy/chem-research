@@ -7,32 +7,33 @@
   "the inequalities of section 5 of notes/lda-certificate.md; potential and energy parts other than exchange and the Hartree term are not covered"
  ],
  "input": {
-  "sha256": "8ee6bd966139bf4e33af9c7fca27947d8ceda264816f92dedc7290a78090c35b",
-  "source": "density of U(1-F)U* of experiments/lda_certificate/fcc-exchange.xz (sha256 6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a), made with exchange; its frame defect is at most 5.594e-05",
-  "sup_error": 7.917198865088322e-08
+  "sha256": "662a7437f02dac937ac5dcb39c3ea863a2ccce52efbf1f76a8e1e513477b6c48",
+  "source": "density of U(1-F)U* of experiments/lda_certificate/fcc-exchange.xz (sha256 6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a), made with exchange; its frame defect is at most 0.00005595",
+  "sup_error": "100362418934554691779989/1267650600228229401496703205376",
+  "frame_defect": "311899531586385138939598696553973635505/5575186299632655785383929568162090376495104"
  },
- "q": 30.0,
+ "q": "30",
  "grid": 128,
  "waves_of_p": 45911,
  "proved": {
-  "p_min_lower": 0.06548,
-  "p_max_upper": 1.307,
-  "between_grid_points": 0.005299,
-  "d_max": 1.254e-05,
-  "int_d2": 1.816e-12,
-  "rho_min_lower": 0.0002682,
-  "eta": 0.04464,
-  "weight_t_lower": 0.9999,
+  "p_min_lower": "0.06548",
+  "p_max_upper": "1.307",
+  "between_grid_points": "0.005299",
+  "d_max": "0.00001254",
+  "int_d2": "1.816E-12",
+  "rho_min_lower": "0.0002682",
+  "eta": "0.04464",
+  "weight_t_lower": "0.9999",
   "int_rho_d2_over_p4": {
-   "weight_w": 1.409e-11,
-   "one_over_p_min": 2.896e-11,
-   "rho_max_over_p_min_4": 2.204e-07
+   "weight_w": "1.409E-11",
+   "one_over_p_min": "2.896E-11",
+   "rho_max_over_p_min_4": "2.204E-7"
   },
-  "residual": 2.614e-06,
-  "r2_ry2": 2.732e-11,
-  "operator": 0.004797,
-  "energy": 5.07e-11,
-  "S0": 4.883
+  "residual": "0.000002614",
+  "r2_ry2": "2.732E-11",
+  "operator": "0.004797",
+  "energy": "5.070E-11",
+  "S0": "4.883"
  },
  "float": {
   "p_min": 0.07078,
@@ -51,53 +52,68 @@
  "lists_hartree": {
   "0.001": {
    "residual": {
-    "p_alone": 2.614e-06,
-    "with_eps": 1.629e-05
+    "p_alone": "0.000002614",
+    "with_eps": "0.00001629"
    },
    "operator": {
-    "p_alone": 0.004797,
-    "with_eps": 0.005657
+    "p_alone": "0.004797",
+    "with_eps": "0.005657"
    },
    "energy": {
-    "p_alone": 5.07e-11,
-    "with_eps": 2.574e-06
+    "p_alone": "5.070E-11",
+    "with_eps": "0.000002574"
+   },
+   "energy_square": {
+    "p_alone": "5.070E-11",
+    "with_eps": "5.894E-11"
    }
   },
   "0.0001": {
    "residual": {
-    "p_alone": 2.614e-06,
-    "with_eps": 2.751e-06
+    "p_alone": "0.000002614",
+    "with_eps": "0.000002751"
    },
    "operator": {
-    "p_alone": 0.004797,
-    "with_eps": 0.004806
+    "p_alone": "0.004797",
+    "with_eps": "0.004806"
    },
    "energy": {
-    "p_alone": 5.07e-11,
-    "with_eps": 2.579e-08
+    "p_alone": "5.070E-11",
+    "with_eps": "2.579E-8"
+   },
+   "energy_square": {
+    "p_alone": "5.070E-11",
+    "with_eps": "5.078E-11"
    }
   },
-  "1e-05": {
+  "0.00001": {
    "residual": {
-    "p_alone": 2.614e-06,
-    "with_eps": 2.615e-06
+    "p_alone": "0.000002614",
+    "with_eps": "0.000002615"
    },
    "operator": {
-    "p_alone": 0.004797,
-    "with_eps": 0.004797
+    "p_alone": "0.004797",
+    "with_eps": "0.004797"
    },
    "energy": {
-    "p_alone": 5.07e-11,
-    "with_eps": 3.081e-10
+    "p_alone": "5.070E-11",
+    "with_eps": "3.081E-10"
+   },
+   "energy_square": {
+    "p_alone": "5.070E-11",
+    "with_eps": "5.070E-11"
    }
   }
  },
  "largest_eps": {
-  "whole omega": 0.0033,
-  "1/6 of omega": 0.0013,
-  "1/10 of omega": 0.00098
+  "searched": "j 10^-(k+1) for 10 <= j <= 99, 1 <= k <= 6, below 1/2",
+  "null": "none in this set",
+  "whole omega": "0.0033",
+  "1/6 of omega": "0.0013",
+  "1/10 of omega": "0.00098"
  },
  "units": "bohr, Hartree; r2 in Ry^2",
- "seconds": 32.5,
+ "numbers": "text: exact, or a bound rounded in the safe direction; under float: no bounds",
+ "seconds": 45.1,
  "peak_GB": 0.86
 }
