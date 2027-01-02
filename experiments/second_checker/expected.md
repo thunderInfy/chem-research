@@ -1,7 +1,7 @@
 # Our results, for comparison with a second checker
 
 **This file must never be handed to the clean room.** Hand over `SPEC.md`, the files of `cases/` and the large trial files, and nothing else from this
-repository. `make_cases.py` and `float_from_spec.py` stay here too.
+repository. `make_cases.py`, `float_from_spec.py`, `results/` and `attack_gap.md` stay here too.
 
 Labels: *proved* = by our programs, in ball arithmetic; *float* = computed in double precision, proves nothing.
 Energies and levels are in Ry, energies per primitive cell. All of it is for reduced Hartree-Fock without exchange and correlation.
@@ -200,3 +200,90 @@ None changes a result. All are in files that this folder does not edit.
 SPEC.md was repaired after an independent program for GAP had been written from it; its section 6 lists the changes. The version that author had is the file of
 commit dbfa7e7 (sha256 b8e35903...b7f44). The factor Omega^(-1/2) that was missing in 4.14 is present in the notes and in our programs: `norm` in
 `gaproute_bands/taylor.py`, `scale` in `gaproute_bands/gap_model.py`, and the first factor of the columns in `diamond_energy/columns.py`.
+
+## 5. The second checker
+
+`second_gap.py` decides GAP for both crystals. It does not treat ENERGY. The second checker is independent of ours in code, libraries and arithmetic; in the
+mathematics only as far as its author rechecked our proofs.
+
+### 5.1 Who wrote it and who attacked it
+
+| | model, effort | when (UTC) | what they had |
+|---|---|---|---|
+| author | gpt-6.3-astra, high | 2027-01-02, 02:03 to 02:26 | SPEC.md, the seven files of 5.2, NumPy |
+| attacker | claude-opus-5-6, medium | 2027-01-02, 02:30 to 03:08 | SPEC.md, `second_gap.py`, five trial files (not the two large ones of argon), NumPy |
+
+Both worked in a clean room, without this repository. Both had the SPEC.md of commit dbfa7e7
+(sha256 b8e35903a7d00ff380f5ecff82024e2b2952ffcad2972d2601ceff5c194b7f44), which is older than the one here. That one lacked the factor Ω^(−1/2) in 4.14. The author noticed it and put the factor in. `second_gap.py.clean.json` is the record of
+the author's session. The attacker's report is `attack_gap.md`. It found no way to make the program prove a false claim.
+
+### 5.2 The seven runs
+
+Ours: sections 1.1 and 2. Theirs: a rerun on 2027-01-02 of the unchanged file, one thread. (The logs of an earlier rerun were lost, so we ran all
+seven again. Verdicts, cells and slacks are those which the author wrote into the head of the program.) The sha256 that the program printed for
+each input are those of sections 1 and 2.
+
+| file | β′ | ours | second checker | its smallest slack, Ry | its cells by slack | CPU s | memory, MiB |
+|---|---|---|---|---|---|---|---|
+| `argon-a.xz` | 3/5 | PROVED, 24 cells | PROVED, 192 cells | 1/20 | all 1/20 | 7.5 | 619 |
+| `diamond-a.xz` | 21/10 | PROVED, 192 cells | PROVED, 192 cells | 1/50 | 3 at 1/50, 3 at 1/25, 186 at 1/20 | 5.0 | 654 |
+| `argon-b.xz` | 1 | UNKNOWN | UNKNOWN | | | 1.7 | 67 |
+| `diamond-b.xz` | 49/20 | UNKNOWN | UNKNOWN | | | 1.8 | 66 |
+| `ar-21-130-1286.xz` | 128469/200000 | PROVED, 24 cells | PROVED, 192 cells | 1/20 | all 1/20 | 9.6 | 728 |
+| `ar-19-80-864.xz` | 128469/200000 | PROVED, 24 cells | PROVED, 192 cells | 1/20 | all 1/20 | 8.6 | 697 |
+| `trial-23.xz` | 22037/10000 | PROVED, 192 cells | PROVED, 192 cells | 1/1000 | 2 at 1/1000, 2 at 1/100, 6 at 1/50, 4 at 1/25, 178 at 1/20 | 6.2 | 755 |
+
+"Slack" is the amount by which a cell is proved above what is needed. The program tries 1/20 first and then smaller values, so 1/20 means "at least 1/20".
+The two UNKNOWN come from a quick test at X that the program makes before the proof. `selftest 0` passed.
+
+### 5.3 What these runs do not show, and what the tests add
+
+Seven equal verdicts are weak evidence for the small terms. The attack found two gaps, called F1 and F2 in its report:
+
+- F1. On our inputs the verdict stays the same when one of these is set to zero: C₂, the interpolation constant Lc, the loss for the class (W) and its tail, the
+  Taylor error, the sum over the projectors outside the basis, the potential outside the basis. The loss of the completed square is larger and hides them.
+- F2. The same holds when the positivity test in `complement` is removed.
+
+`tests/test_second_gap.py` closes both for `argon-a` and `diamond-a`. It computes each bounded quantity directly, from the formulas and without the functions of
+the program, and compares. The direct values are floats or ball sums over finite sets, at some points. They are **lower values of the bounded quantities: they can show that
+a bound is wrong, and they do not prove that it is right.** The proofs are in the head of `second_gap.py` and in SPEC.md.
+
+| term | `argon-a`: direct | bound | `diamond-a`: direct | bound |
+|---|---|---|---|---|
+| norm² of Z₀ | 20.9562 | 24.9810 | 19.04568 | 19.04791 |
+| norm² of Z₁ | 1.846678 | direct + 8.8e-20 | 0.883269 | 0.883475 |
+| norm² of Z₂ | 0.570790 | direct + 5.5e-20 | 0.122888 | 0.122946 |
+| C₂ | 1.91245 | 11.246 | 1.76654 | 4.828 |
+| Lc, kinetic | 0.0076493 | equal to 15 digits | 0.0169720 | equal to 15 digits |
+| (C₂/2)·Lc, projectors | 0.00723 | 0.04301 | 0.02046 | 0.04097 |
+| loss for (W), with the tail of the ions | 2.27739182e-4 | 2.27739182e-4 (larger by 6e-14) | 3.462e-7 | 4.225e-7 |
+| Taylor error | 6.19e-8 | 3.357e-7 | 1.80e-7 | 6.274e-7 |
+| projectors outside the basis | 1.394e-6 | 6.362e-6 | 5.16e-10 | 5.665e-9 |
+| potential outside the basis | 3.492e-4 | 6.985e-4 | 2.840e-5 | 5.680e-5 |
+
+The loss for waves outside the FFT box is zero on these two files. It is tested with an artificial potential reaching |m|² = 1300. Every comparison refuses the term when it
+is set to zero or to half of the direct value. And with any one of C₂, Lc, the loss, the Taylor error or the two outer terms made large, the program
+says UNKNOWN; so each of them does enter the result.
+
+For F2, one column is taken out of the set that `complement` must cover. The inequality is then false: a direct calculation gives a vector with a
+negative value (−3.37 and −0.84 for argon, −2.76 and −0.28 for diamond, for two choices of the column). The program refuses it. With the positivity
+test removed it accepts.
+
+**Z₁ and Z₂ of argon.** `attack_gap.md` (E5) gives sampled values *above* the bounds, by 1.1e-13 and 2.2e-11, and suspects its finite differences. We repeated
+them with exact derivatives in 256-bit ball arithmetic. Both direct values are below the bounds, by 8.8e-20 and 5.5e-20, and for diamond by 2.1e-4 and
+5.7e-5. So there is no excess. The bounds for argon are nearly sharp, which is why finite differences seemed to exceed them.
+
+**Our own columns.** The older SPEC.md lacked Ω^(−1/2), so we test that our programs have it. The projector columns of both halves have norm 1 to 1e-12 for argon; for
+diamond they differ from 1 by at most 3.5e-10 (float). The difference comes from overlaps with periodic images, for which we have the proved bound 1.16e-7. Dropping the factor from both halves makes the
+norms² 253 and 77: the halves still agree with each other, and only the norm test notices.
+
+### 5.4 Not checked
+
+- ENERGY. It has no second checker.
+- NumPy, OpenBLAS, LAPACK, `g++` and CPython themselves, the machine code, other CPUs, and the effect of fused multiply-add. The program states these assumptions.
+- A real failure of `g++` and a real lack of memory. The attack only simulated the exceptions.
+- The error terms of the three large files. The direct tests use the two small ones.
+- Values of β′ between the largest proved and the smallest refused one in the tables of the attack, and its cases marked "time limit". Its own λ₅ are floats.
+- The parts of SPEC.md that the author says they did not audit: everything for ENERGY, the full numerical recipe of Lemma 7, the full eigenvalue test in 4.13, and
+  the bounds of 4.14 that `second_gap.py` does not use. The program has its own replacement for Lemma 7.
+- A mistake in the mathematics of SPEC.md that both we and the author overlooked would not show in any of this.
