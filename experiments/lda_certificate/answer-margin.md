@@ -61,8 +61,7 @@ The attack did not look at this program. We looked for the same faults.
 
 ## Why there is no `--density`
 
-Making the density takes a few of the 10 CPU minutes of a run. That is a small price for a record without a condition, so the option is gone.
-**Open:** the exact time.
+Making the density takes 112 CPU seconds, measured on a busy machine. The old full run took 595. A fifth of a run is a small price for a record without a condition, so the option is gone.
 
 ## The independent calculation in the attack
 
