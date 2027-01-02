@@ -117,7 +117,7 @@ class Problem:
             d = (p["D"] - kappa) ** -0.5
             V = np.exp(x)
             M = d[:, None] * self.sandwich(p, V) * d
-            l, Y = sl.eigh((M + M.T) / 2)
+            l, Y = np.linalg.eigh((M + M.T) / 2)
             l = np.maximum(l, 0)
             s = np.log(l[-1]) + np.log(((l / l[-1]) ** q).sum()) / q
             g = (l / l[-1]) ** (q - 1)
@@ -184,6 +184,24 @@ class Problem:
         """Lowest eigenvalue of Q(H - eps_i - F U_ik)Q over i, k: the potentials raised until f <= 1."""
         return float(min(sl.eigvalsh(np.diag(p["D"]) - self.sandwich(p, F * u), subset_by_index=[0, 0])[0] for p, u in zip(self.pairs, U)))
 
+    def best_margin(self, a, low, steps=12, rounds=7):
+        """Largest kappa for which weights with Q(H - eps_i - U_ik)Q >= kappa and f <= 1 were found, and the least kappa for which the
+        dual bound excludes them. `low` is a margin already reached by the potentials exp(a)."""
+        high = proved = float(min(p["D"][0] for p in self.pairs))
+        for _ in range(rounds):
+            kappa = (low + high) / 2
+            b = a.ravel()
+            for q in (30, 200):
+                b = minimize(self.value, b, (q, q, kappa), jac=True, method="L-BFGS-B", options={"maxiter": steps, "maxcor": 15}).x
+            F, dual, _, _ = self.value(b, 200, 200, kappa, False)
+            if F <= 1:
+                low, a = kappa, b
+            else:
+                high = kappa
+                if dual > 1:
+                    proved = kappa
+        return low, proved
+
 
 def main(name, ecut, m, steps=60):
     c, began = crystal(name, ecut, m), time.time()
@@ -198,7 +216,10 @@ def main(name, ecut, m, steps=60):
         print(f"   {kind}: {out['simple weights'][kind]}", flush=True)
     high, low, a = s.optimise(steps)
     _, _, U, f = s.value(a, 300, 300, 0.0, False)
-    out |= {"F upper": high, "F lower (no weight does better)": low, "lowest eigenvalue, best weights": s.margin(U, high),
+    out["lowest eigenvalue, best weights"] = margin = s.margin(U, high)
+    if high <= 1:
+        out["best margin at least"], out["best margin at most"] = s.best_margin(a, margin)
+    out |= {"F upper": high, "F lower (no weight does better)": low,
             "verdict": "a weight exists" if high <= 1 else "no weight" if low > 1 else "undecided", "steps": steps,
             "seconds": round(time.time() - began, 1), "numpy": np.__version__, "scipy": scipy.__version__, "python": platform.python_version()}
     return out
