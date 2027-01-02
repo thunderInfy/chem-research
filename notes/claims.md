@@ -40,6 +40,7 @@ They differ between programs. An internal error is an exception that the program
 | `gaproute_bands/energy.py` | an interval was printed; for argon it rests on λ₅(H(k)) ≥ β', which this program assumes (`join.py` proves it) | not proven (UNKNOWN, also for a trial file that is refused); crash | wrong usage; missing file; a record path that is the trial file or cannot be written | |
 | `gaproute_bands/join.py` | proven, every cell of the gap check computed in this run; parts of the energy read from a state directory are named | not proven (UNKNOWN, also for a trial file that is refused); crash | wrong usage; missing file; a record path that is the trial file or cannot be written | |
 | `gaproute_bands/gap.py` | proven, every cell computed in this run | not proven (UNKNOWN, also for a trial file that is refused), some cells only (PART); missing file; crash | wrong usage | |
+| `nogap_curvature/curvature.py` | every constant proved, and each smaller one shown to be too small | one of them not proved (`Refused`, with a traceback); crash | | |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -96,6 +97,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Lower bound of the fifth level of a diamond crystal model at every k](#lower-bound-of-the-fifth-level-of-a-diamond-crystal-model-at-every-k) | lower bound of a level | `diamond_gap/diamond_gap.py` |
 | [Energy of a diamond crystal model under an assumption about the gap](#energy-of-a-diamond-crystal-model-under-an-assumption-about-the-gap) | interval under an assumption | `diamond_energy/energy.py` |
 | [One diamond crystal model, energy interval with the gap proved](#one-diamond-crystal-model-energy-interval-with-the-gap-proved) | interval | `diamond_energy/join.py` |
+| [Curvature of the nonlocal potential of silicon and sodium](#curvature-of-the-nonlocal-potential-of-silicon-and-sodium) | upper bound of a constant | `nogap_curvature/curvature.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
@@ -700,6 +702,21 @@ A model of another family has read this; no person outside the team has.
 - **Read by:** us, and a model of another family (gpt-6.3-astra), once, on 1 January 2027, in a clean room with copies of the files ([the reading](../experiments/diamond_energy/reading.md)). With programs of its own, in floats and not as bounds, it got about 9.77916545 Ry for the trial functional before it opened the files of this folder, and a variational energy of 9.77916543761 Ry from the stored frame, and it found no error in the argument; it ran none of our programs, did not do the gap half again and was not given six of the modules. It found sentences that were wrong or said too much and three errors that no test would have seen: the sentences are corrected and the tests added, and the interval, the record and the programs are unchanged ([what was done](../experiments/diamond_energy/README.md#the-blind-reading-and-what-was-done)). No person outside the team has read any of it.
 - **Assumptions:** printed: the paper proofs by name, the arithmetic, and each part that was read from the state directory instead of being computed. In full they are in the [README](../experiments/diamond_energy/README.md#what-the-interval-rests-on).
 - **Not printed:** that the constants of the pseudopotential are those of the published table, and that the wedges with their images cover the zone, which [`wedges.py`](../experiments/gaproute/wedges.py) certifies in exact arithmetic.
+
+### Curvature of the nonlocal potential of silicon and sodium
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** For every k, every unit vector ξ and every f, the second derivative of ⟨f, V_nl(k+tξ)f⟩ in t is at most C₂|f|², in Ry bohr². V_nl(k) is the nonlocal part of the GTH-PADE pseudopotential on all plane waves. C₂ = 2.04246 for silicon (q4, a = 10.26 bohr) and 1.38603 for sodium (q1, bcc, a = 4.2906 Å). For argon (q8, a = 10.04 bohr) it is 1.9124496, a check against [our older proof](gap-route-projectors.md#2-the-curvature). The program also proves that 2.042437, 1.38509 and 1.9124495 are too small, at every k and ξ.
+- **Answer:** one line per crystal with the constant that is proved and the one that is too small. If a step fails, the program stops with `Refused`, and then nothing is proved for that crystal and those after it.
+- **What it does not say:** It gives no energy and no error of an energy. C₂ is one number in the bounds of [the note on crystals without a gap](no-gap-route.md), for example in the width of its Theorem 1. The energies and widths computed there are floats and no program encloses them. The constant belongs to these radii, strengths and lattice constants and to no others.
+- **Program:** `experiments/nogap_curvature/curvature.py`; [how to run it](../experiments/nogap_curvature/README.md)
+- **Our files:** `experiments/nogap_curvature/curvature.py`
+- **Outside packages:** none; integers and fractions of the standard library.
+- **What else:** nothing. The inputs are in the program.
+- **Proof:** [no-gap-curvature.md](no-gap-curvature.md).
+- **Read by:** us only. The program began as a script by a model of another family, at the end of [its attack on the no-gap note](../experiments/nogap_float/attack.md). We derived the argument again and changed the matrix test, the shells, the tail and the lower bounds; nobody outside the team has read this version.
+- **Assumptions:** the statement of the note, and Python's integers and fractions. The constants of the pseudopotential are taken as given; the tests compare them with other files of ours.
+- **Not printed:** all of the assumptions, and what C₂ means. The output gives the crystal, its shells, the largest allowance and the two numbers.
 
 ### Ignition delay, boxes
 
