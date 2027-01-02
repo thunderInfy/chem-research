@@ -87,9 +87,19 @@ A file gives an integer nq and real numbers s_G, |m|^2 <= nq (section 3); put s_
 
     w0_0 = 0;   w0_G = V_G + h_G s_G  for 0 < |m|^2 <= nq;   w0_G = V_G  for |m|^2 > nq,
 
-with the exact V_G and h_G. Define v: v_G = w0_G rounded to a nearest multiple of 2^-56 if 0 < |m|^2 <= nq, and v_G = 0 otherwise. Class (W) is
+with the exact V_G and h_G. w0 is real and obeys the symmetry rule of 3.4 and 4.10. v is a rounded and cut copy of it: v_G = 0 for G = 0 and for
+|m|^2 > nq. For the others round **once for each star**: take the value w0_rep of w0 at the representative of the star (3.4; for argon the first member), put
+
+    v_rep = 2^-56 floor(2^56 w0_rep + 1/2)        (nearest multiple of 2^-56, ties up),
+
+and on the star v_m = v_rep (argon) or v_m = eps(m) v_rep (diamond, eps of 3.4). So v is real, v_{-G} = v_G, and v has the symmetry of w0 exactly.
+Rounding each coefficient by itself is not enough: in a tie, members of one star with opposite signs could go to different absolute values, and 4.10 would fail for v.
+If you know w0_rep only as an interval, round its midpoint and prove |v_rep - w0_rep| <= 2^-56.
+
+Class (W) is
 the set of all potentials w with w_{-G} = conj(w_G), w_0 = 0, |w_G - w0_G| <= 2^-56 for 0 < |m|^2 <= nq, and, for each larger G, w_G = w0_G or w_G = 0. Both
-w0 and v are in (W). So is every v made with a rounding of your own, if its error is at most 2^-56. For w in (W)
+w0 and v are in (W). You may take another v if it is made in the same way from one real number for each star, is 0 where the v above is 0 by rule (G = 0, |m|^2 > nq,
+and the stars of diamond that must have the integer 0), and is at most 2^-56 away from w0. It is in (W) too, and everything below holds for it. Other members of (W) need not have the symmetry. For w in (W)
 
     H_w(k) = |G+k|^2 + w + V_nl(k)       (V_nl exact, infinite matrix),   eigenvalues lambda_1(k) <= lambda_2(k) <= ...
 
@@ -100,6 +110,8 @@ Only the density s in the file matters for GAP. The claim may be false for some 
 ### 2.3 ENERGY
 Input: a file, and beta' for which GAP is PROVED. Output: two rational numbers with lower <= E <= upper. The trial orbitals of the file
 serve both ends. The narrower the better; a correct wide interval is better than a narrow one with a gap in its proof.
+GAP is used only as hypothesis (H1) of 4.3. If another program proves it, take it as an assumption about this file and this beta', and say so in the output (section 5).
+The steps of ENERGY are listed in 4.15.
 
 ### 2.4 Inputs
 
@@ -120,22 +132,27 @@ The first four are small and are for development. Section 4 needs a second numbe
 file with other fields, shapes, types or ranges than those given here.
 
 ### 3.1 Container
-An xz stream. Unpacked, it is a NumPy `.npz`: a zip archive, stored without compression, with one `.npy` (format 1.0, C order, little-endian)
-for each field:
+An xz stream. Unpacked, it is a NumPy `.npz`: a zip archive with one member `<field>.npy` for each field. Fixed are the set of fields (each exactly once), the
+type and shape of each, and the ranges below. The order of the members is not fixed. The files we hand over are stored without compression, in `.npy` format 1.0,
+C order, little-endian; you may refuse anything else. Refuse a member with pickled Python objects.
 
 | field | type, shape | meaning |
 |---|---|---|
-| `crystal` | unicode scalar | `ar` or `diamond` |
-| `nk` | int64 scalar | the trial orbitals live on the waves with abs(m)^2 <= nk |
-| `nq` | int64 scalar | the density is given for 0 < abs(m)^2 <= nq |
-| `columns` | int64 scalar | number r of columns |
+| `crystal` | unicode scalar, shape () | `ar` or `diamond` |
+| `nk` | int64 scalar | the trial orbitals live on the waves with abs(m)^2 <= nk; 1 <= nk < 100000 |
+| `nq` | int64 scalar | the density is given for 0 < abs(m)^2 <= nq; 3 <= nq < 8000 |
+| `columns` | int64 scalar | number r of columns; 1 <= r < 1000 |
 | `stars` | int64 (S, 3); diamond only | representatives of the stars |
 | `s` | uint8 (8, S) | byte planes of the S integers of the density |
 | `shift` | int64 (r) | binary shifts, 0 <= shift <= 34 |
 | `u` | uint8 (8, r N_w) | byte planes of the integers of the columns; N_w = number of waves |
 | `c0`, `c1`, `c2` | float64 (d1+1, d2+1, d3+1, 4, r) | band coefficients on the three wedges |
 
-Each of d1+1, d2+1, d3+1 is between 1 and 64.
+Each of d1+1, d2+1, d3+1 is between 1 and 64. The arrays c0, c1, c2 have a triple (d1, d2, d3) each; these triples may be equal or different. Their
+entries are finite (no NaN, no infinity). nk and nq are independent of each other.
+
+Text: the type of `crystal` is NumPy's `<Un`, where n counts **characters**; each takes 4 bytes (UTF-32, little-endian). So `ar` is `<U2`, 8 bytes, and `diamond` is
+`<U7`, 28 bytes. A larger n with zero characters at the end means the same text. The header length in a `.npy` file, in contrast, is in bytes.
 
 ### 3.2 Byte planes
 For a list of int64 numbers x, z = (x << 1) XOR (x >> 63) (arithmetic shift), read as unsigned. Row j of the array holds byte j (j = 0
@@ -160,7 +177,8 @@ The ion potential V_G obeys the same rules.
 
 ### 3.5 Trial orbitals
 Column j is u_j = (sum over waves G of) U_Gj e_G, with the real number U_Gj = (integer << shift_j) * 2^-34. In `u` the integers are ordered by column
-first: all waves of column 1, then all of column 2. The shifted integers are at most 2^35 in absolute value.
+first: all waves of column 1, then all of column 2. The shifted integers are at most 2^35 in absolute value; refuse a
+file where one is larger, and test it without overflow.
 
 Three tetrahedra ("wedges") of B, in units of u:
 
@@ -276,20 +294,30 @@ works. Write V_nl = V+ - V-, V+- = P(k) h+- P(k)*, with h = h+ - h-, h+- >= 0. T
     N = (v^2)_PP - (v_PP)^2,      (v^2)_{GG'} = sum over all G'' of v_{G-G''} v_{G''-G'}
     A = diag(x_G - alpha)_I + v_II + Z_II - N_II/c,     required A >= a0 > 0
     Bm = v_IJ + Z_IJ - N_IJ/c
-    W = diag(|G+k_i|^2 - alpha)_J + v_JJ + Z_JJ - N_JJ/c + (1/2) T T* - [X*Bm + Bm*X - X*A X] - |Bm - A X|^2/a0
+    W = diag(|G+k_i|^2 - alpha)_J + v_JJ + Z_JJ - N_JJ/c + (1/2) T T* - [X*Bm + Bm*X - X*A X] - (|Bm - A X|^2/a0) 1_J
 
-with any matrix X, and a matrix T with n columns on J that is the same for all vertices of the cell. If W >= 0 at each vertex, then lambda_{n+1}(H(k)) >= beta' on the cell.
+with 1_J the identity on J (the last term is a number times the identity), any matrix X, and a matrix T with n columns on J that is the same for all vertices of the cell. If W >= 0 at each vertex, then lambda_{n+1}(H(k)) >= beta' on the cell.
 
 *Proof.* For f = (y, z) on P and Q, |V+^{1/2}(eta^{1/2} y + eta^{-1/2} z)|^2 >= 0 gives <f,V+f> >= (1-eta)<y,V+y> - (1/eta-1)<z,V+z>, and similarly
 <f,V-f> <= (1+zeta)<y,V-y> + (1+1/zeta)<z,V-z>. So on Q the form of H - alpha is at least c|z|^2, and 2Re<z,v_QP y> >= -c|z|^2 - |v_QP y|^2/c, with |v_QP y|^2 = <y,Ny>. What is left
-is a form on P. Minimise over the part on I: this subtracts Bm*A^{-1}Bm = X*Bm + Bm*X - X*AX + (Bm-AX)*A^{-1}(Bm-AX). So on the subspace {T*f_J = 0}, of codimension at most n,
+is a form on P. Minimise over the part on I: this subtracts Bm*A^{-1}Bm = X*Bm + Bm*X - X*AX + (Bm-AX)*A^{-1}(Bm-AX), and the last
+term is at most (1/a0)(Bm-AX)*(Bm-AX) <= (|Bm-AX|^2/a0) 1_J, because A >= a0. So on the subspace {T*f_J = 0}, of codimension at most n,
 <f,H(k_i)f> >= alpha|f|^2 if W >= 0. Use Lemma 6'. QED
 
 Notes. alpha, not beta', stands everywhere, also in c. T may change from cell to cell; X, a0, eta, zeta also between the vertices. For class (W): b has to bound the
 sum of |w_G| for all w in (W), and errors of the finite blocks have to be added. In particular sum_{|m|^2 > nq} |V_G| enters (4.11). Weyl's inequality
 from one potential to all of (W) is the simplest way: the difference of two members of (W) has norm at most the sum of the differences of the coefficients.
 
-GAP by symmetry: it is enough to treat the three wedges (4.9, 4.10), since (W) contains w0 and v, which are symmetric, and every other member is near one of them.
+Blocks at one vertex. The operations that fix k_i may split the finite matrices. Take an orthonormal basis of J and one of I in which the kinetic part, v, Z and N are block diagonal. Choose X and T T* block
+diagonal too; then W is block diagonal, and W >= 0 may be tested block by block. A number times the identity is the same in every such basis: subtract |Bm-AX|^2/a0, with the norm of the whole matrix, from
+the diagonal of each block. The norm of the same block of Bm - AX is also enough, because (Bm-AX)*A^{-1}(Bm-AX) is block diagonal. Remember that T is the same for all vertices of a cell, and
+that they have different symmetries. This splitting only saves work; you can do without it.
+
+GAP by symmetry. It is enough to treat the three wedges (4.9), in one of two ways.
+(a) Prove lambda_5(H_v(k)) >= beta' + tw on the wedges, where tw >= sum_G |w_G - v_G| for every w in (W). v has the symmetry (2.1), so Lemma 3 of 4.10 gives the same bound on all of B. Only then go to w, by
+Weyl's inequality at each k.
+(b) Prove lambda_5(H_w(k)) >= beta' on the wedges for all w in (W). H_w(kT) is unitarily equivalent to H_{w'}(k) with w'_G = chi_T(G) w_{GT} (the proof of Lemma 3), and w' is in (W) because w0 has the symmetry.
+Lemma 3 does not apply to a single w without the symmetry.
 
 ### 4.8 Meshes of the wedges
 **Kuhn subdivision.** A tetrahedron with vertices V_0..V_3 in a chosen order, E_i = V_i - V_{i-1}, is {V_0 + sum x_i E_i : 1 >= x_1 >= x_2 >= x_3 >= 0}. The planes x_i in (1/m)Z and
@@ -373,14 +401,22 @@ L L* in Gam, then for every k, unit vector xi and f
 
     (d/dt)^2 <f, V_nl(k + t xi) f> <= C2 |f|^2     for all t.
 
-*Proof.* V_nl does not change if the functions and h are rotated together; h is the same for the three p functions, so let xi = e_z. d/dk_z of p^ is the transform of -iz p. So V_nl'' = P''hP* + 2P'hP'* + PhP''* = Z M Z*,
-Z = (Z_0, Z_1, Z_2), with the phases of P' and P'' absorbed. Its largest eigenvalue is that of L*ML or 0, where Z*Z = LL* is in Gam. QED
+*Proof.* The lattice stays where it is; only the functions are rotated. Let O be a rotation with O e_z = xi, and q_i(x) = p_i(O^{-1}x). The s functions do not change, and the three p functions turn into
+each other by an orthogonal matrix, which commutes with h because h is the same for the three. So V_nl is the same operator with q_i in place of p_i, on the same G. The derivative of q_i^(G+k) along xi is the
+transform of -i(xi.x) q_i. So V_nl'' = P''hP* + 2P'hP'* + PhP''* = Y M Y*, Y = (Y_0, Y_1, Y_2), with the phases of P' and P'' absorbed. Y_j is Z_j with (xi.x)^j q_i(x) = (z^j p_i)(O^{-1}x) in place
+of z^j p_i. The largest eigenvalue of Y M Y* is that of L*ML or 0, where LL* = Y*Y. P1 and P1' hold for all functions, and the lattice enters their bounds only through the lengths |R| and |D|. The integrals
+<f,g> and N(f) over R^3 do not change under O. So the bounds for Y*Y are those computed with z^j p_i, and Y*Y is in Gam. QED
 In argon the entries between functions of equal parity are real and those of opposite parity imaginary, and M joins equal parity only; so after multiplying the odd columns by i, real symmetric matrices are enough. The cruder
 bound |h|(2|P''||P| + 2|P'|^2) is also valid.
 
 ### 4.14 Theorem 2 (polynomial in k for V_nl: a value for e)
-Fix k0, a degree d and K_p. Let kap = k - k0, |kap| <= rho, and |k| <= k_max, for the k in use. (For the wedges, k0 = uW/2 has rho = (5^{1/2}/4) u; and k_max = (5^{1/2}/2) u.) Pt(k) has in the rows
-|G| <= K_p the Taylor polynomial of total degree d in kap of p_i^(G+k0+kap), with the exact phases e^{-iG.r_a}, and 0 in the other rows. Vt = Pt h Pt*.
+Fix k0, a degree d and K_p. Let kap = k - k0, |kap| <= rho, and |k| <= k_max, for the k in use. (For the wedges, k0 = uW/2 has rho = (5^{1/2}/4) u; and k_max = (5^{1/2}/2) u.) For k in a wedge Pt(k) has in the rows
+|G| <= K_p the entries
+
+    Pt(k)_{G,(a,i)} = Omega^{-1/2} e^{-iG.r_a} (Taylor polynomial of total degree d in kap of p_i^(G+k0+kap)),
+
+with the exact phases, and 0 in the other rows. Vt = Pt h Pt*. So Pt is P of 1.4 with p_i^ replaced by its Taylor polynomial; the factor Omega^{-1/2} stays. With the two real columns of diamond (1.4) the
+factor is (2/Omega)^{1/2}, and cos(pi sigma/4), sin(pi sigma/4) stand in place of the phases. The factor (-i)^l may be left out, as in 1.4.
 
 For l = 0, 1 let Sl have the entries (rho^{d+1}/(d+1)!)^2 times the integral of z^{2d+2} p_i p_j (l = 1: p_i = p_j = the function with m = z), Sl^a the same with e^{2 alpha|x|^2} in the integral. Let A = the largest eigenvalue, over l, of
 h_l^{1/2}(Sl + Sig Sl^a)h_l^{1/2}, h_l in Ry. In diamond use Sig + Sig' in place of Sig. Let P* >= |P(k) h^{1/2}| for all k; the same formula with the factor 1 in place of (rho^{d+1}/(d+1)!)^2 z^{2d+2} gives such a number P*^2.
@@ -389,7 +425,7 @@ Let Bt >= |(P(k) h^{1/2}) on the rows |G| > K_p|^2. Then with dl^2 = A + Bt
     |V_nl(k) - Vt(k)| <= e = dl (2 P* + dl).
 
 *Proof.* |e^{-iy} - sum_{j<=d} (-iy)^j/j!| <= |y|^{d+1}/(d+1)! for real y. So on the kept rows P - Pt has as columns the transforms at G + k0 of functions bounded by |kap.x|^{d+1}/(d+1)! |p|, for every linear combination p. Apply P1 to the whole
-combination, with all rows added. Rotate kap to the z axis; parts with different l or m then separate by parity and by the rotation about z, and among the p functions m = z is the largest (Hoelder's inequality). Finally P h P* - Pt h Pt* =
+combination, with all rows added. What is left are integrals over R^3; rotate the functions in them, not the lattice, so that kap lies on the z axis (as in 4.13). Parts with different l or m then separate by parity and by the rotation about z, and among the p functions m = z is the largest (Hoelder's inequality). Finally P h P* - Pt h Pt* =
 P h D* + D h P* - D h D*, D = P - Pt. QED
 This needs h >= 0, which holds here; h^{1/2} is the positive root.
 
@@ -412,7 +448,13 @@ block norms bounds the norm. For Tt take G and -G together: both |+-G+k| >= |G| 
 
 **Rounded polynomials.** If Ph is any matrix with |(P - Ph)h^{1/2}| <= om, h >= 0, then |V_nl - Ph h Ph*| <= om(2 P* + om). So coefficients of Pt may be rounded; add the rounding to dl.
 
-**Points outside the wedges.** If k = k' + G0, relabel the rows; each column gets a constant phase, which cancels. So all bounds hold for all k.
+**Images of the wedges.** Do not continue the Taylor polynomial about k0 to the image of a wedge. For k in a wedge and an operation T *define* Vt(kT) = Pi_T Vt(k) Pi_T*, with Pi_T of 4.10.
+By the proof of Lemma 3, V_nl(kT) = Pi_T V_nl(k) Pi_T*. So |V_nl(kT) - Vt(kT)| = |V_nl(k) - Vt(k)| <= e. Where two images meet, either choice will do. The images fill B (4.9), and both claims are
+about k in B only, so nothing more is needed.
+
+**Points outside B**, if you want them. Let k = k' + G0, k' in B. Then P(k)_{G,(a,i)} = e^{iG0.r_a} P(k')_{G+G0,(a,i)}: the rows are relabelled, and the constant phase of each atom cancels in V_nl. The
+approximation has to be carried along: *define* Vt(k)_{GG'} as Vt(k')_{G+G0,G'+G0} with the same phases. Its rows are those with |G+G0| <= K_p, not those with |G| <= K_p. Then e is the same. With
+the fixed sphere |G| <= K_p, or with the Taylor polynomial about k0 taken at k, the bound would be false for large k.
 
 **Size of the far rows in Lemma 7.** |(V+)_QQ| is the largest eigenvalue of h^{1/2}(Gram matrix of all rows - Gram matrix of the rows in P)h^{1/2}; P1 and P1' enclose the first Gram matrix.
 
@@ -424,11 +466,32 @@ With GAP PROVED for beta', e from 4.14, and eps, mu, mbar, q, R, B0, a formed wi
     upper = B0 + 2 mbar q/(1-eps) + (1/2)(a + 2 c_K q)^2 + 2 n tau + 2 n e.
 
 GAP covers w = v, so (H1) holds. Also lambda_4(H_v(k)) <= nu - mu/(1+eps) + e for all k: with GAP this proves a true gap between bands 4 and 5.
-(H2) and (H3) are needed at every k, not only at sample points. The zone means are integrals of functions that are polynomials in (p, v, w) if Vt is polynomial in k.
+
+**The steps of ENERGY**, for k in the three wedges:
+1. v from 2.1. tau >= sum_{0 < |m|^2 <= nq} |w0_G - v_G| + sum_{|m|^2 > nq} |V_G|; the second sum from 4.11.
+2. d, K_p and Vt, with e from 4.14. Choose nu with lambda_4 < nu < beta' - e.
+3. U, F = U*U - 1, Ht U and M = U*Ht U - nu(1+F). Ht U has more rows than U: v reaches to |G| <= K + nq^{1/2} u, and Vt to |G| <= K_p. Every row counts in R. Beyond both radii Ht U is exactly 0.
+4. eps, mu and mbar, valid at every k. Check eps < 1, mu > 0, beta > 0.
+5. X(k), any n x n matrix. U*Ht U is a good choice, and an approximation of it is as valid, if the same X is used everywhere in R.
+6. q, <Tr[(1-F)M]>, R and the density sigma^W, each as the sum of the three wedge means (3.5) times their shares 3/8, 3/8, 1/4.
+7. sigma from sigma^W by the mean over the 48 operations (4.10), with the spin factor 2. a >= |sigma - s|_h. The sum goes over all G != 0 with |G| <= max(2K, nq^{1/2} u); s_G = 0 beyond nq and
+   sigma_G = 0 beyond 2K.
+8. |s|_h^2, c_K, B0, and both ends, rounded outwards.
+
+Why the wedges are enough: on the image under T put U(kT) = Pi_T U(k), Vt(kT) = Pi_T Vt(k) Pi_T* and X(kT) = X(k). The kinetic part and v have the symmetry, so Ht(kT) = Pi_T Ht(k) Pi_T*. So F, M,
+|Ht U - U X|_F and the bounds at kT are those at k. Only the density changes, by the rule of 4.10.
+
+**Polynomials.** k is a polynomial of degree 1 in each of p, v, w (3.5), and so is kap. With Vt of 4.14 the entries of U, F, Ht U and M are then polynomials in (p, v, w). In the variable number i their
+degrees are at most d_i, 2 d_i, d_i + D and 2 d_i + D, where D = max(2, 2d) with d the degree of 4.14. If X is a polynomial too, every integrand of step 6, with the factor 6 p^2 v, is a polynomial of known
+degree. You can compute its integral exactly, or by an integration rule that is exact for this degree, with rounding errors only. With another X or another Vt you have to bound the integration error.
+
+(H2) and (H3) are needed at every k, not only at sample points. One way: write the entries of F and M in products of Chebyshev polynomials. Since |T_i| <= 1, the constant term and the sum of the absolute
+values of the other coefficients enclose an entry on the whole wedge. Splitting the wedge makes this sharper. Values at finitely many points bound a polynomial only together with a proved inequality for its degree.
 
 ## 5. Output
 For GAP: `PROVED` or `UNKNOWN`. Never "false": a failed proof is UNKNOWN. For ENERGY: `PROVED` with both ends, or `UNKNOWN` if GAP or a hypothesis was not proved or
-the ends are not finite. Print
+the ends are not finite. If your ENERGY program does not prove GAP itself, print `PROVED IF GAP` instead of `PROVED`, with both ends and the exact statement of GAP that is assumed: the sha256 of the
+file, beta', and all w in the class (W) of 2.1. Print
 - the sha256 of the file and the inputs as fractions;
 - both ends as exact fractions, and as decimals rounded outwards;
 - GAP: the subdivision used, C2 and Lc with their proofs or enclosures, and the smallest proved slack over the cells;
@@ -437,3 +500,21 @@ the ends are not finite. Print
 - a list of each theorem used, from here or your own, with the place where each hypothesis is checked.
 
 State what you assume of the software: the ball or interval library, the compiler, the decoder of the file.
+
+## 6. Changes
+
+An independent program for GAP was written from the version of this file with sha256
+`b8e35903a7d00ff380f5ecff82024e2b2952ffcad2972d2601ceff5c194b7f44` (commit dbfa7e7), **before** the repairs below. Its author had only that version, and reported the
+points marked (R). We found the others when we read the file again for ENERGY. The model, the inputs and the bounds of the theorems are unchanged.
+
+- 2.1 (R): v is rounded once for each star, with a rule for ties, and carried over the star by its signs. Before, a tie could break the symmetry that 4.10 needs. A rounding
+  of your own must have the same property.
+- 2.3, 5: what to do if ENERGY is written without GAP.
+- 3.1 (R): ranges of nk, nq and r; the three degree triples are independent and may be equal; the length of a text counts characters; which details of the container are fixed.
+- 3.1, 3.5: the coefficients must be finite; a file with too large shifted integers is refused.
+- 4.7 (R): |Bm - AX|^2/a0 is a number times the identity on J. The step in the proof and the use with blocks are added. The reduction to the wedges says where the symmetry
+  of the potential is used.
+- 4.13 (R): the proof rotated the lattice. It now rotates the functions and their integrals. The bound is the same.
+- 4.14 (R): Pt had lost the factor Omega^{-1/2}. The approximation on the images of the wedges and outside B is now defined; relabelling the rows of V_nl alone did not give
+  the bound. The proof of Theorem 2 rotates functions, not the lattice.
+- 4.15: the steps of ENERGY, why the wedges are enough, the degrees of the polynomials, and a way to (H2) and (H3) at every k.

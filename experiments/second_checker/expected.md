@@ -156,7 +156,8 @@ Notes are in `notes/`; "PROOFS argon" is `experiments/gaproute_bands/PROOFS.md`,
 |---|---|
 | 1, 2.1 to 2.3, the model and the claims | `theorems.md`, definition (C); `gaproute_bands/GAP.md` and README; `diamond_gap/README.md`; the statement printed by each join |
 | 1.4, GTH parts and signs | `gap-route-projectors.md` §1; `gap-route-projectors-diamond.md` §1 |
-| 3, file formats | our programs (the only part taken from them) |
+| 2.1, the rounding of v | `potential` in `gaproute_bands/energy.py` and in `diamond_energy/energy.py`; `gaproute_bands/GAP.md` on the class (W) |
+| 3, file formats and ranges | our programs |
 | 4.1 Lemma 1 | `gap-route.md` §1 |
 | 4.2 Lemma 2 | `gap-route.md` §2 |
 | 4.3 Proposition 1, Theorems A and B | `gap-route-general.md` §1; `gap-route.md` §3; PROOFS argon §1 |
@@ -174,19 +175,28 @@ Notes are in `notes/`; "PROOFS argon" is `experiments/gaproute_bands/PROOFS.md`,
 | 4.13 Theorem 1 | `gap-route-projectors.md` §2; `gap-route-projectors-diamond.md` §2 |
 | 4.14 Theorem 2, Lemma 2T, Theorem 2′ | `gap-route-projectors.md` §3; `gap-route-projectors-diamond.md` §3 |
 | 4.14 rounded polynomials | PROOFS argon §3; PROOFS diamond §2 |
-| 4.14 points outside the wedges | `gap-route-projectors-diamond.md` §4 |
+| 4.14 images of the wedges | PROOFS argon §7; PROOFS diamond §1 |
+| 4.14 points outside B | `gap-route-projectors-diamond.md` §4; the definition of the approximation there is written out in SPEC.md only |
 | 4.14 far rows | `gap-route-diamond-symmetry.md` §4 |
-| 4.15 | PROOFS argon §8; PROOFS diamond §3 |
+| 4.15 | PROOFS argon §8; PROOFS diamond §3. The list of steps and the degrees are written for SPEC.md |
 
 Other letters than in the notes: the sign d or δ(T) of the sine column is (−1)^{|Ns|}; σ of the density step is Sig; τ of Lemma 2 in
 `gap-route-projectors.md` is T1 in Lemma 2T; K_2 is a fixed number there (32 for argon, 36 for diamond) and free in SPEC.md.
 
 ## 4. Found while writing: text against code
 
-Neither changes a result. Both are in files that this folder does not edit.
+None changes a result. All are in files that this folder does not edit.
 
 1. PROOFS diamond, line 145, says "In argon, where h is a matrix with a negative eigenvalue". `notes/gap-route-projectors.md`, line 20, says h > 0, and
    `root_of_h` in `gaproute_bands/gap_model.py` proves every pivot positive. Only an off-diagonal element is negative. The sentence is wrong.
 2. `diamond_energy/README.md`, lines 80 and 145, gives the reach of the projector rows as K_p = 36 · 2π/a. `table` in
    `diamond_energy/columns.py` keeps |G| ≤ 36 bohr⁻¹. The 60 375 rows in PROOFS diamond fit 36 bohr⁻¹ (volume count 60 320), not
    36 · 2π/a = 33.56 bohr⁻¹ (about 48 900). The README has the wrong unit.
+3. SPEC.md gives one range for nq, 3 <= nq < 8000, for both claims and both crystals. Our programs differ: the energy half of argon allows nq < 100000, the
+   gap halves nq < 8000. Argon needs nq >= 3 because there is no nonzero vector below. No file is affected.
+4. The proofs of the curvature theorem and of the Taylor theorem in the projector notes speak of rotating the axes. Their bounds use the lattice only through
+   lengths, so they hold. SPEC.md 4.13 and 4.14 say it with the functions rotated.
+
+SPEC.md was repaired after an independent program for GAP had been written from it; its section 6 lists the changes. The version that author had is the file of
+commit dbfa7e7 (sha256 b8e35903...b7f44). The factor Omega^(-1/2) that was missing in 4.14 is present in the notes and in our programs: `norm` in
+`gaproute_bands/taylor.py`, `scale` in `gaproute_bands/gap_model.py`, and the first factor of the columns in `diamond_energy/columns.py`.

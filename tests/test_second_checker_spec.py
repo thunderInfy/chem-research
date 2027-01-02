@@ -2,7 +2,9 @@
 programs, so these tests ask two things. Do the conventions written there, as programmed in float_from_spec.py from the text alone, give the
 numbers that our programs read and build? And does the text keep our results and the names of our programs to itself?"""
 import hashlib
+import io
 import json
+import lzma
 import re
 import sys
 from fractions import Fraction
@@ -67,6 +69,37 @@ def test_the_spec_reads_a_file_as_our_programs_do(case):
     assert abs(mine - v).max() < 1e-13 and abs(v).max() > 0.1
     p = t.cr.columns(t.cr.u * (t.waves + K), t.waves)
     assert abs(p @ t.cr.h @ p.T - nonlocal_part).max() < 1e-12 * abs(nonlocal_part).max()
+
+
+def eps(m):
+    """The sign rule of SPEC.md 3.4."""
+    minus = [i for i in range(3) if m[i] < 0]
+    d = minus if len(minus) % 2 == 0 else [i for i in range(3) if i not in minus]
+    return (-1)**(sum(abs(m[i]) for i in d) // 2)
+
+
+def test_our_rounded_potential_is_one_number_for_each_star(case):
+    """SPEC.md 2.1: the rounding is made once for each star and carried over it with the signs, so v is exactly symmetric."""
+    name, _ = case
+    _, _, _, m, v, _ = ours(name)
+    table = {tuple(map(int, x)): y for x, y in zip(m, v, strict=True)}
+    for x, y in table.items():
+        rep = tuple(sorted(map(abs, x), reverse=True))
+        assert y == table[rep] * (1 if name.startswith("argon") else eps(x))
+        assert y == table[tuple(-i for i in x)]
+
+
+def test_the_files_have_the_container_and_ranges_of_the_spec(case):
+    name, _ = case
+    with np.load(io.BytesIO(lzma.decompress(CASES[name].read_bytes())), allow_pickle=False) as z:
+        f = {k: z[k] for k in z.files}
+        assert all(i.compress_type == 0 for i in z.zip.infolist()) and len(z.files) == len(z.zip.infolist())
+    diamond = name.startswith("diamond")
+    assert set(f) == {"crystal", "nk", "nq", "columns", "s", "shift", "u", "c0", "c1", "c2"} | ({"stars"} if diamond else set())
+    assert f["crystal"].shape == () and f["crystal"].dtype == ("<U7" if diamond else "<U2") and f["crystal"].nbytes == (28 if diamond else 8)
+    assert 1 <= f["nk"] < 100000 and 3 <= f["nq"] < 8000 and 1 <= f["columns"] < 1000
+    for c in (f["c0"], f["c1"], f["c2"]):
+        assert c.dtype == "<f8" and np.isfinite(c).all() and all(1 <= x <= 64 for x in c.shape[:3]) and c.shape[3:] == (4, f["columns"])
 
 
 def test_the_trial_orbitals_are_nearly_orthonormal_and_give_upper_bounds(case):
