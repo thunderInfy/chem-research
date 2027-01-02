@@ -1,6 +1,7 @@
 """experiments/minimiser_gap: the constants of notes/minimiser-from-interval.md, against other ways to compute them, and its inequalities on
 small models in floats."""
 import dataclasses
+import hashlib
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -244,3 +245,56 @@ def test_fixing_the_number_at_each_k_costs_energy_exactly_when_bands_overlap():
             assert difference > 1e-3 if overlap > 0.05 else abs(difference) < 1e-6
             seen.add(overlap > 0.05)
     assert seen == {True, False}
+
+
+def line_integral(level, low, high):
+    """Of level + x over low < x < high."""
+    return level * (high - low) + (high**2 - low**2) / 2
+
+
+def test_the_overlapping_model_of_proposition_7():
+    """In exact fractions; x = k_1 is uniform on [-1/2, 1/2], so means over the zone are integrals over x."""
+    half, mu = Fraction(1, 2), Fraction(-7, 4)
+    levels = Fraction(-2), Fraction(-3, 2)
+    filled = [mu - level for level in levels]                                            # wave j is filled for x below this
+    assert filled == [Fraction(1, 4), Fraction(-1, 4)] and sum(x + half for x in filled) == 1
+    fixed = 2 * line_integral(levels[0], -half, half)
+    energy = 2 * sum(line_integral(level, -half, x) for level, x in zip(levels, filled, strict=True))
+    below = sum(mu * (x + half) - line_integral(level, -half, x) for level, x in zip(levels, filled, strict=True))       # mean of Tr(H-mu)_-
+    assert (fixed, energy, below, 2 * mu - 2 * below) == (-4, Fraction(-33, 8), Fraction(5, 16), Fraction(-33, 8))
+    top, bottom = levels[0] + half, levels[1] - half                                     # M and m
+    assert (top, bottom) == (Fraction(-3, 2), -2) and bottom < mu < top
+    assert levels[1] + half == -1 < 0                                                    # the other levels are kinetic energies, >= 0
+    note = (ROOT / "notes/minimiser-from-interval.md").read_text()
+    for said in ("I_n = −4,     I = −33/8 = L(s,μ)", "μ = −7/4", "M = −3/2 > m = −2", "2(−51/32 − 15/32) = −33/8", "= 5/16", "I_n − I = 1/8 Ry"):
+        assert said in note
+    # Polynomial occupations p(x) and 1 - p(-x): mean trace 1, energy falling towards I from above.
+    def mean_x(degree):
+        """Means of p and of x p(x) for the Bernstein polynomial of the step 1(x < 1/4); of beta densities on [0,1]."""
+        js = [j for j in range(degree + 1) if Fraction(j, degree) < Fraction(3, 4)]
+        mean = Fraction(len(js), degree + 1)
+        return mean, sum(Fraction(j + 1, (degree + 1) * (degree + 2)) for j in js) - mean / 2
+    previous = Fraction(-4)
+    for degree in (6, 10, 50, 250, 1250):
+        p0, p1 = mean_x(degree)
+        now = 2 * (levels[0] * p0 + p1 + levels[1] * (1 - p0) + p1)                      # the mean of x (1 - p(-x)) is that of x p(x)
+        assert energy < now < previous
+        previous = now
+    assert previous - energy < Fraction(1, 500)
+
+
+def test_the_touching_model():
+    """Levels -1 + min(x,0) and -1 + max(x,0), both filled for x < 0, at the level mu = -1."""
+    half = Fraction(1, 2)
+    energy = 2 * (line_integral(Fraction(-1), -half, 0) - half)                          # the second level is -1 on x < 0
+    below = -line_integral(Fraction(0), -half, 0)
+    assert energy == -2 - 2 * below == Fraction(-9, 4)
+    waves = np.array([1, 1]) / 2**0.5
+    assert abs(waves[0] * waves[1]) > 0.49                                               # |(e1+e2)/sqrt 2|^2 has a Fourier coefficient 1/2: not constant
+
+
+def test_the_review_is_the_file_the_note_names():
+    found = hashlib.sha256((FOLDER / "reading.md").read_bytes()).hexdigest()
+    assert found == json.loads((FOLDER / "reading.md.clean.json").read_text())["output_sha256"]
+    for name in ("notes/minimiser-from-interval.md", "experiments/minimiser_gap/README.md"):
+        assert found in (ROOT / name).read_text()
