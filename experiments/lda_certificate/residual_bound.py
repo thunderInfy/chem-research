@@ -2,7 +2,8 @@
 
     uv run experiments/lda_certificate/residual_bound.py propose FRAME P.json [--q 30]
     uv run experiments/lda_certificate/residual_bound.py prove FRAME P.json --record OUT.json [--nu 0] [--kappa-ha K --beta-ha B [--s S]]
-    uv run experiments/lda_certificate/residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S]
+    uv run experiments/lda_certificate/residual_bound.py omega OUT.json --margin MARGIN.json [--s S] [--record OMEGA.json]
+    uv run experiments/lda_certificate/residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S] [--record OMEGA.json]
     uv run experiments/lda_certificate/residual_bound.py time FRAME P.json
 
 `prove` encloses, for the projector P(k) on the span of the frame and its own operator H(k) (note: notes/lda-certificate.md):
@@ -11,9 +12,12 @@
   3. sup over k of ||Q H P||. Not conditional.
 `propose` makes the polynomial p in floats. It is a hint: `prove` takes p as declared and bounds its distance from the density it encloses itself.
 `omega` evaluates (6) again for other kappa, beta, s from the squared row norms in a record of `prove`, in which kappa, beta and s do not occur.
+With --margin it takes them from a record of margin.py, in Ry, if that record is of the same frame and has no condition left open. Both records are
+trusted as they are read.
 Nothing here says that P is, or is near, a ground state.
 
-Units: Rydberg and bohr, as in ../gaproute. The note and cuberoot.py use Hartree. An energy passes between the two in ry() only.
+Units: Rydberg and bohr, as in ../gaproute. The note and cuberoot.py use Hartree. An energy passes between the two in ry() and
+hartree() only.
 
 What is done, for one band, R = H_p U - U L, L = X + nu' a declared symmetric polynomial in the cube coordinates t of a wedge:
   - H_p = |G+k|^2 + v + x0. v has the local potential, the Hartree potential of the trial density s and the waves G != 0 of -(4/3) C_X p, all
@@ -58,8 +62,13 @@ CONDITION = "conditional on condition (1) of notes/lda-certificate.md with kappa
 
 
 def ry(hartree):
-    """An energy, or a root of a mean square of energies, from Hartree to Rydberg. The only place where the units change."""
+    """An energy, or a root of a mean square of energies, from Hartree to Rydberg. Only here and in hartree() the units change."""
     return 2 * hartree
+
+
+def hartree(rydberg):
+    """A fraction from Rydberg to Hartree: for the record of margin.py, which is in Ry."""
+    return rydberg / 2
 
 
 def c_x():
@@ -478,6 +487,22 @@ def omega_bound(part, kappa_ha, beta_ha, s=None):
     return above(best[0] + ball(other)), {"first term": above(best[0]), "second term": other}, best[1]
 
 
+def from_margin(margin, frame_sha):
+    """(kappa, kappa_P, beta) in Hartree from a record of margin.py in Ry, for the frame with this hash."""
+    try:
+        said = {k: margin[k] for k in ("program", "units", "frame_sha256", "conditional_on")}
+        texts = [margin["proved_Ry"][k] for k in ("kappa_lower", "kappa_P_lower", "beta_upper")]
+        need(all(isinstance(x, str) for x in texts), "the margin record: a number is not text")
+        kappa, kappa_p, beta = (Fr(x) for x in texts)
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as e:
+        raise Bad(f"this is no margin record with proved numbers: {e!r}") from e
+    need(said["program"] == "experiments/lda_certificate/margin.py" and said["units"] == "Ry, bohr", "the margin record: program or units")
+    need(isinstance(frame_sha, str) and said["frame_sha256"] == frame_sha, "the margin record and the residual record are of different frames")
+    need(said["conditional_on"] == [], f"the margin record is conditional on {said['conditional_on']}")
+    need(kappa > 0 and kappa_p >= 0 and beta >= 0, "the margin record: (1) needs kappa > 0, kappa_P >= 0, beta >= 0")
+    return hartree(kappa), hartree(kappa_p), hartree(beta)
+
+
 # --- records ------------------------------------------------------------------------------------------------------------------------------------
 
 def programs():
@@ -490,6 +515,28 @@ def omega_record(part, kappa_ha, beta_ha, s=None):
     say = {k: text_up(ball(v)) for k, v in terms.items()}
     return {"condition": CONDITION.format(kappa_ha, beta_ha), "kappa_Ha": str(kappa_ha), "beta_Ha": str(beta_ha), "s": str(s),
             "omega_Ry_at_most": text_up(ball(omega)), "omega2_Ry2_at_most": text_up(ball(omega)**2), "terms_Ry": say, "omega_exact": str(omega)}
+
+
+def omega_of_files(file, margin, numbers, s):
+    """The command omega: omega_record from the record in file, with kappa and beta from the margin record or as given."""
+    def load(path):
+        raw = Path(path).read_bytes()
+        try:
+            return json.loads(raw), {"name": Path(path).name, "sha256": hashlib.sha256(raw).hexdigest()}
+        except ValueError as e:
+            raise Bad(f"{path} cannot be decoded: {e}") from e
+    data, source = load(file)
+    need(isinstance(data, dict) and "for_omega" in data, "this is no record of a run that ended")
+    head = {"program": "experiments/lda_certificate/residual_bound.py omega", "units": "Ry; names that end in _Ha are in Hartree",
+            "frame_sha256": data.get("frame_sha256"), "residual_record": source}
+    more = {}
+    if margin is not None:
+        read, head["margin_record"] = load(margin)
+        kappa, kappa_p, beta = from_margin(read, data.get("frame_sha256"))
+        numbers = kappa, beta
+        more = {"kappa_Ry": str(ry(kappa)), "kappa_P_Ry": str(ry(kappa_p)), "beta_Ry": str(ry(beta)), "nu_Ry": read["proved_Ry"]["nu"],
+                "what": "condition (1) with these numbers is what the margin record says is proved; kappa_P and nu do not enter omega. Nothing about a ground state"}
+    return head | omega_record(data["for_omega"], *numbers, s) | more | {"residual_bound_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
 
 
 def record(x, hashes, nu):
@@ -597,24 +644,30 @@ def main():
     sub.choices["prove"].add_argument("--nu", type=Fr, default=Fr(0), help="Ry")
     sub.choices["prove"].add_argument("--state")
     sub.add_parser("omega").add_argument("file")
+    sub.choices["omega"].add_argument("--margin", help="a record of margin.py: kappa and beta are read from it, in Ry")
+    sub.choices["omega"].add_argument("--record")
     for name in ("prove", "omega"):
         for flag in ("--kappa-ha", "--beta-ha", "--s"):
             sub.choices[name].add_argument(flag, type=Fr)
     args = top.parse_args()
     numbers = getattr(args, "kappa_ha", None), getattr(args, "beta_ha", None)
-    if (numbers[0] is None) != (numbers[1] is None) or (args.do == "omega" and numbers[0] is None):
-        top.error("give --kappa-ha and --beta-ha")
-    for name, used in (("record", ("frame", "p", "state")), ("p", ("frame",))):   # "p" is read by prove and written by propose
+    margin = getattr(args, "margin", None)
+    if (numbers[0] is None) != (numbers[1] is None) or (args.do == "omega" and (numbers[0] is None) == (margin is None)):
+        top.error("give --kappa-ha and --beta-ha" + (", or --margin without them" if args.do == "omega" else ""))
+    for name, used in (("record", ("frame", "p", "state", "file", "margin")), ("p", ("frame",))):   # "p" is read by prove and written by propose
         for other in used:
             if all(getattr(args, x, None) for x in (name, other)) and Path(getattr(args, name)).resolve() == Path(getattr(args, other)).resolve():
                 top.error(f"{name} and {other} are the same file")
-    for name in ("file", "frame") + (("p",) if args.do != "propose" else ()):
-        if hasattr(args, name) and not Path(getattr(args, name)).is_file():
+    for name in ("file", "frame", "margin") + (("p",) if args.do != "propose" else ()):
+        if getattr(args, name, None) is not None and not Path(getattr(args, name)).is_file():
             top.error(f"no such file: {getattr(args, name)}")
     ctx.prec, kept = PREC, False
     try:
         if args.do == "omega":
-            print(json.dumps(omega_record(json.loads(Path(args.file).read_text())["for_omega"], *numbers, args.s), indent=1))
+            text = json.dumps(omega_of_files(args.file, margin, numbers, args.s), indent=1)
+            if args.record:
+                Path(args.record).write_text(text + "\n")
+            print(text)
             return 0
         data, sha = energy.helium.load(args.frame)
         if args.do == "propose":

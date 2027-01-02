@@ -1,0 +1,30 @@
+{
+ "program": "experiments/lda_certificate/residual_bound.py omega",
+ "units": "Ry; names that end in _Ha are in Hartree",
+ "frame_sha256": "6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a",
+ "residual_record": {
+  "name": "residual-he-fcc-exchange-q30.json",
+  "sha256": "e334ff6eb749e63217821b71e768a1e7bc199c172a3865623f53f995b8c8b223"
+ },
+ "margin_record": {
+  "name": "margin-he-fcc-exchange.json",
+  "sha256": "90ae787461784672242bb475f886c9cb5f8f96169eda04287fbdf773b216763b"
+ },
+ "condition": "conditional on condition (1) of notes/lda-certificate.md with kappa = 118763/400000 Ha and beta = 158113/10000 Ha, which this program does not prove",
+ "kappa_Ha": "118763/400000",
+ "beta_Ha": "158113/10000",
+ "s": "4869283/412370112",
+ "omega_Ry_at_most": "0.00014640",
+ "omega2_Ry2_at_most": "2.1432E-8",
+ "terms_Ry": {
+  "first term": "0.00014056",
+  "second term": "0.0000058351"
+ },
+ "omega_exact": "185577410892860309205692423/1267650600228229401496703205376",
+ "kappa_Ry": "118763/200000",
+ "kappa_P_Ry": "148453/1000000",
+ "beta_Ry": "158113/5000",
+ "nu_Ry": "-92271/125000",
+ "what": "condition (1) with these numbers is what the margin record says is proved; kappa_P and nu do not enter omega. Nothing about a ground state",
+ "residual_bound_sha256": "d718cbf77211ea2ada2dbe92a87f90ae21f989e49630239af96958db46376f5c"
+}
