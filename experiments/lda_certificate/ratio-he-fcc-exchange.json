@@ -1,0 +1,47 @@
+{
+ "program": "experiments/lda_certificate/ratio.py",
+ "statement": "M, rho_min and R of (H1) of notes/lda-certificate.md for this trial frame, at every k and every x; nothing about the ground state",
+ "units": "bohr",
+ "frame_sha256": "6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a",
+ "density_sha256": "dfa388b6ac247f3e0f922f7e92032137341f6e438045e3d092a76aaa2503bb16",
+ "p_sha256": "b7a7a86d4a33e6989a4db4d59354686d530541db173448cd34a4b1a6ab52dee0",
+ "proved": true,
+ "conditional_on": [
+  "|F| <= 1/10000"
+ ],
+ "eps_assumed": "1/10000",
+ "bounds": {
+  "M_upper": "10.394",
+  "rho_min_lower": "0.00026825",
+  "R_upper": "1.30681"
+ },
+ "parts": {
+  "p_min_lower": "0.065482",
+  "p_max_upper": "1.30681",
+  "p_between_grid_points": "0.00530",
+  "d_max_upper": "0.00001254",
+  "orbital_between_grid_points": "0.00689",
+  "grid": 128,
+  "worst_small_cube": [
+   63,
+   63,
+   62
+  ]
+ },
+ "float": {
+  "M, grids in k and x": 5.2023,
+  "M with the Bernstein coefficients, grid in x": 5.2063,
+  "rho_min": 0.0003546
+ },
+ "cpu_seconds": 239,
+ "peak_GB": 2.85,
+ "program_sha256": {
+  "ratio.py": "224fb46adbc14d8a48db80ceffe78d72aebc708fa3448f862a1a643d3c90a7c6",
+  "margin.py": "0c7eacb5eef9e06b40b24150cf759bccf0fbfb137616a82ef7fdffb03d187926",
+  "cuberoot.py": "c6be90d6cfec808011d5e4b8bc49bb696df9a43cce7accf39b5c5d4fbdc141dd",
+  "cuberoot_input.py": "950592e1f518de823156fdd88d4c38e42f4b80f8d3b18bde3c19c62dfff38448",
+  "residual_bound.py": "551ddc058be517599b37a53dd01081cdcb372df28529ee2f7b47cd8fa0da4d47",
+  "check.py": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1",
+  "core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
+ }
+}
