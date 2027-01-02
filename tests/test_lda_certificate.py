@@ -1,4 +1,4 @@
-"""The supercell example of notes/lda-certificate.md: its numbers, mutations of each constant, and the bounds
+"""Lemma 2 of notes/lda-certificate.md on random matrices, and its supercell example: the numbers, mutations of each constant, and the bounds
 against the actual integrals of small cases in floats."""
 
 import importlib.util
@@ -63,3 +63,31 @@ def test_bounds_against_integrals():
     gain = c * 2 ** (4 / 3) * np.mean(peak ** (4 / 3) - 4 * peak / 3 + 1 / 3)
     bound = float(ex.gain_cubed_low(waves, spacing)) ** (1 / 3)
     assert 0 < bound < gain
+
+
+def residual_ratio(rng):
+    """Lemma 2 for one random matrix: weighted residual / its bound without the inverse Gram matrix (X = 0)."""
+    size, rank = 7, 2
+    frame = np.linalg.qr(rng.normal(size=(size, size)) + 1j * rng.normal(size=(size, size)))[0]
+    basis, empty = frame[:, :rank], frame[:, rank:]
+    diagonal = np.diag(10 ** rng.uniform(-1, 1, size))
+    positive = rng.normal(size=(size - rank, size - rank)) * rng.choice([0, 0.1, 1])
+    block = empty.conj().T @ diagonal @ empty + positive @ positive.T  # K >= QDQ on the range of Q
+    coupling = rng.normal(size=(size - rank, rank)) + 1j * rng.normal(size=(size - rank, rank))
+    occupied = np.diag(rng.normal(size=rank))
+    h = (empty @ block @ empty.conj().T + basis @ occupied @ basis.conj().T
+         + empty @ coupling @ basis.conj().T + basis @ coupling.conj().T @ empty.conj().T)
+    u = basis @ (np.eye(rank) + 0.2 * rng.normal(size=(rank, rank)))  # not orthonormal
+    eps = np.linalg.norm(u.conj().T @ u - np.eye(rank), 2)
+    if eps >= 0.95:
+        return 0.0
+    r = h @ u - u @ (rng.normal(size=(rank, rank)) if rng.random() < 0.5 else np.linalg.lstsq(u, h @ u, rcond=None)[0])
+    left = np.trace(coupling.conj().T @ np.linalg.solve(block, coupling)).real
+    right = np.trace(r.conj().T @ np.linalg.solve(diagonal, r)).real / (1 - eps)
+    return left / right
+
+
+def test_residual_bound_without_inverse_gram_matrix():
+    rng = np.random.default_rng(420)
+    ratios = [residual_ratio(rng) for _ in range(3000)]
+    assert 0.5 < max(ratios) <= 1 + 1e-9
