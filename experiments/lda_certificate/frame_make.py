@@ -484,19 +484,10 @@ def scan(radius, m, out):
 
 
 def cube_root_input(path, out):
-    """cuberoot_input.frame reads a fixed file and names it in its source line. Both are replaced from here; its arithmetic is not touched."""
+    """The density of this frame file as an input of cuberoot.py."""
     import cuberoot_input
-    original_load, original_write = check.load, cuberoot_input.write
-
-    def write(p, bound, numbers, unit, sup, source, **more):
-        sha, tail = original_load(path)[1], source[source.index("its frame defect"):]
-        original_write(p, bound, numbers, unit, sup,
-                       f"density of U(1-F)U* of experiments/lda_certificate/{Path(path).name} (sha256 {sha}), made with exchange; {tail}", **more)
-    check.load, cuberoot_input.write = lambda _: original_load(path), write
-    try:
-        cuberoot_input.frame(out)
-    finally:
-        check.load, cuberoot_input.write = original_load, original_write
+    data, sha = check.load(path)
+    cuberoot_input.frame(out, given=(data, sha, f"density of U(1-F)U* of experiments/lda_certificate/{Path(path).name} (sha256 {sha}), made with exchange"))
 
 
 def main():

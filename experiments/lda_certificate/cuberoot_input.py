@@ -10,7 +10,8 @@ or decimal number. So is `frame_defect`, only for `frame`: a proved bound of sup
 
 lda: fcc helium, exchange only, from ../lda_modified_gap/study.py, through residual.larger. No error control at all.
 frame: the density of U(1-F)U* for the certificate ../gaproute/certificates/fcc.xz, made WITHOUT exchange. The steps are those of
-density_distance in ../gaproute/check.py, which returns only a norm; the coefficients are needed here.
+density_distance in ../gaproute/check.py, which returns only a norm; the coefficients are needed here. margin.py and frame_make.py call `frame`
+with the contents of another certificate, which they have read.
 """
 import json
 import os
@@ -113,10 +114,16 @@ def coefficients(cr, ops, c, u, g, n, u_norm, bits=46):
     return mean, unit, sup, upper(eta)
 
 
-def frame(path, bits=46):
+def frame(path, bits=46, given=None):
+    """given: (decoded certificate, its digest, the start of the source line). Then no certificate is read here. The digest must be named in the text."""
     import check
     from core import arb, arb_mat, ball, need, upper
-    data, sha = check.load(HERE.parent / "gaproute" / "certificates" / "fcc.xz")
+    if given is None:
+        data, sha = check.load(HERE.parent / "gaproute" / "certificates" / "fcc.xz")
+        made = f"density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 {sha}), made without exchange"
+    else:
+        data, sha, made = given
+        need(f"(sha256 {sha})" in made, "the source line does not name the digest of the certificate")
     cr, nq, stars, g, n, u, _, frames = check.read(data)
     pot = core.potential(cr, nq, stars)
     gr = core.grams(cr, pot, g, n, u)
@@ -133,8 +140,7 @@ def frame(path, bits=46):
     mean, unit, sup, eta = coefficients(cr, [t for t, _ in pot.chi], c, u, g, n, u_norm, bits)
     check.log(f"eta at most {up(eta, 3)}")
     text, exact = frame_defect(eps)
-    write(path, 4 * int(n.max()), mean, unit, sup,
-          f"density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 {sha}), made without exchange; {text}", frame_defect=exact)
+    write(path, 4 * int(n.max()), mean, unit, sup, f"{made}; {text}", frame_defect=exact)
 
 
 def frame_defect(eps):
