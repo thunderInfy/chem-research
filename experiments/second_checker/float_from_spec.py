@@ -9,8 +9,11 @@ the numbers here differ from those in expected.md.
 import argparse
 import io
 import lzma
+import os
 
-import numpy as np
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+import numpy as np  # noqa: E402
 
 CORNER = {"O": (0, 0, 0), "X": (1, 0, 0), "W": (1, 0.5, 0), "K": (0.75, 0.75, 0), "L": (0.5, 0.5, 0.5), "U": (1, 0.25, 0.25)}
 WEDGES = (("OLKW", 3 / 8), ("OLUW", 3 / 8), ("OXUW", 1 / 4))

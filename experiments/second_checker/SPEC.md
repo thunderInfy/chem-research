@@ -107,7 +107,7 @@ serve both ends. The narrower the better; a correct wide interval is better than
 |---|---|
 | argon-a.xz | 0.6 |
 | argon-b.xz | 1.0 |
-| diamond-a.xz | 2.15 |
+| diamond-a.xz | 2.1 |
 | diamond-b.xz | 2.45 |
 | large argon files | 0.642345 |
 | large diamond file | 2.2037 |
