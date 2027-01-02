@@ -553,9 +553,9 @@ def test_the_two_ends_follow_the_formula(run):
 def proved_upper(name):
     """An upper end for the same crystal from another program of ours and a better trial state.
 
-    Both records are results of experiments/gaproute_bands/energy.py. The upper end is conditional on that program and the packages that it
-    uses, on its checked bounds |S - 1| < 1 (H2) and |M| <= mbar, and on the model of SPEC 1. It does not use GAP and has no residual term:
-    see Theorem B in SPEC 4.3. E is a property of the crystal alone, so the trial state of the record may be another one."""
+    The record of argon is a result of experiments/gaproute_bands/energy.py, that of diamond of experiments/diamond_energy/energy.py, each run
+    by the join.py beside it. The upper end is conditional on that program and the packages that it uses, on its checked bounds |S - 1| < 1 (H2)
+    and |M| <= mbar, and on the model of SPEC 1. It does not use GAP and has no residual term: see Theorem B in SPEC 4.3. E is a property of the crystal alone, so the trial state of the record may be another one."""
     path, crystal = {"argon-a": ("gaproute_bands/results/ar-fine-join.json", "ar"), "diamond-a": ("diamond_energy/record.json", "diamond")}[name]
     record = json.loads((ROOT / "experiments" / path).read_text())
     assert record["crystal"] == crystal

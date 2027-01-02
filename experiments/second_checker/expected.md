@@ -1,7 +1,7 @@
 # Our results, for comparison with a second checker
 
 **This file must never be handed to the clean room.** Hand over `SPEC.md`, the files of `cases/` and the large trial files, and nothing else from this
-repository. `make_cases.py`, `float_from_spec.py`, `results/` and `attack_gap.md` stay here too.
+repository. `make_cases.py`, `float_from_spec.py`, `results/`, `attack_gap.md`, `attack_energy.md` and the programs `second_*.py` stay here too.
 
 Labels: *proved* = by our programs, in ball arithmetic; *float* = computed in double precision, proves nothing.
 Energies and levels are in Ry, energies per primitive cell. All of it is for reduced Hartree-Fock without exchange and correlation.
@@ -93,7 +93,7 @@ trial state, and an upper bound of E up to these errors. *Proved* is the record.
 Agreement of the float program with the proved values, as relative differences: for `argon-a` B0 2e-10, q below 1e-14, a 1.5e-11; for `diamond-a` 1e-12 or less for
 B0 and q, and 2e-11 for a. So 9 digits or more everywhere. The record prints a of `argon-a` as 0.94798 ± 3.1e-6 only; the 12 digits above are from its field
 `exact`. The 1.1e-9 Ry in B0 of `argon-a` do not change from 8 to 10 Gauss points. We think they come from the projectors: the record takes their Taylor
-polynomial, whose error costs at most 2ne = 2.5e-6 Ry, and the float program takes them exactly. We did not test this.
+polynomial, whose error costs at most 2ne = 2.5e-6 Ry, and the float program takes them exactly. A test with the second checker (6.3) supports this.
 The float program was written from SPEC.md alone, so the conventions there are complete and right for these numbers. (a is the distance of the densities in the
 Coulomb norm.)
 
@@ -200,10 +200,11 @@ None changes a result. All are in files that this folder does not edit.
 SPEC.md was repaired after an independent program for GAP had been written from it; its section 6 lists the changes. The version that author had is the file of
 commit dbfa7e7 (sha256 b8e35903...b7f44). The factor Omega^(-1/2) that was missing in 4.14 is present in the notes and in our programs: `norm` in
 `gaproute_bands/taylor.py`, `scale` in `gaproute_bands/gap_model.py`, and the first factor of the columns in `diamond_energy/columns.py`.
+The author of the second checker of ENERGY had a later version (sha256 33d7271f...8736). The wording was repaired again after that; no formula changed.
 
-## 5. The second checker
+## 5. The second checker of GAP
 
-`second_gap.py` decides GAP for both crystals. It does not treat ENERGY. The second checker is independent of ours in code, libraries and arithmetic; in the
+`second_gap.py` decides GAP for both crystals. It does not treat ENERGY; section 6 does. The second checker is independent of ours in code, libraries and arithmetic; in the
 mathematics only as far as its author rechecked our proofs.
 
 ### 5.1 Who wrote it and who attacked it
@@ -279,7 +280,7 @@ norms² 253 and 77: the halves still agree with each other, and only the norm te
 
 ### 5.4 Not checked
 
-- ENERGY. It has no second checker.
+- ENERGY. It has its own second checker (section 6).
 - NumPy, OpenBLAS, LAPACK, `g++` and CPython themselves, the machine code, other CPUs, and the effect of fused multiply-add. The program states these assumptions.
 - A real failure of `g++` and a real lack of memory. The attack only simulated the exceptions.
 - The error terms of the three large files. The direct tests use the two small ones.
@@ -287,3 +288,116 @@ norms² 253 and 77: the halves still agree with each other, and only the norm te
 - The parts of SPEC.md that the author says they did not audit: everything for ENERGY, the full numerical recipe of Lemma 7, the full eigenvalue test in 4.13, and
   the bounds of 4.14 that `second_gap.py` does not use. The program has its own replacement for Lemma 7.
 - A mistake in the mathematics of SPEC.md that both we and the author overlooked would not show in any of this.
+
+## 6. The second checker of ENERGY
+
+`second_energy.py` proves the two ends of ENERGY for both crystals, **if GAP is true** for the same file and β′. `second_gap.py` proves GAP for both files of this
+section. The second checker is independent of ours in code, libraries and arithmetic; in the mathematics only as far as its author rechecked our proofs.
+
+### 6.1 Who wrote it and who attacked it
+
+| | model, effort | when (UTC) | what they had |
+|---|---|---|---|
+| author | gpt-6.3-astra, high | 2027-01-02, 03:09 to 03:25 | SPEC.md, `argon-a.xz`, `diamond-a.xz`, NumPy (not used) |
+| attacker | claude-opus-5-6, medium | 2027-01-02, 03:45 to 04:36 | SPEC.md, `second_energy.py`, the four small files, NumPy |
+
+Both worked in a clean room, without this repository and without web search. Both had the SPEC.md with sha256
+33d7271fda9235c831548ef9be033d9b6694a9b8fbf628f9d6680e94b26f8736, which is older than the one here; the repairs since then are of wording only.
+`second_energy.py.clean.json` is the record of the author's session. The attacker's report is `attack_energy.md`. It found no way to get a false `PROVED IF GAP`.
+
+### 6.2 Both programs at the same β′ and ν
+
+Ours: `results/argon-a.json` and `results/diamond-a.json`. Theirs: runs of the unchanged file on 2027-01-02, one thread,
+
+    python3 second_energy.py argon-a.xz 3/5 --nu 2/5
+    python3 second_energy.py diamond-a.xz 21/10 --nu 41/20
+
+| | `argon-a`, ours | `argon-a`, second | `diamond-a`, ours | `diamond-a`, second |
+|---|---|---|---|---|
+| β′, ν | 3/5, 2/5 | 3/5, 2/5 | 21/10, 41/20 | 21/10, 41/20 |
+| verdict | PROVED | PROVED IF GAP | PROVED | PROVED IF GAP |
+| lower end | −63.44685478788289 | −63.203319871488295 | −399.40890339927459 | −320.204725798987875 |
+| upper end | −4.73144447759763 | −4.731264309207610 | 10.91196374789214 | 10.882388595872207 |
+| CPU, s | 217, GAP included; 28 parts read from an earlier run | 51, without GAP | 235, GAP included | 31, without GAP |
+| degree of the projector polynomial | 6 | 5 | 8 | 5 |
+| **B0** | −5.18418766403645 | −5.1841874662522178 | 10.44982207282010 | 10.4498222493771882 |
+| **q** | 0.000179264358786 | 0.0001792643587863861 | 5.16602459799826e-3 | 0.0051660245979982580 |
+| **a** | 0.947976938101 | ≤ 0.947976938086750 | 0.87380841435999835 | ≤ 0.873808414342718 |
+| R | 7.9872958 | 7.9929722791690208 | 10.034205026985 | 10.0637423974130083 |
+| ε ≤ | 0.06971 | 0.066387102550370 | 0.34457 | 0.220103632819534 |
+| μ ≥ | 0.101348 | 0.101499117431174 | 0.03323 | 0.034257915503268 |
+| m̄ | 1.9233 | 1.461019565033144 | 3.28024 | 1.710593251414926 |
+| δ | 0.294742 | 0.295135 | 0.0747153 | 0.078056 |
+| c_K | 2.4922 | 2.492234066026769 | 3.0417 | 3.041699197117755 |
+| residual term, lower end only | 58.260 | 58.016386837896009 | 409.806 | 330.631707266655168 |
+| frame term, each end | 0.00074122 | 0.000561064947189 | 0.0517092 | 0.022661900185351 |
+| density term, upper end only | 0.45018 | 0.450177589704539 | 0.409726 | 0.409725564785124 |
+| 2nτ, each end | 0.0018219 | 0.001821913608176 | 7.0691e-4 | 0.000006507557856 |
+| 2ne, each end | 2.4596e-6 | 0.000362588784704 | 1.4317e-8 | 0.000172373966688 |
+
+**That the intervals overlap is no evidence by itself**: they are 59 and 331 to 410 Ry wide. The agreement of q, a and B0 is evidence. q agrees in all the digits that
+we have, a to 2e-11, and B0 to 2.0e-7 and 1.8e-7 Ry (6.3 has the cause). R need not agree: the programs take different matrices X. ε, μ and m̄ are bounds, and each
+program bounds them in its own way. The smaller ε and m̄ of the second checker are the reason for most of its narrower interval for diamond.
+
+With its default ν (59/100 and 209/100) the second checker gives [−66.034844447555287, −4.731123224403278] for `argon-a` and
+[−372.141439165312272, 10.883337552676523] for `diamond-a`.
+
+For `argon-b.xz` at 3/5 and `diamond-b.xz` at 21/10 it says `UNKNOWN ValueError H3 failed on wedge 0`. Our programs were never run on these two files for ENERGY, so
+there is no comparison. We did not run it on the large files.
+
+### 6.3 Why B0 differs by 2e-7: a test with a modified copy
+
+**This is not the clean-room program.** We changed one line, number 481, in a copy:
+
+    DEG=5   ->   DEG=7
+
+This is the degree of the Taylor polynomial of the projectors. The commands were those of 6.2.
+
+| | `argon-a` | `diamond-a` |
+|---|---|---|
+| B0, exact projectors (float, 1.4) | −5.18418766511 | 10.44982207283 |
+| B0, second checker, degree 5 | −5.1841874662522178 | 10.4498222493771882 |
+| B0, **modified copy**, degree 7 | −5.1841876653516674 | 10.4498220724835857 |
+| e, degree 5 | 0.000045323598088 | 0.000021546745836 |
+| e, **modified copy**, degree 7 | 0.000000108891780 | 0.000000067666620 |
+| lower end, **modified copy** | −63.110931464399528 | −317.530261425308703 |
+| upper end, **modified copy** | −4.731626225776182 | 10.882199256556812 |
+| CPU s, **modified copy** | 114 | 65 |
+
+With degree 7 the distance to the float with exact projectors falls from 2e-7 to 2.4e-10 and 3.5e-10. So the degree is the cause. The differences at degree 5 are far
+below the 2ne that the program allows for it.
+
+The same test supports our explanation in 1.4 of the 1.1e-9 in our own B0 of `argon-a`: it is an error of the same kind, at degree 6. We did not run our own program with another
+degree.
+
+### 6.4 A possible gain for our program
+
+For `diamond-a`, 2nτ is 7.0691e-4 in ours and 6.5076e-6 in theirs, about 109 times smaller. Both bound the sum of the ion potential beyond the last wave of v. We use
+the crude count 2(2N^{1/2} + 1)² of the vectors with |m|² = N; the second checker counts them exactly. We recomputed both values in floats from the two counts. The exact phases of the two atoms would give
+another factor 2 (3.380e-6). Our program is unchanged. On these files the gain is small beside the other terms.
+
+### 6.5 What the attack found, and what the tests add
+
+- F1. The program's own tests never reach `energy`, `density` or the value of the residual that is used. With the residual term deleted, the lower end for `diamond-a` at the
+  default ν is 10.426859, and none of its tests notices. That end is false: our proved upper end for diamond is 9.77916549697901 (section 2). That upper end does
+  not need GAP (Theorem B uses only (H2), |M| ≤ m̄ and (H4)); it is conditional on our program `../diamond_energy/energy.py` and the software it uses.
+  **Closed by `tests/test_second_energy.py`**: it compares q, the trace, R, the density, a and c_K with a separate evaluation, writes both ends again from Theorems A and B, and
+  requires a failure for each deleted term.
+- F2. The centre of the Taylor expansion is written three times: `CENTER`, literals in `geometry`, and `rho2`. A test checks that they agree.
+- F3. Under `python3 -OO` a correct run ends with UNKNOWN, because the docstring is gone. Safe, but the result is lost.
+- F4. An UNKNOWN line can contain text from the input, even `PROVED IF GAP`. So compare the whole line, and look at the exit code.
+- F5. Two blemishes of the output: μ, a lower bound, is printed with the format that rounds up; and with a huge ν, UNKNOWN is added to an unfinished line.
+
+F2 to F5 are known and **not repaired**, because the file is not edited. None makes a false claim look proved to a reader of the whole line.
+
+The direct values of the tests are floats, at some points or by quadrature. They can show that a bound is wrong; they do not prove that it is right. The proofs are in
+the head of `second_energy.py` and in SPEC.md.
+
+### 6.6 Not checked
+
+- GAP, by this program. It is assumed.
+- CPython itself and the decoder of the file, which the program assumes to be right.
+- The three large files.
+- The parts of SPEC.md that the author says they did not check: GAP, 4.4, 4.6 to 4.8, Lemma P1′, 4.13, Theorem 2′, the sharper form of the Taylor estimate, and the options of 4.14 that the program does
+  not use.
+- A mistake in the mathematics of SPEC.md that we, the author and the attacker all overlooked.

@@ -223,7 +223,8 @@ and let D = Y*(beta - A)Y be positive definite. Then exactly n eigenvalues are b
 
 *Proof.* B = beta - A is positive definite on the span of Y, so it has at least n positive eigenvalues; by hypothesis at most n. Call them
 a_1..a_n, L = diag(a_i), and Z the n x n matrix of the components of Y on their eigenvectors. Then 0 < D <= Z*LZ, so Z is invertible, and
-Y*B^2Y >= Z*L^2Z. Hence Tr D^{-1}Y*B^2Y >= Tr (Z*LZ)^{-1} Z*L^2Z = Tr L = n beta - sum lambda_i. And Y*B^2Y = D^2 + Y*A(1-YY*)AY. QED
+(BY)*(BY) >= Z*L^2Z. Hence Tr D^{-1}(BY)*(BY) >= Tr (Z*LZ)^{-1} Z*L^2Z = Tr L = n beta - sum lambda_i. And (BY)*(BY) = D^2 + (AY)*(1-YY*)(AY). QED
+(The columns of Y are only in the domain of A, perhaps not in that of A^2. So Y*A(1-YY*)AY in the statement means (AY)*(1-YY*)(AY).)
 
 ### 4.3 Proposition 1 (both ends)
 Hypotheses, for almost every k in B, with constants beta > 0, 0 <= eps < 1, mu > 0, mbar:
@@ -260,13 +261,14 @@ k, this is at most 2<Tr[(d + d' - Delta) Q]>/(d d'). d = delta(1-eps) is allowed
 *Proof.* In Lemma 2, D = S^{-1/2} Delta S^{-1/2}, so the S^{-1/2} cancel in the trace. For d <= x <= d', (x-d)(d'-x) >= 0 gives 1/x <= (d+d'-x)/(d d'). Delta >= beta S + mu >= beta(1-eps) + mu >= delta(1-eps). QED
 
 ### 4.5 Proposition 3 (another nonlocal part)
-Let Vt(k) be self-adjoint with |V_nl(k) - Vt(k)| <= e for all k. Let Et be the infimum with Vt in place of V_nl, and Ht = H - V_nl + Vt. Then |E - Et| <= 2 n e and
+Let Vt(k) be self-adjoint and measurable in k, with |V_nl(k) - Vt(k)| <= e for all k. Let Et be the infimum with Vt in place of V_nl, and Ht = H - V_nl + Vt. Then |E - Et| <= 2 n e and
 lambda_{n+1}(Ht(k)) >= lambda_{n+1}(H(k)) - e.
 
 *Proof.* |Tr (V_nl - Vt) gamma_k| <= e Tr gamma_k; the spin factor 2 and <Tr gamma_k> = n give 2ne. The second part is Weyl's inequality. QED
 
 So you may use in 4.3 a finite Vt (for instance polynomial in k), with beta = beta' - e - nu, all quantities formed with Ht, and 2ne added on both
 sides. Define Vt in the wedges and on their images by symmetry; its jumps between images do no harm, because nothing in 4.3 needs continuity in k.
+It must be measurable, or the zone means have no meaning. A Vt that is a polynomial in k on each of finitely many wedges and images is.
 
 ### 4.6 Lemma 6' (from vertices to a cell)
 Let the cell be the convex hull of k_1..k_N. Let T be a fixed subspace of codimension at most n, and C2 >= 0, such that for each f in T and D the function
@@ -356,7 +358,8 @@ components of the representative, permuted, which are the |m_i|.
 the two real columns of diamond get the factors 1 and +-1, while h is a multiple of 1 on them. QED
 
 V_G and s_G obey the rule. So lambda_i(kT) = lambda_i(k), and a mean of such a function over B is the sum of the wedge means with their shares. Define the trial
-orbitals on the image of a wedge by U(kT) = Pi_T U(k). If sigma^W is the density made from the three wedges alone (with the shares), the density of the
+orbitals on the image of a wedge by U(kT) = Pi_T U(k), for almost every k: a point on the boundary of an image can belong to several images, and there any
+one choice will do, since these points have measure zero. If sigma^W is the density made from the three wedges alone (with the shares), the density of the
 whole trial state is
 
     sigma_G = (1/48) sum_T chi_T(G) sigma^W_{GT}        (real, and sigma_{GT} = chi_T(G) sigma_G).
@@ -381,7 +384,11 @@ For small N you can count the vectors m exactly.
 
     | Omega^{-1} sum_G conj(f^(G+k)) g^(G+k) - <f,g> | <= Sig N(f) N(g),     Sig = sum_{R != 0} e^{-alpha|R|^2/2} <= 57 t(1+t)/(1-t)^3,   t = e^{-alpha a^2/4}.
 
-*Proof.* By Poisson's formula the left sum is sum_R e^{ik.R} (up to the sign of R) times the integral of conj(f(x)) g(x+R). |x|^2 + |x+R|^2 >= |R|^2/2 and Cauchy-Schwarz bound each R != 0. The
+*Proof.* First the lattice sum: the left sum over G is sum_R e^{-ik.R} times the integral of conj(f(x)) g(x+R). Put f_k(x) = e^{-ik.x} f(x), and let C be the set of points at
+least as near to 0 as to any other R. On C, |x+R| >= |R|/2, so the norm of f_k(.+R) in L^2(C) is at most e^{-alpha|R|^2/4} N(f), which is summable over R. So
+f_per = sum_R f_k(.+R) converges in L^2(C), and in L^1(C), and the integral of e^{-iG.x} f_per over C is f^(G+k). The same holds for g. Parseval on C turns the left sum into the
+integral of conj(f_per) g_per over C. This is a double sum over translates R', R'', absolutely convergent by the same bound. With R'' = R' + R the sum over R' unfolds C to R^3 and leaves, for each R,
+the integral of conj(f_k(x)) g_k(x+R) = e^{-ik.R} conj(f(x)) g(x+R). Now |x|^2 + |x+R|^2 >= |R|^2/2 and Cauchy-Schwarz bound each R != 0. The
 lattice has |R|^2 = j a^2/2, j = 1, 2, ..., with at most (2(2j)^{1/2}+1)^3 <= 57 j^2 vectors for each j. QED
 For projector functions times polynomials N is finite if 2 alpha < 1/r_l^2; for argon alpha = 1/(4 r_1^2) is a possible choice.
 
@@ -390,7 +397,7 @@ For projector functions times polynomials N is finite if 2 alpha < 1/r_l^2; for 
     | Omega^{-1} sum_G e^{iG.(r_a - r_b)} conj(f^(G+k)) g^(G+k) | <= Sig' N(f) N(g),     Sig' <= e^{-3 alpha a^2/32} [4 + 16t/(1-t)^2 + 8t/(1-t)],  t as in P1.
 
 There is no main term here: the whole sum is small.
-*Proof.* As before, with the shifts D = R +- (r_a - r_b) in place of R. They are D = (a/4) j with j odd in all components, and the sum of the components of j is fixed mod 4, so exactly half of
+*Proof.* As before (translates of a moved function are summable in the same way), with the shifts D = R +- (r_a - r_b) in place of R. They are D = (a/4) j with j odd in all components, and the sum of the components of j is fixed mod 4, so exactly half of
 the sign patterns of each (|j1|,|j2|,|j3|) occur. |D|^2 = (8i+3)a^2/16, i >= 0. For i = 0 these are 4 vectors. For i >= 1 write |j1| = 2a1+1, |j2| = 2a2+1: then a1(a1+1)/2 <= i, so a1 <= (2i)^{1/2}, the same
 for a2, and |j3| follows; so there are at most 4((2i)^{1/2}+1)^2 <= 16i + 8 vectors. QED
 
@@ -469,7 +476,8 @@ GAP covers w = v, so (H1) holds. Also lambda_4(H_v(k)) <= nu - mu/(1+eps) + e fo
 
 **The steps of ENERGY**, for k in the three wedges:
 1. v from 2.1. tau >= sum_{0 < |m|^2 <= nq} |w0_G - v_G| + sum_{|m|^2 > nq} |V_G|; the second sum from 4.11.
-2. d, K_p and Vt, with e from 4.14. Choose nu with lambda_4 < nu < beta' - e.
+2. d, K_p and Vt, with e from 4.14. Choose nu < beta' - e; this is a hypothesis (beta > 0). Advice: take nu above lambda_4 as you know it from the trial orbitals, or (H3) will fail.
+   That lambda_4 < nu for the exact operator is not a hypothesis of Theorem A. It uses (H1), (H2) and (H3) for Ht, and (H3) is checked in step 4.
 3. U, F = U*U - 1, Ht U and M = U*Ht U - nu(1+F). Ht U has more rows than U: v reaches to |G| <= K + nq^{1/2} u, and Vt to |G| <= K_p. Every row counts in R. Beyond both radii Ht U is exactly 0.
 4. eps, mu and mbar, valid at every k. Check eps < 1, mu > 0, beta > 0.
 5. X(k), any n x n matrix. U*Ht U is a good choice, and an approximation of it is as valid, if the same X is used everywhere in R.
@@ -478,7 +486,7 @@ GAP covers w = v, so (H1) holds. Also lambda_4(H_v(k)) <= nu - mu/(1+eps) + e fo
    sigma_G = 0 beyond 2K.
 8. |s|_h^2, c_K, B0, and both ends, rounded outwards.
 
-Why the wedges are enough: on the image under T put U(kT) = Pi_T U(k), Vt(kT) = Pi_T Vt(k) Pi_T* and X(kT) = X(k). The kinetic part and v have the symmetry, so Ht(kT) = Pi_T Ht(k) Pi_T*. So F, M,
+Why the wedges are enough: on the image under T put U(kT) = Pi_T U(k), Vt(kT) = Pi_T Vt(k) Pi_T* and X(kT) = X(k), for almost every k (see 4.10). The kinetic part and v have the symmetry, so Ht(kT) = Pi_T Ht(k) Pi_T*. So F, M,
 |Ht U - U X|_F and the bounds at kT are those at k. Only the density changes, by the rule of 4.10.
 
 **Polynomials.** k is a polynomial of degree 1 in each of p, v, w (3.5), and so is kap. With Vt of 4.14 the entries of U, F, Ht U and M are then polynomials in (p, v, w). In the variable number i their
@@ -518,3 +526,12 @@ points marked (R). We found the others when we read the file again for ENERGY. T
 - 4.14 (R): Pt had lost the factor Omega^{-1/2}. The approximation on the images of the wedges and outside B is now defined; relabelling the rows of V_nl alone did not give
   the bound. The proof of Theorem 2 rotates functions, not the lattice.
 - 4.15: the steps of ENERGY, why the wedges are enough, the degrees of the polynomials, and a way to (H2) and (H3) at every k.
+
+A program for ENERGY was written later, from the version with sha256
+`33d7271fda9235c831548ef9be033d9b6694a9b8fbf628f9d6680e94b26f8736`, **before** the repairs of wording below. None of them changes a formula, a bound or a number.
+
+- 4.2: (BY)*(BY) in place of Y*B^2Y, which asks for too much of Y.
+- 4.5: Vt must be measurable in k.
+- 4.10, 4.15: the equalities that define the trial orbitals, Vt and X on the images hold for almost every k.
+- 4.12: the proof of the lattice sum for functions of which only the weighted L^2 norm is known to be finite.
+- 4.15, step 2: lambda_4 < nu is advice for the choice of nu, not a hypothesis.
