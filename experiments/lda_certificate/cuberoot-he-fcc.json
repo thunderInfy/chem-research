@@ -1,0 +1,103 @@
+{
+ "program": "experiments/lda_certificate/cuberoot.py",
+ "statement": "bounds for the declared rho~",
+ "assumptions": [
+  "the input is the declared rho~: nothing here says that it is the density of a crystal, or near one",
+  "rho~ is the density of U(1-F)U*, with sup|F| <= eps and N pairs per cell (only for the lines with eps, and for rho itself)",
+  "the inequalities of section 5 of notes/lda-certificate.md; potential and energy parts other than exchange and the Hartree term are not covered"
+ ],
+ "input": {
+  "sha256": "97a30bc6e82be01a09a35393c67669a3216c3aaee448516cc12b72682556aba8",
+  "source": "self-consistent LDA exchange, fcc helium, 80 Ry, 2x2x2 k-points, floats rounded to 2^-60; declared as the input",
+  "sup_error": 0.0
+ },
+ "q": 24.0,
+ "grid": 128,
+ "waves_of_p": 23505,
+ "proved": {
+  "p_min_lower": 0.06362,
+  "p_max_upper": 1.205,
+  "between_grid_points": 0.003562,
+  "d_max": 1.059e-05,
+  "int_d2": 1.382e-12,
+  "rho_min_lower": 0.0002469,
+  "eta": 0.04111,
+  "weight_t_lower": 0.9992,
+  "int_rho_d2_over_p4": {
+   "weight_w": 2.113e-12,
+   "one_over_p_min": 2.261e-11,
+   "rho_max_over_p_min_4": 1.473e-07
+  },
+  "residual": 1.012e-06,
+  "r2_ry2": 4.097e-12,
+  "operator": 0.004293,
+  "energy": 7.85e-12,
+  "S0": 4.883
+ },
+ "float": {
+  "p_min": 0.06718,
+  "p_max": 1.201,
+  "d_max": 4.267e-06,
+  "int_d2": 1.381e-12,
+  "rho_min": 0.0003033,
+  "rho_max": 1.731,
+  "int_rho_d2_over_p4": 2.027e-12,
+  "residual": 9.913e-07,
+  "r2_ry2": 3.931e-12,
+  "r2_true_root_ry2": 4.368e-13,
+  "operator": 0.001552,
+  "energy": 9.372e-13
+ },
+ "lists_hartree": {
+  "0.001": {
+   "residual": {
+    "p_alone": 1.012e-06,
+    "with_eps": 1.185e-05
+   },
+   "operator": {
+    "p_alone": 0.004293,
+    "with_eps": 0.005006
+   },
+   "energy": {
+    "p_alone": 7.85e-12,
+    "with_eps": 2.372e-06
+   }
+  },
+  "0.0001": {
+   "residual": {
+    "p_alone": 1.012e-06,
+    "with_eps": 1.121e-06
+   },
+   "operator": {
+    "p_alone": 0.004293,
+    "with_eps": 0.0043
+   },
+   "energy": {
+    "p_alone": 7.85e-12,
+    "with_eps": 2.373e-08
+   }
+  },
+  "1e-05": {
+   "residual": {
+    "p_alone": 1.012e-06,
+    "with_eps": 1.014e-06
+   },
+   "operator": {
+    "p_alone": 0.004293,
+    "with_eps": 0.004293
+   },
+   "energy": {
+    "p_alone": 7.85e-12,
+    "with_eps": 2.451e-10
+   }
+  }
+ },
+ "largest_eps": {
+  "whole omega": 0.0038,
+  "1/6 of omega": 0.0015,
+  "1/10 of omega": 0.0011
+ },
+ "units": "bohr, Hartree; r2 in Ry^2",
+ "seconds": 22.1,
+ "peak_GB": 0.55
+}
