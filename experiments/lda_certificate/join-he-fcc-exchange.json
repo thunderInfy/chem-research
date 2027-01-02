@@ -1,0 +1,398 @@
+{
+ "program": "experiments/lda_certificate/join.py",
+ "statement": "Theorems 1, 2 and 3 of notes/lda-certificate.md for this trial frame: LOCAL statements about the states with n(gamma) <= n0 around the trial projector P. Nothing about the ground state: a state outside the ball may have a lower energy",
+ "crystal": "fcc helium, a = 7.4 bohr, fixed local pseudopotential, LDA exchange, no correlation, closed shell",
+ "frame_sha256": "6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a",
+ "density_sha256": "dfa388b6ac247f3e0f922f7e92032137341f6e438045e3d092a76aaa2503bb16",
+ "verdict": {
+  "Theorem 1": "VERIFIED",
+  "Theorem 2": "VERIFIED",
+  "Theorem 3": "VERIFIED"
+ },
+ "trusted": {
+  "what": "the numbers of these records, as read: none is computed again here",
+  "margin": {
+   "name": "margin-he-fcc-exchange.json",
+   "sha256": "83365e1f9ece8498225b2c9f926ee3679b5660a175a9a00b4afce2cce9cac26d"
+  },
+  "residual": {
+   "name": "residual-he-fcc-exchange-q30.json",
+   "sha256": "2b091567225919f08b94a8d5a022fd7426a8d2fd4d6f206b326cebf29798ccf2"
+  },
+  "omega": {
+   "name": "omega-he-fcc-exchange.json",
+   "sha256": "851a4a4db0d01429c3494db7befafed6db49fac99854bf5290fd1f7dc6a83886"
+  },
+  "ratio": {
+   "name": "ratio-he-fcc-exchange.json",
+   "sha256": "4b3328dce923d2fb857c7ea0c2ff802e874da97616ab3c279b35bcb26363ee6a"
+  }
+ },
+ "energy": "electronic energy per primitive cell. NOT in it: the ion-ion energy and the finite G = 0 constant of the local pseudopotential; the G = 0 Hartree coefficient is set to zero",
+ "constants": {
+  "in Hartree": {
+   "kappa": "118763/400000",
+   "kappa_P": "148453/2000000",
+   "beta": "158113/10000",
+   "nu": "-92271/250000",
+   "omega": "185577410892860309205692423/2535301200456458802993406410752",
+   "zeta": "8039789358125841257916366257/1267650600228229401496703205376",
+   "j": "158113/10000"
+  },
+  "M": "5197/500",
+  "rho_min": "1073/4000000",
+  "R": "130681/100000",
+  "eps": "1119/20000000",
+  "Omega": "50653/500",
+  "g_at_least": "1.470648",
+  "S_1/Omega_at_most": "0.0430392",
+  "S_alpha/Omega_at_most": {
+   "3": "0.0136853"
+  }
+ },
+ "small ball": {
+  "n0": "7/5000000",
+  "alpha": "3",
+  "verdict": {
+   "Theorem 1": "VERIFIED",
+   "Theorem 2": "VERIFIED",
+   "Theorem 3": "VERIFIED"
+  },
+  "n1_at_most": "3.1897E-7",
+  "b_Ry_at_least": "0.51842",
+  "E(gamma*)_Ry": [
+   "-2.966485129848",
+   "-2.966485046052"
+  ],
+  "drop_2omega^2/b_Ry_at_most": "8.2680E-8",
+  "|gamma*-P|^2_at_most": "6.3793E-7",
+  "D(rho*-rho,rho*-rho)_Ry_at_most": "1.6536E-7",
+  "gap_g*_Ry_at_least": "0.67521",
+  "theta_at_most": "0.065518",
+  "last_bracket_Ry_at_least": "0.11186",
+  "tests, in Hartree and bohr": [
+   {
+    "theorem": 1,
+    "test": "(H1) rho_min > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.00026824",
+    "slack_at_least": "0.00026824",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H1) |U*U - 1| <= eps < 1, so P has rank N",
+    "left_at_most": "0",
+    "right_at_least": "0.99994",
+    "slack_at_least": "0.99994",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) kappa > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.29690",
+    "slack_at_least": "0.29690",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) kappa_P >= 0",
+    "left_at_most": "0",
+    "right_at_least": "0.074226",
+    "slack_at_least": "0.074226",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) beta >= 0",
+    "left_at_most": "0",
+    "right_at_least": "15.811",
+    "slack_at_least": "15.811",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H3) n0 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.0000013999",
+    "slack_at_least": "0.0000013999",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "E(P): upper end - lower end >= 0",
+    "left_at_most": "0",
+    "right_at_least": "5.5808E-10",
+    "slack_at_least": "5.5808E-10",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) c L n0^(1/3) <= 1",
+    "left_at_most": "0.12697",
+    "right_at_least": "1",
+    "slack_at_least": "0.87303",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) b > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.25921",
+    "slack_at_least": "0.25921",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) 2 omega < n0^(1/2) b",
+    "left_at_most": "0.00014640",
+    "right_at_least": "0.00030670",
+    "slack_at_least": "0.00016030",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "n1 < n0",
+    "left_at_most": "3.1897E-7",
+    "right_at_least": "0.0000013999",
+    "slack_at_least": "0.0000010810",
+    "holds": true
+   },
+   {
+    "theorem": 2,
+    "test": "w <= 1/2",
+    "left_at_most": "0.00044443",
+    "right_at_least": "0.5",
+    "slack_at_least": "0.49955",
+    "holds": true
+   },
+   {
+    "theorem": 2,
+    "test": "(4) g* > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.33760",
+    "slack_at_least": "0.33760",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "theta <= 1/4",
+    "left_at_most": "0.065518",
+    "right_at_least": "0.25",
+    "slack_at_least": "0.18448",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "w' < 1/2",
+    "left_at_most": "0.00089862",
+    "right_at_least": "0.5",
+    "slack_at_least": "0.49910",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "kappa_2 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.12988",
+    "slack_at_least": "0.12988",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "c L_2 (4 n1)^(1/3) <= 1",
+    "left_at_most": "0.28088",
+    "right_at_least": "1",
+    "slack_at_least": "0.71912",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "kappa_2 (1 - c L_2 (4 n1)^(1/3)) + kappa_3 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.055931",
+    "slack_at_least": "0.055931",
+    "holds": true
+   }
+  ]
+ },
+ "large ball": {
+  "n0": "11/500000",
+  "alpha": "3",
+  "verdict": {
+   "Theorem 1": "VERIFIED",
+   "Theorem 2": "VERIFIED",
+   "Theorem 3": "VERIFIED"
+  },
+  "n1_at_most": "5.2270E-7",
+  "b_Ry_at_least": "0.40497",
+  "E(gamma*)_Ry": [
+   "-2.966485153009",
+   "-2.966485046052"
+  ],
+  "drop_2omega^2/b_Ry_at_most": "1.0585E-7",
+  "|gamma*-P|^2_at_most": "0.0000010454",
+  "D(rho*-rho,rho*-rho)_Ry_at_most": "2.1169E-7",
+  "gap_g*_Ry_at_least": "0.65962",
+  "theta_at_most": "0.072981",
+  "last_bracket_Ry_at_least": "0.0045602",
+  "tests, in Hartree and bohr": [
+   {
+    "theorem": 1,
+    "test": "(H1) rho_min > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.00026824",
+    "slack_at_least": "0.00026824",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H1) |U*U - 1| <= eps < 1, so P has rank N",
+    "left_at_most": "0",
+    "right_at_least": "0.99994",
+    "slack_at_least": "0.99994",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) kappa > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.29690",
+    "slack_at_least": "0.29690",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) kappa_P >= 0",
+    "left_at_most": "0",
+    "right_at_least": "0.074226",
+    "slack_at_least": "0.074226",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H2) beta >= 0",
+    "left_at_most": "0",
+    "right_at_least": "15.811",
+    "slack_at_least": "15.811",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(H3) n0 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.000021999",
+    "slack_at_least": "0.000021999",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "E(P): upper end - lower end >= 0",
+    "left_at_most": "0",
+    "right_at_least": "5.5808E-10",
+    "slack_at_least": "5.5808E-10",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) c L n0^(1/3) <= 1",
+    "left_at_most": "0.31801",
+    "right_at_least": "1",
+    "slack_at_least": "0.68199",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) b > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.20248",
+    "slack_at_least": "0.20248",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "(2) 2 omega < n0^(1/2) b",
+    "left_at_most": "0.00014640",
+    "right_at_least": "0.00094975",
+    "slack_at_least": "0.00080336",
+    "holds": true
+   },
+   {
+    "theorem": 1,
+    "test": "n1 < n0",
+    "left_at_most": "5.2270E-7",
+    "right_at_least": "0.000021999",
+    "slack_at_least": "0.000021477",
+    "holds": true
+   },
+   {
+    "theorem": 2,
+    "test": "w <= 1/2",
+    "left_at_most": "0.00055725",
+    "right_at_least": "0.5",
+    "slack_at_least": "0.49944",
+    "holds": true
+   },
+   {
+    "theorem": 2,
+    "test": "(4) g* > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.32981",
+    "slack_at_least": "0.32981",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "theta <= 1/4",
+    "left_at_most": "0.072981",
+    "right_at_least": "0.25",
+    "slack_at_least": "0.17701",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "w' < 1/2",
+    "left_at_most": "0.0011392",
+    "right_at_least": "0.5",
+    "slack_at_least": "0.49886",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "kappa_2 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.10301",
+    "slack_at_least": "0.10301",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "c L_2 (4 n1)^(1/3) <= 1",
+    "left_at_most": "0.41748",
+    "right_at_least": "1",
+    "slack_at_least": "0.58252",
+    "holds": true
+   },
+   {
+    "theorem": 3,
+    "test": "kappa_2 (1 - c L_2 (4 n1)^(1/3)) + kappa_3 > 0",
+    "left_at_most": "0",
+    "right_at_least": "0.0022801",
+    "slack_at_least": "0.0022801",
+    "holds": true
+   }
+  ]
+ },
+ "one minimiser for both": "the minimiser over the large ball has n <= n1(large) <= n0(small), so it is the one in the small ball",
+ "last bracket in Ry with another j": {
+  "2 Ha": "0.14140",
+  "5 Ha": "0.13499"
+ },
+ "program_sha256": {
+  "join.py": "fb0ac4addf66ca24e16ce8aa3c061fb52a7d727c2f000fd2d9c148071a1bece0",
+  "residual_bound.py": "551ddc058be517599b37a53dd01081cdcb372df28529ee2f7b47cd8fa0da4d47",
+  "cuberoot.py": "c6be90d6cfec808011d5e4b8bc49bb696df9a43cce7accf39b5c5d4fbdc141dd",
+  "core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44"
+ }
+}
