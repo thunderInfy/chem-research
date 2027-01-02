@@ -1,7 +1,7 @@
 # Floats for the local theorem with LDA exchange
 
 Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py` and
-`cuberoot.py` (last section).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+`cuberoot.py` (its own section below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
 [`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
 input checks, repaired since. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
@@ -65,3 +65,39 @@ Bound / float, p alone (ε = 0). Limit for r²: 1e-9 Ry².
 - Bounds in the records are text, rounded in the safe direction. Read them with `Fraction` or `Decimal`: as a binary64 number a bound can end up on the
   wrong side. `sup_error` and `frame_defect` are exact. The numbers under `float` are JSON numbers and prove nothing.
 - Min ρ̃ is also a lower bound of ρ, as ρ ≥ ρ̃.
+
+## A trial frame with exchange: `frame_make.py`
+
+`fcc-exchange.xz` (1.0 MB) is a frame for fcc helium with LDA exchange, in the unchanged format of `../gaproute/check.py`. **It is a hint. All numbers of
+this section are floats, except the bounds quoted from `cuberoot.py` and `cuberoot_input.py`; nothing is proved about the crystal.** The theorem of
+`../gaproute/check.py` is about H without exchange, so its interval must not be quoted for this file. The frame has |G| < 31/bohr (51109 waves), 32 columns
+and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8×8 mesh.
+
+| command | what it gives |
+|---|---|
+| `frame_make.py scf 31 8` | self-consistent density, kept in `cache/`; 50 s |
+| `frame_make.py make 31 8 32 7 6 4 OUT.xz` | the frame; 30 s after `scf` |
+| `frame_make.py measure FRAME.xz 37 8 --orders 10 9 8` | the table below, at Gauss points that the fit did not use |
+| `frame_make.py scan 37 4` | waves, columns and degrees, each part alone; 6 min |
+| `frame_make.py input FRAME.xz OUT.json` | input for `cuberoot.py`; 3 min. It redirects the fixed file name inside `cuberoot_input.py` while it runs |
+| `frame_compare.py 40 2` | against `../lda_modified_gap/study.py`: same crystal and potential, energies 7e-9 Ry apart, levels 1e-8 Ry |
+
+| mean over the zone | value | target |
+|---|---|---|
+| ω² (Lemma 2), Ry² | 1.8e-8 (1.73, 1.91, 1.83e-8 with 240, 630, 2160 points) | 1e-7, better 3e-8 |
+| its part inside / outside the 51109 waves | 8.6e-9 / 9.6e-9 | |
+| r² without weight, Ry²; inside / outside | 2.11e-7; 4.8e-9 / 2.07e-7 | |
+| ½∫ρX² of the cube root, Ry² | 6.6e-14 | |
+| ε, largest value found | 3.5e-5 (`cuberoot_input.py` bounds it by 5.6e-5) | 1e-3 |
+| q | 2.2e-10 | 1e-9 |
+| E(P) − self-consistent energy (37/bohr, 8×8×8), Ry | 1.0e-8, 1.6e-9 with 630, 2160 points | |
+| largest density difference on the grid, bohr⁻³ | 2.5e-5 | |
+
+- **Waves and columns dominate, about equally.** Alone (weighted, Ry²): waves 1.9e-8 at 30/bohr, 2.3e-9 at 32; columns 1.7e-8 with 28, 5.4e-9 with 32,
+  9.4e-10 with 36; degrees 7, 6, 4 at most 6e-10. Degrees 6, 5, 4 would do for ω² (7.7e-9) but give q = 3.8e-9. Self-consistency: 6e-15, for free.
+- A second cutoff and mesh: radius 29 gives ω² 7.3e-8; the density of the 4×4×4 mesh 1.9e-8. The self-consistent energy moves by 1.3e-6 Ry from mesh 4
+  to 6, by 8e-10 from 6 to 8, and by 4e-10 from 31 to 37/bohr.
+- `cuberoot.py` at q = 30 (bound / float): p ≥ 0.0655 / 0.0708, ρ̃ ≥ 2.7e-4 / 3.5e-4, r² 2.7e-11 / 6.0e-13 Ry², operator error 0.0048 / 0.0041 Ha,
+  exchange energy error 5.1e-11 / 9.4e-14 Ha. Record: `cuberoot-he-fcc-exchange-q30.json`.
+- The weight of Lemma 2 uses the margin 0.886 Ry of the 80 Ry float run in `results.json`, and a minimum of V + V_H − (8/9)c·p on a grid. Neither is a
+  bound. |G+k|² is replaced by a lower bound over the zone. Record: `frame-he-fcc-exchange.json`. Test: `tests/test_lda_frame.py`.
