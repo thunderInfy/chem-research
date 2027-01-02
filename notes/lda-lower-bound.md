@@ -4,13 +4,18 @@
 
 **Answer.** The sketch we started from becomes a theorem. A projector P that fills the levels below one number ν, for the operator of its own density, is a minimiser if two linear periodic operators keep a sign at every k. The basis is infinite and the energy need not be convex.
 
-| among which states is P a minimiser | hypothesis | fcc helium | fcc argon | diamond |
-|---|---|---|---|---|
-| near P, same period (Theorem 2) | gap left after (8/9)cρ^{1/3} is taken off the empty states | holds, margin +0.86 Ry | holds, +0.30 Ry | **fails, −0.34 Ry** |
-| all states, same period, closed shell (Theorem 3) | the same with a price for kinetic energy, for each number n of excited pairs | holds, +0.08 Ry | fails, −0.31 Ry | not run; Theorem 1 misses by 1.4 Ry |
-| all states, any supercell, collinear spin (Theorem 1) | one linear condition for all n | fails, −0.16 Ry | fails, −0.41 Ry | fails, −1.42 Ry |
+| among which states is P a minimiser | hypothesis | fcc helium | fcc argon | diamond | silicon |
+|---|---|---|---|---|---|
+| near P, same period (Theorem 2) | gap left after (8/9)cρ^{1/3} is taken off the empty states | holds, margin +0.86 Ry | holds, +0.30 Ry | **fails, −0.34 Ry** | **fails, −0.35 Ry** |
+| near P, same period (Theorem 5) | the same with a weight for each band and k; F₀ < 1 needed | holds, F₀ ≤ 0.26 | holds, ≤ 0.39 | **holds, ≤ 0.55** | **holds, ≤ 0.74** |
+| near P, a given larger period (Theorem 5) | the weights work between every two k | holds, F₀ ≤ 0.32 | holds, ≤ 0.42 | holds, ≤ 0.79 | not found, ≤ 1.35 |
+| all states, same period, closed shell (Theorem 3) | the same with a price for kinetic energy, for each number n of excited pairs | holds, +0.08 Ry | fails, −0.31 Ry | not run; Theorem 1 misses by 1.4 Ry | not run; Theorem 1 misses by 0.96 Ry |
+| all states, same period, closed shell (Theorem 7) | layers of the crystal's own levels, with weights | holds at 20 Ry; just fails at 30 Ry for the levels tried | fails for the levels tried | fails | fails |
+| all states, any supercell, collinear spin (Theorem 1) | one linear condition for all n | fails, −0.16 Ry | fails, −0.41 Ry | fails, −1.42 Ry | fails, −0.96 Ry |
 
-All margins are [float]. Those of Theorems 1 and 3 use an imported kinetic constant. With the smaller one proved in section 3, helium fails Theorem 3 too (−0.22 Ry). A failed condition does not say that P is not the minimiser. For diamond the second variation is positive in floats on lattice-periodic changes (section 7), so there the pointwise estimate is too crude.
+All margins are [float]. Those of Theorems 1 and 3 use an imported kinetic constant. With the smaller one proved in section 3, helium fails Theorem 3 too (−0.22 Ry). A failed condition does not say that P is not the minimiser. **The first three rows speak only of states near P, and the neighbourhood is very small (section 15). They give no lower bound of the ground-state energy**, and a gap with all of them satisfied does not make P the global minimiser (section 14). For diamond and silicon we have no global statement.
+
+Most of the idea is not ours. That a gap gives a global minimum without convexity, also in all supercells, is in Lemma 30 of Gontier, Lewin and Nazar (2021) for a small exchange constant (section 10).
 
 ## 1. Model
 
@@ -218,7 +223,9 @@ It is positive if and only if the largest eigenvalue of (−χ₀)𝒦 is below 
 | diamond, 20 Ry | 0.459 | 0.030 |
 | fcc argon, 15 Ry | 0.275 | 0.113 |
 
-So diamond has a wide margin in the second variation **even without the Hartree term**. What fails is the pointwise step: Lemma 2 lets all excitations interfere in phase at every x at once, and it prices them at the lowest empty level. Recovering D alone inside the pointwise argument would not repair this, since ρ_B and δ are different densities.
+So diamond has a wide margin in the second variation **even without the Hartree term**. What fails in Theorem 2 is the pointwise step: Lemma 2 lets all excitations interfere in phase at every x at once, and it prices them at the lowest empty level. Recovering D alone inside the pointwise argument would not repair this, since ρ_B and δ are different densities.
+
+*Added 2 January 2027:* weights for each band and k repair this [float], and the positive second variation is itself enough for a local theorem (Theorems 5 and 6). Points 1 and 2 below are still needed for a proof about diamond; point 3 is settled on paper, without a lower bound of ρ.
 
 What a theorem for diamond would need:
 
@@ -226,7 +233,7 @@ What a theorem for diamond would need:
 2. the same at every wave vector q if larger periods are to be covered;
 3. a cubic remainder controlled by the gap, with ρ bounded below. Our diamond has ρ ≥ 0.0149 [float]; this was not needed above.
 
-This would give a local theorem only. A global one for diamond is not in sight by this route: Theorem 1 misses by 1.4 Ry. We tried this step once, as planned, and stopped.
+This would give a local theorem only. A global one for diamond is not in sight by this route: Theorem 1 misses by 1.4 Ry. Theorem 7 does not help either (section 15).
 
 ## 8. Without (S): residual and another density
 
@@ -267,9 +274,16 @@ We did not run a crystal with correlation. For helium and argon the local margin
 
 ## 10. Literature
 
-We did not find this certificate (a gap condition on a linear periodic operator that implies minimality for a non-convex Kohn–Sham energy, in the infinite basis and at all k). The search was short: eleven queries through one search tool, the last on 1 January 2027, in English, no MathSciNet or zbMATH. Read in part unless stated.
+**Two precedents, and what they already contain.**
 
-- **Liu, Wen, Wang, Ulbrich and Yuan (2014)**, [arXiv 1402.5052](https://arxiv.org/abs/1402.5052): the nearest. In a discretised Kohn–Sham model with exchange they use a scalar inequality of the same kind (the cancellation of ρ^{−2/3}). They prove that a local or global *minimiser* is a solution of the Kohn–Sham equation with the lowest levels filled, if the gap is large enough. That is the other direction: minimiser ⇒ equation, where ours is equation and gap ⇒ minimiser. They call their gap assumption "very stringent". The exact text of their Theorem 2.8 was cut off in the copy we had, so its constants are not compared here. **The pointwise step must be credited to this line of work.**
+- **Gontier, Lewin and Nazar (2021), [arXiv 2002.04963](https://arxiv.org/abs/2002.04963), Lemma 30 and its proof, equations (76) to (79)** [this part read]. Periodic Kohn–Sham model with −Δ, no spin, and Dirac exchange with constant c. If the model at c = 0 has a gap, then there is some c₂ > 0, not given as a number, so that for c < c₂ the minimiser is unique, is the projector on the levels below the gap, and is the same in every supercell. The proof writes the energy of any state relative to P as in our Lemma 1 (their (77)), cancels the part of the exchange remainder that is singular at low density, bounds what is left by min(ρ_Q², ρ_Q^{4/3}), and pays for it with the gap and a Lieb–Thirring inequality (their (78)).
+- So the **main content of our Theorem 1** (gap and aufbau ⇒ global minimum, no convexity, all supercells) **and the plan of its proof are already there**. What ours adds is bookkeeping: explicit constants, a condition on the given crystal in place of "c small enough", no lower bound of ρ, projectors, collinear spin and a class of correlation energies. Theorem 3 follows the same plan and adds a price that depends on n. Theorems 5 and 7 change how the same terms are paid.
+- **Wang and Yang (2026), [arXiv 2612.27284](https://arxiv.org/abs/2612.27284), C41 to C43** [statements read, proofs not]. C42: √ρ is 1-Lipschitz under a change of projector, |√ρ' − √ρ|² ≤ density of the part outside P. That is our Lemma 2 for projectors. C41: the remainder of the linearised exchange *potential* is quadratic in √ρ' − √ρ at every density, with the best constant. C43 joins the two. They use this for a fixed point near a discrete solution and not for an energy inequality. Our Lemma 3 is the counterpart for the energy.
+- Lemma 5 is the method of Rumin (2011), as used by Frank, Hundertmark, Jex and Nam. Weighted Cauchy–Schwarz (a Schur test) is standard.
+
+We did not find these conditions in checkable form, with explicit constants, for a pseudopotential crystal. The search was short: eleven queries through one search tool, the last on 1 January 2027, in English, no MathSciNet or zbMATH. Read in part unless stated.
+
+- **Liu, Wen, Wang, Ulbrich and Yuan (2014)**, [arXiv 1402.5052](https://arxiv.org/abs/1402.5052). In a discretised Kohn–Sham model with exchange they use a scalar inequality of the same kind (the cancellation of ρ^{−2/3}). They prove that a local or global *minimiser* is a solution of the Kohn–Sham equation with the lowest levels filled, if the gap is large enough. That is the other direction: minimiser ⇒ equation, where ours is equation and gap ⇒ minimiser. They call their gap assumption "very stringent". The exact text of their Theorem 2.8 was cut off in the copy we had, so its constants are not compared here. **The pointwise step must be credited to this line of work** and to the two precedents above.
 - Liu, Wang, Wen and Yuan (2013), [arXiv 1302.6022](https://arxiv.org/abs/1302.6022): an energy decrease per SCF step from a large gap (excerpt).
 - Cancès, Chakir and Maday, [arXiv 1003.1612](https://arxiv.org/abs/1003.1612), and Chen et al., [arXiv 1108.1891](https://arxiv.org/abs/1108.1891): a priori error analysis of plane-wave Kohn–Sham LDA. Coercivity of the second variation at a minimiser is *assumed*; section 7 is that condition.
 - Anantharaman and Cancès (2009), Ann. IHP (C) 26, 2425: existence for LDA and GGA-type models.
@@ -283,12 +297,219 @@ We did not find this certificate (a gap condition on a linear periodic operator 
 
 ## 11. Attack
 
-The three weakest points, worst first.
+The weakest points of sections 1 to 9, worst first.
 
 1. **The one positive global result is narrow.** Theorem 3 for helium has a margin of about 0.08 Ry in floats, decreasing with the cutoff so far (0.092 at 20 Ry, 0.078 at 30 Ry), on 64 k-points. ā uses the largest value of P_k(x,x)/ρ(x), which was M = 4.0 at 20 Ry and 6.9 at 30 Ry and is **not converged**. It comes from points where ρ is small and a few k dominate. An error-controlled version may need most of the margin. It also covers only closed-shell states with the period of the lattice; the theorem that covers the rest fails.
 2. **Imported constant.** Theorems 1 and 3 stand on the Lieb–Thirring constant 1.456 and on its validity per cell for periodic operators. We used their statements and did not check their proofs. With a worse constant K the vacuum term c²/(4θK) grows in proportion, and the margin of Theorem 3 shrinks. With the constant proved in Lemma 4, 0.55 of the imported one, helium's margin at 20 Ry goes from +0.092 to −0.222 Ry [float]. Theorem 2 does not use this.
 3. **(S) and two readings.** The proofs were written by one of us in one pass. One of us then read them by hand and missed the points repaired on 2 January 2027. Another model (Codex, gpt-6.3-astra, effort xhigh) attacked the note blind, with only the note and `inequality.py` before it ([report](../experiments/lda_modified_gap/attack.md)). The four energy bounds survived. One claim was false (finitely many n always suffice), and so was the statement that M grows in a supercell. Several hypotheses had been left out. We derived again each step of the report that is used here. Neither reading checked the imported constant or the floats, and the repairs themselves have had no second reader. The random tests check Lemmas 1 to 3 (2,000 finite-dimensional states, mixed, pure, near, aligned with one point, empty and full, with the rank depending on k and one or two spins; largest violation 7·10⁻¹⁴). A separate test checks the number K_weak and its inequality on one finite model. Nothing tests the imported constant, the constant L, the filling argument or the passage to infinite dimension. The places to read hardest are Lemma 2 for general γ, and the constant L.
 
-What may be said: "for LDA exchange there is a sufficient condition for a minimum in terms of linear periodic operators; in floats the local one holds for helium and argon and not for diamond". What may not: that any crystal's LDA energy is bounded from below by us, or that helium's ground state is known to keep its symmetry.
+On sections 12 to 16:
 
-**Next, if this is pursued:** certify the *local* condition for argon or helium with the machinery of Lemmas 6 and 7. The margins are 0.30 and 0.86 Ry against 0.13 Ry for the gap proved in Theorem 11, and only a majorant of ρ^{1/3} is missing. This proves a strict local minimum for a model with exchange. To obtain an energy bound one needs Theorem 3 or 4.
+4. **The local theorem covers very little.** For diamond the explicit n₀ of Theorem 5 is about 3·10⁻⁶ pairs per cell and for silicon 2·10⁻⁸. The condition is the useful part, and the radius is of no practical use.
+5. **Weights are on a k-grid.** F₀ is a number of the discretised crystal. Between the grid points nothing is checked, and silicon's indirect gap on the grid (0.047 Ry) is not the smallest gap.
+6. **Theorem 7 for helium** has even less room than Theorem 3, and its F grew with the cutoff. It is a check by another route and not a stronger result.
+
+What may be said: "for LDA exchange there are sufficient conditions for a minimum in terms of linear periodic operators; in floats the local one holds for helium and argon, and with weights also for diamond and silicon". What may not: that any crystal's LDA energy is bounded from below by us, that a gap alone gives the ground state, or that helium's ground state is known to keep its symmetry.
+
+**Next, if this is pursued:** certify the *local* condition for argon or helium with the machinery of Lemmas 6 and 7. The margins are 0.30 and 0.86 Ry against 0.13 Ry for the gap proved in Theorem 11, and only a majorant of ρ^{1/3} is missing. This proves a strict local minimum for a model with exchange. For diamond the simplest certificate is the weight λ_ik = direct gap, which needs one more majorant, of ρ^{−2/3}ρ_λ. An energy bound needs Theorem 3, 4 or 7, and for diamond and silicon some idea that we do not have.
+
+## 12. Theorem 5: the local condition with weights
+
+Sections 12 to 16 were added on 2 January 2027. They were written by one of us, and nobody else has read the proofs. Theorem 2 prices all excitations at the lowest empty level and lets them interfere in phase everywhere. Both losses can be reduced, because the square that has to be paid is that of one sum over bands and k, and a sum can be estimated with weights.
+
+Let u_ik be the eigenfunctions of H_k on Ran P_k with levels ε_ik, w_ik = X_k u_ik, and
+
+    δ₁ = 4Re⨍X_k(x,x) = 4Re⨍Σ_i w_ik(x)ū_ik(x) = 2ρG,      so that ρ_γ/ρ = 1 − a + 2G + b,   |G| ≤ √((1−a)b).
+
+**Lemma 4 [paper; the polynomial identities also in exact arithmetic, tested].**
+
+1. For s ≥ 1: h(s) ≤ (8/9)G² + b^{4/3}.
+2. For s ≤ 1: h(s) ≤ (8/9)(a + |G|/√(1−a))². If a ≤ ā < 1, then h(s) ≤ μ(8/9)G² + (8/9)(ā+√ā)a with μ = (1+√ā)/(1−ā).
+
+*Proof.* Put f(y) = y^{4/3} − 1 − (4/3)(y−1), so h(s) = f(s²).
+
+(1) f rises for y ≥ 1, so a may be dropped: y = 1+2G+b ≥ 1. Fix b and let φ(G) = (8/9)G² + b^{4/3} − f(1+2G+b). Then φ'' = (16/9)(1 − y^{−2/3}) ≥ 0, so a stationary point is the minimum. φ' = 0 means G = (3/2)(y^{1/3} − 1). With y = z³ and w = z−1 ≥ 0 this is G = (3/2)w and b = w²(w+3), and every b ≥ 0 has such a w. There (8/9)G² = 2w² and f = 2w² + (8/3)w³ + w⁴. So φ ≥ 0 if and only if (w+3)^{4/3}w^{8/3} ≥ (8/3)w³ + w⁴, that is (w+3)⁴ ≥ w(w+8/3)³. The difference is 4w³ + (98/3)w² + (2404/27)w + 81 > 0.
+
+(2) Let q = √(1−a). From b ≥ G²/q² we get s² ≥ (q − |G|/q)² when G < 0, and s ≥ q when G ≥ 0. So 1−s ≤ (1−q) + |G|/q ≤ a + |G|/q. Since h'' ≤ 16/9 on [0,1], h(s) ≤ (8/9)(1−s)². Then (a+x)² ≤ (1+√ā)x² + (1+1/√ā)a², and a² ≤ āa. ∎
+
+**Weights.** Let U_ik(x) > 0 be bounded and measurable and suppose that for all i and almost every k and x
+
+    (a)  Q_k(H_k − ε_ik − U_ik)Q_k ≥ 0,        (b)  (16/9)cρ^{−2/3}⨍Σ_i |u_ik|²/U_ik ≤ F₀.                    (6)
+
+By Cauchy–Schwarz in (i,k), δ₁² ≤ 16(⨍Σ|u|²/U)(⨍ΣU|w|²). So
+
+    (8/9)c∫ρ^{4/3}G² = (2/9)c∫ρ^{−2/3}δ₁² ≤ F₀ · 2⨍Σ_i⟨w_ik,(H_k−ε_ik)w_ik⟩.                            (7)
+
+With U_ik = (8/9)cλ_ikρ^{−2/3}ρ_λ, ρ_λ = 2⨍Σ|u|²/λ, (b) holds with F₀ = 1 for every λ > 0. λ = 1 gives U = (8/9)cρ^{1/3}, the potential of Theorem 2, but measured from the level ε_ik of each band instead of from ν.
+
+**Theorem 5 [paper].** Assume (S), ρ > 0 everywhere, M < ∞, and (7) with some F₀ < 1, for instance from (6). Let g_Q > 0, g_P ≥ 0, β ≥ 0 with Q(H−ν)Q ≥ g_Q, P(ν−H)P ≥ g_P and H − ν ≥ T − β. Let M, R, S be as in Theorem 2, L as there with g_Q in place of κ, ā = Mn and μ as in Lemma 4. Let n₀ < 1/M be such that for all 0 < n ≤ n₀
+
+    cLn^{1/3} ≤ 1 − μF₀     and     (1 − μF₀ − cLn^{1/3})g_Q + (1 − μF₀)g_P > (8/9)cR(ā + √ā).              (8)
+
+Such n₀ > 0 exists. Then E(γ) > E(P) for every Λ-periodic closed-shell γ ≠ P with n = ⨍Tr(P − PγP) ≤ n₀. So P is a **strict local minimiser**. Nothing is said about states further away.
+
+*Proof.* Put E_B = 2⨍Tr(H−ν)B ≥ 2g_Qn and E_A = 2⨍Tr(ν−H)A ≥ 2g_Pn. By Lemma 4 the loss in (1) is at most μ(8/9)c∫ρ^{4/3}G² + c∫ρ_B^{4/3} + (8/9)cR(ā+√ā)·2n. In (7), Σ_i⟨w_i,(H−ε_i)w_i⟩ = Tr(H−ν)XX\* + Tr(ν−H)X\*X. Now XX\* = QγPγQ ≤ QγQ = B because γ² ≤ γ, and in the same way X\*X ≤ A. So the first term is at most μF₀(E_B + E_A). As in Theorem 2, c∫ρ_B^{4/3} ≤ cLn^{1/3}E_B. Then
+
+    E(γ) − E(P) ≥ (1 − μF₀ − cLn^{1/3})E_B + (1 − μF₀)E_A − (8/9)cR(ā+√ā)2n > 0.
+
+For n → 0 the left side of (8) tends to (1−F₀)(g_Q+g_P) > 0 and the right side to 0. If n = 0, γ = P. ∎
+
+*The energy is spent once.* μF₀, cLn^{1/3} and the rest are shares of the same E_B and add up to at most 1.
+
+*Residual version [paper].* Drop (S). Let u_ik be the eigenfunctions of P_kH_kP_k (Ritz functions) and R_k = Q_kH_kP_k. If the left side of (8) minus the right side is ≥ τ' > 0 for all n ≤ n₀, then E(γ) ≥ E(P) − (2/τ')⨍‖R_k‖²_HS for all γ with n ≤ n₀. *Proof.* The linear part has the extra term 4Re⨍Tr R\*X ≥ −4rξ with ξ² = ⨍‖X‖²_HS ≤ n, and 2τ'n − 4rξ ≥ 2τ'ξ² − 4rξ ≥ −2r²/τ'. ∎ This is a bound on the states near P. **It is not a lower bound of the ground-state energy.**
+
+*Larger periods [paper].* In a supercell X has blocks from k to k'. The same proof needs (a) as Q_k'(H_k' − ε_ik − U_ik)Q_k' ≥ 0 for all pairs k, k' (differing by a wave vector of the supercell). With L³ cells in the supercell M does not grow, but n pairs per primitive cell are L³n pairs per supercell, so the radius per primitive cell shrinks like 1/L³.
+
+*Collinear spin [paper].* For each spin use ρ/2 for ρ and 2^{1/3}c for c. The factors cancel in (7), and F₀ is unchanged. L changes by a constant factor. Only the sum of n over the two spins is fixed, which is enough for one ν.
+
+### The same with the Hartree term
+
+The smallest F₀ for which (7) holds is the number "exchange alone" of section 7, because (7) is the second variation without Hartree. Weights are one way to bound it. The Hartree term can be kept as well. Let Λ be a number F₀ in (7), and let Λ_H ≥ 0 satisfy
+
+    (2/9)c∫ρ^{−2/3}δ₁² − ½D(δ₁,δ₁) ≤ Λ_H · 2⨍Σ_i⟨w_i,(H−ε_i)w_i⟩      for all families w_ik ∈ Ran Q_k.        (9)
+
+**Theorem 6 [paper].** Assume (S), ρ > 0, a gap (g_Q > 0), M < ∞ and Λ_H < 1. Then P is a strict local minimiser among Λ-periodic closed-shell states, in the same sense as in Theorem 5.
+
+*Proof.* Λ < ∞: with λ = 1, (7) holds with (8/9)cR/(g_Q+g_P). Write δ = δ₁ + e, e = ρ_B − ρ_A. For 0 < θ < 1, ½D(δ,δ) ≥ ½(1−θ)D(δ₁,δ₁) − (1/(2θ))D(e,e). The quadratic loss minus the first term is at most [(1−θ)Λ_H + (μ−1+θ)Λ](E_B+E_A). The factor is below 1 for small θ and ā. It remains to see that D(e,e) is small against E_B + n. With S' = Σ_{G≠0}|G|^{−4}, |ê(G)| ≤ ‖e‖₁ and Parseval give D(e,e) ≤ 4π(S'/Ω)^{1/2}‖e‖₁‖e‖₂. For ρ_B, ‖ρ_B‖₁ = 2n, and ‖ρ_B‖₂ ≤ (S/Ω)^{1/2}(2+(1+2β)/g_Q)E_B was shown in Theorem 2. For ρ_A ≤ Mnρ, D(ρ_A,ρ_A) ≤ 4π(S'/Ω)^{1/2}·2n·Mn‖ρ‖₂. So D(e,e) ≤ 2D(ρ_B,ρ_B) + 2D(ρ_A,ρ_A) ≤ C n(E_B + n) with explicit C. Hence the bracket of (8) stays positive for small n. ∎
+
+So a gap and a strictly positive second variation are enough, also where ρ is small, and no lower bound of ρ or smallness of c is needed. (9) is a statement on density changes only, so it is the better one to certify if only one period matters. It does not help against spin changes, where the Hartree term vanishes, and at small wave vectors D only helps.
+
+**Mass-dependent forms.** The term cLn^{1/3} is already one: the power ρ_B^{4/3} costs less when few electrons move. We did not find a mass-dependent version that turns Theorem 5 into a global statement for diamond or silicon.
+
+## 13. Theorem 7: a global condition with the layers of the crystal
+
+Theorem 1 pays ρ_B^{4/3} with the kinetic energy of free electrons. The crystal's own levels can be used instead.
+
+Let ν_e, ν_h lie in the closed gap. For a point x and s > 0 let N(s,x) be the density at x of the states of Ran Q with level at most ν_e + s, and N^h(s,x) that of the states of Ran P with level at least ν_h − s, both with the factor 2. Put
+
+    Φ_x(t) = ∫₀^∞ (√t − √N(s,x))₊² ds,      Φ^h_x(t) the same with N^h.
+
+**Lemma 5 [paper, tested].** 2⨍Tr(H−ν_e)B ≥ ∫Φ_x(ρ_B(x))dx and 2⨍Tr(ν_h−H)A ≥ ∫Φ^h_x(ρ_A(x))dx.
+
+*Proof.* Let P_s be the projector on the states counted in N(s,·). ⨍Tr(H−ν_e)B = ∫₀^∞⨍Tr (Q−P_s)B(Q−P_s) ds. In the direct-integral space, √ρ_B(x) = ‖B^{1/2}δ_x‖ ≤ ‖B^{1/2}P_sδ_x‖ + ‖B^{1/2}(Q−P_s)δ_x‖, and the first term is at most √N(s,x) because B ≤ 1. So the density of (Q−P_s)B(Q−P_s) is at least (√ρ_B − √N)₊². Integrate over x and s. The second claim is the same with ν_h − H on Ran P. ∎
+
+This is Rumin's method, which Frank, Hundertmark, Jex and Nam also start from, applied to H itself instead of −Δ.
+
+For k ≥ 8/9 let g_k(t) = sup{f(1+2G+t) − kG² : |G| ≤ √t} and h_k(a) = sup{f(1−a+2G+t) − kG² − g_k(t) : t ≥ 0, |G| ≤ √((1−a)t)}.
+
+**Theorem 7 [paper].** Assume (S). Suppose there are k, shares e, h ∈ [0,1] and potentials U_ik = kcλ_ikρ^{−2/3}ρ_λ with
+
+    (E)  e Φ_x(t) ≥ cρ^{4/3}g_k(t/ρ) for all t ≥ 0,        (H)  h Φ^h_x(t) ≥ cρ^{4/3}h_k(t/ρ) for 0 ≤ t ≤ ρ,
+    (D)  Q_k[(H_k−ε_ik) − e(H_k−ν_e) − h(ν_h−ε_ik) − U_ik]Q_k ≥ 0 for all i, k,
+
+and e(ε₊−ν_e) + h(ν_h−ε₋) ≤ ε₊ − ε₋, where ε₋ is the top of the occupied and ε₊ the bottom of the empty levels. Then E(P) = min E among **all** Λ-periodic closed-shell states.
+
+*Proof.* By definition of g_k, h_k the loss is at most c∫ρ^{4/3}[kG² + g_k(b) + h_k(a)]. By (E), (H) and Lemma 5 the last two terms cost at most e·2⨍Tr(H−ν_e)B + h·2⨍Tr(ν_h−H)A. What is left of the linear part of (1) is, as ⨍Tr A = ⨍Tr B, equal to 2(1−e)⨍Tr(H−ν')B + 2(1−h)⨍Tr(ν''−H)A for all ν', ν'' with (1−e)ν' − (1−h)ν'' = hν_h − eν_e. By the last hypothesis they can be chosen with ν' ≤ ε₊ and ν'' ≥ ε₋. Then both terms are ≥ 0, and B, A may be replaced by XX\* ≤ B, X\*X ≤ A. This gives 2⨍Σ_i⟨w_i,[(H−ε_i) − e(H−ν_e) − h(ν_h−ε_i)]w_i⟩, which by (D) and Cauchy–Schwarz as in (7) is at least kc∫ρ^{4/3}G². ∎
+
+*Bookkeeping.* The shares e and 1−e of Tr(H−ν)B, and h and 1−h of Tr(ν−H)A, are each used once. Using the whole of Tr(ν−H)A in (H) and again in (D) would be wrong. The simpler test Φ_x(t) ≥ ct^{4/3} uses all of Tr(H−ν)B and leaves nothing for G², so passing it proves nothing.
+
+For larger periods N and Φ do not change, but (D) is needed between all pairs k, k'.
+
+## 14. The local condition does not give the global minimum
+
+**Example [paper; the sign in exact rational arithmetic, [`counterexample.py`](../experiments/lda_weighted/counterexample.py)].** Take a cubic cell of side 1, one electron pair, and for P_k the constant function in the frame e^{ikx}. So ρ = 2. Choose V_k so that H_k is diagonal in the plane waves, with level 0 for G = 0, level e = (11/9)c·2^{1/3} + 0.08 Ha for the 38 waves G = 2π(6j, ±8, 0), |j| ≤ 9, and |G+k|²/2 for all others, which is above 4. Up to a constant V_k has finite rank and is bounded, so it is in the class of section 1. P has a gap e, and e − (8/9)c·2^{1/3} > 0. So Theorem 2 applies, and P is a strict local minimiser.
+
+Now fill, at every k, the one function S = D(6x)√2cos(16πy), D(x) = 19^{−1/2}Σ_{|j|≤9}e^{2πijx}. Its density has sharp peaks, and exchange gains more than the promotion costs:
+
+    E(S) − E(P) = 2e + ½D(δ,δ) − c2^{4/3}(∫|D|^{8/3}·∫(1+cos 2πy)^{4/3} − 1) < −0.048 Ha.
+
+So a gap, aufbau and the local conditions (3) or (6) do not make P the global minimiser. This is a made-up model. It does not say that a real crystal has a lower state. The second proof of section 16 found more examples of the same kind.
+
+## 15. Weighted conditions: numbers [float]
+
+Programs, sources and raw output: [`experiments/lda_weighted`](../experiments/lda_weighted/README.md). The density is that of section 6: self-consistent, exchange only, GTH-PADE potentials. Silicon is added. Lowest levels in Ry, with Ha and eV for the main column. The last column encloses the smallest F₀ that any weight can reach in (6): the upper value is reached by weights we have, and the lower one is a dual bound that no weight beats (both for the discretised crystal, k-points of the grid only). F₀ < 1 means that the condition holds.
+
+| crystal, cutoff, m | gap on the grid | λ = 1 | λ = direct gap | F₀ < 1 | best weight, Ry | best weight, Ha / eV | F₀ between |
+|---|---|---|---|---|---|---|---|
+| fcc He, 20 Ry, 4 | 1.062 | +0.872 | +0.896 | **holds** | +0.866 | +0.433 / +11.79 | 0.217 and 0.236 |
+| fcc He, 20 Ry, 6 | 1.060 | +0.872 | +0.896 | **holds** | +0.849 | +0.424 / +11.55 | 0.200 and 0.256 |
+| fcc He, 30 Ry, 4 | 1.114 | +0.916 | +0.938 | **holds** | +0.878 | +0.439 / +11.95 | 0.190 and 0.257 |
+| fcc Ar, 15 Ry, 4 | 0.620 | +0.327 | +0.431 | **holds** | +0.416 | +0.208 / +5.66 | 0.286 and 0.343 |
+| fcc Ar, 15 Ry, 6 | 0.620 | +0.327 | +0.432 | **holds** | +0.401 | +0.200 / +5.46 | 0.280 and 0.369 |
+| fcc Ar, 20 Ry, 4 | 0.595 | +0.303 | +0.411 | **holds** | +0.375 | +0.187 / +5.10 | 0.285 and 0.385 |
+| diamond, 15 Ry, 4 | 0.184 | −0.291 | +0.129 | **holds** | +0.188 | +0.094 / +2.56 | 0.483 and 0.490 |
+| diamond, 15 Ry, 6 | 0.158 | −0.290 | +0.136 | **holds** | +0.183 | +0.091 / +2.49 | 0.467 and 0.504 |
+| diamond, 25 Ry, 4 | 0.297 | −0.271 | +0.137 | **holds** | +0.183 | +0.092 / +2.49 | 0.491 and 0.548 |
+| silicon, 10 Ry, 4 | 0.047 | −0.240 | −0.072 | **holds** | +0.055 | +0.028 / +0.75 | 0.693 and 0.702 |
+| silicon, 10 Ry, 6 | 0.049 | −0.239 | −0.003 | **holds** | +0.052 | +0.026 / +0.71 | 0.676 and 0.721 |
+| silicon, 16 Ry, 4 | 0.039 | −0.242 | −0.145 | **holds** | +0.047 | +0.024 / +0.64 | 0.679 and 0.742 |
+
+In every run a weight exists. λ = 1 is Theorem 2 with each band measured from its own level. That alone does not help diamond enough. The direct gap of each band at each k, λ_ik = min over empty levels minus ε_ik, does, and is a simple candidate for a certificate. For silicon none of the three simple weights works, and the optimised one does. We had expected F₀ > 1 for silicon, so that expectation was wrong.
+
+The best weight here is the one with the smallest F₀, not the one with the largest margin, which is why its margin can be below that of a simple weight (helium, argon). The largest margin over all weights was computed for three runs: between 0.984 and 1.105 Ry for helium (20 Ry), 0.344 and 0.355 Ry for diamond (15 Ry), 0.107 and 0.120 Ry for silicon (10 Ry), all at m = 4. It may exceed the indirect gap, because each band is measured from its own level.
+
+**Radius.** n₀ of Theorem 5 with these weights, in pairs per cell, m = 4: 2.4·10⁻³ for helium (20 Ry), 1.8·10⁻⁴ for argon (15 Ry), 3.3·10⁻⁶ for diamond (15 Ry) and 2.1·10⁻⁸ for silicon (10 Ry).
+
+**Plain conditions, all four crystals.** Margins of Theorems 2 and 1. The rows of section 6 are repeated, with silicon and the finer mesh added.
+
+| crystal, cutoff, m | Theorem 2, Ry | Ha / eV | Theorem 1, best θ, Ry | Ha / eV |
+|---|---|---|---|---|
+| fcc He, 20 Ry, 4 | +0.828 | +0.414 / +11.27 | −0.134 | −0.067 / −1.82 |
+| fcc He, 20 Ry, 6 | +0.827 | +0.413 / +11.25 | −0.136 | −0.068 / −1.85 |
+| fcc He, 30 Ry, 4 | +0.861 | +0.430 / +11.71 | −0.161 | −0.081 / −2.19 |
+| fcc Ar, 15 Ry, 4 | +0.327 | +0.164 / +4.45 | −0.380 | −0.190 / −5.17 |
+| fcc Ar, 15 Ry, 6 | +0.327 | +0.164 / +4.45 | −0.383 | −0.191 / −5.21 |
+| fcc Ar, 20 Ry, 4 | +0.303 | +0.151 / +4.12 | −0.407 | −0.203 / −5.54 |
+| diamond, 15 Ry, 4 | −0.460 | −0.230 / −6.26 | −1.383 | −0.692 / −18.82 |
+| diamond, 15 Ry, 6 | −0.459 | −0.229 / −6.24 | −1.382 | −0.691 / −18.80 |
+| diamond, 25 Ry, 4 | −0.343 | −0.172 / −4.67 | −1.419 | −0.710 / −19.31 |
+| silicon, 10 Ry, 4 | −0.350 | −0.175 / −4.76 | −0.940 | −0.470 / −12.79 |
+| silicon, 10 Ry, 6 | −0.348 | −0.174 / −4.74 | −0.940 | −0.470 / −12.79 |
+| silicon, 16 Ry, 4 | −0.360 | −0.180 / −4.90 | −0.961 | −0.480 / −13.07 |
+
+The finer mesh changes the margins by at most 0.003 Ry. The cutoff matters more.
+
+**Silicon's second variation**, as in section 7 but with m = 4: 0.422 for exchange alone and 0.045 with Hartree at 10 Ry, 0.412 and 0.042 at 16 Ry. So weights give 0.69 at best where the exact value of the same quantity is 0.42: the rest is lost by the Cauchy–Schwarz step.
+
+**Every pair of k-points (larger periods).** Here U_ik = s_ik g(x), with one function g of full symmetry. The result is an upper bound of F₀ only, so for silicon nothing is decided. A value below 1 covers the supercells whose wave vectors lie on the 4×4×4 grid, and no others.
+
+| crystal, cutoff, m | F₀ at most | margin, Ry | margin, Ha / eV |
+|---|---|---|---|
+| fcc He, 20 Ry, 4 | 0.324 | +0.837 | +0.419 / +11.39 |
+| fcc Ar, 15 Ry, 4 | 0.417 | +0.371 | +0.185 / +5.04 |
+| diamond, 15 Ry, 4 | 0.787 | +0.039 | +0.020 / +0.53 |
+| diamond, 25 Ry, 4 | 0.781 | +0.066 | +0.033 / +0.89 |
+| silicon, 10 Ry, 4 | 1.345 | none found | |
+
+**Global conditions with layers (Theorem 7).**
+
+| crystal, cutoff, m | least Φ_x(t)/(ct^{4/3}) | shares e, h | left over, share of the gap | F of (D) between | result |
+|---|---|---|---|---|---|
+| fcc He, 20 Ry, 4 | 1.28 | 0.69, 0.44 | 0.21 | 0.849 and 0.963 | **holds** |
+| fcc He, 20 Ry, 6 | 1.27 | 0.74, 0.44 | 0.23 | 0.887 and 0.954 | **holds** |
+| fcc He, 30 Ry, 4 | 1.20 | 0.69, 0.47 | 0.19 | 1.003 and 1.022 | fails |
+| fcc Ar, 15 Ry, 4 | 1.11 | 0.83, 0.57 | 0.05 | 2.424 and 2.734 | fails |
+| fcc Ar, 15 Ry, 6 | 1.12 | 0.83, 0.57 | 0.05 | 2.465 and 2.732 | fails |
+| fcc Ar, 20 Ry, 4 | 1.03 | 0.88, 0.61 | 0.04 | 3.111 and 3.595 | fails |
+| diamond, 15 Ry, 4 | 0.43 | 0.98, 0.99 | −0.28 | | fails |
+| silicon, 10 Ry, 4 | 0.21 | 1.35, 1.68 at best | none | | fails |
+
+Here (E) and (H) fix the least shares e and h, and (D) is tested with what is left. The scan runs over k and the two levels ν_e, ν_h; the row shows the best pair found. "Fails" means that no weight works for that pair, by a dual bound, or, for diamond and silicon, that (E) and (H) together need more than the gap for every pair.
+
+- **Helium** passes at 20 Ry on both meshes, but with little room. At 30 Ry the best pair of levels just fails (F between 1.003 and 1.022). Neighbouring pairs are not excluded there. F grew with the cutoff, so the pass at 20 Ry is not a converged result. It concerns the same states as Theorem 3 and does not use the imported constant K.
+- **Argon** passes the crude test Φ_x(t) ≥ ct^{4/3}, which proves nothing. The layers then use up all but 5 % of the gap, and (D) fails by a factor of 2.4 or more. The other pairs of the scan looked worse with simple weights. They are not excluded one by one: the dual bound that covers the whole scan is only 0.17.
+- **Diamond and silicon** fail before (D) is reached, for k = 8/9, 1, 1.2, 1.6 and 2. For silicon each of these k needs a share of at least 1.35 in (E) and 1.68 in (H), and both must be at most 1. For diamond both are below 1 from k = 1.2 on, but together they use more than the gap: the last hypothesis of Theorem 7 is missed by at least 0.28 of the gap. The shares fall as k grows, but a larger k does not help: (D) contains the condition (6) with F₀ multiplied by 9k/8, so by the dual bounds above it fails for k > 1.84 (diamond) and k > 1.28 (silicon), whatever the shares are.
+- **Larger periods.** With λ = 1, (D) between all pairs of k-points fails for helium (at best −0.13 Ry) and argon. Other weights were not tried, so for supercells we have no result from Theorem 7.
+- A larger k made (D) worse for helium and argon.
+
+## 16. Projectors, and a second proof
+
+**Nonlocal potentials.** Theorems 1 to 7 use only that H_k is self-adjoint, that V_k is bounded, and that H − ν ≥ T − β. So separable projectors are covered, and a real local potential is not needed. The weights U_ik are multiplication operators, but they enter only through their forms on Ran Q_k.
+
+**Second proof.** The unweighted claim was also proved independently, from the same question and without sight of this note. We checked each step that is used here. Both proofs agree on the identity (1), on the constants 8/9, 1/3 and 1 of Lemma 3, on the use of zone means, and on the order "gap and aufbau ⇒ local only". They differ as follows.
+
+| point | sections 2 to 9 | second proof |
+|---|---|---|
+| kinetic constant K per cell | 2.2350 Ha, imported (Lieb–Thirring with 1.456) | (9/70)(3π²)^{2/3} = 1.2305 Ha, proved by layers |
+| potential | bounded V_k, projectors allowed | real and local, L^{3/2} + L^∞ |
+| local condition | gap after (8/9)cρ^{1/3} on the empty states only | also ⅓cρ^{1/3} on the occupied states |
+| neighbourhood | n = ⨍Tr(P−PγP), or Hilbert–Schmidt distance | mean trace norm |
+| bound of ∫ρ_B^{4/3} | Hoffmann-Ostenhof and Hausdorff–Young | layers of kinetic energy |
+| global condition | exact w(σ) in Theorem 1; n-dependent price in Theorem 3 | Young's inequality; n-dependent kinetic term |
+| supercells, spin, correlation | treated | not treated |
+| counterexamples | none | several |
+| residual constant | (2/τ)r² | 2r²/η, with η in the place of τ |
+
+Nothing in one contradicts the other. Where the hypotheses differ, ours of Theorem 2 is the weaker one, because for small n the price on the occupied states tends to 0. The second proof also found a fault in the sketch that we had both started from: the inequality for the traces was written at each k, and is true only in the zone mean. Lemma 1 has it right.
+
+**What was read of the imported theorems.** Frank, Gontier and Lewin, Theorem 1.1: for a periodic V the trace per unit volume of the negative part of −Δ+V to the power γ is at most L_{γ,d} times the mean of V₋^{γ+d/2}, with the best constant of the whole space. The trace per unit volume is the mean over the full zone. Frank, Hundertmark, Jex and Nam, Theorem 1: L_{1,d} ≤ 1.456 times the semiclassical constant, and the dual kinetic form for 0 ≤ γ ≤ 1, so K_d ≥ 1.456^{−2/d} times the semiclassical constant. Both are without spin and for −Δ. The factor ½ and two spins give K above. We read the statements, not the full proofs.
