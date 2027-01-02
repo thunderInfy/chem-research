@@ -248,7 +248,7 @@ the remark that the run did not end, so a run that is interrupted leaves that re
   `gap_floats.py`, `gap_lemma7.py` and `gap_model.py` of `../gaproute_bands/`, and `../gaproute_projectors/bounds.py`.
 
 It found no error in the argument or in the interval. It found sentences that were wrong or said too much, and three errors that no test would have seen. We checked each finding ourselves, and all of them are right. The
-interval, the record and the programs named in it are unchanged; what changed is text and one test file.
+interval, the record and the programs named in it are unchanged; what changed is text, three new tests and the names of some old ones.
 
 | finding | answer |
 |---|---|
@@ -275,7 +275,7 @@ there, which holds for the last write only.
 
 ## Tests, and errors made on purpose
 
-`tests/test_diamond_energy.py` (44 tests) and `tests/test_diamond_energy_join.py` (36 tests) take about 30 s and 19 s of CPU time and can run side by side. The small case has 51 waves. `direct.py`
+`tests/test_diamond_energy.py` (44 tests) and `tests/test_diamond_energy_join.py` (36 tests) take about 30 s and 21 s of CPU time and can run side by side. The small case has 51 waves. `direct.py`
 computes its energy, R, q and density from complex exponentials at the two atoms and dense matrices. Its functions import only numpy and the standard library; its `main` takes the small trial from `make_trial.py` and compares
 with `energy.py`. The program is compared with it at points of each wedge. At the images and with two other origins `direct.py` is compared with itself: one point in each wedge, all 48 operations on the first wedge and every
 seventh on the two others.
