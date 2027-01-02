@@ -1,0 +1,18 @@
+Number: 450
+
+| [Ground state of H2 at one distance](#ground-state-of-h2-at-one-distance) | interval | `chemcert.twoel.h2_check` |
+
+### Ground state of H2 at one distance
+
+- **Names in the code:** `h2-1`, `h2-2`
+- **Meaning:** For two electrons and two fixed protons at the rational distance R of the certificate, without relativity, the lowest energy lies in the interval given. The repulsion 1/R of the protons is included.
+- **Answer:** an interval, with PROVEN or UNKNOWN. A certificate that is not of the right form is REFUSED. For R = 7/5 bohr the interval we quote, −1.174517191 to −1.174475425 hartree, comes from `h2-depth-R1.4.json`, in the format h2-2 with s = 1. An earlier certificate in h2-1, `h2-R1.4.json`, gives a wider one. In h2-2 the repulsion may be s/r12 with 0 < s ≤ 1; for s < 1 the answer is a lower bound only. We have fifteen certificates in h2-2, four of them with s < 1, for [the well depth](#well-depth-of-h2).
+- **What it does not say:** The interval holds at one distance only. So it gives no dissociation energy and no reaction energy, and it does not say at which distance the energy is lowest. For s < 1 the energy of the vector is no upper bound. It is not a bound for the molecule in nature.
+- **Program:** `src/chemcert/twoel/h2_check.py`; [how to run it](../experiments/twoel/README.md)
+- **Our files:** `src/chemcert/__init__.py`, `src/chemcert/twoel/h2_check.py`, `src/chemcert/twoel/h2plus_check.py`, `src/chemcert/source.py`
+- **Search, not trusted:** `experiments/twoel/h2_find.py`, `experiments/twoel/h2_vectors.py`, `experiments/twoel/h2plus_find.py`, `experiments/h2_depth/find.py`
+- **Outside packages:** `python-flint`
+- **Proof:** [h2-exact.md, in the order of the code](h2-exact.md). It uses the proof of Neumann's series in [h2-integrals.md](h2-integrals.md#2-reduction-to-one-dimensional-integrals), the weighted bound in [two-electron-scoping.md](two-electron-scoping.md) (section 2) and the H2+ bounds in [h2plus-exact.md](h2plus-exact.md). For s < 1: P5 in [h2-well-depth.md](h2-well-depth.md#1-proofs).
+- **Read by:** for the certificate that we quote (138 functions), us, and its numbers were computed again by a language model (gpt-6.3-astra, high effort, 30 December 2026) in a clean room, with its own programs and without our values: norm, energy, residual, the two constants from H2+ and the bound ([comparison](../experiments/h2_vectors_blind/README.md)). It was given the formula for the lower bound, and did not see the program or the proof. For the earlier certificate in h2-1 (78 functions), us and a language model that saw only the files it was given: the checker, the certificate and the notes. It found the interval justified. It redid the calculation with the 78 terms, with its own radial integration, and obtained both printed endpoints; the angular identity (Neumann's series) it shares with us. It could not run `h2_check.py`, because python-flint was missing there. So it did not check FLINT, the widths of the balls or the tests. We did not rerun its numbers. It did not see the format h2-2. A later reader did, for [the well depth](#well-depth-of-h2): it recomputed the bounds of two certificates in h2-2, one with s = 1 and one with s < 1.
+- **Assumptions:** the lines "Assumptions:", printed when the answer is PROVEN: two protons as fixed points, Coulomb forces, no relativity, no radiation; the proofs and the programs, python-flint included, are correct.
+- **Not printed:** the textbook theorems that the proof uses (self-adjointness, min-max, positivity of the ground state, the spectral theorem; [section 8](h2-exact.md#8-what-is-trusted)).

@@ -4,7 +4,10 @@ What is compared:
   - the names of the claims, taken from the constants and comparisons of each checker (`constants` in `TRACER`);
   - the list of checkers, found by `looks_like_a_checker` in src/chemcert and experiments/;
   - the files of ours that each checker runs, recorded in a fresh process while it is loaded (`TRACER`), and the outside packages;
-  - every link in claims.md and in README.md, with its section anchor.
+  - every link in claims.md and in README.md, with its section anchor;
+  - the page with its parts under notes/claims/, from which tools/claims_page.py makes it, byte for byte.
+
+To add or change a claim, edit the parts and not the page: the head of tools/claims_page.py says how.
 
 What is not compared, because no program can: whether the sentences are true, whether a file called "not trusted" really cannot make a
 false claim pass, and who read a proof.
@@ -20,8 +23,11 @@ a claim whose name is neither in a constant called ...CLAIM, ...CLAIMS, MODELS, 
 written there as `folder / "file.py"`, a load inside a lambda, and a file that is started as another program."""
 import ast
 import functools
+import importlib.util
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -377,3 +383,201 @@ def test_links_and_anchors_exist(path):
 def test_anchors_follow_the_rule_of_github():
     text = "# A `b`: c, d!\n```\n# not a heading\n```\n## 2.1 G → 0 rest\n## A b c d\n## [x y](z.md) (w)\n"
     assert anchors(text) == {"a-b-c-d", "21-g--0-rest", "a-b-c-d-1", "x-y-w"}
+
+
+# --- the page and its parts ---
+
+spec = importlib.util.spec_from_file_location("claims_page", ROOT / "tools" / "claims_page.py")
+claims_page = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(claims_page)
+
+
+def test_the_page_is_equal_to_its_parts():
+    page = CLAIMS.read_bytes()
+    assert not (wrong := claims_page.difference(claims_page.PARTS, page.decode())), wrong
+    assert claims_page.assemble(claims_page.PARTS, page.decode()).encode() == page
+
+
+@pytest.fixture
+def copy(tmp_path):
+    """A copy of the page, its parts and the program, to be changed."""
+    (tmp_path / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "claims_page.py", tmp_path / "tools")
+    shutil.copytree(ROOT / "notes" / "claims", tmp_path / "notes" / "claims")
+    shutil.copy(CLAIMS, tmp_path / "notes")
+    shutil.copy(ROOT / ".gitattributes", tmp_path)
+    return tmp_path
+
+
+def run_page(copy, *arguments):
+    run = subprocess.run([sys.executable, "-I", "tools/claims_page.py", *arguments], cwd=copy, capture_output=True, text=True)
+    return run.returncode, run.stdout + run.stderr
+
+
+def add_claim(copy, name, number=355, shared="", last=""):
+    """A made-up claim, as an author would add it: three new files."""
+    title, parts = f"Made-up claim {name}", copy / "notes" / "claims"
+    (parts / "claims" / f"{name}.md").write_text(
+        f"Number: {number}\n\n| [{title}](#made-up-claim-{name}) | interval | `{name}/check.py` |\n\n### {title}\n\n{shared}"
+        f"- **Names in the code:** none; the program is the kind.\n- **Meaning:** That of {name}.\n- **Answer:** an interval, or UNKNOWN.\n"
+        f"- **Program:** `experiments/{name}/check.py`\n- **Outside packages:** `python-flint`\n"
+        f"- **Not printed:** {last or f'the lemma of {name}.'}\n")
+    (parts / "exit-codes" / f"{name}.md").write_text(f"Number: {number}\n\n| `{name}/check.py` | proven | UNKNOWN | wrong usage | |\n")
+    (parts / "not-checkers" / f"{name}.md").write_text(f"Number: {number}\n\n- `experiments/{name}/compare.py`: prints floats of {name}.\n")
+
+
+CLAIM, EXIT, OTHER = "claims/ignition-delay-boxes.md", "exit-codes/band1.md", "not-checkers/chemcert-balance.md"
+
+
+@pytest.mark.parametrize("name, change, message", [
+    (CLAIM, lambda t: t.partition("\n\n")[2], "no number. Write"),
+    (EXIT, lambda t: t.partition("\n\n")[2], "no number. Write"),
+    (CLAIM, lambda t: re.sub("Number: .*", "Number: ten", t), '"Number: ten" has no number that we can read'),
+    (OTHER, lambda t: re.sub("Number: .*", "Number: 1.5", t), '"Number: 1.5" has no number that we can read'),
+    (CLAIM, lambda t: re.sub(r"\| \[.*\n\n", "", t), "no index row. Write"),
+    (CLAIM, lambda t: t.partition("### ")[0], "needs one block. Write"),
+    (CLAIM, lambda t: t + "\n### Another title\n", "needs one block. Write"),
+    (EXIT, lambda t: t + "| `x.py` | | | | |\n", "has to be one line that begins like"),
+    (OTHER, lambda t: t.replace("- `", "`"), "has to be one line that begins like")])
+def test_a_wrong_part_is_named(copy, name, change, message):
+    path = copy / "notes" / "claims" / name
+    path.write_text(change(path.read_text()))
+    for arguments in ([], ["--check"]):
+        code, said = run_page(copy, *arguments)
+        assert code == 1 and said.startswith(f"notes/claims/{name}: {message}"), said
+    assert (copy / "notes" / "claims.md").read_bytes() == CLAIMS.read_bytes()
+
+
+@pytest.mark.parametrize("folder, old, new, what", [
+    ("claims", "### Made-up claim b", "### Made-up claim a", "### Made-up claim a"),
+    ("claims", "| [Made-up claim b](#made-up-claim-b)", "| [Made-up claim a](#made-up-claim-a)", "| [Made-up claim a](#made-up-claim-a) |"),
+    ("exit-codes", "`b/check.py`", "`a/check.py`", "| `a/check.py` |"),
+    ("not-checkers", "b/compare.py", "a/compare.py", "- `experiments/a/compare.py`")])
+def test_what_stands_twice_is_named(copy, folder, old, new, what):
+    add_claim(copy, "a")
+    add_claim(copy, "b")
+    path = copy / "notes" / "claims" / folder / "b.md"
+    path.write_text(path.read_text().replace(old, new))
+    code, said = run_page(copy, "--check")
+    assert code == 1 and said.startswith(f'notes/claims/{folder}/b.md: "{what}" stands in {folder}/a.md too'), said
+
+
+def test_a_file_that_would_not_be_in_the_page_is_named(copy):
+    folder = copy / "notes" / "claims"
+    for name in ("new.md", "claims/new.txt", "claim/new.md"):
+        (folder / name).parent.mkdir(exist_ok=True)
+        (folder / name).write_text("Number: 10\n")
+        code, said = run_page(copy, "--check")
+        assert code == 1 and said.startswith(f"notes/claims/{name}: would not be in the page"), said
+        (folder / name).unlink()
+    (folder / "4-not-checkers.md").unlink()
+    code, said = run_page(copy, "--check")
+    assert code == 1 and said.startswith("notes/claims/4-not-checkers.md: this file is missing"), said
+
+
+def test_a_page_that_differs_is_noticed_and_written_again(copy):
+    page = copy / "notes" / "claims.md"
+    good = page.read_bytes()
+    row = next(line for line in good.splitlines() if line.startswith(b"| `band1`"))
+    for bad, message in [
+            (good.replace(row + b"\n", b""), f"{EXIT}: is not in the page"),
+            (good + b"One more line.\n", f"line {good.count(b'\n') + 1} of the page is in no part: One more line."),
+            (good.replace(row, row + b"\n" + row), "in another order or number: | `band1`"),
+            (good[:-1], "is not in the page"), (good.replace(b"\n", b"\r\n"), "is in no part")]:
+        assert bad != good
+        page.write_bytes(bad)
+        code, said = run_page(copy, "--check")
+        assert code == 1 and message in said and said.endswith("and run tools/claims_page.py\n"), said
+        assert page.read_bytes() == bad
+        assert run_page(copy) == (0, "")
+        assert page.read_bytes() == good
+    assert run_page(copy, "--check")[0] == 0
+    assert run_page(copy, "--chekc")[0] == 2
+
+
+def test_parts_stand_in_the_order_of_their_numbers_and_equal_numbers_in_that_of_the_page(copy):
+    add_claim(copy, "m")
+    run_page(copy)
+    add_claim(copy, "b")
+    add_claim(copy, "z", number=354)
+    add_claim(copy, "a", number=100000)
+    run_page(copy)
+    text = (copy / "notes" / "claims.md").read_text()
+    for start in ("### Made-up claim ", r"\| \[Made-up claim ", r"\| `(?=./check)", r"- `experiments/(?=./compare)"):
+        assert re.findall(rf"^{start}(\w)", text, re.M) == ["z", "m", "b", "a"]        # m was in the page before b
+    assert run_page(copy, "--check")[0] == 0
+
+
+# --- two branches, with git ---
+
+def git(copy, *arguments, good=True):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env |= {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_EDITOR": "true"}
+    run = subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@localhost", *arguments], cwd=copy, capture_output=True, text=True, env=env)
+    assert not good or run.returncode == 0, run.stdout + run.stderr
+    return run
+
+
+def rebase(copy, one, two):
+    """Two branches from one commit, each with a change of the parts and the page that follows from it. The second is put on the first."""
+    git(copy, "init", "-q", "-b", "main")
+    git(copy, "add", "-A")
+    git(copy, "commit", "-q", "-m", "base")
+    for name, change in (("one", one), ("two", two)):
+        git(copy, "checkout", "-q", "-b", name, "main")
+        change()
+        assert run_page(copy) == (0, "")
+        git(copy, "add", "-A")
+        git(copy, "commit", "-q", "-m", name)
+    return git(copy, "rebase", "one", good=False)
+
+
+def test_two_branches_that_each_add_a_claim_need_no_hand(copy):
+    run = rebase(copy, lambda: add_claim(copy, "b"), lambda: add_claim(copy, "a"))
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run_page(copy, "--check") == (0, "notes/claims.md is equal to its parts\n")
+    page = copy / "notes" / "claims.md"
+    merged = page.read_bytes()
+    assert re.findall(rb"^### Made-up claim (\w)", merged, re.M) == [b"b", b"a"]
+    assert run_page(copy) == (0, "") and page.read_bytes() == merged
+
+
+@pytest.mark.parametrize("two", [{"shared": "Read by a model of another family.\n\n"}, {"last": "nothing."}, {"number": 354}], ids=["lines", "last line", "number"])
+def test_a_page_that_git_mixed_up_is_noticed_and_written_again(copy, two):
+    """The known cases in which union gives a wrong page without a conflict, see the head of tools/claims_page.py."""
+    one = {k: v for k, v in two.items() if k != "number"}
+    assert rebase(copy, lambda: add_claim(copy, "b", **one), lambda: add_claim(copy, "a", **two)).returncode == 0
+    code, said = run_page(copy, "--check")
+    assert code == 1 and said.endswith("and run tools/claims_page.py\n"), said
+    assert run_page(copy) == (0, "")
+    assert run_page(copy, "--check")[0] == 0
+
+
+def change_row(copy, name, word):
+    path = copy / "notes" / "claims" / name
+    path.write_text(re.sub(r"^(\|[^|]+\| )", rf"\1{word}; ", path.read_text(), flags=re.M))
+
+
+def test_two_branches_that_change_neighbouring_rows(copy):
+    """Git reports no conflict, and the page has each of the two rows twice."""
+    (_, _, first), (_, _, second) = claims_page.read_folder(copy / "notes" / "claims" / "exit-codes", CLAIMS.read_text())[:2]
+    assert rebase(copy, lambda: change_row(copy, first, "word one"), lambda: change_row(copy, second, "word two")).returncode == 0
+    page = (copy / "notes" / "claims.md").read_text()
+    assert page.count("| word one; ") == page.count("| word two; ") == 1
+    code, said = run_page(copy, "--check")
+    assert code == 1 and len(re.findall(r"^line \d+ of the page is in no part: \| ", said, re.M)) == 2, said
+    assert run_page(copy) == (0, "")
+    assert run_page(copy, "--check")[0] == 0
+
+
+def test_two_branches_that_change_the_same_row(copy):
+    """The part has a conflict, as it should. The page has none and keeps both versions, so it has to be written again."""
+    assert rebase(copy, lambda: change_row(copy, EXIT, "word one"), lambda: change_row(copy, EXIT, "word two")).returncode != 0
+    assert git(copy, "diff", "--name-only", "--diff-filter=U").stdout.split() == [f"notes/claims/{EXIT}"]
+    git(copy, "checkout", "--theirs", f"notes/claims/{EXIT}")
+    git(copy, "add", "-A")
+    git(copy, "rebase", "--continue")
+    code, said = run_page(copy, "--check")
+    assert code == 1 and re.search(r"^line \d+ of the page is in no part: \| `band1`.*word one", said, re.M) and "word two" not in said, said
+    assert run_page(copy) == (0, "")
+    assert run_page(copy, "--check")[0] == 0

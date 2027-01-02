@@ -1,0 +1,2 @@
+# Git keeps both sides where two branches insert lines at the same place; tests/test_claims.py compares the result with the parts.
+notes/claims.md merge=union
