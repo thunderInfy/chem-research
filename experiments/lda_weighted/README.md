@@ -39,21 +39,23 @@ Tests that can fail: `tests/test_lda_weighted.py` (scalar inequalities, layers, 
 
 ## Results
 
-All numbers are in the tables of section 15 of the note. In short, at small cutoffs (10 to 30 Ry) and meshes 4³ and 6³:
+All numbers are in the tables of section 15 of the note. In short, the largest value over our runs, rounded up (cutoffs in Ry in brackets; meshes 4³ and 6³).
+"Fails" means: at the parameters tried.
 
 | | helium | argon | diamond | silicon |
 |---|---|---|---|---|
-| local, no weights (Theorem 2) | holds | holds | fails | fails |
-| local, best weight, same period: F at most | 0.26 | 0.39 | 0.55 | 0.74 |
-| local, weights between all pairs of k: F at most | 0.32 | 0.42 | 0.79 | 1.35, undecided |
-| global, no weights (Theorem 1) | fails | fails | fails | fails |
-| global, layers (Theorem 7) | holds at 20 Ry, just fails at 30 Ry | fails for the levels tried | fails | fails |
+| local, no weights (Theorem 2) | holds (20, 30) | holds (15, 20) | fails (15, 25) | fails (10, 16) |
+| local, best weight found, same period: F at most | 0.257 (20, 30) | 0.386 (15, 20) | 0.549 (15, 25) | 0.742 (10, 16) |
+| local, weights between all pairs of k, 4³: F at most | 0.324 (20) | 0.418 (15) | 0.787 (15, 25) | 1.346 (10), undecided |
+| global, no weights (Theorem 1) | fails (20, 30) | fails (15, 20) | fails (15, 25) | fails (10, 16) |
+| global, layers (Theorem 7) | holds at 20, just fails at 30 | fails (15, 20) | fails (15) | fails (10) |
 
-F < 1 means that the condition holds. The local rows say that P is a minimiser among states *near* P, with a very small radius (3e-6 pairs
+F < 1 means that the condition holds on that grid. The layer scan covers k = 8/9, 1, 1.2, 1.6, 2 and a finite list of pairs of levels; what lies
+between is not excluded. The shares are not monotone in k: for diamond and silicon the least h rises from k = 8/9 to 1. The local rows say that P is a minimiser among states *near* P, with a very small radius (3e-6 pairs
 per cell for diamond). They are not a bound of the ground-state energy.
 
-**Against the expectation.** Helium, argon and diamond came out as expected for the local condition. Silicon did not: we expected F above 1, and it is
-about 0.7. For the layers, the crude test fails for diamond and silicon as expected, and argon passes it narrowly. The second expectation is half
+**Against the expectation.** Helium, argon and diamond came out as expected for the local condition. Silicon did not: we expected F above 1, and we
+found weights with F between 0.70 and 0.75. For the layers, the crude test fails for diamond and silicon as expected, and argon passes it narrowly. The second expectation is half
 right: (D) decides for helium and argon, but for diamond and silicon the layer bounds (E) and (H) already ask for more than the whole gap.
 
 ## Versions
