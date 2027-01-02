@@ -33,8 +33,19 @@ from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "experiments" / "second_checker"
+EXPERIMENTS = ROOT / "experiments"
+ARGON = PlainImports(EXPERIMENTS / "gaproute_bands", EXPERIMENTS / "gaproute")
+DIAMOND = PlainImports(*[EXPERIMENTS / x for x in ("diamond_energy", "diamond_gap", "gaproute_bands", "gaproute")])
 with PlainImports(HERE):
     import second_gap as sg
+with ARGON:
+    import energy as argon_energy
+    import gap_model
+    import taylor
+with DIAMOND:
+    import direct as _direct  # noqa: F401  # isort: skip    (first: it puts the folders in the right order)
+    import columns  # isort: skip
+    import diamond_model  # isort: skip
 
 pytestmark = pytest.mark.xdist_group("second_gap")                      # the two recorded runs are shared
 BITS = 256
@@ -515,3 +526,146 @@ def test_a_large_term_stops_the_proof(run):
         patch.setattr(sg.Model, "tail", lambda M: Fr(1))
         said["tail"] = run.again(**kept)
     assert said == dict.fromkeys(said, "UNKNOWN: mesh limit")
+
+
+# --- the comparison inequality of `complement` ----------------------------------------------------------------------------------------------
+
+def local_block(run, k, Z):
+    """B = D^(-1/2) (|k + G|^2 + v - cap - a D) D^(-1/2) on the block of `complement`, in floats, at one point k; and D^(1/2) Z there. The claim of
+    `complement` is that B >= 0 on the vectors orthogonal to D^(1/2) Z, for all k of the wedges."""
+    M, m, _, Dm, _, cap, a = run.args["complement"]
+    size = np.flatnonzero(np.abs(Z).max(1)).max() + 1                        # Z is 0 outside the block
+    m, root = m[:size], np.sqrt(Dm[:size])
+    side = 2 * (2 * np.abs(m).max() + np.abs(M.vm).max()) + 1
+
+    def place(x):
+        return (x[..., 0] * side + x[..., 1]) * side + x[..., 2]
+    v = np.zeros(side**3)
+    v[place(M.vm + side // 2)] = M.vv
+    B = v[place(m[:, None] - m[None] + side // 2)]
+    B[np.diag_indices(size)] += float(DIRECT[run.name].u)**2 * ((m + np.array(k))**2).sum(1) - float(cap) - float(a) * Dm[:size]
+    return B / root[:, None] / root, root[:, None] * Z[:size]
+
+
+@pytest.mark.parametrize("lost", [0, 3])
+def test_complement_refuses_a_false_inequality(run, lost):
+    """One column is taken out of Z: the eigenvector number `lost` is never proposed. Then the inequality is false. A float shows it: the column
+    that was lost is orthogonal to the others, and its Rayleigh quotient is negative at a real k. `complement` must refuse. Without its
+    positivity test it accepts: no other line of it notices."""
+    Z = run.out["complement"]
+    B, Y = local_block(run, GENERIC[0], Z)
+    others = np.delete(Y, lost, axis=1)
+    x = Y[:, lost] - others @ np.linalg.lstsq(others, Y[:, lost], rcond=None)[0]
+    assert np.abs(others.T @ x).max() < 1e-12
+    quotient = x @ B @ x / (x @ x)
+    print(run.name, lost, "columns", Z.shape[1], "quotient", quotient)
+    assert quotient < -.2                                                    # floats: the rounding is near 1e-13
+    eigh = np.linalg.eigh
+
+    def forgets(A):
+        q, vectors = eigh(A)
+        assert q[lost] < 0
+        q[lost] = 1
+        return q, vectors
+
+    with pytest.MonkeyPatch.context() as patch, contextlib.redirect_stdout(io.StringIO()):
+        patch.setattr(np.linalg, "eigh", forgets)
+        with pytest.raises(ValueError, match="complement inequality"):
+            sg.complement(*run.args["complement"])
+        patch.setattr(sg, "pd", lambda A: True)
+        accepted = sg.complement(*run.args["complement"])
+    assert accepted.shape[1] == Z.shape[1] - 1
+    assert np.array_equal(accepted, np.delete(Z, lost, axis=1))
+
+
+def test_complement_honest_input(run):
+    """With all columns the inequality is true in floats at the same k: the lowest eigenvalue of B + 1000 Y Y^T is positive. So the refusals above
+    come from the lost column."""
+    B, Y = local_block(run, GENERIC[0], run.out["complement"])
+    lowest = np.linalg.eigvalsh(B + 1000 * Y @ Y.T)[0]
+    print(run.name, lowest)
+    assert lowest > .1
+
+
+# --- the norm of the projector columns of our own programs (not of second_gap.py) -----------------------------------------------------------
+
+# A projector is a normalized function in space, so the sum of |P_i(k)_G|^2 over ALL G is 1 plus image terms, at every k (SPEC.md, 4.12). What
+# the finite sums of these tests may differ from 1:
+#   argon    1e-12: images below 3e-20 (gap_model.gram_of_all_rows), waves left out about 1e-14, and floats.
+#   diamond  1.2e-7: the proved bound of the images in diamond_model.gram_of_all_rows is 1.16e-7. They are really 3.4e-10.
+# The second comparison needs no such number for the images: `Direct.overlap` sums over all G and has them. There 1e-12 is for the waves left
+# out and the floats, for both crystals. Without Omega^(-1/2) the norms are Omega = 253 (argon) and 76.6 (diamond).
+ALLOWED = {"argon-a": 1e-12, "diamond-a": 1.2e-7}
+CUT = 32**2                                                                  # |m|^2 of the waves of `rows`
+
+
+def our_columns(name, k=None):
+    """(waves, P) from the gap half of our programs at k, or from the energy half: the constant term of the Taylor table, which is P(centre)."""
+    with ctx.workprec(128):
+        if k is not None:
+            m = waves(-1, CUT)
+            rows = (gap_model if name == "argon-a" else diamond_model).rows(m, k)
+            return m, np.array([[float(x) for x in row] for row in rows])
+        if name == "argon-a":
+            with ARGON:
+                table = taylor.table(argon_energy.AR, 0, 20)                 # |G| <= 20 is |m| <= 31.9
+        else:
+            with DIAMOND:
+                table = columns.table(columns.CRYSTAL, 0, 30)                # |m| <= 32.2
+    return table.g @ taylor.RECIPROCAL, np.ldexp(table.q[:, table.alpha.index((0, 0, 0))].astype(float), -taylor.Q_BITS).T
+
+
+def halves(name):
+    """{name of the half: (k, waves, P)}."""
+    off = (Fr(1, 7), Fr(1, 5), Fr(-1, 3))                                    # no symmetry
+    return {"gap": (off, *our_columns(name, off)), "gap, centre": (taylor.CENTRE, *our_columns(name, taylor.CENTRE)),
+            "energy": (taylor.CENTRE, *our_columns(name))}
+
+
+def norms_are_one(name, P):
+    return np.abs((P * P).sum(0) - 1).max() <= ALLOWED[name]
+
+
+def halves_agree(found):
+    """The two halves have the same columns at the centre, on the waves that both have."""
+    (_, m, P), (_, n, Q) = found["gap, centre"], found["energy"]
+    other = {tuple(x): row for x, row in zip(n.tolist(), Q)}
+    both = [(row, other[tuple(x)]) for x, row in zip(m.tolist(), P) if tuple(x) in other]
+    assert len(both) > 10000
+    return max(np.abs(a - b).max() for a, b in both) < 1e-13
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_our_projector_columns_have_norm_one(name):
+    found = halves(name)
+    assert halves_agree(found)
+    for half, (k, _, P) in found.items():
+        gram = P.T @ P
+        print(name, half, len(P), np.diag(gram) - 1)
+        assert norms_are_one(name, P)
+        with ctx.workprec(BITS):
+            direct = DIRECT[name]
+            exact = np.array([[float(x) for x in row] for row in direct.gram(direct.derivatives(unit((1, 0, 0)), 0), k)])
+        assert np.abs(gram - exact).max() < 1e-12
+    if name == "argon-a":
+        assert abs(gram[0, 1] - .6**.5) < 1e-12                              # the overlap of the two s functions
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_a_lost_volume_factor_is_noticed(name, monkeypatch):
+    """Omega^(-1/2) is dropped in both halves at once. They still agree with each other, so comparing them shows nothing. The norm shows it."""
+    one = arb(1)
+    if name == "argon-a":
+        omega = argon_energy.AR.omega
+        monkeypatch.setattr(gap_model.bounds, "omega", lambda: one)
+        monkeypatch.setattr(taylor, "ball", lambda x, ball=taylor.ball: one if x == omega else ball(x))
+    else:
+        omega = columns.CRYSTAL.omega
+        monkeypatch.setattr(diamond_model, "omega", lambda: one)
+        monkeypatch.setattr(columns, "ball", lambda x, ball=columns.ball: one if x == omega else ball(x))
+    found = halves(name)
+    assert halves_agree(found)
+    for half, (_, _, P) in found.items():
+        print(name, half, (P * P).sum(0))
+        assert not norms_are_one(name, P)
+        assert np.allclose((P * P).sum(0), float(DIRECT[name].omega), rtol=1e-6)
