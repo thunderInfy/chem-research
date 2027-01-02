@@ -223,18 +223,18 @@ Every item is a finite list of rational or interval inequalities. Slack is from 
 
 | quantity | needed accuracy | method | cost | status |
 |---|---|---|---|---|
-| frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k | in the energy half | reused |
+| frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k of sufficient order | in the energy half | reused |
 | p, d̃ = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | minutes, < 1 GB [estimate] | to write |
-| first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp; exact quadrature, V is local | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
+| first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp, and the weights 1/D_G (new); Gauss order as in section 5 | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
 | inverse Gram matrix S^{−1} | a factor 1/(1−ε) | not computed: Lemma 2 needs only ε = sup‖F‖ from the row above | none | to write |
-| ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the three bounds of section 5 | seconds | to write |
-| tail of D^{−1}: waves beyond the finite set | small against 1e-7 Ry² | there R_p = VU (p, ρ̃ have finitely many waves); decay of V_G, and D(G) grows like s|G|²/2 | seconds [estimate] | to write |
+| ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the bounds of section 5 for (6) and (1), and in (7) | seconds | to write |
+| tail of D^{−1}: waves beyond the finite set | small against 1e-7 Ry² | R_p = VU there if the finite set covers TU, UΛ, pU and V_H[ρ̃]U; decay of V_G, and D(G) grows like s|G|²/2 | seconds [estimate] | to write |
 | level N+1 of J, every k, infinite basis | slack 0.8 Ry | `gap.py`, Lemma 7, potential V+V_H−(20/9)cp | about 2 min (argon, measured) | reused, new potential |
-| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | N×N matrices, polynomial in k: mesh plus derivative bound | minutes [estimate] | to write, small |
+| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | κ_P, h, j on U with metric S, polynomial in k: mesh plus derivative bound; ζ and ‖QJP‖ from sup‖R_p‖/(1−ε)^{1/2} (for J likewise), rows outside the finite set and X included | minutes [estimate] | to write, small |
 | Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | to write |
 | M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate] | to write |
 | S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | to write |
-| E(P), both sides | 1e-8 Ry | existing terms minus c∫[p⁴+(4/3)p(ρ̃−p³)], remainder, ρ−ρ̃ | in the energy half | partly to write |
+| E(P), both sides | 1e-8 Ry | (7): the terms of `energy.py` with −(4/3)cp in the potential, plus (c/3)∫p⁴ and the remainder; 4m̄q ≤ 1e-8 Ry needs q of about 1e-9 at m̄ ≈ 2 Ry | in the energy half | partly to write |
 | join: (2), (4), Theorem 3 | — | interval arithmetic | seconds | to write |
 
 Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The smallest piece to write is (p, d̃, p_min). It can be built and tested alone.
