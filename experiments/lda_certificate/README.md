@@ -111,7 +111,7 @@ conditions of the theorem. Conditions (2) to (4) are not touched, and nothing he
 
     nice -n 10 uv run experiments/lda_certificate/margin.py experiments/lda_certificate/fcc-exchange.xz -o RECORD.json
 
-About 10 CPU minutes and 1.2 GiB on one thread. Record: `margin-he-fcc-exchange.json`.
+About 11 CPU minutes and 1.3 GiB on one thread: 5 minutes for the proof, the rest for the floats beside it. Record: `margin-he-fcc-exchange.json`.
 
 | Ry | proved | float |
 |---|---|---|

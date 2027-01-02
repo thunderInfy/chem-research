@@ -3,13 +3,14 @@
 The attack is [attack-margin.md](attack-margin.md). It had `margin.py` and `level.py` as they were before the repairs below, and it has not seen the repairs.
 We checked each finding against the code before acting on it. We disagree with none of them.
 
-**The published numbers were not affected**: ν = −0.738168, κ ≥ 0.593815, κ_P ≥ 0.148453, β ≤ 31.6226 Ry, for the frame with sha256 `6e5d7b01…`. We know this for three reasons, and a fourth is open.
+**The published numbers were not affected**: ν = −0.738168, κ ≥ 0.593815, κ_P ≥ 0.148453, β ≤ 31.6226 Ry, for the frame with sha256 `6e5d7b01…`. We know this for four reasons.
 
 - The attack ran the old program on the fixed file. It got every field of the record again, but for time and memory. It found the derivation and the arithmetic of this path sound.
 - The two ways to a false record were not taken. The density in the old record has the digest that the frame gives when nothing changes (`dfa388b6…`), so the file was the same at each reading.
   The command line has no option for the wrong factor 4/3.
 - No density was brought from outside: `conditional_on` was empty. The sum b in `level.py` was exact, since `margin.py` computes it from the same integers.
-- **Open:** the full run of the repaired program. It has to give the same four numbers in all printed digits.
+- The full run of the repaired program gives the same four numbers in all printed digits, and the same parts, density digest and floats
+  ([margin-he-fcc-exchange.json](margin-he-fcc-exchange.json)). Only time, memory, the hashes of the changed programs and the new field `proved` differ.
 
 All energies are in Ry. "Test" is a test in `tests/test_lda_margin.py`, if no other file is named.
 
@@ -54,14 +55,14 @@ The attack did not look at this program. We looked for the same faults.
 
 - **Reading twice: no.** The frame and the polynomial p are read once each, and every part works on these contents.
 - **Believing a file: yes.** With `--state DIR` the program took sums from files of an earlier run. It compared their labels, but not their numbers, and the record still said `"conditional": false`.
-  The option is removed. A full run took 5 CPU minutes before the repair, so nothing is lost. The published record did not use it: its list of parts read from files was empty. **Open:** a new run without the option has to give the same numbers.
+  The option is removed. A full run took 5 CPU minutes before the repair, so nothing is lost. The published record did not use it: its list of parts read from files was empty. A new run without the option gives the same numbers in every field, but for time and the hashes of the two changed programs.
   Test: `test_no_parts_from_a_file` in `tests/test_lda_omega.py`.
 - **`omega` believes the records it reads.** It computes ω from the numbers in the residual record and from κ and β of the margin record. It cannot know that they are true. It now refuses a residual record of
   another program, in other units, with a missing part or with a wrong sign, and a margin record that is not marked as proved. Its own record says that it computed none of these numbers again.
 
 ## Why there is no `--density`
 
-Making the density takes 112 CPU seconds, measured on a busy machine. The old full run took 595. A fifth of a run is a small price for a record without a condition, so the option is gone.
+Making the density takes 112 CPU seconds, measured on a busy machine. The full run took 595 before the repair and 674 after it, of which 318 are the proof. This is a small price for a record without a condition, so the option is gone.
 
 ## The independent calculation in the attack
 

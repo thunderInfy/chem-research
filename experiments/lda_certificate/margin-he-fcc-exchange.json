@@ -4,6 +4,7 @@
  "units": "Ry, bohr",
  "frame_sha256": "6e5d7b01fa0d70652084620d65aa4a08d95022d024fff761f5a094a178c7063a",
  "density_sha256": "dfa388b6ac247f3e0f922f7e92032137341f6e438045e3d092a76aaa2503bb16",
+ "proved": true,
  "conditional_on": [],
  "rests_on": [
   "the crystal, the pseudopotential and the units of ../gaproute/core.py: fcc, a = 7.4 bohr",
@@ -55,13 +56,13 @@
   "k points": 18,
   "plane waves": 3143
  },
- "cpu_seconds": 595,
- "peak_GB": 1.25,
+ "cpu_seconds": 674,
+ "peak_GiB": 1.3,
  "program_sha256": {
-  "margin.py": "71220ac7208ad799108f370c41902e7e60fc64cd72bd335c1409cb61f20dc0ea",
-  "level.py": "66b57ffddbe1d725a6e30e8370c803773dd88f5f20581f29c99fef814193aef5",
+  "margin.py": "0c7eacb5eef9e06b40b24150cf759bccf0fbfb137616a82ef7fdffb03d187926",
+  "level.py": "66386361ec069d7807b7694d51e2953909a650810a727c5115f52348b05bba71",
   "cuberoot.py": "c6be90d6cfec808011d5e4b8bc49bb696df9a43cce7accf39b5c5d4fbdc141dd",
-  "cuberoot_input.py": "ebb44382021f35de4d12cbbcd0668771f0198c9c744e367e8d65c6b8c1650244",
+  "cuberoot_input.py": "950592e1f518de823156fdd88d4c38e42f4b80f8d3b18bde3c19c62dfff38448",
   "check.py": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1",
   "core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44",
   "gap_lemma7.py": "7ec9d815522757c3f6778e436ffae188605c5e5a372558fc281f10a544c02fe5",

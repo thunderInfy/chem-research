@@ -8,9 +8,9 @@
   "gaproute/check.py": "9ecd68c0a4c6a83b2b2c28ea671aca2fe7945c62b205f016895cb5a8c1c376d1",
   "gaproute/core.py": "6245d2d3fab1a5742c5f2632ef36c12b8adf7f88286dce29a02620d5817e0a44",
   "gaproute_projectors/bounds.py": "c5e89de898f5333deae34a3220e61d4dfabfdd5e6c4e366fcfdcaa560ec5d137",
-  "lda_certificate/residual_bound.py": "d718cbf77211ea2ada2dbe92a87f90ae21f989e49630239af96958db46376f5c",
+  "lda_certificate/residual_bound.py": "551ddc058be517599b37a53dd01081cdcb372df28529ee2f7b47cd8fa0da4d47",
   "lda_certificate/cuberoot.py": "c6be90d6cfec808011d5e4b8bc49bb696df9a43cce7accf39b5c5d4fbdc141dd",
-  "lda_certificate/cuberoot_input.py": "ebb44382021f35de4d12cbbcd0668771f0198c9c744e367e8d65c6b8c1650244",
+  "lda_certificate/cuberoot_input.py": "950592e1f518de823156fdd88d4c38e42f4b80f8d3b18bde3c19c62dfff38448",
   "gaproute/wedges.py": "275cde3665a015b1047c27265110155d389f6d5e0faf8e99ff7c5b92a9472032"
  },
  "crystal": "fcc helium, LDA exchange, no correlation",
@@ -1032,7 +1032,6 @@
    "N^(1/2) tau": "23445555171815167413/1267650600228229401496703205376"
   }
  },
- "parts_read_from_state": [],
- "cpu_seconds": 293,
+ "cpu_seconds": 302,
  "peak_GiB": 1.3
 }
