@@ -32,7 +32,7 @@ to `results.json` under the name of the run. One thread per program. Most runs t
 | `pairs.py` | weights that work between every two k-points of the grid (larger periods) | 15 |
 | `layers.py` | the global condition of Theorem 7 | 15 |
 | `radius.py` | explicit n₀ of Theorem 5 | 15 |
-| `layer.py` | random test of Lemma 5; largest violation 3.6e-14 | 13 |
+| `layer.py` | random test of Lemma 6; largest violation 3.6e-14 | 13 |
 | `counterexample.py` | made-up crystal with a gap, local condition satisfied, lower state elsewhere; sign in exact rational arithmetic | 14 |
 
 Tests that can fail: `tests/test_lda_weighted.py` (scalar inequalities, layers, sign of the counterexample).
