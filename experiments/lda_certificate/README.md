@@ -1,7 +1,7 @@
 # Floats for the local theorem with LDA exchange
 
-Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py` and
-`cuberoot.py` (its own section below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`,
+`cuberoot.py` and `margin.py` with `level.py` (own sections below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
 [`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
 input checks, repaired since. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
@@ -101,3 +101,53 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
   exchange energy error 5.1e-11 / 9.4e-14 Ha. Record: `cuberoot-he-fcc-exchange-q30.json`.
 - The weight of Lemma 2 uses the margin 0.886 Ry of the 80 Ry float run in `results.json`, and a minimum of V + V_H − (20/9)c·p on a grid. Neither is a
   bound. |G+k|² is replaced by a lower bound over the zone. Record: `frame-he-fcc-exchange.json`. Test: `tests/test_lda_frame.py`.
+
+## Condition (1) for this frame: `margin.py`
+
+`margin.py` proves condition (1) of the note for the operators made from `fcc-exchange.xz`: at every k and in the infinite basis, QJQ ≥ κ on Ran Q,
+P(ν−H)P ≥ κ_P on Ran P, and J ≥ T−β. P is the projection on the range of the frame, and ρ in H and J is the density of P. **It is one of the
+conditions of the theorem. Conditions (2) to (4) are not touched, and nothing here is about the ground state.**
+
+    nice -n 10 uv run experiments/lda_certificate/margin.py experiments/lda_certificate/fcc-exchange.xz -o RECORD.json
+
+10 CPU minutes and 1.25 GB on one thread. Record: `margin-he-fcc-exchange.json`.
+
+| Ry | proved | float |
+|---|---|---|
+| ν (chosen) | −0.738168 | |
+| κ | ≥ 0.593815 | 0.73494 |
+| κ_P | ≥ 0.148453 | 0.15369 |
+| κ+κ_P, does not depend on ν | ≥ 0.742269 | 0.88863 |
+| β | ≤ 31.6226 | 31.1318 |
+| level 2 of T + v_J, v_J without mean | ≥ 0.56 | 0.655 |
+| sup of ‖QJP‖ | ≤ 0.396118 | 0.39537 |
+
+The floats are dense matrices of 3143 waves at 18 points k, with P from the lowest vector of H and not from the frame; they share only the input with the
+proof. `results.json` has 0.886 Ry for the margin from `residual.py` at 80 Ry. All numbers of the record are decimals rounded in the safe direction.
+
+- **The proved margin is 0.146 Ry below the float one.** Most of it, 0.095 Ry, is the distance of L = 0.56 from the float level 2. Lemma 1 takes 0.096 Ry from L where the floats
+  lose 0.059, so 0.037 more. The step from (ρ̃, p) to (ρ, ρ^{1/3}) costs 0.0096 Ry in κ and again in κ_P. L is limited by the mesh: between its points Lemma 7 loses 0.34, 0.085 and 0.038 Ry with mesh 1, 2 and 3. Mesh 3 is used (81 cells, 324 vertices).
+- The float column has a basis error of some mRy: its top of PHP, −0.89186 Ry, falls to −0.89620, −0.89647 and −0.89648 with 6975, 13635 and 30155 waves. The
+  proved bound for the same operator is −0.89622, and −0.88662 with the step to ρ.
+- **No part is conditional.** ‖QJP‖² = N/S−(M/S)² with S = U\*U, M = ⟨U, AU⟩, N = |AU|², A = T+v_J, and SN−M² is a polynomial in k. So the supremum over k is
+  proved on the frame, and no residual program is needed. With `--density` the run takes ρ̃ from a file, saves about 2 min, and names this as a condition.
+- **What it rests on:** Lemma 1 and section 5 of the note, Lemma 7 of [`gap-route-general.md`](../../notes/gap-route-general.md), the programs whose hashes are in the record,
+  and python-flint. Level 2 alone rests on binary64 matrices with proved error radii too, so on (A1) to (A5) at the top of `../gaproute_bands/gap_floats.py`.
+- `../gaproute_bands/gap.py` was not changed. `level.py` imports its modules and has its own blocks, with one vector T for each cell. One fixed T for all cells, as
+  in `../gaproute/check.py`, loses about 0.35 Ry with this deep potential.
+
+**How to divide the margin.** ν is free, and the default gives κ 4/5 of the margin. The table is what the theorem of `conditions.py` would then
+allow, *in floats*, with the proved margin 0.742 and β. It shows the largest ω² in 1e-8 Ry² for three of its conditions:
+
+| κ / margin | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
+|---|---|---|---|---|---|---|---|
+| trap | 1.4 | 6.3 | 20 | 45 | 100 | 200 | 280 |
+| gap | 1.4 | 6.3 | 20 | 45 | 100 | 160 | 220 |
+| uniqueness | 0.32 | 1.0 | 2.5 | 5.0 | 7.1 | 10 | 11 |
+
+The ω² of the frame is about 1.9. A larger κ makes ω² larger through the weight, but helps every condition more. At ω² = 2e-8 Ry² the smallest width of the
+energy is 7.3e-8 Ry with 4/5 and 1.31e-7 with 1/2. From 0.8 to 0.9 little is gained and κ_P is halved. The ω² above was weighted with the float margin; it has to be computed again
+with the κ, β and ν of this record before the two are used together.
+
+`tests/test_lda_margin.py` runs the steps on a small frame against floats, with planted faults: p times 1.01, the 8/9 left out, one wave missing, ν too high, a
+cell skipped. The small frame gets its level 2 from a stub, and the level step is tested alone on coarse cells, so **only the full run tests the two together**.

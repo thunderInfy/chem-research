@@ -44,6 +44,7 @@ They differ between programs. An internal error is an exception that the program
 | `second_checker/second_gap.py` | **PROVED or UNKNOWN**, whichever, also for a file that is missing or refused and after an exception: read the last line; `selftest` passed | | wrong usage | |
 | `second_checker/second_energy.py` | an interval was printed (PROVED IF GAP); it rests on λ₅(H(k)) ≥ β', which this program assumes; also `--tests-only`, which prints no interval | UNKNOWN, also for a file that is missing or refused and after an exception | wrong usage | |
 | `nogap_sodium/certificate.py` | proven | UNKNOWN, also for a comparison density that is refused; crash | wrong usage | |
+| `lda_certificate/margin.py` | proven | not proven (NOT PROVED, with the reason); missing file; crash | wrong usage | |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -104,6 +105,7 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Second checker: the fifth level of an argon or diamond crystal model at every k](#second-checker-the-fifth-level-of-an-argon-or-diamond-crystal-model-at-every-k) | lower bound of a level | `second_checker/second_gap.py` |
 | [Second checker: energy of an argon or diamond crystal model under an assumption about the gap](#second-checker-energy-of-an-argon-or-diamond-crystal-model-under-an-assumption-about-the-gap) | interval under an assumption | `second_checker/second_energy.py` |
 | [Energy of a sodium crystal model, no gap assumed](#energy-of-a-sodium-crystal-model-no-gap-assumed) | interval | `nogap_sodium/certificate.py` |
+| [Condition (1) of the local theorem for a helium trial frame](#condition-1-of-the-local-theorem-for-a-helium-trial-frame) | bounds of an operator | `lda_certificate/margin.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
@@ -775,6 +777,23 @@ A model of another family has read this; no person outside the team has.
 - **Read by:** us only. A model of another family attacked the no-gap note once; it has not seen this note or its programs.
 - **Assumptions:** printed: the proofs in the three no-gap notes, and the arithmetic of the machine and of Arb.
 - **Not printed:** that the constants of the pseudopotential are those of the published table, and that Lemma 7 is used.
+
+### Condition (1) of the local theorem for a helium trial frame
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** Let P(k) be the projection on the range of the trial frame U(k) in the file, one band, Q = 1−P, and ρ the density of P. Let H = T + V + V_H[ρ] − (4/3)cρ^(1/3) and J = H − ν − (8/9)cρ^(1/3), for fcc helium with a = 7.4 bohr and the pseudopotential in `core.py`. Then at every k, on all plane waves: QJQ ≥ κ on Ran Q, P(ν−H)P ≥ κ_P on Ran P, and J ≥ T − β, with κ > 0 and κ_P ≥ 0. This is condition (1) of [the note](lda-certificate.md). For the frame in the repository: ν = −0.738168, κ = 0.593815, κ_P = 0.148453, β = 31.6226, in Ry.
+- **Answer:** the four numbers, rounded in the safe direction, or NOT PROVED with the reason. NOT PROVED does not say that the condition is false.
+- **What it does not say:** Nothing about the ground state and no energy. H is the operator of the trial density, and the density is not shown to be near one that minimises anything. Conditions (2) to (4) of the note are not tested, so the theorem of the note does not apply yet. The four numbers belong to this frame and to this ν. The column of floats printed beside them proves nothing.
+- **Program:** `experiments/lda_certificate/margin.py`; [the result](../experiments/lda_certificate/README.md#condition-1-for-this-frame-marginpy)
+- **Our files:** `experiments/lda_certificate/margin.py`, `experiments/lda_certificate/level.py`, `experiments/lda_certificate/cuberoot.py`, `experiments/lda_certificate/cuberoot_input.py`, `experiments/gaproute/check.py`, `experiments/gaproute/core.py`, `experiments/gaproute_bands/gap_cells.py`, `experiments/gaproute_bands/gap_floats.py`, `experiments/gaproute_bands/gap_lemma7.py`, `experiments/gaproute_bands/gap_model.py`, `experiments/gaproute_projectors/bounds.py`
+- **Can be loaded, not trusted:** `experiments/lda_certificate/residual.py`, `experiments/lda_modified_gap/study.py`, `experiments/band1/check.py`, `experiments/gaproute_general/floats.py`, `experiments/lda_modified_gap/inequality.py`, `experiments/rhf1/check.py`, `experiments/rhf1k/check.py`, `experiments/rhf1k/estimate3d.py`, `experiments/rhf1k/make.py`, `experiments/rhf3/check.py`, `experiments/rhf3/make.py`, `experiments/rhfblock/kpoint.py`, `experiments/rhflih/estimate.py`, `experiments/rhfnonlocal/estimate.py`, `experiments/rhfpsp/estimate.py`, `experiments/rhfpsp/kpoint.py`, `experiments/rhfscreen/estimate.py`, `src/chemcert/outward.py`; only by the function "lda" of the input file of the cube root, which this program never calls.
+- **Search, not trusted:** `experiments/lda_certificate/frame_make.py`
+- **Outside packages:** `python-flint`, `numpy`, `scipy`
+- **What else:** the frame, `experiments/lda_certificate/fcc-exchange.xz`. Its interval from `gaproute/check.py` would be for H without exchange and is not used. With `--density` the program reads ρ̃ from a file instead of making it from the frame; the record and the output then name this as a condition. The stored run was made without it.
+- **Proof:** [Lemma 1 and the step from (ρ̃, p) to ρ](lda-certificate.md#5-from-a-finite-check-to-1); [Lemma 7](gap-route-general.md#3-nonlocal-potential) for level 2 of J; the bounds on the frame and the sum of the errors are at the top of `margin.py` and stand in no note.
+- **Read by:** us only. Readers of another model family have read Lemma 1, section 5 of the note, `cuberoot.py` and Lemma 7, but not `margin.py` and `level.py`.
+- **Assumptions:** the statements of the notes, python-flint, the Python interpreter, and that sums of integers below 2⁵³ in binary64 are exact. Level 2 of J also rests on (A1) to (A5) at the top of `gap_floats.py`, on the arithmetic of the machine and its BLAS. Eigenvalue and Cholesky solvers only make guesses.
+- **Not printed:** the definitions of H, J and P, and the assumptions; the record names them in short. The output says that the numbers are for the operators of this frame.
 
 ### Ignition delay, boxes
 

@@ -70,9 +70,10 @@ def tail(node):
 
 
 def later(path):
-    """What the functions of a file load when they are called: ("module", name), ("path", file) or ("key", file under experiments/)."""
+    """What the functions of a file load when they are called: ("module", name), ("path", file, also a file next to it that is imported by name) or
+    ("key", file under experiments/)."""
     text = (ROOT / path).read_text()
-    if not re.search(r"""^[ \t]+.*(chemcert|\.py["'])""", text, re.M):     # saves the time to parse it
+    if not re.search(r"""^[ \t]+(.*(chemcert|\.py["'])|(import|from) )""", text, re.M):     # saves the time to parse it
         return
     tree = ast.parse(text)
     methods = [x for c in tree.body if isinstance(c, ast.ClassDef) for x in c.body]
@@ -80,6 +81,8 @@ def later(path):
         if not isinstance(function, ast.FunctionDef):
             continue
         for node in ast.walk(function):
+            names = [x.name for x in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and not node.level else []
+            yield from (("path", x) for name in names if (x := (ROOT / path).with_name(name + ".py")).is_file())
             if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "chemcert":
                 yield from (("module", name) for name in [node.module] + [f"{node.module}.{x.name}" for x in node.names])
             elif isinstance(node, ast.Import):
@@ -354,7 +357,7 @@ def test_the_outside_packages_are_those_that_the_trusted_files_import():
                     names |= {x.name.split(".")[0] for x in node.names}
                 elif isinstance(node, ast.ImportFrom) and not node.level:
                     names.add(node.module.split(".")[0])
-        ours = {"chemcert"} | {Path(x).stem for x in ticked(b["Our files"])}
+        ours = {"chemcert"} | {Path(x).stem for x in ticked(b["Our files"]) + ticked(b.get("Can be loaded, not trusted", ""))}
         outside = {PACKAGES.get(x, x) for x in names - set(sys.stdlib_module_names) - ours}
         assert outside == set(ticked(b["Outside packages"])), b["title"]
 
