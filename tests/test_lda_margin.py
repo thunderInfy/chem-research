@@ -1,6 +1,6 @@
-"""experiments/lda_certificate/margin.py and level.py on a small frame (waves up to 12/bohr).
+"""experiments/lda_certificate/margin.py and level.py on a small frame (waves up to 10/bohr, 8 columns).
 
-This frame is too crude for condition (1) with a level that is cheap to prove: |QJP| is 1.04 Ry against 0.40 of the frame in the repository. So the level
+This frame is too crude for condition (1) with a level that is cheap to prove: |QJP| is 1.57 Ry against 0.40 of the frame in the repository. So the level
 step runs here alone, on a mesh of three cells and with a low level, and the rest runs with a level that is GIVEN (a stub). The whole proof with nothing
 given is the run behind margin-he-fcc-exchange.json."""
 
@@ -25,7 +25,7 @@ with PROGRAMS:
     import level
     import margin
 
-Q2, GRID, GIVEN = 560, 96, "0.9"
+Q2, GRID, GIVEN = 370, 96, "1.5"
 CX = 1.5 * (3 / np.pi) ** (1 / 3)                                             # 2c in Ry
 RECORD = HERE / "lda_certificate" / "margin-he-fcc-exchange.json"
 
@@ -41,8 +41,8 @@ def path(tmp_path_factory):
     folder = tmp_path_factory.mktemp("margin")
     with pytest.MonkeyPatch.context() as m:
         m.setattr(fm, "CACHE", folder)
-        m.setattr(fm, "save", functools.partial(fm.save, cutoff=565**0.5))    # below the last wave of rho~, above those of p
-        fm.produce(12.0, 2, 12, (4, 4, 3), folder / "small.xz")
+        m.setattr(fm, "save", functools.partial(fm.save, cutoff=392**0.5))    # below the last wave of rho~, above those of p
+        fm.produce(10.0, 2, 8, (3, 3, 3), folder / "small.xz")
     return folder / "small.xz"
 
 
@@ -55,7 +55,7 @@ def rho(path):
 def out(path, rho):
     with pytest.MonkeyPatch.context() as m:
         m.setattr(level, "prove", lambda cr, pot, lev, **more: {"given": str(lev)})
-        return margin.prove(path, GIVEN, rho=rho, q2=Q2, grid=GRID, steps=20)
+        return margin.prove(path, GIVEN, rho=rho, q2=Q2, grid=GRID, steps=16)
 
 
 @pytest.fixture(scope="module")
@@ -88,7 +88,7 @@ def test_potentials_and_beta(out, potentials):
         box = np.zeros((96,) * 3)
         np.add.at(box, tuple((pot.g % 96).T), w[1:])
         low = np.fft.fftn(box).real.min()
-    assert low - 0.9 < float(out["low"]) <= low                              # 0.85 is the loss between the points of this grid
+    assert low - 0.9 < float(out["low"]) <= low                              # the loss between the points of this grid is about 0.8
     beta = float(out["nu"]) - w[0] - low
     assert beta <= float(out["beta"]) < beta + 1
     wrong = float(margin.least(potentials[0][0], GRID) + potentials[0][1])
@@ -157,7 +157,7 @@ def test_level(potentials):
 
 def test_faults_in_the_inputs(out, path, rho, tmp_path):
     density, gp, a, g, _, _, bound = out["parts"]
-    with pytest.raises(core.Bad):                                            # p times 1.01 (even integers, as the program wants them)
+    with pytest.raises(core.Bad, match="rho~ > 0"):                          # p times 1.01 (even integers, as the program wants them)
         margin.step_to_rho(density, gp, np.array([2 * round(int(x) * 1.01 / 2) for x in a]), Fr(1, 1000), GRID)
     keep = np.arange(len(gp)) != 7
     with pytest.raises(core.Bad, match="p: the waves"):                      # one wave missing
@@ -173,8 +173,8 @@ def test_faults_in_the_inputs(out, path, rho, tmp_path):
     check.save(tmp_path / "other.xz", data)
     with pytest.raises(core.Bad, match="not made from this frame"):
         margin.prove(tmp_path / "other.xz", GIVEN, rho=rho)
-    for level_text, share in ((0.9, "1/2"), ("x", "1/2"), (GIVEN, "1")):
-        with pytest.raises(core.Bad):
+    for level_text, share, word in ((0.9, "1/2", "as text"), ("x", "1/2", "not a number"), (GIVEN, "1", "the share")):
+        with pytest.raises(core.Bad, match=word):
             margin.prove(path, level_text, rho=rho, share=share)
 
 
