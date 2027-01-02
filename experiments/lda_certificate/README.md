@@ -1,7 +1,7 @@
 # Floats for the local theorem with LDA exchange
 
 Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`,
-`cuberoot.py` and `margin.py` with `level.py` (own sections below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+`cuberoot.py`, `margin.py` with `level.py`, and `residual_bound.py` (own sections below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
 [`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
 input checks, repaired since. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
@@ -151,3 +151,64 @@ with the κ, β and ν of this record before the two are used together.
 
 `tests/test_lda_margin.py` runs the steps on a small frame against floats, with planted faults: p times 1.01, the 8/9 left out, one wave missing, ν too high, a
 cell skipped. The small frame gets its level 2 from a stub, and the level step is tested alone on coarse cells, so **only the full run tests the two together**.
+
+## Bounds for ω, E(P) and ‖QHP‖ with exchange: `residual_bound.py`
+
+For fcc helium with LDA exchange and a stored frame, in ball arithmetic, for the whole zone and the infinite basis. **The full frame `fcc-exchange.xz` has
+not been run yet: the only bounds so far are those of small frames, below.** No statement about a ground state follows from this program.
+
+| what | step of the note | conditional? |
+|---|---|---|
+| upper bound of ω | (6), Lemma 2 | yes: on condition (1) with the κ and β that are given. The program does not prove them |
+| interval for E(P) | (7) | no |
+| upper bound of ‖Q_k H_k P_k‖ at every k | triangle inequality, Legendre coefficients of R | no |
+
+| command (`P.json` is the polynomial p) | what it gives |
+|---|---|
+| `residual_bound.py propose FRAME P.json --q 30` | p from floats, one integer per star. A hint; for `fcc-exchange.xz` it is stored as `fcc-exchange-p30.json` |
+| `residual_bound.py prove FRAME P.json --record OUT.json --state DIR` | the bounds; with `--kappa-ha K --beta-ha B` also ω |
+| `residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S]` | ω from a record, for any κ, β, s; no new run, 0.1 s |
+| `residual_bound.py time FRAME P.json` | measures a few slices and extrapolates; proves nothing |
+
+Exit codes: 0 the bounds were printed, 1 NOT PROVED or a crash, 2 wrong usage or a missing file.
+
+**How.** The derivation is at the top of the program.
+
+- *First term of (6).* R_p = H_p U − UΛ with the exact polynomial p. Row G of R_p is six columns of integers times polynomials in k. The rows are all G where
+  U or V·U has an entry, which the program tests, so nothing is left outside. The mean over the zone is a Gauss sum, and the program tests its degree against that of |R|² times
+  the Jacobian. A second sum of |R|², over inner products of `../gaproute_bands/energy.py`, has to overlap the first.
+- *Second term of (6).* ½∫ρX² from `cuberoot.py`, with its ε² and Hartree parts, and the Hartree potential of ρ̃ − s, s the trial density.
+- *(7).* The exchange remainder enters once, at the lower end, as c∫(abs(d̃)+ε²ρ)²/(3p²). The linear term (8/3)c·max p·q is not added. The Hartree remainder enters at
+  the upper end.
+- *G = 0.* p has a mean, so −(4/3)c·p₀ stays in the operator: it is moved into the level, and B uses the level with it. The exchange energy is complete. **E leaves out** the
+  ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential; the G = 0 coefficient of the Hartree potential is set to zero.
+- *Other κ, β, s.* The record holds the mean of Σ|R_G|² per group of whole shells, with a proved lower bound of |G+k|² in the group. κ, β and s do not occur in these numbers.
+  1/D falls as |G+k|² grows, so 1/D at the lowest value times the sum is an upper bound for every allowed choice.
+- *Units.* Ry; names ending in `_Ha` are Hartree. Bounds are text, rounded in the safe direction: read them with `Fraction` or `Decimal`.
+
+**Small frame of the test** (181 waves, 6 columns, degrees 3, 3, 2, p with q = 14, 32743 rows; κ = 1/10 Ha and β = 7/10 Ha are made up). It is a bad trial state on purpose, so that
+every remainder can be seen. The floats use FFTs, more Gauss points and a larger box, and no inner products of the program.
+
+| | bound | float |
+|---|---|---|
+| mean of Σ_G abs(R_G)², Ry² | 7.77989 (both ways) | 7.77989 |
+| first term of (6), Ry | 0.6664 | 0.5657; 0.6642 with the minimum of abs(G+k)² over the zone |
+| second term of (6), Ry | 0.6060 | 0.2652 |
+| ω, Ry | 1.2725 | |
+| E(P), Ry | [−2.51136, −2.40092] | −2.439317 |
+| B plus the Hartree remainder 0.033647, Ry | −2.439316 | −2.439317 |
+| sup‖R_p‖, Ry | 3.453 | 2.864 (375 points) |
+| sup‖QHP‖, Ry | 4.934 | |
+
+- The width of the E(P) interval here is the cut of the ionic potential (0.0768 Ry) and the Hartree remainder (0.0336 Ry). The first comes from the short
+  reach of the potential here (22/bohr), the second from a trial density made at k = 0 only.
+- With p = 0 the program gives the same B, R, q, a, m̄ and τ as `../gaproute_bands/energy.py` on a frame without exchange.
+- Refused: one Gauss point fewer, a dropped row, p times 1.01, p without one star, a frame without one wave. Moves the E(P) interval off the float: a wrong exchange
+  factor, the exchange constant dropped, p left out of E.
+- **The second sum of |R|² cannot show that the Gauss rule is exact.** One point fewer changed the sum by 2e-19 of its value on a small frame, far below the radius 1e-15 of the
+  comparison. Only the test of the degree shows it. The comparison does find a dropped row.
+- The bound for p against the cube root in the operator norm is crude: max abs(d̃)/min p², about 1000 times the float on this frame.
+
+**Cost of the full run (estimate).** 611767 rows in 243 groups and 25×21×15 Gauss points per wedge. Single slices, extrapolated: 4.8 min and 0.8 GiB, without `cuberoot.py` and the density. With
+them about 6 to 8 min and 1 GiB; `cuberoot.py` at q = 30 was not timed. Measured parts: ε ≤ 5.51e-5 on one wedge, τ 1.9e-11 Ry. From the floats above we expect ω² near 2e-8 Ry²;
+this is not a bound. Test: `tests/test_lda_residual.py`.
