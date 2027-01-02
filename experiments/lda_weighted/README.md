@@ -50,8 +50,9 @@ All numbers are in the tables of section 15 of the note. In short, the largest v
 | global, no weights (Theorem 1) | fails (20, 30) | fails (15, 20) | fails (15, 25) | fails (10, 16) |
 | global, layers (Theorem 7) | holds at 20, just fails at 30 | fails (15, 20) | fails (15) | fails (10) |
 
-F < 1 means that the condition holds on that grid. The layer scan covers k = 8/9, 1, 1.2, 1.6, 2 and a finite list of pairs of levels; what lies
-between is not excluded. The shares are not monotone in k: for diamond and silicon the least h rises from k = 8/9 to 1. The local rows say that P is a minimiser among states *near* P, with a very small radius (3e-6 pairs
+F < 1 means that the condition holds on that grid. The layer scan covers a finite list of pairs of levels at k = 8/9, 1, 1.2,
+1.6, 2 for helium 20 Ry (4x4x4), argon 15 Ry (4x4x4), diamond and silicon, and at k = 8/9 alone in the four other runs; what lies between is not
+excluded. The shares are not monotone in k: for diamond and silicon the least h rises from k = 8/9 to 1. The local rows say that P is a minimiser among states *near* P, with a very small radius (3e-6 pairs
 per cell for diamond). They are not a bound of the ground-state energy.
 
 **Against the expectation.** Helium, argon and diamond came out as expected for the local condition. Silicon did not: we expected F above 1, and we

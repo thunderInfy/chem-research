@@ -58,6 +58,12 @@ shortened, the text of section 11 left out and one sentence on the status remove
 n of `git show 65e0bb2:notes/lda-lower-bound.md`, not of the repaired note. The two scripts printed in the report are, in readable
 form, in `tests/test_lda_attack2.py`.
 
+A third blind attack is in `attack3.md`, unchanged (sha256 `9bb9ed17dc7d54ce...`, the `output_sha256` of `attack3.md.clean.json`, with
+the same omissions). Same model and effort, 2 January 2027, no web. It was asked to read the passages changed by the repair that followed
+the second attack, not the whole note. **Its line numbers** refer to the copy it was given, `lda-lower-bound.md` with sha256
+`0b9c773dbe727225b29b924db4ba7b2243eeacb27ca27144a250719d7970c4a4`: the note of commit `99c6e44` with the status line shortened and the
+text of section 11 left out. Outside section 11 its line n is line n of `git show 99c6e44:notes/lda-lower-bound.md`.
+
 ## Commands
 
 One process, one thread, nice 19. Runs at 50 Ry (helium), 40 Ry (diamond) and 30 Ry (argon) were stopped unfinished.
