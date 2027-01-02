@@ -22,7 +22,7 @@ trial states are poor and the energy intervals are wide. That is intended.
 
 | file | β′ | GAP | ENERGY | label |
 |---|---|---|---|---|
-| `argon-a.xz` | 0.6 | run not finished; the first 12 of 24 cells passed | not finished | the run was going on when this was written |
+| `argon-a.xz` | 0.6 | PROVED, 24 cells | not finished | energy half stopped for lack of time, no verdict; no record in `results/` |
 | `argon-b.xz` | 1.0 | UNKNOWN, as it must be: GAP is false | not run | the one cell of the mesh that contains X was run, and it fails |
 | `diamond-a.xz` | 2.1 | PROVED, 192 cells | PROVED with ν = 2.05: −399.40890339927459 ≤ E ≤ 10.91196374789214 | proved; `results/diamond-a.json` |
 | `diamond-b.xz` | 2.45 | UNKNOWN, as it must be: GAP is false | not run | the one cell of the mesh that contains X was run, and it fails |
@@ -87,7 +87,7 @@ trial state, and an upper bound of E up to these errors. *Proved* is the record.
 | 2ne, each end | | not finished | | 1.4317e-8 |
 | λ₄ ≤ | | not finished | | 2.0252848 |
 
-So the float program agrees with B0, q and a to 10 digits or more. It was written from SPEC.md alone, so the conventions there are complete and right for these
+So for `diamond-a` the float program agrees with B0, q and a to 10 digits or more; for `argon-a` there is no proved value to compare with yet. It was written from SPEC.md alone, so the conventions there are complete and right for these
 numbers. (a is the distance of the densities in the Coulomb norm.)
 
 ## 2. The real files
