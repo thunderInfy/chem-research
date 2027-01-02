@@ -1,5 +1,7 @@
 # What our programs claim, and what you have to trust
 
+<!-- Made from the files in notes/claims/. To add or change a claim, edit those: the head of tools/claims_page.py says how. -->
+
 Work in progress; nothing here is peer reviewed. `tests/test_claims.py` compares this page with the code: the names of the claims, the list of checkers, the files each checker runs, the outside packages and the links. It cannot check whether the sentences are true.
 
 What failed, the mistakes we corrected and the open mathematical questions are in the [research ledger](ledger.md).
@@ -18,7 +20,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 "Our files" in each block are all files of ours that the checker runs. An error in any of them could make a false claim pass. The programs for helium crystals can also load files that we do not trust, such as a float eigensolver, into the same process. They are listed separately: their results are checked, but we assume that they do not alter the checker itself. That they need no trust is our reading of the code, not something the test proves. Python and its standard library are trusted everywhere.
 
-**The same reader in search and checker.** For every claim about a chemistry file (the first ten blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
+**The same reader in search and checker.** For every claim about a chemistry file (the blocks with the line "Shared reader: yes", and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
 
 ### Exit codes
 
@@ -59,7 +61,7 @@ They differ between programs. An internal error is an exception that the program
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED, and 0 from `second_gap.py` does not mean PROVED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1` that check a certificate, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
+So 0 from `chemcert.check` and the others in its row, from `chemcert.energy_claim` or from `chemcert.molecule_claim` does not mean VERIFIED, and 0 from `second_gap.py` does not mean PROVED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1` that check a certificate, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -985,7 +987,7 @@ A model of another family has read this; no person outside the team has.
 
 ## Programs that look like a checker and are not one
 
-The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words (VERIFIED, PROVED and the like) that they print, return, assign to a variable, pass as a keyword or store in a dict. These eighteen match and decide nothing themselves:
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words (VERIFIED, PROVED and the like) that they print, return, assign to a variable, pass as a keyword or store in a dict. The programs below match and decide nothing themselves:
 
 - `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
 - `src/chemcert/balance.py`: the same for detailed balance.

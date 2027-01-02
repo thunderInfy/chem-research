@@ -2,6 +2,15 @@
 
 With --check nothing is written; the exit code is 1 if the page differs from its parts, or if a part is wrong.
 
+To add a claim
+  1. Write claims/<name>.md, in the form of a file that is there. Links are relative to notes/, as on the page. For its number take
+     that of the block it should follow plus 5, and use that number again if it is taken: branches made at the same time then agree.
+  2. Add a row in exit-codes/ for a new checker, and a file in not-checkers/ for a program that the test takes for a checker and that
+     is not one. Their numbers are found in the same way.
+  3. Run this program without an option and commit the parts and the page. tests/test_claims.py says what is missing.
+  4. After a rebase run the test again. If the page differs from its parts, run this program and commit the page.
+To change a claim, change its file and go on with step 3.
+
 The parts
   exit-codes/*.md     one row of the table under "Exit codes" each
   claims/*.md         one claim each: its row in the table under "Overview", an empty line, its block "### ..."
