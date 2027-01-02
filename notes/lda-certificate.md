@@ -157,19 +157,21 @@ So a radius per supercell is uniform in 𝓛, and a radius per primitive cell is
 
 This matters because the mesh check of the gap route (Lemma 7 of [`gap-route-general.md`](gap-route-general.md)) bounds level N+1, not QJQ. The cost is small [float, 2×2×2 mesh, `range.py`]: for helium at 40 Ry the margin κ+κ_P is 0.878 Ry and the lemma keeps 0.856 Ry. For argon at 25 Ry it is 0.283 and 0.253 Ry.
 
-**The residual without S^{−1} (Lemma 2).** P = US^{−1}U\* is rational in k, not polynomial, so Gauss quadrature is not exact for ω². Write H = H_p + X, where H_p = T+V+V_H[ρ̃]−(4/3)cp has trigonometric polynomials ρ̃, p for ρ, ρ^{1/3}. Let D_s = (1−s)κ+s(T−β) with 0 ≤ s < κ/(κ+β), and D ≤ D_s the diagonal operator with |G+k| replaced by its minimum over the zone for each G; s is small enough that D > 0.
+**The residual without S^{−1} (Lemma 2).** For polynomial U, P = US^{−1}U\* is in general only rational in k, so the exactness of a Gauss rule for polynomials cannot be used for ω². Write H = H_p + X, where H_p = T+V+V_H[ρ̃]−(4/3)cp has trigonometric polynomials ρ̃, p for ρ, ρ^{1/3}. Let D_s = (1−s)κ+s(T−β) with 0 ≤ s < κ/(κ+β), and D ≤ D_s the diagonal operator with |G+k| replaced by its minimum over the zone for each G; s is small enough that D > 0.
 
-**Lemma 2 [paper; the algebra also tested: 20,000 random finite matrices, never violated, reached to within 3e-6 (script not kept); 3,000 in `tests/test_lda_certificate.py`].** Assume (1), and let U(k) have rank N, S = U\*U, ‖S−1‖ ≤ ε < 1, P = US^{−1}U\*. For any N×N matrices Λ(k) and R_p := H_pU−UΛ,
+**Lemma 2 [paper; the algebra also tested: 20,000 random finite matrices, never violated, reached to within 3e-6 (script not kept); 3,000 in `tests/test_lda_certificate.py`].** Assume (1), and let U(k) have rank N, S = U\*U, ‖S−1‖ ≤ ε < 1, P = US^{−1}U\*. Let U and the N×N matrices Λ(k) be measurable in k, X real, and R_p := H_pU−UΛ. If the right side is finite,
 
     ω ≤ [κ/(1−ε) · ⨍Tr R_p\*D^{−1}R_p]^{1/2} + (½∫ρX²)^{1/2}.                              (6)
 
-*Proof.* K ≥ QDQ on Ran Q, because K ≥ κ and K ≥ Q(T−β)Q. For a vector r,
+*Proof.* K ≥ QDQ on Ran Q, because K ≥ κ and K ≥ Q(T−β)Q. For a vector r, with v in the form domain of K (first supremum) and of D (second),
 
     ⟨Qr,K^{−1}Qr⟩ = sup_{v∈Ran Q} (2Re⟨v,r⟩−⟨v,Kv⟩) ≤ sup_v (2Re⟨v,r⟩−⟨v,Dv⟩) = ⟨r,D^{−1}r⟩.
 
 As QU = 0, QH_pU = QR_p and (QH_pP)(QH_pP)\* = QR_pS^{−1}R_p\*Q ≤ (1−ε)^{−1}QR_pR_p\*Q. So ‖K^{−1/2}QH_pP‖²_HS ≤ (1−ε)^{−1}Tr R_p\*D^{−1}R_p. For X, K^{−1} ≤ 1/κ cancels the factor κ of ω², and ⨍‖XP‖²_HS = ½∫ρX². Add the two norms. ∎
 
-If V is local, or polynomial in k, and U, Λ are polynomial in k, then so is each entry of R_p, and Gauss quadrature is exact for every finite set of waves. To be enclosed: ε; the finite sum; the rest of the sum over G, as V has infinitely many waves; X; κ and β. None of them needs S^{−1}. If V depends on k in another way, as in argon, write V = V_pol+Y with V_pol polynomial in k and a proved bound of ‖Y_k‖ for every k. This adds (⨍‖Y_kP_k‖²_HS)^{1/2} ≤ √N sup‖Y_k‖ to (6). Values of V_k on a mesh alone prove nothing.
+Let V be a fixed multiplication potential or polynomial in k, and U, Λ polynomial in k. Then each entry of R_p is a polynomial of degree at most d = deg U + max(2, deg V, deg Λ), with deg V = 0 for a multiplication potential. D does not depend on k. So for a finite set of rows a Gauss rule with r points per coordinate is exact on a box if 2r−1 ≥ 2d. If the zone is cut into wedges that are mapped to a cube, add the degree of the Jacobian in that coordinate; `energy.py` of the gap route chooses its orders in this way.
+
+To be enclosed for (6): ε; the finite sum; the sum over all rows outside the finite set, which are those of VU and also those of TU, UΛ, pU and V_H[ρ̃]U that the set does not cover; (½∫ρX²)^{1/2}, with its weight ρ; κ, β and s. None of them needs S^{−1}. If V depends on k in another way, as in argon, write V = V_pol+Y with V_pol polynomial in k and a proved bound of ‖Y_k‖ for every k. This adds (⨍‖Y_kP_k‖²_HS)^{1/2} ≤ √N sup‖Y_k‖ to (6). Values of V_k on a mesh alone prove nothing.
 
 **The density.** With S = 1+F let ρ̃ be the density of U(1−F)U\*, a trigonometric polynomial with exact coefficients. Since S^{−1}−(1−F) = F²S^{−1} ≥ 0, we have 0 ≤ ρ−ρ̃ ≤ ε²ρ with ε = sup‖F‖, so ρ ≤ ρ̃/(1−ε²), and ∫(ρ−ρ̃) = 2⨍‖F‖²_HS. ρ itself is not known exactly.
 
