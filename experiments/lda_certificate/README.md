@@ -1,7 +1,8 @@
 # Floats for the local theorem with LDA exchange
 
 Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`,
-`cuberoot.py`, `margin.py` with `level.py`, and `residual_bound.py` (own sections below).** Four blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+`cuberoot.py`, `margin.py` with `level.py`, `residual_bound.py`, `ratio.py` and `join.py` (own sections below).** For one stored frame of fcc helium the
+hypotheses of Theorems 1 to 3 are proved, see [the join](#the-join-theorems-1-to-3-for-this-frame-joinpy). Four blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
 [`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
 input checks, repaired since. The fourth, [`attack-margin.md`](attack-margin.md), went at `margin.py` and `level.py`: the numbers hold, but there were two ways to get a
@@ -107,7 +108,7 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
 
 `margin.py` proves condition (1) of the note for the operators made from `fcc-exchange.xz`: at every k and in the infinite basis, QJQ ≥ κ on Ran Q,
 P(ν−H)P ≥ κ_P on Ran P, and J ≥ T−β. P is the projection on the range of the frame, and ρ in H and J is the density of P. **It is one of the
-conditions of the theorem. Conditions (2) to (4) are not touched, and nothing here is about the ground state.**
+conditions of the theorem. Conditions (2) to (4) are in `join.py`, and nothing here is about the ground state.**
 
     nice -n 10 uv run experiments/lda_certificate/margin.py experiments/lda_certificate/fcc-exchange.xz -o RECORD.json
 
@@ -175,8 +176,8 @@ on the range of the frame, and H, ω and E(P) are made from P and its own densit
 | sup over k of ‖QHP‖, Ry | ≤ 0.012685 | 0.0096 of it is the crude bound of p against ρ^(1/3) in the operator norm |
 | ε; what v leaves out, τ, Ry | ≤ 5.5945e-5; ≤ 1.85e-11 | |
 
-- **Nothing is certified yet about the ground state.** These are bounds for one trial state. Of the theorem, condition (1) is proved for it (`margin.py`) and ω is bounded;
-  ζ, j, M, R, n₀ and the joining argument are open.
+- **Nothing is certified yet about the ground state.** These are bounds for one trial state. The other hypotheses of Theorems 1 to 3 are in `ratio.py` and
+  `join.py`, below.
 - Of the width of E(P), 9.4e-10 Ry is the distance of the frame from a projector (2m̄q/(1−ε) at each end), 1.0e-10 the exchange remainder and 7.4e-11 the potential.
 - 5 CPU minutes and 1.3 GiB on one thread. Records: `residual-he-fcc-exchange-q30.json` (`prove`) and `omega-he-fcc-exchange.json` (`omega` with both records):
 
@@ -238,3 +239,106 @@ every remainder can be seen. The floats use FFTs, more Gauss points and a larger
 
 Tests: `tests/test_lda_residual.py` (small frame) and `tests/test_lda_omega.py`, which computes ω of the full frame again in floats from the two records, all in Ry, and fails when a factor 2 is
 planted in κ, in β, in both or in the second term. It also has the records that `omega` must refuse.
+
+## M, ρ_min and R for this frame: `ratio.py`
+
+`ratio.py` proves the three numbers of (H1) that `margin.py` and `residual_bound.py` leave open: M = sup 2P_k(x,x)/ρ(x), ρ_min and R = max ρ^{1/3}, at every k and
+every x, for the true P = U S⁻¹ U\* and its density. It is written for one band.
+
+    nice -n 10 uv run python experiments/lda_certificate/ratio.py experiments/lda_certificate/fcc-exchange.xz experiments/lda_certificate/fcc-exchange-p30.json --out RECORD.json
+
+4 CPU minutes and 2.9 GB on one thread. Record: `ratio-he-fcc-exchange.json`.
+
+| | proved | float |
+|---|---|---|
+| M | ≤ 10.394 | 5.20 |
+| ρ_min, bohr⁻³ | ≥ 2.6825e-4 | 3.55e-4 |
+| R, bohr⁻¹ | ≤ 1.30681 | |
+
+The float of M is a maximum over grids in k and x; a grid can miss the top. The factor 2 is the price of the coarse grid in x, near the lowest density. It costs little
+in the theorems; the stop rule of the note was 30.
+
+**The route.** There is no grid in k.
+
+- On a wedge of the zone the orbital is a polynomial in k. Its coefficients in the Bernstein basis are functions of x, and the orbital at any k is a mean of them. So
+  the largest modulus of these functions at x bounds the orbital at x for every k.
+- In x there is a grid of 128³ points. Between the points the program uses the trilinear interpolation and a bound of the second derivatives.
+- On each small cube the top of 2|ψ|²/(1−ε) is divided by the bottom of p³ − max abs(d̃), which is a lower bound of ρ. Half of the cubes are enough, by x → −x.
+- From ρ̃ to ρ: ρ̃ ≤ ρ ≤ ρ̃/(1−ε²). So ρ_min ≥ p_min³ − max abs(d̃) and R³ ≤ (p_max³ + max abs(d̃))/(1−ε²).
+- The corner values are binary64. The bound of their rounding is derived in the docstring; like level 2 it assumes that the library has no Strassen product.
+- The record is **conditional** on ε ≤ 1/10000. `margin.py` proves ε ≤ 5.595e-5, and `join.py` tests that.
+
+## The join, Theorems 1 to 3 for this frame: `join.py`
+
+`join.py` tests (2), (4) and the conditions of Theorem 3 in ball arithmetic, with the constants of four records. **Everything here is local: it is about the states with
+n(γ) ≤ n₀ around the trial projector P. A state outside the ball may have a lower energy, and nothing is said about the ground state.**
+
+    uv run python experiments/lda_certificate/join.py --margin MARGIN.json --residual RESIDUAL.json --omega OMEGA.json --ratio RATIO.json --out OUT.json
+
+Seconds. **Theorems 1, 2 and 3: VERIFIED**, in two balls with the same minimiser γ\*, α = 3.
+
+**The record of this run is not stored yet.** The run read the new margin, residual and omega records of the repaired programs, which are not in this directory yet. With the
+margin record that is here `join.py` refuses to run, because that record does not say that its numbers are proved. When the new records are here, the command above with
+`--out experiments/lda_certificate/join-he-fcc-exchange.json` makes the record.
+
+
+| | small ball | large ball |
+|---|---|---|
+| n₀, electron pairs per cell | 1.4e-6 | 2.2e-5 |
+| n₁, which bounds n(γ\*) | ≤ 3.190e-7 | ≤ 5.227e-7 |
+| b, Ry | ≥ 0.51842 | ≥ 0.40497 |
+| E(γ\*) per primitive cell, Ry | [−2.966485129848, −2.966485046052] | [−2.966485153009, −2.966485046052] |
+| energy drop 2ω²/b, Ry | ≤ 8.268e-8 | ≤ 1.059e-7 |
+| ‖γ\*−P‖², mean over the zone | ≤ 6.380e-7 | ≤ 1.046e-6 |
+| D(ρ\*−ρ, ρ\*−ρ), Ry | ≤ 1.654e-7 | ≤ 2.117e-7 |
+| gap g\*, Ry | ≥ 0.67521 | ≥ 0.65962 |
+| θ, limit ¼ | ≤ 0.0656 | ≤ 0.0730 |
+| last bracket of Theorem 3, Ry | ≥ 0.11186 | ≥ 0.00456 |
+
+In words: each ball has exactly one minimiser of the energy, and it is the same for both. It is a Kohn–Sham state that fills its lowest level at every k, with a gap of at least
+0.675 Ry (small ball). The energy is the electronic part only, **without** the ion-ion energy and the finite G = 0 constant of the local pseudopotential; the G = 0 coefficient of
+the Hartree potential is zero. No correlation. With j = 2 and 5 Ha the last bracket of the small ball would be 0.1414 and 0.1350 Ry.
+
+- **It trusts the records.** κ, κ_P, ν, β, ε, ω, ζ, E(P), M, ρ_min and R are taken as read, and the output lists the four files with their hashes. Computed here: Ω, g,
+  S_α, S₁, j and every test. Each file is read once.
+- Refused: a margin or ratio record that does not say that its numbers are proved, a condition that the margin record does not discharge, records of different frames,
+  densities, polynomials p or versions of `core.py` and `check.py`, an ω made from other records, and numbers that are not text. The residual and omega records have no
+  field `proved`. Of the first, the two fields `conditional` must be false; of the second, the condition must be the κ and β of the margin record.
+- A theorem is VERIFIED only if all its tests and those of the theorems before it hold. Otherwise it is UNKNOWN, with the first test that failed.
+- Only n₀ and α come from a search in floats. They are exact fractions, and all tests are made with them.
+- **j.** J ≥ T−β ≥ −β gives −PJP ≤ β, so j = β. Nothing else has to be proved. The record shows the last bracket with j = 2 and 5 Ha too: little is lost.
+- **The lattice sums are over G, for every k.** S_α bounds the L⁴ norm of a function u with the period of the lattice by its gradient. In Theorem 2, u = abs(ψ) with ψ the
+  periodic part of an orbital at k, and k enters only in ‖∇abs(ψ)‖² ≤ 2⟨T_k⟩. In the bound behind L, u = √ρ_B, where the mean over k has been taken already. So the sum at
+  G+k is not needed, and the note is right. The sum at G+q is for the supercells of Theorem 4.
+- Sums over G: all shells with |G|² up to 3000 of the integer form, and a proved tail.
+
+### Every hypothesis and its place
+
+`margin`, `residual`, `omega`, `ratio` are the four records, `join` the output.
+
+| hypothesis | where |
+|---|---|
+| (H1) P_k is a projector of rank N = 1 at every k | `margin`: `parts_Ry.eps_upper` < 1. Then S = U\*U is invertible, U is injective and U S⁻¹ U\* has rank 1. Tested again in `join` |
+| (H1) P is measurable in k | on paper: U is a polynomial in k on each of finitely many closed wedges, and the group of the crystal continues it. So P is continuous on each wedge. Where wedges meet, a set of measure zero, any of the values may be taken; the bounds hold for all of them |
+| (H1) the range is in \|G\| ≤ G_max | the finite list of waves in the frame, read by `../gaproute/check.py` |
+| (H1) ρ > 0 everywhere, ρ_min | `ratio`: `bounds.rho_min_lower` |
+| (H1) M, R | `ratio`: `bounds.M_upper`, `bounds.R_upper` |
+| (H2) V_k self-adjoint, measurable, bounded | on paper: V is multiplication by one real function, the same for every k. Σ_G abs(v_G) is finite: a finite sum and a proved tail, in `../gaproute/core.py` (`potential`, `tail`) |
+| (H2) QJQ ≥ κ > 0, P(ν−H)P ≥ κ_P ≥ 0, J ≥ T−β, at every k | `margin`: `proved_Ry` |
+| (H2) H and J have the true ρ^{1/3} and not p | `margin`: the step from (ρ̃, p) to (ρ, ρ^{1/3}) is in κ, κ_P and β; `residual`: it is in ω and ζ |
+| ω, for the κ of (H2) | `omega`: `omega_exact`, with the hashes of `margin` and `residual` |
+| E(P), both ends | `residual`: `energy.lower_exact`, `energy.upper_exact` |
+| (H3) S₁, L, n₀ and (2) | `join`, tests of Theorem 1 |
+| (4): g, S_α, w ≤ ½, g\* > 0 | `join`, tests of Theorem 2 |
+| Theorem 3: ζ | `residual`: `sup_QHP.exact` |
+| Theorem 3: j ≥ 0 above −PJP | β of `margin`, by the argument above |
+| Theorem 3: θ ≤ ¼, w′ < ½, κ₂ > 0, the last two inequalities | `join`, tests of Theorem 3 |
+| one crystal and one pseudopotential | hashes of `core.py` and `check.py`, equal in `margin`, `residual`, `ratio` and on the disk |
+| one frame, one density, one p | `frame_sha256` in all four; `density_sha256` in `margin` and `ratio`; `p_sha256` in `residual` and `ratio` |
+| one H | from the three lines above: H is made from the crystal and the density of the frame. p is only a tool, and its error is in the bounds |
+| one ν | ν, κ and κ_P are those of `margin`; `omega` repeats them. Z = QHP and E(P) do not contain ν |
+
+No hypothesis is left without a place. Two of them, the measurability of P and the boundedness of V, rest on a short argument and not on a test in a program.
+
+`tests/test_lda_join.py` has the formulas once more in floats, each theorem made UNKNOWN by one worse input, records that must be refused, M of a small frame against a scan
+with many k and x, and the lattice sums against longer ones.

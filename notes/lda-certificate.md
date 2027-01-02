@@ -234,10 +234,10 @@ Every item is a finite list of rational or interval inequalities. Slack is from 
 | level N+1 of J, every k, infinite basis | slack 0.8 Ry | `gap.py`, Lemma 7, potential V+V_H−(20/9)cp | about 2 min (argon, measured) | reused, new potential |
 | top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | κ_P, h, j on U with metric S, polynomial in k: mesh plus derivative bound; ζ and ‖QJP‖ from sup‖R_p‖/(1−ε)^{1/2} (for J likewise), rows outside the finite set and X included | minutes [estimate] | to write, small |
 | Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | to write |
-| M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate] | to write |
-| S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | to write |
+| M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate]; 4 min measured | written: `ratio.py`. No grid in k; M ≤ 10.394 |
+| S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | written: `join.py` |
 | E(P), both sides | 1e-8 Ry | (7): the terms of `energy.py` with −(4/3)cp in the potential, plus (c/3)∫p⁴ and the remainder; 4m̄q ≤ 1e-8 Ry needs q of about 1e-9 at m̄ ≈ 2 Ry | in the energy half | partly to write |
-| join: (2), (4), Theorem 3 | — | interval arithmetic | seconds | to write |
+| join: (2), (4), Theorem 3 | — | ball arithmetic | seconds | written: `join.py` |
 
 Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The piece (p, d̃, p_min) is written and tested alone.
 
