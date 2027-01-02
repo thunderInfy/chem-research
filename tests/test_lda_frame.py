@@ -97,6 +97,16 @@ def test_energy_program_takes_the_frame(made, measured):
     assert abs(r2 - squares.sum()) < 1e-6 * r2
 
 
+def test_beta_has_the_potential_of_j(measured):
+    """J = T + V + V_H - (4/3) c p - nu - (8/9) c p (note, section 1), so beta = nu - min(V + V_H - (20/9) c p). The minimum is at the
+    nucleus, where the value is the sum of the coefficients. Levels and w leave out the mean of -(4/3) c p."""
+    z = measured
+    squares, _, top = z.residual
+    there = (z.box.v + z.box.h * z.rho - 20 / 9 * fm.CX * z.p).sum() + 4 / 3 * fm.CX * z.p[0]                  # Ry; v and h are 0 at G = 0
+    best = z.weigh(squares, z.w, z.p, top, [0.5])
+    assert abs(best["beta_Ha"] - (top / 2 + fm.MARGIN / 4 - there / 2)) < 1e-9
+
+
 def test_planted_faults(made, measured):
     """A scaled column shows in eps, exchange left out of H in the residual."""
     z = measured

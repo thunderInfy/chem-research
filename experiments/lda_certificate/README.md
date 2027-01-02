@@ -84,8 +84,8 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
 
 | mean over the zone | value | target |
 |---|---|---|
-| ω² (Lemma 2), Ry² | 1.8e-8 (1.73, 1.91, 1.83e-8 with 240, 630, 2160 points) | 1e-7, better 3e-8 |
-| its part inside / outside the 51109 waves | 8.6e-9 / 9.6e-9 | |
+| ω² (Lemma 2), Ry² | 1.9e-8 (1.83, 2.01, 1.93e-8 with 240, 630, 2160 points) | 1e-7, better 3e-8 |
+| its part inside / outside the 51109 waves | 8.8e-9 / 1.04e-8 | |
 | r² without weight, Ry²; inside / outside | 2.11e-7; 4.8e-9 / 2.07e-7 | |
 | ½∫ρX² of the cube root, Ry² | 6.6e-14 | |
 | ε, largest value found | 3.5e-5 (`cuberoot_input.py` bounds it by 5.6e-5) | 1e-3 |
@@ -93,11 +93,11 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
 | E(P) − self-consistent energy (37/bohr, 8×8×8), Ry | 1.0e-8, 1.6e-9 with 630, 2160 points | |
 | largest density difference on the grid, bohr⁻³ | 2.5e-5 | |
 
-- **Waves and columns dominate, about equally.** Alone (weighted, Ry²): waves 1.9e-8 at 30/bohr, 2.3e-9 at 32; columns 1.7e-8 with 28, 5.4e-9 with 32,
-  9.4e-10 with 36; degrees 7, 6, 4 at most 6e-10. Degrees 6, 5, 4 would do for ω² (7.7e-9) but give q = 3.8e-9. Self-consistency: 6e-15, for free.
-- A second cutoff and mesh: radius 29 gives ω² 7.3e-8; the density of the 4×4×4 mesh 1.9e-8. The self-consistent energy moves by 1.3e-6 Ry from mesh 4
+- **Waves and columns dominate, about equally.** Alone (weighted, Ry²): waves 2.0e-8 at 30/bohr, 2.5e-9 at 32; columns 1.7e-8 with 28, 5.4e-9 with 32,
+  9.5e-10 with 36; degrees 7, 6, 4 at most 6e-10. Degrees 6, 5, 4 would do for ω² (7.8e-9) but give q = 3.8e-9. Self-consistency: 6e-15, for free.
+- A second cutoff and mesh: radius 29 gives ω² 7.8e-8; the density of the 4×4×4 mesh 2.0e-8. The self-consistent energy moves by 1.3e-6 Ry from mesh 4
   to 6, by 8e-10 from 6 to 8, and by 4e-10 from 31 to 37/bohr.
 - `cuberoot.py` at q = 30 (bound / float): p ≥ 0.0655 / 0.0708, ρ̃ ≥ 2.7e-4 / 3.5e-4, r² 2.7e-11 / 6.0e-13 Ry², operator error 0.0048 / 0.0041 Ha,
   exchange energy error 5.1e-11 / 9.4e-14 Ha. Record: `cuberoot-he-fcc-exchange-q30.json`.
-- The weight of Lemma 2 uses the margin 0.886 Ry of the 80 Ry float run in `results.json`, and a minimum of V + V_H − (8/9)c·p on a grid. Neither is a
+- The weight of Lemma 2 uses the margin 0.886 Ry of the 80 Ry float run in `results.json`, and a minimum of V + V_H − (20/9)c·p on a grid. Neither is a
   bound. |G+k|² is replaced by a lower bound over the zone. Record: `frame-he-fcc-exchange.json`. Test: `tests/test_lda_frame.py`.

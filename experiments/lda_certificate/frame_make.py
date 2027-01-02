@@ -347,11 +347,16 @@ class State:
             level, top = level + 2 * float(a @ lam), max(top, float(lam.max()))
         return total, level, top
 
+    def floor(self, w, p):
+        """Least value on the grid, in Ha, of V + V_H - (20/9) CX p, the potential of J + nu: J = H - nu - (8/9) CX p, and w already holds
+        the -(4/3) CX p of H."""
+        return float(self.box.real(w - 8 / 9 * CX * p).min()) / 2
+
     def weigh(self, squares, w, p, top, kappas=np.linspace(0.05, 0.95, 19)):
         """kappa sum |R|^2/D in Ry^2, Lemma 2 of the note, with the best s and kappa (from kappas, in parts of the margin); its parts inside
         and outside the sphere of U."""
         m = MARGIN / 2
-        floor = float(self.box.real(w + 4 / 9 * CX * p).min()) / 2            # V + V_H - (8/9) CX p
+        floor = self.floor(w, p)
         t, inner, best = nearest(self.box.g) / 2, self.inside, None
         for kappa in np.asarray(kappas) * m:
             beta = max(top / 2 + m - kappa - floor, 0)
