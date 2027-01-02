@@ -47,6 +47,53 @@ def test_the_price_with_few_excited_electrons():
         assert price < 1 / 3 + 1e-6 and (iq.h(s) <= u * t**2 + (price + 2e-3) * top * a).all()
 
 
+def plane_waves(m, top):
+    """Side 2 pi. Wave vectors k + G on the midpoint grid of m^3 k-points, |G_i| <= top, and their kinetic energies."""
+    one = (np.arange(m) + 0.5) / m - 0.5
+    k = np.stack(np.meshgrid(one, one, one, indexing="ij"), -1).reshape(-1, 1, 3)
+    line = np.arange(-top, top + 1)
+    G = np.stack(np.meshgrid(line, line, line, indexing="ij"), -1).reshape(1, -1, 3)
+    return G[0], ((k + G) ** 2).sum(-1) / 2
+
+
+def test_the_proved_kinetic_constant():
+    volume, C0 = (2 * np.pi) ** 3, 2**1.5 / (3 * np.pi**2)
+    z = (np.arange(200000) + 0.5) / 200000
+    assert abs(np.mean((1 - z**0.75) ** 2) - 9 / 35) < 1e-9
+    assert abs(9 / 35 * C0 ** (-2 / 3) / iq.K_WEAK - 1) < 1e-12 and iq.K_WEAK < iq.K_LT
+
+    _, T = plane_waves(8, 7)                                       # C0, with its factor 2 for spin, by counting over the zone
+    low = T <= 18.0
+    density = 2 * low.sum() / len(T) / volume
+    assert abs(density / (C0 * 18.0**1.5) - 1) < 0.01
+    spent = 2 * (T * low).sum() / len(T) / volume                  # the filled sea: K_CL, which is 7/3 of the proved constant
+    assert abs(spent / density ** (5 / 3) / (7 / 3 * iq.K_WEAK) - 1) < 0.01
+
+    # The inequality itself. On a finite grid of k the number of low states is larger than in the zone: use the grid's own C.
+    G, T = plane_waves(4, 1)
+    levels = np.unique(T.round(12))
+    C = max(2 * (T <= E + 1e-9).sum() / len(T) / volume / E**1.5 for E in levels)
+    points = np.stack(np.meshgrid(*[np.arange(5) * 2 * np.pi / 5] * 3, indexing="ij"), -1).reshape(-1, 3)
+    wave = np.exp(1j * points @ G.T) / volume**0.5                 # 5 points a side integrate densities exactly, so the proof holds on them
+    rng, ratios = np.random.default_rng(5), []
+
+    def ratio(columns):
+        """columns[k]: B_k = columns columns^*, a contraction."""
+        rho = 2 * np.mean([(abs(wave @ c) ** 2).sum(1) for c in columns], axis=0)
+        kinetic = 2 * np.mean([(t[:, None] * abs(c) ** 2).sum() for t, c in zip(T, columns)])
+        return 9 / 35 * C ** (-2 / 3) * volume * np.mean(rho ** (5 / 3)) / kinetic
+
+    for rank in (1, 3, 10):                                        # random contractions
+        ratios.append(ratio([np.linalg.qr(rng.normal(size=(27, rank)) + 1j * rng.normal(size=(27, rank)))[0]
+                             * rng.uniform(size=rank) for _ in T]))
+    for E in levels[:12]:                                          # all low states, and one orbital per k piled up at x = 0
+        ratios.append(ratio([np.eye(27)[:, t <= E + 1e-9] for t in T]))
+        piled = [(t <= E + 1e-9).astype(float) for t in T]
+        ratios.append(ratio([(p / max(np.linalg.norm(p), 1))[:, None] for p in piled]))
+    assert max(ratios) <= 1                                        # the largest is the lowest level filled, where it is 9/35:
+    assert abs(max(ratios) - 9 / 35) < 1e-9                        # a constant four times as large would be seen to fail
+
+
 def test_exchange_alone_has_the_constant_one():
     c = load("correlation")
     assert abs(c.q(lambda r: -0.75 * (9 / (4 * np.pi**2)) ** (1 / 3) / r, 2.0) - 1) < 1e-5
