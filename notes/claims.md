@@ -18,7 +18,7 @@ If two of our own checks disagree, that is a failure of ours and not a kind of a
 
 "Our files" in each block are all files of ours that the checker runs. An error in any of them could make a false claim pass. The programs for helium crystals can also load files that we do not trust, such as a float eigensolver, into the same process. They are listed separately: their results are checked, but we assume that they do not alter the checker itself. That they need no trust is our reading of the code, not something the test proves. Python and its standard library are trusted everywhere.
 
-**The same reader in search and checker.** For every claim about a chemistry file (the first nine blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
+**The same reader in search and checker.** For every claim about a chemistry file (the first ten blocks and `vign1`), search and checker read the file with the same code: `reader.py`, `mechanism.py`, `yaml_reader.py`, `transport.py`. A file that is misread is misread by both, and neither notices. This has happened: the reader dropped, without a remark, a reaction that starts with a species named SPEC or SPECIES. Found and repaired on 29 December 2026; the published certificates were checked again and no verdict changed ([survey](survey.md), [ignition delay](validated-ignition.md#4-certificates)). We compared the reader with Cantera's on the files used ([thermo](gri30-thermo.md#sources), [mechanisms](survey.md#is-the-reader-right-comparison-with-cantera)).
 
 ### Exit codes
 
@@ -41,6 +41,8 @@ They differ between programs. An internal error is an exception that the program
 | `gaproute_bands/join.py` | proven, every cell of the gap check computed in this run; parts of the energy read from a state directory are named | not proven (UNKNOWN, also for a trial file that is refused); crash | wrong usage; missing file; a record path that is the trial file or cannot be written | |
 | `gaproute_bands/gap.py` | proven, every cell computed in this run | not proven (UNKNOWN, also for a trial file that is refused), some cells only (PART); missing file; crash | wrong usage | |
 | `nogap_curvature/curvature.py` | every constant proved, and each smaller one shown to be too small | one of them not proved (`Refused`, with a traceback); crash | | |
+| `second_checker/second_gap.py` | **PROVED or UNKNOWN**, whichever, also for a file that is missing or refused and after an exception: read the last line; `selftest` passed | | wrong usage | |
+| `second_checker/second_energy.py` | an interval was printed (PROVED IF GAP); it rests on λ₅(H(k)) ≥ β', which this program assumes; also `--tests-only`, which prints no interval | UNKNOWN, also for a file that is missing or refused and after an exception | wrong usage | |
 | `rhfpsp/kpoint.py` | proven | not proven; wrong usage; crash | | |
 | `rhfblock/kpoint.py`, `rhfhcp/kpoint.py` | proven, for every argument | not proven, for at least one argument | wrong usage | internal error |
 | `vign1/check.py`, `vign1/check_frame.py`, `vign1/check_family.py` | VERIFIED | UNKNOWN | a file cannot be opened; wrong usage | internal error |
@@ -54,7 +56,7 @@ They differ between programs. An internal error is an exception that the program
 
 In the first row, 2 covers a chemistry file that opens but that our reader refuses, for example for a unit it does not support: with the reading options of the certificate the file cannot be used, so the claim is not tested. A certificate that is no JSON, or that was made for another file (its sha256 differs), is REJECTED and gives 1.
 
-So 0 from the first three rows does not mean VERIFIED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1` that check a certificate, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
+So 0 from the first three rows does not mean VERIFIED, and 0 from `second_gap.py` does not mean PROVED: read the output. Where the table says "crash", 1 can also be a crash: read the last line. A program that runs out of memory or is killed from outside cannot catch that reliably, so it may end with any other code. In the programs of `chemcert` other than `energy_claim`, `molecule_claim` and the six in `chemcert.twoel`, in the `check.py` of `rhf1`, `rhf1k`, `band1`, `rhf3`, `rhf3k` and `rhfpsp`, and in the three programs of `vign1` that check a certificate, an error of ours that looks like a malformed certificate, for example a `KeyError` while one is checked, is still answered with REJECTED, UNKNOWN or malformed and 1, never with an accepted certificate. `fcclower/check.py` answers such an error with malformed and 2 while it reads the certificate; later it is a crash.
 
 Three more errors of ours do not end with 3. None of them is an acceptance.
 
@@ -98,6 +100,8 @@ Three more errors of ours do not end with 3. None of them is an acceptance.
 | [Energy of a diamond crystal model under an assumption about the gap](#energy-of-a-diamond-crystal-model-under-an-assumption-about-the-gap) | interval under an assumption | `diamond_energy/energy.py` |
 | [One diamond crystal model, energy interval with the gap proved](#one-diamond-crystal-model-energy-interval-with-the-gap-proved) | interval | `diamond_energy/join.py` |
 | [Curvature of the nonlocal potential of silicon and sodium](#curvature-of-the-nonlocal-potential-of-silicon-and-sodium) | upper bound of a constant | `nogap_curvature/curvature.py` |
+| [Second checker: the fifth level of an argon or diamond crystal model at every k](#second-checker-the-fifth-level-of-an-argon-or-diamond-crystal-model-at-every-k) | lower bound of a level | `second_checker/second_gap.py` |
+| [Second checker: energy of an argon or diamond crystal model under an assumption about the gap](#second-checker-energy-of-an-argon-or-diamond-crystal-model-under-an-assumption-about-the-gap) | interval under an assumption | `second_checker/second_energy.py` |
 | [Ignition delay, boxes](#ignition-delay-boxes) | interval | `vign1/check.py` |
 | [Ignition delay, moving frame](#ignition-delay-moving-frame) | interval | `vign1/check_frame.py` |
 | [Ignition delay, a family of mechanisms](#ignition-delay-a-family-of-mechanisms) | interval | `vign1/check_family.py` |
@@ -718,6 +722,42 @@ A model of another family has read this; no person outside the team has.
 - **Assumptions:** the statement of the note, and Python's integers and fractions. The constants of the pseudopotential are taken as given; the tests compare them with other files of ours.
 - **Not printed:** all of the assumptions, and what C₂ means. The output gives the crystal, its shells, the largest allowance and the two numbers.
 
+### Second checker: the fifth level of an argon or diamond crystal model at every k
+
+A model of another family has read this; no person outside the team has.
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The same kind of claim as in the blocks for `gaproute_bands/gap.py` and `diamond_gap.py`, decided by a program that shares no code with them. For a trial file and a number β': λ₅(H_w(k)) ≥ β' for every k and for every potential w in a small class around the potential of the density in the file. The class has the exact potential in it, and the same potential rounded to 2⁻⁵⁶ and cut. The models are the argon and the diamond of those blocks. The exact statement is the claim GAP in [SPEC.md, section 2](../experiments/second_checker/SPEC.md#22-gap).
+- **Answer:** PROVED or UNKNOWN, on the last line, with β' as a fraction and the sha256 of the file. It never says that a stated β' is wrong. Our runs: PROVED for five files and UNKNOWN for two whose claim is false in floats, the same verdicts as our own programs ([the seven runs](../experiments/second_checker/expected.md#52-the-seven-runs)).
+- **What it does not say:** Nothing about real argon or diamond, and no energy. The density is not shown to be self-consistent or nonnegative. It proves no gap between the fourth and the fifth level, because it does not bound λ₄. β' has a meaning only together with w₀ = 0. Equal verdicts of two programs are weak evidence for the small error terms; the tests compare each of these with a direct value.
+- **Program:** `experiments/second_checker/second_gap.py`; [how to run it](../experiments/second_checker/README.md#how-to-run-the-second-checker)
+- **Our files:** `experiments/second_checker/second_gap.py`
+- **Search, not trusted:** `experiments/second_checker/make_cases.py` (the small trial files)
+- **Outside packages:** `numpy`
+- **What else:** a trial file; a file `numpy.zip` beside the program; and `g++`, which compiles C++ code that stands in the program. The program is as it came out of a clean room and is not edited; its sha256 is in `experiments/second_checker/second_gap.py.clean.json`. `tests/test_second_gap.py` damages it from outside.
+- **Proof:** [SPEC.md, section 4](../experiments/second_checker/SPEC.md#4-theorems-you-may-use), as far as the program uses it, and the arguments at the head of the program, where it has its own replacement for Lemma 7. These are paper arguments; the program evaluates them in verified arithmetic. The second checker is independent of ours in code, libraries and arithmetic; in the mathematics only as far as its author rechecked our proofs.
+- **Read by:** written by a model of one family (gpt-6.3-astra, high effort) in a clean room, from SPEC.md and the trial files, without our programs or our numbers; attacked by a model of another family (claude-opus-5-6, medium effort) in a clean room, both on 2 January 2027. The attack found no way to make it print PROVED for a false claim ([its report](../experiments/second_checker/attack_gap.md)). Then us. No person outside the team has read any of it.
+- **Assumptions:** printed: numpy and its BLAS use conventional matrix products, `g++` keeps strict binary64 with the options given, the processor rounds to nearest, and the Python interpreter and its standard library are right.
+- **Not printed:** that SPEC.md states the model and its theorems correctly where the author did not check them ([not checked](../experiments/second_checker/expected.md#54-not-checked)); that λ₄ < β' is not proved; and that the exit code is 0 for UNKNOWN too.
+
+### Second checker: energy of an argon or diamond crystal model under an assumption about the gap
+
+A model of another family has read this; no person outside the team has.
+
+- **Names in the code:** none; the program is the kind.
+- **Meaning:** The infimum E of the electronic energy per primitive cell lies in the printed interval, in Ry, **if the claim GAP of the block above holds for the same file and the same β', which this program ASSUMES**; it says so in the output. The models and E are those of the blocks for `gaproute_bands/energy.py` (argon) and `diamond_energy/energy.py` (diamond): reduced Hartree–Fock WITHOUT exchange and without correlation. The exact statement is the claim ENERGY in [SPEC.md, section 2](../experiments/second_checker/SPEC.md#23-energy).
+- **Answer:** PROVED IF GAP with an interval, its ends as exact fractions and as decimals rounded outwards; or UNKNOWN with the reason. Our runs on two small trial files, with β' and ν as in our own records: −63.2033199 ≤ E ≤ −4.7312643 for argon and −320.2047258 ≤ E ≤ 10.8823886 for diamond (decimals rounded outwards). Both overlap with the intervals of our own programs, which says little because they are so wide; [the comparison of the parts](../experiments/second_checker/expected.md#6-the-second-checker-of-energy) says more. It never says that a stated energy is wrong.
+- **What it does not say:** Nothing about real argon or diamond. It does not prove GAP; `second_gap.py` does that, and so do our own gap programs, for the same file and β'. E is not the total energy: the ion-ion (Ewald) energy and the finite G = 0 constant of the local pseudopotential are left out. It has run on the small files only, so our narrow intervals for argon and diamond have not been repeated with it.
+- **Program:** `experiments/second_checker/second_energy.py`; [how to run it](../experiments/second_checker/README.md#how-to-run-the-second-checker)
+- **Our files:** `experiments/second_checker/second_energy.py`
+- **Search, not trusted:** `experiments/second_checker/make_cases.py` (the small trial files)
+- **Outside packages:** none
+- **What else:** a trial file. The program is as it came out of a clean room and is not edited; its sha256 is in `experiments/second_checker/second_energy.py.clean.json`. Its own tests do not reach the formula of the two ends, so a passing `--tests-only` says nothing about them; `tests/test_second_energy.py` does reach it, by damaging the program from outside.
+- **Proof:** [SPEC.md, sections 4.1 to 4.3, 4.5, 4.9 to 4.12, 4.14 and 4.15](../experiments/second_checker/SPEC.md#4-theorems-you-may-use), and the arguments in the head of the program, which it prints as PROOF MAP. These are paper arguments; the program evaluates them in exact integers and fractions. The second checker is independent of ours in code, libraries and arithmetic; in the mathematics only as far as its author rechecked our proofs.
+- **Read by:** written by a model of one family (gpt-6.3-astra, high effort) in a clean room, from SPEC.md and two trial files, without our programs or our numbers; attacked by a model of another family (claude-opus-5-6, medium effort) in a clean room, both on 2 January 2027. The attack derived every step again and found no way to make it print a false PROVED IF GAP ([its report](../experiments/second_checker/attack_energy.md)). Then us. No person outside the team has read any of it.
+- **Assumptions:** printed: GAP for this file and this β'; the integers, fractions, hashes and unpacking of ordinary CPython; the hardware and the operating system.
+- **Not printed:** which program proves GAP, and that the word PROVED never stands alone: a line that only contains `PROVED IF GAP` is not enough, because an UNKNOWN line can quote text from the input file. Take the whole line and exit code 0.
+
 ### Ignition delay, boxes
 
 - **Names in the code:** none; the program is the kind.
@@ -889,7 +929,7 @@ A model of another family has read this; no person outside the team has.
 
 ## Programs that look like a checker and are not one
 
-The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words they print or return. These eleven match and decide nothing:
+The test finds checkers by their name, by a first line that begins with "Check" or "Prove", and by the words (VERIFIED, PROVED and the like) that they print, return, assign to a variable, pass as a keyword or store in a dict. These eighteen match and decide nothing themselves:
 
 - `src/chemcert/__main__.py`: the command line of the search; it prints the verdicts that it wrote into the certificates.
 - `src/chemcert/balance.py`: the same for detailed balance.
@@ -902,3 +942,10 @@ The test finds checkers by their name, by a first line that begins with "Check" 
 - `experiments/argon_blind/programs/checks.py`: another model's program; it prints, in floats, the Fourier transforms of the argon pseudopotential by formula and by quadrature, and one energy on a small basis with and without symmetry, side by side.
 - `experiments/fcchcp_blind/checkgap.py`: another model's program; for each crystal it prints, in floats, the smallest eigenvalue of its band-gap comparison matrix over the k-points of three meshes, without subtracting the loss between the points.
 - `experiments/fcchcp_blind/checks.py`: another model's program; it prints, in floats, the energy of a simple state by two routes, Ewald sums for several splittings, and one fcc energy in two cells, side by side.
+- `src/chemcert/claim.py`: the parts that `energy_claim.py` and `molecule_claim.py` share: reading a claim file, units, and the comparison of two intervals. It has no command line. The claims are in the blocks of those two programs, where this file is listed as trusted.
+- `src/chemcert/collision_total.py`: the search behind `python -m chemcert collision --total`; it writes the verdicts into the certificate, and `chemcert.collision_total_check` decides.
+- `experiments/survey1/table.py`: makes the tables of the survey and counts the verdicts that are recorded in the results.
+- `experiments/survey1/compare_falloff.py`: counts the recorded verdicts of the survey and compares them with the floats of `falloff.py`.
+- `experiments/vign1/attack_neighbours.py`: an attack on `check_frame.py`; it runs that checker on certificates whose problem was changed and prints whether it accepted them.
+- `experiments/twoel_methods/compare.py`: compares printed energies of common methods with intervals that the checkers of `chemcert.twoel` have proved, and writes tables; its V, R and U are about the error of a method and take the intervals as given.
+- `experiments/hehp_methods/judge.py`: the same for HeH+ and its reaction.

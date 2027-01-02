@@ -10,8 +10,11 @@ What is not compared, because no program can: whether the sentences are true, wh
 false claim pass, and who read a proof.
 
 What the search for checkers misses: a program that has no "check" in its name, whose first line does not begin with "Check" or "Prove",
-and that prints or returns its answer in other words than those in WORDS or takes the word from a variable. A word that a function only
-compares with something in its `return` does not count. It also leaves out files named test_*.py. What the search for names misses:
+and that gives its answer in other words than those in WORDS. It also misses a word of WORDS that is neither printed, returned, assigned,
+passed as a keyword nor stored in a dict: one that is only an argument of a function other than `print`, `out` and `log`
+(`sys.stdout.write("PROVED")`, `lines.append("PROVED")`), a default value of a parameter, a word put together from pieces, or one that comes
+from another file. A word that is only compared with something does not count. Files named test_*.py are left out. The search finds too much
+as well: claims.md has the list of programs that match and decide nothing. What the search for names misses:
 a claim whose name is neither in a constant called ...CLAIM, ...CLAIMS, MODELS, KINDS, FORMAT or FIXED, nor compared with a variable
 `claim` or with the field "format" of a certificate. What the tracer misses: a file loaded inside a function through a path that is not
 written there as `folder / "file.py"`, a load inside a lambda, and a file that is started as another program."""
@@ -236,10 +239,23 @@ def looks_like_a_checker(path):
         return False
     tree = ast.parse(text)
     printed = [x for x in ast.walk(tree) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name) and x.func.id in ("print", "out", "log")]
-    returned = [x.value for x in ast.walk(tree) if isinstance(x, ast.Return) and x.value]
-    compared = {id(y) for r in returned for x in ast.walk(r) if isinstance(x, ast.Compare) for y in ast.walk(x)}
-    said = [x for call in printed for x in ast.walk(call)] + [x for r in returned for x in ast.walk(r) if id(x) not in compared]
+    keeps = (ast.Return, ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.keyword)
+    kept = [x.value for x in ast.walk(tree) if isinstance(x, keeps) and x.value]
+    kept += [value for x in ast.walk(tree) if isinstance(x, ast.Dict) for value in x.values]
+    compared = {id(y) for k in kept for x in ast.walk(k) if isinstance(x, ast.Compare) for y in ast.walk(x)}
+    said = [x for call in printed for x in ast.walk(call)] + [x for k in kept for x in ast.walk(k) if id(x) not in compared]
     return any(isinstance(x, ast.Constant) and type(x.value) is str and WORDS.search(x.value) for x in said)
+
+
+@pytest.mark.parametrize("code, found", [
+    ("verdict = 'PROVED'", True), ("verdict: str = 'PROVED'", True), ("text += 'PROVED'", True), ("f(verdict='PROVED')", True),
+    ("if (verdict := 'PROVED'): pass", True), ("answers = {True: 'PROVED'}", True), ("print('PROVED')", True), ("def f(): return 'PROVED'", True),
+    ("good = verdict == 'PROVED'", False), ("def f(x): return x == 'PROVED'", False), ("f(good=verdict == 'PROVED')", False),
+    ("if verdict == 'PROVED': pass", False), ("verdict = 'IMPROVED'", False),
+    ("lines.append('PROVED')", False), ("def f(verdict='PROVED'): pass", False)])      # the last two: known misses, see the head of this file
+def test_what_the_search_for_checkers_finds(tmp_path, code, found):
+    (tmp_path / "program.py").write_text(code + "\n")
+    assert looks_like_a_checker(tmp_path / "program.py") is found
 
 
 @functools.cache
@@ -304,10 +320,12 @@ def test_every_checker_has_a_block():
     assert not (idle := others - candidates()), f"does not look like a checker any more, take it off the list: {idle}"
 
 
-@pytest.mark.parametrize("name", ["gap.py", "energy.py", "join.py"])
+@pytest.mark.parametrize("name", [
+    "gaproute_bands/gap.py", "gaproute_bands/energy.py", "gaproute_bands/join.py", "second_checker/second_gap.py", "second_checker/second_energy.py"])
 def test_a_missing_block_is_noticed(name):
-    """gap.py returns its verdict from a function and says PROVED; an older search for checkers passed without its block."""
-    program = f"experiments/gaproute_bands/{name}"
+    """Two of these had no block and older searches for checkers passed: gaproute_bands/gap.py returns its verdict from a function and
+    says PROVED; second_gap.py assigns it to a variable (`verdict='PROVED'`) and prints the variable."""
+    program = f"experiments/{name}"
     text = CLAIMS.read_text()
     block = next(part for part in re.split(r"^(?=### |## )", text, flags=re.M) if f"- **Program:** `{program}`" in part)
     rows, others = rows_and_others(text.replace(block, ""))
