@@ -4,7 +4,8 @@ Reduced Hartree-Fock: no exchange, no correlation. Ry per primitive cell, bohr; 
     uv run experiments/nogap_float/nogap.py constants NAME              C2 of V_nl, and S and the second moment of the k-mesh
     uv run experiments/nogap_float/nogap.py cells NAME ECUT M L1,L2,..  Theorem 1: both ends from constant cells; the last L is the reference
     uv run experiments/nogap_float/nogap.py fermi NAME ECUT M L1,L2,..  lower end: loss of Theorem 1 in the simplices met by the Fermi surface
-    uv run experiments/nogap_float/nogap.py frames NAME ECUT M L1,..    window frames (Lemma 3) against the exact Tr(A_k)_-
+    uv run experiments/nogap_float/nogap.py frames NAME ECUT M L1,.. [Q] window frames (Lemma 3) against the exact Tr(A_k)_-;
+                                                                        Q^3 points per cell (4); with Q the file name ends in -qQ
 
 NAME: si, na, al. ECUT in Ry; M: k-grid of the run that makes the trial density. Each run writes results/<command>-<case>.json.
 """
@@ -71,7 +72,7 @@ def excess(corners, t):
 
 
 def simplex_bound(levels, t, s, nu=0.0):
-    """Right side of (5): sum t_i Tr(A_i - s)_-, s = (1 + C2/2) S; `levels` are those of the corners."""
+    """Right side of Theorem 2 on one simplex: sum t_i Tr(A_i - s)_-, s = (1 + C2/2) S; `levels` are those of the corners."""
     return sum(x * negative(e, nu + s) for x, e in zip(t, levels))
 
 
@@ -397,7 +398,10 @@ def main(words):
     if what == "cells":
         return save(f"cells-{key}", cells(c, Ls, z))
     nu = load(f"cells-{key}")[-1]["nu"]
-    save(f"{what}-{key}", fermi(c, Ls, z, nu) if what == "fermi" else frames(c, Ls, nu))
+    if what == "fermi":
+        return save(f"fermi-{key}", fermi(c, Ls, z, nu))
+    q = int(rest[3]) if rest[3:] else 4
+    save(f"frames-{key}" + (f"-q{q}" if rest[3:] else ""), frames(c, Ls, nu, q))
 
 
 if __name__ == "__main__":
