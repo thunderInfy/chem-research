@@ -182,8 +182,16 @@ To be enclosed for (6): ε; the finite sum; the sum over all rows outside the fi
 (First: a³−b³ = (a−b)(a²+ab+b²). Second: the quotient of (τ^{4/3}−1−(4/3)(τ−1)) by (τ−1)² falls in τ and is 1/3 at τ = 0.) With S₀ = Σ_{G≠0}|G|^{−4} the errors are at most
 
 - in (6): (½∫ρX²)^{1/2} ≤ (4/3)c[(½∫ρd̃²/p⁴)^{1/2} + ε²(½∫ρ³/p⁴)^{1/2}] + (4π/g²)N^{1/2}R³ε²; the last term is the Hartree part, from ‖V_H[f]‖₂ ≤ (4π/g²)‖f‖₂ and ‖ρ‖₂ ≤ R^{3/2}(2N)^{1/2};
-- in (1), tested with p and ρ̃: (20/9)c·max(|d̃|+ε²ρ)/p_min² + 4π(S₀/Ω)^{1/2}ε²R^{3/2}(2N)^{1/2};
-- in the energy: 0 ≤ ∫ρ^{4/3} − ∫[p⁴+(4/3)p(ρ̃−p³)] ≤ ∫(|d̃|+ε²ρ)²/(3p²) + (8/3)max p·⨍‖F‖²_HS, times c. The Hartree energy and the other terms linear in ρ have their own error from ρ−ρ̃.
+- in (1), tested with p and ρ̃: (20/9)c·max(|d̃|+ε²ρ)/p_min² + 4π(S₀/Ω)^{1/2}ε²R^{3/2}(2N)^{1/2}. This is for the true P and Q. It does not allow U(1−F)U\*, which is not a projector, in place of P in the form tests; test on U with the metric S;
+- in the exchange energy alone: −c∫ρ^{4/3} lies below −c∫[p⁴+(4/3)p(ρ̃−p³)], by at most c∫(|d̃|+ε²ρ)²/(3p²) + (8/3)c·max p·⨍‖F‖²_HS.
+
+**The energy E(P) [paper].** Here P̃ = U(1−F)U\* replaces P in the one-body trace too, and this has an error even where ρ̃ = ρ. Let M_ν = U\*(H_p−ν)U, ‖M_ν‖ ≤ m̄ at every k, q = ⨍‖F‖²_HS, and B = 2νN + 2⨍Tr(1−F)M_ν − ½D(ρ̃,ρ̃) + (c/3)∫p⁴. Then
+
+    −2m̄q/(1−ε) − c∫(|d̃|+ε²ρ)²/(3p²) ≤ E(P) − B ≤ 2m̄q/(1−ε) + (4π/g²)NR³ε⁴.                  (7)
+
+*Proof.* Let f = ρ−ρ̃. Expand the Hartree energy at ρ̃ and the exchange energy at p³, with A ∈ [0, d²/(3p²)] the remainder above: E(P) = 2⨍Tr H_pP − ½D(ρ̃,ρ̃) + (c/3)∫p⁴ + ½D(f,f) − c∫A. As Tr(H_p−ν)P = Tr S^{−1}M_ν and S^{−1} = 1−F+F²S^{−1}, the first term is 2νN + 2⨍Tr(1−F)M_ν + 2⨍Tr F²S^{−1}M_ν, and the last part is at most 2m̄q/(1−ε) in absolute value. Use ‖f‖₂² ≤ 2Nε⁴R³. ∎
+
+So 2m̄q/(1−ε), the frame term of `energy.py`, already holds every error linear in f: kinetic energy and V, D(ρ̃,f), (4/3)c∫pf and the charge. The term (8/3)c·max p·q must not be added again. A bound for T+V alone, 2 sup‖Π(T+V)Π‖q with Π the projector on |G| ≤ G_max, is also right, but it needs the Hartree and exchange terms on top and grows like G_max². With a trial density s in place of ρ̃ in H_p and B, ½D(ρ−s,ρ−s) replaces the last term, as in `energy.py`. An error Y_k of V adds 2N sup‖Y_k‖ at each end.
 
 The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for Theorems 1 to 3. It enters with the weights U_ik of LB Theorem 5. There 1/p² may replace it if p³ ≤ ρ: this keeps (7b) of LB. If |d|/p³ ≤ q < 1, then (1−q)^{−2/3}/p² may, since ρ ≥ (1−q)p³. In both cases the weights grow, so (7a) of LB has to be tested with the larger ones.
 
