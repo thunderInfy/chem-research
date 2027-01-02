@@ -1,7 +1,8 @@
 # Floats for the local theorem with LDA exchange
 
-Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`.** The blind attack on the
-note is [`attack.md`](attack.md). Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
+Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`.** Two blind attacks on the
+note: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
 
 | command | what it gives |
 |---|---|

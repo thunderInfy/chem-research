@@ -11,7 +11,7 @@ All of this is local. It says nothing about the ground-state energy. ω can be b
 
 **Proposed decision.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers and should cost under 1.5 CPU hours [estimate]. Argon comes later: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
 
-Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. **Lemma 2, Theorem 4 and the supercell example have not yet been attacked by an outside reader.** "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
+Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. Lemma 2, Theorem 4, the supercell example and the density bounds went through a second one ([`attack-2.md`](../experiments/lda_certificate/attack-2.md)). It found no fault in Theorem 4 and the example. Lemma 2 and the density bounds were repaired after it. **The energy bound (7) is new and has not been attacked.** "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
 
 ## 1. Setting
 
@@ -114,7 +114,7 @@ As in LB Theorem 2, with L₂ for L, E(P′)−E(P\*) ≥ 2n[κ₂(1−cL₂(4n�
 
 ### Supercells
 
-Fold crystal and projector into a supercell of 𝓛 primitive cells. n then counts pairs per supercell. For a folded trial P with the same κ, κ_P, β and with ω ≠ 0, ω² becomes 𝓛ω², while the first two tests of (2) keep n₀ bounded. So (2) fails for large 𝓛. Around the solution P\* itself ω is zero, and this does not happen. Theorem 4 and the example come from the attack report, section 6; we derived both again. No outside reader has attacked them in this form.
+Fold crystal and projector into a supercell of 𝓛 primitive cells. n then counts pairs per supercell. For a folded trial P with the same κ, κ_P, β and with ω ≠ 0, ω² becomes 𝓛ω², while the first two tests of (2) keep n₀ bounded. So (2) fails for large 𝓛. Around the solution P\* itself ω is zero, and this does not happen. Theorem 4 and the example come from the attack report, section 6; we derived both again, and the second attack found no fault in them.
 
 Let S̄₁ = sup_q Σ_G(1+|G+q|²)^{−2} and L̄₂ be L₂ with S̄₁ for S₁. Let C = sup_{k,x} 2P\*_k(x,x) and R\* = sup ρ\*^{1/3} ≤ C^{1/3}. C is finite: orbitals in Ran P\*_k are bounded in H¹ uniformly in k and ρ\*^{1/3} ∈ L⁹, so H\*ψ = eψ bounds them in H², hence in L^∞.
 
