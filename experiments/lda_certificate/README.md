@@ -145,21 +145,42 @@ allow, *in floats*, with the proved margin 0.742 and β. It shows the largest ω
 | gap | 1.4 | 6.3 | 20 | 45 | 100 | 160 | 220 |
 | uniqueness | 0.32 | 1.0 | 2.5 | 5.0 | 7.1 | 10 | 11 |
 
-The ω² of the frame is about 1.9. A larger κ makes ω² larger through the weight, but helps every condition more. At ω² = 2e-8 Ry² the smallest width of the
-energy is 7.3e-8 Ry with 4/5 and 1.31e-7 with 1/2. From 0.8 to 0.9 little is gained and κ_P is halved. The ω² above was weighted with the float margin; it has to be computed again
-with the κ, β and ν of this record before the two are used together.
+The ω² of the frame is at most 2.15 with the κ and β of this record (next section). A larger κ makes ω² larger through the weight, but helps every condition more. At ω² = 2e-8 Ry² the smallest width of the
+energy is 7.3e-8 Ry with 4/5 and 1.31e-7 with 1/2. From 0.8 to 0.9 little is gained and κ_P is halved. The ω² of 1.9e-8 Ry² in the section on the frame is a float, weighted with the float margin.
+The bound in the next section is weighted with the proved one.
 
 `tests/test_lda_margin.py` runs the steps on a small frame against floats, with planted faults: p times 1.01, the 8/9 left out, one wave missing, ν too high, a
 cell skipped. The small frame gets its level 2 from a stub, and the level step is tested alone on coarse cells, so **only the full run tests the two together**.
 
 ## Bounds for ω, E(P) and ‖QHP‖ with exchange: `residual_bound.py`
 
-For fcc helium with LDA exchange and a stored frame, in ball arithmetic, for the whole zone and the infinite basis. **The full frame `fcc-exchange.xz` has
-not been run yet: the only bounds so far are those of small frames, below.** No statement about a ground state follows from this program.
+For fcc helium with LDA exchange and a stored frame, in ball arithmetic, for the whole zone and the infinite basis. Here P is the **trial projector**, the projection
+on the range of the frame, and H, ω and E(P) are made from P and its own density.
+
+**The full frame `fcc-exchange.xz`** (51109 waves, 32 columns, p with q = 30, 611767 rows):
+
+| for the trial projector P | proved | |
+|---|---|---|
+| ω², Ry² | ≤ 2.1432e-8 | (6), with the proved κ ≥ 0.593815 and β ≤ 31.6226 Ry of `margin-he-fcc-exchange.json`, s = 0.0118. Float with the float margin: 1.9e-8 |
+| ω, Ry | ≤ 1.4640e-4 | |
+| its first term, the weighted residual, Ry | ≤ 1.4056e-4 | **dominates**: 96% of ω |
+| its second term, p against ρ^(1/3) and the two Hartree parts, Ry | ≤ 5.84e-6 | |
+| E(P) per primitive cell, Ry | [−2.966485047169, −2.966485046052] | (7); width 1.12e-9 Ry. Without the energies named under "G = 0" below |
+| mean of Σ_G abs(R_G)², no weight, Ry² | ≤ 2.1146e-7 | float 2.11e-7 |
+| sup over k of ‖QHP‖, Ry | ≤ 0.012685 | 0.0096 of it is the crude bound of p against ρ^(1/3) in the operator norm |
+| ε; what v leaves out, τ, Ry | ≤ 5.5945e-5; ≤ 1.85e-11 | |
+
+- **Nothing is certified yet about the ground state.** These are bounds for one trial state. Of the theorem, condition (1) is proved for it (`margin.py`) and ω is bounded;
+  ζ, j, M, R, n₀ and the joining argument are open.
+- Of the width of E(P), 9.4e-10 Ry is the distance of the frame from a projector (2m̄q/(1−ε) at each end), 1.0e-10 the exchange remainder and 7.4e-11 the potential.
+- 5 CPU minutes and 1.3 GiB on one thread. Records: `residual-he-fcc-exchange-q30.json` (`prove`) and `omega-he-fcc-exchange.json` (`omega` with both records):
+
+      nice -n 10 uv run experiments/lda_certificate/residual_bound.py prove experiments/lda_certificate/fcc-exchange.xz experiments/lda_certificate/fcc-exchange-p30.json --record RECORD.json
+      uv run experiments/lda_certificate/residual_bound.py omega RECORD.json --margin experiments/lda_certificate/margin-he-fcc-exchange.json --record OMEGA.json
 
 | what | step of the note | conditional? |
 |---|---|---|
-| upper bound of ω | (6), Lemma 2 | yes: on condition (1) with the κ and β that are given. The program does not prove them |
+| upper bound of ω | (6), Lemma 2 | yes: on condition (1) with the κ and β that are given. This program does not prove them; `margin.py` does for the full frame |
 | interval for E(P) | (7) | no |
 | upper bound of ‖Q_k H_k P_k‖ at every k | triangle inequality, Legendre coefficients of R | no |
 
@@ -167,7 +188,8 @@ not been run yet: the only bounds so far are those of small frames, below.** No 
 |---|---|
 | `residual_bound.py propose FRAME P.json --q 30` | p from floats, one integer per star. A hint; for `fcc-exchange.xz` it is stored as `fcc-exchange-p30.json` |
 | `residual_bound.py prove FRAME P.json --record OUT.json --state DIR` | the bounds; with `--kappa-ha K --beta-ha B` also ω |
-| `residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S]` | ω from a record, for any κ, β, s; no new run, 0.1 s |
+| `residual_bound.py omega OUT.json --margin MARGIN.json [--record OMEGA.json]` | ω from a record, with κ and β read from a record of `margin.py`. The program converts Ry to Ha, and refuses a record of another frame or one that is conditional |
+| `residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S]` | ω from a record, for any κ, β, s **in Hartree**; no new run, 0.1 s |
 | `residual_bound.py time FRAME P.json` | measures a few slices and extrapolates; proves nothing |
 
 Exit codes: 0 the bounds were printed, 1 NOT PROVED or a crash, 2 wrong usage or a missing file.
@@ -209,6 +231,5 @@ every remainder can be seen. The floats use FFTs, more Gauss points and a larger
   comparison. Only the test of the degree shows it. The comparison does find a dropped row.
 - The bound for p against the cube root in the operator norm is crude: max abs(d̃)/min p², about 1000 times the float on this frame.
 
-**Cost of the full run (estimate).** 611767 rows in 243 groups and 25×21×15 Gauss points per wedge. Single slices, extrapolated: 4.8 min and 0.8 GiB, without `cuberoot.py` and the density. With
-them about 6 to 8 min and 1 GiB; `cuberoot.py` at q = 30 was not timed. Measured parts: ε ≤ 5.51e-5 on one wedge, τ 1.9e-11 Ry. From the floats above we expect ω² near 2e-8 Ry²;
-this is not a bound. Test: `tests/test_lda_residual.py`.
+Tests: `tests/test_lda_residual.py` (small frame) and `tests/test_lda_omega.py`, which computes ω of the full frame again in floats from the two records, all in Ry, and fails when a factor 2 is
+planted in κ, in β, in both or in the second term.
