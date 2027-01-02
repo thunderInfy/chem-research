@@ -1,10 +1,11 @@
 # Floats for the local theorem with LDA exchange
 
 Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`,
-`cuberoot.py`, `margin.py` with `level.py`, and `residual_bound.py` (own sections below).** Three blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
+`cuberoot.py`, `margin.py` with `level.py`, and `residual_bound.py` (own sections below).** Four blind attacks: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. The third,
 [`attack-cuberoot.md`](attack-cuberoot.md), went at `cuberoot.py` and the bounds (6) and (7) of the note: no fault in the mathematics, faults in the output and the
-input checks, repaired since. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
+input checks, repaired since. The fourth, [`attack-margin.md`](attack-margin.md), went at `margin.py` and `level.py`: the numbers hold, but there were two ways to get a
+false record out of the program. They are closed, see [`answer-margin.md`](answer-margin.md). Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
 
 | command | what it gives |
 |---|---|
@@ -79,7 +80,7 @@ and degrees 7, 6, 4 in k, fitted to H of the self-consistent density on the 8×8
 | `frame_make.py make 31 8 32 7 6 4 OUT.xz` | the frame; 30 s after `scf` |
 | `frame_make.py measure FRAME.xz 37 8 --orders 10 9 8` | the table below, at Gauss points that the fit did not use |
 | `frame_make.py scan 37 4` | waves, columns and degrees, each part alone; 6 min |
-| `frame_make.py input FRAME.xz OUT.json` | input for `cuberoot.py`; 3 min. It redirects the fixed file name inside `cuberoot_input.py` while it runs |
+| `frame_make.py input FRAME.xz OUT.json` | input for `cuberoot.py`; 3 min |
 | `frame_compare.py 40 2` | against `../lda_modified_gap/study.py`: same crystal and potential, energies 7e-9 Ry apart, levels 1e-8 Ry |
 
 | mean over the zone | value | target |
@@ -110,7 +111,7 @@ conditions of the theorem. Conditions (2) to (4) are not touched, and nothing he
 
     nice -n 10 uv run experiments/lda_certificate/margin.py experiments/lda_certificate/fcc-exchange.xz -o RECORD.json
 
-10 CPU minutes and 1.25 GB on one thread. Record: `margin-he-fcc-exchange.json`.
+About 10 CPU minutes and 1.2 GiB on one thread. Record: `margin-he-fcc-exchange.json`.
 
 | Ry | proved | float |
 |---|---|---|
@@ -130,13 +131,14 @@ proof. `results.json` has 0.886 Ry for the margin from `residual.py` at 80 Ry. A
 - The float column has a basis error of some mRy: its top of PHP, −0.89186 Ry, falls to −0.89620, −0.89647 and −0.89648 with 6975, 13635 and 30155 waves. The
   proved bound for the same operator is −0.89622, and −0.88662 with the step to ρ.
 - **No part is conditional.** ‖QJP‖² = N/S−(M/S)² with S = U\*U, M = ⟨U, AU⟩, N = |AU|², A = T+v_J, and SN−M² is a polynomial in k. So the supremum over k is
-  proved on the frame, and no residual program is needed. With `--density` the run takes ρ̃ from a file, saves about 2 min, and names this as a condition.
+  proved on the frame, and no residual program is needed. The frame is read once, and the density is made from what was read.
+  There is no option to bring a density.
 - **What it rests on:** Lemma 1 and section 5 of the note, Lemma 7 of [`gap-route-general.md`](../../notes/gap-route-general.md), the programs whose hashes are in the record,
   and python-flint. Level 2 alone rests on binary64 matrices with proved error radii too, so on (A1) to (A5) at the top of `../gaproute_bands/gap_floats.py`.
 - `../gaproute_bands/gap.py` was not changed. `level.py` imports its modules and has its own blocks, with one vector T for each cell. One fixed T for all cells, as
   in `../gaproute/check.py`, loses about 0.35 Ry with this deep potential.
 
-**How to divide the margin.** ν is free, and the default gives κ 4/5 of the margin. The table is what the theorem of `conditions.py` would then
+**How to divide the margin.** ν is free, and the default gives κ 4/5 of the margin, up to the rounding of ν to six places. The table is what the theorem of `conditions.py` would then
 allow, *in floats*, with the proved margin 0.742 and β. It shows the largest ω² in 1e-8 Ry² for three of its conditions:
 
 | κ / margin | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
@@ -149,8 +151,11 @@ The ω² of the frame is at most 2.15 with the κ and β of this record (next se
 energy is 7.3e-8 Ry with 4/5 and 1.31e-7 with 1/2. From 0.8 to 0.9 little is gained and κ_P is halved. The ω² of 1.9e-8 Ry² in the section on the frame is a float, weighted with the float margin.
 The bound in the next section is weighted with the proved one.
 
+**An independent calculation.** The attack wrote its own program in floats and found the lowest levels of H and J at two points k, with up to 2.85 million waves. All its values are on the
+safe side of the bounds here: level 2 of J is 0.874 and 1.029 Ry against ≥ 0.689, ‖QJP‖ is 0.377 and 0.370 against ≤ 0.406. This is a numerical check at two points, and no proof.
+
 `tests/test_lda_margin.py` runs the steps on a small frame against floats, with planted faults: p times 1.01, the 8/9 left out, one wave missing, ν too high, a
-cell skipped. The small frame gets its level 2 from a stub, and the level step is tested alone on coarse cells, so **only the full run tests the two together**.
+cell skipped, the file replaced during the run, the factor 4/3 in J, a wrong sum of |v_G|. The small frame gets its level 2 from a stub, and the level step is tested alone on coarse cells, so **only the full run tests the two together**.
 
 ## Bounds for ω, E(P) and ‖QHP‖ with exchange: `residual_bound.py`
 
@@ -187,8 +192,8 @@ on the range of the frame, and H, ω and E(P) are made from P and its own densit
 | command (`P.json` is the polynomial p) | what it gives |
 |---|---|
 | `residual_bound.py propose FRAME P.json --q 30` | p from floats, one integer per star. A hint; for `fcc-exchange.xz` it is stored as `fcc-exchange-p30.json` |
-| `residual_bound.py prove FRAME P.json --record OUT.json --state DIR` | the bounds; with `--kappa-ha K --beta-ha B` also ω |
-| `residual_bound.py omega OUT.json --margin MARGIN.json [--record OMEGA.json]` | ω from a record, with κ and β read from a record of `margin.py`. The program converts Ry to Ha, and refuses a record of another frame or one that is conditional |
+| `residual_bound.py prove FRAME P.json --record OUT.json` | the bounds; with `--kappa-ha K --beta-ha B` also ω |
+| `residual_bound.py omega OUT.json --margin MARGIN.json [--record OMEGA.json]` | ω from a record, with κ and β read from a record of `margin.py`. The program converts Ry to Ha, and refuses a record of another frame, one that is conditional and one that does not say that its numbers are proved. It computes none of the numbers in the two records again, and OMEGA.json says so |
 | `residual_bound.py omega OUT.json --kappa-ha K --beta-ha B [--s S]` | ω from a record, for any κ, β, s **in Hartree**; no new run, 0.1 s |
 | `residual_bound.py time FRAME P.json` | measures a few slices and extrapolates; proves nothing |
 
@@ -232,4 +237,4 @@ every remainder can be seen. The floats use FFTs, more Gauss points and a larger
 - The bound for p against the cube root in the operator norm is crude: max abs(d̃)/min p², about 1000 times the float on this frame.
 
 Tests: `tests/test_lda_residual.py` (small frame) and `tests/test_lda_omega.py`, which computes ω of the full frame again in floats from the two records, all in Ry, and fails when a factor 2 is
-planted in κ, in β, in both or in the second term.
+planted in κ, in β, in both or in the second term. It also has the records that `omega` must refuse.
