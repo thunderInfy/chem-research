@@ -1,6 +1,7 @@
 # Floats for the local theorem with LDA exchange
 
-Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`.** Two blind attacks on the
+Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py` and
+`cuberoot.py` (last section).** Two blind attacks on the
 note: [`attack.md`](attack.md) on Theorems 1 to 3 and Lemma 1, and [`attack-2.md`](attack-2.md) on Lemma 2, Theorem 4, the supercell example and the density
 bounds. The second found no fault in Theorem 4 and the example; Lemma 2 and the density bounds were repaired after it. Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
 
@@ -27,3 +28,34 @@ Units: Ry and Ry² in tables and printed lines, Hartree inside the block `hartre
 
 **Limits.** The k-mesh is 2×2×2; M is a maximum over k and moved between 4.0 and 7.4 for helium (4.0 is the 4×4×4 run at 20 Ry). `tail.py` looks at one
 k-point. The pseudopotentials and lattices are those of `experiments/lda_modified_gap/`; no other data are used.
+
+## The cube root of the density: `cuberoot.py`
+
+Bounds for a trigonometric polynomial p near ρ̃^{1/3}, for any declared ρ̃: the non-polynomial terms of section 5 of the note. What decides is an integer, a
+fraction or a ball; floats only propose p and a weight. The derivations and the conventions (mean-value coefficients, integrals over one cell, Hartree) are
+in the docstring. This is one piece: it does not bound the residual of a frame, the Hartree or one-body energy, or any margin. The input is not shown to be the
+density of a crystal.
+
+| command | what it gives |
+|---|---|
+| `cuberoot_input.py lda OUT.json` | self-consistent density with exchange, floats rounded to 2^-60 (`density-he-fcc-lda-80.json`, 80 Ry, 2×2×2) |
+| `cuberoot_input.py frame OUT.json` | ρ̃ of the frame `../gaproute/certificates/fcc.xz`, made without exchange, with an error bound; 12 min, 160 kB, not stored |
+| `cuberoot.py DENSITY.json 24 -o RECORD.json` | the bounds for p cut at 24/bohr; 22 s, 0.6 GB |
+
+Bound / float, p alone (ε = 0). Limit for r²: 1e-9 Ry².
+
+| ρ̃, q (1/bohr) | p ≥ | min ρ̃ ≥ (bohr⁻³) | max abs(d̃) | r² (Ry²) | operator error (Ha) | exchange energy error (Ha) |
+|---|---|---|---|---|---|---|
+| LDA 80 Ry, 20 | 0.0636 / 0.0672 | 1.8e-4 / 3.0e-4 | 7.6e-5 / 7.4e-5 | 2.1e-10 / 1.6e-10 | 0.031 / 0.027 | 3.3e-10 / 3.7e-11 |
+| LDA 80 Ry, 24 | 0.0636 / 0.0672 | 2.5e-4 / 3.0e-4 | 1.1e-5 / 4.3e-6 | 4.1e-12 / 3.9e-12 | 0.0043 / 0.0016 | 7.9e-12 / 9.4e-13 |
+| LDA 80 Ry, 30 | 0.0636 / 0.0672 | 2.6e-4 / 3.0e-4 | 8.0e-7 / 2.9e-7 | 2.1e-14 / 2.1e-14 | 3.3e-4 / 1.1e-4 | 4.1e-14 / 5.4e-15 |
+| frame, 24 | 0.1065 / 0.1111 | 9.5e-4 / 1.4e-3 | 2.6e-4 / 2.6e-4 | 8.6e-10 / 3.2e-10 | 0.037 / 0.034 | 8.4e-10 / 4.3e-11 |
+| frame, 30 | 0.1065 / 0.1111 | 1.2e-3 / 1.4e-3 | 1.0e-5 / 1.0e-5 | 6.8e-11 / 3.7e-13 | 0.0015 / 0.0013 | 8.0e-11 / 5.0e-14 |
+
+- At q = 16 the 80 Ry density is refused: r² 4.0e-9 Ry². Records: `cuberoot-he-fcc.json` (LDA, 24), `cuberoot-he-fcc-frame-q24.json`, `cuberoot-he-fcc-frame-q30.json`.
+- **The 80 Ry density is too smooth a test.** It has no waves beyond 17.9/bohr; the frame's density reaches 73.9. At q = 24 the frame leaves 80 times more in
+  r² (float). A frame made with exchange will have such a tail too, so plan with q = 30.
+- For the frame, the gap between bound and float at q = 30 comes from the error bound of the input, 1.8e-7 bohr⁻³ at every point.
+- With ε (LDA density, q = 24), residual / operator / exchange energy in Ha: ε = 1e-3: 1.2e-5 / 0.0050 / 2.4e-6; 1e-4: 1.1e-6 / 0.0043 / 2.4e-8;
+  1e-5: 1.0e-6 / 0.0043 / 2.5e-10. For ω² ≤ 1e-7 Ry² these terms alone allow ε ≤ 0.0038; if they may use 1/6 of ω, ε ≤ 0.0015; 1/10, ε ≤ 0.0011.
+- Min ρ̃ is also a lower bound of ρ, as ρ ≥ ρ̃.
