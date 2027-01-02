@@ -131,8 +131,9 @@ def window_losses(close):
     for _ in range(60):
         H, Y = near_degenerate(rng, close)
         exact = nogap.negative(H, 0.0)
-        low, high, c = nogap.window(H, Y, 0.0)
-        _, high_beta, c_beta = nogap.window(H, Y, 0.0, np.linalg.eigvalsh(H)[5])
+        low, high, c, bound = nogap.window(H, Y, 0.0)
+        _, high_beta, c_beta, bound_beta = nogap.window(H, Y, 0.0, np.linalg.eigvalsh(H)[5])
+        assert bound is None and bound_beta == c_beta
         R = H @ Y - Y @ (Y.T @ H @ Y)
         assert low <= exact + 1e-12 <= high + 2e-12 and exact <= high_beta + 1e-12
         assert 0 < c_beta <= c + 1e-10                                                          # the bound of Lemma 4 against the true one
@@ -174,7 +175,9 @@ def test_mesh_constants(name, mean, top, cell):
     c = nogap.crystal(name, 6.0)
     edge = (c.B**2).sum(1)[0] * (4 / 3 if name == "si" else 2)
     found = np.array(nogap.moments(c.B)) / edge
-    assert np.abs(found[:2] - [mean, top]).max() < 1e-9 and abs(found[2] - cell) < 1e-3
+    assert np.abs(found - [mean, top, cell]).max() < 1e-9
+    sampled = (nogap.cell_points(c.B, 40)[1]**2).sum(1).mean() / edge                             # the value in the saved constants
+    assert abs(sampled - {"si": 7599 / 51200, "na": 2401 / 25600}[name]) < 1e-9
     assert abs(sum(abs(np.linalg.det(s[1:] - s[0])) for s in nogap.simplices(c.B)) / 6 - 1) < 1e-12
 
 

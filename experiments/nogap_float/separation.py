@@ -1,5 +1,5 @@
-"""Where c0 of Lemma 4 is small: compare it with the smallest eigenvalue on the complement of Y, minus nu (the best c0 of Lemma 3), and the loss of
-the lower end with either. First-order windows, 4^3 points per cell. Floats.
+"""Where c0 of Lemma 4 is small or not positive (`c0 Lemma 4` is null if M reaches the level m + 1): compare it with the smallest
+eigenvalue on the complement of Y, minus nu (the best c0 of Lemma 3), and the loss of the lower end with either. First-order windows, 4^3 points per cell. Floats.
 
     uv run experiments/nogap_float/separation.py NAME ECUT M L [LIMIT]      points with c0 < LIMIT (0.1) by Lemma 4, one line each
 """
@@ -27,13 +27,13 @@ def main(name, ecut, M, L, limit=0.1):
             H = nogap.hamiltonian(c, n, np.array(k) + x, V)
             low = sl.eigvalsh(H, subset_by_index=[0, m])
             Y = np.linalg.qr(U[:, :m] + np.tensordot(y, D, 1))[0]
-            _, b, gap = nogap.window(H, Y, nu, low[m])
-            if gap < limit:
-                _, best, true = nogap.window(H, Y, nu)
+            _, b, _, bound = nogap.window(H, Y, nu, low[m])
+            if bound is None or bound < limit:
+                _, best, true, _ = nogap.window(H, Y, nu)
                 exact = nogap.negative(low, nu)
                 out.append({"k": list(map(float, k)), "weight": size / sizes.sum() / len(shift), "m": m, "level m - nu": low[m - 1] - nu,
-                            "level m+1 - nu": low[m] - nu, "c0 Lemma 4": gap, "c0 complement": true,
-                            "low Lemma 4": 2 * (b - exact), "low complement": 2 * (best - exact)})
+                            "level m+1 - nu": low[m] - nu, "c0 Lemma 4": bound, "c0 complement": true,
+                            "low Lemma 4": 2 * (b - exact) if bound is not None and bound > 0 else None, "low complement": 2 * (best - exact)})
                 print(json.dumps(out[-1], default=float), flush=True)
     nogap.save(f"separation-{key}-{L}", out)
 

@@ -1,10 +1,10 @@
 """Floats for notes/no-gap-route.md: two-sided rHF energy bounds without a gap. Nothing here is an enclosure.
 Reduced Hartree-Fock: no exchange, no correlation. Ry per primitive cell, bohr; k in units of the reciprocal basis unless said otherwise.
 
-    uv run experiments/nogap_float/nogap.py constants NAME              C2 of V_nl, and S and the second moment of the k-mesh
-    uv run experiments/nogap_float/nogap.py cells NAME ECUT M L1,L2,..  Theorem 1: both ends from constant cells; the last L is the reference
-    uv run experiments/nogap_float/nogap.py fermi NAME ECUT M L1,L2,..  lower end: loss of Theorem 1 in the simplices met by the Fermi surface
-    uv run experiments/nogap_float/nogap.py frames NAME ECUT M L1,.. [Q] window frames (Lemma 3) against the exact Tr(A_k)_-;
+    uv run experiments/nogap_float/nogap.py constants NAME              C2 of V_nl (a sampled maximum), S and the second moment of the k-mesh
+    uv run experiments/nogap_float/nogap.py cells NAME ECUT M L1,L2,..  Theorems 1 and 2: both ends from constant cells; nu of the last L serves frames and fermi
+    uv run experiments/nogap_float/nogap.py fermi NAME ECUT M L1,L2,..  lower end: loss of Theorem 2 in the simplices met by the Fermi surface
+    uv run experiments/nogap_float/nogap.py frames NAME ECUT M L1,.. [Q] window frames (Lemma 3) against Tr(A_k)_- of the same matrices;
                                                                         Q^3 points per cell (4); with Q the file name ends in -qQ
 
 NAME: si, na, al. ECUT in Ry; M: k-grid of the run that makes the trial density. Each run writes results/<command>-<case>.json.
@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import scipy.linalg as sl
+from scipy.spatial import ConvexHull
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("gaproute_floats_for_nogap", HERE.parent / "gaproute_general" / "floats.py")
@@ -83,18 +84,18 @@ def complement(H, Y):
 
 
 def window(H, Y, nu, beta=None):
-    """Lemma 3 for orthonormal columns Y: (Tr(M - nu)_-, Tr(M - nu - R*R/c)_-, c). With beta <= level m + 1 of H and M < beta, c is the
-    bound beta - nu - |R (beta - M)^(-1) R*|; otherwise c is computed on the complement."""
+    """Lemma 3 for orthonormal columns Y: (Tr(M - nu)_-, Tr(M - nu - R*R/c)_-, c, bound). With beta <= level m + 1 of H and M < beta, `bound`
+    is beta - nu - |R (beta - M)^(-1) R*| (Lemma 4 before its last step, so a little better), else None. c is `bound` if that is positive;
+    otherwise c is the smallest eigenvalue on the complement of this finite matrix, minus nu, which no lemma gives for the crystal."""
     HY = H @ Y
     M = Y.T @ HY
     R, M = HY - Y @ M, (M + M.T) / 2
-    c, e = None, np.linalg.eigvalsh(M)
+    bound, e = None, np.linalg.eigvalsh(M)
     if beta is not None and e[-1] < beta:
         X = np.linalg.solve(np.linalg.cholesky(beta * np.eye(len(M)) - M), R.T)
-        c = beta - nu - np.linalg.eigvalsh(X @ X.T)[-1]
-    if c is None or c <= 0:
-        c = complement(H, Y) - nu
-    return negative(e, nu), (negative(M - R.T @ R / c, nu) if c > 0 else np.inf), c
+        bound = beta - nu - np.linalg.eigvalsh(X @ X.T)[-1]
+    c = bound if bound is not None and bound > 0 else complement(H, Y) - nu
+    return negative(e, nu), (negative(M - R.T @ R / c, nu) if c > 0 else np.inf), c, bound
 
 
 # --- H(k), levels, self-consistent density ----------------------------------------------------------------------------------------------
@@ -113,7 +114,8 @@ def solve(c, k, count=None):
 
 
 def fill(levels, weight, N, width=1e-6):
-    """nu and the occupations of the lowest state of mean trace N; levels within `width` of nu share one fraction."""
+    """nu and the occupations of the lowest state of mean trace N; levels within `width` of nu share one fraction, which costs
+    at most 4 N width in the energy of the cell."""
     w = np.broadcast_to(weight[:, None], levels.shape)
     order = np.argsort(levels, axis=None)
     nu = levels.ravel()[order[np.searchsorted(np.cumsum(w.ravel()[order]), N - 1e-12)]]
@@ -197,6 +199,25 @@ def simplices(B):
     return np.array([[sum((U[a] for a in order[:j]), np.zeros(3, int)) for j in range(4)] for order in permutations(range(3))])
 
 
+def cell_moment(B):
+    """Mean of |x|^2 over the Wigner-Seitz cell of B, without sampling. Its corners are the centres of the spheres through the corners of the
+    simplices that meet at the origin; the cell is cut into tetrahedra from the origin."""
+    corners = []
+    for s in simplices(B):
+        for i in range(4):
+            x = np.delete((s - s[i]) @ B, i, 0)
+            corners.append(np.linalg.solve(2 * x, (x**2).sum(1)))
+    corners = np.unique(np.round(corners, 12), axis=0)
+    top = volume = 0.0
+    for face in ConvexHull(corners).simplices:
+        x = corners[face]
+        v = abs(np.linalg.det(x)) / 6
+        volume, top = volume + v, top + v * ((x**2).sum() + (x.sum(0)**2).sum()) / 20
+    if abs(volume / abs(np.linalg.det(B)) - 1) > 1e-9:
+        raise ValueError("the cell has the wrong volume")
+    return top / volume
+
+
 def moments(B):
     """For the grid of step B: mean and maximum of S over space, and the second moment of the Wigner-Seitz cell (divide by L^2)."""
     mean, top = 0.0, 0.0
@@ -204,7 +225,7 @@ def moments(B):
         x = s @ B
         mean += sum(((x[i] - x[j])**2).sum() for i in range(4) for j in range(i)) / 20 / 6
         top = max(top, general.chord(x))
-    return mean, top, (cell_points(B, 40)[1]**2).sum(1).mean()
+    return mean, top, cell_moment(B)
 
 
 def cell_points(B, q):
@@ -218,18 +239,20 @@ def cell_points(B, q):
 
 
 def constants(c, samples=3):
-    """C2 (float: a maximum over samples of k and directions) and the mesh constants."""
+    """C2 as a maximum over samples of k and directions, which is below the true one, and the mesh constants. The bounds need the larger
+    constants of ../nogap_curvature/curvature.py."""
     ks = [(0, 0, 0), (.5, 0, 0), (.5, .5, 0)] + [tuple(x) for x in np.random.default_rng(5).uniform(-.5, .5, (samples, 3))]
     C2 = max(general.second(c, k, reach=5.5 / min(r for _, r, _ in c.channels), number=6) for k in ks)
     mean, top, cell = moments(c.B)
     return {"C2": C2, "S mean * L^2": mean, "S max * L^2": top, "cell * L^2": cell, "volume": c.omega}
 
 
-# --- Theorem 1 ------------------------------------------------------------------------------------------------------------------------
+# --- Theorems 1 and 2 ------------------------------------------------------------------------------------------------------------------------
 
 def cells(c, Ls, z):
-    """Both ends from the grid L^3 at the fixed density sigma. `grid` is the largest lower bound of the grid energy; energies without
-    the constant (Ewald and G = 0) part."""
+    """Both ends from the grid L^3 at the fixed density sigma. `grid` is the dual value of the grid, with nu chosen to make it largest (this
+    nu need not be the best one in Theorem 2). `linear excess` is 2 <Tr (H - nu) gamma + Tr (H - nu)_->, zero up to the sharing in `fill`;
+    it and the density term lead from `grid` to the energy of the trial state. No constant (Ewald and G = 0) part."""
     out, half = [], 0.5 * c.dual2(c.rho)
     slope = 1 + z["C2"] / 2
     for L in Ls:
@@ -246,11 +269,13 @@ def cells(c, Ls, z):
             raise ValueError("too few bands")
         grid = 2 * (c.N * nu - weight @ np.maximum(nu - levels, 0).sum(1)) - half
         count = weight @ (levels < nu + slope * z["S max * L^2"] / L**2).sum(1)
-        out.append({"L": L, "orbits": len(weight), "nu": nu, "grid": grid, "density term": 0.5 * c.dual2(new - c.rho), "count": count,
+        linear = 2 * max(weight @ (f * (levels - nu) + np.maximum(nu - levels, 0)).sum(1), 0.0)
+        out.append({"L": L, "orbits": len(weight), "nu": nu, "grid": grid, "linear excess": linear,
+                    "density term": 0.5 * c.dual2(new - c.rho), "count": count,
                     "loss below": 2 * slope * z["S mean * L^2"] / L**2 * count, "loss below, primal": 2 * slope * z["S max * L^2"] / L**2 * c.N,
                     "loss above": 2 * slope * z["cell * L^2"] / L**2 * c.N})
         x = out[-1]
-        x["lower"], x["upper"] = grid - min(x["loss below"], x["loss below, primal"]), grid + x["density term"] + x["loss above"]
+        x["lower"], x["upper"] = grid - min(x["loss below"], x["loss below, primal"]), grid + linear + x["density term"] + x["loss above"]
         print(json.dumps(x), flush=True)
     return out
 
@@ -265,7 +290,8 @@ def orbit_map(c, L):
 
 def fermi(c, Ls, z, nu, q=4):
     """Lower end split over the simplices: `chord` = 2 <sum t_i g(k_i) - g(k)>, g = Tr(A_k)_-, and `S` = 2 (1 + C2/2) <S> n. A simplex is a
-    Fermi simplex if a level crosses nu among its points (the grid (qL)^3). <g> is a trapezoidal sum over q^3 parts of each simplex."""
+    Fermi simplex if the number of levels below nu changes among its points (the grid (qL)^3); a surface between the points is not seen. <g> is
+    a trapezoidal sum over q^3 parts of each simplex. Each corner gets a quarter of <S>, which is right for the sum over the mesh only."""
     parts = list(general.cells(np.vstack([np.zeros(3), np.tril(np.ones((3, 3)))]), q))      # path simplex 0, e1, e1+e2, e1+e2+e3
     weight = {}
     for p in parts:
@@ -319,8 +345,9 @@ def first_order(c, n, k, e, U, m, step=1e-3):
 
 
 def frames(c, Ls, nu, q=4):
-    """Means over the zone, each against the exact 2 Tr(A_k)_- at the same points in the same basis. The waves are those of the centre of the
-    cell. `up`: 2 (Tr A_k gamma_k + Tr(A_k)_-) of trial states; `low`: 2 (upper bound of Tr(A_k)_- by Lemma 3, minus it)."""
+    """Means over q^3 points per cell, each against 2 Tr(A_k)_- of the same matrix. The waves are those of the centre of the cell, for all its
+    points, and the lowest m + 2 levels are summed. `smallest c` is over the linear windows only. `up`: 2 (Tr A_k gamma_k + Tr(A_k)_-) of
+    trial states; `low`: 2 (upper bound of Tr(A_k)_- by Lemma 3, minus it)."""
     out = []
     for L in Ls:
         begin = time.process_time()
@@ -344,7 +371,7 @@ def frames(c, Ls, nu, q=4):
                 row = {}
                 for label, derivative in (("constant", None), ("linear", D)):
                     Y = U[:, :m] if derivative is None else np.linalg.qr(U[:, :m] + np.tensordot(y, derivative, 1))[0]
-                    a, b, gap = window(H, Y, nu, low[m])
+                    a, b, gap, _ = window(H, Y, nu, low[m])
                     row[f"window {label} up"], row[f"window {label} low"] = 2 * (exact - a), 2 * (b - exact)
                     if derivative is not None:
                         least_c = min(least_c, gap)
