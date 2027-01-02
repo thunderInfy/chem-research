@@ -1,16 +1,17 @@
 # A certificate for a crystal with LDA exchange: local theorem and cost plan
 
-**Result.** The sketch holds after repairs. Let P be an explicit projector with the local condition of LB Theorem 2 (1), a small residual ω (the part of HP outside the range of P, in a weighted norm) and a ball of n₀ electron pairs per cell around it. If 2ω < √n₀·b, with b the margin left at n₀, then [paper]:
+**Result.** Let P be an explicit projector with the local condition of LB Theorem 2 (1), a small residual ω (the part of HP outside the range of P, in a weighted norm) and a ball of n₀ electron pairs per cell around it. If 2ω < √n₀·b, with b the margin left at n₀, then [paper]:
 
 1. the energy has a minimiser in the ball. It is a local minimiser among all Λ-periodic closed-shell states, lies within n₁ = 4ω²/b² pairs of P, and its energy is between E(P) − 2ω²/b and E(P) (Theorem 1);
 2. under one more inequality (4), it is a projector with a gap and solves the Kohn–Sham equations with its lowest levels filled (Theorem 2);
-3. under further inequalities it is the only minimiser in the ball (Theorem 3). Other self-consistent states in the ball are not excluded.
+3. under further inequalities the ball has one minimiser (Theorem 3). Another state in the ball that fills the levels of its own operator from below must have energy above E(P);
+4. then the solution is also the strict minimiser in every supercell, among states with at most n_s excited pairs per supercell, n_s independent of the supercell (Theorem 4). A radius per primitive cell does not follow: an artificial potential gives a counterexample (section 4).
 
-All of this is local. It says nothing about the ground-state energy, and it gets harder for larger periods.
+All of this is local. It says nothing about the ground-state energy. ω can be bounded without inverting the Gram matrix of the orbitals (Lemma 2).
 
-**Decision.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers and should cost under 1.5 CPU hours [estimate]. Argon is not first: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
+**Proposed decision.** Go for fcc helium: the residual must be below about 5e-6 Ry² for 1 and 2 and 3e-7 Ry² for 3, and in floats the waves outside a radius of 32 leave 7e-8 Ry² (at one k; the fit in k comes on top). The program reuses most of the helium and gap checkers and should cost under 1.5 CPU hours [estimate]. Argon comes later: it needs 3e-8 Ry², and the near-cusp of ρ^{1/3} at the nucleus is of that size. Diamond needs the weighted version of the theorems, which is not written here.
 
-Labels: [paper] proved here on paper, read by nobody else yet; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorem numbers "LB" refer to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
+Labels: [paper] proved here on paper; [tested] also checked on random finite examples; [float] computed without error bounds; [estimate] scaled or guessed; [conjecture]. Theorems 1 to 3 and Lemma 1 went through one blind attack ([`attack.md`](../experiments/lda_certificate/attack.md)) and were repaired after it. **Lemma 2, Theorem 4 and the supercell example have not yet been attacked by an outside reader.** "LB" refers to [`lda-lower-bound.md`](lda-lower-bound.md). Nothing in this note is certified.
 
 ## 1. Setting
 
@@ -18,7 +19,7 @@ The model is the one of LB section 1, in Hartree: Λ-periodic closed-shell state
 
     E(γ) = 2⨍Tr[(T_k + V_k)γ_k] + ½D(ρ_γ,ρ_γ) − c∫ρ_γ^{4/3},     c = (3/4)(3/π)^{1/3},     T_k = ½|G+k|².
 
-V_k is self-adjoint, measurable in k, and sup_k‖V_k‖ < ∞.
+V_k is self-adjoint, measurable in k, and sup_k‖V_k‖ < ∞. A state is a family up to changes on a set of k of measure zero. Equality and uniqueness of states are meant in this sense; statements "at every k" about a state γ\* of Theorem 2 are about its spectral representative P\*_k = 1(H\*_k < ν\*).
 
 **(H1) The projector.** P = (P_k) is a measurable family of projectors, each of rank N, with ranges in the waves |G| ≤ G_max. Q = 1−P, ρ = ρ_P, and ρ(x) > 0 everywhere. So ρ is continuous, ρ_min = min ρ > 0, R = max ρ^{1/3}, and M = sup_{k,x} 2P_k(x,x)/ρ(x) is finite. P need not be self-consistent.
 
@@ -59,7 +60,7 @@ The right side is ≥ −2ω²/b. If E(γ) ≤ E(P), then z ≤ 2ω/b, so n ≤ 
 
 *4.* γ_t = γ\*+t(γ−γ\*) is a state, and it lies in 𝔅 for small t > 0 because n(γ\*) < n₀. So 0 ≤ (E(γ_t)−E(γ\*))/t. Let t → 0. The exchange quotient converges by dominated convergence, since it is monotone in t and lies between integrable functions. The limit is 2⨍Tr H\*(γ−γ\*). ∎
 
-The sketch had the error 4r²/τ′. The constant 2 is enough, and r may be replaced by the weighted ω. Near-optimality of (3) was seen in the random test: up to 88% of the allowed drop 2ω²/b was reached.
+The sketch had the error 4r²/τ′. The constant 2 is enough, and r may be replaced by the weighted ω. The constant cannot be lowered in general: section 3 of the attack report, [`attack.md`](../experiments/lda_certificate/attack.md), has a family of examples in which the drop tends to 2ω²/b. Our random test (`trial.py`) reached 88% of it, the one in the report 99.985% [tested].
 
 ## 3. Theorem 2: the minimiser is a gapped Kohn–Sham state
 
@@ -72,7 +73,7 @@ The sketch had the error 4r²/τ′. The constant 2 is enough, and r may be repl
 
     g\* := (1−2w)κ − w(α²+2β) + κ_P − w_P > 0.                                              (4)
 
-Then every minimiser γ\* of Theorem 1 is a family of projectors P\*. At every k, P\*_k projects on the N lowest levels of H\*_k. One number ν\*, the same for all k, separates levels N and N+1, and their distance (also between different k) is at least g\*. So P\* solves the Kohn–Sham equations with its lowest levels filled.
+Then every minimiser γ\* of Theorem 1 is, as a state, a family of projectors P\*. At every k, P\*_k projects on the N lowest levels of H\*_k. One number ν\*, the same for all k, separates levels N and N+1, and their distance (also between different k) is at least g\*. So P\* solves the Kohn–Sham equations with its lowest levels filled.
 
 *Proof.* Let W = H\*−H = V_H[ρ\*−ρ] − (4/3)c(ρ\*^{1/3}−ρ^{1/3}).
 
@@ -93,7 +94,7 @@ Let ζ = sup_k‖Z_k‖, let j ≥ 0 bound the spectrum of −PJP from above, an
     κ₃ = κ_P − w_P − (8/9)cR(θ+θ²) − (y+2w′w_P)/(1−2w′),
     L₂ = 2^{2/3}(S₁/Ω)^{1/3}(2κ₂)^{−1/3}[(2+(1+2β₂)/κ₂)/(1−2w′)]^{2/3}.
 
-**Theorem 3 [paper].** Assume also θ ≤ ¼, w′ < ½, κ₂ > 0, cL₂(4n₁)^{1/3} ≤ 1 and κ₂(1−cL₂(4n₁)^{1/3}) + κ₃ > 0. Then the minimiser of E over 𝔅 is unique.
+**Theorem 3 [paper].** Assume the hypotheses of Theorem 1, those of Theorem 2 with (4) and the same α, and θ ≤ ¼, w′ < ½, κ₂ > 0, cL₂(4n₁)^{1/3} ≤ 1 and κ₂(1−cL₂(4n₁)^{1/3}) + κ₃ > 0. Then E has one minimiser over 𝔅, as a state.
 
 *Proof.* Let P\*, P′ be two minimisers, both as in Theorem 2, and Q\* = 1−P\*. From H\*Q\*P − Q\*P(PH\*P) = Q\*QH\*P and the separation g\* of the two spectra, ‖Q\*_kP_k‖ ≤ ‖QH\*P‖/g\* ≤ (ζ+‖WP‖)/g\* ≤ θ/2. The ranks agree, so ‖P\*−P‖ ≤ θ/2, and the same for P′. So ‖P′−P\*‖ ≤ θ. Compare P′ with P\*, and let A, B, n, ρ_A, ρ_B now refer to P\*. Then A = P\*(1−P′)P\* ≤ θ²P\*, so ρ_A ≤ θ²ρ\*, and n = ½⨍‖P′−P\*‖² ≤ 4n₁ by 2 of Theorem 1. The two cases in the proof of LB Theorem 2, with θ for its η, bound the loss by (8/9)cρ\*^{1/3}[(1+θ)ρ_B+(θ+θ²)ρ_A] + cρ_B^{4/3}. The off-diagonal term is zero, because P\* commutes with H\*. It remains to bound two forms. Write ρ\*^{1/3} ≤ ρ^{1/3}+|ρ\*^{1/3}−ρ^{1/3}| and note 4/3+(8/9)(1+θ) ≤ 3.
 
@@ -106,10 +107,47 @@ As in LB Theorem 2, with L₂ for L, E(P′)−E(P\*) ≥ 2n[κ₂(1−cL₂(4n�
 **What the theorems do not say.**
 
 - *Nothing about the ground state.* Another state far from P may have lower energy. The interval is for the minimum over 𝔅 only.
-- *Other self-consistent states in 𝔅* that are not minimisers over 𝔅 are not excluded.
+- *Other self-consistent states in 𝔅.* Under Theorem 3, a state γ ∈ 𝔅 with E(γ) ≤ E(P) that satisfies item 4 of Theorem 1 for its own operator is P\*. For (3) gives n(γ) ≤ n₁ and D ≤ n₁b, the proof of Theorem 2 uses nothing else, and the comparison above, made in both orders, would give E(γ) > E(P\*) > E(γ) [paper; argument of the attack report, section 5]. Such a state with E(γ) > E(P) is not excluded.
 - *Closed shells only.* Spin-polarised states are not competitors. LB section 9 would be the place to start.
-- *Larger periods.* For a supercell of 𝓛 cells both n and ω² are counted per supercell. n₀ stays about the same and ω² grows like 𝓛, so (2) fails for large 𝓛 at a fixed residual. For each fixed 𝓛 a small enough ω repairs it. A statement uniform in 𝓛 is open.
+- *Larger periods*: see the next subsection.
 - The model is a fixed pseudopotential with exchange only.
+
+### Supercells
+
+Fold crystal and projector into a supercell of 𝓛 primitive cells. n then counts pairs per supercell. For a folded trial P with the same κ, κ_P, β and with ω ≠ 0, ω² becomes 𝓛ω², while the first two tests of (2) keep n₀ bounded. So (2) fails for large 𝓛. Around the solution P\* itself ω is zero, and this does not happen. Theorem 4 and the example come from the attack report, section 6; we derived both again. No outside reader has attacked them in this form.
+
+Let S̄₁ = sup_q Σ_G(1+|G+q|²)^{−2} and L̄₂ be L₂ with S̄₁ for S₁. Let C = sup_{k,x} 2P\*_k(x,x) and R\* = sup ρ\*^{1/3} ≤ C^{1/3}. C is finite: orbitals in Ran P\*_k are bounded in H¹ uniformly in k and ρ\*^{1/3} ∈ L⁹, so H\*ψ = eψ bounds them in H², hence in L^∞.
+
+**Theorem 4 [paper].** Assume the hypotheses of Theorem 3 in the primitive cell. Let n_s > 0 satisfy
+
+    cL̄₂n_s^{1/3} ≤ 1,     κ₂(1−cL̄₂n_s^{1/3}) + κ_P − w_P > (8/9)c[2R\*^{1/2}(Cn_s)^{1/6} + (Cn_s)^{1/3}].          (5)
+
+Such n_s exist, and (5) does not contain 𝓛. In every supercell E(γ) > E(P\*) for every state γ ≠ P\* of the supercell with at most n_s excited pairs per supercell, where P\* is folded.
+
+*Proof.* By the last test of Theorem 3, κ₂+κ_P−w_P ≥ κ₂+κ₃ > 0, so (5) holds for small n_s; it then holds for every smaller value. Folding gives the blocks of the old H\* at 𝓛 momenta. So the bounds of Theorem 3 stay: J₀ := H\*−ν−(8/9)cρ\*^{1/3} ≥ J₂ ≥ κ₂ and T ≤ (J₀+β₂)/(1−2w′) on Ran Q\*, and ν−H\* ≥ κ_P−w_P on Ran P\*. The folded 2P\*_k(x,x) is a mean of old ones, so it is ≤ C. In the same way S₁/Ω of the supercell is the mean of Ω^{−1}Σ_G(1+|G+q|²)^{−2} over 𝓛 values of q, so it is ≤ S̄₁/Ω. Let A, B, n ≤ n_s, ρ_A, ρ_B belong to γ and P\* in the supercell. From A_k ≤ (Tr A_k)P\*_k, ρ_A ≤ Cn. Put a = ρ_A/ρ\* ≤ 1 and b = ρ_B/ρ\*. The two cases in the proof of LB Theorem 2 (s ≤ 1: 1−s ≤ √b+a) give, for every e > 0, the loss density
+
+    cρ\*^{4/3}h ≤ (8/9)cρ\*^{1/3}[(1+e)ρ_B + (1+1/e)aρ_A] + cρ_B^{4/3}.
+
+Here ρ\*^{1/3}a ≤ ρ_A^{1/3} ≤ (Cn)^{1/3}, as a ≤ a^{1/3}. Where ρ\* = 0 the loss is cρ_B^{4/3}. With e₀ := ⨍Tr J₀B ≥ κ₂n, LB Theorem 2 bounds c∫ρ_B^{4/3} by cL̄₂n^{1/3}·2e₀. The off-diagonal term is zero and ∫ρ_A = ∫ρ_B = 2n, so
+
+    E(γ)−E(P\*) ≥ 2n{κ₂(1−cL̄₂n^{1/3}) + κ_P − w_P − (8/9)c[eR\* + (1+1/e)(Cn)^{1/3}]}.
+
+For e = (Cn)^{1/6}/R\*^{1/2} the last bracket is the one in (5). So the difference is positive unless n = 0, and then γ = P\*. ∎
+
+Theorem 4 gives no radius per primitive cell: in that unit the radius is n_s/𝓛. It says nothing about a folded approximate P, which need not lie within n_s pairs of P\*: their distance, up to 𝓛n₁, grows with the supercell.
+
+**Example [paper; constants in exact fractions, [`supercell_example.py`](../experiments/lda_certificate/supercell_example.py)].** *A radius per primitive cell, the same for all supercells, does not follow from the hypotheses of Theorem 3.* The potential is artificial: bounded and nonlocal, chosen to prescribe levels. Take the unit cube, N = 1, P the constant wave, ρ = 2. Choose V_k so that H_k is diagonal with level 0 on P, level 2 on the waves G = 2π(10j,0,0), 1 ≤ j ≤ m = 10¹⁵, and |G+k|²/2 ≥ π²/2 on the others. With ν = κ_P = ¼, κ = ½ and a large β, (1) holds: 2−¼−(8/9)c2^{1/3} > 0.92. As ω = 0, all tests of Theorems 1 to 3 hold for small n₀, and P\* = P. For odd L take the supercell of 𝓛 = L³ cubes and, at each k (common phase omitted), replace one occupied ψ by ψS,
+
+    ψ = L^{−3}Σ_{|a_i|≤(L−1)/2} e^{2πia·x/L},     S = m^{−1/2}Σ_{j=1}^m e^{2πi·10jx₁}.
+
+Both are normalised, ψ is in Ran P and ψS is at level 2. So n = 1 per supercell, and the linear term is 4. The change of density is δ = 2|ψ|²(|S|²−1).
+
+- *Hartree.* The Fourier coefficients of δ are at most 2/L³. They sit at 2π(10he₁+a/L), 0 < |h| < m, |a_i| < L: at most 8L³ for each h, with |G| ≥ 18π|h|. So ½D(δ,δ) ≤ (16/(81π))Σ_{h≠0}h^{−2} = 16π/243 < 0.21.
+- *Exchange.* Write the density as 2F. For |x₁| ≤ 1/(20m), |x₂|, |x₃| ≤ ½, sin t ≥ 2t/π gives |ψ|² ≥ (2/π)⁶ and |S|² ≥ (2/π)²m, and |ψ| ≤ 1, so F ≥ (2/π)⁸m. The loss density c2^{4/3}(F^{4/3}−4F/3+⅓) is nonnegative, and at least c2^{4/3}F^{4/3}/2 when F ≥ (8/3)³. So the loss is at least c2^{4/3}[(2/π)⁸m]^{4/3}/(20m) = (81·2³²m/(32000π³³))^{1/3} > 75.
+
+The energy changes by less than 4+0.21−75 < −70, for every L. Per primitive cell the excitation is L^{−3} and the squared distance 2L^{−3}, which tend to 0. ∎
+
+So a radius per supercell is uniform in 𝓛, and a radius per primitive cell is not in general. Open: whether the latter holds for a given crystal with a realistic potential, and a uniform statement that starts from a computed P instead of P\*.
 
 ## 5. From a finite check to (1)
 
@@ -119,15 +157,33 @@ As in LB Theorem 2, with L₂ for L, E(P′)−E(P\*) ≥ 2n[κ₂(1−cL₂(4n�
 
 This matters because the mesh check of the gap route (Lemma 7 of [`gap-route-general.md`](gap-route-general.md)) bounds level N+1, not QJQ. The cost is small [float, 2×2×2 mesh, `range.py`]: for helium at 40 Ry the margin κ+κ_P is 0.878 Ry and the lemma keeps 0.856 Ry. For argon at 25 Ry it is 0.283 and 0.253 Ry.
 
-**The residual.** Since J ≥ κ on Ran Q and J ≥ T−β, K ≥ QD_sQ with D_s = (1−s)κ+s(T−β), for 0 ≤ s < κ/(κ+β). D_s > 0 is diagonal, and (QD_sQ)^{−1} ≤ QD_s^{−1}Q. So ω² ≤ κ⨍Tr Z\*D_s^{−1}Z. Replacing |G+k| by its minimum over k for each G keeps the integrand a polynomial in k, so the exact quadrature still applies.
+**The residual without S^{−1} (Lemma 2).** P = US^{−1}U\* is rational in k, not polynomial, so Gauss quadrature is not exact for ω². Write H = H_p + X, where H_p = T+V+V_H[ρ̃]−(4/3)cp has trigonometric polynomials ρ̃, p for ρ, ρ^{1/3}. Let D_s = (1−s)κ+s(T−β) with 0 ≤ s < κ/(κ+β), and D ≤ D_s the diagonal operator with |G+k| replaced by its minimum over the zone for each G; s is small enough that D > 0.
 
-**The exact projector.** The gap route has a polynomial frame U(k) with S = U\*U = 1+F, and P = US^{−1}U\*. Let ρ̃ be the density of U(1−F)U\*, a trigonometric polynomial with exact coefficients. Since S^{−1}−(1−F) = F²S^{−1} ≥ 0, we have 0 ≤ ρ−ρ̃ ≤ ε²ρ with ε = sup‖F‖, and ∫(ρ−ρ̃) = 2⨍‖F‖²_HS. So passing from ρ̃ to ρ costs terms of second order in F.
+**Lemma 2 [paper; the algebra also tested: 20,000 random finite matrices, never violated, reached to within 3e-6 (script not kept); 3,000 in `tests/test_lda_certificate.py`].** Assume (1), and let U(k) have rank N, S = U\*U, ‖S−1‖ ≤ ε < 1, P = US^{−1}U\*. For any N×N matrices Λ(k) and R_p := H_pU−UΛ,
 
-**Non-polynomial terms.** Let p be a trigonometric polynomial near ρ^{1/3} with p ≥ p_min > 0, and d = p³−ρ, whose coefficients are known exactly. Then
+    ω ≤ [κ/(1−ε) · ⨍Tr R_p\*D^{−1}R_p]^{1/2} + (½∫ρX²)^{1/2}.                              (6)
+
+*Proof.* K ≥ QDQ on Ran Q, because K ≥ κ and K ≥ Q(T−β)Q. For a vector r,
+
+    ⟨Qr,K^{−1}Qr⟩ = sup_{v∈Ran Q} (2Re⟨v,r⟩−⟨v,Kv⟩) ≤ sup_v (2Re⟨v,r⟩−⟨v,Dv⟩) = ⟨r,D^{−1}r⟩.
+
+As QU = 0, QH_pU = QR_p and (QH_pP)(QH_pP)\* = QR_pS^{−1}R_p\*Q ≤ (1−ε)^{−1}QR_pR_p\*Q. So ‖K^{−1/2}QH_pP‖²_HS ≤ (1−ε)^{−1}Tr R_p\*D^{−1}R_p. For X, K^{−1} ≤ 1/κ cancels the factor κ of ω², and ⨍‖XP‖²_HS = ½∫ρX². Add the two norms. ∎
+
+If V is local, or polynomial in k, and U, Λ are polynomial in k, then so is each entry of R_p, and Gauss quadrature is exact for every finite set of waves. To be enclosed: ε; the finite sum; the rest of the sum over G, as V has infinitely many waves; X; κ and β. None of them needs S^{−1}. If V depends on k in another way, as in argon, write V = V_pol+Y with V_pol polynomial in k and a proved bound of ‖Y_k‖ for every k. This adds (⨍‖Y_kP_k‖²_HS)^{1/2} ≤ √N sup‖Y_k‖ to (6). Values of V_k on a mesh alone prove nothing.
+
+**The density.** With S = 1+F let ρ̃ be the density of U(1−F)U\*, a trigonometric polynomial with exact coefficients. Since S^{−1}−(1−F) = F²S^{−1} ≥ 0, we have 0 ≤ ρ−ρ̃ ≤ ε²ρ with ε = sup‖F‖, so ρ ≤ ρ̃/(1−ε²), and ∫(ρ−ρ̃) = 2⨍‖F‖²_HS. ρ itself is not known exactly.
+
+**Non-polynomial terms.** Let p be a trigonometric polynomial near ρ^{1/3} with p ≥ p_min > 0. Known exactly is d̃ = p³−ρ̃. Put d = p³−ρ, so |d| ≤ |d̃|+ε²ρ. Then
 
     |p−ρ^{1/3}| ≤ |d|/p²,     0 ≤ ρ^{4/3} − [p⁴+(4/3)p(ρ−p³)] ≤ d²/(3p²).
 
-(First: a³−b³ = (a−b)(a²+ab+b²). Second: the quotient of (τ^{4/3}−1−(4/3)(τ−1)) by (τ−1)² falls in τ and is 1/3 at τ = 0.) So p enters the operator in place of ρ^{1/3}. The error enters r by at most (4/3)c(½∫ρd²/p⁴)^{1/2}, enters (1) by (20/9)c·max|d|/p_min², and enters E(P) by c∫d²/(3p²). Only the first has to be sharp. The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for Theorems 1 to 3. It enters only with the weights of LB Theorem 5, where 1/p² can serve.
+(First: a³−b³ = (a−b)(a²+ab+b²). Second: the quotient of (τ^{4/3}−1−(4/3)(τ−1)) by (τ−1)² falls in τ and is 1/3 at τ = 0.) With S₀ = Σ_{G≠0}|G|^{−4} the errors are at most
+
+- in (6): (½∫ρX²)^{1/2} ≤ (4/3)c[(½∫ρd̃²/p⁴)^{1/2} + ε²(½∫ρ³/p⁴)^{1/2}] + (4π/g²)N^{1/2}R³ε²; the last term is the Hartree part, from ‖V_H[f]‖₂ ≤ (4π/g²)‖f‖₂ and ‖ρ‖₂ ≤ R^{3/2}(2N)^{1/2};
+- in (1), tested with p and ρ̃: (20/9)c·max(|d̃|+ε²ρ)/p_min² + 4π(S₀/Ω)^{1/2}ε²R^{3/2}(2N)^{1/2};
+- in the energy: 0 ≤ ∫ρ^{4/3} − ∫[p⁴+(4/3)p(ρ̃−p³)] ≤ ∫(|d̃|+ε²ρ)²/(3p²) + (8/3)max p·⨍‖F‖²_HS, times c. The Hartree energy and the other terms linear in ρ have their own error from ρ−ρ̃.
+
+The constants M, R, ρ_min, n₀ may be crude. ρ^{−2/3} is not needed for Theorems 1 to 3. It enters with the weights U_ik of LB Theorem 5. There 1/p² may replace it if p³ ≤ ρ: this keeps (7b) of LB. If |d|/p³ ≤ q < 1, then (1−q)^{−2/3}/p² may, since ρ ≥ (1−q)p³. In both cases the weights grow, so (7a) of LB has to be tested with the larger ones.
 
 ## 6. Numbers and the choice of crystal [float]
 
@@ -145,7 +201,7 @@ This matters because the mesh check of the gap route (Lemma 7 of [`gap-route-gen
 
 **Helium.** Theorem 2 of LB (no weights) is enough. G_max = 32 (about 56 000 waves) meets all three theorems with a factor of about 4 in ω² even without the weights D_s. This counts only the waves outside G_max, at one k; the fit of the frame in k comes on top. Today's helium check already uses 37. ρ^{1/3} is harmless.
 
-**Argon.** The unweighted margin is enough for (1). The residual is not: r² stops falling near 5e-8, because ρ has its minimum at the nucleus and ρ^{1/3} has a near-cusp there. The weights D_s damp the waves outside G_max, so argon may still pass Theorem 1, but the cut of ρ^{1/3} leaves no room at q = 30 and little at 42. A fixed smooth core density ρ_c ≥ 0 inside the exchange, −c(ρ+ρ_c)^{4/3}, would remove the cusp. It is a different model. All loss bounds stay valid, because the Taylor integrand (4/9)c(ρ+tδ+ρ_c)^{−2/3}δ² only gets smaller [paper].
+**Argon.** The unweighted margin is enough for (1). The residual is not: r² stops falling near 5e-8, because ρ has its minimum at the nucleus and ρ^{1/3} has a near-cusp there. The weights D_s damp the waves outside G_max, so argon may still pass Theorem 1, but the cut of ρ^{1/3} leaves no room at q = 30 and little at 42. A fixed smooth core density ρ_c ≥ 0 inside the exchange, −c(ρ+ρ_c)^{4/3}, would remove the cusp. It is a different model. The bounds on the exchange loss stay valid, because its Taylor integrand (4/9)c(1−t)(ρ+tδ+ρ_c)^{−2/3}δ² only gets smaller [paper]. The residual, the tests (1) and the absolute energy do not carry over: they must be computed again with the derivative −(4/3)c(ρ+ρ_c)^{1/3}.
 
 **Diamond.** The unweighted margin is negative (−0.34 Ry), so (1) fails. Theorems 1 to 3 would have to be redone from LB Theorem 5, with a polynomial majorant of its weights at every k. The bound F₀ ≤ 0.55 leaves room, but n₀ ≈ 3.3e-6 asks for a residual of a few 1e-9 Ry² [estimate]. That is about the planned fine run without exchange (3.5e-9), so there is no room today.
 
@@ -158,19 +214,22 @@ Every item is a finite list of rational or interval inequalities. Slack is from 
 | quantity | needed accuracy | method | cost | status |
 |---|---|---|---|---|
 | frame U, ρ̃, S, F; ε | ε ≤ 1e-3 | exact integers, Gauss quadrature in k | in the energy half | reused |
-| p, d = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | minutes, < 1 GB [estimate] | **new** |
-| r² or ω², infinite tail included | ≤ 1e-7 Ry² (limit 3.2e-7) | `energy.py` of helium with potential V+V_H−(4/3)cp; finite, as all factors are polynomials | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
+| p, d̃ = p³−ρ̃, p_min > 0 | r² part ≤ 1e-9 Ry²; p_min/p_max ≈ 0.056 | cubes of polynomials by exact convolution; grid plus derivative bound | minutes, < 1 GB [estimate] | to write |
+| first term of (6), finitely many waves | ω² ≤ 1e-7 Ry² in all (limit 3.2e-7) | Lemma 2: `energy.py` of helium with R_p, potential V+V_H[ρ̃]−(4/3)cp; exact quadrature, V is local | 295 s, 0.85 GB measured without exchange; guess 2–4 times that | reused, new potential |
+| inverse Gram matrix S^{−1} | a factor 1/(1−ε) | not computed: Lemma 2 needs only ε = sup‖F‖ from the row above | none | to write |
+| ρ−ρ̃ | adds about 2e-5 Ry to ω at ε = 1e-3, of 3e-4 [estimate] | 0 ≤ ρ−ρ̃ ≤ ε²ρ, in the three bounds of section 5 | seconds | to write |
+| tail of D^{−1}: waves beyond the finite set | small against 1e-7 Ry² | there R_p = VU (p, ρ̃ have finitely many waves); decay of V_G, and D(G) grows like s|G|²/2 | seconds [estimate] | to write |
 | level N+1 of J, every k, infinite basis | slack 0.8 Ry | `gap.py`, Lemma 7, potential V+V_H−(20/9)cp | about 2 min (argon, measured) | reused, new potential |
-| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | N×N matrices, polynomial in k: mesh plus derivative bound | minutes [estimate] | **new**, small |
-| Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | **new** |
-| M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate] | **new** |
-| S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | **new** |
-| E(P), both sides | 1e-8 Ry | existing terms plus c∫[p⁴+(4/3)p(ρ̃−p³)], remainder, ρ−ρ̃ | in the energy half | part new |
-| join: (2), (4), Theorem 3 | — | interval arithmetic | seconds | **new** |
+| top of PHP (κ_P), h, ‖QJP‖, ζ, j, every k | 0.05 Ry; ζ ≤ 10ω | N×N matrices, polynomial in k: mesh plus derivative bound | minutes [estimate] | to write, small |
+| Lemma 1, split κ, κ_P, ν; β | crude; β from max of −(J−T) | arithmetic | seconds | to write |
+| M, R, ρ_min | a factor 2 (M varied 4.0–7.4 between runs) | grid in (k,x) plus derivative bound, near vacuum relative to ρ | 10–30 min [estimate] | to write |
+| S_α/Ω, L, n₀, n₁, b | 1% | partial sum plus integral tail | seconds | to write |
+| E(P), both sides | 1e-8 Ry | existing terms minus c∫[p⁴+(4/3)p(ρ̃−p³)], remainder, ρ−ρ̃ | in the energy half | partly to write |
+| join: (2), (4), Theorem 3 | — | interval arithmetic | seconds | to write |
 
-Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The smallest new piece is the pair (p, d, p_min). It can be built and tested alone.
+Total: under 1.5 CPU hours and about 3 GB [estimate], on one of the 4 cores. The smallest piece to write is (p, d̃, p_min). It can be built and tested alone.
 
-**Decision: go for fcc helium.** Aim at ω² ≤ 1e-7 Ry². The interval would then have width about 2.4e-7 Ry plus the enclosure of E(P), and Theorem 3 would apply. **No-go for argon as first target**, and for diamond until the weighted version is written.
+**Proposed: go for fcc helium.** Aim at ω² ≤ 1e-7 Ry². The interval would then have width about 2.4e-7 Ry plus the enclosure of E(P), and Theorem 3 would apply. Proposed no-go for argon as the starting target, and for diamond until the weighted version is written.
 
 Stop rules: (a) a proved M above about 30, where the term with η = √(Mn₀) uses up κ_P [estimate]; (b) p_min not provable at q = 30; (c) ω² above 3e-6 after the exchange term is included. In each case report the value and stop.
 
