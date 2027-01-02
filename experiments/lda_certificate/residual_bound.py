@@ -225,12 +225,14 @@ def block(a, k):
 # --- the quadrature ------------------------------------------------------------------------------------------------------------------------
 
 def rule(cr, shape, kept, fewer=0):
-    """(degree of y in each coordinate, orders) of the Gauss rules: 2 N - 1 >= 2 deg y + degree of the Jacobian is tested, not assumed."""
+    """(degree of y in each coordinate, orders) of the Gauss rules: 2 N - 1 >= 2 deg y + degree of the Jacobian is tested, not assumed.
+
+    Only this test protects against a missing point: on a small frame one point less changes the sum of |R|^2 by 1e-19 of itself, far less than
+    the comparison with the inner products can see."""
     degree = [(d - 1) + max(2, k - 1) for d, k in zip(shape[:3], kept, strict=True)]
     need_degree = [2 * d + j for d, j in zip(degree, energy.rise(cr), strict=True)]
     orders = [d // 2 + 1 - fewer for d in need_degree]
-    if not fewer:
-        need(all(2 * k - 1 >= d for k, d in zip(orders, need_degree, strict=True)), "the Gauss rule is not exact for |R|^2")
+    need(all(2 * k - 1 >= d for k, d in zip(orders, need_degree, strict=True)), "the Gauss rule is not exact for |R|^2")
     return degree, orders
 
 
@@ -383,12 +385,12 @@ def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, gr
     gap = half_power(core.W_BITS + 1) * (arb(sum(rows) * r) * yw).sqrt()          # the rounding of w changes the root of the sum by at most gap
     change = gap * (2 * upper(squares).sqrt() + gap)
     need((squares + arb(0, upper(change))).overlaps(res + arb(0, upper(change))),
-         f"the rows add up to |R|^2 = {squares.str(12)}, the inner products to {res.str(12)}: a row or a quadrature point is missing")
+         f"the rows add up to |R|^2 = {squares.str(12)}, the inner products to {res.str(12)}: a row is missing")
     a, ck = energy.density_distance(cr, pot, g, n, u, dens, upper(frobenius(grams.s - identity(r)) + 1).sqrt())
     e = above(eps, 60)
     b0 = 2 * nb * ball(nu) + 2 * half - pot.s_norm2 / 2
     out = {"trial": trial, "pot": pot, "x0": x0, "bands": nb, "eps": e, "mbar": mbar, "q": q, "R2": res, "squares": squares, "sup_R": sup, "a": a, "c_K": ck,
-           "B0": b0, "bins": list(zip(low, [above(x) for x in norms], rows, strict=True)), "bounds": None, "used": store.used, "test_only": bool(wrong)}
+           "B0": b0, "bins": list(zip(low, [above(x) for x in norms], rows, strict=True)), "bounds": None, "rho": None, "used": store.used, "test_only": bool(wrong)}
     if p is None:
         return out
     # the density of the frame, and p against its cube root
@@ -398,7 +400,7 @@ def enclose(data, hint, nu=Fr(0), steps=40, state=None, limit=cuberoot.LIMIT, gr
     (_, square), _ = cuberoot.powers(cr, *p)
     p4 = ball(cr.omega) * sum(x * x for x in square) * half_power(4 * cuberoot.P_BITS)
     need(p4 <= bounds.p4 or p4.overlaps(bounds.p4), "int p^4 differs from that of cuberoot.py")
-    return out | {"bounds": bounds, "p4": p4, "lists": bounds.lists(e)}
+    return out | {"bounds": bounds, "rho": rho, "p4": p4, "lists": bounds.lists(e)}
 
 
 def energy_interval(x, wrong=()):
@@ -602,7 +604,14 @@ def main():
     numbers = getattr(args, "kappa_ha", None), getattr(args, "beta_ha", None)
     if (numbers[0] is None) != (numbers[1] is None) or (args.do == "omega" and numbers[0] is None):
         top.error("give --kappa-ha and --beta-ha")
-    ctx.prec = PREC
+    for name, used in (("record", ("frame", "p", "state")), ("p", ("frame",))):   # "p" is read by prove and written by propose
+        for other in used:
+            if all(getattr(args, x, None) for x in (name, other)) and Path(getattr(args, name)).resolve() == Path(getattr(args, other)).resolve():
+                top.error(f"{name} and {other} are the same file")
+    for name in ("file", "frame") + (("p",) if args.do != "propose" else ()):
+        if hasattr(args, name) and not Path(getattr(args, name)).is_file():
+            top.error(f"no such file: {getattr(args, name)}")
+    ctx.prec, kept = PREC, False
     try:
         if args.do == "omega":
             print(json.dumps(omega_record(json.loads(Path(args.file).read_text())["for_omega"], *numbers, args.s), indent=1))
@@ -618,11 +627,13 @@ def main():
         energy.start_record(top, args.frame, args.record)
         x = enclose(data, hint, args.nu, state=args.state)
         out = record(x, {"frame_sha256": sha, "p_sha256": p_sha}, args.nu)
+        Path(args.record).write_text(json.dumps(out, indent=1) + "\n")
+        kept = True                                                          # margin numbers that are refused do not cost the run
         if numbers[0] is not None:
             out["omega"] = omega_record(out["for_omega"], *numbers, args.s)
     except Bad as e:
         log("NOT PROVED:", e)
-        if args.do == "prove":
+        if args.do == "prove" and not kept:
             Path(args.record).write_text(json.dumps({"verdict": f"NOT PROVED: {e}"}) + "\n")
         return 1
     use = resource.getrusage(resource.RUSAGE_SELF)
