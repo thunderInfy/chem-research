@@ -1,7 +1,7 @@
 # Floats for the local theorem with LDA exchange
 
-Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats only: no error bounds, nothing here is a proof.** Everything runs
-on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
+Numbers behind [`notes/lda-certificate.md`](../../notes/lda-certificate.md). **Floats without error bounds, except `supercell_example.py`.** The blind attack on the
+note is [`attack.md`](attack.md). Everything runs on one thread. Run from the repository root, each with `nice -n 19 uv run experiments/lda_certificate/...`:
 
 | command | what it gives |
 |---|---|
@@ -12,6 +12,7 @@ on one thread. Run from the repository root, each with `nice -n 19 uv run experi
 | `conditions.py` | the conditions of Theorems 1 to 3, with the constants in `results.json` |
 | `range.py he-fcc 2 40`, `range.py ar 2 25` | cost of Lemma 1: from level N+1 to the range of Q; needs the density from `residual.py` |
 | `trial.py 150 1`, `trial.py 150 2` | random test of inequality (3) and of the bound on √ρ |
+| `supercell_example.py` | the constants of the supercell example (section 4 of the note), in exact fractions with bounds for π; tested by `tests/test_lda_certificate.py` |
 
 Units: Ry and Ry² in tables and printed lines, Hartree inside the block `hartree` of `results.json` (r² in Ry² is 4 times r² in Ha²).
 
