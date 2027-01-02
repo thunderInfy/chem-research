@@ -10,14 +10,28 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from flint import arb, fmpq
+from flint import arb, ctx, fmpq
 
 from plain_imports import PlainImports
 
 HERE = Path(__file__).resolve().parent.parent / "experiments" / "lda_certificate"
-with PlainImports(HERE):
+PROGRAMS = PlainImports(HERE, HERE.parent / "gaproute")
+with PROGRAMS:
+    import check
+    import core
     import cuberoot as cb
+    import cuberoot_input as ci
 FCC, ONE = cb.CRYSTALS["fcc"], 1 << cb.P_BITS
+CONSTANT = {"crystal": "fcc", "pairs": 1, "bound": 0, "unit": "1", "sup_error": "0", "source": "constant", "stars": [1]}
+
+
+def command(folder, data, *words):
+    """cuberoot.py on a density, given as a dictionary or as text: the process and the record, or None."""
+    path, out = folder / "in.json", folder / "out.json"
+    path.write_text(data if isinstance(data, str) else json.dumps(data))
+    out.unlink(missing_ok=True)
+    run = subprocess.run([sys.executable, str(HERE / "cuberoot.py"), str(path), *words, "-o", str(out)], capture_output=True, text=True)
+    return run, json.loads(out.read_text()) if out.exists() else None
 
 
 def cube_by_hand(g, a):
@@ -147,7 +161,8 @@ def test_lists_term_by_term(bumped, pairs):
     want = {
         "residual": 4 / 3 * c * (np.sqrt(v["residual"] / (1 - e2) / 2) + e2 * np.sqrt(rho3_p4 / 2)) + 4 * np.pi / g2 * np.sqrt(pairs) * cube * e2,
         "operator": 20 / 9 * c * (v["d_max"] + e2 * cube) / v["p_min"]**2 + 4 * np.pi * np.sqrt(v["s0"] / omega) * e2 * np.sqrt(cube * 2 * pairs),
-        "energy": c * ((np.sqrt(v["energy"]) + e2 * most * np.sqrt(v["p4"]))**2 / 3 + 8 / 3 * v["p_max"] * pairs * e2)}
+        "energy": c * ((np.sqrt(v["energy"]) + e2 * most * np.sqrt(v["p4"]))**2 / 3 + 8 / 3 * v["p_max"] * pairs * e2),
+        "energy_square": c * (np.sqrt(v["energy"]) + e2 * most * np.sqrt(v["p4"]))**2 / 3}                      # for (7): no linear term
     assert {k: float(x[1]) for k, x in b.lists(Fr(1, 10)).items()} == pytest.approx(want, rel=1e-9)
 
 
@@ -252,8 +267,7 @@ def test_committed_density_and_record():
     path = HERE / "density-he-fcc-lda-80.json"
     record = json.loads((HERE / "cuberoot-he-fcc.json").read_text())
     assert record["input"]["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert record["proved"]["r2_ry2"] <= 1e-9 and 0 < record["proved"]["p_min_lower"] < record["float"]["p_min"]
-    assert 1 < record["proved"]["int_rho_d2_over_p4"]["weight_w"] / record["float"]["int_rho_d2_over_p4"] < 1.1
+    assert 1 < Fr(record["proved"]["int_rho_d2_over_p4"]["weight_w"]) / Fr(record["float"]["int_rho_d2_over_p4"]) < Fr(11, 10)
     rho, _ = cb.load(path)
     assert float(rho.n[0] * rho.unit * FCC.omega) == pytest.approx(2, abs=1e-12)
     g, _ = cb.lattice(FCC, int(14**2 / float(FCC.kappa.mid())))
@@ -261,6 +275,189 @@ def test_committed_density_and_record():
     low, high, _ = cb.bounds_of_p(g, a, 96)
     f = cb.floats(rho, g, a)
     assert 0.8 * f["p_min"] < float(low) < f["p_min"] and f["p_max"] < float(high) < 1.02 * f["p_max"]
+
+
+@pytest.mark.parametrize("name", ["cuberoot-he-fcc.json", "cuberoot-he-fcc-frame-q24.json", "cuberoot-he-fcc-frame-q30.json"])
+def test_stored_bounds_are_text(name):
+    record = json.loads((HERE / name).read_text())
+    proved, floats = record["proved"], record["float"]
+    flat = {**proved, **proved["int_rho_d2_over_p4"]}
+    del flat["int_rho_d2_over_p4"]
+    assert all(type(x) is str and Fr(x) > 0 for x in flat.values()) and Fr(proved["r2_ry2"]) <= Fr(1, 10**9)
+    assert all(type(v) is str for e in record["lists_hartree"].values() for x in e.values() for v in x.values())
+    assert type(record["input"]["sup_error"]) is str and Fr(record["input"]["sup_error"]) >= 0
+    for name in ("p_max", "d_max", "int_d2", "r2_ry2", "operator", "energy"):
+        assert Fr(flat[name + "_upper" * (name == "p_max")]) >= Fr(floats[name]) * Fr(999, 1000)     # the floats are rounded to four digits
+    assert Fr(flat["p_min_lower"]) < floats["p_min"] and Fr(flat["rho_min_lower"]) < floats["rho_min"]
+
+
+def test_bounds_keep_their_direction_in_text(tmp_path):
+    """p = 1 and rho~ = 1 - 10^-400, where binary64 gives 0; and 10^-6, where the nearest binary64 number is too small."""
+    run, record = command(tmp_path, {**CONSTANT, "unit": "0." + "9" * 400}, "0", "-m", "4")
+    assert run.returncode == 0, run.stderr
+    d, vol = Fr(1, 10**400), FCC.omega
+    proved = record["proved"]
+    assert d <= Fr(proved["d_max"]) < d * Fr(101, 100)
+    for x in (proved["int_d2"], *proved["int_rho_d2_over_p4"].values()):
+        assert d * d * vol <= Fr(x) < d * d * vol * Fr(101, 100)
+    shown = next(line for line in run.stdout.splitlines() if line.startswith("max |d~|")).split()[-2]
+    assert Fr(shown) >= d
+    assert Fr(1e-6) < Fr(1, 10**6) <= Fr(cb.up(cb.ball(Fr(1, 10**6))))
+    draw = random.Random(3)
+    for _ in range(200):
+        x = Fr(draw.randrange(1, 10**9), 3**draw.randrange(1, 900))
+        low, high = Fr(cb.down(cb.ball(x))), Fr(cb.up(cb.ball(x)))
+        assert low < x < high < low * Fr(1002, 1000)
+        assert Fr(cb.exact(x)) == x
+    assert cb.up(arb(0)) == "0" and cb.exact(Fr(9999999, 10**7)) == "0.9999999" and cb.exact(Fr(24)) == "24" and cb.exact(Fr(1, 3)) == "1/3"
+
+
+def test_error_of_the_input_is_stored_exactly(tmp_path):
+    sup = Fr(1, 3 * 2**70)
+    run, record = command(tmp_path, {**CONSTANT, "sup_error": str(sup), "frame_defect": "1/1000"}, "0", "-m", "4")
+    assert run.returncode == 0, run.stderr
+    assert record["input"]["sup_error"] == str(sup) and Fr(record["input"]["frame_defect"]) == Fr(1, 1000) and record["q"] == "0"
+
+
+def test_repeated_waves_are_refused():
+    """p with each wave twice: the product of the packed p is that of half of it, and the check modulo a prime had a place where the two agree."""
+    a, b, e = 34469578591, -89207169, [1, 0, 0]
+    g = np.array([[0, 0, 0], e, [-1, 0, 0]] * 2)
+    places = np.array([[k, 0, 0] for k in (0, 1, -1, 2, -2, 3, -3)])
+    cube = [a**3 + 6 * a * b * b] + [x for x in (3 * b * (a * a + b * b), 3 * a * b * b, b**3) for _ in range(2)]
+    rho = cb.Density(FCC, 1, places, cube, Fr(1, 2**(3 * cb.P_BITS)), Fr(0))
+    with pytest.raises(cb.Bad, match="twice"):
+        cb.prove(rho, g, np.array([a, b, b] * 2, dtype=np.int64), 16)
+
+
+def test_wave_without_its_negative_is_refused():
+    one = cb.Density(FCC, 1, np.zeros((1, 3), dtype=np.int64), [1], Fr(1), Fr(0))
+    with pytest.raises(cb.Bad, match="without its negative"):
+        cb.prove(one, np.array([[1, 0, 0], [0, 0, 0]]), np.array([1, ONE]), 4)
+
+
+def test_form_of_both_polynomials():
+    """Every fault is put into p and into rho~."""
+    g, a, rho = small()
+
+    def refused(words, p=(g, a), r=(rho.g, rho.n)):
+        with pytest.raises(cb.Bad, match=words):
+            cb.prove(cb.Density(FCC, 1, *r, rho.unit, rho.sup), *p, 48)
+    r, n = rho.g, rho.n
+    far = np.array([[1 << 62, 0, 0], [-(1 << 62), 0, 0]])
+    refused("twice", r=(np.concatenate([r, r[:1]]), [*n, n[0]]))
+    refused("without its negative", r=(r[1:], n[1:]))
+    refused("without its negative", p=(g[:-1], a[:-1]))
+    refused("not even", r=(r, [n[0] + 1, *n[1:]]))
+    refused("one coefficient", r=(r, n[:-1]))
+    refused("one coefficient", p=(g, a[:-1]))
+    refused("out of range", r=(np.concatenate([r, far]), [*n, 1, 1]))
+    refused("out of range", p=(np.concatenate([g, far]), np.concatenate([a, [1, 1]])))
+    refused("int64", p=(g.astype(float), a))
+    refused("int64", p=(g, a.astype(float)))
+    refused("int64", r=(r.astype(np.int32), n))
+    refused("not integers", r=(r, [float(x) for x in n]))
+
+
+RAW = json.dumps(CONSTANT)
+
+
+@pytest.mark.parametrize("data, words", [
+    ({**CONSTANT, "unit": f"{2**60 - 1}/{2**60}", "sup_error": f"-3/{2**62}"}, "sup_error is negative"),
+    ({**CONSTANT, "stars": [1.5]}, "stars"), ({**CONSTANT, "stars": [True]}, "stars"), ({**CONSTANT, "pairs": 1.5}, "pairs"), ({**CONSTANT, "pairs": 0}, "pairs"),
+    ({**CONSTANT, "pairs": True}, "pairs"), ({**CONSTANT, "bound": 0.5}, "bound"), ({**CONSTANT, "unit": 1.0}, "unit"), ({**CONSTANT, "unit": "1/0"}, "unit"),
+    ({**CONSTANT, "sup_error": "nan"}, "sup_error"), ({**CONSTANT, "more": 1}, "fields"),
+    (RAW.replace('"sup_error": "0"', '"sup_error": 1e-400'), "sup_error"), (RAW[:-1] + ', "sup_error": "0"}', "twice"), (RAW[:-1], "cannot be read")])
+def test_input_file_is_refused(tmp_path, data, words):
+    """-3/2^62 would make the bound of |d~| four times too small; 1e-400 as a JSON number is read as 0."""
+    path = tmp_path / "in.json"
+    path.write_text(data if isinstance(data, str) else json.dumps(data))
+    with pytest.raises(cb.Bad, match=words):
+        cb.load(path)
+
+
+def test_negative_error_is_refused_by_prove():
+    rho = cb.Density(FCC, 1, np.zeros((1, 3), dtype=np.int64), [1], Fr(2**60 - 1, 2**60), Fr(-3, 2**62))
+    with pytest.raises(cb.Bad, match="negative"):
+        cb.prove(rho, np.zeros((1, 3), dtype=np.int64), np.array([ONE]), 4)
+
+
+@pytest.mark.parametrize("words", [("0", "-m", "0"), ("0", "-m=-4"), ("-1", "-m", "4"), ("nan", "-m", "4"), ("inf", "-m", "4"), ("0", "-m", "4", "-e=-1/1000"),
+                                   ("0", "-m", "4", "-e", "nan")])
+def test_arguments_are_refused(tmp_path, words):
+    run, record = command(tmp_path, CONSTANT, *words)
+    assert run.returncode == 1 and run.stderr.startswith("no bounds: ") and record is None
+
+
+def test_cut_off_and_labels(tmp_path):
+    """q just below the shell N = 19 leaves it out, which q^2 in binary64 did not; eps near 1 keeps its digits."""
+    q = "3.7010499726399164"
+    assert Fr(q)**2 < 19 * FCC.kappa_pi2 * Fr(98696044010893586188, 10**19)     # a lower bound of pi^2
+    below, upto = (len(cb.lattice(FCC, n)[0]) for n in (18, 19))
+    run, record = command(tmp_path, CONSTANT, q, "-m", "9", "-e", "0.9999999")
+    assert run.returncode == 0, run.stderr
+    assert record["waves_of_p"] == below < upto and record["q"] == q
+    assert "0.9999999" in record["lists_hartree"] and any(x.startswith("0.9999999 ") for x in run.stdout.splitlines())
+    assert len(cb.waves_within(FCC, Fr("3.70104997263992"))) == upto and len(cb.waves_within(FCC, Fr(0))) == 1
+
+
+def test_largest_eps_is_of_a_stated_set(tmp_path):
+    """Here no eps of the set is small enough, and the output says that this is all that None means."""
+    run, record = command(tmp_path, {**CONSTANT, "unit": "1000000", "pairs": 50653000}, "0", "-m", "4")
+    assert run.returncode == 0, run.stderr
+    largest = record["largest_eps"]
+    assert largest["whole omega"] is None and "10 <= j <= 99" in largest["searched"] and largest["null"] == "none in this set"
+    assert "whole omega: none in this set" in run.stdout and largest["searched"] in run.stdout
+
+
+def test_frame_defect_is_rounded_up(tmp_path, capsys):
+    """One plane wave with the constant coefficient 1023/1024: F = (1023/1024)^2 - 1 exactly. Its four nearest digits, 0.001952, are too small."""
+    true = Fr(2047, 2**20)
+    with PROGRAMS, ctx.workprec(128):
+        g, n = core.lattice(FCC, 1)
+        gr = core.grams(FCC, core.potential(FCC, 3, np.zeros(1, dtype=np.int64)), g, n, np.array([[1 << core.U_BITS]]))
+        eps = check.frame_bounds(FCC, FCC.wedges[0], gr, core.Frame(np.full((1,) * 5, 1023 / 1024)))[0]
+        text, exact = ci.frame_defect(eps)
+        ci.write(tmp_path / "rho.json", 0, np.array([1]), Fr(1), Fr(1, 10**6), text, frame_defect=exact)
+    assert Fr("0.001952") < true <= Fr(exact) <= Fr(text.split()[-1]) < true + Fr(1, 10**6)
+    assert Fr(capsys.readouterr().out.split()[-1]) >= Fr(1, 10**6)
+    assert cb.load(tmp_path / "rho.json")[0].defect == Fr(exact)
+
+
+@pytest.mark.parametrize("average", [False, True])
+def test_error_of_the_density_of_a_frame(average):
+    """The writer of the frame mode on nine waves and two columns, against fractions: the error of each coefficient stays below eta, and at each
+    point below sup. Without the average over the symmetry one error is more than 0.3 of eta, so no factor of 3 is missing in it."""
+    with PROGRAMS, ctx.workprec(128):
+        g, n = core.lattice(FCC, 3)
+        u = np.zeros((2, len(g)), dtype=np.int64)
+        u[0] = [1 << 34, 37, 21, -23, 41, 24, 19, -17, 13]
+        u[1, 1] = 1 << 34
+        v, r = [Fr(1), Fr(1, 8)], range(2)
+        cols = [{tuple(x): Fr(k, 2**34) for x, k in zip(g.tolist(), row, strict=True)} for row in u.tolist()]
+        s = [[sum(cols[i][x] * cols[j][x] for x in cols[0]) for j in r] for i in r]
+        keep = 2 - sum(v[i] * s[i][j] * v[j] for i in r for j in r)                # 1 - F
+        c = [[v[i] * keep * v[j] for j in r] for i in r]
+        gram = core.arb_mat([[core.ball(x) for x in row] for row in s])
+        norm = core.upper(check.frobenius(gram - check.identity(2)) + 1).sqrt()
+        ops = core.group(FCC) if average else [np.eye(3, dtype=np.int64)]
+        mean, unit, sup, eta = ci.coefficients(FCC, ops, core.arb_mat([[core.ball(x) for x in row] for row in c]), u, g, n, norm)
+        eta = check.fraction(eta)
+    places, _ = core.lattice(FCC, 4 * int(n.max()))
+    plain = defaultdict(Fr)
+    for x in cols[0]:
+        for y in cols[0]:
+            plain[x[0] - y[0], x[1] - y[1], x[2] - y[2]] += 2 * sum(c[i][j] * cols[i][x] * cols[j][y] for i in r for j in r) / FCC.omega
+    true = [sum(plain.get(tuple(x), Fr(0)) for x in (np.array(ops).transpose(0, 2, 1) @ q).tolist()) / len(ops) for q in places]
+    assert len(mean) == len(places) and sum(map(bool, plain.values())) == 35 and set(plain) <= {tuple(x) for x in places.tolist()}
+    error = [int(k) * unit - x for k, x in zip(mean, true, strict=True)]
+    worst = max(map(abs, error)) * FCC.omega / eta
+    assert (0 if average else 0.3) < worst < 1
+    draw = random.Random(5)
+    for _ in range(20):
+        x = tuple(Fr(draw.randrange(1000), 1000) for _ in range(3))
+        assert abs(value(places, error, x)) < cb.ball(sup)
+    assert sum(map(abs, error)) < sup
 
 
 def test_output_makes_no_claim(tmp_path):

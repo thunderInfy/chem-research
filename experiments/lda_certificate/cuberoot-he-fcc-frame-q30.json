@@ -7,32 +7,33 @@
   "the inequalities of section 5 of notes/lda-certificate.md; potential and energy parts other than exchange and the Hartree term are not covered"
  ],
  "input": {
-  "sha256": "faa9860f33bf9771ba7780a314652641ec517a0a0029a9f6a9c1d335f9c24961",
-  "source": "density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 24ffa56a9cd34006c9820b694c39253c4dbb1e1e67f14461cf66a720c73ec80f), made without exchange; its frame defect is at most 4.399e-05",
-  "sup_error": 1.7703078018737988e-07
+  "sha256": "a17f66c1562ab2a6514cb0a8cb528a56a0750880b1cf5e413b3c26db682d82a0",
+  "source": "density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 24ffa56a9cd34006c9820b694c39253c4dbb1e1e67f14461cf66a720c73ec80f), made without exchange; its frame defect is at most 0.00004399",
+  "sup_error": "224413174763403835676355/1267650600228229401496703205376",
+  "frame_defect": "245226990887286367516005009592656785237/5575186299632655785383929568162090376495104"
  },
- "q": 30.0,
+ "q": "30",
  "grid": 128,
  "waves_of_p": 45911,
  "proved": {
-  "p_min_lower": 0.1065,
-  "p_max_upper": 1.176,
-  "between_grid_points": 0.004624,
-  "d_max": 1.031e-05,
-  "int_d2": 4.928e-12,
-  "rho_min_lower": 0.001198,
-  "eta": 0.00853,
-  "weight_t_lower": 0.9999,
+  "p_min_lower": "0.1065",
+  "p_max_upper": "1.176",
+  "between_grid_points": "0.004624",
+  "d_max": "0.00001031",
+  "int_d2": "4.928E-12",
+  "rho_min_lower": "0.001198",
+  "eta": "0.008530",
+  "weight_t_lower": "0.9999",
   "int_rho_d2_over_p4": {
-   "weight_w": 3.509e-11,
-   "one_over_p_min": 4.666e-11,
-   "rho_max_over_p_min_4": 6.217e-08
+   "weight_w": "3.509E-11",
+   "one_over_p_min": "4.666E-11",
+   "rho_max_over_p_min_4": "6.217E-8"
   },
-  "residual": 4.125e-06,
-  "r2_ry2": 6.806e-11,
-  "operator": 0.001492,
-  "energy": 8.041e-11,
-  "S0": 4.883
+  "residual": "0.000004125",
+  "r2_ry2": "6.806E-11",
+  "operator": "0.001492",
+  "energy": "8.041E-11",
+  "S0": "4.883"
  },
  "float": {
   "p_min": 0.1111,
@@ -51,53 +52,68 @@
  "lists_hartree": {
   "0.001": {
    "residual": {
-    "p_alone": 4.125e-06,
-    "with_eps": 1.413e-05
+    "p_alone": "0.000004125",
+    "with_eps": "0.00001413"
    },
    "operator": {
-    "p_alone": 0.001492,
-    "with_eps": 0.001732
+    "p_alone": "0.001492",
+    "with_eps": "0.001732"
    },
    "energy": {
-    "p_alone": 8.041e-11,
-    "with_eps": 2.316e-06
+    "p_alone": "8.041E-11",
+    "with_eps": "0.000002316"
+   },
+   "energy_square": {
+    "p_alone": "8.041E-11",
+    "with_eps": "8.948E-11"
    }
   },
   "0.0001": {
    "residual": {
-    "p_alone": 4.125e-06,
-    "with_eps": 4.225e-06
+    "p_alone": "0.000004125",
+    "with_eps": "0.000004225"
    },
    "operator": {
-    "p_alone": 0.001492,
-    "with_eps": 0.001494
+    "p_alone": "0.001492",
+    "with_eps": "0.001494"
    },
    "energy": {
-    "p_alone": 8.041e-11,
-    "with_eps": 2.324e-08
+    "p_alone": "8.041E-11",
+    "with_eps": "2.324E-8"
+   },
+   "energy_square": {
+    "p_alone": "8.041E-11",
+    "with_eps": "8.050E-11"
    }
   },
-  "1e-05": {
+  "0.00001": {
    "residual": {
-    "p_alone": 4.125e-06,
-    "with_eps": 4.126e-06
+    "p_alone": "0.000004125",
+    "with_eps": "0.000004126"
    },
    "operator": {
-    "p_alone": 0.001492,
-    "with_eps": 0.001492
+    "p_alone": "0.001492",
+    "with_eps": "0.001492"
    },
    "energy": {
-    "p_alone": 8.041e-11,
-    "with_eps": 3.12e-10
+    "p_alone": "8.041E-11",
+    "with_eps": "3.120E-10"
+   },
+   "energy_square": {
+    "p_alone": "8.041E-11",
+    "with_eps": "8.042E-11"
    }
   }
  },
  "largest_eps": {
-  "whole omega": 0.0039,
-  "1/6 of omega": 0.0014,
-  "1/10 of omega": 0.001
+  "searched": "j 10^-(k+1) for 10 <= j <= 99, 1 <= k <= 6, below 1/2",
+  "null": "none in this set",
+  "whole omega": "0.0039",
+  "1/6 of omega": "0.0014",
+  "1/10 of omega": "0.001"
  },
  "units": "bohr, Hartree; r2 in Ry^2",
- "seconds": 45.0,
+ "numbers": "text: exact, or a bound rounded in the safe direction; under float: no bounds",
+ "seconds": 62.1,
  "peak_GB": 0.86
 }
