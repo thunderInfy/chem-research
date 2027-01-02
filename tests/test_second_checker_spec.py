@@ -2,8 +2,10 @@
 programs, so these tests ask two things. Do the conventions written there, as programmed in float_from_spec.py from the text alone, give the
 numbers that our programs read and build? And does the text keep our results and the names of our programs to itself?"""
 import hashlib
+import json
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -96,3 +98,26 @@ def test_the_spec_keeps_our_results_and_programs_to_itself():
     assert not re.search("chebyshev grid|gauss|block size|margin|cpu", SPEC, re.I)
     results = [x for x in re.findall(r"-?\d+\.\d{8,}", EXPECTED) if x.lstrip("-")[:6] in SPEC]
     assert not results, results
+
+
+RECORDS = sorted(x.stem for x in (HERE / "results").glob("*.json"))
+
+
+@pytest.mark.parametrize("name", RECORDS)
+def test_the_float_program_agrees_with_the_proved_records(name):
+    """Eight Gauss points in each direction; expected.md says how far they are converged."""
+    assert "diamond-a" in RECORDS
+    record = json.loads((HERE / "results" / f"{name}.json").read_text())
+    assert record["verdict"].startswith("PROVED:")
+    assert f"| {name}.xz | {float(Fraction(record['beta_prime']))} |" in SPEC
+    mine, proved = fs.Trial(CASES[name]).integrals(8, float(Fraction(record["nu"]))), record.get("numbers", record)
+    assert float(Fraction(record["lower"])) < mine["energy"] < float(Fraction(record["upper"]))
+    for key, theirs, rel in (("B0", "B0", 1e-9), ("q", "q", 1e-9), ("distance", "a", 1e-9), ("R", "R", 1e-3)):
+        middle, radius = ball(proved[theirs])
+        assert abs(mine[key] - middle) <= radius + rel * abs(middle), key
+    assert mine["eps"] <= sum(ball(proved["eps"]))
+
+
+def ball(text):
+    """Midpoint and radius of a printed ball."""
+    return [float(x) for x in re.fullmatch(r"\[(\S+) \+/- (\S+)\]", text).groups()]

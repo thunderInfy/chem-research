@@ -20,7 +20,18 @@ trial states are poor and the energy intervals are wide. That is intended.
 
 ### 1.1 Verdicts
 
-PENDING
+| file | β′ | GAP | ENERGY | label |
+|---|---|---|---|---|
+| `argon-a.xz` | 0.6 | run not finished; the first 12 of 24 cells passed | not finished | the run was going on when this was written |
+| `argon-b.xz` | 1.0 | UNKNOWN, as it must be: GAP is false | not run | the one cell of the mesh that contains X was run, and it fails |
+| `diamond-a.xz` | 2.1 | PROVED, 192 cells | PROVED with ν = 2.05: −399.40890339927459 ≤ E ≤ 10.91196374789214 | proved; `results/diamond-a.json` |
+| `diamond-b.xz` | 2.45 | UNKNOWN, as it must be: GAP is false | not run | the one cell of the mesh that contains X was run, and it fails |
+
+**These energy intervals test a program, and say almost nothing about E.** The one of `diamond-a` is 410 Ry wide. All but 0.52 Ry of that is the
+residual term 2R/(δ(1 − ε)) of the lower end: 113 waves leave a residual R of 10 Ry², and δ is only 0.0747 Ry. So "our interval and theirs overlap"
+is a weak test here. The strong one is the comparison of B0, q, a and the energy of the trial state in 1.4.
+
+With β′ = 2.15 our program does not prove the gap of `diamond-a` on the same mesh, although the floats of 1.3 say that it is true.
 
 ### 1.2 Where GAP is false (float)
 
@@ -51,7 +62,33 @@ Largest λ₄ of H in the span of the trial orbitals, over 27 points in each wed
 
 ### 1.4 Energy of the trial state and the numbers of Theorems A and B
 
-PENDING
+ν = 0.4 for `argon-a`, 2.05 for `diamond-a`. *Float* is `float_from_spec.py` with 8 Gauss points in each direction of each wedge; from 7 to 8 points the
+energy changes by 5e-9 for `argon-a` and by 9e-7 for `diamond-a`, and B0, q and a change by less than 1e-9 relative. The energy is that of the orthonormalised
+trial state, and an upper bound of E up to these errors. *Proved* is the record. R, ε and the two numbers of M are bounds there, so they may only be larger.
+
+| | `argon-a`, float | `argon-a`, proved | `diamond-a`, float | `diamond-a`, proved |
+|---|---|---|---|---|
+| energy of the trial state | −4.73481915 | | 10.8278256 | |
+| its linear part | −13.39636335 | | 9.0769352 | |
+| its Hartree part | 8.66154420 | | 1.7508904 | |
+| B0 | −5.18418766511 | not finished | 10.44982207283 | 10.44982207282010 |
+| q | 1.7926435879e-4 | not finished | 5.1660245980e-3 | 5.16602459799826e-3 |
+| a | 0.947976938087 | not finished | 0.873808414343 | 0.87380841435999835 |
+| R | 7.98725332 | not finished | 10.0321383 | 10.034205026985 |
+| ε | 0.0295 | not finished | 0.1188 | 0.34457 |
+| −(largest level of M) | 0.1037 | not finished | 0.03739 | 0.03323 |
+| norm of M | 1.0756 | not finished | 1.6008 | 3.28024 |
+| δ | | not finished | | 0.0747153 |
+| c_K | | not finished | | 3.0417 |
+| residual term, lower end only | | not finished | | 409.806 |
+| frame term, each end | | not finished | | 0.0517092 |
+| density term, upper end only | | not finished | | 0.409726 |
+| 2nτ, each end | | not finished | | 7.0691e-4 |
+| 2ne, each end | | not finished | | 1.4317e-8 |
+| λ₄ ≤ | | not finished | | 2.0252848 |
+
+So the float program agrees with B0, q and a to 10 digits or more. It was written from SPEC.md alone, so the conventions there are complete and right for these
+numbers. (a is the distance of the densities in the Coulomb norm.)
 
 ## 2. The real files
 
