@@ -2,9 +2,11 @@
 
     nice -n 10 uv run experiments/lda_certificate/cuberoot.py DENSITY.json Q [-m GRID] [-o RECORD.json]
 
-DENSITY.json comes from cuberoot_input.py. Q cuts p at |G| <= Q (1/bohr). The bounds hold for the declared rho~, not for a density of a
-crystal, and only under the assumptions that are printed. Everything that decides is an integer, a fraction or a ball of python-flint (core.py
-of ../gaproute); floats propose p and the weight w, and give the values printed next to the bounds.
+DENSITY.json comes from cuberoot_input.py. Q, a decimal number or a fraction, cuts p at |G| <= Q (1/bohr). The bounds hold for the declared
+rho~, not for a density of a crystal, and only under the assumptions that are printed. Everything that decides is an integer, a fraction or a
+ball of python-flint (core.py of ../gaproute); floats propose p and the weight w, and give the values printed next to the bounds.
+Bounds are written as text: decimal numbers rounded in the safe direction. Read them exactly (Fraction or Decimal): the nearest binary64 number
+can lie on the wrong side. The values under "float" in a record are JSON numbers and prove nothing.
 
 Conventions, used everywhere below.
   Points: x in reduced coordinates, in the unit cube; G = integer triple g, G.r = 2 pi g.x, |G|^2 = kappa g M g^T (core.Crystal).
@@ -28,18 +30,21 @@ t = (pw)_0 - sum_{g != 0} |(pw)_g| > 0. Then p w >= t, so 1/p <= w/t, and int r^
 4. rho~ >= p_min^3 - max|d~|. With rho >= rho~ (section 5) the same number is a lower bound of rho.
 
 5. The three lists of section 5, by the inequalities written there. Also used: rho <= rho~/(1 - eps^2) <= (1 + eta) p^3/(1 - eps^2);
-int p^5 <= (int p^4 int p^6)^(1/2); R^3 = max rho.
+int p^5 <= (int p^4 int p^6)^(1/2); R^3 = max rho. The list for the exchange energy alone contains the linear term (8/3) c max p N eps^2.
+In the energy bound (7) of the note that term is already inside the frame term 2 mbar q/(1 - eps). There only the squared term
+c int (|d~| + eps^2 rho)^2/(3 p^2) may be used, or the linear term is counted twice. It has its own entry, `energy_square`.
 """
 import argparse
 import hashlib
 import json
 import os
 import random
+import re
 import resource
 import sys
 import time
 from dataclasses import dataclass
-from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal
+from decimal import MAX_EMAX, MIN_EMIN, ROUND_CEILING, ROUND_FLOOR, Context, Decimal
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -47,11 +52,12 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gaproute"))
 import numpy as np  # noqa: E402
 from core import CRYSTALS, Bad, Box, Convolver, arb, arb_mat, ball, fmpz, group, half_power, lattice, need, upper  # noqa: E402
-from flint import fmpq  # noqa: E402
+from flint import ctx, fmpq  # noqa: E402
 
 P_BITS, W_BITS = 44, 34                      # p and w are integers times 2^-bits
 SLOT_WORDS = 5                               # 160 bits for one coefficient of p^3
 PRIME = 2**61 - 1
+REACH = 1 << 15                              # |g_i| stays below: then g M g^T and the places in a box of p^3 fit int64
 LIMIT = Fr(1, 10**9)                         # Ry^2, for the contribution of p to r^2
 BUDGET = Fr(1, 10**7)                        # Ry^2, for omega^2 in all
 START = time.time()
@@ -66,15 +72,49 @@ class Density:
     unit: Fr
     sup: Fr                  # |rho~ - sum| at every point
     source: str = ""
+    defect: Fr | None = None     # a bound of sup|F|, if the input declares one; only copied to the record
 
 
 def log(text):
     print(f"{time.time() - START:7.1f} s  {text}", flush=True)
 
 
+def number(text, name):
+    """The exact value >= 0 of a text such as 3/8, 0.375 or 375e-3."""
+    form = r"-?([0-9]+(\.[0-9]+)?([eE][-+]?[0-9]{1,3})?|[0-9]+/0*[1-9][0-9]*)"
+    need(isinstance(text, str) and len(text) <= 3000 and re.fullmatch(form, text), f"{name} is not the text of a fraction or a decimal number")
+    need(not text.startswith("-"), f"{name} is negative")
+    return Fr(text)
+
+
+def whole(x):
+    return type(x) is int                    # not a bool, not a float
+
+
+def fields(pairs):
+    need(len({k for k, _ in pairs}) == len(pairs), "a field occurs twice")
+    return dict(pairs)
+
+
+def no_constant(name):
+    raise Bad(f"{name} is not a number")
+
+
 def load(path):
+    """The density and the sha256 of its file. Bad if a field is missing, unknown, double or not of the type that cuberoot_input.py writes."""
     raw = Path(path).read_bytes()
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw, object_pairs_hook=fields, parse_constant=no_constant)
+    except ValueError as e:                  # not JSON, not text, or an integer of thousands of digits
+        raise Bad(f"the input cannot be read: {e}") from e
+    must = {"crystal", "pairs", "bound", "unit", "sup_error", "source", "stars"}
+    need(isinstance(data, dict) and must <= set(data) <= must | {"frame_defect"}, "the fields are not those of a density")
+    need(isinstance(data["source"], str) and isinstance(data["crystal"], str) and data["crystal"] in CRYSTALS, "crystal or source")
+    need(whole(data["pairs"]) and data["pairs"] > 0, "pairs is not a positive integer")
+    need(whole(data["bound"]) and data["bound"] >= 0, "bound is not an integer >= 0")
+    need(isinstance(data["stars"], list) and all(map(whole, data["stars"])), "stars are not integers")
+    unit, sup = number(data["unit"], "unit"), number(data["sup_error"], "sup_error")
+    defect = number(data["frame_defect"], "frame_defect") if "frame_defect" in data else None
     cr = CRYSTALS[data["crystal"]]
     g, _ = lattice(cr, data["bound"])
     box = Box.of(g)
@@ -82,9 +122,19 @@ def load(path):
     first = np.min([place[box.index(g @ t)] for t in group(cr)], axis=0)
     reps = np.flatnonzero(first == np.arange(len(g)))
     need(len(reps) == len(data["stars"]), "the number of stars is wrong")
-    value = dict(zip(reps.tolist(), map(int, data["stars"]), strict=True))
-    return Density(cr, int(data["pairs"]), g, [value[i] for i in first.tolist()], Fr(data["unit"]), Fr(data["sup_error"]),
-                   data["source"]), hashlib.sha256(raw).hexdigest()
+    value = dict(zip(reps.tolist(), data["stars"], strict=True))
+    return Density(cr, data["pairs"], g, [value[i] for i in first.tolist()], unit, sup, data["source"], defect), hashlib.sha256(raw).hexdigest()
+
+
+def waves_within(cr, q):
+    """All g with |G| <= q, a fraction. |G|^2 = kappa N with N an integer: q^2/kappa is enclosed until its integer part is certain."""
+    need(q >= 0, "q is negative")
+    for prec in (128, 512, 2048, 8192):
+        with ctx.workprec(prec):
+            n = (ball(q * q) / cr.kappa).floor().unique_fmpz()
+        if n is not None:
+            return lattice(cr, int(n))[0]
+    raise Bad("q is too close to the length of a wave")
 
 
 # --- floats that propose ----------------------------------------------------------------------------------------------------------------
@@ -97,16 +147,12 @@ def on_grid(g, values, m):
 
 
 def cut(values, g, bits):
+    """Integers times 2^-bits at g, the same at g and -g. g holds -g for each g."""
     a = (np.fft.ifftn(values).real)[tuple((g % values.shape[0]).T)]
-    half = Box.of(g)
-    a = (a + half_turn(half, g, a)) / 2
-    return np.rint(np.ldexp(a, bits)).astype(np.int64)
-
-
-def half_turn(box, g, a):
-    """The array a at -g."""
+    box = Box.of(g)
     place = box.fill(g, np.arange(len(g))).ravel()
-    return a[place[box.index(-g)]]
+    a = (a + a[place[box.index(-g)]]) / 2
+    return np.rint(np.ldexp(a, bits)).astype(np.int64)
 
 
 def propose(rho, g, m=128):
@@ -117,8 +163,17 @@ def propose(rho, g, m=128):
 
 # --- step 1: p between its bounds ------------------------------------------------------------------------------------------------------
 
-def need_even(g, a):
-    need(np.array_equal(half_turn(Box.of(g), g, a), a), "p is not even")
+def need_even(g, values, name):
+    """A real even polynomial, in a form that the rest may use: distinct int64 triples in range, -g for each g, one value each, equal at g and -g.
+    Box.fill and the packing in powers() would keep one of two entries at the same g, so this comes first."""
+    need(isinstance(g, np.ndarray) and g.dtype == np.int64 and g.ndim == 2 and g.shape[1] == 3 and len(g) > 0, f"{name}: the waves are not int64 triples")
+    need(len(values) == len(g), f"{name}: not one coefficient for each wave")
+    places = [tuple(v) for v in g.tolist()]
+    need(all(abs(x) < REACH for v in places for x in v), f"{name}: a wave is out of range")
+    at = dict(zip(places, values, strict=True))
+    need(len(at) == len(places), f"{name}: a wave occurs twice")
+    need(all((-x, -y, -z) in at for x, y, z in places), f"{name}: a wave without its negative")
+    need(all(at[-x, -y, -z] == c for (x, y, z), c in at.items()), f"{name} is not even")
 
 
 def grid_range(g, a, m):
@@ -155,7 +210,7 @@ def bounds_of_p(g, a, m):
     low, high = grid_range(g, a, m)
     b, unit = bend(g, a, m), half_power(P_BITS)
     low, high, b = ((low - b) * unit).lower(), ((high + b) * unit).upper(), upper(b * unit)
-    need(low > 0, f"p > 0 is not proved: the lower bound is {float(low):.4g}, the allowance between grid points {float(b):.3g}")
+    need(low > 0, f"p > 0 is not proved: the lower bound is {down(low)}, the allowance between grid points {up(b, 3)}")
     return low, high, b
 
 
@@ -202,9 +257,10 @@ def residue(g, values, z):
     return sum(total.tolist()) % PRIME
 
 
-def need_powers(g, a, square, cube, seed=1):
-    """p^2 and p^3 against powers of values of p, modulo a prime at random places. This guards the code of powers(); the proof is the exact product."""
-    draw = random.Random(seed)
+def need_powers(g, a, square, cube):
+    """p^2 and p^3 against powers of values of p, modulo a prime at places that are random in each run: no p can be made to fit them. This
+    guards the code of powers(); the proof is the exact product."""
+    draw = random.SystemRandom()
     z = [draw.randrange(2, PRIME) for _ in range(3)]
     p = residue(g, a.tolist(), z)
     need(residue(*square, z) == p * p % PRIME, "p^2 is wrong")
@@ -306,31 +362,37 @@ class Bounds:
         return 3 * (3 / arb.pi()).root(3) / 4, self.cr.kappa * int(lattice(self.cr, 20)[1][1])
 
     def lists(self, eps):
-        """Hartree. {name: (part of p alone, all with eps)}; eps is a fraction."""
+        """Hartree. {name: (part of p alone, all with eps)}; eps is a fraction. energy is for the exchange energy alone, energy_square is the
+        part of it that enters (7): point 5 above."""
+        need(isinstance(eps, Fr) and eps >= 0, "eps is not a fraction >= 0")
         c, g2 = self.constants()
         n, e2, vol = self.pairs, ball(eps)**2, ball(self.cr.omega)
         need(e2 < 1, "eps is not below 1")
-        up = (1 + self.eta) / (1 - e2)                                       # rho <= up p^3
+        most = (1 + self.eta) / (1 - e2)                                     # rho <= most p^3
         big = (self.p_max**3 + self.d_max) / (1 - e2)                        # R^3
         p5 = (self.p4 * self.p6).sqrt()
         of_p = 4 * c / 3 * (self.residual / 2).sqrt()
-        residual = of_p / (1 - e2).sqrt() + 4 * c / 3 * e2 * (up**3 * p5 / 2).sqrt() + 4 * arb.pi() / g2 * arb(n).sqrt() * big * e2
+        residual = of_p / (1 - e2).sqrt() + 4 * c / 3 * e2 * (most**3 * p5 / 2).sqrt() + 4 * arb.pi() / g2 * arb(n).sqrt() * big * e2
         k = ball(Fr(20, 9)) * c / self.p_min**2
         operator = k * (self.d_max + e2 * big) + 4 * arb.pi() * (self.s0 / vol).sqrt() * e2 * (big * 2 * n).sqrt()
-        energy = c * ((self.energy.sqrt() + e2 * up * self.p4.sqrt())**2 / 3 + ball(Fr(8, 3)) * self.p_max * n * e2)
+        square = c * (self.energy.sqrt() + e2 * most * self.p4.sqrt())**2 / 3
+        linear = ball(Fr(8, 3)) * c * self.p_max * n * e2
         return {"residual": (upper(of_p), upper(residual)), "operator": (upper(k * self.d_max), upper(operator)),
-                "energy": (upper(c * self.energy / 3), upper(energy))}
+                "energy": (upper(c * self.energy / 3), upper(square + linear)), "energy_square": (upper(c * self.energy / 3), upper(square))}
 
     def largest_eps(self, share):
-        """The largest eps of two digits for which the residual list stays below share * omega, omega^2 = BUDGET (Ry^2)."""
+        """The largest eps in SEARCHED for which the residual list is proved to stay below share * omega, omega^2 = BUDGET (Ry^2). None: there is
+        none in this finite set; a smaller eps may still do."""
         room = ball(share) * ball(BUDGET).sqrt() / 2
-        best = None
         for k in range(1, 7):
             for j in range(99, 9, -1):
                 eps = Fr(j, 10**(k + 1))
-                if best is None and eps < Fr(1, 2) and self.lists(eps)["residual"][1] < room:
-                    best = eps
-        return best
+                if eps < Fr(1, 2) and self.lists(eps)["residual"][1] < room:
+                    return eps
+        return None
+
+
+SEARCHED = "j 10^-(k+1) for 10 <= j <= 99, 1 <= k <= 6, below 1/2"
 
 
 def square_of_ry(x):
@@ -341,8 +403,14 @@ def square_of_ry(x):
 def prove(rho, g, a, m=128, limit=LIMIT, say=lambda text: None):
     """All bounds for the polynomial p with even integers a (times 2^-P_BITS) at g. Bad if a step fails."""
     cr = rho.cr
-    need_even(g, a)
-    need_even_list(rho.g, rho.n)
+    need(whole(m) and m > 0, "the grid size is not a positive integer")
+    need(whole(rho.pairs) and rho.pairs > 0, "pairs is not a positive integer")
+    need(isinstance(rho.unit, Fr) and isinstance(rho.sup, Fr), "the unit or the error of rho~ is not a fraction")
+    need(rho.sup >= 0, "the error of rho~ is negative")
+    need(isinstance(a, np.ndarray) and a.dtype == np.int64 and a.ndim == 1, "p: the coefficients are not int64")
+    need(all(map(whole, rho.n)), "rho~: the coefficients are not integers")
+    need_even(g, a.tolist(), "p")
+    need_even(rho.g, rho.n, "rho~")
     low, high, between = bounds_of_p(g, a, m)
     say("p is bounded")
     square, cube = powers(cr, g, a)
@@ -369,20 +437,14 @@ def prove(rho, g, a, m=128, limit=LIMIT, say=lambda text: None):
                  upper((high**3 + d_max) / low**4 * d_norm**2), upper((1 + eta) / low * d_norm**2), upper((1 + eta) * over_p),
                  upper(over_p / low), upper(p4), upper(p6), upper(inverse_fourth(cr)), t)
     size = square_of_ry(out.lists(Fr(0))["residual"][0])
-    need(size <= ball(limit), f"the part of p in r^2 is {float(size):.3g} Ry^2, over the limit {float(limit):.3g}")
+    need(size <= ball(limit), f"the part of p in r^2 is {up(size, 3)} Ry^2, over the limit {exact(limit)}")
     return out
-
-
-def need_even_list(g, values):
-    box = Box.of(g)
-    at = dict(zip(box.index(g).tolist(), values, strict=True))
-    need(all(at.get(i) == x for i, x in zip(box.index(-g).tolist(), values, strict=True)), "rho~ is not even")
 
 
 # --- output -----------------------------------------------------------------------------------------------------------------------------
 
 def up(x, digits=4):
-    """An upper bound in decimals, rounded up."""
+    """An upper bound of |x| as decimal text, rounded up."""
     return decimal(upper(x), digits, ROUND_CEILING)
 
 
@@ -391,9 +453,21 @@ def down(x, digits=4):
 
 
 def decimal(x, digits, way):
+    """The exact number x (a ball of radius 0) rounded in the direction `way`. The text is the bound: no float comes after the rounding."""
     m, e = x.man_exp()
     f = Fr(int(m)) * Fr(2)**int(e)
-    return float(Context(prec=digits, rounding=way).divide(Decimal(f.numerator), Decimal(f.denominator)))
+    if f == 0:
+        return "0"
+    return str(Context(prec=digits, rounding=way, Emin=MIN_EMIN, Emax=MAX_EMAX).divide(Decimal(f.numerator), Decimal(f.denominator)))
+
+
+def exact(f):
+    """A fraction >= 0 as text, without rounding: decimals if 20 are enough."""
+    for k in range(21):
+        if (f * 10**k).denominator == 1:
+            digits = str(int(f * 10**k)).zfill(k + 1)
+            return f"{digits[:-k]}.{digits[-k:]}" if k else digits
+    return str(f)
 
 
 def floats(rho, g, a):
@@ -409,9 +483,11 @@ def floats(rho, g, a):
             "operator": 20 / 9 * c * np.max(np.abs(d)) / p.min()**2, "energy": c * vol * np.mean(d**2 / p**2) / 3}
 
 
-def record(rho, b, f):
-    lists = {str(float(e)): {k: {"p_alone": up(v[0]), "with_eps": up(v[1])} for k, v in b.lists(e).items()}
-             for e in (Fr(1, 10**3), Fr(1, 10**4), Fr(1, 10**5))}
+EPS = (Fr(1, 10**3), Fr(1, 10**4), Fr(1, 10**5))
+
+
+def record(b, f, eps=EPS):
+    lists = {exact(e): {k: {"p_alone": up(v[0]), "with_eps": up(v[1])} for k, v in b.lists(e).items()} for e in eps}
     own = b.lists(Fr(0))
     return {"proved": {
         "p_min_lower": down(b.p_min), "p_max_upper": up(b.p_max), "between_grid_points": up(b.between), "d_max": up(b.d_max), "int_d2": up(b.d_square),
@@ -419,8 +495,9 @@ def record(rho, b, f):
         "int_rho_d2_over_p4": {"weight_w": up(b.residual), "one_over_p_min": up(b.residual_flat), "rho_max_over_p_min_4": up(b.residual_crude)},
         "residual": up(own["residual"][0]), "r2_ry2": up(square_of_ry(own["residual"][0])), "operator": up(own["operator"][0]), "energy": up(own["energy"][0]),
         "S0": up(b.s0)}, "float": {k: float(f"{v:.4g}") for k, v in f.items()}, "lists_hartree": lists,
-        "largest_eps": {name: float(e) if (e := b.largest_eps(s)) is not None else None
-                        for name, s in (("whole omega", Fr(1)), ("1/6 of omega", Fr(1, 6)), ("1/10 of omega", Fr(1, 10)))}}
+        "largest_eps": {"searched": SEARCHED, "null": "none in this set", **{
+            name: exact(e) if (e := b.largest_eps(s)) is not None else None
+            for name, s in (("whole omega", Fr(1)), ("1/6 of omega", Fr(1, 6)), ("1/10 of omega", Fr(1, 10)))}}}
 
 
 ASSUMPTIONS = (
@@ -433,18 +510,22 @@ ASSUMPTIONS = (
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("density")
-    ap.add_argument("q", type=float)
+    ap.add_argument("q", help="a decimal number or a fraction, 1/bohr")
     ap.add_argument("-m", type=int, default=128, help="grid points in each direction for p")
-    ap.add_argument("-e", "--eps", type=Fr, default=Fr(1, 1000), help="the frame defect sup|F|")
+    ap.add_argument("-e", "--eps", default="1/1000", help="the frame defect sup|F|, a decimal number or a fraction")
     ap.add_argument("-o", "--out")
     args = ap.parse_args()
+    q, eps = number(args.q, "q"), number(args.eps, "eps")
+    need(eps < 1, "eps is not below 1")
+    need(args.m > 0, "the grid size is not positive")
     rho, sha = load(args.density)
-    g, _ = lattice(rho.cr, int(args.q**2 / float(rho.cr.kappa.mid())))
+    g = waves_within(rho.cr, q)
     a = propose(rho, g)
     log(f"p has {len(g)} waves, rho~ {len(rho.g)}")
     b = prove(rho, g, a, args.m, say=log)
     f = floats(rho, g, a)
-    out = record(rho, b, f)
+    eps = sorted({eps, *EPS}, reverse=True)
+    out = record(b, f, eps)
     p = out["proved"]
     print("\nbounds for the declared rho~. Assumptions:")
     for line in ASSUMPTIONS:
@@ -459,16 +540,22 @@ def main():
                        ("residual, p alone, Hartree", p["residual"], f["residual"]), ("   as r^2, Ry^2", p["r2_ry2"], f["r2_ry2"]),
                        ("operator error, p alone, Hartree", p["operator"], f["operator"]),
                        ("exchange energy error, p alone, Hartree", p["energy"], f["energy"])):
-        print(f"{name:44s}{x:12.4g}{y:12.4g}")
-    print("\nwith eps, Hartree           residual    (r^2, Ry^2)    operator      energy")
-    for e in sorted({args.eps, Fr(1, 10**3), Fr(1, 10**4), Fr(1, 10**5)}, reverse=True):
+        print(f"{name:44s}{x:>12s}{y:12.4g}")
+    print("\nwith eps, Hartree. energy: of exchange alone, with the linear term; (7): only the squared term times c/3, the part that enters (7)")
+    wide = max(12, *(len(exact(e)) + 2 for e in eps))
+    print(f"{'eps':{wide}s}{'residual':>12s}{'(r^2, Ry^2)':>14s}{'operator':>12s}{'energy':>12s}{'(7)':>12s}")
+    for e in eps:
         v = {k: x[1] for k, x in b.lists(e).items()}
-        print(f"eps = {float(e):<10g}{up(v['residual']):22.4g}{up(square_of_ry(v['residual'])):15.4g}{up(v['operator']):12.4g}{up(v['energy']):12.4g}")
-    print(f"largest eps for omega^2 <= 1e-7 Ry^2 when p and eps may use this part of omega: {out['largest_eps']}")
+        print(f"{exact(e):{wide}s}{up(v['residual']):>12s}{up(square_of_ry(v['residual'])):>14s}"
+              + "".join(f"{up(v[k]):>12s}" for k in ("operator", "energy", "energy_square")))
+    print(f"\nlargest eps for omega^2 <= 1e-7 Ry^2 when p and eps may use this part of omega, among {SEARCHED}:")
+    print("  " + ", ".join(f"{k}: {v or 'none in this set'}" for k, v in out["largest_eps"].items() if k not in ("searched", "null")))
+    declared = {"frame_defect": str(rho.defect)} if rho.defect is not None else {}
     out = {"program": "experiments/lda_certificate/cuberoot.py", "statement": "bounds for the declared rho~", "assumptions": ASSUMPTIONS,
-           "input": {"sha256": sha, "source": rho.source, "sup_error": float(rho.sup)}, "q": args.q, "grid": args.m, "waves_of_p": len(g), **out,
-           "units": "bohr, Hartree; r2 in Ry^2", "seconds": round(time.time() - START, 1),
-           "peak_GB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)}
+           "input": {"sha256": sha, "source": rho.source, "sup_error": str(rho.sup), **declared},
+           "q": exact(q), "grid": args.m, "waves_of_p": len(g), **out, "units": "bohr, Hartree; r2 in Ry^2",
+           "numbers": "text: exact, or a bound rounded in the safe direction; under float: no bounds",
+           "seconds": round(time.time() - START, 1), "peak_GB": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)}
     log(f"peak memory {out['peak_GB']} GB")
     if args.out:
         Path(args.out).write_text(json.dumps(out, indent=1) + "\n")

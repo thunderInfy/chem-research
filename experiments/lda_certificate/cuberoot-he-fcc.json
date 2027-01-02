@@ -9,30 +9,30 @@
  "input": {
   "sha256": "97a30bc6e82be01a09a35393c67669a3216c3aaee448516cc12b72682556aba8",
   "source": "self-consistent LDA exchange, fcc helium, 80 Ry, 2x2x2 k-points, floats rounded to 2^-60; declared as the input",
-  "sup_error": 0.0
+  "sup_error": "0"
  },
- "q": 24.0,
+ "q": "24",
  "grid": 128,
  "waves_of_p": 23505,
  "proved": {
-  "p_min_lower": 0.06362,
-  "p_max_upper": 1.205,
-  "between_grid_points": 0.003562,
-  "d_max": 1.059e-05,
-  "int_d2": 1.382e-12,
-  "rho_min_lower": 0.0002469,
-  "eta": 0.04111,
-  "weight_t_lower": 0.9992,
+  "p_min_lower": "0.06362",
+  "p_max_upper": "1.205",
+  "between_grid_points": "0.003562",
+  "d_max": "0.00001059",
+  "int_d2": "1.382E-12",
+  "rho_min_lower": "0.0002469",
+  "eta": "0.04111",
+  "weight_t_lower": "0.9992",
   "int_rho_d2_over_p4": {
-   "weight_w": 2.113e-12,
-   "one_over_p_min": 2.261e-11,
-   "rho_max_over_p_min_4": 1.473e-07
+   "weight_w": "2.113E-12",
+   "one_over_p_min": "2.261E-11",
+   "rho_max_over_p_min_4": "1.473E-7"
   },
-  "residual": 1.012e-06,
-  "r2_ry2": 4.097e-12,
-  "operator": 0.004293,
-  "energy": 7.85e-12,
-  "S0": 4.883
+  "residual": "0.000001012",
+  "r2_ry2": "4.097E-12",
+  "operator": "0.004293",
+  "energy": "7.850E-12",
+  "S0": "4.883"
  },
  "float": {
   "p_min": 0.06718,
@@ -51,53 +51,68 @@
  "lists_hartree": {
   "0.001": {
    "residual": {
-    "p_alone": 1.012e-06,
-    "with_eps": 1.185e-05
+    "p_alone": "0.000001012",
+    "with_eps": "0.00001185"
    },
    "operator": {
-    "p_alone": 0.004293,
-    "with_eps": 0.005006
+    "p_alone": "0.004293",
+    "with_eps": "0.005006"
    },
    "energy": {
-    "p_alone": 7.85e-12,
-    "with_eps": 2.372e-06
+    "p_alone": "7.850E-12",
+    "with_eps": "0.000002372"
+   },
+   "energy_square": {
+    "p_alone": "7.850E-12",
+    "with_eps": "1.125E-11"
    }
   },
   "0.0001": {
    "residual": {
-    "p_alone": 1.012e-06,
-    "with_eps": 1.121e-06
+    "p_alone": "0.000001012",
+    "with_eps": "0.000001121"
    },
    "operator": {
-    "p_alone": 0.004293,
-    "with_eps": 0.0043
+    "p_alone": "0.004293",
+    "with_eps": "0.004300"
    },
    "energy": {
-    "p_alone": 7.85e-12,
-    "with_eps": 2.373e-08
+    "p_alone": "7.850E-12",
+    "with_eps": "2.373E-8"
+   },
+   "energy_square": {
+    "p_alone": "7.850E-12",
+    "with_eps": "7.881E-12"
    }
   },
-  "1e-05": {
+  "0.00001": {
    "residual": {
-    "p_alone": 1.012e-06,
-    "with_eps": 1.014e-06
+    "p_alone": "0.000001012",
+    "with_eps": "0.000001014"
    },
    "operator": {
-    "p_alone": 0.004293,
-    "with_eps": 0.004293
+    "p_alone": "0.004293",
+    "with_eps": "0.004293"
    },
    "energy": {
-    "p_alone": 7.85e-12,
-    "with_eps": 2.451e-10
+    "p_alone": "7.850E-12",
+    "with_eps": "2.451E-10"
+   },
+   "energy_square": {
+    "p_alone": "7.850E-12",
+    "with_eps": "7.850E-12"
    }
   }
  },
  "largest_eps": {
-  "whole omega": 0.0038,
-  "1/6 of omega": 0.0015,
-  "1/10 of omega": 0.0011
+  "searched": "j 10^-(k+1) for 10 <= j <= 99, 1 <= k <= 6, below 1/2",
+  "null": "none in this set",
+  "whole omega": "0.0038",
+  "1/6 of omega": "0.0015",
+  "1/10 of omega": "0.0011"
  },
  "units": "bohr, Hartree; r2 in Ry^2",
- "seconds": 22.1,
+ "numbers": "text: exact, or a bound rounded in the safe direction; under float: no bounds",
+ "seconds": 19.4,
  "peak_GB": 0.55
 }
