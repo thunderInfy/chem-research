@@ -173,11 +173,20 @@ def main(name, ecut, m, steps=10, number=len(KS)):
     return out
 
 
+def short(result):
+    """What goes to results.json: of the scan, the best pair of levels for every k."""
+    key = "F of (D), simple weights"
+    ks = sorted({x["k"] for x in result["scan"]})
+    rows = [[x for x in result["scan"] if x["k"] == k] for k in ks]
+    return {k: v for k, v in result.items() if k != "shares"} | {
+        "pairs of levels tried": sum(key in x for x in result["scan"]), "scan": [min(x, key=lambda y: y.get(key, np.inf)) for x in rows]}
+
+
 if __name__ == "__main__":
     name, ecut, m = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
     result = main(name, ecut, m, *map(int, sys.argv[4:]))
     path = HERE / "results.json"
     table = json.loads(path.read_text()) if path.exists() else {}
-    table[f"layers {name} {ecut:g} {m}"] = result
+    table[f"layers {name} {ecut:g} {m}"] = short(result)
     path.write_text(json.dumps(dict(sorted(table.items())), indent=1) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k not in ("scan", "shares")}, indent=1))

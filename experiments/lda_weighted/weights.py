@@ -217,7 +217,7 @@ def main(name, ecut, m, steps=60):
     high, low, a = s.optimise(steps)
     _, _, U, f = s.value(a, 300, 300, 0.0, False)
     out["lowest eigenvalue, best weights"] = margin = s.margin(U, high)
-    if high <= 1:
+    if high <= 1 and steps >= 10:                                              # the costly part, left out in the convergence runs
         out["best margin at least"], out["best margin at most"] = s.best_margin(a, margin)
     out |= {"F upper": high, "F lower (no weight does better)": low,
             "verdict": "a weight exists" if high <= 1 else "no weight" if low > 1 else "undecided", "steps": steps,
