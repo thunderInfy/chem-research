@@ -173,9 +173,9 @@ Let V be a fixed multiplication potential or polynomial in k, and U, Λ polynomi
 
 To be enclosed for (6): ε; the finite sum; the sum over all rows outside the finite set, which are those of VU and also those of TU, UΛ, pU and V_H[ρ̃]U that the set does not cover; (½∫ρX²)^{1/2}, with its weight ρ; κ, β and s. None of them needs S^{−1}. If V depends on k in another way, as in argon, write V = V_pol+Y with V_pol polynomial in k and a proved bound of ‖Y_k‖ for every k. This adds (⨍‖Y_kP_k‖²_HS)^{1/2} ≤ √N sup‖Y_k‖ to (6). Values of V_k on a mesh alone prove nothing.
 
-**The density.** With S = 1+F let ρ̃ be the density of U(1−F)U\*, a trigonometric polynomial with exact coefficients. Since S^{−1}−(1−F) = F²S^{−1} ≥ 0, we have 0 ≤ ρ−ρ̃ ≤ ε²ρ with ε = sup‖F‖, so ρ ≤ ρ̃/(1−ε²), and ∫(ρ−ρ̃) = 2⨍‖F‖²_HS. ρ itself is not known exactly.
+**The density.** With S = 1+F let ρ̃ be the density of U(1−F)U\*, a trigonometric polynomial. Its coefficients are exact if U is an exact polynomial in k and the moments of the zone are exact; otherwise they are enclosed. Since S^{−1}−(1−F) = F²S^{−1} ≥ 0, we have 0 ≤ ρ−ρ̃ ≤ ε²ρ with ε = sup‖F‖, so ρ ≤ ρ̃/(1−ε²), and ∫(ρ−ρ̃) = 2⨍‖F‖²_HS.
 
-**Non-polynomial terms.** Let p be a trigonometric polynomial near ρ^{1/3} with p ≥ p_min > 0. Known exactly is d̃ = p³−ρ̃. Put d = p³−ρ, so |d| ≤ |d̃|+ε²ρ. Then
+**Non-polynomial terms.** Let p be a trigonometric polynomial near ρ^{1/3} with p ≥ p_min > 0. Put d̃ = p³−ρ̃, which is exact or enclosed as ρ̃ and p are, and d = p³−ρ, so |d| ≤ |d̃|+ε²ρ. Then
 
     |p−ρ^{1/3}| ≤ |d|/p²,     0 ≤ ρ^{4/3} − [p⁴+(4/3)p(ρ−p³)] ≤ d²/(3p²).
 
