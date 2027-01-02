@@ -1,5 +1,5 @@
 #!/bin/sh
-# All numbers of notes/no-gap-route.md. usage: sh experiments/nogap_float/run.sh si   (or na); one thread, from the repository root.
+# The numbers of notes/no-gap-route.md, except those of extra.sh and separation.py. usage: sh experiments/nogap_float/run.sh si   (or na); one thread, from the repository root.
 set -e
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 if [ "$1" = si ]; then

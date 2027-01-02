@@ -1,0 +1,138 @@
+[
+ {
+  "L": 2,
+  "nu": 1.250238008,
+  "orbits": 3,
+  "points": 64,
+  "columns": [
+   6,
+   15
+  ],
+  "smallest c": 0.1140146654,
+  "cpu s": 11.05500612,
+  "A constant state everywhere, up": 0.6537609706,
+  "B constant state in Fermi cells, linear elsewhere, up": 0.4551718061,
+  "C linear state in Fermi cells too, constant occupation, up": 0.4279944939,
+  "D constant window in Fermi cells, linear elsewhere, up": 0.1477410167,
+  "D low": 0.3011810635,
+  "E linear window everywhere, up": 0.004252865031,
+  "E low": 0.01490545777,
+  "parts": {
+   "window constant up": 0.03406058676,
+   "window constant up, Fermi cells": 0.02089776875,
+   "window constant low": 0.3553693712,
+   "window constant low, Fermi cells": 0.2979606774,
+   "window linear up": 0.004252865031,
+   "window linear up, Fermi cells": 0.002764202938,
+   "window linear low": 0.01490545777,
+   "window linear low, Fermi cells": 0.01168507172,
+   "state constant up": 0.6537609706,
+   "state constant up, Fermi cells": 0.3283285582,
+   "state linear up": 0.4279944939,
+   "state linear up, Fermi cells": 0.301151246,
+   "Fermi share": 0.5
+  }
+ },
+ {
+  "L": 4,
+  "nu": 1.250238008,
+  "orbits": 8,
+  "points": 64,
+  "columns": [
+   6,
+   18
+  ],
+  "smallest c": 0.0005429623221,
+  "cpu s": 17.09122227,
+  "A constant state everywhere, up": 0.1254817355,
+  "B constant state in Fermi cells, linear elsewhere, up": 0.0610138041,
+  "C linear state in Fermi cells too, constant occupation, up": 0.02503284023,
+  "D constant window in Fermi cells, linear elsewhere, up": 0.01076628229,
+  "D low": 0.08921531262,
+  "E linear window everywhere, up": 0.0003995004853,
+  "E low": 0.08004752893,
+  "parts": {
+   "window constant up": 0.008353144564,
+   "window constant up, Fermi cells": 0.002061394806,
+   "window constant low": 0.0757123346,
+   "window constant low, Fermi cells": 0.009254730266,
+   "window linear up": 0.0003995004853,
+   "window linear up, Fermi cells": 5.050193128e-05,
+   "window linear low": 0.08004752893,
+   "window linear low, Fermi cells": 8.694658133e-05,
+   "state constant up": 0.1254817355,
+   "state constant up, Fermi cells": 0.05230891662,
+   "state linear up": 0.02503284023,
+   "state linear up, Fermi cells": 0.01632795274,
+   "Fermi share": 0.28125
+  }
+ },
+ {
+  "L": 6,
+  "nu": 1.250238008,
+  "orbits": 16,
+  "points": 64,
+  "columns": [
+   6,
+   15
+  ],
+  "smallest c": 0.04117868703,
+  "cpu s": 28.71882515,
+  "A constant state everywhere, up": 0.05025049363,
+  "B constant state in Fermi cells, linear elsewhere, up": 0.0193185784,
+  "C linear state in Fermi cells too, constant occupation, up": 0.005831659285,
+  "D constant window in Fermi cells, linear elsewhere, up": 0.003595629386,
+  "D low": 0.006030858054,
+  "E linear window everywhere, up": 0.0001657203283,
+  "E low": 0.0002391128521,
+  "parts": {
+   "window constant up": 0.004612582524,
+   "window constant up, Fermi cells": 0.001300824463,
+   "window constant low": 0.02315832156,
+   "window constant low, Fermi cells": 0.005843059161,
+   "window linear up": 0.0001657203283,
+   "window linear up, Fermi cells": 4.785639231e-05,
+   "window linear low": 0.0002391128521,
+   "window linear low, Fermi cells": 5.131395918e-05,
+   "state constant up": 0.05025049363,
+   "state constant up, Fermi cells": 0.01702377348,
+   "state linear up": 0.005831659285,
+   "state linear up, Fermi cells": 0.003536854362,
+   "Fermi share": 0.25
+  }
+ },
+ {
+  "L": 8,
+  "nu": 1.250238008,
+  "orbits": 29,
+  "points": 64,
+  "columns": [
+   5,
+   18
+  ],
+  "smallest c": 0.2634362537,
+  "cpu s": 49.6766736,
+  "A constant state everywhere, up": 0.02664299343,
+  "B constant state in Fermi cells, linear elsewhere, up": 0.005793786542,
+  "C linear state in Fermi cells too, constant occupation, up": 0.004054995169,
+  "D constant window in Fermi cells, linear elsewhere, up": 0.001290530658,
+  "D low": 0.001114804779,
+  "E linear window everywhere, up": 5.380208407e-05,
+  "E low": 6.06387241e-05,
+  "parts": {
+   "window constant up": 0.002520283203,
+   "window constant up, Fermi cells": 0.000288435509,
+   "window constant low": 0.0112563235,
+   "window constant low, Fermi cells": 0.001058306433,
+   "window linear up": 5.380208407e-05,
+   "window linear up, Fermi cells": 2.809481872e-06,
+   "window linear low": 6.06387241e-05,
+   "window linear low, Fermi cells": 4.140377647e-06,
+   "state constant up": 0.02664299343,
+   "state constant up, Fermi cells": 0.004791691393,
+   "state linear up": 0.004054995169,
+   "state linear up, Fermi cells": 0.00305290002,
+   "Fermi share": 0.1171875
+  }
+ }
+]
