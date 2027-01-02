@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from flint import acb, acb_mat, arb, arb_mat, ctx
+from flint import acb, arb, arb_mat, ctx
 from plain_imports import PlainImports
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -205,13 +205,17 @@ class Direct:
         sums in one dimension. For diamond 2 cos^2, 2 sin^2 = 1 +- cos(pi s/2) and 2 sin cos = sin(pi s/2), and i^s is a product too."""
         (i, p, rp), (j, q, rq) = left, right
         width, total = (rp**2 + rq**2) / 2, arb(0)
+        product = {}                                                         # the polynomial p q, equal powers collected
+        for (e, c), (f, d) in itertools.product(p.items(), q.items()):
+            power = e[0] + f[0], e[1] + f[1], e[2] + f[2]
+            product[power] = product.get(power, arb(0)) + c * d
         for phase in (0,) if self.argon else (0, 1) if i == j else (1,):
             part = acb(0)
-            for (e, c), (f, d) in itertools.product(p.items(), q.items()):
+            for power, c in product.items():
                 for parity in (0, 1):
-                    term = acb(c * d)
+                    term = acb(c)
                     for axis in range(3):
-                        term *= self.one(k, axis, parity, e[axis] + f[axis], width, phase)
+                        term *= self.one(k, axis, parity, power[axis], width, phase)
                     part += term
             total += part.real if not phase else part.imag if i != j else part.real * (-1)**i
         return total
@@ -373,6 +377,16 @@ def root_of(h):
     return arb_mat(c)
 
 
+def largest_eigenvalue(a):
+    """A quotient x^T A x / x^T x in balls, x the eigenvector in floats. It is never above the largest eigenvalue, and below it by the square of the
+    error of x, about 1e-32. (The eigenvalue routine of arb is not used: for argon at k = 0 along (1, 1, 1) two eigenvalues are equal by
+    symmetry, and it gave balls of radius 0.03, although the entries of the matrix have radius 2e-74.)"""
+    n = a.nrows()
+    x = np.linalg.eigh(np.array([[float(a[i, j]) for j in range(n)] for i in range(n)]))[1][:, -1]
+    x = arb_mat([[arb(float(t))] for t in x])
+    return (x.transpose() * a * x)[0, 0] / (x.transpose() * x)[0, 0]
+
+
 # --- the file and the honest runs -----------------------------------------------------------------------------------------------------------
 
 def test_the_file_is_the_clean_room_original():
@@ -397,7 +411,7 @@ def test_moments(run, direct, order):
     best = 0
     for k, x in itertools.product(ks, directions if order else directions[:1]):
         gram = arb_mat(direct.gram(direct.derivatives(unit(x), order), k))
-        best = max(best, *(real(z.real) for z in acb_mat(c.transpose() * gram * c).eig(multiple=True)))
+        best = max(best, real(largest_eigenvalue(c.transpose() * gram * c)))
     bound = sg.moments(run.M, order)
     print(run.name, order, float(best), float(bound), "bound - value", float(bound - best))
     refuses_damage(bound, best)
