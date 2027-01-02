@@ -17,6 +17,7 @@ import numpy as np
 CX = 0.75 * (3 / math.pi) ** (1 / 3)                       # exchange energy -CX int rho^(4/3)
 K_CL = 0.3 * (3 * math.pi**2) ** (2 / 3)                   # semiclassical kinetic constant, two spins
 K_LT = K_CL * 1.456 ** (-2 / 3)                            # with the Lieb-Thirring constant of Frank et al. (2021)
+K_WEAK = 3 / 7 * K_CL                                      # proved in section 3 of the note, by the method of Rumin (2011)
 
 
 def h(s):
@@ -38,10 +39,10 @@ SIGMA = np.geomspace(1e-6, 1e4, 1500)                      # below 1e-6, sigma w
 SIGMA_W = SIGMA * w(SIGMA)
 
 
-def potential(rho, share):
+def potential(rho, share, K=K_LT):
     """U_s(x): the potential to subtract on the empty states when `share` of the kinetic energy is spent."""
-    sigma = share * K_LT * np.maximum(rho, 0) ** (1 / 3) / CX
-    return CX**2 / (share * K_LT) * np.interp(sigma, SIGMA, SIGMA_W)
+    sigma = share * K * np.maximum(rho, 0) ** (1 / 3) / CX
+    return CX**2 / (share * K) * np.interp(sigma, SIGMA, SIGMA_W)
 
 
 def v(u, n=1500):

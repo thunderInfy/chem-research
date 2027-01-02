@@ -1,6 +1,6 @@
 """The global condition resolved by the number n of excited electron pairs per cell (lattice-periodic states only); floats, not a proof.
 
-    uv run experiments/lda_modified_gap/filling.py NAME ECUT M
+    uv run experiments/lda_modified_gap/filling.py NAME ECUT M [weak]      weak: the kinetic constant K_WEAK, and more shares
 
 For every n in (0, N]: the lowest levels of Q(H - sT - U)Q filled up to n, minus the highest levels of P(H + v c rho^(1/3))P filled up
 to n, where the price v(x) uses rho_A/rho <= abar(x; n). Positive at every n: P is the global minimiser among lattice-periodic states
@@ -22,6 +22,7 @@ import scipy.linalg as sl
 
 HERE = Path(__file__).resolve().parent
 SHARES, RAISE = (0.16, 0.2, 0.25), (0.0, 0.1, 0.3)
+MORE = (0.3, 0.35)                                         # a smaller kinetic constant moves the best share up
 
 
 def study():
@@ -57,8 +58,9 @@ def wave(c, n, x):
     return np.fft.fftn(box.reshape(c.shape)).ravel()
 
 
-def main(name, ecut, m):
+def main(name, ecut, m, weak=False):
     st = study()
+    K = st.iq.K_WEAK if weak else st.iq.K_LT
     c = st.crystal(name, ecut, m)
     weight, W, rho = c.sizes / c.sizes.sum(), c.W, c.rho_real()
     third, v = st.CX * rho ** (1 / 3), prices(st.iq.h)
@@ -89,8 +91,8 @@ def main(name, ecut, m):
     ends = [*ns[1:], ns[-1]]
     best = np.full(len(ns), -np.inf)
     chosen = [None] * len(ns)
-    for s in SHARES:
-        U0 = 2 * st.iq.potential(rho, s)
+    for s in SHARES + MORE * weak:
+        U0 = 2 * st.iq.potential(rho, s, K)
         for up in RAISE:
             u = np.maximum(U0 / np.maximum(third, 1e-12), 8 / 9 + up)
             F, empty = c.coefficients(u * third), []
@@ -112,10 +114,10 @@ def main(name, ecut, m):
 
 if __name__ == "__main__":
     os.nice(19)
-    name, ecut, m = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
-    result = main(name, ecut, m)
+    name, ecut, m, weak = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4:] == ["weak"]
+    result = main(name, ecut, m, weak)
     path = HERE / "results.json"
     table = json.loads(path.read_text()) if path.exists() else {}
-    table[f"filling {name} {ecut:g} {m}"] = result
+    table[f"filling {name} {ecut:g} {m}" + " weak" * weak] = result
     path.write_text(json.dumps(dict(sorted(table.items())), indent=1) + "\n")
     print(json.dumps(result, indent=1))

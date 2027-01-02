@@ -13,6 +13,7 @@ study response he-fcc 20 2
 study response c 20 2
 study response ar 15 2
 filling he-fcc 20 4
+filling he-fcc 20 4 weak
 filling he-fcc 20 6
 filling he-fcc 30 4
 filling ar 15 4
