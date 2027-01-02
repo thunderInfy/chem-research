@@ -23,7 +23,7 @@ V_k is self-adjoint, measurable in k, and sup_k‖V_k‖ < ∞. A state is a fam
 
 **(H1) The projector.** P = (P_k) is a measurable family of projectors, each of rank N, with ranges in the waves |G| ≤ G_max. Q = 1−P, ρ = ρ_P, and ρ(x) > 0 everywhere. So ρ is continuous, ρ_min = min ρ > 0, R = max ρ^{1/3}, and M = sup_{k,x} 2P_k(x,x)/ρ(x) is finite. P need not be self-consistent.
 
-**(H2) The operator.** H = T + V + V_H[ρ] − (4/3)cρ^{1/3} and J = H − ν − (8/9)cρ^{1/3}. There are ν, κ > 0, κ_P ≥ 0, β ≥ 0 with, at every k,
+**(H2) The operator.** H = T + V + V_H[ρ] − (4/3)cρ^{1/3} and J = H − ν − (8/9)cρ^{1/3}. There are a real ν and numbers κ > 0, κ_P ≥ 0, β ≥ 0 with, at every k,
 
     K := QJQ ≥ κ on Ran Q,     P(ν−H)P ≥ κ_P on Ran P,     J ≥ T − β.                         (1)
 
