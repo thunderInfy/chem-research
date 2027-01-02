@@ -144,7 +144,7 @@ The two extra conditions can fail. For H = diag(0,2,4), ν = 0, α = 1 and Y = (
 
 R\*R = (HY)\*(HY) − M² = U\*U + U\*PB + B\*P\*U + B\*(P\*P)B − M².
 
-Here (HY)\*(HY) is meant, not Y\*H²Y: the columns lie in the domain of H and need not lie in that of H². Even for Y supported in J, a certificate needs bounds for the tail of (v+W_σ)Y outside J, for the mixed sums U\*P and for the Gram matrix P\*P over all waves. None is written here. Proposition 1 of the general note supplies only the projection, (1−YY\*)HY for a Y made orthonormal from given columns; it assumes a separation at ν, which we do not have.
+Here (HY)\*(HY) is meant, not Y\*H²Y: the columns lie in the domain of H and need not lie in that of H². Even for Y supported in J, a certificate needs bounds for the tail of (v+W_σ)Y outside J, for the mixed sums U\*P and for the Gram matrix P\*P over all waves. None is written here; [no-gap-sodium.md](no-gap-sodium.md#4-the-bound-of-rr) has them (Lemma 3 there). Proposition 1 of the general note supplies only the projection, (1−YY\*)HY for a Y made orthonormal from given columns; it assumes a separation at ν, which we do not have.
 
 Lemma 7 works for a whole simplex at once. What it then guarantees at each k is the threshold α − cS_max, so c₀ = α − cS_max − ν. With a c₀ near 0.3 Ry or more this is affordable from moderate L on.
 
@@ -315,7 +315,7 @@ The sketch's estimate for silicon, 2.2/L² Ry, was for one end and a local poten
 2. Lemma 3 with Lemma 5 in ball arithmetic at each orbit, at a cutoff where its loss is well below 10⁻⁴ Ry;
 3. occupations in exact fractions, the linear excess and the density term.
 
-C₂ for sodium, the first item of an earlier version, is done.
+C₂ for sodium, the first item of an earlier version, is done. **All of this is done now**, up to L = 32: [no-gap-sodium.md](no-gap-sodium.md). There the trace and the count come from Lemma 7 of the general note at one k, and Lemma 3 is a second way; no linear excess is needed, since Tr Hγ is enclosed itself. The ν that is best for the bound of Theorem 2 as a whole lies below the one of section 6, which is best for the trace alone; at L = 8 this gains 2.5 mRy, at L = 32 nothing.
 
 Then windows for sodium, then silicon, which adds two atoms and the signs of the glide.
 
@@ -328,7 +328,7 @@ Then windows for sodium, then silicon, which adds two atoms and the signs of the
 - **c₀ from Lemma 4** where the levels m and m+1 come close inside a cell, section 6.
 - **Constant cells are not competitive for silicon.** 1 mRy needs L ≈ 100.
 - **The saved floats use sampled constants.** C₂ is proved now; the sizes of the changes are in section 6.
-- **No estimate of the basis error.** The floats compare within a basis of 12 or 24 Ry (10 or 20 Ry for sodium), and their two ends are no bounds of E (section 6). The change between two cutoffs is not an error estimate. Lemma 5 is the way to a lower bound in the infinite basis, and it was not run.
+- **No estimate of the basis error.** The floats compare within a basis of 12 or 24 Ry (10 or 20 Ry for sodium), and their two ends are no bounds of E (section 6). The change between two cutoffs is not an error estimate. Lemma 5 is the way to a lower bound in the infinite basis; for sodium it was run ([no-gap-sodium.md](no-gap-sodium.md)), for silicon not.
 - **Linear columns:** the curvature bound of the small matrix is not written out.
 - **Aluminium** is in the program as an input and was not run.
 
