@@ -5,7 +5,8 @@
 
 Format (json): `stars` are integers, one for the first g of each star in the order of core.lattice(crystal, bound); the mean Fourier
 coefficient of the density, rho_G = (1/Omega) int rho exp(-iGx), is stars * unit, in bohr^-3. `sup_error` bounds |density - this polynomial|
-at every point, in bohr^-3: 0 for `lda`, where the rounded polynomial itself is the input.
+at every point, in bohr^-3: 0 for `lda`, where the rounded polynomial itself is the input. `unit` and `sup_error` are text, an exact fraction
+or decimal number. So is `frame_defect`, only for `frame`: a proved bound of sup|F|.
 
 lda: fcc helium, exchange only, from ../lda_modified_gap/study.py, through residual.larger. No error control at all.
 frame: the density of U(1-F)U* for the certificate ../gaproute/certificates/fcc.xz, made WITHOUT exchange. The steps are those of
@@ -22,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "gaproute")]
 import core  # noqa: E402
 import numpy as np  # noqa: E402
+from cuberoot import up  # noqa: E402
 
 FCC = core.FCC
 
@@ -33,15 +35,15 @@ def first_of_star(g, ops):
     return np.min([place[box.index(g @ t)] for t in ops], axis=0)
 
 
-def write(path, bound, values, unit, sup, source):
+def write(path, bound, values, unit, sup, source, **more):
     """values: integers on core.lattice(FCC, bound), equal on each star."""
     g, _ = core.lattice(FCC, bound)
     first = first_of_star(g, core.group(FCC))
     core.need(np.array_equal(values[first], values), "the density has not the symmetry of the crystal")
     stars = [int(x) for x in values[np.flatnonzero(first == np.arange(len(g)))]]
     Path(path).write_text(json.dumps({"crystal": "fcc", "pairs": 1, "bound": bound, "unit": str(unit), "sup_error": str(sup),
-                                      "source": source, "stars": stars}) + "\n")
-    print(f"{len(g)} coefficients in {len(stars)} stars, charge {float(values[0] * unit * FCC.omega):.12f}, sup error {float(sup):.3g}")
+                                      "source": source, **more, "stars": stars}) + "\n")
+    print(f"{len(g)} coefficients in {len(stars)} stars, charge {float(values[0] * unit * FCC.omega):.12f}, sup error at most {up(core.ball(Fr(sup)), 3)}")
 
 
 def lda(path, ecut=80.0, m=2, bits=60):
@@ -68,23 +70,13 @@ def lda(path, ecut=80.0, m=2, bits=60):
           f"self-consistent LDA exchange, fcc helium, {ecut:g} Ry, {m}x{m}x{m} k-points, floats rounded to 2^-{bits}; declared as the input")
 
 
-def frame(path, bits=46):
+def coefficients(cr, ops, c, u, g, n, u_norm, bits=46):
+    """The density of u^T c u, c a matrix of balls: (integers on core.lattice(cr, 4 max n), averaged over ops, their unit, a bound of the error at
+    every point, eta). eta bounds the error of every coefficient of Omega rho~. u_norm >= ||u||. The steps are those of check.density_distance:
+    c = zz^T + defect, b = u z + err, products of b exactly, rounded to 2^-scale = 2^-(2 bits - 32), which is 2^-60 for 46 bits."""
     import check
     from core import arb, arb_mat, ball, half_power, need, upper
-    data, sha = check.load(HERE.parent / "gaproute" / "certificates" / "fcc.xz")
-    cr, nq, stars, g, n, u, _, frames = check.read(data)
-    pot = core.potential(cr, nq, stars)
-    gr = core.grams(cr, pot, g, n, u)
-    check.log("inner products done")
     r = len(u)
-    u_norm = upper(check.frobenius(gr.s - check.identity(r)) + 1).sqrt()
-    c, eps = arb_mat(r, r), arb(0)
-    for wedge, share, x in zip(cr.wedges, core.shares(cr), frames, strict=True):
-        f = core.Frame(x)
-        eps = eps.max(check.frame_bounds(cr, wedge, gr, f)[0])
-        c += check.integrals(cr, wedge, gr, f)[3] * ball(share)
-        check.log("wedge done")
-    # from here as in check.density_distance: c = zz^T + defect, b = u z + err, products of b exactly, rounded to 2^-56
     mid = np.array([float(x.mid()) for x in c.entries()]).reshape(r, r)
     e, z = np.linalg.eigh((mid + mid.T) / 2)
     z = np.ldexp(np.rint(np.ldexp(z[:, e > 1e-22] * np.sqrt(e[e > 1e-22]), 62)), -62)
@@ -103,7 +95,6 @@ def frame(path, bits=46):
     hit = np.all(np.abs(gd) <= big.reach, axis=1)
     place = big.index(gd[hit])
     most = [(sum(x * x for x in col.tolist()) + (1 << 31)) >> 32 for col in b.T]
-    order = len(pot.chi)
     need(sum(most) < 1 << 62, "the density is too large for its integers")
     total = np.zeros(len(gd), dtype=np.int64)
     for j in range(b.shape[1]):
@@ -115,16 +106,41 @@ def frame(path, bits=46):
     eta += 2 * b.shape[1] * half_power(scale + 1)
     where = core.Box.of(gd)
     table = where.fill(gd, np.arange(len(gd))).ravel()
-    need(all(chi == 1 for _, chi in pot.chi), "characters")                    # fcc has one atom: no signs
-    mean = sum(total[table[where.index(gd @ t)]].astype(object) for t, _ in pot.chi)      # Python integers: 48 terms may pass 2^63
-    # eta bounds the error of every coefficient of Omega rho~
-    unit = Fr(2, 2**scale * order) / cr.omega
+    mean = sum(total[table[where.index(gd @ t)]].astype(object) for t in ops)          # Python integers: 48 terms may pass 2^63
+    unit = Fr(2, 2**scale * len(ops)) / cr.omega
     sup = len(gd) * upper(eta) / ball(cr.omega)
     sup = Fr(int((upper(sup) * arb(2)**100).ceil().unique_fmpz()) + 1, 2**100)
-    check.log(f"eta {upper(eta).str(3)}, eps of the frame {eps.str(4)}")
+    return mean, unit, sup, upper(eta)
+
+
+def frame(path, bits=46):
+    import check
+    from core import arb, arb_mat, ball, need, upper
+    data, sha = check.load(HERE.parent / "gaproute" / "certificates" / "fcc.xz")
+    cr, nq, stars, g, n, u, _, frames = check.read(data)
+    pot = core.potential(cr, nq, stars)
+    gr = core.grams(cr, pot, g, n, u)
+    check.log("inner products done")
+    r = len(u)
+    u_norm = upper(check.frobenius(gr.s - check.identity(r)) + 1).sqrt()
+    c, eps = arb_mat(r, r), arb(0)
+    for wedge, share, x in zip(cr.wedges, core.shares(cr), frames, strict=True):
+        f = core.Frame(x)
+        eps = eps.max(check.frame_bounds(cr, wedge, gr, f)[0])
+        c += check.integrals(cr, wedge, gr, f)[3] * ball(share)
+        check.log("wedge done")
+    need(all(chi == 1 for _, chi in pot.chi), "characters")                    # fcc has one atom: no signs
+    mean, unit, sup, eta = coefficients(cr, [t for t, _ in pot.chi], c, u, g, n, u_norm, bits)
+    check.log(f"eta at most {up(eta, 3)}")
+    text, exact = frame_defect(eps)
     write(path, 4 * int(n.max()), mean, unit, sup,
-          f"density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 {sha}), made without exchange; "
-          f"its frame defect is at most {float(upper(eps).upper()):.4g}")
+          f"density of U(1-F)U* of experiments/gaproute/certificates/fcc.xz (sha256 {sha}), made without exchange; {text}", frame_defect=exact)
+
+
+def frame_defect(eps):
+    """A bound of sup|F| for the source line, rounded up, and the same bound exactly."""
+    import check
+    return f"its frame defect is at most {up(eps, 4)}", str(check.fraction(core.upper(eps)))
 
 
 if __name__ == "__main__":
