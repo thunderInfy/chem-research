@@ -22,7 +22,8 @@ NOTE = (ROOT / "notes/theorems.md").read_text()
 CERTIFICATES = ROOT / "src/chemcert/twoel/certificates"
 NUMBER = r"([−-]?\d+\.\d+)"
 TAGS = ["T1", "T2", "T3", "T4a", "T4b", "T4c", "T4d", "T5a", "T5b", "T5c", "T5d", "T5e", "T5f", "T6a", "T6b", "T7a", "T7b", "T7c", "T8a", "T8b",
-        "T9a", "T9b", "T9c", "T10a", "T10b", "T10c", "T11a", "T11b", "T11c", "T11d"]
+        "T9a", "T9b", "T9c", "T10a", "T10b", "T10c", "T11a", "T11b", "T11c", "T11d",
+        "T12a", "T12b", "T12c"]
 
 
 def plain(number):
@@ -117,6 +118,8 @@ def recorded():
     assert done.returncode == 0, done.stdout + done.stderr
     ends["T10c"] = one(rf"d = e\(fcc\) - e\(hcp\) in \[{NUMBER}, {NUMBER}\] micro-Ry per atom: hcp is lower", done.stdout)
     ends |= argon("fine")
+    minimiser = json.loads(text("experiments/minimiser_gap/results.json"))
+    ends |= {tag: (minimiser[name]["gap"], None) for tag, name in (("T12a", "ar"), ("T12b", "fcc"), ("T12c", "hcp"))}
     return {tag: tuple(None if x is None else Fr(x) for x in pair) for tag, pair in ends.items()}
 
 
@@ -128,7 +131,7 @@ def explicit():
 
 def unit(tag):
     special = {"T3": "bohr", "T9c": "µRy per atom", "T10a": "Ry", "T10b": "Ry", "T10c": "µRy per atom"}
-    return special.get(tag, "Ry" if tag >= "T7" or tag.startswith("T11") else "Ha")
+    return special.get(tag, "Ry" if tag >= "T7" or tag.startswith(("T11", "T12")) else "Ha")
 
 
 def differences(note):
